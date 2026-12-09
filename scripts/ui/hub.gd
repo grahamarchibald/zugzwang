@@ -14,10 +14,7 @@ func _ready() -> void:
 		return
 	theme = UiKit.make_theme()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	var bg := ColorRect.new()
-	bg.color = UiKit.BG
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+	add_child(UiKit.WoodBackground.new())
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
@@ -25,8 +22,10 @@ func _ready() -> void:
 	add_child(margin)
 	var root := UiKit.vbox(12)
 	margin.add_child(root)
+	var header_panel := UiKit.panel(UiKit.PANEL, 10)
+	root.add_child(header_panel)
 	_header = UiKit.hbox(16)
-	root.add_child(_header)
+	header_panel.add_child(_header)
 	_tabs = TabContainer.new()
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(_tabs)
@@ -35,6 +34,7 @@ func _ready() -> void:
 		scroll.name = tab_name
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		_tabs.add_child(scroll)
+	add_child(UiKit.paper_overlay())
 	refresh()
 
 
@@ -65,9 +65,9 @@ func _build_header() -> void:
 	for child in _header.get_children():
 		child.queue_free()
 	var cd := c.class_def()
-	var title := UiKit.label("%s — Level %d %s" % [c.char_name, c.level, cd["name"]], 22, Color(cd["color"]))
+	var title := UiKit.label("%s — Level %d %s" % [c.char_name, c.level, cd["name"]], 22, UiKit.ink_tone(Color(cd["color"])))
 	_header.add_child(title)
-	_xp_bar = UiKit.bar(Color("#7a5cc4"), 20)
+	_xp_bar = UiKit.bar(Color("#6b4f9a"), 20)
 	_xp_bar.custom_minimum_size.x = 320
 	_xp_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	if c.level >= CharacterData.MAX_LEVEL:
@@ -224,7 +224,7 @@ func _build_patrols() -> Control:
 		meta.add_child(UiKit.label("Level %d" % lvl, 16, lvl_color))
 		meta.add_child(UiKit.label("Won: %d" % int(c.victories.get(p["enemy"], 0)), 13, UiKit.MUTED))
 		row.add_child(meta)
-		var btn := UiKit.button("Fight", Game.start_battle.bind(p["enemy"], lvl, ""), 100)
+		var btn := UiKit.button("Fight", Game.start_battle.bind(p["enemy"], lvl, "", p.get("scene", "")), 100)
 		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(btn)
 		box.add_child(panel)
@@ -298,54 +298,7 @@ func _build_character() -> Control:
 # --------------------------------------------------------------------------- Talents
 
 func _build_talents() -> Control:
-	var box := UiKit.vbox(12)
-	var tree := c.talent_tree()
-	var head := UiKit.hbox(12)
-	head.add_child(UiKit.label(tree.get("name", "Talents"), 20, UiKit.ACCENT))
-	head.add_child(UiKit.label("Points: %d unspent / %d total (1 per level from level 2)" % [c.talent_points_unspent(), c.talent_points_total()], 15,
-		UiKit.GOOD if c.talent_points_unspent() > 0 else UiKit.MUTED))
-	head.add_child(UiKit.spacer())
-	head.add_child(UiKit.button("Reset talents (free)", _on_reset_talents))
-	box.add_child(head)
-	var tiers: Array = tree.get("tier_requirements", [0])
-	for tier in tiers.size():
-		var req := c.tier_requirement(tier)
-		var unlocked := c.talent_points_spent() >= req
-		box.add_child(UiKit.label("Tier %d — %s" % [tier + 1, "unlocked" if unlocked else "requires %d points spent" % req], 15,
-			UiKit.TEXT if unlocked else UiKit.MUTED))
-		var row := UiKit.hbox(10)
-		box.add_child(row)
-		for node in tree.get("nodes", []):
-			if int(node.get("tier", 0)) != tier:
-				continue
-			row.add_child(_talent_card(node))
-	var spec_note := UiKit.panel(UiKit.PANEL_LIGHT, 10)
-	spec_note.add_child(UiKit.wrap_label("Specializations unlock at level 10 (coming in V2): choose one of three specs, each with its own signature ability, mastery and talent tree. See docs/ROADMAP.md.", 14, UiKit.TEXT))
-	box.add_child(spec_note)
-	return box
-
-
-func _talent_card(node: Dictionary) -> Control:
-	var rank := c.talent_rank(node["id"])
-	var max_rank := int(node.get("max_rank", 1))
-	var card := UiKit.panel(UiKit.PANEL_LIGHT if rank > 0 else UiKit.PANEL, 10)
-	card.custom_minimum_size = Vector2(230, 150)
-	var v := UiKit.vbox(4)
-	card.add_child(v)
-	v.add_child(UiKit.label(node["name"], 17, UiKit.ACCENT if rank > 0 else UiKit.TEXT))
-	v.add_child(UiKit.label("Rank %d / %d" % [rank, max_rank], 13, UiKit.GOOD if rank == max_rank else UiKit.MUTED))
-	var desc := UiKit.wrap_label(node.get("desc", ""), 13, UiKit.TEXT)
-	desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(desc)
-	var reqs: Array = node.get("requires", [])
-	if not reqs.is_empty():
-		v.add_child(UiKit.label("Requires: " + ", ".join(reqs.map(func(r): return c.talent_node(r).get("name", r))), 12, UiKit.MUTED))
-	var check := c.can_learn_talent(node["id"])
-	var btn := UiKit.button("Learn" if rank == 0 else "Rank up", _on_learn.bind(node["id"]))
-	btn.disabled = not check["ok"]
-	btn.tooltip_text = check["reason"]
-	v.add_child(btn)
-	return card
+	return CharacterViews.talents(c, _on_learn, _on_reset_talents)
 
 
 # --------------------------------------------------------------------------- Equipment
@@ -353,7 +306,7 @@ func _talent_card(node: Dictionary) -> Control:
 func _build_equipment() -> Control:
 	var db := GameDB.get_db()
 	var cols := UiKit.hbox(20)
-	var preview := UiKit.panel(Color("#1b1f33"), 8)
+	var preview := UiKit.panel(Color("#cfdcd3"), 8)
 	preview.custom_minimum_size = Vector2(220, 300)
 	var holder := Control.new()
 	holder.custom_minimum_size = Vector2(200, 280)
@@ -422,28 +375,4 @@ func _build_equipment() -> Control:
 # --------------------------------------------------------------------------- Abilities
 
 func _build_abilities() -> Control:
-	var db := GameDB.get_db()
-	var cd := c.class_def()
-	var res_name: String = cd["resource"]["name"]
-	var ch_name: String = cd.get("charges", {}).get("name", "")
-	var box := UiKit.vbox(6)
-	box.add_child(UiKit.label("Abilities", 20, UiKit.ACCENT))
-	for entry in c.skill_schedule():
-		var skill := db.get_skill(entry["id"])
-		var known := int(entry["level"]) <= c.level
-		var p := UiKit.panel(UiKit.PANEL_LIGHT if known else UiKit.PANEL, 10)
-		var row := UiKit.hbox(14)
-		p.add_child(row)
-		var lvl := UiKit.label("Lv %d" % int(entry["level"]), 15, UiKit.ACCENT if known else UiKit.MUTED)
-		lvl.custom_minimum_size.x = 50
-		row.add_child(lvl)
-		var v := UiKit.vbox(2)
-		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var title := UiKit.hbox(10)
-		title.add_child(UiKit.label(skill["name"], 17, UiKit.TEXT if known else UiKit.MUTED))
-		title.add_child(UiKit.label(UiKit.skill_cost_text(skill, res_name, ch_name), 13, UiKit.MUTED))
-		v.add_child(title)
-		v.add_child(UiKit.wrap_label(skill.get("desc", ""), 13, UiKit.TEXT if known else UiKit.MUTED))
-		row.add_child(v)
-		box.add_child(p)
-	return box
+	return CharacterViews.abilities(c)

@@ -11,6 +11,8 @@ var current_enemy_id: String = ""
 var current_enemy_level: int = 0
 ## Quest being played, or "" for patrols.
 var current_quest_id: String = ""
+## Backdrop for the next battle (a Scenery scene name); "" picks one from the quest or zone.
+var current_scene: String = ""
 var rng := RandomNumberGenerator.new()
 ## Tests set this to false so they never touch the real save file.
 var persist := true
@@ -53,15 +55,16 @@ func resume_story() -> void:
 		get_tree().change_scene_to_file(STORY_SCENE)
 
 
-func start_battle(enemy_id: String, level: int = 0, quest_id: String = "") -> void:
+func start_battle(enemy_id: String, level: int = 0, quest_id: String = "", scene: String = "") -> void:
 	current_enemy_id = enemy_id
 	current_enemy_level = level
 	current_quest_id = quest_id
+	current_scene = scene
 	get_tree().change_scene_to_file(BATTLE_SCENE)
 
 
 func retry_battle() -> void:
-	start_battle(current_enemy_id, current_enemy_level, current_quest_id)
+	start_battle(current_enemy_id, current_enemy_level, current_quest_id, current_scene)
 
 
 ## Called by the battle scene when the fight ends. Returns the result summary.

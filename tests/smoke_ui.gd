@@ -97,7 +97,15 @@ func _play_battle(enemy_id: String, level: int, qid: String) -> void:
 	root.add_child(battle)
 	battle.speed = 40.0
 	var frames := 0
+	var opened_book := false
 	while not battle.engine.over and frames < 6000:
+		if battle._waiting_input and not opened_book:
+			opened_book = true
+			battle._toggle_spellbook()
+			await _frames(3)
+			if battle._spellbook == null:
+				_errors.append("spellbook did not open vs %s" % enemy_id)
+			battle._toggle_spellbook()
 		if battle._waiting_input:
 			battle._on_action_pressed(AutoPilot.choose(battle.engine, battle.player))
 		await process_frame

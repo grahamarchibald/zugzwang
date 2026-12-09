@@ -44,47 +44,35 @@ func _ready() -> void:
 
 # --------------------------------------------------------------------------- layout
 
+const SPRITE_SCALE := 1.45
+const LOG_COLORS := {
+	"round": "#8a7356", "skill": "#2e2318", "windup": "#a5621a", "hit_player": "#a3301f", "hit_enemy": "#6b3a12",
+	"heal": "#3f6f2a", "debuff": "#6b3a8a", "buff": "#2f6b55", "faded": "#8a7356", "good": "#3f6f2a",
+	"bad": "#a3301f", "gold": "#9c6a1c",
+}
+
+var _scenery: Scenery
+var _overlay_root: Control
+var _spellbook: Control
+
+
+func _battle_scene() -> String:
+	if Game.current_scene != "":
+		return Game.current_scene
+	if Game.current_quest_id != "":
+		return Scenery.for_battle(Game.current_quest_id, Game.character.current_step(Game.current_quest_id))
+	return "meadow"
+
+
 func _build_ui() -> void:
-	var bg := ColorRect.new()
-	bg.color = UiKit.BG
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
-	var margin := MarginContainer.new()
-	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 12)
-	add_child(margin)
-	var root := UiKit.vbox(10)
-	margin.add_child(root)
-
-	# Top: fighter panels.
-	var top := UiKit.hbox(12)
-	root.add_child(top)
-	top.add_child(_make_panel(player))
-	_round_label = UiKit.label("", 18, UiKit.MUTED)
-	_round_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_round_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(_round_label)
-	top.add_child(_make_panel(enemy))
-
-	# Middle: arena + log.
-	var mid := UiKit.hbox(12)
-	mid.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(mid)
+	_scenery = Scenery.new(_battle_scene())
+	_scenery.ground_ratio = 0.56
+	_scenery.stand_ratio = 0.735
+	add_child(_scenery)
 	_arena = Control.new()
-	_arena.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_arena.clip_contents = true
-	mid.add_child(_arena)
-	var sky := ColorRect.new()
-	sky.color = Color("#1b1f33")
-	sky.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_arena.add_child(sky)
-	var ground := ColorRect.new()
-	ground.color = Color("#2b2a24")
-	ground.anchor_top = 0.78
-	ground.anchor_right = 1.0
-	ground.anchor_bottom = 1.0
-	_arena.add_child(ground)
+	_arena.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_arena.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_arena)
 	for f in [player, enemy]:
 		var sp: Node2D
 		if f.is_player or not f.appearance.is_empty():
@@ -97,43 +85,105 @@ func _build_ui() -> void:
 			fs.shape = f.shape
 			fs.is_boss = f.is_boss
 			sp = fs
-		sp.scale = Vector2(1 if f.team == 0 else -1, 1) * (1.2 if f.is_boss and sp is PaperDoll else 1.0)
+		var k := SPRITE_SCALE * (1.2 if f.is_boss and sp is PaperDoll else 1.0)
+		sp.scale = Vector2(1 if f.team == 0 else -1, 1) * k
 		_arena.add_child(sp)
 		_sprites[f.id] = sp
 	_arena.resized.connect(_place_sprites)
 
-	var log_panel := UiKit.panel(UiKit.PANEL, 8)
-	log_panel.custom_minimum_size.x = 380
+	var margin := MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.z_index = 5   # above the dolls' layered parts (weapons/shields use z 1-2)
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 12)
+	add_child(margin)
+	var root := UiKit.vbox(8)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_child(root)
+
+	# Top: nameplates and the round banner.
+	var top := UiKit.hbox(12)
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(top)
+	top.add_child(_make_panel(player))
+	var mid_top := CenterContainer.new()
+	mid_top.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mid_top.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	top.add_child(mid_top)
+	var banner := PanelContainer.new()
+	banner.add_theme_stylebox_override("panel", UiKit._box(UiKit.WOOD, UiKit.WOOD_DARK, 3, 14, 2))
+	mid_top.add_child(banner)
+	_round_label = UiKit.label("Round 1", 22, UiKit.GOLD)
+	_round_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner.add_child(_round_label)
+	top.add_child(_make_panel(enemy))
+
+	# Middle: open field, with the chronicle (combat log) on the right.
+	var mid := UiKit.hbox(12)
+	mid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	mid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(mid)
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mid.add_child(gap)
+	var log_panel := UiKit.panel(Color(0.937, 0.886, 0.761, 0.92), 10)
+	log_panel.custom_minimum_size = Vector2(300, 0)
+	log_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	log_panel.custom_minimum_size.y = 300
 	mid.add_child(log_panel)
+	var lv := UiKit.vbox(4)
+	log_panel.add_child(lv)
+	lv.add_child(UiKit.label("Chronicle", 18, UiKit.ACCENT))
 	_log = RichTextLabel.new()
 	_log.bbcode_enabled = true
 	_log.scroll_following = true
-	_log.add_theme_font_size_override("normal_font_size", 14)
-	_log.add_theme_font_size_override("bold_font_size", 14)
-	log_panel.add_child(_log)
+	_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_log.custom_minimum_size.y = 260
+	for k in ["normal_font_size", "bold_font_size", "italics_font_size"]:
+		_log.add_theme_font_size_override(k, 14)
+	lv.add_child(_log)
 
-	# Bottom: actions + info.
-	var bottom := UiKit.panel(UiKit.PANEL, 10)
-	root.add_child(bottom)
-	var bv := UiKit.vbox(8)
-	bottom.add_child(bv)
-	_actions = GridContainer.new()
-	_actions.columns = 6
-	_actions.add_theme_constant_override("h_separation", 8)
-	_actions.add_theme_constant_override("v_separation", 8)
-	bv.add_child(_actions)
-	var info_row := UiKit.hbox(10)
-	bv.add_child(info_row)
+	# Bottom: description strip, then the wooden action bar.
+	var info_panel := UiKit.panel(Color(0.937, 0.886, 0.761, 0.95), 8)
+	root.add_child(info_panel)
 	_info = RichTextLabel.new()
 	_info.bbcode_enabled = true
 	_info.fit_content = true
-	_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_info.add_theme_font_size_override("normal_font_size", 14)
-	info_row.add_child(_info)
-	_speed_btn = UiKit.button("Speed: 1x", _cycle_speed, 110)
-	info_row.add_child(_speed_btn)
-	info_row.add_child(UiKit.button("Flee", _flee, 90))
+	_info.add_theme_font_size_override("normal_font_size", 15)
+	_info.add_theme_font_size_override("bold_font_size", 15)
+	info_panel.add_child(_info)
+	var bar := PanelContainer.new()
+	var bar_sb := UiKit._box(UiKit.WOOD_DARK, Color("#1f140a"), 4, 8, 3)
+	bar_sb.shadow_color = Color(0, 0, 0, 0.4)
+	bar_sb.shadow_size = 6
+	bar.add_theme_stylebox_override("panel", bar_sb)
+	root.add_child(bar)
+	var bar_row := UiKit.hbox(8)
+	bar.add_child(bar_row)
+	_actions = GridContainer.new()
+	_actions.columns = 10
+	_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_actions.add_theme_constant_override("h_separation", 6)
+	_actions.add_theme_constant_override("v_separation", 6)
+	bar_row.add_child(_actions)
+	var side := UiKit.vbox(4)
+	bar_row.add_child(side)
+	side.add_child(UiKit.button("Spellbook (K)", _toggle_spellbook, 130))
+	_speed_btn = UiKit.button("Speed: 1x", _cycle_speed, 130)
+	side.add_child(_speed_btn)
+	side.add_child(UiKit.button("Flee", _flee, 130))
 	_build_action_buttons()
+
+	_overlay_root = Control.new()
+	_overlay_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_overlay_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_overlay_root.z_index = 10
+	add_child(_overlay_root)
+	var paper := UiKit.paper_overlay()
+	paper.z_index = 20
+	add_child(paper)
 	_update_all()
 
 
@@ -143,31 +193,43 @@ func _cycle_speed() -> void:
 
 
 func _make_panel(f: Fighter) -> Control:
-	var p := UiKit.panel(UiKit.PANEL, 10)
+	var p := UiKit.framed_panel(8)
 	p.custom_minimum_size.x = 400
-	var v := UiKit.vbox(4)
-	p.add_child(v)
+	var row := UiKit.hbox(12)
+	p.add_child(row)
+	var medal := Control.new()
+	medal.custom_minimum_size = Vector2(70, 70)
+	medal.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	var letter := f.display_name.replace("\"", "").substr(0, 1)
+	var mcol := f.color if f.is_player else (Color("#8a3a2a") if f.is_boss else Color("#6b5a48"))
+	medal.draw.connect(func(): UiKit.draw_medallion(medal, Vector2(35, 35), 33, letter, mcol))
+	row.add_child(medal)
+	var v := UiKit.vbox(3)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(v)
 	var name_text := "%s  ·  Lv %d %s" % [f.display_name, f.level,
-		GameDB.get_db().get_class_def(f.class_id).get("name", "") if f.is_player else ("BOSS" if f.is_boss else "")]
-	var name_col := f.color.lightened(0.3) if f.is_player else (UiKit.WARN if f.is_boss else UiKit.TEXT)
-	var name_l := UiKit.label(name_text, 18, name_col)
+		GameDB.get_db().get_class_def(f.class_id).get("name", "") if f.is_player else ("· Boss" if f.is_boss else "")]
+	var name_col := UiKit.ink_tone(f.color) if f.is_player else (UiKit.BAD if f.is_boss else UiKit.TEXT)
+	var name_l := UiKit.label(name_text, 17, name_col)
+	name_l.add_theme_font_override("font", UiKit.font("title"))
 	v.add_child(name_l)
-	var hp := UiKit.bar(UiKit.HP_COLOR, 22)
+	var hp := UiKit.bar(UiKit.HP_COLOR, 20)
 	v.add_child(hp)
 	var res := UiKit.bar(UiKit.RESOURCE_COLORS.get(f.resource_type, UiKit.MUTED), 14)
 	v.add_child(res)
 	var momentum: ProgressBar = null
 	if f.uses_momentum:
-		momentum = UiKit.bar(UiKit.MOMENTUM_COLOR, 16)
+		momentum = UiKit.bar(UiKit.MOMENTUM_COLOR, 14)
 		v.add_child(momentum)
-	var charges := UiKit.label("", 15, UiKit.ACCENT)
+	var charges := UiKit.label("", 17, UiKit.ACCENT)
 	charges.visible = f.charges_max > 0
 	v.add_child(charges)
 	var status := RichTextLabel.new()
 	status.bbcode_enabled = true
 	status.fit_content = true
-	status.custom_minimum_size.y = 22
-	status.add_theme_font_size_override("normal_font_size", 13)
+	status.custom_minimum_size.y = 20
+	status.add_theme_font_size_override("normal_font_size", 14)
+	status.add_theme_font_size_override("bold_font_size", 14)
 	v.add_child(status)
 	_panels[f.id] = {"root": p, "hp": hp, "res": res, "charges": charges, "momentum": momentum, "status": status}
 	return p
@@ -176,8 +238,8 @@ func _make_panel(f: Fighter) -> Control:
 func _place_sprites() -> void:
 	var w := _arena.size.x
 	var h := _arena.size.y
-	_sprites[player.id].position = Vector2(w * 0.28, h * 0.84)
-	_sprites[enemy.id].position = Vector2(w * 0.72, h * 0.84)
+	_sprites[player.id].position = Vector2(w * 0.2, h * 0.735)
+	_sprites[enemy.id].position = Vector2(w * 0.56, h * 0.735)
 
 
 func _build_action_buttons() -> void:
@@ -189,16 +251,46 @@ func _build_action_buttons() -> void:
 		if sid not in ["defend", "use_potion"]:
 			order.append(sid)
 	order.append_array(["defend", "use_potion"])
-	var db := GameDB.get_db()
+	var normal := UiKit._box(Color("#2a1d12"), Color("#a07a3a"), 3, 4, 2)
+	var hover := UiKit._box(Color("#3a2817"), UiKit.GOLD, 3, 4, 2)
+	var pressed := UiKit._box(Color("#1b120a"), UiKit.GOLD, 3, 4, 2)
+	var disabled := UiKit._box(Color("#22180f"), Color("#5c4a30"), 3, 4, 2)
 	for i in order.size():
 		var sid: String = order[i]
-		var skill := db.get_skill(sid)
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(150, 54)
+		b.custom_minimum_size = Vector2(102, 98)
 		b.set_meta("skill_id", sid)
 		b.set_meta("hotkey", str((i + 1) % 10) if i < 10 else "")
+		b.add_theme_stylebox_override("normal", normal)
+		b.add_theme_stylebox_override("hover", hover)
+		b.add_theme_stylebox_override("pressed", pressed)
+		b.add_theme_stylebox_override("disabled", disabled)
 		b.pressed.connect(_on_action_pressed.bind(sid))
 		b.mouse_entered.connect(_show_skill_info.bind(sid))
+		var v := UiKit.vbox(0)
+		v.set_anchors_preset(Control.PRESET_FULL_RECT)
+		v.offset_top = 5
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(v)
+		var icon := SkillIcon.new(sid, 42)
+		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		v.add_child(icon)
+		var name_l := UiKit.label(GameDB.get_db().get_skill(sid).get("name", sid), 13, UiKit.BUTTON_TEXT)
+		name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_l.clip_text = true
+		name_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		name_l.custom_minimum_size.x = 96
+		v.add_child(name_l)
+		var sub_l := UiKit.label("", 12, UiKit.GOLD)
+		sub_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(sub_l)
+		var key_l := UiKit.label(b.get_meta("hotkey"), 12, UiKit.GOLD)
+		key_l.position = Vector2(6, 2)
+		key_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(key_l)
+		b.set_meta("icon", icon)
+		b.set_meta("name_label", name_l)
+		b.set_meta("sub_label", sub_l)
 		_actions.add_child(b)
 		_buttons.append(b)
 
@@ -227,7 +319,7 @@ func _update_panel(f: Fighter) -> void:
 	var db := GameDB.get_db()
 	for s in f.statuses:
 		var def := db.get_status(s["id"])
-		var col := "#e05a4f" if def.get("debuff", false) else "#5fbf6a"
+		var col := "#a3301f" if def.get("debuff", false) else "#3f6f2a"
 		var txt: String = def.get("name", s["id"])
 		if int(s["stacks"]) > 1:
 			txt += " x%d" % int(s["stacks"])
@@ -236,10 +328,10 @@ func _update_panel(f: Fighter) -> void:
 		txt += " %dt" % int(s["turns"])
 		parts.append("[color=%s]%s[/color]" % [col, txt])
 	if not f.casting.is_empty():
-		parts.push_front("[color=#f0a030][b]Winding up: %s![/b][/color]" % db.get_skill(f.casting["skill"]).get("name", ""))
+		parts.push_front("[color=#a5621a][b]Winding up: %s![/b][/color]" % db.get_skill(f.casting["skill"]).get("name", ""))
 	(p["status"] as RichTextLabel).text = "  ".join(parts)
 	var active := engine.awaiting == f
-	(p["root"] as Control).modulate = Color(1.15, 1.15, 1.15) if active else Color.WHITE
+	(p["root"] as Control).modulate = Color(1.06, 1.06, 1.0) if active else Color(0.93, 0.93, 0.93)
 
 
 func _update_buttons() -> void:
@@ -248,11 +340,10 @@ func _update_buttons() -> void:
 		var sid: String = b.get_meta("skill_id")
 		var skill := db.get_skill(sid)
 		var check := engine.can_use(player, sid)
-		var key: String = b.get_meta("hotkey")
 		var sub := ""
 		var cd := player.cooldown_left(sid)
 		if cd > 0:
-			sub = "⟳ %d" % cd
+			sub = "%d turn%s" % [cd, "" if cd == 1 else "s"]
 		elif sid == "use_potion":
 			sub = "x%d" % int(player.consumables.get("health_potion", 0))
 		else:
@@ -262,23 +353,29 @@ func _update_buttons() -> void:
 			elif cost.has("charges"):
 				sub = player.charges_name
 			elif skill.has("momentum_cost"):
-				sub = "FINISHER"
-		b.text = "%s%s\n%s" % ["[%s] " % key if key != "" else "", skill.get("name", sid), sub]
-		b.disabled = not (_waiting_input and check["ok"])
+				sub = "Finisher"
+			else:
+				sub = "Free"
+		var usable: bool = _waiting_input and check["ok"]
+		b.disabled = not usable
 		b.tooltip_text = skill.get("desc", "") + ("" if check["ok"] else "\n(%s)" % check["reason"])
+		var icon: SkillIcon = b.get_meta("icon")
+		icon.cooldown = cd
+		icon.dim = not check["ok"]
+		(b.get_meta("sub_label") as Label).text = sub
+		var name_l: Label = b.get_meta("name_label")
+		name_l.add_theme_color_override("font_color", UiKit.BUTTON_TEXT if check["ok"] else Color("#9a8b73"))
 		if skill.has("momentum_cost") and check["ok"]:
-			b.add_theme_color_override("font_color", UiKit.ACCENT)
-		else:
-			b.remove_theme_color_override("font_color")
+			name_l.add_theme_color_override("font_color", UiKit.GOLD)
 
 
 func _show_skill_info(sid: String) -> void:
 	var skill := GameDB.get_db().get_skill(sid)
 	var check := engine.can_use(player, sid)
-	var txt := "[b]%s[/b]  [color=#8e90a6]%s[/color]\n%s" % [skill.get("name", sid),
+	var txt := "[b]%s[/b]  [color=#6e5a42]%s[/color]   %s" % [skill.get("name", sid),
 		UiKit.skill_cost_text(skill, player.resource_name, player.charges_name), skill.get("desc", "")]
 	if not check["ok"]:
-		txt += "  [color=#e05a4f](%s)[/color]" % check["reason"]
+		txt += "  [color=#a3301f](%s)[/color]" % check["reason"]
 	_info.text = txt
 
 
@@ -297,7 +394,7 @@ func _log_line(text: String, color: String = "", bold: bool = false) -> void:
 
 func _run_battle() -> void:
 	_place_sprites()
-	_info.text = "[color=#8e90a6]Hover an action for details. Number keys select actions.[/color]"
+	_info.text = "[color=#6e5a42]Hover an action for details. Number keys select actions; K opens your Spellbook.[/color]"
 	await _play(engine.start())
 	while not engine.over:
 		await _play(engine.advance())
@@ -323,13 +420,60 @@ func _run_battle() -> void:
 
 
 func _on_action_pressed(sid: String) -> void:
-	if _waiting_input:
+	if _waiting_input and _spellbook == null:
 		action_chosen.emit(sid)
+
+
+# --------------------------------------------------------------------------- spellbook (view only)
+
+func _toggle_spellbook() -> void:
+	if _spellbook != null:
+		_spellbook.queue_free()
+		_spellbook = null
+		return
+	if _overlay != null:
+		return
+	_spellbook = ColorRect.new()
+	(_spellbook as ColorRect).color = Color(0.1, 0.07, 0.04, 0.55)
+	_spellbook.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_overlay_root.add_child(_spellbook)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_spellbook.add_child(center)
+	var p := UiKit.framed_panel(16)
+	p.custom_minimum_size = Vector2(1080, 620)
+	center.add_child(p)
+	var v := UiKit.vbox(8)
+	p.add_child(v)
+	var head := UiKit.hbox(12)
+	head.add_child(UiKit.label("Spellbook", 28, UiKit.ACCENT))
+	head.add_child(UiKit.label("%s · Level %d %s · view only during battle" % [Game.character.char_name, Game.character.level,
+		Game.character.class_def()["name"]], 15, UiKit.MUTED))
+	head.add_child(UiKit.spacer())
+	head.add_child(UiKit.button("Close (K)", _toggle_spellbook, 130))
+	v.add_child(head)
+	var tabs := TabContainer.new()
+	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(tabs)
+	for pair in [["Abilities", CharacterViews.abilities(Game.character, player)], ["Talents", CharacterViews.talents(Game.character)]]:
+		var scroll := ScrollContainer.new()
+		scroll.name = pair[0]
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		var content: Control = pair[1]
+		content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(content)
+		tabs.add_child(scroll)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	var ke := event as InputEventKey
-	if not _waiting_input or ke == null or not ke.pressed or ke.echo:
+	if ke == null or not ke.pressed or ke.echo:
+		return
+	if ke.keycode == KEY_K or (ke.keycode == KEY_ESCAPE and _spellbook != null):
+		_toggle_spellbook()
+		get_viewport().set_input_as_handled()
+		return
+	if not _waiting_input or _spellbook != null:
 		return
 	var key := OS.get_keycode_string(ke.keycode)
 	for b in _buttons:
@@ -351,6 +495,8 @@ func _flee() -> void:
 
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds / speed).timeout
+	while _spellbook != null:
+		await get_tree().process_frame
 
 
 func _play(events: Array) -> void:
@@ -364,12 +510,12 @@ func _play_event(ev: Dictionary) -> void:
 	match t:
 		"round_start":
 			_round_label.text = "Round %d" % int(ev["round"])
-			_log_line(ev["text"], "#6d6f86")
+			_log_line(ev["text"], LOG_COLORS["round"])
 		"turn_start":
 			_update_all()
 			return
 		"use_skill":
-			_log_line(ev["text"], "#e6e6ee", true)
+			_log_line(ev["text"], LOG_COLORS["skill"], true)
 			var actor_sp = _sprites.get(ev["actor"])
 			actor_sp.casting = false
 			if ev["actor"] != ev["target"]:
@@ -380,51 +526,51 @@ func _play_event(ev: Dictionary) -> void:
 			else:
 				await _self_cast(actor_sp)
 		"cast_start":
-			_log_line(ev["text"], "#f0a030", true)
+			_log_line(ev["text"], LOG_COLORS["windup"], true)
 			_sprites[ev["actor"]].casting = true
-			_float_text(ev["actor"], "Winding up!", UiKit.WARN, 22)
+			_float_text(ev["actor"], "Winding up!", Color("#ffc870"), 22)
 		"damage":
-			_log_line(ev["text"], "#e07a6f" if ev["target"] == player.id else "#f0d0a0")
+			_log_line(ev["text"], LOG_COLORS["hit_player"] if ev["target"] == player.id else LOG_COLORS["hit_enemy"])
 			var fsize := 30 if ev.get("crit", false) else 24
 			var txt := "%d%s" % [int(ev["amount"]), "!" if ev.get("crit", false) else ""]
 			if ev.get("blocked", false):
 				txt += " BLOCK"
 			if ev.get("deflected", false):
 				txt += " DEFLECT"
-			var col := Color("#c58cf0") if ev.get("dot", false) else (UiKit.ACCENT if ev.get("crit", false) else Color.WHITE)
+			var col := Color("#d8b4ff") if ev.get("dot", false) else (Color("#f2c14e") if ev.get("crit", false) else Color("#fff6e4"))
 			_float_text(ev["target"], txt, col, fsize if not ev.get("dot", false) else 20)
 			_hit_flash(_sprites[ev["target"]])
 		"heal":
-			_log_line(ev["text"], "#7fd08a")
-			_float_text(ev["target"], "+%d" % int(ev["amount"]), UiKit.GOOD, 26)
+			_log_line(ev["text"], LOG_COLORS["heal"])
+			_float_text(ev["target"], "+%d" % int(ev["amount"]), Color("#9be08a"), 26)
 		"status_applied":
-			_log_line(ev["text"], "#c9a0f0" if ev.get("debuff", false) else "#9fd0a8")
+			_log_line(ev["text"], LOG_COLORS["debuff"] if ev.get("debuff", false) else LOG_COLORS["buff"])
 			_float_text(ev["target"], GameDB.get_db().get_status(ev["status"]).get("name", ""),
-				UiKit.BAD if ev.get("debuff", false) else UiKit.GOOD, 16)
+				Color("#ffb0a0") if ev.get("debuff", false) else Color("#b8f0b0"), 17)
 		"status_expired":
-			_log_line(ev["text"], "#6d6f86")
+			_log_line(ev["text"], LOG_COLORS["faded"])
 		"skip":
-			_log_line(ev["text"], "#c9a0f0")
-			_float_text(ev["actor"], "Skips turn", UiKit.MUTED, 20)
+			_log_line(ev["text"], LOG_COLORS["debuff"])
+			_float_text(ev["actor"], "Skips turn", Color("#e0d4c0"), 20)
 		"interrupted":
-			_log_line(ev["text"], "#5fbf6a", true)
+			_log_line(ev["text"], LOG_COLORS["good"], true)
 			_sprites[ev["target"]].casting = false
-			_float_text(ev["target"], "Interrupted!", UiKit.GOOD, 24)
+			_float_text(ev["target"], "Interrupted!", Color("#b8f0b0"), 24)
 		"immune":
-			_log_line(ev["text"], "#e0b85a")
-			_float_text(ev["target"], "Immune", UiKit.ACCENT, 22)
+			_log_line(ev["text"], LOG_COLORS["gold"])
+			_float_text(ev["target"], "Immune", Color("#f2c14e"), 22)
 		"defeated":
-			_log_line(ev["text"], "#e05a4f", true)
+			_log_line(ev["text"], LOG_COLORS["bad"], true)
 			var sp = _sprites[ev["target"]]
 			sp.casting = false
 			sp.play_death(speed)
 		"phase":
-			_log_line(ev["text"], "#f0a030", true)
+			_log_line(ev["text"], LOG_COLORS["windup"], true)
 			_screen_flash(Color(1.0, 0.4, 0.2, 0.35))
 		"momentum_full":
-			_log_line(ev["text"], "#e0b85a", true)
+			_log_line(ev["text"], LOG_COLORS["gold"], true)
 		"battle_end":
-			_log_line(ev["text"], "#e0b85a" if engine.winner_team == 0 else "#e05a4f", true)
+			_log_line(ev["text"], LOG_COLORS["good"] if engine.winner_team == 0 else LOG_COLORS["bad"], true)
 		_:
 			_log_line(ev.get("text", ""))
 	_update_all()
@@ -440,7 +586,7 @@ func _lunge(sp, target) -> void:
 	sp.play_attack(speed)
 	var dir := signf(target.position.x - start.x)
 	var tw := create_tween()
-	tw.tween_property(sp, "position", start + Vector2(dir * 90, -6), 0.12 / speed)
+	tw.tween_property(sp, "position", start + Vector2(dir * 130, -6), 0.12 / speed)
 	tw.tween_property(sp, "position", start, 0.16 / speed)
 	await get_tree().create_timer(0.12 / speed).timeout
 
@@ -449,10 +595,10 @@ func _projectile(from, to, color: Color) -> void:
 	from.play_cast(speed)
 	var orb := Projectile.new()
 	orb.color = color.lightened(0.4)
-	orb.position = from.position + Vector2(signf(to.position.x - from.position.x) * 40, -80)
+	orb.position = from.position + Vector2(signf(to.position.x - from.position.x) * 55, -110)
 	_arena.add_child(orb)
 	var tw := create_tween()
-	tw.tween_property(orb, "position", to.position + Vector2(0, -80), 0.28 / speed)
+	tw.tween_property(orb, "position", to.position + Vector2(0, -110), 0.28 / speed)
 	await tw.finished
 	orb.queue_free()
 
@@ -471,9 +617,10 @@ func _float_text(fighter_id: String, text: String, color: Color, size: int) -> v
 	if sp == null:
 		return
 	var l := UiKit.label(text, size, color)
-	l.add_theme_color_override("font_outline_color", Color.BLACK)
-	l.add_theme_constant_override("outline_size", 6)
-	l.position = sp.position + Vector2(-30 + randf_range(-20, 20), -190 * (1.35 if sp.is_boss else 1.0))
+	l.add_theme_font_override("font", UiKit.font("title"))
+	l.add_theme_color_override("font_outline_color", Color("#1c140d"))
+	l.add_theme_constant_override("outline_size", 7)
+	l.position = sp.position + Vector2(-30 + randf_range(-20, 20), -150 * absf(sp.scale.y) * (1.2 if sp.is_boss else 1.0))
 	_arena.add_child(l)
 	var tw := create_tween()
 	tw.tween_property(l, "position:y", l.position.y - 60, 1.0 / speed)
@@ -496,19 +643,21 @@ func _screen_flash(color: Color) -> void:
 
 func _show_results(won: bool) -> void:
 	var result := Game.finish_battle(won, player)
+	if _spellbook != null:
+		_toggle_spellbook()
 	_overlay = ColorRect.new()
-	(_overlay as ColorRect).color = Color(0, 0, 0, 0.6)
+	(_overlay as ColorRect).color = Color(0.1, 0.07, 0.04, 0.55)
 	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(_overlay)
+	_overlay_root.add_child(_overlay)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_overlay.add_child(center)
-	var p := UiKit.panel(UiKit.PANEL, 24)
-	p.custom_minimum_size.x = 460
+	var p := UiKit.framed_panel(22)
+	p.custom_minimum_size.x = 480
 	center.add_child(p)
 	var v := UiKit.vbox(10)
 	p.add_child(v)
-	var title := UiKit.label("VICTORY" if won else "DEFEAT", 40, UiKit.ACCENT if won else UiKit.BAD)
+	var title := UiKit.label("Victory" if won else "Defeat", 44, UiKit.GOOD if won else UiKit.BAD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
 	if won:

@@ -85,6 +85,12 @@ func _run() -> void:
 			if actions == 3:
 				battle._show_skill_info("judgment")
 				await _shot("11_battle")
+				battle._toggle_spellbook()
+				await _shot("13_spellbook_abilities")
+				var tabs: TabContainer = battle._spellbook.find_children("*", "TabContainer", true, false)[0]
+				tabs.current_tab = 1
+				await _shot("14_spellbook_talents")
+				battle._toggle_spellbook()
 			battle._on_action_pressed(AutoPilot.choose(battle.engine, battle.player))
 		await process_frame
 		frames += 1

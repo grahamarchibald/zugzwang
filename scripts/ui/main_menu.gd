@@ -6,6 +6,9 @@ var _class_cards: Dictionary = {}
 var _name_edit: LineEdit
 var _menu_box: VBoxContainer
 var _new_game_box: VBoxContainer
+var _title_box: VBoxContainer
+var _menu_panel: PanelContainer
+var _new_panel: PanelContainer
 var _preview: PaperDoll
 var _skin_i := 0
 var _hair_i := 0
@@ -16,10 +19,7 @@ const HAIRS := ["#2a1d14", "#5a3a22", "#a0622c", "#d8b468", "#e8e4dc", "#8a2a1e"
 func _ready() -> void:
 	theme = UiKit.make_theme()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	var bg := ColorRect.new()
-	bg.color = UiKit.BG
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+	add_child(Scenery.new("menu"))
 
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -27,16 +27,25 @@ func _ready() -> void:
 	var root := UiKit.vbox(18)
 	center.add_child(root)
 
-	var title := UiKit.label("DUEL RPG", 56, UiKit.ACCENT)
+	_title_box = UiKit.vbox(2)
+	root.add_child(_title_box)
+	var title := UiKit.label("Duel RPG", 64, Color("#f8ecd0"))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	root.add_child(title)
-	var sub := UiKit.label("Chapter 1 · Ash and Harvest (V1 prototype)", 18, UiKit.MUTED)
+	title.add_theme_color_override("font_outline_color", Color("#2e2318"))
+	title.add_theme_constant_override("outline_size", 10)
+	_title_box.add_child(title)
+	var sub := UiKit.label("Chapter I · Ash and Harvest", 22, Color("#f8ecd0"))
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	root.add_child(sub)
+	sub.add_theme_color_override("font_outline_color", Color("#2e2318"))
+	sub.add_theme_constant_override("outline_size", 6)
+	_title_box.add_child(sub)
 
+	_menu_panel = UiKit.framed_panel(18)
+	_menu_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	root.add_child(_menu_panel)
 	_menu_box = UiKit.vbox(10)
 	_menu_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	root.add_child(_menu_box)
+	_menu_panel.add_child(_menu_box)
 	if SaveSystem.has_save():
 		var existing := SaveSystem.load_character()
 		var label_text := "Continue"
@@ -46,24 +55,27 @@ func _ready() -> void:
 	_menu_box.add_child(UiKit.button("New Game", _show_new_game, 360))
 	_menu_box.add_child(UiKit.button("Quit", func(): get_tree().quit(), 360))
 
-	_build_new_game(root)
-	_new_game_box.visible = false
+	_new_panel = UiKit.framed_panel(14)
+	root.add_child(_new_panel)
+	_build_new_game(_new_panel)
+	_new_panel.visible = false
+	add_child(UiKit.paper_overlay())
 
 
-func _build_new_game(root: VBoxContainer) -> void:
-	_new_game_box = UiKit.vbox(14)
+func _build_new_game(root: Control) -> void:
+	_new_game_box = UiKit.vbox(12)
 	root.add_child(_new_game_box)
-	_new_game_box.add_child(UiKit.label("Choose your class", 24))
+	_new_game_box.add_child(UiKit.label("Choose your class", 26, UiKit.ACCENT))
 	var cards := UiKit.hbox(14)
 	_new_game_box.add_child(cards)
 	var db := GameDB.get_db()
 	for cid in ["warrior", "paladin", "mage"]:
 		var def := db.get_class_def(cid)
 		var card := UiKit.panel()
-		card.custom_minimum_size = Vector2(300, 240)
+		card.custom_minimum_size = Vector2(300, 220)
 		var v := UiKit.vbox(8)
 		card.add_child(v)
-		var name_label := UiKit.label(def["name"], 24, Color(def["color"]))
+		var name_label := UiKit.label(def["name"], 24, UiKit.ink_tone(Color(def["color"])))
 		v.add_child(name_label)
 		v.add_child(UiKit.label("Resource: %s" % def["resource"]["name"], 14, UiKit.MUTED))
 		var desc := UiKit.wrap_label(def["description"], 14, UiKit.TEXT)
@@ -80,7 +92,7 @@ func _build_new_game(root: VBoxContainer) -> void:
 
 	var look_row := UiKit.hbox(10)
 	_new_game_box.add_child(look_row)
-	var holder := UiKit.panel(Color("#1b1f33"), 6)
+	var holder := UiKit.panel(Color("#cfdcd3"), 6)
 	holder.custom_minimum_size = Vector2(150, 170)
 	var stage := Control.new()
 	stage.custom_minimum_size = Vector2(140, 160)
@@ -143,13 +155,15 @@ func _update_preview() -> void:
 
 
 func _show_menu() -> void:
-	_new_game_box.visible = false
-	_menu_box.visible = true
+	_new_panel.visible = false
+	_menu_panel.visible = true
+	_title_box.visible = true
 
 
 func _show_new_game() -> void:
-	_menu_box.visible = false
-	_new_game_box.visible = true
+	_menu_panel.visible = false
+	_title_box.visible = false
+	_new_panel.visible = true
 	_name_edit.grab_focus()
 
 
@@ -158,7 +172,7 @@ func _select_class(cid: String) -> void:
 	for k in _class_cards.keys():
 		var card: PanelContainer = _class_cards[k]
 		var border := UiKit.ACCENT if k == cid else UiKit.BORDER
-		var sb := UiKit._box(UiKit.PANEL_LIGHT if k == cid else UiKit.PANEL, border, 8, 12)
+		var sb := UiKit._box(Color("#f7eedb") if k == cid else UiKit.PANEL_LIGHT, border, 4, 12)
 		sb.set_border_width_all(3 if k == cid else 1)
 		card.add_theme_stylebox_override("panel", sb)
 	_update_preview()

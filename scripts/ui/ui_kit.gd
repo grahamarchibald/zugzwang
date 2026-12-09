@@ -2,20 +2,24 @@ class_name UiKit
 extends RefCounted
 ## Shared colours, theme and small widget builders. All UI is built in code so scenes stay tiny.
 
-const BG := Color("#12121a")
-const PANEL := Color("#1d1e2a")
-const PANEL_LIGHT := Color("#282a3a")
-const BORDER := Color("#3a3d55")
-const ACCENT := Color("#e0b85a")
-const TEXT := Color("#e6e6ee")
-const MUTED := Color("#8e90a6")
-const GOOD := Color("#5fbf6a")
-const BAD := Color("#e05a4f")
-const WARN := Color("#f0a030")
-const HP_COLOR := Color("#c63c3c")
-const MOMENTUM_COLOR := Color("#e0b85a")
-const RESOURCE_COLORS := {"rage": Color("#d4541c"), "mana": Color("#3b82d6"), "energy": Color("#d9c23a")}
-const RARITY_COLORS := {"common": Color("#d0d0d6"), "rare": Color("#4a9df0"), "epic": Color("#b56cf0")}
+const BG := Color("#3a2a1c")              # dark wood behind the book/panels
+const PANEL := Color("#efe2c2")           # parchment
+const PANEL_LIGHT := Color("#e2cfa3")     # darker parchment for cards and rows
+const BORDER := Color("#5a4530")
+const ACCENT := Color("#9c3f1c")          # terracotta ink: headings, highlights
+const GOLD := Color("#e7c56f")            # gilded text on wood and dark backgrounds
+const TEXT := Color("#2e2318")            # ink
+const MUTED := Color("#6e5a42")           # sepia
+const GOOD := Color("#3f6f2a")
+const BAD := Color("#a3301f")
+const WARN := Color("#a5621a")
+const WOOD := Color("#6b4a2a")
+const WOOD_DARK := Color("#3f2a17")
+const BUTTON_TEXT := Color("#f6ead0")
+const HP_COLOR := Color("#b5362c")
+const MOMENTUM_COLOR := Color("#d9a441")
+const RESOURCE_COLORS := {"rage": Color("#c4501c"), "mana": Color("#3a6fb0"), "energy": Color("#c9a227")}
+const RARITY_COLORS := {"common": Color("#3d3226"), "rare": Color("#2a5e9e"), "epic": Color("#7a3a9e")}
 const STAT_INFO := {
 	"might": "Melee and weapon damage. +2 max HP per point. Pierces enemy block.",
 	"finesse": "Turn order and block chance.",
@@ -23,34 +27,91 @@ const STAT_INFO := {
 	"focus": "Critical strike chance and healing. Resists enemy crits.",
 }
 
+const PAPER_SHADER := """
+shader_type canvas_item;
+render_mode blend_mul;
+uniform float grain = 0.10;
+uniform float wash = 0.07;
+uniform float vignette = 0.42;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+void fragment() {
+	vec2 px = FRAGCOORD.xy;
+	float n = noise(px * 0.7) * 0.45 + noise(px * 0.09) * 0.35 + noise(px * 0.018) * 0.2;
+	float blot = noise(px * 0.0045 + vec2(3.7, 1.3)) * 0.6 + noise(px * 0.011) * 0.4;
+	vec2 uv = SCREEN_UV - 0.5;
+	float v = 1.0 - vignette * dot(uv, uv) * 1.5;
+	COLOR = vec4(vec3((1.0 - grain * n - wash * blot) * v) * vec3(1.0, 0.985, 0.95), 1.0);
+}
+"""
+
+static var _fonts: Dictionary = {}
+
+
+## Fonts: "body" (Alegreya), "bold", "italic", "title" (Cinzel). All SIL Open Font License, in assets/fonts.
+static func font(kind: String = "body") -> Font:
+	if _fonts.has(kind):
+		return _fonts[kind]
+	var file: String = {"title": "Cinzel.ttf", "italic": "Alegreya-Italic.ttf"}.get(kind, "Alegreya.ttf")
+	var weight: int = {"title": 700, "bold": 800, "italic": 500}.get(kind, 500)
+	var fv := FontVariation.new()
+	fv.base_font = load("res://assets/fonts/" + file)
+	fv.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): weight}
+	_fonts[kind] = fv
+	return fv
+
 
 static func make_theme() -> Theme:
 	var t := Theme.new()
-	t.default_font_size = 16
+	t.default_font = font("body")
+	t.default_font_size = 17
 	t.set_color("font_color", "Label", TEXT)
-	t.set_color("font_color", "Button", TEXT)
-	t.set_color("font_disabled_color", "Button", Color(MUTED, 0.7))
+	# Buttons are wooden plaques with parchment lettering.
+	t.set_color("font_color", "Button", BUTTON_TEXT)
 	t.set_color("font_hover_color", "Button", Color.WHITE)
-	t.set_stylebox("normal", "Button", _box(PANEL_LIGHT, BORDER, 6, 10))
-	t.set_stylebox("hover", "Button", _box(PANEL_LIGHT.lightened(0.12), ACCENT, 6, 10))
-	t.set_stylebox("pressed", "Button", _box(PANEL_LIGHT.darkened(0.2), ACCENT, 6, 10))
-	t.set_stylebox("disabled", "Button", _box(Color(PANEL_LIGHT, 0.5), Color(BORDER, 0.5), 6, 10))
+	t.set_color("font_pressed_color", "Button", GOLD)
+	t.set_color("font_focus_color", "Button", BUTTON_TEXT)
+	t.set_color("font_disabled_color", "Button", Color("#cbbd9f"))
+	t.set_stylebox("normal", "Button", _box(WOOD, WOOD_DARK, 3, 10, 2))
+	t.set_stylebox("hover", "Button", _box(WOOD.lightened(0.12), GOLD.darkened(0.2), 3, 10, 2))
+	t.set_stylebox("pressed", "Button", _box(WOOD_DARK, GOLD.darkened(0.2), 3, 10, 2))
+	t.set_stylebox("disabled", "Button", _box(Color("#8c7a62"), Color("#6b5b46"), 3, 10, 2))
 	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
-	t.set_stylebox("panel", "PanelContainer", _box(PANEL, BORDER, 8, 12))
-	t.set_stylebox("panel", "TabContainer", _box(PANEL, BORDER, 8, 12))
-	t.set_stylebox("normal", "LineEdit", _box(PANEL_LIGHT, BORDER, 6, 8))
+	t.set_stylebox("panel", "PanelContainer", _parchment(12))
+	t.set_stylebox("panel", "TabContainer", _parchment(14))
+	t.set_stylebox("tab_selected", "TabContainer", _tab(PANEL, BORDER))
+	t.set_stylebox("tab_unselected", "TabContainer", _tab(Color("#c9b285"), Color(BORDER, 0.7)))
+	t.set_stylebox("tab_hovered", "TabContainer", _tab(Color("#dcc89c"), BORDER))
+	t.set_color("font_selected_color", "TabContainer", ACCENT)
+	t.set_color("font_unselected_color", "TabContainer", Color("#4a3a28"))
+	t.set_color("font_hovered_color", "TabContainer", TEXT)
+	t.set_font("font", "TabContainer", font("title"))
+	t.set_font_size("font_size", "TabContainer", 16)
+	t.set_stylebox("normal", "LineEdit", _box(Color("#f7eed8"), BORDER, 3, 8, 2))
+	t.set_stylebox("focus", "LineEdit", _box(Color("#fbf4e2"), ACCENT, 3, 8, 2))
 	t.set_color("font_color", "LineEdit", TEXT)
+	t.set_color("font_placeholder_color", "LineEdit", Color(MUTED, 0.7))
+	t.set_color("caret_color", "LineEdit", TEXT)
 	t.set_color("default_color", "RichTextLabel", TEXT)
-	t.set_stylebox("panel", "TooltipPanel", _box(Color("#0e0e14"), ACCENT, 4, 8))
+	t.set_font("normal_font", "RichTextLabel", font("body"))
+	t.set_font("bold_font", "RichTextLabel", font("bold"))
+	t.set_font("italics_font", "RichTextLabel", font("italic"))
+	t.set_stylebox("panel", "TooltipPanel", _box(PANEL, BORDER, 3, 8, 2))
 	t.set_color("font_color", "TooltipLabel", TEXT)
+	t.set_font("font", "TooltipLabel", font("body"))
 	return t
 
 
-static func _box(bg: Color, border: Color, radius: int, pad: int) -> StyleBoxFlat:
+static func _box(bg: Color, border: Color, radius: int, pad: int, border_w: int = 1) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg
 	sb.border_color = border
-	sb.set_border_width_all(1)
+	sb.set_border_width_all(border_w)
 	sb.set_corner_radius_all(radius)
 	sb.content_margin_left = pad
 	sb.content_margin_right = pad
@@ -59,9 +120,61 @@ static func _box(bg: Color, border: Color, radius: int, pad: int) -> StyleBoxFla
 	return sb
 
 
+static func _parchment(pad: int, bg: Color = PANEL) -> StyleBoxFlat:
+	var sb := _box(bg, BORDER, 4, pad, 2)
+	sb.shadow_color = Color(0, 0, 0, 0.35)
+	sb.shadow_size = 6
+	sb.shadow_offset = Vector2(2, 3)
+	return sb
+
+
+static func _tab(bg: Color, border: Color) -> StyleBoxFlat:
+	var sb := _box(bg, border, 0, 14, 2)
+	sb.corner_radius_top_left = 6
+	sb.corner_radius_top_right = 6
+	sb.border_width_bottom = 0
+	return sb
+
+
+## Full-screen paper grain + vignette, multiplied over everything below it. Add it last.
+static func paper_overlay() -> ColorRect:
+	var r := ColorRect.new()
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sh := Shader.new()
+	sh.code = PAPER_SHADER
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	r.material = mat
+	return r
+
+
+## A round gilt medallion with an initial (portraits until real art exists).
+static func draw_medallion(ci: CanvasItem, center: Vector2, radius: float, letter: String, col: Color) -> void:
+	ci.draw_circle(center, radius, TEXT)
+	ci.draw_circle(center, radius - 3, Color("#c9a24f"))
+	ci.draw_circle(center, radius * 0.86, TEXT)
+	ci.draw_circle(center, radius * 0.82, col.darkened(0.25))
+	ci.draw_circle(center + Vector2(-radius * 0.2, -radius * 0.25), radius * 0.38, Color(1, 1, 1, 0.12))
+	var f := font("title")
+	var fs := int(radius * 0.85)
+	var sz := f.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
+	var at := center + Vector2(-sz.x / 2.0, sz.y * 0.32)
+	ci.draw_string_outline(f, at, letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 6, TEXT)
+	ci.draw_string(f, at, letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("#f6ead0"))
+
+
+## Darkens a bright colour (e.g. a class colour) enough to read as ink on parchment.
+static func ink_tone(c: Color) -> Color:
+	var l := c.get_luminance()
+	return c.darkened(clampf((l - 0.25) * 1.4, 0.0, 0.6)) if l > 0.3 else c
+
+
 static func label(text: String, size: int = 16, color: Color = TEXT) -> Label:
 	var l := Label.new()
 	l.text = text
+	if size >= 22:
+		l.add_theme_font_override("font", font("title"))
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
 	return l
@@ -84,8 +197,58 @@ static func button(text: String, on_press: Callable, min_width: int = 0) -> Butt
 
 static func panel(bg: Color = PANEL, pad: int = 12) -> PanelContainer:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", _box(bg, BORDER, 8, pad))
+	p.add_theme_stylebox_override("panel", _parchment(pad, bg) if bg == PANEL else _box(bg, Color(BORDER, 0.8), 3, pad, 1))
 	return p
+
+
+## A parchment panel with an inner ruled frame and corner diamonds.
+static func framed_panel(pad: int = 16) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", _parchment(pad + 6))
+	var c := Corners.new()
+	p.add_child(c)
+	return p
+
+
+class WoodBackground:
+	extends Control
+	## Dark wooden planks (a desk under the journal). Full-rect, ignores the mouse.
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_anchors_preset(Control.PRESET_FULL_RECT)
+		resized.connect(queue_redraw)
+
+	func _draw() -> void:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 42
+		var y := 0.0
+		while y < size.y:
+			var hgt := rng.randf_range(70, 110)
+			var col := Color("#4a3320").lerp(Color("#5c4029"), rng.randf())
+			draw_rect(Rect2(0, y, size.x, hgt), col)
+			for k in 7:
+				var gy := y + rng.randf_range(6, hgt - 6)
+				var x := rng.randf_range(-100, size.x * 0.5)
+				draw_line(Vector2(x, gy), Vector2(x + rng.randf_range(200, 700), gy + rng.randf_range(-3, 3)), Color(0.12, 0.07, 0.03, 0.35), 1.0, true)
+			draw_line(Vector2(0, y), Vector2(size.x, y), Color(0.08, 0.05, 0.02, 0.9), 2.0)
+			y += hgt
+
+
+class Corners:
+	extends Control
+	## Decorative inner frame for framed_panel(); sits behind the panel's real content.
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		show_behind_parent = false
+		resized.connect(queue_redraw)
+
+	func _draw() -> void:
+		var r := Rect2(Vector2(-10, -8), size + Vector2(20, 16))
+		draw_rect(r, Color(0.35, 0.27, 0.19, 0.55), false, 1.0)
+		for corner in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
+			var d := 6.0
+			draw_colored_polygon(PackedVector2Array([corner + Vector2(0, -d), corner + Vector2(d, 0), corner + Vector2(0, d),
+				corner + Vector2(-d, 0)]), Color("#9c3f1c"))
 
 
 static func vbox(sep: int = 8) -> VBoxContainer:
@@ -113,18 +276,23 @@ static func bar(fill: Color, height: int = 18) -> ProgressBar:
 	pb.custom_minimum_size.y = height
 	pb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color("#0c0c12")
-	bg.set_corner_radius_all(4)
+	bg.bg_color = Color("#3a2e24")
+	bg.border_color = TEXT
+	bg.set_border_width_all(2)
+	bg.set_corner_radius_all(2)
 	var fg := StyleBoxFlat.new()
 	fg.bg_color = fill
-	fg.set_corner_radius_all(4)
+	fg.border_color = TEXT
+	fg.set_border_width_all(2)
+	fg.set_corner_radius_all(2)
 	pb.add_theme_stylebox_override("background", bg)
 	pb.add_theme_stylebox_override("fill", fg)
-	var l := label("", 13)
+	var l := label("", 13, Color("#fbf3df"))
+	l.add_theme_font_override("font", font("bold"))
 	l.set_anchors_preset(Control.PRESET_FULL_RECT)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_color_override("font_outline_color", Color("#1c140d"))
 	l.add_theme_constant_override("outline_size", 4)
 	pb.add_child(l)
 	return pb

@@ -476,7 +476,7 @@ func patrols() -> Array:
 			if seen.has(key):
 				continue
 			seen[key] = true
-			out.append({"enemy": st["enemy"], "level": int(st.get("level", 0)), "zone": q["zone_name"]})
+			out.append({"enemy": st["enemy"], "level": int(st.get("level", 0)), "zone": q["zone_name"], "scene": st.get("scene", "")})
 	return out
 
 
