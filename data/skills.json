@@ -936,5 +936,185 @@
         "scale": 2.0
       }
     ]
+  },
+  "rock_toss": {
+    "name": "Rock Toss",
+    "desc": "Hurls a rock at your head. May stun.",
+    "target": "enemy",
+    "tags": [
+      "attack"
+    ],
+    "cost": {
+      "resource": 20
+    },
+    "cooldown": 3,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "physical",
+        "base": 4,
+        "weapon": 0.5,
+        "stat": "might",
+        "scale": 0.3
+      },
+      {
+        "type": "apply_status",
+        "status": "stun",
+        "chance": 0.3,
+        "duration": 1
+      }
+    ]
+  },
+  "pick_slam": {
+    "name": "Pick Slam",
+    "desc": "A two-handed overhead blow with a mining pick.",
+    "target": "enemy",
+    "tags": [
+      "attack"
+    ],
+    "cost": {
+      "resource": 30
+    },
+    "cooldown": 3,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "physical",
+        "weapon": 1.8,
+        "stat": "might",
+        "scale": 0.8
+      }
+    ]
+  },
+  "rouse_the_warren": {
+    "name": "Rouse the Warren",
+    "desc": "Screeches for courage: heals a little and deals 25% more damage for 3 turns.",
+    "target": "self",
+    "tags": [],
+    "cost": {
+      "resource": 30
+    },
+    "cooldown": 6,
+    "effects": [
+      {
+        "type": "heal",
+        "pct_max_hp": 0.08
+      },
+      {
+        "type": "apply_status",
+        "status": "enraged",
+        "duration": 3
+      }
+    ]
+  },
+  "twin_slash": {
+    "name": "Twin Slash",
+    "desc": "Two quick knife cuts.",
+    "target": "enemy",
+    "tags": [
+      "attack"
+    ],
+    "cost": {
+      "resource": 15
+    },
+    "cooldown": 1,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "physical",
+        "weapon": 0.75,
+        "stat": "might",
+        "scale": 0.45,
+        "hits": 2
+      }
+    ]
+  },
+  "envenom": {
+    "name": "Envenom",
+    "desc": "A cut from a poisoned blade.",
+    "target": "enemy",
+    "tags": [
+      "attack"
+    ],
+    "cost": {
+      "resource": 20
+    },
+    "cooldown": 3,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "physical",
+        "weapon": 0.6,
+        "stat": "might",
+        "scale": 0.3
+      },
+      {
+        "type": "apply_status",
+        "status": "poison",
+        "duration": 3,
+        "base": 5,
+        "stat": "focus",
+        "scale": 0.5
+      }
+    ]
+  },
+  "blight_touch": {
+    "name": "Blight Touch",
+    "desc": "A straw hand full of grey rot. Poisons for 3 turns.",
+    "target": "enemy",
+    "tags": [
+      "spell"
+    ],
+    "cost": {
+      "resource": 15
+    },
+    "cooldown": 2,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "magic",
+        "base": 8,
+        "stat": "arcana",
+        "scale": 0.6
+      },
+      {
+        "type": "apply_status",
+        "status": "poison",
+        "duration": 3,
+        "base": 4,
+        "stat": "arcana",
+        "scale": 0.4
+      }
+    ]
+  },
+  "scythe_sweep": {
+    "name": "Scythe Sweep",
+    "desc": "A wide, desperate swing with a harvest scythe.",
+    "target": "enemy",
+    "tags": [
+      "attack"
+    ],
+    "cost": {
+      "resource": 30
+    },
+    "cooldown": 3,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "physical",
+        "weapon": 1.7,
+        "stat": "might",
+        "scale": 0.8
+      },
+      {
+        "type": "apply_status",
+        "status": "bleed",
+        "chance": 0.3,
+        "duration": 3,
+        "base": 3,
+        "stat": "might",
+        "scale": 0.3
+      }
+    ]
   }
 }

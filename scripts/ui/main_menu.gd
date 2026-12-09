@@ -6,6 +6,11 @@ var _class_cards: Dictionary = {}
 var _name_edit: LineEdit
 var _menu_box: VBoxContainer
 var _new_game_box: VBoxContainer
+var _preview: PaperDoll
+var _skin_i := 0
+var _hair_i := 0
+const SKINS := ["#f1d2b6", "#e8c39e", "#c99872", "#9a6a46", "#6e4a30"]
+const HAIRS := ["#2a1d14", "#5a3a22", "#a0622c", "#d8b468", "#e8e4dc", "#8a2a1e"]
 
 
 func _ready() -> void:
@@ -25,7 +30,7 @@ func _ready() -> void:
 	var title := UiKit.label("DUEL RPG", 56, UiKit.ACCENT)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(title)
-	var sub := UiKit.label("Chapter 0 · The Westbrook Road (V1 prototype)", 18, UiKit.MUTED)
+	var sub := UiKit.label("Chapter 1 · Ash and Harvest (V1 prototype)", 18, UiKit.MUTED)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(sub)
 
@@ -55,7 +60,7 @@ func _build_new_game(root: VBoxContainer) -> void:
 	for cid in ["warrior", "paladin", "mage"]:
 		var def := db.get_class_def(cid)
 		var card := UiKit.panel()
-		card.custom_minimum_size = Vector2(300, 260)
+		card.custom_minimum_size = Vector2(300, 240)
 		var v := UiKit.vbox(8)
 		card.add_child(v)
 		var name_label := UiKit.label(def["name"], 24, Color(def["color"]))
@@ -73,8 +78,34 @@ func _build_new_game(root: VBoxContainer) -> void:
 		cards.add_child(card)
 		_class_cards[cid] = card
 
+	var look_row := UiKit.hbox(10)
+	_new_game_box.add_child(look_row)
+	var holder := UiKit.panel(Color("#1b1f33"), 6)
+	holder.custom_minimum_size = Vector2(150, 170)
+	var stage := Control.new()
+	stage.custom_minimum_size = Vector2(140, 160)
+	holder.add_child(stage)
+	_preview = PaperDoll.new({})
+	_preview.position = Vector2(70, 152)
+	stage.add_child(_preview)
+	look_row.add_child(holder)
+	var look_opts := UiKit.vbox(8)
+	look_opts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	look_row.add_child(look_opts)
+	look_opts.add_child(UiKit.label("Appearance", 18))
+	for spec in [["Skin", "skin"], ["Hair", "hair"]]:
+		var r := UiKit.hbox(8)
+		var l := UiKit.label(spec[0], 15, UiKit.MUTED)
+		l.custom_minimum_size.x = 50
+		r.add_child(l)
+		r.add_child(UiKit.button("<", _cycle_look.bind(spec[1], -1), 40))
+		r.add_child(UiKit.button(">", _cycle_look.bind(spec[1], 1), 40))
+		look_opts.add_child(r)
+	look_opts.add_child(UiKit.wrap_label("Your gear shows on your character: equip a new weapon, shield or armor and your look changes.", 13))
+
+	look_opts.add_child(UiKit.spacer())
 	var row := UiKit.hbox(10)
-	_new_game_box.add_child(row)
+	look_opts.add_child(row)
 	row.add_child(UiKit.label("Name:"))
 	_name_edit = LineEdit.new()
 	_name_edit.placeholder_text = "Hero"
@@ -85,10 +116,30 @@ func _build_new_game(root: VBoxContainer) -> void:
 	if SaveSystem.has_save():
 		row.add_child(UiKit.label("Starting a new game replaces your save.", 13, UiKit.WARN))
 	var buttons := UiKit.hbox(10)
-	_new_game_box.add_child(buttons)
+	look_opts.add_child(buttons)
 	buttons.add_child(UiKit.button("Back", _show_menu, 160))
 	buttons.add_child(UiKit.button("Begin adventure", _start, 240))
 	_select_class("warrior")
+
+
+func _cycle_look(which: String, dir: int) -> void:
+	if which == "skin":
+		_skin_i = posmod(_skin_i + dir, SKINS.size())
+	else:
+		_hair_i = posmod(_hair_i + dir, HAIRS.size())
+	_update_preview()
+
+
+func _look() -> Dictionary:
+	return {"skin": SKINS[_skin_i], "hair": HAIRS[_hair_i]}
+
+
+func _update_preview() -> void:
+	if _preview == null:
+		return
+	var tmp := CharacterData.create("Preview", _selected_class)
+	tmp.appearance = _look()
+	_preview.set_appearance(tmp.doll_appearance())
 
 
 func _show_menu() -> void:
@@ -110,8 +161,9 @@ func _select_class(cid: String) -> void:
 		var sb := UiKit._box(UiKit.PANEL_LIGHT if k == cid else UiKit.PANEL, border, 8, 12)
 		sb.set_border_width_all(3 if k == cid else 1)
 		card.add_theme_stylebox_override("panel", sb)
+	_update_preview()
 
 
 func _start() -> void:
 	var n := _name_edit.text.strip_edges()
-	Game.new_game(n if n != "" else "Hero", _selected_class)
+	Game.new_game(n if n != "" else "Hero", _selected_class, _look())

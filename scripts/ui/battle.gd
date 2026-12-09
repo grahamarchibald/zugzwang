@@ -16,7 +16,7 @@ var enemy_id: String
 var speed := 1.0
 
 var _arena: Control
-var _sprites: Dictionary = {}   # fighter id -> FighterSprite
+var _sprites: Dictionary = {}   # fighter id -> PaperDoll (humanoids) or FighterSprite (creatures)
 var _panels: Dictionary = {}    # fighter id -> {root, name, hp, res, charges, momentum, status}
 var _log: RichTextLabel
 var _actions: GridContainer
@@ -36,7 +36,7 @@ func _ready() -> void:
 		Game.goto_menu()
 		return
 	player = Game.character.to_fighter(0, "p1")
-	enemy = Fighter.from_enemy(GameDB.get_db().get_enemy(enemy_id), 1, "e1")
+	enemy = Fighter.from_enemy(GameDB.get_db().get_enemy(enemy_id), 1, "e1", Game.current_enemy_level)
 	engine = BattleEngine.new([player, enemy], Game.rng.randi())
 	_build_ui()
 	_run_battle.call_deferred()
@@ -86,12 +86,18 @@ func _build_ui() -> void:
 	ground.anchor_bottom = 1.0
 	_arena.add_child(ground)
 	for f in [player, enemy]:
-		var sp := FighterSprite.new()
-		sp.body_color = f.color
-		sp.shape = f.shape if not f.is_player else "humanoid"
-		sp.class_id = f.class_id
-		sp.is_boss = f.is_boss
-		sp.scale.x = 1 if f.team == 0 else -1
+		var sp: Node2D
+		if f.is_player or not f.appearance.is_empty():
+			var doll := PaperDoll.new(f.appearance)
+			doll.is_boss = f.is_boss
+			sp = doll
+		else:
+			var fs := FighterSprite.new()
+			fs.body_color = f.color
+			fs.shape = f.shape
+			fs.is_boss = f.is_boss
+			sp = fs
+		sp.scale = Vector2(1 if f.team == 0 else -1, 1) * (1.2 if f.is_boss and sp is PaperDoll else 1.0)
 		_arena.add_child(sp)
 		_sprites[f.id] = sp
 	_arena.resized.connect(_place_sprites)
@@ -364,7 +370,7 @@ func _play_event(ev: Dictionary) -> void:
 			return
 		"use_skill":
 			_log_line(ev["text"], "#e6e6ee", true)
-			var actor_sp: FighterSprite = _sprites.get(ev["actor"])
+			var actor_sp = _sprites.get(ev["actor"])
 			actor_sp.casting = false
 			if ev["actor"] != ev["target"]:
 				if ev.get("melee", false):
@@ -375,7 +381,7 @@ func _play_event(ev: Dictionary) -> void:
 				await _self_cast(actor_sp)
 		"cast_start":
 			_log_line(ev["text"], "#f0a030", true)
-			(_sprites[ev["actor"]] as FighterSprite).casting = true
+			_sprites[ev["actor"]].casting = true
 			_float_text(ev["actor"], "Winding up!", UiKit.WARN, 22)
 		"damage":
 			_log_line(ev["text"], "#e07a6f" if ev["target"] == player.id else "#f0d0a0")
@@ -402,17 +408,16 @@ func _play_event(ev: Dictionary) -> void:
 			_float_text(ev["actor"], "Skips turn", UiKit.MUTED, 20)
 		"interrupted":
 			_log_line(ev["text"], "#5fbf6a", true)
-			(_sprites[ev["target"]] as FighterSprite).casting = false
+			_sprites[ev["target"]].casting = false
 			_float_text(ev["target"], "Interrupted!", UiKit.GOOD, 24)
 		"immune":
 			_log_line(ev["text"], "#e0b85a")
 			_float_text(ev["target"], "Immune", UiKit.ACCENT, 22)
 		"defeated":
 			_log_line(ev["text"], "#e05a4f", true)
-			var sp: FighterSprite = _sprites[ev["target"]]
+			var sp = _sprites[ev["target"]]
 			sp.casting = false
-			var tw := create_tween()
-			tw.tween_property(sp, "modulate:a", 0.25, 0.6 / speed)
+			sp.play_death(speed)
 		"phase":
 			_log_line(ev["text"], "#f0a030", true)
 			_screen_flash(Color(1.0, 0.4, 0.2, 0.35))
@@ -430,8 +435,9 @@ func _play_event(ev: Dictionary) -> void:
 
 # --------------------------------------------------------------------------- animation helpers
 
-func _lunge(sp: FighterSprite, target: FighterSprite) -> void:
-	var start := sp.position
+func _lunge(sp, target) -> void:
+	var start: Vector2 = sp.position
+	sp.play_attack(speed)
 	var dir := signf(target.position.x - start.x)
 	var tw := create_tween()
 	tw.tween_property(sp, "position", start + Vector2(dir * 90, -6), 0.12 / speed)
@@ -439,7 +445,8 @@ func _lunge(sp: FighterSprite, target: FighterSprite) -> void:
 	await get_tree().create_timer(0.12 / speed).timeout
 
 
-func _projectile(from: FighterSprite, to: FighterSprite, color: Color) -> void:
+func _projectile(from, to, color: Color) -> void:
+	from.play_cast(speed)
 	var orb := Projectile.new()
 	orb.color = color.lightened(0.4)
 	orb.position = from.position + Vector2(signf(to.position.x - from.position.x) * 40, -80)
@@ -450,24 +457,17 @@ func _projectile(from: FighterSprite, to: FighterSprite, color: Color) -> void:
 	orb.queue_free()
 
 
-func _self_cast(sp: FighterSprite) -> void:
-	var tw := create_tween()
-	tw.tween_property(sp, "flash", 0.6, 0.1 / speed)
-	tw.tween_property(sp, "flash", 0.0, 0.2 / speed)
-	await tw.finished
+func _self_cast(sp) -> void:
+	sp.play_cast(speed)
+	await get_tree().create_timer(0.3 / speed).timeout
 
 
-func _hit_flash(sp: FighterSprite) -> void:
-	var start := sp.position
-	var tw := create_tween()
-	tw.tween_property(sp, "flash", 0.9, 0.05 / speed)
-	tw.parallel().tween_property(sp, "position", start + Vector2(6, 0), 0.05 / speed)
-	tw.tween_property(sp, "flash", 0.0, 0.2 / speed)
-	tw.parallel().tween_property(sp, "position", start, 0.1 / speed)
+func _hit_flash(sp) -> void:
+	sp.play_hit(speed)
 
 
 func _float_text(fighter_id: String, text: String, color: Color, size: int) -> void:
-	var sp: FighterSprite = _sprites.get(fighter_id)
+	var sp = _sprites.get(fighter_id)
 	if sp == null:
 		return
 	var l := UiKit.label(text, size, color)
@@ -530,8 +530,11 @@ func _show_results(won: bool) -> void:
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(buttons)
 	if not won:
-		buttons.add_child(UiKit.button("Retry", func(): Game.start_battle(enemy_id), 140))
-	buttons.add_child(UiKit.button("Return to camp", func(): Game.goto_hub(), 180))
+		buttons.add_child(UiKit.button("Retry", Game.retry_battle, 140))
+	if won and result.get("story", false):
+		buttons.add_child(UiKit.button("Continue story", Game.resume_story, 200))
+	else:
+		buttons.add_child(UiKit.button("Return to camp", Game.goto_hub, 180))
 
 
 class Projectile:

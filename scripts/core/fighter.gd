@@ -57,6 +57,10 @@ var casting: Dictionary = {}
 var ai_rules: Array = []
 var phases: Array = []
 var phases_triggered: Dictionary = {}
+## Extra damage taken by kind, e.g. {"holy": 0.25} for undead.
+var weaknesses: Dictionary = {}
+## Paper-doll look for humanoids (see PaperDoll.appearance_from_*).
+var appearance: Dictionary = {}
 
 
 func is_alive() -> bool:
@@ -135,26 +139,30 @@ func action_ids() -> Array:
 	return out
 
 
-static func from_enemy(def: Dictionary, p_team: int, fighter_id: String) -> Fighter:
+## Per-level scaling used when an enemy is fought above or below its authored level.
+const LEVEL_HP_SCALE := 0.12
+const LEVEL_STAT_SCALE := 0.08
+
+
+static func from_enemy(def: Dictionary, p_team: int, fighter_id: String, at_level: int = 0) -> Fighter:
+	var base_level := int(def.get("level", 1))
+	var lvl := at_level if at_level > 0 else base_level
+	var d := float(lvl - base_level)
+	var hp_mult := maxf(0.4, 1.0 + LEVEL_HP_SCALE * d)
+	var stat_mult := maxf(0.5, 1.0 + LEVEL_STAT_SCALE * d)
 	var f := Fighter.new()
 	f.id = fighter_id
 	f.display_name = def.get("name", "Enemy")
 	f.team = p_team
 	f.is_player = false
-	f.level = int(def.get("level", 1))
+	f.level = lvl
 	f.shape = def.get("shape", "humanoid")
 	f.color = Color(def.get("color", "#999999"))
 	f.is_boss = bool(def.get("boss", false))
-	f.stats = {
-		"might": float(def.get("might", 5)),
-		"finesse": float(def.get("finesse", 5)),
-		"arcana": float(def.get("arcana", 5)),
-		"focus": float(def.get("focus", 5)),
-		"armor": float(def.get("armor", 0)),
-		"ward": float(def.get("ward", 0)),
-		"crit": 0.0, "block": 0.0, "deflect": 0.0,
-	}
-	f.max_hp = int(def.get("hp", 100))
+	f.stats = {"crit": 0.0, "block": 0.0, "deflect": 0.0}
+	for k in ["might", "finesse", "arcana", "focus", "armor", "ward"]:
+		f.stats[k] = roundf(float(def.get(k, 5 if k in ["might", "finesse", "arcana", "focus"] else 0)) * stat_mult)
+	f.max_hp = int(round(float(def.get("hp", 100)) * hp_mult))
 	f.hp = f.max_hp
 	var res: Dictionary = def.get("resource", {})
 	f.resource_type = "energy"
@@ -164,9 +172,18 @@ static func from_enemy(def: Dictionary, p_team: int, fighter_id: String) -> Figh
 	f.resource_regen = float(res.get("regen", 10))
 	f.defend_gain = 10.0
 	var weapon: Dictionary = def.get("weapon", {})
-	f.weapon_damage = float(weapon.get("damage", 5))
+	f.weapon_damage = float(weapon.get("damage", 5)) * stat_mult
 	f.weapon_stat = weapon.get("stat", "might")
 	f.skills = (def.get("skills", ["strike"]) as Array).duplicate()
 	f.ai_rules = (def.get("ai", []) as Array).duplicate(true)
 	f.phases = (def.get("phases", []) as Array).duplicate(true)
+	f.weaknesses = (def.get("weak_to", {}) as Dictionary).duplicate()
+	f.appearance = (def.get("appearance", {}) as Dictionary).duplicate(true)
 	return f
+
+
+## XP and credits for beating `def` at `at_level` (scaled like the stats).
+static func scaled_rewards(def: Dictionary, at_level: int) -> Dictionary:
+	var d := float(at_level - int(def.get("level", 1))) if at_level > 0 else 0.0
+	var mult := maxf(0.4, 1.0 + 0.25 * d)
+	return {"xp": int(round(float(def.get("xp", 0)) * mult)), "credits": int(round(float(def.get("credits", 0)) * mult))}

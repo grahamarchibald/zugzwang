@@ -120,9 +120,19 @@ tome = Arcana/Mana), **Armor** (plate: Warrior/Paladin; cloth: Mage; some drops 
 Items have a level requirement, allowed classes, base numbers (damage + scaling stat, armor, ward), stat bonuses and a rarity
 (common / rare / epic). V1 has fixed stats; random bonus stats come later.
 
+**Paper doll:** characters are cutout rigs (`scripts/ui/paper_doll.gd`): legs, torso, head, two arms, a weapon and an
+off-hand, each a separately drawn part with its own pivot, so attacks swing the arm and gear is visible. The look comes from
+gear (`CharacterData.doll_appearance()`): armor type and color, a helm chosen by armor type, the weapon shape (sword, mace, club,
+dagger, scythe, staff, wand), the off-hand (shield, tome, dagger), plus skin and hair picked at character creation.
+Humanoid enemies give an `appearance` block in `enemies.json` and use the same rig. Creatures (beasts, golems, Burrowkin,
+scarecrows) use simple drawn shapes (`fighter_sprite.gd`). Real art can replace the drawn parts one by one later.
+
 ## 8. Enemies and AI
 Enemies are fighters built from `enemies.json` with the same stat system as players. The AI is an **ordered rule list**
 (`{"use": skill, "if": [conditions]}`), with **best expected damage** as the fallback.
+**Level scaling:** a story step can fight an enemy at a level other than its base level. Each level up adds +12% HP and
++8% stats, weapon damage and armor; XP and credits rise 25% per level. **Weaknesses** (`weak_to`, e.g. holy +25% vs the
+undead) multiply damage of that kind after mitigation.
 Conditions: `self_hp_below/above, target_hp_below, target_has/lacks_status, self_has/lacks_status, chance,
 target_casting, self_resource_above, turn_at_least`.
 **Phases:** at an HP threshold a boss gains skills, gets new AI rules and announces it in a line of story text.
@@ -130,13 +140,41 @@ target_casting, self_resource_above, turn_at_least`.
 ## 9. Progression and economy
 - XP to next level = `60 × L + 20 × L²`. XP from enemies far below your level is reduced, down to a minimum of 25%.
 - **Each level:** +3 stat points (free respec), +1 talent point, class growth, new skills at set levels.
-- **Rewards:** XP, credits, loot (per-enemy drop table, filtered by class).
+- **Rewards:** quest rewards (XP, credits, items) give most of the XP; battles add XP, credits and loot (per-enemy drop
+  table, filtered by class). Doing every quest keeps you at the recommended level; the critical path alone leaves you about one
+  level under for the last fights of each zone.
+- **Patrols:** every story battle you've won can be replayed from the Patrols tab, for XP, credits and loot.
 - **Credits:** saved in V1; the shop arrives in V2. **No premium currency, ever.**
 - V1 level cap is **10**; the final cap is **30**.
 
-## 10. Story layer (V2+)
-Chapters are lists of nodes: dialogue → battle → choice → reward. Dialogue is JSON (speaker, line, portrait,
-optional branches setting flags). V1 has a linear encounter ladder in place of the story.
+## 10. Story
+All story content is in `data/story.json`: speakers (name, color) and chapters → zones → quests → steps.
+- **Step types:** `dialogue` (lines from speakers), `battle` (enemy + level), `choice` (options that set flags, give credits and
+  have follow-up lines), `reward` (XP, credits, items, optional flag).
+- **Unlocking:** `requires` (all of these quests done) or `requires_any` (at least one). Branches are two quests that share
+  a prerequisite and both unlock the next quest; you can do either or both.
+- **Flags:** choices and rewards set flags; any line can have `if_flag` / `unless_flag`, so later dialogue remembers what you did.
+  `{name}` and `{class}` in a line are filled in.
+- **Screens:** the hub's Story tab is the quest log (status, giver, level, next step). The story scene plays dialogue with a
+  typewriter effect and portraits, shows choices, starts battles ("Continue story" after a win) and shows rewards.
+
+### Chapter 1: Ash and Harvest (levels 1–10)
+An original story in a classic "first zone" shape: a quiet farm valley, small vermin, bandits, then something darker underneath.
+
+**Thornvale (L1–5).** Ashford Priory and the village of Millbrook, kept by the Vale Wardens.
+1. *Trouble at the Priory*: Burrowkin (small tunnel critters) are stealing lamp oil. 2. *The Dig Site*. 3. *Into the
+Hollowdeep*: the Tunnel-boss says grey-robes are singing under the old stones, driving the Burrowkin up toward the light.
+4. *Report to Millbrook*: Reeve Maren Ashby has her own trouble: the Red Lantern gang is robbing the east road.
+5. **Branch A**: *Seed for the Spring*: get farmer Oswin Tull's seed grain back from a Red Lantern Captain (reward: the
+Captain's mace). **Branch B**: *Bounty: Two-Knife Jory*: hunt down the gang's lieutenant, then **choose**: bring him in alive
+or collect the bounty. 6. *The Road to the Dustreach*: the grain shipments have stopped; the dialogue changes with which
+branches you did.
+
+**The Dustreach (L5–10).** Dry farmland to the east, where the harvest failed.
+7. *Greyfield*: help Edda Marsh against dust jackals. 8. *Things in the Wheat*: blighted scarecrows walking at night (weak to
+holy). 9. *Hungry Men*: the "raiders" are a starving family; **choose** to let Cael Callow go with grain or hand him to the
+Wardens. 10. *The Sunken Hollow*: a stone golem and the Ashen Choir (the grey-robes). 11. *The Maddened Beast* (optional:
+a dire bear, rewards a trinket) and *The Cinder Magus*. 12. *The Choir Crypt*: the Grave Warden, the end of Chapter 1.
 
 ## 11. Data model
 ```
@@ -148,7 +186,12 @@ EffectDef    damage{kind,base,weapon,stat,scale,hits,per_charge,crit_if_target_s
              resource{amount} | resource_pct{pct} | defend_regain | charges{amount}
 StatusDef    { name, kind, debuff, stacking(refresh|stack), max_stacks, on_max, stat, pct, per_stack, damage_kind }
 ItemDef      { name, slot, type, rarity, level, classes[], damage, scaling, armor, ward, stats{} }
-EnemyDef     { name, level, shape, color, hp, stats…, weapon{}, resource{}, skills[], ai[], phases[], xp, credits, loot[] }
-Character    { name, class_id, level, xp, credits, stat_alloc{}, talents{}, equipped{}, inventory{}, victories{} }
+EnemyDef     { name, level, shape, color, appearance?{}, weak_to?{}, hp, stats…, weapon{}, resource{}, skills[], ai[],
+               phases[], xp, credits, loot[] }
+QuestDef     { id, name, giver, level, summary, requires[], requires_any[], branch?, steps[] }
+StepDef      dialogue{lines[{speaker,text,if_flag?,unless_flag?}]} | battle{enemy,level,intro} |
+             choice{prompt,options[{text,set_flag?,credits?,lines[]}]} | reward{xp,credits,items[],set_flag?}
+Character    { name, class_id, level, xp, credits, stat_alloc{}, talents{}, equipped{}, inventory{}, victories{},
+               quest_steps{}, quests_done[], flags{}, appearance{skin,hair} }
 Fighter      runtime battle copy: hp, resource, charges, momentum, statuses[], cooldowns{}, casting{}
 ```

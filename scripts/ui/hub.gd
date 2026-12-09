@@ -1,5 +1,5 @@
 extends Control
-## Camp / hub between battles: Adventure, Character, Talents, Equipment, Abilities.
+## Camp / hub between battles: Story (quest log), Patrols, Character, Talents, Equipment, Abilities.
 
 var _tabs: TabContainer
 var _header: HBoxContainer
@@ -30,7 +30,7 @@ func _ready() -> void:
 	_tabs = TabContainer.new()
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(_tabs)
-	for tab_name in ["Adventure", "Character", "Talents", "Equipment", "Abilities"]:
+	for tab_name in ["Story", "Patrols", "Character", "Talents", "Equipment", "Abilities"]:
 		var scroll := ScrollContainer.new()
 		scroll.name = tab_name
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -40,15 +40,16 @@ func _ready() -> void:
 
 func refresh() -> void:
 	_build_header()
-	_fill_tab("Adventure", _build_adventure())
+	_fill_tab("Story", _build_story())
+	_fill_tab("Patrols", _build_patrols())
 	_fill_tab("Character", _build_character())
 	_fill_tab("Talents", _build_talents())
 	_fill_tab("Equipment", _build_equipment())
 	_fill_tab("Abilities", _build_abilities())
 	var stat_pts := c.stat_points_unspent()
 	var tal_pts := c.talent_points_unspent()
-	_tabs.set_tab_title(1, "Character (%d)" % stat_pts if stat_pts > 0 else "Character")
-	_tabs.set_tab_title(2, "Talents (%d)" % tal_pts if tal_pts > 0 else "Talents")
+	_tabs.set_tab_title(2, "Character (%d)" % stat_pts if stat_pts > 0 else "Character")
+	_tabs.set_tab_title(3, "Talents (%d)" % tal_pts if tal_pts > 0 else "Talents")
 	Game.save()
 
 
@@ -117,40 +118,116 @@ func _on_equip(item_id: String) -> void:
 	refresh()
 
 
-# --------------------------------------------------------------------------- Adventure
+# --------------------------------------------------------------------------- Story (quest log)
 
-func _build_adventure() -> Control:
-	var box := UiKit.vbox(8)
-	box.add_child(UiKit.wrap_label("Defeat each foe to unlock the next. You can re-fight anything you have unlocked for XP and loot. Your HP is restored after every battle; potions are not.", 14))
+const STATUS_LABELS := {"available": ["NEW", UiKit.ACCENT], "in_progress": ["IN PROGRESS", UiKit.WARN],
+	"done": ["DONE", UiKit.GOOD], "locked": ["LOCKED", UiKit.MUTED]}
+
+
+func _build_story() -> Control:
 	var db := GameDB.get_db()
-	for i in db.encounters.size():
-		var enc: Dictionary = db.encounters[i]
-		var enemy := db.get_enemy(enc["enemy"])
-		var unlocked := c.is_encounter_unlocked(i)
-		var wins := int(c.victories.get(enc["enemy"], 0))
-		var row_panel := UiKit.panel(UiKit.PANEL_LIGHT if unlocked else UiKit.PANEL, 10)
-		var row := UiKit.hbox(14)
-		row_panel.add_child(row)
-		var info := UiKit.vbox(2)
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		info.add_child(UiKit.label("%d. %s" % [i + 1, enc["zone"]], 13, UiKit.MUTED))
-		var name_color := UiKit.WARN if enemy.get("boss", false) else UiKit.TEXT
-		info.add_child(UiKit.label(enemy["name"] if unlocked else "???", 19, name_color if unlocked else UiKit.MUTED))
-		if unlocked:
-			info.add_child(UiKit.wrap_label(enemy.get("description", ""), 13))
-		row.add_child(info)
-		var lvl := int(enemy["level"])
-		var lvl_color := UiKit.GOOD if lvl < c.level else (UiKit.TEXT if lvl == c.level else (UiKit.WARN if lvl == c.level + 1 else UiKit.BAD))
-		var meta := UiKit.vbox(2)
-		meta.custom_minimum_size.x = 110
-		meta.add_child(UiKit.label("Level %d" % lvl, 16, lvl_color))
-		meta.add_child(UiKit.label("Won: %d" % wins, 13, UiKit.MUTED))
-		row.add_child(meta)
-		var btn := UiKit.button("Fight" if unlocked else "Locked", Game.start_battle.bind(enc["enemy"]), 110)
-		btn.disabled = not unlocked
+	var box := UiKit.vbox(8)
+	for chapter in db.story.get("chapters", []):
+		box.add_child(UiKit.label(chapter["name"], 22, UiKit.ACCENT))
+		for zone in chapter.get("zones", []):
+			var statuses: Array = zone["quests"].map(func(q): return c.quest_status(q["id"]))
+			var zone_open: bool = statuses.any(func(st): return st != "locked")
+			var zp := UiKit.panel(UiKit.PANEL_LIGHT if zone_open else UiKit.PANEL, 12)
+			var zv := UiKit.vbox(6)
+			zp.add_child(zv)
+			var zh := UiKit.hbox(10)
+			zh.add_child(UiKit.label(zone["name"], 20, UiKit.TEXT if zone_open else UiKit.MUTED))
+			zh.add_child(UiKit.label("Levels %s" % zone.get("levels", ""), 14, UiKit.MUTED))
+			zv.add_child(zh)
+			if not zone_open:
+				zv.add_child(UiKit.wrap_label("Locked: continue the story to travel here.", 13))
+				box.add_child(zp)
+				continue
+			zv.add_child(UiKit.wrap_label(zone.get("description", ""), 13))
+			for q in zone["quests"]:
+				zv.add_child(_quest_row(q))
+			box.add_child(zp)
+	return box
+
+
+func _quest_row(q: Dictionary) -> Control:
+	var db := GameDB.get_db()
+	var status := c.quest_status(q["id"])
+	var row := UiKit.hbox(12)
+	var tag: Array = STATUS_LABELS[status]
+	var tag_l := UiKit.label(tag[0], 12, tag[1])
+	tag_l.custom_minimum_size.x = 92
+	row.add_child(tag_l)
+	var v := UiKit.vbox(2)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var title: String = q["name"]
+	if q.has("branch"):
+		title += "  (Branch %s)" % q["branch"]
+	if q.get("optional", false):
+		title += "  (Optional)"
+	v.add_child(UiKit.label(title, 17, UiKit.TEXT if status != "locked" else UiKit.MUTED))
+	var giver: String = db.get_speaker(q.get("giver", "")).get("name", "")
+	var meta := "Lv %d · %s" % [int(q.get("level", 1)), giver]
+	if status == "locked":
+		var reqs: Array = q.get("requires", []) + q.get("requires_any", [])
+		meta += " · Requires: " + (" or " if q.has("requires_any") else ", ").join(reqs.map(func(r): return db.get_quest(r).get("name", r)))
+	v.add_child(UiKit.label(meta, 12, UiKit.MUTED))
+	if status != "locked":
+		v.add_child(UiKit.wrap_label(q.get("summary", ""), 13, UiKit.TEXT))
+	if status == "in_progress":
+		v.add_child(UiKit.label("Next: " + _step_hint(c.current_step(q["id"])), 13, UiKit.WARN))
+	row.add_child(v)
+	if status in ["available", "in_progress"]:
+		var btn := UiKit.button("Begin" if status == "available" else "Continue", Game.start_quest.bind(q["id"]), 110)
 		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(btn)
-		box.add_child(row_panel)
+	return row
+
+
+func _step_hint(step: Dictionary) -> String:
+	match step.get("type", ""):
+		"battle":
+			var e := GameDB.get_db().get_enemy(step["enemy"])
+			return "fight %s (Lv %d)" % [e.get("name", "?"), int(step.get("level", e.get("level", 1)))]
+		"choice":
+			return "make a decision"
+		"reward":
+			return "claim your reward"
+		_:
+			return "talk"
+
+
+# --------------------------------------------------------------------------- Patrols
+
+func _build_patrols() -> Control:
+	var db := GameDB.get_db()
+	var box := UiKit.vbox(8)
+	box.add_child(UiKit.wrap_label("Re-fight any foe you have beaten in the story, for XP, credits and loot. Your HP is restored after every battle; potions are not.", 14))
+	var list := c.patrols()
+	if list.is_empty():
+		box.add_child(UiKit.label("No patrols yet. Win a story battle first.", 15, UiKit.MUTED))
+	for p in list:
+		var enemy := db.get_enemy(p["enemy"])
+		var lvl := int(p["level"])
+		var panel := UiKit.panel(UiKit.PANEL_LIGHT, 10)
+		var row := UiKit.hbox(14)
+		panel.add_child(row)
+		var info := UiKit.vbox(2)
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.add_child(UiKit.label(p["zone"], 12, UiKit.MUTED))
+		info.add_child(UiKit.label(enemy["name"], 18, UiKit.WARN if enemy.get("boss", false) else UiKit.TEXT))
+		info.add_child(UiKit.wrap_label(enemy.get("description", ""), 13))
+		row.add_child(info)
+		var lvl_color := UiKit.GOOD if lvl < c.level else (UiKit.TEXT if lvl == c.level else (UiKit.WARN if lvl == c.level + 1 else UiKit.BAD))
+		var meta := UiKit.vbox(2)
+		meta.custom_minimum_size.x = 100
+		meta.add_child(UiKit.label("Level %d" % lvl, 16, lvl_color))
+		meta.add_child(UiKit.label("Won: %d" % int(c.victories.get(p["enemy"], 0)), 13, UiKit.MUTED))
+		row.add_child(meta)
+		var btn := UiKit.button("Fight", Game.start_battle.bind(p["enemy"], lvl, ""), 100)
+		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(btn)
+		box.add_child(panel)
 	return box
 
 
@@ -276,8 +353,18 @@ func _talent_card(node: Dictionary) -> Control:
 func _build_equipment() -> Control:
 	var db := GameDB.get_db()
 	var cols := UiKit.hbox(20)
+	var preview := UiKit.panel(Color("#1b1f33"), 8)
+	preview.custom_minimum_size = Vector2(220, 300)
+	var holder := Control.new()
+	holder.custom_minimum_size = Vector2(200, 280)
+	preview.add_child(holder)
+	var doll := PaperDoll.new(c.doll_appearance())
+	doll.position = Vector2(100, 262)
+	doll.scale = Vector2(1.3, 1.3)
+	holder.add_child(doll)
+	cols.add_child(preview)
 	var left := UiKit.vbox(8)
-	left.custom_minimum_size.x = 520
+	left.custom_minimum_size.x = 440
 	cols.add_child(left)
 	left.add_child(UiKit.label("Equipped", 20, UiKit.ACCENT))
 	for slot in CharacterData.SLOTS:

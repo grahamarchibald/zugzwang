@@ -1,10 +1,10 @@
 {
   "bandit_thug": {
-    "name": "Bandit Thug",
+    "name": "Red Lantern Thug",
     "level": 1,
     "shape": "humanoid",
     "color": "#8a6d4b",
-    "description": "A desperate brigand working the Westbrook road. Fights dirty.",
+    "description": "A road agent of the Red Lantern gang. Fights dirty.",
     "hp": 150,
     "might": 12,
     "finesse": 7,
@@ -66,7 +66,17 @@
         "item": "bandit_cutlass",
         "chance": 0.2
       }
-    ]
+    ],
+    "appearance": {
+      "skin": "#d9a77e",
+      "hair": "#3a2a1a",
+      "armor": "leather",
+      "body": "#7a2a24",
+      "trim": "#3a2a1a",
+      "helm": "hood",
+      "main": "club",
+      "off": "none"
+    }
   },
   "grey_wolf": {
     "name": "Grey Wolf",
@@ -129,7 +139,7 @@
     ]
   },
   "cult_acolyte": {
-    "name": "Cult Acolyte",
+    "name": "Choir Initiate",
     "level": 3,
     "shape": "robed",
     "color": "#5b3f6e",
@@ -191,11 +201,11 @@
     ]
   },
   "bandit_captain": {
-    "name": "Bandit Captain",
+    "name": "Red Lantern Captain",
     "level": 4,
     "shape": "humanoid",
     "color": "#a33b3b",
-    "description": "Leader of the Westbrook gang. Heavily armored and hits hard when rallied.",
+    "description": "Leads the gang's wagon raids. Heavily armored and hits hard when rallied.",
     "hp": 250,
     "might": 18,
     "finesse": 10,
@@ -258,68 +268,17 @@
         "item": "health_potion",
         "chance": 0.6
       }
-    ]
-  },
-  "bog_lurker": {
-    "name": "Bog Lurker",
-    "level": 5,
-    "shape": "beast",
-    "color": "#4f6b3a",
-    "description": "Something old that lives under the Mirewood. Venomous, and tougher than it looks.",
-    "hp": 290,
-    "might": 18,
-    "finesse": 9,
-    "arcana": 15,
-    "focus": 7,
-    "armor": 16,
-    "ward": 16,
-    "weapon": {
-      "damage": 16,
-      "stat": "might"
-    },
-    "resource": {
-      "name": "Energy",
-      "max": 80,
-      "start": 60,
-      "regen": 12
-    },
-    "skills": [
-      "strike",
-      "venom_spit",
-      "maul"
     ],
-    "ai": [
-      {
-        "use": "venom_spit",
-        "if": [
-          {
-            "cond": "target_lacks_status",
-            "status": "poison"
-          }
-        ]
-      },
-      {
-        "use": "maul",
-        "if": []
-      }
-    ],
-    "xp": 240,
-    "credits": 25,
-    "loot": [
-      {
-        "item": "lurkerhide_vest",
-        "chance": 0.3
-      },
-      {
-        "item": "bog_orb",
-        "chance": 0.3,
-        "class": "mage"
-      },
-      {
-        "item": "health_potion",
-        "chance": 0.6
-      }
-    ]
+    "appearance": {
+      "skin": "#c99872",
+      "hair": "#1a1a1a",
+      "armor": "plate",
+      "body": "#8a2b2b",
+      "trim": "#d0a040",
+      "helm": "helm",
+      "main": "sword",
+      "off": "shield"
+    }
   },
   "stone_golem": {
     "name": "Stone Golem",
@@ -467,7 +426,7 @@
     "level": 8,
     "shape": "beast",
     "color": "#5a3f2b",
-    "description": "A colossal bear driven mad by the Choir's rituals.",
+    "description": "A colossal bear driven mad by the Choir's draining rituals.",
     "hp": 490,
     "might": 27,
     "finesse": 10,
@@ -648,6 +607,416 @@
       {
         "item": "health_potion",
         "chance": 1.0
+      }
+    ],
+    "weak_to": {
+      "holy": 0.25
+    }
+  },
+  "burrowkin_digger": {
+    "name": "Burrowkin Digger",
+    "level": 1,
+    "shape": "burrowkin",
+    "color": "#8a7a5a",
+    "description": "A wiry, big-eared tunnel scavenger. Steals anything that burns.",
+    "hp": 130,
+    "might": 11,
+    "finesse": 9,
+    "arcana": 2,
+    "focus": 4,
+    "armor": 8,
+    "ward": 5,
+    "weapon": {
+      "damage": 9,
+      "stat": "might"
+    },
+    "resource": {
+      "name": "Energy",
+      "max": 60,
+      "start": 60,
+      "regen": 10
+    },
+    "skills": [
+      "strike",
+      "defend",
+      "rock_toss"
+    ],
+    "ai": [
+      {
+        "use": "rock_toss",
+        "if": [
+          {
+            "cond": "target_lacks_status",
+            "status": "stun"
+          },
+          {
+            "cond": "chance",
+            "value": 0.45
+          }
+        ]
+      },
+      {
+        "use": "defend",
+        "if": [
+          {
+            "cond": "self_hp_below",
+            "value": 0.3
+          },
+          {
+            "cond": "chance",
+            "value": 0.3
+          }
+        ]
+      }
+    ],
+    "xp": 60,
+    "credits": 8,
+    "loot": [
+      {
+        "item": "health_potion",
+        "chance": 0.5
+      }
+    ]
+  },
+  "burrowkin_tunnelboss": {
+    "name": "Burrowkin Tunnel-boss",
+    "level": 3,
+    "shape": "burrowkin",
+    "color": "#a0763a",
+    "boss": true,
+    "description": "MINI-BOSS. The biggest digger in the Hollowdeep, armored in scavenged pots and pans.",
+    "hp": 230,
+    "might": 16,
+    "finesse": 9,
+    "arcana": 3,
+    "focus": 6,
+    "armor": 20,
+    "ward": 8,
+    "weapon": {
+      "damage": 13,
+      "stat": "might"
+    },
+    "resource": {
+      "name": "Energy",
+      "max": 80,
+      "start": 60,
+      "regen": 12
+    },
+    "skills": [
+      "strike",
+      "pick_slam",
+      "rock_toss",
+      "rouse_the_warren"
+    ],
+    "ai": [
+      {
+        "use": "rouse_the_warren",
+        "if": [
+          {
+            "cond": "self_hp_below",
+            "value": 0.6
+          }
+        ]
+      },
+      {
+        "use": "rock_toss",
+        "if": [
+          {
+            "cond": "chance",
+            "value": 0.3
+          }
+        ]
+      },
+      {
+        "use": "pick_slam",
+        "if": []
+      }
+    ],
+    "xp": 150,
+    "credits": 20,
+    "loot": [
+      {
+        "item": "burrow_lantern",
+        "chance": 1.0
+      },
+      {
+        "item": "health_potion",
+        "chance": 0.6
+      }
+    ]
+  },
+  "two_knife_jory": {
+    "name": "\"Two-Knife\" Jory",
+    "level": 4,
+    "shape": "humanoid",
+    "color": "#4a2a2a",
+    "boss": true,
+    "description": "MINI-BOSS. A Red Lantern lieutenant with a price on his head. Fast, and his knives are poisoned.",
+    "hp": 230,
+    "might": 15,
+    "finesse": 17,
+    "arcana": 4,
+    "focus": 12,
+    "armor": 14,
+    "ward": 10,
+    "weapon": {
+      "damage": 12,
+      "stat": "might"
+    },
+    "resource": {
+      "name": "Energy",
+      "max": 80,
+      "start": 60,
+      "regen": 14
+    },
+    "skills": [
+      "strike",
+      "twin_slash",
+      "envenom",
+      "dirty_kick"
+    ],
+    "ai": [
+      {
+        "use": "envenom",
+        "if": [
+          {
+            "cond": "target_lacks_status",
+            "status": "poison"
+          }
+        ]
+      },
+      {
+        "use": "dirty_kick",
+        "if": [
+          {
+            "cond": "chance",
+            "value": 0.25
+          }
+        ]
+      },
+      {
+        "use": "twin_slash",
+        "if": []
+      }
+    ],
+    "appearance": {
+      "skin": "#e0b48c",
+      "hair": "#8a3a1a",
+      "armor": "leather",
+      "body": "#4a2a2a",
+      "trim": "#c04040",
+      "helm": "none",
+      "main": "dagger",
+      "off": "dagger"
+    },
+    "xp": 180,
+    "credits": 60,
+    "loot": [
+      {
+        "item": "jorys_cloak",
+        "chance": 0.6
+      },
+      {
+        "item": "bandit_cutlass",
+        "chance": 0.3
+      },
+      {
+        "item": "health_potion",
+        "chance": 0.7
+      }
+    ]
+  },
+  "dust_jackal": {
+    "name": "Dust Jackal",
+    "level": 5,
+    "shape": "beast",
+    "color": "#b09060",
+    "description": "Lean and hungry. Packs of them follow the dying herds across the Dustreach.",
+    "hp": 260,
+    "might": 18,
+    "finesse": 15,
+    "arcana": 2,
+    "focus": 8,
+    "armor": 14,
+    "ward": 10,
+    "weapon": {
+      "damage": 15,
+      "stat": "might"
+    },
+    "resource": {
+      "name": "Energy",
+      "max": 60,
+      "start": 40,
+      "regen": 10
+    },
+    "skills": [
+      "strike",
+      "savage_bite",
+      "howl"
+    ],
+    "ai": [
+      {
+        "use": "howl",
+        "if": [
+          {
+            "cond": "self_lacks_status",
+            "status": "enraged"
+          },
+          {
+            "cond": "chance",
+            "value": 0.4
+          }
+        ]
+      },
+      {
+        "use": "savage_bite",
+        "if": []
+      }
+    ],
+    "xp": 230,
+    "credits": 15,
+    "loot": [
+      {
+        "item": "health_potion",
+        "chance": 0.5
+      },
+      {
+        "item": "wolf_fang_charm",
+        "chance": 0.15
+      }
+    ]
+  },
+  "blighted_hollowman": {
+    "name": "Blighted Hollowman",
+    "level": 6,
+    "shape": "scarecrow",
+    "color": "#a08a50",
+    "description": "A scarecrow stuffed with grey, rotten straw - and something that moves it. Holy light burns it.",
+    "hp": 360,
+    "might": 17,
+    "finesse": 6,
+    "arcana": 17,
+    "focus": 6,
+    "armor": 12,
+    "ward": 20,
+    "weapon": {
+      "damage": 14,
+      "stat": "might"
+    },
+    "resource": {
+      "name": "Rot",
+      "max": 80,
+      "start": 60,
+      "regen": 12
+    },
+    "skills": [
+      "strike",
+      "blight_touch"
+    ],
+    "weak_to": {
+      "holy": 0.25
+    },
+    "ai": [
+      {
+        "use": "blight_touch",
+        "if": [
+          {
+            "cond": "target_lacks_status",
+            "status": "poison"
+          }
+        ]
+      }
+    ],
+    "xp": 260,
+    "credits": 20,
+    "loot": [
+      {
+        "item": "lurkerhide_vest",
+        "chance": 0.3
+      },
+      {
+        "item": "bog_orb",
+        "chance": 0.3,
+        "class": "mage"
+      },
+      {
+        "item": "health_potion",
+        "chance": 0.6
+      }
+    ]
+  },
+  "dustreach_raider": {
+    "name": "Dustreach Raider",
+    "level": 6,
+    "shape": "humanoid",
+    "color": "#8a6a3a",
+    "description": "A farmer with nothing left but a scythe and a starving family.",
+    "hp": 320,
+    "might": 21,
+    "finesse": 12,
+    "arcana": 4,
+    "focus": 8,
+    "armor": 24,
+    "ward": 12,
+    "weapon": {
+      "damage": 17,
+      "stat": "might"
+    },
+    "resource": {
+      "name": "Energy",
+      "max": 80,
+      "start": 60,
+      "regen": 12
+    },
+    "skills": [
+      "strike",
+      "scythe_sweep",
+      "defend",
+      "rally"
+    ],
+    "ai": [
+      {
+        "use": "rally",
+        "if": [
+          {
+            "cond": "self_hp_below",
+            "value": 0.5
+          }
+        ]
+      },
+      {
+        "use": "defend",
+        "if": [
+          {
+            "cond": "target_casting"
+          }
+        ]
+      },
+      {
+        "use": "scythe_sweep",
+        "if": []
+      }
+    ],
+    "appearance": {
+      "skin": "#c99872",
+      "hair": "#5a4a3a",
+      "armor": "leather",
+      "body": "#8a6a3a",
+      "trim": "#5a4a2a",
+      "helm": "hood",
+      "main": "scythe",
+      "off": "none"
+    },
+    "xp": 300,
+    "credits": 25,
+    "loot": [
+      {
+        "item": "health_potion",
+        "chance": 0.7
+      },
+      {
+        "item": "iron_shield",
+        "chance": 0.2
       }
     ]
   }

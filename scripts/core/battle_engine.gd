@@ -383,7 +383,7 @@ func _raw_damage(src: Fighter, eff: Dictionary, skill: Dictionary, ctx: Dictiona
 
 func _mitigate(amount: float, kind: String, target: Fighter) -> float:
 	var reduction := target.get_stat("armor") if kind == "physical" else target.get_stat("ward")
-	return amount * 100.0 / (100.0 + maxf(reduction, 0.0))
+	return amount * 100.0 / (100.0 + maxf(reduction, 0.0)) * (1.0 + float(target.weaknesses.get(kind, 0.0)))
 
 
 func _effect_damage(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictionary, ctx: Dictionary) -> void:

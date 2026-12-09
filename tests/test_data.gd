@@ -11,7 +11,7 @@ func _skill_ok(sid: String, where: String) -> void:
 func test_tables_loaded() -> void:
 	for t in [db.classes, db.skills, db.statuses, db.items, db.enemies, db.talents]:
 		check(not t.is_empty(), "a data table is empty")
-	check(db.encounters.size() >= 1, "no encounters")
+	check(db.quests.size() >= 1, "no quests")
 
 
 func test_classes() -> void:
@@ -76,6 +76,45 @@ func test_talents() -> void:
 					_skill_ok(m["skill"], "talent %s" % n["id"])
 
 
-func test_encounters() -> void:
-	for enc in db.encounters:
-		check(db.enemies.has(enc["enemy"]), "encounter references unknown enemy %s" % enc["enemy"])
+func test_story() -> void:
+	var ids: Array = db.quests.map(func(q): return q["id"])
+	var flags_set := {}
+	for q in db.quests:
+		for st in q["steps"]:
+			if st.has("set_flag"):
+				flags_set[st["set_flag"]] = true
+			for o in st.get("options", []):
+				if o.has("set_flag"):
+					flags_set[o["set_flag"]] = true
+	for q in db.quests:
+		for r in q.get("requires", []) + q.get("requires_any", []):
+			check(ids.has(r), "quest %s requires unknown %s" % [q["id"], r])
+		check(db.story["speakers"].has(q.get("giver", "")), "quest %s giver unknown" % q["id"])
+		check(q["steps"].size() > 0 and q["steps"][-1]["type"] == "reward", "quest %s must end with a reward step" % q["id"])
+		for st in q["steps"]:
+			match st["type"]:
+				"battle":
+					check(db.enemies.has(st["enemy"]), "quest %s battles unknown enemy %s" % [q["id"], st["enemy"]])
+				"reward":
+					for it in st.get("items", []):
+						check(db.items.has(it), "quest %s rewards unknown item %s" % [q["id"], it])
+				"choice":
+					check(st.get("options", []).size() >= 2, "choice in %s needs 2+ options" % q["id"])
+				"dialogue":
+					pass
+				_:
+					check(false, "quest %s has unknown step type %s" % [q["id"], st["type"]])
+			var lines: Array = st.get("lines", [])
+			for o in st.get("options", []):
+				lines = lines + o.get("lines", [])
+			for line in lines:
+				check(db.story["speakers"].has(line["speaker"]), "quest %s unknown speaker %s" % [q["id"], line["speaker"]])
+				if line.has("if_flag"):
+					check(flags_set.has(line["if_flag"]), "quest %s tests flag nobody sets: %s" % [q["id"], line["if_flag"]])
+
+
+func test_humanoid_enemies_have_appearance() -> void:
+	for eid in db.enemies.keys():
+		var e: Dictionary = db.enemies[eid]
+		if e.get("shape", "humanoid") == "humanoid" and not e.has("appearance"):
+			check(false, "humanoid enemy %s has no paper-doll appearance" % eid)

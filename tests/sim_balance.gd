@@ -1,10 +1,10 @@
 extends SceneTree
-## Balance simulator: every class vs every encounter at the enemy's level.
+## Balance simulator: every class vs every story battle, at the battle's level.
 ##   godot --headless --path . -s res://tests/sim_balance.gd
 ## Env: SIM_RUNS (default 200), SIM_GEAR=start|drops (default both)
 ##
 ## Simulated players use AutoPilot, auto-spend stat points by class priority, greedily spend talents,
-## and (in "drops" mode) equip the best usable drops from earlier encounters.
+## and (in "drops" mode) equip the best usable drops from earlier story battles.
 
 
 func _initialize() -> void:
@@ -19,18 +19,28 @@ func _initialize() -> void:
 		for cid in ["warrior", "paladin", "mage"]:
 			header += " | %-26s" % cid
 		print(header)
-		for i in db.encounters.size():
-			var enemy_id: String = db.encounters[i]["enemy"]
-			var enemy: Dictionary = db.get_enemy(enemy_id)
-			var row := "%-18s" % ("%s (%d)" % [enemy_id, int(enemy["level"])])
+		var battles := story_battles()
+		for i in battles.size():
+			var b: Dictionary = battles[i]
+			var row := "%-18s" % ("%s (%d)" % [String(b["enemy"]).substr(0, 13), int(b["level"])])
 			for cid in ["warrior", "paladin", "mage"]:
-				var c := _make_character(cid, int(enemy["level"]), i, mode == "drops")
-				row += " | %-26s" % _run(c, enemy_id, runs)
+				var c := _make_character(cid, int(b["level"]), battles, i, mode == "drops")
+				row += " | %-26s" % _run(c, b["enemy"], int(b["level"]), runs)
 			print(row)
 	quit(0)
 
 
-func _make_character(cid: String, lvl: int, encounter_index: int, with_drops: bool) -> CharacterData:
+## Every story battle in order: [{enemy, level, quest}]
+static func story_battles() -> Array:
+	var out: Array = []
+	for q in GameDB.get_db().quests:
+		for st in q["steps"]:
+			if st["type"] == "battle":
+				out.append({"enemy": st["enemy"], "level": int(st["level"]), "quest": q["id"]})
+	return out
+
+
+func _make_character(cid: String, lvl: int, battles: Array, battle_index: int, with_drops: bool) -> CharacterData:
 	var c := CharacterData.create("Sim", cid)
 	c.level = lvl
 	c.auto_allocate()
@@ -43,20 +53,26 @@ func _make_character(cid: String, lvl: int, encounter_index: int, with_drops: bo
 				progress = true
 	if with_drops:
 		var db := GameDB.get_db()
-		for j in encounter_index:
-			for l in db.get_enemy(db.encounters[j]["enemy"]).get("loot", []):
-				var item_id: String = l["item"]
-				if db.get_item(item_id).get("slot", "") == "consumable":
-					continue
-				if l.has("class") and l["class"] != cid:
-					continue
-				c.add_item(item_id)
-				if c.can_equip(item_id)["ok"]:
-					c.equip(item_id)  # later drops are better, so last one wins
+		var loot: Array = []
+		var quests_before := {}
+		for j in battle_index:
+			quests_before[battles[j]["quest"]] = true
+			for l in db.get_enemy(battles[j]["enemy"]).get("loot", []):
+				if not l.has("class") or l["class"] == cid:
+					loot.append(l["item"])
+		for q in db.quests:
+			if quests_before.has(q["id"]):
+				loot.append_array(q["steps"][-1].get("items", []))
+		for item_id in loot:
+			if db.get_item(item_id).get("slot", "") == "consumable":
+				continue
+			c.add_item(item_id)
+			if c.can_equip(item_id)["ok"]:
+				c.equip(item_id)  # later drops are better, so last one wins
 	return c
 
 
-func _run(c: CharacterData, enemy_id: String, runs: int) -> String:
+func _run(c: CharacterData, enemy_id: String, enemy_level: int, runs: int) -> String:
 	var wins := 0
 	var rounds := 0
 	var hp_left := 0.0
@@ -64,7 +80,7 @@ func _run(c: CharacterData, enemy_id: String, runs: int) -> String:
 	var db := GameDB.get_db()
 	for r in runs:
 		var p := c.to_fighter()
-		var e := Fighter.from_enemy(db.get_enemy(enemy_id), 1, "e1")
+		var e := Fighter.from_enemy(db.get_enemy(enemy_id), 1, "e1", enemy_level)
 		var eng := BattleEngine.new([p, e], 1000 + r)
 		eng.start()
 		var guard := 0

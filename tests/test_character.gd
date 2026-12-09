@@ -86,8 +86,57 @@ func test_battle_rewards() -> void:
 	check(r["xp"] > 0, "xp awarded")
 	check(c.victories.get("bandit_thug", 0) == 1, "victory recorded")
 	check(int(c.inventory.get("health_potion", 0)) >= 1, "potions synced from fighter")
-	check(c.is_encounter_unlocked(1), "next encounter unlocked")
-	check(not c.is_encounter_unlocked(2), "later encounter still locked")
+	var c2 := CharacterData.create("Bo", "warrior")
+	var r2 := c2.apply_battle_result("bandit_thug", true, c2.to_fighter(), rng, 3)
+	check(r2["xp"] > r["xp"], "higher-level version of an enemy gives more xp")
+
+
+func test_enemy_level_scaling() -> void:
+	var def := GameDB.get_db().get_enemy("bandit_thug")
+	var base := Fighter.from_enemy(def, 1, "e")
+	var up := Fighter.from_enemy(def, 1, "e", 4)
+	check_eq(up.level, 4, "level override")
+	check(up.max_hp > base.max_hp and up.get_stat("might") > base.get_stat("might"), "scaled up")
+
+
+func test_quest_flow() -> void:
+	var c := CharacterData.create("Ana", "paladin")
+	check_eq(c.quest_status("q_priory"), "available", "first quest available")
+	check_eq(c.quest_status("q_dig_site"), "locked", "second locked")
+	check_eq(c.current_step("q_priory")["type"], "dialogue", "starts with dialogue")
+	c.advance_quest("q_priory")
+	check_eq(c.quest_status("q_priory"), "in_progress", "in progress")
+	check_eq(c.current_step("q_priory")["type"], "battle", "then a battle")
+	c.advance_quest("q_priory")
+	c.advance_quest("q_priory")
+	var r := c.claim_reward("q_priory")
+	check(r["xp"] > 0, "quest xp")
+	check_eq(c.quest_status("q_priory"), "done", "quest done")
+	check_eq(c.quest_status("q_dig_site"), "available", "next unlocked")
+	check(c.patrols().size() == 1, "one patrol unlocked after the first battle")
+
+
+func test_branches_and_flags() -> void:
+	var c := CharacterData.create("Ana", "mage")
+	for q in ["q_priory", "q_dig_site", "q_hollowdeep", "q_report"]:
+		c.quests_done.append(q)
+	check_eq(c.quest_status("q_seed"), "available", "branch A open")
+	check_eq(c.quest_status("q_jory"), "available", "branch B open")
+	check_eq(c.quest_status("q_road_east"), "locked", "road east needs a branch")
+	# Play Jory's quest up to its choice.
+	var steps: Array = GameDB.get_db().get_quest("q_jory")["steps"]
+	while c.current_step("q_jory")["type"] != "choice":
+		c.advance_quest("q_jory")
+	var lines := c.choose_option("q_jory", 0)
+	check(c.has_flag("jory_captured"), "choice sets flag")
+	check(lines.size() > 0, "choice returns follow-up lines")
+	c.claim_reward("q_jory")
+	check_eq(c.quest_status("q_road_east"), "available", "either branch unlocks the road east")
+	var shown := c.visible_lines(c.current_step("q_road_east")["lines"])
+	var texts: String = "".join(shown.map(func(l): return l["text"]))
+	check(texts.contains("confession"), "flagged line shown")
+	check(not texts.contains("barley"), "unflagged line hidden")
+	check(not texts.contains("{name}"), "name substituted")
 
 
 func test_save_roundtrip() -> void:
@@ -96,6 +145,10 @@ func test_save_roundtrip() -> void:
 	c.allocate_stat("focus")
 	c.learn_talent("p_devotion")
 	c.add_item("iron_shield")
+	c.flags["jory_captured"] = true
+	c.quests_done.append("q_priory")
+	c.quest_steps["q_dig_site"] = 2
+	c.appearance["hair"] = "#ff0000"
 	var path := "user://test_save.json"
 	check(SaveSystem.save(c, path), "save ok")
 	var c2 := SaveSystem.load_character(path)

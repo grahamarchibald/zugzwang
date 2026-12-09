@@ -24,6 +24,12 @@ var equipped: Dictionary = {"main_hand": "", "off_hand": "", "armor": "", "trink
 var inventory: Dictionary = {}
 ## enemy_id -> number of wins.
 var victories: Dictionary = {}
+## Story progress: quest_id -> index of the next step to play; finished quest ids; story flags.
+var quest_steps: Dictionary = {}
+var quests_done: Array = []
+var flags: Dictionary = {}
+## Paper-doll customisation (skin / hair colour hex strings).
+var appearance: Dictionary = {"skin": "#e8c39e", "hair": "#5a3a22"}
 
 
 static func create(p_name: String, p_class: String) -> CharacterData:
@@ -347,20 +353,135 @@ func to_fighter(p_team: int = 0, fighter_id: String = "p1") -> Fighter:
 	f.finisher = cd.get("finisher", "") if finisher_unlocked() else ""
 	f.mods = talent_mods()
 	f.consumables = {"health_potion": int(inventory.get("health_potion", 0))}
+	f.appearance = doll_appearance()
 	return f
+
+
+## Paper-doll description built from class, customisation and equipped gear (see PaperDoll).
+func doll_appearance() -> Dictionary:
+	var look := {"skin": appearance.get("skin", "#e8c39e"), "hair": appearance.get("hair", "#5a3a22"),
+		"armor": "cloth", "body": class_def().get("color", "#888888"), "trim": "#d0c080",
+		"helm": "none", "main": "none", "main_color": "#c0c0c0", "off": "none", "off_color": "#7a5530"}
+	var armor := db().get_item(equipped.get("armor", ""))
+	if not armor.is_empty():
+		look["armor"] = armor.get("type", "cloth")
+		look["body"] = armor.get("color", look["body"])
+		look["helm"] = {"plate": "helm", "cloth": "hat" if class_id == "mage" else "none", "leather": "hood"}.get(look["armor"], "none")
+		if class_id == "paladin" and look["armor"] == "plate":
+			look["helm"] = "crown_helm"
+	var main := db().get_item(equipped.get("main_hand", ""))
+	if not main.is_empty():
+		look["main"] = main.get("type", "sword")
+		look["main_color"] = main.get("color", "#c0c0c0")
+		look["main_rarity"] = main.get("rarity", "common")
+	var off := db().get_item(equipped.get("off_hand", ""))
+	if not off.is_empty():
+		look["off"] = off.get("type", "shield")
+		look["off_color"] = off.get("color", "#7a5530")
+	look["trim"] = {"warrior": "#c05030", "paladin": "#e0b85a", "mage": "#c0d0ff"}.get(class_id, "#d0c080")
+	return look
 
 
 # --------------------------------------------------------------------------- battle results
 
-func is_encounter_unlocked(index: int) -> bool:
-	if index <= 0:
-		return true
-	var prev: Dictionary = db().encounters[index - 1]
-	return int(victories.get(prev["enemy"], 0)) > 0
+# --------------------------------------------------------------------------- story / quests
+
+func has_flag(flag: String) -> bool:
+	return bool(flags.get(flag, false))
+
+
+func quest_status(quest_id: String) -> String:
+	if quests_done.has(quest_id):
+		return "done"
+	var q := db().get_quest(quest_id)
+	if q.is_empty():
+		return "locked"
+	for req in q.get("requires", []):
+		if not quests_done.has(req):
+			return "locked"
+	var any: Array = q.get("requires_any", [])
+	if not any.is_empty() and not any.any(func(r): return quests_done.has(r)):
+		return "locked"
+	return "in_progress" if int(quest_steps.get(quest_id, 0)) > 0 else "available"
+
+
+func current_step(quest_id: String) -> Dictionary:
+	var steps: Array = db().get_quest(quest_id).get("steps", [])
+	var i := int(quest_steps.get(quest_id, 0))
+	return steps[i] if i < steps.size() else {}
+
+
+func advance_quest(quest_id: String) -> void:
+	quest_steps[quest_id] = int(quest_steps.get(quest_id, 0)) + 1
+
+
+## Dialogue lines whose if_flag / unless_flag conditions pass, with {name} and {class} filled in.
+func visible_lines(lines: Array) -> Array:
+	var out: Array = []
+	for line in lines:
+		if line.has("if_flag") and not has_flag(line["if_flag"]):
+			continue
+		if line.has("unless_flag") and has_flag(line["unless_flag"]):
+			continue
+		var l: Dictionary = line.duplicate()
+		l["text"] = String(line.get("text", "")).replace("{name}", char_name).replace("{class}", class_def().get("name", ""))
+		out.append(l)
+	return out
+
+
+## Resolves a choice step. Returns the option's follow-up lines (already filtered).
+func choose_option(quest_id: String, option_index: int) -> Array:
+	var step := current_step(quest_id)
+	var options: Array = step.get("options", [])
+	if step.get("type", "") != "choice" or option_index < 0 or option_index >= options.size():
+		return []
+	var opt: Dictionary = options[option_index]
+	if opt.has("set_flag"):
+		flags[opt["set_flag"]] = true
+	credits += int(opt.get("credits", 0))
+	advance_quest(quest_id)
+	return visible_lines(opt.get("lines", []))
+
+
+## Claims a reward step and completes the quest. Returns a summary like apply_battle_result().
+func claim_reward(quest_id: String) -> Dictionary:
+	var step := current_step(quest_id)
+	var result := {"xp": int(step.get("xp", 0)), "credits": int(step.get("credits", 0)), "loot": [], "levels_gained": 0}
+	credits += result["credits"]
+	for item_id in step.get("items", []):
+		add_item(item_id)
+		result["loot"].append(item_id)
+	if step.has("set_flag"):
+		flags[step["set_flag"]] = true
+	result["levels_gained"] = add_xp(result["xp"])
+	result["new_level"] = level
+	quest_steps[quest_id] = int(db().get_quest(quest_id).get("steps", []).size())
+	if not quests_done.has(quest_id):
+		quests_done.append(quest_id)
+	return result
+
+
+## Battles from story steps already won: repeatable for XP and loot.
+func patrols() -> Array:
+	var out: Array = []
+	var seen := {}
+	for q in db().quests:
+		var played := int(db().get_quest(q["id"]).get("steps", []).size()) if quests_done.has(q["id"]) else int(quest_steps.get(q["id"], 0))
+		var steps: Array = q.get("steps", [])
+		for i in mini(played, steps.size()):
+			var st: Dictionary = steps[i]
+			if st.get("type", "") != "battle":
+				continue
+			var key := "%s@%d" % [st["enemy"], int(st.get("level", 0))]
+			if seen.has(key):
+				continue
+			seen[key] = true
+			out.append({"enemy": st["enemy"], "level": int(st.get("level", 0)), "zone": q["zone_name"]})
+	return out
 
 
 ## Applies the outcome of a battle. Returns a summary for the results screen.
-func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: RandomNumberGenerator) -> Dictionary:
+func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: RandomNumberGenerator, at_level: int = 0) -> Dictionary:
 	inventory["health_potion"] = int(fighter.consumables.get("health_potion", 0))
 	if int(inventory["health_potion"]) <= 0:
 		inventory.erase("health_potion")
@@ -368,10 +489,12 @@ func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: Ran
 	if not won:
 		return result
 	var enemy := db().get_enemy(enemy_id)
-	var diff := level - int(enemy.get("level", 1))
+	var enemy_level := at_level if at_level > 0 else int(enemy.get("level", 1))
+	var rewards := Fighter.scaled_rewards(enemy, enemy_level)
+	var diff := level - enemy_level
 	var factor := clampf(1.0 - 0.25 * maxi(0, diff - 1), 0.25, 1.0)
-	result["xp"] = int(round(float(enemy.get("xp", 0)) * factor))
-	result["credits"] = int(enemy.get("credits", 0))
+	result["xp"] = int(round(float(rewards["xp"]) * factor))
+	result["credits"] = int(rewards["credits"])
 	credits += result["credits"]
 	victories[enemy_id] = int(victories.get(enemy_id, 0)) + 1
 	for entry in enemy.get("loot", []):
@@ -389,10 +512,12 @@ func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: Ran
 
 func to_dict() -> Dictionary:
 	return {
-		"version": 1,
+		"version": 2,
 		"name": char_name, "class_id": class_id, "level": level, "xp": xp, "credits": credits,
 		"stat_alloc": stat_alloc.duplicate(), "talents": talents.duplicate(),
 		"equipped": equipped.duplicate(), "inventory": inventory.duplicate(), "victories": victories.duplicate(),
+		"quest_steps": quest_steps.duplicate(), "quests_done": quests_done.duplicate(), "flags": flags.duplicate(),
+		"appearance": appearance.duplicate(),
 	}
 
 
@@ -413,4 +538,13 @@ static func from_dict(d: Dictionary) -> CharacterData:
 		c.inventory[k] = int(d["inventory"][k])
 	for k in d.get("victories", {}).keys():
 		c.victories[k] = int(d["victories"][k])
+	for k in d.get("quest_steps", {}).keys():
+		c.quest_steps[k] = int(d["quest_steps"][k])
+	for q in d.get("quests_done", []):
+		c.quests_done.append(String(q))
+	for k in d.get("flags", {}).keys():
+		c.flags[k] = bool(d["flags"][k])
+	var look: Dictionary = d.get("appearance", {})
+	for k in look.keys():
+		c.appearance[k] = String(look[k])
 	return c

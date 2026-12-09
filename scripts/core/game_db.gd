@@ -13,7 +13,10 @@ var statuses: Dictionary = {}
 var items: Dictionary = {}
 var enemies: Dictionary = {}
 var talents: Dictionary = {}
-var encounters: Array = []
+var story: Dictionary = {}
+## Flattened quest list in story order: each quest dict gets "zone_id", "zone_name", "chapter_id".
+var quests: Array = []
+var _quest_index: Dictionary = {}
 
 
 static func get_db() -> GameDB:
@@ -36,8 +39,18 @@ func load_all(dir: String) -> void:
 	items = _load_table(dir + "/items.json")
 	enemies = _load_table(dir + "/enemies.json")
 	talents = _load_table(dir + "/talents.json")
-	var enc: Variant = _load_json(dir + "/encounters.json")
-	encounters = enc if enc is Array else []
+	var st: Variant = _load_json(dir + "/story.json")
+	story = st if st is Dictionary else {}
+	quests = []
+	_quest_index = {}
+	for chapter in story.get("chapters", []):
+		for zone in chapter.get("zones", []):
+			for q in zone.get("quests", []):
+				q["zone_id"] = zone["id"]
+				q["zone_name"] = zone["name"]
+				q["chapter_id"] = chapter["id"]
+				_quest_index[q["id"]] = q
+				quests.append(q)
 
 
 func get_skill(id: String) -> Dictionary:
@@ -58,6 +71,21 @@ func get_enemy(id: String) -> Dictionary:
 
 func get_class_def(id: String) -> Dictionary:
 	return _lookup(classes, id, "class")
+
+
+func get_quest(id: String) -> Dictionary:
+	return _lookup(_quest_index, id, "quest")
+
+
+func get_speaker(id: String) -> Dictionary:
+	return story.get("speakers", {}).get(id, {"name": id.capitalize(), "color": "#cccccc"})
+
+
+func zones() -> Array:
+	var out: Array = []
+	for chapter in story.get("chapters", []):
+		out.append_array(chapter.get("zones", []))
+	return out
 
 
 func get_talent_tree(class_id: String) -> Dictionary:
