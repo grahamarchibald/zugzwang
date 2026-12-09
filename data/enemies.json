@@ -1,149 +1,654 @@
 {
   "bandit_thug": {
-    "name": "Bandit Thug", "level": 1, "shape": "humanoid", "color": "#8a6d4b",
+    "name": "Bandit Thug",
+    "level": 1,
+    "shape": "humanoid",
+    "color": "#8a6d4b",
     "description": "A desperate brigand working the Westbrook road. Fights dirty.",
-    "hp": 120, "might": 10, "finesse": 7, "arcana": 2, "focus": 4, "armor": 10, "ward": 5,
-    "weapon": { "damage": 8, "stat": "might" },
-    "resource": { "name": "Energy", "max": 60, "start": 60, "regen": 10 },
-    "skills": ["strike", "defend", "dirty_kick"],
-    "ai": [
-      { "use": "dirty_kick", "if": [ { "cond": "target_lacks_status", "status": "stun" }, { "cond": "chance", "value": 0.5 } ] },
-      { "use": "defend", "if": [ { "cond": "self_hp_below", "value": 0.3 }, { "cond": "chance", "value": 0.3 } ] }
+    "hp": 150,
+    "might": 12,
+    "finesse": 7,
+    "arcana": 2,
+    "focus": 4,
+    "armor": 10,
+    "ward": 5,
+    "weapon": {
+      "damage": 10,
+      "stat": "might"
+    },
+    "resource": {
+      "name": "Energy",
+      "max": 60,
+      "start": 60,
+      "regen": 10
+    },
+    "skills": [
+      "strike",
+      "defend",
+      "dirty_kick"
     ],
-    "xp": 60, "credits": 12,
-    "loot": [ { "item": "health_potion", "chance": 0.5 }, { "item": "bandit_cutlass", "chance": 0.2 } ]
+    "ai": [
+      {
+        "use": "dirty_kick",
+        "if": [
+          {
+            "cond": "target_lacks_status",
+            "status": "stun"
+          },
+          {
+            "cond": "chance",
+            "value": 0.5
+          }
+        ]
+      },
+      {
+        "use": "defend",
+        "if": [
+          {
+            "cond": "self_hp_below",
+            "value": 0.3
+          },
+          {
+            "cond": "chance",
+            "value": 0.3
+          }
+        ]
+      }
+    ],
+    "xp": 60,
+    "credits": 12,
+    "loot": [
+      {
+        "item": "health_potion",
+        "chance": 0.5
+      },
+      {
+        "item": "bandit_cutlass",
+        "chance": 0.2
+      }
+    ]
   },
   "grey_wolf": {
-    "name": "Grey Wolf", "level": 2, "shape": "beast", "color": "#7d8590",
+    "name": "Grey Wolf",
+    "level": 2,
+    "shape": "beast",
+    "color": "#7d8590",
     "description": "Quick and vicious. Its bites leave wounds that keep bleeding.",
-    "hp": 125, "might": 12, "finesse": 13, "arcana": 2, "focus": 6, "armor": 8, "ward": 6,
-    "weapon": { "damage": 9, "stat": "might" },
-    "resource": { "name": "Energy", "max": 60, "start": 40, "regen": 10 },
-    "skills": ["strike", "savage_bite", "howl"],
-    "ai": [
-      { "use": "howl", "if": [ { "cond": "self_lacks_status", "status": "enraged" }, { "cond": "chance", "value": 0.5 } ] },
-      { "use": "savage_bite", "if": [] }
+    "hp": 155,
+    "might": 14,
+    "finesse": 13,
+    "arcana": 2,
+    "focus": 6,
+    "armor": 8,
+    "ward": 6,
+    "weapon": {
+      "damage": 12,
+      "stat": "might"
+    },
+    "resource": {
+      "name": "Energy",
+      "max": 60,
+      "start": 40,
+      "regen": 10
+    },
+    "skills": [
+      "strike",
+      "savage_bite",
+      "howl"
     ],
-    "xp": 90, "credits": 8,
-    "loot": [ { "item": "wolf_fang_charm", "chance": 0.25 }, { "item": "health_potion", "chance": 0.3 } ]
+    "ai": [
+      {
+        "use": "howl",
+        "if": [
+          {
+            "cond": "self_lacks_status",
+            "status": "enraged"
+          },
+          {
+            "cond": "chance",
+            "value": 0.5
+          }
+        ]
+      },
+      {
+        "use": "savage_bite",
+        "if": []
+      }
+    ],
+    "xp": 90,
+    "credits": 8,
+    "loot": [
+      {
+        "item": "wolf_fang_charm",
+        "chance": 0.25
+      },
+      {
+        "item": "health_potion",
+        "chance": 0.3
+      }
+    ]
   },
   "cult_acolyte": {
-    "name": "Cult Acolyte", "level": 3, "shape": "robed", "color": "#5b3f6e",
+    "name": "Cult Acolyte",
+    "level": 3,
+    "shape": "robed",
+    "color": "#5b3f6e",
     "description": "A hooded initiate of the Ashen Choir. Casts shadow magic and mends its own wounds.",
-    "hp": 140, "might": 5, "finesse": 8, "arcana": 14, "focus": 8, "armor": 8, "ward": 18,
-    "weapon": { "damage": 6, "stat": "arcana" },
-    "resource": { "name": "Mana", "max": 100, "start": 100, "regen": 10 },
-    "skills": ["strike", "shadow_bolt", "dark_mend"],
-    "ai": [
-      { "use": "dark_mend", "if": [ { "cond": "self_hp_below", "value": 0.45 } ] },
-      { "use": "shadow_bolt", "if": [] }
+    "hp": 175,
+    "might": 6,
+    "finesse": 8,
+    "arcana": 16,
+    "focus": 8,
+    "armor": 8,
+    "ward": 18,
+    "weapon": {
+      "damage": 8,
+      "stat": "arcana"
+    },
+    "resource": {
+      "name": "Mana",
+      "max": 100,
+      "start": 100,
+      "regen": 10
+    },
+    "skills": [
+      "strike",
+      "shadow_bolt",
+      "dark_mend"
     ],
-    "xp": 130, "credits": 18,
-    "loot": [ { "item": "acolyte_robe", "chance": 0.3, "class": "mage" }, { "item": "acolyte_wand", "chance": 0.25, "class": "mage" }, { "item": "health_potion", "chance": 0.5 } ]
+    "ai": [
+      {
+        "use": "dark_mend",
+        "if": [
+          {
+            "cond": "self_hp_below",
+            "value": 0.45
+          }
+        ]
+      },
+      {
+        "use": "shadow_bolt",
+        "if": []
+      }
+    ],
+    "xp": 130,
+    "credits": 18,
+    "loot": [
+      {
+        "item": "acolyte_robe",
+        "chance": 0.3,
+        "class": "mage"
+      },
+      {
+        "item": "acolyte_wand",
+        "chance": 0.25,
+        "class": "mage"
+      },
+      {
+        "item": "health_potion",
+        "chance": 0.5
+      }
+    ]
   },
   "bandit_captain": {
-    "name": "Bandit Captain", "level": 4, "shape": "humanoid", "color": "#a33b3b",
+    "name": "Bandit Captain",
+    "level": 4,
+    "shape": "humanoid",
+    "color": "#a33b3b",
     "description": "Leader of the Westbrook gang. Heavily armored and hits hard when rallied.",
-    "hp": 200, "might": 16, "finesse": 10, "arcana": 4, "focus": 8, "armor": 22, "ward": 10,
-    "weapon": { "damage": 12, "stat": "might" },
-    "resource": { "name": "Energy", "max": 80, "start": 60, "regen": 12 },
-    "skills": ["strike", "crushing_blow", "dirty_kick", "rally"],
-    "ai": [
-      { "use": "rally", "if": [ { "cond": "self_hp_below", "value": 0.6 } ] },
-      { "use": "dirty_kick", "if": [ { "cond": "chance", "value": 0.3 } ] },
-      { "use": "crushing_blow", "if": [] }
+    "hp": 250,
+    "might": 18,
+    "finesse": 10,
+    "arcana": 5,
+    "focus": 8,
+    "armor": 22,
+    "ward": 10,
+    "weapon": {
+      "damage": 16,
+      "stat": "might"
+    },
+    "resource": {
+      "name": "Energy",
+      "max": 80,
+      "start": 60,
+      "regen": 12
+    },
+    "skills": [
+      "strike",
+      "crushing_blow",
+      "dirty_kick",
+      "rally"
     ],
-    "xp": 180, "credits": 30,
-    "loot": [ { "item": "captains_mace", "chance": 0.3 }, { "item": "iron_shield", "chance": 0.3 }, { "item": "health_potion", "chance": 0.6 } ]
+    "ai": [
+      {
+        "use": "rally",
+        "if": [
+          {
+            "cond": "self_hp_below",
+            "value": 0.6
+          }
+        ]
+      },
+      {
+        "use": "dirty_kick",
+        "if": [
+          {
+            "cond": "chance",
+            "value": 0.3
+          }
+        ]
+      },
+      {
+        "use": "crushing_blow",
+        "if": []
+      }
+    ],
+    "xp": 180,
+    "credits": 30,
+    "loot": [
+      {
+        "item": "captains_mace",
+        "chance": 0.3
+      },
+      {
+        "item": "iron_shield",
+        "chance": 0.3
+      },
+      {
+        "item": "health_potion",
+        "chance": 0.6
+      }
+    ]
   },
   "bog_lurker": {
-    "name": "Bog Lurker", "level": 5, "shape": "beast", "color": "#4f6b3a",
+    "name": "Bog Lurker",
+    "level": 5,
+    "shape": "beast",
+    "color": "#4f6b3a",
     "description": "Something old that lives under the Mirewood. Venomous, and tougher than it looks.",
-    "hp": 230, "might": 16, "finesse": 9, "arcana": 13, "focus": 7, "armor": 16, "ward": 16,
-    "weapon": { "damage": 12, "stat": "might" },
-    "resource": { "name": "Energy", "max": 80, "start": 60, "regen": 12 },
-    "skills": ["strike", "venom_spit", "maul"],
-    "ai": [
-      { "use": "venom_spit", "if": [ { "cond": "target_lacks_status", "status": "poison" } ] },
-      { "use": "maul", "if": [] }
+    "hp": 290,
+    "might": 18,
+    "finesse": 9,
+    "arcana": 15,
+    "focus": 7,
+    "armor": 16,
+    "ward": 16,
+    "weapon": {
+      "damage": 16,
+      "stat": "might"
+    },
+    "resource": {
+      "name": "Energy",
+      "max": 80,
+      "start": 60,
+      "regen": 12
+    },
+    "skills": [
+      "strike",
+      "venom_spit",
+      "maul"
     ],
-    "xp": 240, "credits": 25,
-    "loot": [ { "item": "lurkerhide_vest", "chance": 0.3 }, { "item": "bog_orb", "chance": 0.3, "class": "mage" }, { "item": "health_potion", "chance": 0.6 } ]
+    "ai": [
+      {
+        "use": "venom_spit",
+        "if": [
+          {
+            "cond": "target_lacks_status",
+            "status": "poison"
+          }
+        ]
+      },
+      {
+        "use": "maul",
+        "if": []
+      }
+    ],
+    "xp": 240,
+    "credits": 25,
+    "loot": [
+      {
+        "item": "lurkerhide_vest",
+        "chance": 0.3
+      },
+      {
+        "item": "bog_orb",
+        "chance": 0.3,
+        "class": "mage"
+      },
+      {
+        "item": "health_potion",
+        "chance": 0.6
+      }
+    ]
   },
   "stone_golem": {
-    "name": "Stone Golem", "level": 6, "shape": "golem", "color": "#7f7a6e",
+    "name": "Stone Golem",
+    "level": 6,
+    "shape": "golem",
+    "color": "#7f7a6e",
     "description": "An ancient guardian. Slow and armored like a fortress - but it telegraphs its blows. Defend, shield or interrupt when it raises its fists.",
-    "hp": 320, "might": 22, "finesse": 4, "arcana": 2, "focus": 4, "armor": 45, "ward": 8,
-    "weapon": { "damage": 14, "stat": "might" },
-    "resource": { "name": "Energy", "max": 60, "start": 60, "regen": 10 },
-    "skills": ["strike", "stone_slam", "harden"],
-    "ai": [
-      { "use": "stone_slam", "if": [ { "cond": "chance", "value": 0.7 } ] },
-      { "use": "harden", "if": [ { "cond": "self_hp_below", "value": 0.7 }, { "cond": "chance", "value": 0.5 } ] }
+    "hp": 400,
+    "might": 25,
+    "finesse": 4,
+    "arcana": 2,
+    "focus": 4,
+    "armor": 45,
+    "ward": 8,
+    "weapon": {
+      "damage": 18,
+      "stat": "might"
+    },
+    "resource": {
+      "name": "Energy",
+      "max": 60,
+      "start": 60,
+      "regen": 10
+    },
+    "skills": [
+      "strike",
+      "stone_slam",
+      "harden"
     ],
-    "xp": 310, "credits": 35,
-    "loot": [ { "item": "golemstone_plate", "chance": 0.3 }, { "item": "golem_core", "chance": 0.3 }, { "item": "health_potion", "chance": 0.6 } ]
+    "ai": [
+      {
+        "use": "stone_slam",
+        "if": [
+          {
+            "cond": "chance",
+            "value": 0.7
+          }
+        ]
+      },
+      {
+        "use": "harden",
+        "if": [
+          {
+            "cond": "self_hp_below",
+            "value": 0.7
+          },
+          {
+            "cond": "chance",
+            "value": 0.5
+          }
+        ]
+      }
+    ],
+    "xp": 310,
+    "credits": 35,
+    "loot": [
+      {
+        "item": "golemstone_plate",
+        "chance": 0.3
+      },
+      {
+        "item": "golem_core",
+        "chance": 0.3
+      },
+      {
+        "item": "health_potion",
+        "chance": 0.6
+      }
+    ]
   },
   "cinder_magus": {
-    "name": "Cinder Magus", "level": 7, "shape": "robed", "color": "#c4561d",
+    "name": "Cinder Magus",
+    "level": 7,
+    "shape": "robed",
+    "color": "#c4561d",
     "description": "A senior pyromancer of the Ashen Choir, heavily warded against magic. Its Pyre spell must be respected.",
-    "hp": 270, "might": 6, "finesse": 10, "arcana": 26, "focus": 12, "armor": 12, "ward": 38,
-    "weapon": { "damage": 8, "stat": "arcana" },
-    "resource": { "name": "Mana", "max": 120, "start": 120, "regen": 14 },
-    "skills": ["shadow_bolt", "flame_lash", "pyre", "dark_mend"],
-    "ai": [
-      { "use": "dark_mend", "if": [ { "cond": "self_hp_below", "value": 0.4 } ] },
-      { "use": "pyre", "if": [ { "cond": "chance", "value": 0.5 } ] },
-      { "use": "flame_lash", "if": [ { "cond": "target_lacks_status", "status": "burn" } ] }
+    "hp": 340,
+    "might": 7,
+    "finesse": 10,
+    "arcana": 30,
+    "focus": 12,
+    "armor": 12,
+    "ward": 38,
+    "weapon": {
+      "damage": 10,
+      "stat": "arcana"
+    },
+    "resource": {
+      "name": "Mana",
+      "max": 120,
+      "start": 120,
+      "regen": 14
+    },
+    "skills": [
+      "shadow_bolt",
+      "flame_lash",
+      "pyre",
+      "dark_mend"
     ],
-    "xp": 380, "credits": 45,
-    "loot": [ { "item": "magus_staff", "chance": 0.35, "class": "mage" }, { "item": "health_potion", "chance": 0.7 } ]
+    "ai": [
+      {
+        "use": "dark_mend",
+        "if": [
+          {
+            "cond": "self_hp_below",
+            "value": 0.4
+          }
+        ]
+      },
+      {
+        "use": "pyre",
+        "if": [
+          {
+            "cond": "chance",
+            "value": 0.5
+          }
+        ]
+      },
+      {
+        "use": "flame_lash",
+        "if": [
+          {
+            "cond": "target_lacks_status",
+            "status": "burn"
+          }
+        ]
+      }
+    ],
+    "xp": 380,
+    "credits": 45,
+    "loot": [
+      {
+        "item": "magus_staff",
+        "chance": 0.35,
+        "class": "mage"
+      },
+      {
+        "item": "health_potion",
+        "chance": 0.7
+      }
+    ]
   },
   "dire_bear": {
-    "name": "Dire Bear", "level": 8, "shape": "beast", "color": "#5a3f2b",
+    "name": "Dire Bear",
+    "level": 8,
+    "shape": "beast",
+    "color": "#5a3f2b",
     "description": "A colossal bear driven mad by the Choir's rituals.",
-    "hp": 390, "might": 26, "finesse": 10, "arcana": 2, "focus": 8, "armor": 30, "ward": 15,
-    "weapon": { "damage": 16, "stat": "might" },
-    "resource": { "name": "Energy", "max": 80, "start": 60, "regen": 12 },
-    "skills": ["strike", "maul", "howl", "crushing_blow"],
-    "ai": [
-      { "use": "howl", "if": [ { "cond": "self_lacks_status", "status": "enraged" }, { "cond": "self_hp_below", "value": 0.75 } ] },
-      { "use": "crushing_blow", "if": [ { "cond": "chance", "value": 0.6 } ] },
-      { "use": "maul", "if": [] }
+    "hp": 490,
+    "might": 27,
+    "finesse": 10,
+    "arcana": 2,
+    "focus": 8,
+    "armor": 30,
+    "ward": 15,
+    "weapon": {
+      "damage": 19,
+      "stat": "might"
+    },
+    "resource": {
+      "name": "Energy",
+      "max": 80,
+      "start": 60,
+      "regen": 12
+    },
+    "skills": [
+      "strike",
+      "maul",
+      "howl",
+      "crushing_blow"
     ],
-    "xp": 460, "credits": 50,
-    "loot": [ { "item": "ironbark_blade", "chance": 0.3 }, { "item": "bear_totem", "chance": 0.3 }, { "item": "health_potion", "chance": 0.7 } ]
+    "ai": [
+      {
+        "use": "howl",
+        "if": [
+          {
+            "cond": "self_lacks_status",
+            "status": "enraged"
+          },
+          {
+            "cond": "self_hp_below",
+            "value": 0.75
+          }
+        ]
+      },
+      {
+        "use": "crushing_blow",
+        "if": [
+          {
+            "cond": "chance",
+            "value": 0.45
+          }
+        ]
+      },
+      {
+        "use": "maul",
+        "if": []
+      }
+    ],
+    "xp": 460,
+    "credits": 50,
+    "loot": [
+      {
+        "item": "ironbark_blade",
+        "chance": 0.3
+      },
+      {
+        "item": "bear_totem",
+        "chance": 0.3
+      },
+      {
+        "item": "health_potion",
+        "chance": 0.7
+      }
+    ]
   },
   "grave_warden": {
-    "name": "The Grave Warden", "level": 9, "shape": "golem", "color": "#3d4a5c", "boss": true,
+    "name": "The Grave Warden",
+    "level": 9,
+    "shape": "golem",
+    "color": "#3d4a5c",
+    "boss": true,
     "description": "BOSS. An undying knight bound to guard the Choir's crypt. Wields steel and death magic - and it gets worse when its armor breaks.",
-    "hp": 500, "might": 26, "finesse": 12, "arcana": 22, "focus": 12, "armor": 32, "ward": 28,
-    "weapon": { "damage": 17, "stat": "might" },
-    "resource": { "name": "Will", "max": 100, "start": 100, "regen": 15 },
-    "skills": ["strike", "grave_cleave", "soul_drain"],
+    "hp": 625,
+    "might": 30,
+    "finesse": 12,
+    "arcana": 25,
+    "focus": 12,
+    "armor": 32,
+    "ward": 28,
+    "weapon": {
+      "damage": 22,
+      "stat": "might"
+    },
+    "resource": {
+      "name": "Will",
+      "max": 100,
+      "start": 100,
+      "regen": 15
+    },
+    "skills": [
+      "strike",
+      "grave_cleave",
+      "soul_drain"
+    ],
     "ai": [
-      { "use": "soul_drain", "if": [ { "cond": "self_hp_below", "value": 0.8 } ] },
-      { "use": "grave_cleave", "if": [] }
+      {
+        "use": "soul_drain",
+        "if": [
+          {
+            "cond": "self_hp_below",
+            "value": 0.8
+          }
+        ]
+      },
+      {
+        "use": "grave_cleave",
+        "if": []
+      }
     ],
     "phases": [
       {
         "below": 0.5,
         "message": "The Grave Warden's armor cracks apart - cold fire pours out! It begins chanting in a dead tongue...",
-        "add_skills": ["doom", "bone_ward"],
+        "add_skills": [
+          "doom",
+          "bone_ward"
+        ],
         "ai": [
-          { "use": "doom", "if": [ { "cond": "chance", "value": 0.6 } ] },
-          { "use": "bone_ward", "if": [ { "cond": "self_lacks_status", "status": "bone_ward" }, { "cond": "chance", "value": 0.4 } ] },
-          { "use": "soul_drain", "if": [ { "cond": "self_hp_below", "value": 0.35 } ] },
-          { "use": "grave_cleave", "if": [] }
+          {
+            "use": "doom",
+            "if": [
+              {
+                "cond": "chance",
+                "value": 0.6
+              }
+            ]
+          },
+          {
+            "use": "bone_ward",
+            "if": [
+              {
+                "cond": "self_lacks_status",
+                "status": "bone_ward"
+              },
+              {
+                "cond": "chance",
+                "value": 0.4
+              }
+            ]
+          },
+          {
+            "use": "soul_drain",
+            "if": [
+              {
+                "cond": "self_hp_below",
+                "value": 0.35
+              }
+            ]
+          },
+          {
+            "use": "grave_cleave",
+            "if": []
+          }
         ]
       }
     ],
-    "xp": 700, "credits": 120,
+    "xp": 700,
+    "credits": 120,
     "loot": [
-      { "item": "wardens_greatblade", "chance": 1.0, "class": "warrior" },
-      { "item": "wardens_lightbringer", "chance": 1.0, "class": "paladin" },
-      { "item": "wardens_staff", "chance": 1.0, "class": "mage" },
-      { "item": "health_potion", "chance": 1.0 }
+      {
+        "item": "wardens_greatblade",
+        "chance": 1.0,
+        "class": "warrior"
+      },
+      {
+        "item": "wardens_lightbringer",
+        "chance": 1.0,
+        "class": "paladin"
+      },
+      {
+        "item": "wardens_staff",
+        "chance": 1.0,
+        "class": "mage"
+      },
+      {
+        "item": "health_potion",
+        "chance": 1.0
+      }
     ]
   }
 }

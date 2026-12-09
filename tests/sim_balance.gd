@@ -1,0 +1,85 @@
+extends SceneTree
+## Balance simulator: every class vs every encounter at the enemy's level.
+##   godot --headless --path . -s res://tests/sim_balance.gd
+## Env: SIM_RUNS (default 200), SIM_GEAR=start|drops (default both)
+##
+## Simulated players use AutoPilot, auto-spend stat points by class priority, greedily spend talents,
+## and (in "drops" mode) equip the best usable drops from earlier encounters.
+
+
+func _initialize() -> void:
+	var runs := int(OS.get_environment("SIM_RUNS")) if OS.get_environment("SIM_RUNS") != "" else 200
+	var modes: Array = ["start", "drops"]
+	if OS.get_environment("SIM_GEAR") != "":
+		modes = [OS.get_environment("SIM_GEAR")]
+	var db := GameDB.get_db()
+	for mode in modes:
+		print("\n=== gear: %s, %d runs each (win%% | avg rounds | avg HP left | avg potions) ===" % [mode, runs])
+		var header := "%-18s" % "enemy (lvl)"
+		for cid in ["warrior", "paladin", "mage"]:
+			header += " | %-26s" % cid
+		print(header)
+		for i in db.encounters.size():
+			var enemy_id: String = db.encounters[i]["enemy"]
+			var enemy: Dictionary = db.get_enemy(enemy_id)
+			var row := "%-18s" % ("%s (%d)" % [enemy_id, int(enemy["level"])])
+			for cid in ["warrior", "paladin", "mage"]:
+				var c := _make_character(cid, int(enemy["level"]), i, mode == "drops")
+				row += " | %-26s" % _run(c, enemy_id, runs)
+			print(row)
+	quit(0)
+
+
+func _make_character(cid: String, lvl: int, encounter_index: int, with_drops: bool) -> CharacterData:
+	var c := CharacterData.create("Sim", cid)
+	c.level = lvl
+	c.auto_allocate()
+	# Greedy talents: walk nodes in order, repeatedly.
+	var progress := true
+	while progress and c.talent_points_unspent() > 0:
+		progress = false
+		for n in c.talent_tree().get("nodes", []):
+			if c.learn_talent(n["id"]):
+				progress = true
+	if with_drops:
+		var db := GameDB.get_db()
+		for j in encounter_index:
+			for l in db.get_enemy(db.encounters[j]["enemy"]).get("loot", []):
+				var item_id: String = l["item"]
+				if db.get_item(item_id).get("slot", "") == "consumable":
+					continue
+				if l.has("class") and l["class"] != cid:
+					continue
+				c.add_item(item_id)
+				if c.can_equip(item_id)["ok"]:
+					c.equip(item_id)  # later drops are better, so last one wins
+	return c
+
+
+func _run(c: CharacterData, enemy_id: String, runs: int) -> String:
+	var wins := 0
+	var rounds := 0
+	var hp_left := 0.0
+	var potions := 0
+	var db := GameDB.get_db()
+	for r in runs:
+		var p := c.to_fighter()
+		var e := Fighter.from_enemy(db.get_enemy(enemy_id), 1, "e1")
+		var eng := BattleEngine.new([p, e], 1000 + r)
+		eng.start()
+		var guard := 0
+		while not eng.over and guard < 1000:
+			eng.advance()
+			if eng.awaiting != null:
+				if eng.awaiting.is_player:
+					eng.act(AutoPilot.choose(eng, eng.awaiting))
+				else:
+					eng.ai_act()
+			guard += 1
+		if eng.winner_team == 0:
+			wins += 1
+			hp_left += p.hp_frac()
+		rounds += eng.round_num
+		potions += p.consumable_uses
+	var avg_hp := (hp_left / wins * 100.0) if wins > 0 else 0.0
+	return "%3d%% | %4.1f r | %3d%% hp | %.1f pot" % [int(100.0 * wins / runs), float(rounds) / runs, int(avg_hp), float(potions) / runs]
