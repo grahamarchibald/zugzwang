@@ -1,0 +1,30 @@
+{
+  "health_potion": { "name": "Health Potion", "slot": "consumable", "type": "potion", "rarity": "common", "level": 1, "classes": [], "desc": "Restores 35% of max HP in battle." },
+
+  "worn_longsword": { "name": "Worn Longsword", "slot": "main_hand", "type": "sword", "rarity": "common", "level": 1, "classes": ["warrior"], "damage": 10, "scaling": "might", "stats": {} },
+  "squires_mace": { "name": "Squire's Mace", "slot": "main_hand", "type": "mace", "rarity": "common", "level": 1, "classes": ["paladin"], "damage": 9, "scaling": "might", "stats": { "focus": 1 } },
+  "apprentice_staff": { "name": "Apprentice Staff", "slot": "main_hand", "type": "staff", "rarity": "common", "level": 1, "classes": ["mage"], "damage": 7, "scaling": "arcana", "stats": { "arcana": 3 } },
+  "bandit_cutlass": { "name": "Bandit's Cutlass", "slot": "main_hand", "type": "sword", "rarity": "rare", "level": 2, "classes": ["warrior", "paladin"], "damage": 13, "scaling": "might", "stats": { "finesse": 2 } },
+  "acolyte_wand": { "name": "Acolyte's Wand", "slot": "main_hand", "type": "wand", "rarity": "rare", "level": 3, "classes": ["mage"], "damage": 8, "scaling": "arcana", "stats": { "arcana": 6, "focus": 1 } },
+  "captains_mace": { "name": "Captain's Flanged Mace", "slot": "main_hand", "type": "mace", "rarity": "rare", "level": 4, "classes": ["paladin", "warrior"], "damage": 15, "scaling": "might", "stats": { "focus": 3 } },
+  "magus_staff": { "name": "Staff of the Cinder Magus", "slot": "main_hand", "type": "staff", "rarity": "rare", "level": 6, "classes": ["mage"], "damage": 10, "scaling": "arcana", "stats": { "arcana": 11, "focus": 2 } },
+  "ironbark_blade": { "name": "Ironbark Blade", "slot": "main_hand", "type": "sword", "rarity": "rare", "level": 7, "classes": ["warrior", "paladin"], "damage": 19, "scaling": "might", "stats": { "might": 3, "finesse": 2 } },
+  "wardens_greatblade": { "name": "Warden's Greatblade", "slot": "main_hand", "type": "sword", "rarity": "epic", "level": 9, "classes": ["warrior"], "damage": 25, "scaling": "might", "stats": { "might": 6, "crit": 5 } },
+  "wardens_lightbringer": { "name": "Lightbringer", "slot": "main_hand", "type": "mace", "rarity": "epic", "level": 9, "classes": ["paladin"], "damage": 22, "scaling": "might", "stats": { "might": 4, "focus": 6 } },
+  "wardens_staff": { "name": "Gravewhisper Staff", "slot": "main_hand", "type": "staff", "rarity": "epic", "level": 9, "classes": ["mage"], "damage": 12, "scaling": "arcana", "stats": { "arcana": 16, "crit": 5 } },
+
+  "wooden_shield": { "name": "Wooden Shield", "slot": "off_hand", "type": "shield", "rarity": "common", "level": 1, "classes": ["warrior", "paladin"], "armor": 10, "stats": { "block": 3 } },
+  "novice_tome": { "name": "Novice's Tome", "slot": "off_hand", "type": "tome", "rarity": "common", "level": 1, "classes": ["mage"], "stats": { "arcana": 2, "resource_max": 20 } },
+  "iron_shield": { "name": "Banded Iron Shield", "slot": "off_hand", "type": "shield", "rarity": "rare", "level": 4, "classes": ["warrior", "paladin"], "armor": 20, "stats": { "block": 5, "max_hp": 15 } },
+  "bog_orb": { "name": "Murkglass Orb", "slot": "off_hand", "type": "tome", "rarity": "rare", "level": 5, "classes": ["mage"], "ward": 10, "stats": { "arcana": 5, "resource_regen": 2 } },
+
+  "squires_plate": { "name": "Squire's Plate", "slot": "armor", "type": "plate", "rarity": "common", "level": 1, "classes": ["warrior", "paladin"], "armor": 25, "ward": 8, "stats": {} },
+  "apprentice_robes": { "name": "Apprentice Robes", "slot": "armor", "type": "cloth", "rarity": "common", "level": 1, "classes": ["mage"], "armor": 6, "ward": 18, "stats": {} },
+  "acolyte_robe": { "name": "Cultist's Robe", "slot": "armor", "type": "cloth", "rarity": "rare", "level": 3, "classes": ["mage"], "armor": 8, "ward": 26, "stats": { "arcana": 3 } },
+  "lurkerhide_vest": { "name": "Lurkerhide Vest", "slot": "armor", "type": "leather", "rarity": "rare", "level": 5, "classes": ["warrior", "paladin", "mage"], "armor": 22, "ward": 20, "stats": { "finesse": 3, "max_hp": 20 } },
+  "golemstone_plate": { "name": "Golemstone Plate", "slot": "armor", "type": "plate", "rarity": "rare", "level": 6, "classes": ["warrior", "paladin"], "armor": 48, "ward": 12, "stats": { "max_hp": 30 } },
+
+  "wolf_fang_charm": { "name": "Wolf-Fang Charm", "slot": "trinket", "type": "trinket", "rarity": "rare", "level": 2, "classes": [], "stats": { "crit": 3, "finesse": 2 } },
+  "golem_core": { "name": "Humming Golem Core", "slot": "trinket", "type": "trinket", "rarity": "rare", "level": 6, "classes": [], "armor": 5, "stats": { "max_hp": 40 } },
+  "bear_totem": { "name": "Bear Totem", "slot": "trinket", "type": "trinket", "rarity": "rare", "level": 8, "classes": [], "stats": { "might": 3, "focus": 3, "max_hp": 25 } }
+}

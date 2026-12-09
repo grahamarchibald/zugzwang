@@ -1,0 +1,19 @@
+{
+  "bleed": { "name": "Bleeding", "kind": "dot", "damage_kind": "physical", "debuff": true, "stacking": "refresh" },
+  "burn": { "name": "Burning", "kind": "dot", "damage_kind": "magic", "debuff": true, "stacking": "refresh" },
+  "consecrated": { "name": "Consecrated", "kind": "dot", "damage_kind": "holy", "debuff": true, "stacking": "refresh" },
+  "poison": { "name": "Poisoned", "kind": "dot", "damage_kind": "magic", "debuff": true, "stacking": "refresh" },
+  "stun": { "name": "Stunned", "kind": "skip", "debuff": true, "stacking": "refresh" },
+  "frozen": { "name": "Frozen", "kind": "skip", "debuff": true, "stacking": "refresh" },
+  "chill": { "name": "Chilled", "kind": "stat_mod", "stat": "finesse", "per_stack": -3, "debuff": true, "stacking": "stack", "max_stacks": 3, "on_max": "frozen", "on_max_duration": 1 },
+  "battle_shout": { "name": "Battle Shout", "kind": "stat_mod", "stat": "might", "pct": 0.2, "debuff": false, "stacking": "refresh" },
+  "defending": { "name": "Defending", "kind": "defend", "debuff": false, "stacking": "refresh" },
+  "frost_barrier": { "name": "Frost Barrier", "kind": "absorb", "debuff": false, "stacking": "refresh" },
+  "bone_ward": { "name": "Bone Ward", "kind": "absorb", "debuff": false, "stacking": "refresh" },
+  "judged": { "name": "Judged", "kind": "vulnerable", "pct": 0.15, "debuff": true, "stacking": "refresh" },
+  "divine_shield": { "name": "Divine Shield", "kind": "immune", "debuff": false, "stacking": "refresh" },
+  "arcane_surge": { "name": "Arcane Surge", "kind": "spell_empower", "pct": 0.5, "debuff": false, "stacking": "stack", "max_stacks": 2 },
+  "intimidated": { "name": "Intimidated", "kind": "damage_dealt_mod", "pct": -0.3, "debuff": true, "stacking": "refresh" },
+  "enraged": { "name": "Enraged", "kind": "damage_dealt_mod", "pct": 0.25, "debuff": false, "stacking": "refresh" },
+  "hardened": { "name": "Hardened", "kind": "damage_taken_mod", "pct": -0.35, "debuff": false, "stacking": "refresh" }
+}

@@ -1,0 +1,631 @@
+class_name BattleEngine
+extends RefCounted
+## Turn-based battle rules. Pure logic: no nodes, no rendering.
+##
+## Usage (see scenes/battle.gd or tests/sim_balance.gd):
+##   var engine := BattleEngine.new([player_fighter, enemy_fighter], seed)
+##   events = engine.start()
+##   while not engine.over:
+##       events = engine.advance()          # next fighter's start-of-turn; sets engine.awaiting if they must act
+##       if engine.awaiting: events = engine.act(skill_id) or engine.ai_act()
+## Every call returns an Array of event Dictionaries ({type, text, ...}) for the UI to play back.
+
+const CRIT_MULT := 1.5
+const BLOCK_MULT := 0.5
+const DEFLECT_MULT := 0.5
+const DEFEND_REDUCTION := 0.4
+const DEFEND_BLOCK_BONUS := 25.0
+const CHANCE_CAP := 35.0
+const DEFEND_CHANCE_CAP := 60.0
+const CRIT_CAP := 40.0
+const MOMENTUM_ON_HIT := 8.0
+const MOMENTUM_ON_CRIT := 4.0
+const MOMENTUM_ON_TAKEN := 5.0
+const MAX_CONSUMABLE_USES := 2
+
+var db: GameDB
+var fighters: Array = []
+var rng := RandomNumberGenerator.new()
+var round_num: int = 0
+var turn_queue: Array = []
+var awaiting: Fighter = null
+var over: bool = false
+var winner_team: int = -1
+var _events: Array = []
+
+
+func _init(p_fighters: Array, seed_value: int = 0) -> void:
+	db = GameDB.get_db()
+	fighters = p_fighters
+	if seed_value != 0:
+		rng.seed = seed_value
+	else:
+		rng.randomize()
+
+
+# --------------------------------------------------------------------------- public API
+
+func start() -> Array:
+	_events = []
+	var names: Array = []
+	for f in fighters:
+		names.append(f.display_name)
+	_emit({"type": "battle_start", "text": "The battle begins: %s." % " vs ".join(names)})
+	return _flush()
+
+
+## Moves to the next fighter and runs their start-of-turn. Afterwards either:
+## - `awaiting` is set: that fighter must choose an action (player input, or call ai_act()), or
+## - the turn was consumed automatically (stunned / wind-up resolved / died to a DoT), or
+## - the battle is over.
+func advance() -> Array:
+	_events = []
+	awaiting = null
+	if over:
+		return _flush()
+	while not over:
+		if turn_queue.is_empty():
+			_new_round()
+		var actor: Fighter = turn_queue.pop_front()
+		if actor == null or not actor.is_alive():
+			continue
+		var can_act := _start_turn(actor)
+		if over or not actor.is_alive():
+			break
+		if not can_act:
+			_end_turn(actor)
+			break
+		if not actor.casting.is_empty():
+			_resolve_cast(actor)
+			_end_turn(actor)
+			break
+		awaiting = actor
+		break
+	return _flush()
+
+
+## The awaiting fighter performs `skill_id` against `target_id` (default: first living opponent).
+func act(skill_id: String, target_id: String = "") -> Array:
+	_events = []
+	var actor := awaiting
+	if actor == null or over:
+		return _flush()
+	var check := can_use(actor, skill_id)
+	if not check["ok"]:
+		push_warning("%s cannot use %s: %s" % [actor.display_name, skill_id, check["reason"]])
+		return _flush()
+	var skill := db.get_skill(skill_id)
+	var target := _pick_target(actor, skill, target_id)
+	awaiting = null
+
+	var ctx := _pay_cost(actor, skill)
+	var cd := maxi(0, int(skill.get("cooldown", 0)) + int(actor.mod("skill_cooldown", skill_id)))
+	if cd > 0:
+		actor.cooldowns[skill_id] = cd + 1  # +1 because cooldowns tick at the start of the owner's next turn
+	if skill.get("once_per_fight", false):
+		actor.used_once[skill_id] = true
+
+	if skill.get("wind_up", false):
+		actor.casting = {"skill": skill_id, "target": target.id, "ctx": ctx}
+		_emit({"type": "cast_start", "actor": actor.id, "target": target.id, "skill": skill_id,
+			"text": "%s begins %s! (%s)" % [actor.display_name, skill.get("name", skill_id), skill.get("desc", "")]})
+	else:
+		_execute(actor, skill, target, ctx)
+	_end_turn(actor)
+	return _flush()
+
+
+## Lets the built-in AI choose for the awaiting fighter.
+func ai_act() -> Array:
+	if awaiting == null:
+		return []
+	return act(EnemyAI.choose(self, awaiting))
+
+
+## Returns { ok: bool, reason: String } describing whether `actor` may use `skill_id` right now.
+func can_use(actor: Fighter, skill_id: String) -> Dictionary:
+	var skill := db.get_skill(skill_id)
+	if skill.is_empty():
+		return _no("Unknown skill")
+	if not actor.is_alive():
+		return _no("Defeated")
+	var cd := actor.cooldown_left(skill_id)
+	if cd > 0:
+		return _no("Cooldown: %d turn%s" % [cd, "" if cd == 1 else "s"])
+	if skill.get("once_per_fight", false) and actor.used_once.has(skill_id):
+		return _no("Once per fight")
+	if skill.get("first_turn_only", false) and actor.turns_taken > 0:
+		return _no("Opening move only")
+	var cost: Dictionary = skill.get("cost", {})
+	if cost.has("resource"):
+		var need := resource_cost(actor, skill)
+		if actor.resource + 0.001 < need:
+			return _no("Needs %d %s" % [int(need), actor.resource_name])
+	if cost.has("charges"):
+		var min_c := int(cost.get("min_charges", 1)) if cost["charges"] is String else int(cost["charges"])
+		if actor.charges < min_c:
+			return _no("Needs %d %s" % [min_c, actor.charges_name])
+	if skill.has("momentum_cost") and actor.momentum + 0.001 < float(skill["momentum_cost"]):
+		return _no("Momentum %d/%d" % [int(actor.momentum), int(skill["momentum_cost"])])
+	if skill.has("consumable"):
+		if int(actor.consumables.get(skill["consumable"], 0)) <= 0:
+			return _no("None left")
+		if actor.consumable_uses >= MAX_CONSUMABLE_USES:
+			return _no("Max %d items per fight" % MAX_CONSUMABLE_USES)
+	var req: Dictionary = skill.get("requires", {})
+	if req.has("target_hp_below"):
+		var t := first_opponent(actor)
+		if t == null or t.hp_frac() >= float(req["target_hp_below"]):
+			return _no("Target must be below %d%% HP" % int(float(req["target_hp_below"]) * 100))
+	if req.has("offhand") and actor.offhand_type != req["offhand"]:
+		return _no("Requires a %s" % req["offhand"])
+	return {"ok": true, "reason": ""}
+
+
+func resource_cost(actor: Fighter, skill: Dictionary) -> float:
+	var cost: Dictionary = skill.get("cost", {})
+	if not cost.has("resource"):
+		return 0.0
+	if _is_empowered(actor, skill):
+		return 0.0
+	return maxf(0.0, float(cost["resource"]) + actor.mod("skill_cost", skill.get("id", "")))
+
+
+func get_fighter(fid: String) -> Fighter:
+	for f in fighters:
+		if f.id == fid:
+			return f
+	return null
+
+
+func opponents_of(f: Fighter) -> Array:
+	return fighters.filter(func(o): return o.team != f.team and o.is_alive())
+
+
+func first_opponent(f: Fighter) -> Fighter:
+	var opp := opponents_of(f)
+	return opp[0] if not opp.is_empty() else null
+
+
+## Expected (average, non-crit, unblocked) damage of a skill: used by the AI and the AutoPilot.
+func estimate_damage(actor: Fighter, target: Fighter, skill_id: String) -> float:
+	var skill := db.get_skill(skill_id)
+	if target == null or skill.is_empty():
+		return 0.0
+	var total := 0.0
+	for eff in skill.get("effects", []):
+		if eff.get("type", "") == "damage":
+			var raw := _raw_damage(actor, eff, skill, {"charges_spent": maxi(actor.charges, 1)})
+			total += _mitigate(raw, eff.get("kind", "physical"), target) * int(eff.get("hits", 1))
+		elif eff.get("type", "") == "apply_status":
+			var sdef := db.get_status(eff.get("status", ""))
+			if sdef.get("kind", "") == "dot":
+				total += _status_magnitude(actor, eff, skill) * int(eff.get("duration", 1)) * float(eff.get("chance", 1.0)) * 0.8
+	if skill.get("wind_up", false):
+		total *= 0.5
+	return total
+
+
+# --------------------------------------------------------------------------- turn flow
+
+func _new_round() -> void:
+	round_num += 1
+	var alive := fighters.filter(func(f): return f.is_alive())
+	alive.sort_custom(func(a, b):
+		var fa: float = a.get_stat("finesse")
+		var fb: float = b.get_stat("finesse")
+		if is_equal_approx(fa, fb):
+			return a.team < b.team
+		return fa > fb)
+	turn_queue = alive
+	_emit({"type": "round_start", "round": round_num, "text": "— Round %d —" % round_num})
+
+
+## Returns true if the actor may act this turn.
+func _start_turn(actor: Fighter) -> bool:
+	_emit({"type": "turn_start", "actor": actor.id, "text": ""})
+	var regen := actor.resource_regen + actor.mod("resource_regen")
+	if regen > 0.0:
+		_gain_resource(actor, regen, false)
+	for k in actor.cooldowns.keys():
+		actor.cooldowns[k] = maxi(0, int(actor.cooldowns[k]) - 1)
+
+	# Damage over time.
+	for s in actor.statuses.duplicate():
+		var def := db.get_status(s["id"])
+		if def.get("kind", "") != "dot":
+			continue
+		var amount := int(round(float(s["magnitude"]) * int(s["stacks"])))
+		var src := get_fighter(s.get("source", ""))
+		_apply_damage(src, actor, amount, def.get("damage_kind", "physical"),
+			{"source_name": def.get("name", s["id"]), "dot": true})
+		if not actor.is_alive():
+			return false
+
+	var skip_status := ""
+	for s in actor.statuses:
+		if db.get_status(s["id"]).get("kind", "") == "skip":
+			skip_status = db.get_status(s["id"]).get("name", s["id"])
+	if skip_status != "":
+		_emit({"type": "skip", "actor": actor.id, "text": "%s is %s and loses the turn." % [actor.display_name, skip_status.to_lower()]})
+
+	# Durations tick down.
+	for s in actor.statuses:
+		s["turns"] = int(s["turns"]) - 1
+		if int(s["turns"]) <= 0:
+			_emit({"type": "status_expired", "target": actor.id, "status": s["id"],
+				"text": "%s: %s fades." % [actor.display_name, db.get_status(s["id"]).get("name", s["id"])]})
+	actor.statuses = actor.statuses.filter(func(s): return int(s["turns"]) > 0)
+	return skip_status == ""
+
+
+func _end_turn(actor: Fighter) -> void:
+	actor.turns_taken += 1
+	awaiting = null
+	_check_end()
+
+
+func _resolve_cast(actor: Fighter) -> void:
+	var cast := actor.casting
+	actor.casting = {}
+	var skill := db.get_skill(cast["skill"])
+	var target := get_fighter(cast["target"])
+	if target == null or not target.is_alive():
+		target = first_opponent(actor)
+	if target == null:
+		return
+	_execute(actor, skill, target, cast.get("ctx", {}))
+
+
+func _check_end() -> void:
+	if over:
+		return
+	var teams_alive := {}
+	for f in fighters:
+		if f.is_alive():
+			teams_alive[f.team] = true
+	if teams_alive.size() <= 1:
+		over = true
+		awaiting = null
+		winner_team = teams_alive.keys()[0] if teams_alive.size() == 1 else -1
+		var player_won := winner_team == 0
+		_emit({"type": "battle_end", "winner_team": winner_team,
+			"text": "Victory!" if player_won else "Defeat..."})
+
+
+# --------------------------------------------------------------------------- action resolution
+
+func _pick_target(actor: Fighter, skill: Dictionary, target_id: String) -> Fighter:
+	if skill.get("target", "enemy") == "self":
+		return actor
+	if target_id != "":
+		var t := get_fighter(target_id)
+		if t != null and t.is_alive():
+			return t
+	var opp := first_opponent(actor)
+	return opp if opp != null else actor
+
+
+func _pay_cost(actor: Fighter, skill: Dictionary) -> Dictionary:
+	var ctx := {"charges_spent": 0, "empower": 1.0}
+	var cost: Dictionary = skill.get("cost", {})
+	if cost.has("resource"):
+		actor.resource = maxf(0.0, actor.resource - resource_cost(actor, skill))
+	if cost.has("charges"):
+		var spend := actor.charges if cost["charges"] is String else int(cost["charges"])
+		actor.charges -= spend
+		ctx["charges_spent"] = spend
+	if skill.has("momentum_cost"):
+		actor.momentum = maxf(0.0, actor.momentum - float(skill["momentum_cost"]))
+	if skill.has("consumable"):
+		var item_id: String = skill["consumable"]
+		actor.consumables[item_id] = int(actor.consumables.get(item_id, 0)) - 1
+		actor.consumable_uses += 1
+	if _is_empowered(actor, skill):
+		var st := actor.get_status("arcane_surge")
+		ctx["empower"] = 1.0 + float(db.get_status("arcane_surge").get("pct", 0.5))
+		st["stacks"] = int(st["stacks"]) - 1
+		if int(st["stacks"]) <= 0:
+			actor.remove_status("arcane_surge")
+	return ctx
+
+
+func _is_empowered(actor: Fighter, skill: Dictionary) -> bool:
+	return "spell" in skill.get("tags", []) and actor.has_status_kind("spell_empower")
+
+
+func _execute(actor: Fighter, skill: Dictionary, target: Fighter, ctx: Dictionary) -> void:
+	var verb := "unleashes" if skill.get("wind_up", false) else "uses"
+	var text := "%s %s %s." % [actor.display_name, verb, skill.get("name", "?")]
+	if ctx.get("empower", 1.0) > 1.0:
+		text = "%s %s an empowered %s!" % [actor.display_name, verb, skill.get("name", "?")]
+	_emit({"type": "use_skill", "actor": actor.id, "target": target.id, "skill": skill.get("id", ""),
+		"melee": "attack" in skill.get("tags", []) and skill.get("target", "enemy") == "enemy", "text": text})
+	for eff in skill.get("effects", []):
+		if over:
+			break
+		var eff_target := actor if (skill.get("target", "enemy") == "self" or eff.get("target", "") == "self") else target
+		match eff.get("type", ""):
+			"damage":
+				_effect_damage(actor, eff_target, eff, skill, ctx)
+			"heal":
+				_effect_heal(actor, eff_target, eff, skill, ctx)
+			"apply_status":
+				_effect_status(actor, eff_target, eff, skill)
+			"resource":
+				_gain_resource(actor, float(eff.get("amount", 0)), true)
+			"resource_pct":
+				_gain_resource(actor, actor.resource_max * float(eff.get("pct", 0)), true)
+			"defend_regain":
+				_gain_resource(actor, actor.defend_gain, false)
+			"charges":
+				_gain_charges(actor, int(eff.get("amount", 1)))
+			_:
+				push_warning("Unknown effect type: %s" % eff.get("type", ""))
+	_check_end()
+
+
+func _raw_damage(src: Fighter, eff: Dictionary, skill: Dictionary, ctx: Dictionary) -> float:
+	var stat_name: String = eff.get("stat", "")
+	if stat_name == "weapon":
+		stat_name = src.weapon_stat
+	var raw := float(eff.get("base", 0)) + src.weapon_damage * float(eff.get("weapon", 0))
+	if stat_name != "":
+		raw += src.get_stat(stat_name) * float(eff.get("scale", 0))
+	var mult := 1.0 + src.mod("skill_damage_pct", skill.get("id", "")) + src.mod("damage_kind_pct", eff.get("kind", "physical"))
+	for s in src.statuses_of_kind("damage_dealt_mod"):
+		mult += float(db.get_status(s["id"]).get("pct", 0.0))
+	raw *= maxf(mult, 0.1) * float(ctx.get("empower", 1.0))
+	if eff.get("per_charge", false):
+		raw *= int(ctx.get("charges_spent", 1))
+	return raw
+
+
+func _mitigate(amount: float, kind: String, target: Fighter) -> float:
+	var reduction := target.get_stat("armor") if kind == "physical" else target.get_stat("ward")
+	return amount * 100.0 / (100.0 + maxf(reduction, 0.0))
+
+
+func _effect_damage(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictionary, ctx: Dictionary) -> void:
+	var kind: String = eff.get("kind", "physical")
+	for i in int(eff.get("hits", 1)):
+		if not tgt.is_alive() or over:
+			return
+		var amount := _raw_damage(src, eff, skill, ctx) * rng.randf_range(0.9, 1.1)
+		var info := {"source_name": skill.get("name", "")}
+		# Critical hit.
+		var crit_chance := clampf(5.0 + (src.get_stat("focus") - tgt.get_stat("focus")) / 4.0 + src.get_stat("crit") + src.mod("crit"), 0.0, CRIT_CAP)
+		var forced := eff.has("crit_if_target_status") and tgt.has_status(eff["crit_if_target_status"])
+		if forced or rng.randf() * 100.0 < crit_chance:
+			amount *= CRIT_MULT
+			info["crit"] = true
+		# Block (physical) / deflect (holy, magic).
+		var defending := tgt.has_status_kind("defend")
+		if kind == "physical":
+			var block := 5.0 + (tgt.get_stat("finesse") - src.get_stat("might")) / 3.0 + tgt.get_stat("block") + tgt.mod("block")
+			if defending:
+				block += DEFEND_BLOCK_BONUS
+			block = clampf(block, 0.0, DEFEND_CHANCE_CAP if defending else CHANCE_CAP)
+			if tgt.has_status_kind("guaranteed_block") or rng.randf() * 100.0 < block:
+				amount *= BLOCK_MULT
+				info["blocked"] = true
+		else:
+			var deflect := clampf(5.0 + (tgt.get_stat("arcana") - src.get_stat("arcana")) / 3.0 + tgt.get_stat("deflect") + tgt.mod("deflect"), 0.0, CHANCE_CAP)
+			if rng.randf() * 100.0 < deflect:
+				amount *= DEFLECT_MULT
+				info["deflected"] = true
+		amount = _mitigate(amount, kind, tgt)
+		if defending:
+			amount *= 1.0 - DEFEND_REDUCTION
+		var dealt := _apply_damage(src, tgt, int(round(amount)), kind, info)
+		if eff.has("lifesteal") and dealt > 0 and src.is_alive():
+			_heal(src, src, int(round(dealt * float(eff["lifesteal"]))), {"source_name": skill.get("name", "")})
+
+
+## Applies final damage (after mitigation). Handles immunity, shields, vulnerability, resources,
+## momentum, death and boss phases. Returns HP actually lost.
+func _apply_damage(src: Fighter, tgt: Fighter, amount: int, kind: String, info: Dictionary) -> int:
+	var is_dot: bool = info.get("dot", false)
+	if tgt.has_status_kind("immune"):
+		_emit({"type": "immune", "target": tgt.id, "text": "%s is immune! (%s)" % [tgt.display_name, info.get("source_name", "")]})
+		return 0
+	var amt := float(amount)
+	if not is_dot:
+		for s in tgt.statuses_of_kind("vulnerable"):
+			amt *= 1.0 + float(db.get_status(s["id"]).get("pct", 0.0))
+			tgt.remove_status(s["id"])
+			info["exposed"] = true
+	for s in tgt.statuses_of_kind("damage_taken_mod"):
+		amt *= 1.0 + float(db.get_status(s["id"]).get("pct", 0.0))
+	var total_dmg := maxi(1, int(round(amt)))
+
+	var absorbed := 0
+	for s in tgt.statuses_of_kind("absorb"):
+		var soak := mini(total_dmg - absorbed, int(s["magnitude"]))
+		s["magnitude"] = float(s["magnitude"]) - soak
+		absorbed += soak
+		if float(s["magnitude"]) <= 0.0:
+			tgt.remove_status(s["id"])
+			_emit({"type": "status_expired", "target": tgt.id, "status": s["id"],
+				"text": "%s's %s shatters." % [tgt.display_name, db.get_status(s["id"]).get("name", "")]})
+	var hp_loss := mini(total_dmg - absorbed, tgt.hp)
+	tgt.hp -= hp_loss
+
+	var tags: Array = []
+	if info.get("crit", false): tags.append("critical")
+	if info.get("blocked", false): tags.append("blocked")
+	if info.get("deflected", false): tags.append("deflected")
+	if info.get("exposed", false): tags.append("judged")
+	if absorbed > 0: tags.append("%d absorbed" % absorbed)
+	var text := ""
+	if is_dot:
+		text = "%s takes %d %s damage from %s." % [tgt.display_name, total_dmg, kind, info.get("source_name", "")]
+	else:
+		text = "%s hits %s for %d %s damage" % [info.get("source_name", "Attack"), tgt.display_name, total_dmg, kind]
+		if not tags.is_empty():
+			text += " (%s)" % ", ".join(tags)
+		text += "."
+	_emit({"type": "damage", "source": src.id if src != null else "", "target": tgt.id, "amount": total_dmg,
+		"hp_loss": hp_loss, "absorbed": absorbed, "kind": kind, "crit": info.get("crit", false),
+		"blocked": info.get("blocked", false), "deflected": info.get("deflected", false), "dot": is_dot, "text": text})
+
+	# Resources and momentum.
+	if not is_dot and src != null:
+		if src.resource_type == "rage":
+			_gain_resource(src, src.rage_on_hit + src.mod("rage_on_hit"), false)
+		if src.uses_momentum:
+			_gain_momentum(src, MOMENTUM_ON_HIT + (MOMENTUM_ON_CRIT if info.get("crit", false) else 0.0))
+	if tgt.resource_type == "rage" and total_dmg > 0:
+		_gain_resource(tgt, minf(total_dmg * tgt.rage_taken_pct, tgt.rage_taken_cap), false)
+	if tgt.uses_momentum and not is_dot:
+		_gain_momentum(tgt, MOMENTUM_ON_TAKEN)
+
+	if tgt.hp <= 0:
+		tgt.hp = 0
+		tgt.casting = {}
+		_emit({"type": "defeated", "target": tgt.id, "text": "%s is defeated!" % tgt.display_name})
+		_check_end()
+	else:
+		_check_phases(tgt)
+	return hp_loss
+
+
+func _effect_heal(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictionary, ctx: Dictionary) -> void:
+	var amount := float(eff.get("base", 0)) + tgt.max_hp * float(eff.get("pct_max_hp", 0))
+	if eff.has("stat"):
+		amount += src.get_stat(eff["stat"]) * float(eff.get("scale", 0))
+	if eff.get("per_charge", false):
+		amount *= int(ctx.get("charges_spent", 1))
+	var mult := 1.0 + src.mod("skill_heal_pct", skill.get("id", ""))
+	if skill.has("consumable"):
+		mult += src.mod("potion_pct")
+	amount *= mult
+	var info := {"source_name": skill.get("name", "")}
+	if not skill.has("consumable"):
+		var crit_chance := clampf(5.0 + src.get_stat("focus") / 4.0 + src.get_stat("crit") + src.mod("crit"), 0.0, CRIT_CAP)
+		if rng.randf() * 100.0 < crit_chance:
+			amount *= CRIT_MULT
+			info["crit"] = true
+	_heal(src, tgt, int(round(amount)), info)
+
+
+func _heal(src: Fighter, tgt: Fighter, amount: int, info: Dictionary) -> void:
+	var healed := mini(amount, tgt.max_hp - tgt.hp)
+	tgt.hp += healed
+	var text := "%s restores %d HP to %s%s." % [info.get("source_name", "Heal"), healed, tgt.display_name,
+		" (critical)" if info.get("crit", false) else ""]
+	_emit({"type": "heal", "source": src.id, "target": tgt.id, "amount": healed, "crit": info.get("crit", false), "text": text})
+
+
+func _status_magnitude(src: Fighter, eff: Dictionary, skill: Dictionary) -> float:
+	var magnitude := float(eff.get("base", 0))
+	if eff.has("stat"):
+		magnitude += src.get_stat(eff["stat"]) * float(eff.get("scale", 0))
+	var def := db.get_status(eff.get("status", ""))
+	if def.get("kind", "") == "dot":
+		magnitude *= 1.0 + src.mod("skill_damage_pct", skill.get("id", "")) + src.mod("damage_kind_pct", def.get("damage_kind", ""))
+	return magnitude
+
+
+func _effect_status(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictionary) -> void:
+	if not tgt.is_alive():
+		return
+	var chance := float(eff.get("chance", 1.0)) + src.mod("skill_status_chance", skill.get("id", ""))
+	if chance < 1.0 and rng.randf() >= chance:
+		return
+	var def := db.get_status(eff.get("status", ""))
+	if def.get("debuff", false) and tgt != src and tgt.has_status_kind("immune"):
+		_emit({"type": "immune", "target": tgt.id, "text": "%s is immune to %s." % [tgt.display_name, def.get("name", "")]})
+		return
+	add_status(tgt, eff["status"], int(eff.get("duration", 1)), _status_magnitude(src, eff, skill), src, int(eff.get("stacks", 1)))
+
+
+func add_status(tgt: Fighter, status_id: String, duration: int, magnitude: float, src: Fighter, stacks: int = 1) -> void:
+	var def := db.get_status(status_id)
+	if def.is_empty():
+		return
+	var existing := tgt.get_status(status_id)
+	var max_stacks := int(def.get("max_stacks", 99))
+	if existing.is_empty():
+		existing = {"id": status_id, "turns": duration, "stacks": mini(stacks, max_stacks), "magnitude": magnitude,
+			"source": src.id if src != null else ""}
+		tgt.statuses.append(existing)
+	else:
+		existing["turns"] = maxi(int(existing["turns"]), duration)
+		existing["magnitude"] = maxf(float(existing["magnitude"]), magnitude)
+		if def.get("stacking", "refresh") == "stack":
+			existing["stacks"] = mini(int(existing["stacks"]) + stacks, max_stacks)
+		else:
+			existing["stacks"] = maxi(int(existing["stacks"]), stacks)
+	var label: String = def.get("name", status_id)
+	if int(existing["stacks"]) > 1:
+		label += " x%d" % int(existing["stacks"])
+	var verb := "is now" if def.get("debuff", false) else "gains"
+	_emit({"type": "status_applied", "target": tgt.id, "status": status_id, "debuff": def.get("debuff", false),
+		"text": "%s %s %s." % [tgt.display_name, verb, label]})
+
+	if def.has("on_max") and int(existing["stacks"]) >= max_stacks:
+		tgt.remove_status(status_id)
+		add_status(tgt, def["on_max"], int(def.get("on_max_duration", 1)), 0.0, src)
+		return
+	if def.get("kind", "") == "skip" and not tgt.casting.is_empty():
+		var cast_name: String = db.get_skill(tgt.casting["skill"]).get("name", "")
+		tgt.casting = {}
+		_emit({"type": "interrupted", "target": tgt.id, "text": "%s's %s is interrupted!" % [tgt.display_name, cast_name]})
+
+
+func _gain_resource(f: Fighter, amount: float, announce: bool) -> void:
+	var cap := f.resource_max
+	var before := f.resource
+	f.resource = clampf(f.resource + amount, 0.0, cap)
+	if announce and f.resource > before:
+		_emit({"type": "resource", "target": f.id, "amount": f.resource - before,
+			"text": "%s gains %d %s." % [f.display_name, int(f.resource - before), f.resource_name]})
+
+
+func _gain_charges(f: Fighter, amount: int) -> void:
+	if f.charges_max <= 0:
+		return
+	var before := f.charges
+	f.charges = clampi(f.charges + amount, 0, f.charges_max)
+	if f.charges != before:
+		_emit({"type": "charges", "target": f.id, "amount": f.charges - before,
+			"text": "%s: %s %d/%d." % [f.display_name, f.charges_name, f.charges, f.charges_max]})
+
+
+func _gain_momentum(f: Fighter, amount: float) -> void:
+	var before := f.momentum
+	f.momentum = clampf(f.momentum + amount * (1.0 + f.mod("momentum_pct")), 0.0, 100.0)
+	if before < 100.0 and f.momentum >= 100.0 and f.finisher != "":
+		_emit({"type": "momentum_full", "target": f.id,
+			"text": "%s's Momentum is full! %s is ready." % [f.display_name, db.get_skill(f.finisher).get("name", "")]})
+
+
+func _check_phases(f: Fighter) -> void:
+	for i in f.phases.size():
+		var phase: Dictionary = f.phases[i]
+		if f.phases_triggered.has(i) or f.hp_frac() > float(phase.get("below", 0)):
+			continue
+		f.phases_triggered[i] = true
+		for sid in phase.get("add_skills", []):
+			if not f.skills.has(sid):
+				f.skills.append(sid)
+		if phase.has("ai"):
+			f.ai_rules = (phase["ai"] as Array).duplicate(true)
+		_emit({"type": "phase", "target": f.id, "text": phase.get("message", "%s grows desperate!" % f.display_name)})
+
+
+# --------------------------------------------------------------------------- helpers
+
+func _emit(e: Dictionary) -> void:
+	_events.append(e)
+
+
+func _flush() -> Array:
+	var out := _events
+	_events = []
+	return out
+
+
+static func _no(reason: String) -> Dictionary:
+	return {"ok": false, "reason": reason}

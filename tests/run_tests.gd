@@ -1,0 +1,31 @@
+extends SceneTree
+## Headless test runner:
+##   godot --headless --path . -s res://tests/run_tests.gd
+
+const SUITES := [
+	"res://tests/test_data.gd",
+	"res://tests/test_engine.gd",
+	"res://tests/test_character.gd",
+]
+
+
+func _initialize() -> void:
+	var total := 0
+	var failed: Array = []
+	for path in SUITES:
+		var suite: TestCase = load(path).new()
+		for m in suite.get_method_list():
+			var name: String = m["name"]
+			if not name.begins_with("test_"):
+				continue
+			total += 1
+			suite.current_test = "%s::%s" % [path.get_file(), name]
+			if OS.get_environment("TEST_VERBOSE") != "": print("RUN ", suite.current_test)
+			var before := suite.failures.size()
+			suite.call(name)
+			if suite.failures.size() > before:
+				failed.append_array(suite.failures.slice(before))
+	for f in failed:
+		printerr("FAIL  ", f)
+	print("%d tests, %d failure(s)" % [total, failed.size()])
+	quit(1 if not failed.is_empty() else 0)

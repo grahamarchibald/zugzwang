@@ -1,0 +1,60 @@
+{
+  "warrior": {
+    "name": "Warrior",
+    "description": "A steel-clad fighter who grows stronger the harder the fight gets. Builds Rage by dealing and taking blows, then spends it on crushing attacks.",
+    "color": "#b5553a",
+    "base": { "hp": 120, "might": 12, "finesse": 8, "arcana": 3, "focus": 5 },
+    "growth": { "hp": 18, "might": 2.0, "finesse": 1.0, "arcana": 0.2, "focus": 0.8 },
+    "resource": { "type": "rage", "name": "Rage", "max": 100, "start": 0, "regen": 0, "on_hit": 12, "on_taken_pct": 0.3, "on_taken_cap": 20, "defend_gain": 12 },
+    "skills": [
+      { "id": "charge", "level": 1 },
+      { "id": "heavy_blow", "level": 1 },
+      { "id": "rend", "level": 2 },
+      { "id": "battle_shout", "level": 4 },
+      { "id": "execute", "level": 6 },
+      { "id": "intimidating_shout", "level": 8 }
+    ],
+    "finisher": "bladestorm",
+    "starting_gear": { "main_hand": "worn_longsword", "off_hand": "wooden_shield", "armor": "squires_plate" },
+    "stat_priority": ["might", "might", "finesse"]
+  },
+  "paladin": {
+    "name": "Paladin",
+    "description": "A holy knight who mixes heavy blows with healing light. Strikes build Holy Power, which can be released as powerful heals.",
+    "color": "#d9b44a",
+    "base": { "hp": 115, "might": 10, "finesse": 6, "arcana": 5, "focus": 9 },
+    "growth": { "hp": 17, "might": 1.6, "finesse": 0.8, "arcana": 0.5, "focus": 1.4 },
+    "resource": { "type": "mana", "name": "Mana", "max": 100, "start": 100, "regen": 8, "defend_gain": 15 },
+    "charges": { "name": "Holy Power", "max": 3 },
+    "skills": [
+      { "id": "righteous_strike", "level": 1 },
+      { "id": "mending_light", "level": 1 },
+      { "id": "judgment", "level": 3 },
+      { "id": "hammer_of_justice", "level": 4 },
+      { "id": "consecration", "level": 6 },
+      { "id": "flash_of_light", "level": 8 }
+    ],
+    "finisher": "divine_shield",
+    "starting_gear": { "main_hand": "squires_mace", "off_hand": "wooden_shield", "armor": "squires_plate" },
+    "stat_priority": ["might", "focus", "might"]
+  },
+  "mage": {
+    "name": "Mage",
+    "description": "A scholar of fire, frost and arcane power. Devastating spells and crowd control, but fragile: manage your Mana and never let the enemy get comfortable.",
+    "color": "#5a7fd6",
+    "base": { "hp": 90, "might": 3, "finesse": 7, "arcana": 13, "focus": 8 },
+    "growth": { "hp": 12, "might": 0.3, "finesse": 0.8, "arcana": 2.4, "focus": 1.0 },
+    "resource": { "type": "mana", "name": "Mana", "max": 150, "start": 150, "regen": 7, "defend_gain": 20 },
+    "skills": [
+      { "id": "fireball", "level": 1 },
+      { "id": "frostbolt", "level": 1 },
+      { "id": "frost_barrier", "level": 2 },
+      { "id": "fire_blast", "level": 4 },
+      { "id": "evocation", "level": 6 },
+      { "id": "arcane_missiles", "level": 8 }
+    ],
+    "finisher": "arcane_surge",
+    "starting_gear": { "main_hand": "apprentice_staff", "off_hand": "novice_tome", "armor": "apprentice_robes" },
+    "stat_priority": ["arcana", "arcana", "focus"]
+  }
+}

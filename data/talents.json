@@ -1,0 +1,62 @@
+{
+  "warrior": {
+    "name": "Warrior Talents",
+    "tier_requirements": [0, 3, 6],
+    "nodes": [
+      { "id": "w_toughness", "name": "Toughness", "tier": 0, "max_rank": 3, "requires": [], "desc": "+5% max HP per rank.",
+        "mods": [ { "type": "stat_pct", "stat": "max_hp", "value": 0.05 } ] },
+      { "id": "w_brutal_swings", "name": "Brutal Swings", "tier": 0, "max_rank": 3, "requires": [], "desc": "+4% physical damage per rank.",
+        "mods": [ { "type": "damage_kind_pct", "kind": "physical", "value": 0.04 } ] },
+      { "id": "w_deep_wounds", "name": "Deep Wounds", "tier": 1, "max_rank": 2, "requires": [], "desc": "Rend and its Bleed deal +25% damage per rank.",
+        "mods": [ { "type": "skill_damage_pct", "skill": "rend", "value": 0.25 } ] },
+      { "id": "w_anger_management", "name": "Anger Management", "tier": 1, "max_rank": 2, "requires": [], "desc": "+3 Rage per hit dealt per rank.",
+        "mods": [ { "type": "rage_on_hit", "value": 3 } ] },
+      { "id": "w_shield_wall", "name": "Shield Wall", "tier": 1, "max_rank": 2, "requires": ["w_toughness"], "desc": "+4% block chance per rank.",
+        "mods": [ { "type": "block", "value": 4 } ] },
+      { "id": "w_battle_trance", "name": "Battle Trance", "tier": 2, "max_rank": 1, "requires": [], "desc": "Heavy Blow costs 10 less Rage.",
+        "mods": [ { "type": "skill_cost", "skill": "heavy_blow", "value": -10 } ] },
+      { "id": "w_unstoppable", "name": "Unstoppable", "tier": 2, "max_rank": 1, "requires": [], "desc": "Gain Momentum 30% faster.",
+        "mods": [ { "type": "momentum_pct", "value": 0.3 } ] }
+    ]
+  },
+  "paladin": {
+    "name": "Paladin Talents",
+    "tier_requirements": [0, 3, 6],
+    "nodes": [
+      { "id": "p_divine_strength", "name": "Divine Strength", "tier": 0, "max_rank": 3, "requires": [], "desc": "+2 Might per rank.",
+        "mods": [ { "type": "stat_flat", "stat": "might", "value": 2 } ] },
+      { "id": "p_devotion", "name": "Devotion", "tier": 0, "max_rank": 3, "requires": [], "desc": "+5% max HP per rank.",
+        "mods": [ { "type": "stat_pct", "stat": "max_hp", "value": 0.05 } ] },
+      { "id": "p_healing_light", "name": "Healing Light", "tier": 1, "max_rank": 2, "requires": [], "desc": "Mending Light and Flash of Light heal +15% per rank.",
+        "mods": [ { "type": "skill_heal_pct", "skill": "mending_light", "value": 0.15 }, { "type": "skill_heal_pct", "skill": "flash_of_light", "value": 0.15 } ] },
+      { "id": "p_righteous_fury", "name": "Righteous Fury", "tier": 1, "max_rank": 2, "requires": [], "desc": "+6% holy damage per rank.",
+        "mods": [ { "type": "damage_kind_pct", "kind": "holy", "value": 0.06 } ] },
+      { "id": "p_wisdom", "name": "Wisdom", "tier": 1, "max_rank": 2, "requires": [], "desc": "+2 Mana regeneration per turn per rank.",
+        "mods": [ { "type": "resource_regen", "value": 2 } ] },
+      { "id": "p_sanctified", "name": "Sanctified Light", "tier": 2, "max_rank": 1, "requires": [], "desc": "+5% critical strike chance.",
+        "mods": [ { "type": "crit", "value": 5 } ] },
+      { "id": "p_swift_justice", "name": "Swift Justice", "tier": 2, "max_rank": 1, "requires": [], "desc": "Judgment cooldown reduced by 1 turn.",
+        "mods": [ { "type": "skill_cooldown", "skill": "judgment", "value": -1 } ] }
+    ]
+  },
+  "mage": {
+    "name": "Mage Talents",
+    "tier_requirements": [0, 3, 6],
+    "nodes": [
+      { "id": "m_arcane_mind", "name": "Arcane Mind", "tier": 0, "max_rank": 3, "requires": [], "desc": "+2 Arcana per rank.",
+        "mods": [ { "type": "stat_flat", "stat": "arcana", "value": 2 } ] },
+      { "id": "m_arcane_fortitude", "name": "Arcane Fortitude", "tier": 0, "max_rank": 3, "requires": [], "desc": "+6% max HP per rank.",
+        "mods": [ { "type": "stat_pct", "stat": "max_hp", "value": 0.06 } ] },
+      { "id": "m_ignite", "name": "Ignite", "tier": 1, "max_rank": 2, "requires": [], "desc": "Fireball's Burn chance +20% per rank.",
+        "mods": [ { "type": "skill_status_chance", "skill": "fireball", "value": 0.2 } ] },
+      { "id": "m_winters_chill", "name": "Winter's Chill", "tier": 1, "max_rank": 2, "requires": [], "desc": "Frostbolt deals +15% damage per rank.",
+        "mods": [ { "type": "skill_damage_pct", "skill": "frostbolt", "value": 0.15 } ] },
+      { "id": "m_meditation", "name": "Arcane Meditation", "tier": 1, "max_rank": 2, "requires": [], "desc": "+2 Mana regeneration per turn per rank.",
+        "mods": [ { "type": "resource_regen", "value": 2 } ] },
+      { "id": "m_critical_mass", "name": "Critical Mass", "tier": 2, "max_rank": 1, "requires": [], "desc": "+6% critical strike chance.",
+        "mods": [ { "type": "crit", "value": 6 } ] },
+      { "id": "m_cold_snap", "name": "Cold Snap", "tier": 2, "max_rank": 1, "requires": ["m_arcane_fortitude"], "desc": "Frost Barrier cooldown reduced by 2 turns.",
+        "mods": [ { "type": "skill_cooldown", "skill": "frost_barrier", "value": -2 } ] }
+    ]
+  }
+}

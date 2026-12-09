@@ -1,0 +1,416 @@
+class_name CharacterData
+extends RefCounted
+## A player's persistent character: class, level, stat/talent allocation, gear, inventory.
+## Converts itself into a battle Fighter via to_fighter().
+
+const MAX_LEVEL := 10  # V1 cap (final cap 30, see docs/ROADMAP.md)
+const STAT_POINTS_PER_LEVEL := 3
+const FINISHER_LEVEL := 5
+const CORE_STATS := ["might", "finesse", "arcana", "focus"]
+const SLOTS := ["main_hand", "off_hand", "armor", "trinket"]
+const SLOT_NAMES := {"main_hand": "Main Hand", "off_hand": "Off Hand", "armor": "Armor", "trinket": "Trinket"}
+const UNIVERSAL_SKILLS := ["strike", "defend", "use_potion"]
+const STARTING_POTIONS := 3
+
+var char_name: String = "Hero"
+var class_id: String = "warrior"
+var level: int = 1
+var xp: int = 0
+var credits: int = 0
+var stat_alloc: Dictionary = {"might": 0, "finesse": 0, "arcana": 0, "focus": 0}
+var talents: Dictionary = {}
+var equipped: Dictionary = {"main_hand": "", "off_hand": "", "armor": "", "trinket": ""}
+## Unequipped items and consumables: item_id -> count.
+var inventory: Dictionary = {}
+## enemy_id -> number of wins.
+var victories: Dictionary = {}
+
+
+static func create(p_name: String, p_class: String) -> CharacterData:
+	var c := CharacterData.new()
+	c.char_name = p_name if p_name.strip_edges() != "" else "Hero"
+	c.class_id = p_class
+	var gear: Dictionary = c.class_def().get("starting_gear", {})
+	for slot in gear.keys():
+		c.equipped[slot] = gear[slot]
+	c.inventory["health_potion"] = STARTING_POTIONS
+	return c
+
+
+func db() -> GameDB:
+	return GameDB.get_db()
+
+
+func class_def() -> Dictionary:
+	return db().get_class_def(class_id)
+
+
+# --------------------------------------------------------------------------- XP and levels
+
+static func xp_for_level(lvl: int) -> int:
+	return 60 * lvl + 20 * lvl * lvl
+
+
+func xp_to_next() -> int:
+	return 0 if level >= MAX_LEVEL else xp_for_level(level)
+
+
+## Adds XP and returns how many levels were gained.
+func add_xp(amount: int) -> int:
+	if level >= MAX_LEVEL:
+		return 0
+	xp += amount
+	var gained := 0
+	while level < MAX_LEVEL and xp >= xp_for_level(level):
+		xp -= xp_for_level(level)
+		level += 1
+		gained += 1
+	if level >= MAX_LEVEL:
+		xp = 0
+	return gained
+
+
+# --------------------------------------------------------------------------- stat points
+
+func stat_points_total() -> int:
+	return (level - 1) * STAT_POINTS_PER_LEVEL
+
+
+func stat_points_unspent() -> int:
+	var spent := 0
+	for s in CORE_STATS:
+		spent += int(stat_alloc.get(s, 0))
+	return stat_points_total() - spent
+
+
+func allocate_stat(stat: String) -> bool:
+	if not CORE_STATS.has(stat) or stat_points_unspent() <= 0:
+		return false
+	stat_alloc[stat] = int(stat_alloc.get(stat, 0)) + 1
+	return true
+
+
+func reset_stats() -> void:
+	for s in CORE_STATS:
+		stat_alloc[s] = 0
+
+
+## Spends all unspent points following the class's stat_priority (used by the simulator).
+func auto_allocate() -> void:
+	var prio: Array = class_def().get("stat_priority", ["might"])
+	var i := 0
+	while stat_points_unspent() > 0:
+		allocate_stat(prio[i % prio.size()])
+		i += 1
+
+
+# --------------------------------------------------------------------------- talents
+
+func talent_tree() -> Dictionary:
+	return db().get_talent_tree(class_id)
+
+
+func talent_points_total() -> int:
+	return level - 1
+
+
+func talent_points_spent() -> int:
+	var n := 0
+	for k in talents.keys():
+		n += int(talents[k])
+	return n
+
+
+func talent_points_unspent() -> int:
+	return talent_points_total() - talent_points_spent()
+
+
+func talent_rank(node_id: String) -> int:
+	return int(talents.get(node_id, 0))
+
+
+func talent_node(node_id: String) -> Dictionary:
+	for n in talent_tree().get("nodes", []):
+		if n["id"] == node_id:
+			return n
+	return {}
+
+
+func tier_requirement(tier: int) -> int:
+	var reqs: Array = talent_tree().get("tier_requirements", [0])
+	return int(reqs[mini(tier, reqs.size() - 1)])
+
+
+func can_learn_talent(node_id: String) -> Dictionary:
+	var node := talent_node(node_id)
+	if node.is_empty():
+		return {"ok": false, "reason": "Unknown talent"}
+	if talent_rank(node_id) >= int(node.get("max_rank", 1)):
+		return {"ok": false, "reason": "Max rank"}
+	if talent_points_unspent() <= 0:
+		return {"ok": false, "reason": "No talent points"}
+	var need := tier_requirement(int(node.get("tier", 0)))
+	if talent_points_spent() < need:
+		return {"ok": false, "reason": "Spend %d points in the tree first" % need}
+	for req in node.get("requires", []):
+		if talent_rank(req) <= 0:
+			return {"ok": false, "reason": "Requires %s" % talent_node(req).get("name", req)}
+	return {"ok": true, "reason": ""}
+
+
+func learn_talent(node_id: String) -> bool:
+	if not can_learn_talent(node_id)["ok"]:
+		return false
+	talents[node_id] = talent_rank(node_id) + 1
+	return true
+
+
+func reset_talents() -> void:
+	talents.clear()
+
+
+## Aggregates all talent modifiers into the dictionary format Fighter.mod() reads.
+func talent_mods() -> Dictionary:
+	var mods := {}
+	for node in talent_tree().get("nodes", []):
+		var rank := talent_rank(node["id"])
+		if rank <= 0:
+			continue
+		for m in node.get("mods", []):
+			var t: String = m.get("type", "")
+			var v: float = float(m.get("value", 0)) * rank
+			var key := ""
+			match t:
+				"stat_flat", "stat_pct":
+					key = m.get("stat", "")
+				"skill_damage_pct", "skill_heal_pct", "skill_cost", "skill_cooldown", "skill_status_chance":
+					key = m.get("skill", "")
+				"damage_kind_pct":
+					key = m.get("kind", "")
+			if key == "":
+				mods[t] = float(mods.get(t, 0.0)) + v
+			else:
+				if not mods.has(t):
+					mods[t] = {}
+				mods[t][key] = float(mods[t].get(key, 0.0)) + v
+	return mods
+
+
+# --------------------------------------------------------------------------- skills
+
+func known_skills() -> Array:
+	var out: Array = UNIVERSAL_SKILLS.duplicate()
+	for entry in class_def().get("skills", []):
+		if int(entry.get("level", 1)) <= level:
+			out.append(entry["id"])
+	return out
+
+
+func finisher_unlocked() -> bool:
+	return level >= FINISHER_LEVEL
+
+
+## All class skills with their unlock level, for the Abilities tab.
+func skill_schedule() -> Array:
+	var out: Array = []
+	for sid in UNIVERSAL_SKILLS:
+		out.append({"id": sid, "level": 1})
+	for entry in class_def().get("skills", []):
+		out.append({"id": entry["id"], "level": int(entry.get("level", 1))})
+	out.append({"id": class_def().get("finisher", ""), "level": FINISHER_LEVEL})
+	return out
+
+
+# --------------------------------------------------------------------------- equipment
+
+func can_equip(item_id: String) -> Dictionary:
+	var item := db().get_item(item_id)
+	if item.is_empty() or not SLOTS.has(item.get("slot", "")):
+		return {"ok": false, "reason": "Not equippable"}
+	var classes: Array = item.get("classes", [])
+	if not classes.is_empty() and not classes.has(class_id):
+		return {"ok": false, "reason": "%s cannot use this" % class_def().get("name", class_id)}
+	if int(item.get("level", 1)) > level:
+		return {"ok": false, "reason": "Requires level %d" % int(item["level"])}
+	return {"ok": true, "reason": ""}
+
+
+func equip(item_id: String) -> bool:
+	if int(inventory.get(item_id, 0)) <= 0 or not can_equip(item_id)["ok"]:
+		return false
+	var slot: String = db().get_item(item_id)["slot"]
+	remove_item(item_id)
+	if equipped.get(slot, "") != "":
+		add_item(equipped[slot])
+	equipped[slot] = item_id
+	return true
+
+
+func unequip(slot: String) -> bool:
+	if equipped.get(slot, "") == "":
+		return false
+	add_item(equipped[slot])
+	equipped[slot] = ""
+	return true
+
+
+func add_item(item_id: String, count: int = 1) -> void:
+	inventory[item_id] = int(inventory.get(item_id, 0)) + count
+
+
+func remove_item(item_id: String, count: int = 1) -> void:
+	var n := int(inventory.get(item_id, 0)) - count
+	if n <= 0:
+		inventory.erase(item_id)
+	else:
+		inventory[item_id] = n
+
+
+# --------------------------------------------------------------------------- derived stats
+
+## Final stats shown on the character sheet and used to build the Fighter.
+func final_stats() -> Dictionary:
+	var cd := class_def()
+	var base: Dictionary = cd.get("base", {})
+	var growth: Dictionary = cd.get("growth", {})
+	var mods := talent_mods()
+	var s := {}
+	for st in CORE_STATS:
+		s[st] = float(base.get(st, 0)) + floorf(float(growth.get(st, 0)) * (level - 1)) + int(stat_alloc.get(st, 0))
+		s[st] += float(mods.get("stat_flat", {}).get(st, 0.0))
+	var armor := 0.0
+	var ward := 0.0
+	var extra := {"max_hp": 0.0, "crit": 0.0, "block": 0.0, "deflect": 0.0, "resource_max": 0.0, "resource_regen": 0.0}
+	for slot in SLOTS:
+		var item := db().get_item(equipped.get(slot, ""))
+		if item.is_empty():
+			continue
+		armor += float(item.get("armor", 0))
+		ward += float(item.get("ward", 0))
+		var item_stats: Dictionary = item.get("stats", {})
+		for k in item_stats.keys():
+			if s.has(k):
+				s[k] += float(item_stats[k])
+			else:
+				extra[k] = float(extra.get(k, 0.0)) + float(item_stats[k])
+	var weapon := db().get_item(equipped.get("main_hand", ""))
+	s["weapon_damage"] = float(weapon.get("damage", 3))
+	s["weapon_stat"] = weapon.get("scaling", "might")
+	s["armor"] = armor
+	s["ward"] = ward + s["arcana"] * 0.5
+	s["crit"] = extra["crit"]
+	s["block"] = extra["block"]
+	s["deflect"] = extra["deflect"]
+	var hp: float = float(base.get("hp", 100)) + float(growth.get("hp", 0)) * (level - 1) + 2.0 * s["might"] + extra["max_hp"]
+	hp *= 1.0 + float(mods.get("stat_pct", {}).get("max_hp", 0.0))
+	s["max_hp"] = int(round(hp))
+	var res: Dictionary = cd.get("resource", {})
+	s["resource_max"] = float(res.get("max", 100)) + extra["resource_max"] + float(mods.get("resource_max", 0.0))
+	s["resource_regen"] = float(res.get("regen", 0)) + extra["resource_regen"]
+	return s
+
+
+func to_fighter(p_team: int = 0, fighter_id: String = "p1") -> Fighter:
+	var cd := class_def()
+	var s := final_stats()
+	var f := Fighter.new()
+	f.id = fighter_id
+	f.display_name = char_name
+	f.team = p_team
+	f.is_player = true
+	f.level = level
+	f.class_id = class_id
+	f.color = Color(cd.get("color", "#ffffff"))
+	f.stats = {}
+	for k in ["might", "finesse", "arcana", "focus", "armor", "ward", "crit", "block", "deflect"]:
+		f.stats[k] = float(s[k])
+	f.max_hp = int(s["max_hp"])
+	f.hp = f.max_hp
+	var res: Dictionary = cd.get("resource", {})
+	f.resource_type = res.get("type", "mana")
+	f.resource_name = res.get("name", "Mana")
+	f.resource_max = float(s["resource_max"])
+	f.resource = minf(float(res.get("start", f.resource_max)), f.resource_max)
+	f.resource_regen = float(s["resource_regen"])
+	f.rage_on_hit = float(res.get("on_hit", 0))
+	f.rage_taken_pct = float(res.get("on_taken_pct", 0))
+	f.rage_taken_cap = float(res.get("on_taken_cap", 0))
+	f.defend_gain = float(res.get("defend_gain", 10))
+	var ch: Dictionary = cd.get("charges", {})
+	f.charges_max = int(ch.get("max", 0))
+	f.charges_name = ch.get("name", "")
+	f.uses_momentum = true
+	f.weapon_damage = float(s["weapon_damage"])
+	f.weapon_stat = s["weapon_stat"]
+	f.offhand_type = db().get_item(equipped.get("off_hand", "")).get("type", "")
+	f.skills = known_skills()
+	f.finisher = cd.get("finisher", "") if finisher_unlocked() else ""
+	f.mods = talent_mods()
+	f.consumables = {"health_potion": int(inventory.get("health_potion", 0))}
+	return f
+
+
+# --------------------------------------------------------------------------- battle results
+
+func is_encounter_unlocked(index: int) -> bool:
+	if index <= 0:
+		return true
+	var prev: Dictionary = db().encounters[index - 1]
+	return int(victories.get(prev["enemy"], 0)) > 0
+
+
+## Applies the outcome of a battle. Returns a summary for the results screen.
+func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: RandomNumberGenerator) -> Dictionary:
+	inventory["health_potion"] = int(fighter.consumables.get("health_potion", 0))
+	if int(inventory["health_potion"]) <= 0:
+		inventory.erase("health_potion")
+	var result := {"won": won, "xp": 0, "credits": 0, "loot": [], "levels_gained": 0, "new_level": level}
+	if not won:
+		return result
+	var enemy := db().get_enemy(enemy_id)
+	var diff := level - int(enemy.get("level", 1))
+	var factor := clampf(1.0 - 0.25 * maxi(0, diff - 1), 0.25, 1.0)
+	result["xp"] = int(round(float(enemy.get("xp", 0)) * factor))
+	result["credits"] = int(enemy.get("credits", 0))
+	credits += result["credits"]
+	victories[enemy_id] = int(victories.get(enemy_id, 0)) + 1
+	for entry in enemy.get("loot", []):
+		if entry.has("class") and entry["class"] != class_id:
+			continue
+		if rng.randf() < float(entry.get("chance", 0)):
+			add_item(entry["item"])
+			result["loot"].append(entry["item"])
+	result["levels_gained"] = add_xp(result["xp"])
+	result["new_level"] = level
+	return result
+
+
+# --------------------------------------------------------------------------- save format
+
+func to_dict() -> Dictionary:
+	return {
+		"version": 1,
+		"name": char_name, "class_id": class_id, "level": level, "xp": xp, "credits": credits,
+		"stat_alloc": stat_alloc.duplicate(), "talents": talents.duplicate(),
+		"equipped": equipped.duplicate(), "inventory": inventory.duplicate(), "victories": victories.duplicate(),
+	}
+
+
+static func from_dict(d: Dictionary) -> CharacterData:
+	var c := CharacterData.new()
+	c.char_name = d.get("name", "Hero")
+	c.class_id = d.get("class_id", "warrior")
+	c.level = int(d.get("level", 1))
+	c.xp = int(d.get("xp", 0))
+	c.credits = int(d.get("credits", 0))
+	for s in CORE_STATS:
+		c.stat_alloc[s] = int(d.get("stat_alloc", {}).get(s, 0))
+	for k in d.get("talents", {}).keys():
+		c.talents[k] = int(d["talents"][k])
+	for slot in SLOTS:
+		c.equipped[slot] = d.get("equipped", {}).get(slot, "")
+	for k in d.get("inventory", {}).keys():
+		c.inventory[k] = int(d["inventory"][k])
+	for k in d.get("victories", {}).keys():
+		c.victories[k] = int(d["victories"][k])
+	return c

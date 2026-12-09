@@ -1,0 +1,252 @@
+{
+  "strike": {
+    "name": "Strike", "desc": "A basic weapon attack. Scales with your weapon's stat.",
+    "target": "enemy", "tags": ["attack"], "cost": {}, "cooldown": 0,
+    "effects": [ { "type": "damage", "kind": "physical", "weapon": 1.0, "stat": "weapon", "scale": 0.6 } ]
+  },
+  "defend": {
+    "name": "Defend", "desc": "Take 40% less damage and gain +25% block chance until your next turn. Regain some of your resource.",
+    "target": "self", "tags": [], "cost": {}, "cooldown": 0,
+    "effects": [ { "type": "apply_status", "status": "defending", "duration": 1 }, { "type": "defend_regain" } ]
+  },
+  "use_potion": {
+    "name": "Health Potion", "desc": "Drink a potion to restore 35% of your max HP. Up to 2 items per fight.",
+    "target": "self", "tags": ["item"], "cost": {}, "cooldown": 0, "consumable": "health_potion",
+    "effects": [ { "type": "heal", "pct_max_hp": 0.35 } ]
+  },
+
+  "charge": {
+    "name": "Charge", "desc": "Opening move: rush the enemy for a hit, gain 20 Rage and a 30% chance to stun. First turn only.",
+    "target": "enemy", "tags": ["attack"], "cost": {}, "cooldown": 0, "first_turn_only": true, "once_per_fight": true,
+    "effects": [
+      { "type": "damage", "kind": "physical", "weapon": 0.8, "stat": "might", "scale": 0.4 },
+      { "type": "resource", "amount": 20 },
+      { "type": "apply_status", "status": "stun", "chance": 0.3, "duration": 1 }
+    ]
+  },
+  "heavy_blow": {
+    "name": "Heavy Blow", "desc": "A crushing swing for 160% weapon damage.",
+    "target": "enemy", "tags": ["attack"], "cost": { "resource": 30 }, "cooldown": 0,
+    "effects": [ { "type": "damage", "kind": "physical", "weapon": 1.6, "stat": "might", "scale": 0.9 } ]
+  },
+  "rend": {
+    "name": "Rend", "desc": "A tearing cut that makes the target bleed for 3 turns.",
+    "target": "enemy", "tags": ["attack"], "cost": { "resource": 15 }, "cooldown": 1,
+    "effects": [
+      { "type": "damage", "kind": "physical", "weapon": 0.4, "stat": "might", "scale": 0.2 },
+      { "type": "apply_status", "status": "bleed", "duration": 3, "base": 3, "stat": "might", "scale": 0.4 }
+    ]
+  },
+  "battle_shout": {
+    "name": "Battle Shout", "desc": "A war cry that increases your Might by 20% for 3 turns.",
+    "target": "self", "tags": [], "cost": { "resource": 10 }, "cooldown": 5,
+    "effects": [ { "type": "apply_status", "status": "battle_shout", "duration": 3 } ]
+  },
+  "execute": {
+    "name": "Execute", "desc": "Finish a wounded foe with a massive blow. Target must be below 25% HP.",
+    "target": "enemy", "tags": ["attack"], "cost": { "resource": 25 }, "cooldown": 0, "requires": { "target_hp_below": 0.25 },
+    "effects": [ { "type": "damage", "kind": "physical", "weapon": 2.5, "stat": "might", "scale": 1.5 } ]
+  },
+  "intimidating_shout": {
+    "name": "Intimidating Shout", "desc": "Terrify the enemy: it deals 30% less damage for 2 turns.",
+    "target": "enemy", "tags": [], "cost": { "resource": 15 }, "cooldown": 5,
+    "effects": [ { "type": "apply_status", "status": "intimidated", "duration": 2 } ]
+  },
+  "bladestorm": {
+    "name": "Bladestorm", "desc": "FINISHER. Become a whirlwind of steel: 3 rapid strikes.",
+    "target": "enemy", "tags": ["attack", "finisher"], "cost": {}, "cooldown": 0, "momentum_cost": 100,
+    "effects": [ { "type": "damage", "kind": "physical", "weapon": 0.9, "stat": "might", "scale": 0.55, "hits": 3 } ]
+  },
+
+  "righteous_strike": {
+    "name": "Righteous Strike", "desc": "A blessed weapon strike. Grants 1 Holy Power.",
+    "target": "enemy", "tags": ["attack"], "cost": { "resource": 10 }, "cooldown": 0,
+    "effects": [
+      { "type": "damage", "kind": "physical", "base": 3, "weapon": 1.1, "stat": "might", "scale": 0.6 },
+      { "type": "charges", "amount": 1 }
+    ]
+  },
+  "mending_light": {
+    "name": "Mending Light", "desc": "Spend all Holy Power to heal yourself. Heals more per charge spent.",
+    "target": "self", "tags": ["heal"], "cost": { "charges": "all", "min_charges": 1 }, "cooldown": 0,
+    "effects": [ { "type": "heal", "base": 12, "stat": "focus", "scale": 1.0, "per_charge": true } ]
+  },
+  "judgment": {
+    "name": "Judgment", "desc": "Hurl holy judgment at the enemy. Grants 1 Holy Power and marks the target: the next hit it takes deals +15% damage.",
+    "target": "enemy", "tags": ["attack"], "cost": { "resource": 15 }, "cooldown": 2,
+    "effects": [
+      { "type": "damage", "kind": "holy", "base": 10, "stat": "might", "scale": 0.7 },
+      { "type": "apply_status", "status": "judged", "duration": 2 },
+      { "type": "charges", "amount": 1 }
+    ]
+  },
+  "hammer_of_justice": {
+    "name": "Hammer of Justice", "desc": "Stun the enemy for 1 turn. Interrupts spells being wound up.",
+    "target": "enemy", "tags": ["attack"], "cost": { "resource": 20 }, "cooldown": 5,
+    "effects": [
+      { "type": "damage", "kind": "holy", "base": 5, "stat": "might", "scale": 0.3 },
+      { "type": "apply_status", "status": "stun", "duration": 1 }
+    ]
+  },
+  "consecration": {
+    "name": "Consecration", "desc": "Sanctify the ground beneath the enemy: holy damage now and over 3 turns.",
+    "target": "enemy", "tags": ["attack"], "cost": { "resource": 25 }, "cooldown": 4,
+    "effects": [
+      { "type": "damage", "kind": "holy", "base": 6, "stat": "might", "scale": 0.4 },
+      { "type": "apply_status", "status": "consecrated", "duration": 3, "base": 4, "stat": "might", "scale": 0.35 }
+    ]
+  },
+  "flash_of_light": {
+    "name": "Flash of Light", "desc": "A quick heal paid for with Mana.",
+    "target": "self", "tags": ["heal"], "cost": { "resource": 30 }, "cooldown": 1,
+    "effects": [ { "type": "heal", "base": 20, "stat": "focus", "scale": 1.5 } ]
+  },
+  "divine_shield": {
+    "name": "Divine Shield", "desc": "FINISHER. Become immune to damage and debuffs until your next turn and fill your Holy Power.",
+    "target": "self", "tags": ["finisher"], "cost": {}, "cooldown": 0, "momentum_cost": 100,
+    "effects": [ { "type": "apply_status", "status": "divine_shield", "duration": 1 }, { "type": "charges", "amount": 3 } ]
+  },
+
+  "fireball": {
+    "name": "Fireball", "desc": "Hurl a ball of fire. 25% chance to set the target Burning for 3 turns.",
+    "target": "enemy", "tags": ["spell"], "cost": { "resource": 20 }, "cooldown": 0,
+    "effects": [
+      { "type": "damage", "kind": "magic", "base": 14, "stat": "arcana", "scale": 1.1 },
+      { "type": "apply_status", "status": "burn", "chance": 0.25, "duration": 3, "base": 4, "stat": "arcana", "scale": 0.3 }
+    ]
+  },
+  "frostbolt": {
+    "name": "Frostbolt", "desc": "A shard of ice that Chills the target (-3 Finesse per stack). At 3 stacks the target is Frozen and loses a turn.",
+    "target": "enemy", "tags": ["spell"], "cost": { "resource": 15 }, "cooldown": 0,
+    "effects": [
+      { "type": "damage", "kind": "magic", "base": 8, "stat": "arcana", "scale": 0.8 },
+      { "type": "apply_status", "status": "chill", "duration": 3 }
+    ]
+  },
+  "frost_barrier": {
+    "name": "Frost Barrier", "desc": "Encase yourself in ice that absorbs damage for 3 turns.",
+    "target": "self", "tags": ["spell"], "cost": { "resource": 30 }, "cooldown": 4,
+    "effects": [ { "type": "apply_status", "status": "frost_barrier", "duration": 3, "base": 20, "stat": "arcana", "scale": 1.5 } ]
+  },
+  "fire_blast": {
+    "name": "Fire Blast", "desc": "An instant blast of flame. Always critical against Burning targets.",
+    "target": "enemy", "tags": ["spell"], "cost": { "resource": 20 }, "cooldown": 3,
+    "effects": [ { "type": "damage", "kind": "magic", "base": 10, "stat": "arcana", "scale": 0.9, "crit_if_target_status": "burn" } ]
+  },
+  "evocation": {
+    "name": "Evocation", "desc": "Channel raw energy to restore 50% of your max Mana.",
+    "target": "self", "tags": [], "cost": {}, "cooldown": 6,
+    "effects": [ { "type": "resource_pct", "pct": 0.5 } ]
+  },
+  "arcane_missiles": {
+    "name": "Arcane Missiles", "desc": "Launch 3 arcane missiles at the enemy.",
+    "target": "enemy", "tags": ["spell"], "cost": { "resource": 30 }, "cooldown": 2,
+    "effects": [ { "type": "damage", "kind": "magic", "base": 5, "stat": "arcana", "scale": 0.45, "hits": 3 } ]
+  },
+  "arcane_surge": {
+    "name": "Arcane Surge", "desc": "FINISHER. Your next 2 spells cost no Mana and deal 50% more damage.",
+    "target": "self", "tags": ["finisher"], "cost": {}, "cooldown": 0, "momentum_cost": 100,
+    "effects": [ { "type": "apply_status", "status": "arcane_surge", "duration": 4, "stacks": 2 } ]
+  },
+
+  "dirty_kick": {
+    "name": "Dirty Kick", "desc": "A cheap shot with a chance to stun.",
+    "target": "enemy", "tags": ["attack"], "cost": { "resource": 20 }, "cooldown": 4,
+    "effects": [
+      { "type": "damage", "kind": "physical", "weapon": 0.5, "stat": "might", "scale": 0.3 },
+      { "type": "apply_status", "status": "stun", "chance": 0.35, "duration": 1 }
+    ]
+  },
+  "savage_bite": {
+    "name": "Savage Bite", "desc": "A tearing bite that may cause bleeding.",
+    "target": "enemy", "tags": ["attack"], "cost": { "resource": 15 }, "cooldown": 2,
+    "effects": [
+      { "type": "damage", "kind": "physical", "weapon": 1.0, "stat": "might", "scale": 0.5 },
+      { "type": "apply_status", "status": "bleed", "chance": 0.5, "duration": 3, "base": 2, "stat": "might", "scale": 0.3 }
+    ]
+  },
+  "howl": {
+    "name": "Howl", "desc": "A blood-curdling howl. Deals 25% more damage for 3 turns.",
+    "target": "self", "tags": [], "cost": { "resource": 20 }, "cooldown": 6,
+    "effects": [ { "type": "apply_status", "status": "enraged", "duration": 3 } ]
+  },
+  "shadow_bolt": {
+    "name": "Shadow Bolt", "desc": "A bolt of shadow magic.",
+    "target": "enemy", "tags": ["spell"], "cost": { "resource": 15 }, "cooldown": 0,
+    "effects": [ { "type": "damage", "kind": "magic", "base": 10, "stat": "arcana", "scale": 0.9 } ]
+  },
+  "dark_mend": {
+    "name": "Dark Mend", "desc": "Knit wounds with shadow.",
+    "target": "self", "tags": ["spell", "heal"], "cost": { "resource": 25 }, "cooldown": 3,
+    "effects": [ { "type": "heal", "base": 15, "stat": "arcana", "scale": 1.2 } ]
+  },
+  "crushing_blow": {
+    "name": "Crushing Blow", "desc": "A slow, brutal attack.",
+    "target": "enemy", "tags": ["attack"], "cost": { "resource": 30 }, "cooldown": 3,
+    "effects": [ { "type": "damage", "kind": "physical", "weapon": 1.8, "stat": "might", "scale": 0.8 } ]
+  },
+  "rally": {
+    "name": "Rally", "desc": "Steel yourself: heal a little and deal 25% more damage for 3 turns.",
+    "target": "self", "tags": [], "cost": { "resource": 30 }, "cooldown": 6,
+    "effects": [ { "type": "heal", "pct_max_hp": 0.08 }, { "type": "apply_status", "status": "enraged", "duration": 3 } ]
+  },
+  "venom_spit": {
+    "name": "Venom Spit", "desc": "Spits venom that poisons for 3 turns.",
+    "target": "enemy", "tags": ["spell"], "cost": { "resource": 15 }, "cooldown": 3,
+    "effects": [
+      { "type": "damage", "kind": "magic", "base": 6, "stat": "arcana", "scale": 0.4 },
+      { "type": "apply_status", "status": "poison", "duration": 3, "base": 4, "stat": "arcana", "scale": 0.4 }
+    ]
+  },
+  "maul": {
+    "name": "Maul", "desc": "A heavy, ripping attack that may cause bleeding.",
+    "target": "enemy", "tags": ["attack"], "cost": { "resource": 15 }, "cooldown": 2,
+    "effects": [
+      { "type": "damage", "kind": "physical", "weapon": 1.4, "stat": "might", "scale": 0.7 },
+      { "type": "apply_status", "status": "bleed", "chance": 0.3, "duration": 3, "base": 3, "stat": "might", "scale": 0.3 }
+    ]
+  },
+  "stone_slam": {
+    "name": "Stone Slam", "desc": "Raises its fists high... then brings them down with devastating force next turn.",
+    "target": "enemy", "tags": ["attack"], "cost": {}, "cooldown": 4, "wind_up": true,
+    "effects": [ { "type": "damage", "kind": "physical", "weapon": 2.6, "stat": "might", "scale": 1.2 } ]
+  },
+  "harden": {
+    "name": "Harden", "desc": "Its stone skin hardens: takes 35% less damage for 2 turns.",
+    "target": "self", "tags": [], "cost": { "resource": 20 }, "cooldown": 5,
+    "effects": [ { "type": "apply_status", "status": "hardened", "duration": 2 } ]
+  },
+  "flame_lash": {
+    "name": "Flame Lash", "desc": "A whip of fire that may leave the target Burning.",
+    "target": "enemy", "tags": ["spell"], "cost": { "resource": 20 }, "cooldown": 1,
+    "effects": [
+      { "type": "damage", "kind": "magic", "base": 12, "stat": "arcana", "scale": 0.9 },
+      { "type": "apply_status", "status": "burn", "chance": 0.4, "duration": 3, "base": 4, "stat": "arcana", "scale": 0.3 }
+    ]
+  },
+  "pyre": {
+    "name": "Pyre", "desc": "Gathers a towering column of flame... released next turn.",
+    "target": "enemy", "tags": ["spell"], "cost": { "resource": 30 }, "cooldown": 4, "wind_up": true,
+    "effects": [ { "type": "damage", "kind": "magic", "base": 30, "stat": "arcana", "scale": 1.8 } ]
+  },
+  "grave_cleave": {
+    "name": "Grave Cleave", "desc": "A sweeping cut with a rusted greatblade.",
+    "target": "enemy", "tags": ["attack"], "cost": { "resource": 20 }, "cooldown": 2,
+    "effects": [ { "type": "damage", "kind": "physical", "weapon": 1.5, "stat": "might", "scale": 0.8 } ]
+  },
+  "soul_drain": {
+    "name": "Soul Drain", "desc": "Drains life from the target, healing the caster for half the damage.",
+    "target": "enemy", "tags": ["spell"], "cost": { "resource": 20 }, "cooldown": 2,
+    "effects": [ { "type": "damage", "kind": "magic", "base": 10, "stat": "arcana", "scale": 0.8, "lifesteal": 0.5 } ]
+  },
+  "bone_ward": {
+    "name": "Bone Ward", "desc": "Raises a shield of bone that absorbs damage.",
+    "target": "self", "tags": ["spell"], "cost": { "resource": 25 }, "cooldown": 5,
+    "effects": [ { "type": "apply_status", "status": "bone_ward", "duration": 3, "base": 30, "stat": "arcana", "scale": 1.5 } ]
+  },
+  "doom": {
+    "name": "Doom", "desc": "Begins chanting a word of death... it lands next turn unless interrupted.",
+    "target": "enemy", "tags": ["spell"], "cost": { "resource": 30 }, "cooldown": 4, "wind_up": true,
+    "effects": [ { "type": "damage", "kind": "magic", "base": 40, "stat": "arcana", "scale": 2.0 } ]
+  }
+}
