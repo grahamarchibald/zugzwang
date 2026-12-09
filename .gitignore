@@ -4,3 +4,4 @@ export/
 builds/
 *.tmp
 .DS_Store
+*.zip
