@@ -8,6 +8,8 @@ const BATTLE_SCENE := "res://scenes/battle.tscn"
 var character: CharacterData = null
 var current_enemy_id: String = ""
 var rng := RandomNumberGenerator.new()
+## Tests set this to false so they never touch the real save file.
+var persist := true
 
 
 func _ready() -> void:
@@ -29,7 +31,7 @@ func continue_game() -> bool:
 
 
 func save() -> void:
-	if character != null:
+	if character != null and persist:
 		SaveSystem.save(character)
 
 

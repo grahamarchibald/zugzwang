@@ -23,8 +23,15 @@ talent points, equip loot, beat the level-9 boss. Runs on macOS, Windows and Lin
 11. **Hub**: tabs for Adventure (encounter ladder), Character (stats), Talents, Equipment, Abilities. ✅
 12. **Battle screen**: fighter panels (HP / resource / Holy Power / Momentum / statuses), placeholder figures with
     lunge, flash and floating numbers, action bar (number-key shortcuts, tooltips, cooldowns), combat log, result screen. ✅
-13. **macOS export**: export preset and instructions (`README.md`). ✅
-14. **Playtest pass**: you play through and we tune numbers. ⏳ (next)
+13. **macOS export**: export preset and instructions (`README.md`). ✅ (preset written; not yet exported on a Mac)
+14. **Playtest pass**: you play through and we tune numbers. ⏳ next
+15. **Polish after playtest**: real sprites/animation, sound, a short story intro, shop. (Some of this moves into V2.)
+
+## Status notes
+- Unit tests: 36 passing. UI smoke test passes (all screens, one full battle per class through the real battle scene).
+- Balance simulation (AutoPilot, level = enemy level, starting gear): Warrior and Paladin win 100%, Mage wins 99–100% except
+  the Dire Bear (about 63%, a physical heavy-hitter vs cloth, so a gear check). With typical drops, every class wins 100%.
+  Fights last 6–19 rounds. The AutoPilot plays near-optimally, so expect real fights to be harder. Tune after playtesting.
 
 ## Definition of done
 - `godot --headless -s res://tests/run_tests.gd` passes.
