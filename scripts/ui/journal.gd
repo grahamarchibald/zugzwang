@@ -1,5 +1,9 @@
+class_name Journal
 extends Control
-## Camp / hub between battles: Story (quest log), Patrols, Character, Talents, Equipment, Abilities.
+## The Journal (J), opened over the overworld: Quests (log with objective hints), Character, Talents, Equipment,
+## Abilities. Emits `closed` when the player closes it.
+
+signal closed
 
 var _tabs: TabContainer
 var _header: HBoxContainer
@@ -9,47 +13,53 @@ var c: CharacterData
 
 func _ready() -> void:
 	c = Game.character
-	if c == null:
-		Game.goto_menu()
-		return
 	theme = UiKit.make_theme()
-	set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(UiKit.WoodBackground.new())
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var dim := ColorRect.new()
+	dim.color = Color(0.1, 0.07, 0.04, 0.55)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(dim)
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 16)
+		margin.add_theme_constant_override("margin_" + side, 28)
 	add_child(margin)
-	var root := UiKit.vbox(12)
-	margin.add_child(root)
-	var header_panel := UiKit.panel(UiKit.PANEL, 10)
-	root.add_child(header_panel)
+	var book := UiKit.framed_panel(14)
+	margin.add_child(book)
+	var root := UiKit.vbox(10)
+	book.add_child(root)
 	_header = UiKit.hbox(16)
-	header_panel.add_child(_header)
+	root.add_child(_header)
 	_tabs = TabContainer.new()
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(_tabs)
-	for tab_name in ["Story", "Patrols", "Character", "Talents", "Equipment", "Abilities"]:
+	for tab_name in ["Quests", "Character", "Talents", "Equipment", "Abilities"]:
 		var scroll := ScrollContainer.new()
 		scroll.name = tab_name
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		_tabs.add_child(scroll)
-	add_child(UiKit.paper_overlay())
 	refresh()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var ke := event as InputEventKey
+	if ke != null and ke.pressed and not ke.echo and ke.keycode in [KEY_J, KEY_ESCAPE]:
+		get_viewport().set_input_as_handled()
+		closed.emit()
 
 
 func refresh() -> void:
 	_build_header()
-	_fill_tab("Story", _build_story())
-	_fill_tab("Patrols", _build_patrols())
+	_fill_tab("Quests", _build_story())
 	_fill_tab("Character", _build_character())
 	_fill_tab("Talents", _build_talents())
 	_fill_tab("Equipment", _build_equipment())
 	_fill_tab("Abilities", _build_abilities())
 	var stat_pts := c.stat_points_unspent()
 	var tal_pts := c.talent_points_unspent()
-	_tabs.set_tab_title(2, "Character (%d)" % stat_pts if stat_pts > 0 else "Character")
-	_tabs.set_tab_title(3, "Talents (%d)" % tal_pts if tal_pts > 0 else "Talents")
+	_tabs.set_tab_title(1, "Character (%d)" % stat_pts if stat_pts > 0 else "Character")
+	_tabs.set_tab_title(2, "Talents (%d)" % tal_pts if tal_pts > 0 else "Talents")
 	Game.save()
 
 
@@ -65,10 +75,10 @@ func _build_header() -> void:
 	for child in _header.get_children():
 		child.queue_free()
 	var cd := c.class_def()
-	var title := UiKit.label("%s — Level %d %s" % [c.char_name, c.level, cd["name"]], 22, UiKit.ink_tone(Color(cd["color"])))
+	var title := UiKit.label("%s — Level %d %s" % [c.char_name, c.level, cd["name"]], 24, UiKit.ink_tone(Color(cd["color"])))
 	_header.add_child(title)
 	_xp_bar = UiKit.bar(Color("#6b4f9a"), 20)
-	_xp_bar.custom_minimum_size.x = 320
+	_xp_bar.custom_minimum_size.x = 300
 	_xp_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	if c.level >= CharacterData.MAX_LEVEL:
 		UiKit.set_bar(_xp_bar, 1, 1, "Max level (V1 cap %d)" % CharacterData.MAX_LEVEL)
@@ -79,6 +89,7 @@ func _build_header() -> void:
 	_header.add_child(UiKit.label("Potions: %d" % int(c.inventory.get("health_potion", 0)), 16, UiKit.GOOD))
 	_header.add_child(UiKit.spacer())
 	_header.add_child(UiKit.button("Save & Main Menu", _on_save_and_menu))
+	_header.add_child(UiKit.button("Close (J)", func(): closed.emit(), 120))
 
 
 # --------------------------------------------------------------------------- button handlers
@@ -118,7 +129,7 @@ func _on_equip(item_id: String) -> void:
 	refresh()
 
 
-# --------------------------------------------------------------------------- Story (quest log)
+# --------------------------------------------------------------------------- Quests (log)
 
 const STATUS_LABELS := {"available": ["NEW", UiKit.ACCENT], "in_progress": ["IN PROGRESS", UiKit.WARN],
 	"done": ["DONE", UiKit.GOOD], "locked": ["LOCKED", UiKit.MUTED]}
@@ -127,6 +138,23 @@ const STATUS_LABELS := {"available": ["NEW", UiKit.ACCENT], "in_progress": ["IN 
 func _build_story() -> Control:
 	var db := GameDB.get_db()
 	var box := UiKit.vbox(8)
+	var objs := c.objectives()
+	if not objs.is_empty():
+		var op := UiKit.panel(UiKit.PANEL_LIGHT, 12)
+		var ov := UiKit.vbox(4)
+		op.add_child(ov)
+		ov.add_child(UiKit.label("Current objectives", 22, UiKit.ACCENT))
+		for o in objs:
+			var r := UiKit.hbox(10)
+			var n := UiKit.label(o["name"], 16)
+			n.add_theme_font_override("font", UiKit.font("bold"))
+			n.custom_minimum_size.x = 260
+			r.add_child(n)
+			var t := UiKit.wrap_label(o["text"], 15, UiKit.TEXT)
+			t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			r.add_child(t)
+			ov.add_child(r)
+		box.add_child(op)
 	for chapter in db.story.get("chapters", []):
 		box.add_child(UiKit.label(chapter["name"], 22, UiKit.ACCENT))
 		for zone in chapter.get("zones", []):
@@ -174,61 +202,10 @@ func _quest_row(q: Dictionary) -> Control:
 	v.add_child(UiKit.label(meta, 12, UiKit.MUTED))
 	if status != "locked":
 		v.add_child(UiKit.wrap_label(q.get("summary", ""), 13, UiKit.TEXT))
-	if status == "in_progress":
-		v.add_child(UiKit.label("Next: " + _step_hint(c.current_step(q["id"])), 13, UiKit.WARN))
-	row.add_child(v)
 	if status in ["available", "in_progress"]:
-		var btn := UiKit.button("Begin" if status == "available" else "Continue", Game.start_quest.bind(q["id"]), 110)
-		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(btn)
+		v.add_child(UiKit.label("Next: " + c.objective_text(q["id"]), 13, UiKit.WARN))
+	row.add_child(v)
 	return row
-
-
-func _step_hint(step: Dictionary) -> String:
-	match step.get("type", ""):
-		"battle":
-			var e := GameDB.get_db().get_enemy(step["enemy"])
-			return "fight %s (Lv %d)" % [e.get("name", "?"), int(step.get("level", e.get("level", 1)))]
-		"choice":
-			return "make a decision"
-		"reward":
-			return "claim your reward"
-		_:
-			return "talk"
-
-
-# --------------------------------------------------------------------------- Patrols
-
-func _build_patrols() -> Control:
-	var db := GameDB.get_db()
-	var box := UiKit.vbox(8)
-	box.add_child(UiKit.wrap_label("Re-fight any foe you have beaten in the story, for XP, credits and loot. Your HP is restored after every battle; potions are not.", 14))
-	var list := c.patrols()
-	if list.is_empty():
-		box.add_child(UiKit.label("No patrols yet. Win a story battle first.", 15, UiKit.MUTED))
-	for p in list:
-		var enemy := db.get_enemy(p["enemy"])
-		var lvl := int(p["level"])
-		var panel := UiKit.panel(UiKit.PANEL_LIGHT, 10)
-		var row := UiKit.hbox(14)
-		panel.add_child(row)
-		var info := UiKit.vbox(2)
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		info.add_child(UiKit.label(p["zone"], 12, UiKit.MUTED))
-		info.add_child(UiKit.label(enemy["name"], 18, UiKit.WARN if enemy.get("boss", false) else UiKit.TEXT))
-		info.add_child(UiKit.wrap_label(enemy.get("description", ""), 13))
-		row.add_child(info)
-		var lvl_color := UiKit.GOOD if lvl < c.level else (UiKit.TEXT if lvl == c.level else (UiKit.WARN if lvl == c.level + 1 else UiKit.BAD))
-		var meta := UiKit.vbox(2)
-		meta.custom_minimum_size.x = 100
-		meta.add_child(UiKit.label("Level %d" % lvl, 16, lvl_color))
-		meta.add_child(UiKit.label("Won: %d" % int(c.victories.get(p["enemy"], 0)), 13, UiKit.MUTED))
-		row.add_child(meta)
-		var btn := UiKit.button("Fight", Game.start_battle.bind(p["enemy"], lvl, "", p.get("scene", "")), 100)
-		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(btn)
-		box.add_child(panel)
-	return box
 
 
 # --------------------------------------------------------------------------- Character

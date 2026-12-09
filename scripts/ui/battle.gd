@@ -490,7 +490,7 @@ func _flee() -> void:
 	Game.finish_battle(false, player)
 	if _waiting_input:
 		action_chosen.emit("__flee__")
-	Game.goto_hub()
+	Game.goto_world()
 
 
 func _wait(seconds: float) -> void:
@@ -664,7 +664,7 @@ func _show_results(won: bool) -> void:
 		v.add_child(UiKit.label("+%d XP   +%d credits" % [int(result["xp"]), int(result["credits"])], 18))
 		if int(result["levels_gained"]) > 0:
 			v.add_child(UiKit.label("LEVEL UP! You are now level %d." % int(result["new_level"]), 20, UiKit.GOOD))
-			v.add_child(UiKit.wrap_label("New attribute and talent points to spend. Check your Abilities tab for new skills.", 14, UiKit.TEXT))
+			v.add_child(UiKit.wrap_label("New attribute and talent points to spend. Open your Journal (J) on the map to spend them.", 14, UiKit.TEXT))
 		var db := GameDB.get_db()
 		if (result["loot"] as Array).is_empty():
 			v.add_child(UiKit.label("No loot this time.", 15, UiKit.MUTED))
@@ -680,10 +680,7 @@ func _show_results(won: bool) -> void:
 	v.add_child(buttons)
 	if not won:
 		buttons.add_child(UiKit.button("Retry", Game.retry_battle, 140))
-	if won and result.get("story", false):
-		buttons.add_child(UiKit.button("Continue story", Game.resume_story, 200))
-	else:
-		buttons.add_child(UiKit.button("Return to camp", Game.goto_hub, 180))
+	buttons.add_child(UiKit.button("Continue", Game.goto_world, 180))
 
 
 class Projectile:

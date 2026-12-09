@@ -113,7 +113,7 @@ func test_quest_flow() -> void:
 	check(r["xp"] > 0, "quest xp")
 	check_eq(c.quest_status("q_priory"), "done", "quest done")
 	check_eq(c.quest_status("q_dig_site"), "available", "next unlocked")
-	check(c.patrols().size() == 1, "one patrol unlocked after the first battle")
+	check_eq(c.objectives()[0]["quest"], "q_dig_site", "objective moves on to the next quest")
 
 
 func test_branches_and_flags() -> void:
@@ -156,3 +156,26 @@ func test_save_roundtrip() -> void:
 	check_eq(c2.to_dict(), c.to_dict(), "roundtrip identical")
 	SaveSystem.delete_save(path)
 	check(not SaveSystem.has_save(path), "deleted")
+
+
+func test_overworld_routing() -> void:
+	var c := CharacterData.create("Ana", "warrior")
+	var priory := c.db().get_quest("q_priory")
+	check_eq(CharacterData.step_npc(priory, 0), "hale", "first step belongs to the giver")
+	check_eq(CharacterData.step_npc(priory, 1), "", "battles belong to their spot")
+	check_eq(CharacterData.step_npc(priory, 2), "auto", "the dialogue after a battle plays on its own")
+	check_eq(c.npc_quest("hale").get("marker", ""), "!", "Hale offers a new quest")
+	check(c.active_spots("ashford").is_empty(), "no battle spot before talking to Hale")
+	c.advance_quest("q_priory")
+	check_eq(c.npc_quest("hale"), {}, "Hale has nothing more to say until the fight")
+	var spots := c.active_spots("ashford")
+	check_eq(spots.size(), 1, "the thief waits at its spot")
+	check_eq(spots[0]["enemy"], "burrowkin_digger", "spot enemy")
+	check(c.objective_text("q_priory").begins_with("Face "), "objective points to the fight")
+	c.advance_quest("q_priory")
+	check_eq(c.pending_auto_quest(), "q_priory", "the follow-up plays automatically")
+	check(c.find_npc("maren").get("map", "") == "millbrook", "Maren is in Millbrook")
+	check_eq(c.find_npc("cael"), {}, "Cael only appears after you spare him")
+	c.flags["spared_raider"] = true
+	c.quests_done.append("q_raiders")
+	check_eq(c.find_npc("cael").get("map", ""), "greyfield", "spared Cael stays at the steading")

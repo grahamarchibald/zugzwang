@@ -21,7 +21,7 @@ talent points, equip loot, beat the level-9 boss at the end of the chapter. Runs
    and reports win rate, turns taken and HP left. Tune the data until fights at your own level win about 75–95% of the time. ✅
 10. **Main menu**: Continue / New Game (class picker + name). ✅
 11. **Hub**: tabs for Story (quest log), Patrols (replay won battles), Character (stats), Talents, Equipment (with paper-doll
-    preview), Abilities. ✅
+    preview), Abilities. ✅ Replaced in step 18 by the Journal (`J`) over the world map.
 12. **Battle screen**: fighter panels (HP / resource / Holy Power / Momentum / statuses), placeholder figures with
     lunge, flash and floating numbers, action bar (number-key shortcuts, tooltips, cooldowns), combat log, result screen. ✅
 13. **macOS export**: export preset and instructions (`README.md`). ✅ (preset written; not yet exported on a Mac)
@@ -29,13 +29,21 @@ talent points, equip loot, beat the level-9 boss at the end of the chapter. Runs
     portraits and typewriter text, choices, battle intros, rewards), enemy level scaling, weaknesses, Patrols. ✅
 15. **Paper doll**: cutout character rig with gear-driven looks, skin/hair at character creation, humanoid enemies on the same
     rig. ✅
-16. **Playtest pass**: you play through and we tune numbers. ⏳ next
-17. **Polish after playtest**: real sprite art on the doll parts, sound, shop. (Some of this moves into V2.)
+16. **Storybook look**: parchment and wood theme, Cinzel and Alegreya fonts, paper-grain overlay, painted battle backdrops
+    per scene, reskinned battle screen, in-battle **Spellbook** (`K`, view-only abilities and talents). ✅
+17. **Overworld**: 3/4 top-down maps (ground tiles, y-sorted props, water, cliffs), walking character doll with gear, WASD and
+    click-to-move (A* pathfinding), NPCs with quest markers, battle spots, quest-gated exits, roaming foes, dark maps with
+    lights, HUD with objective tracker, dialogue over the map. Eight maps for Chapter 1. ✅
+18. **Journal**: the hub becomes an overlay on the map (`J`): Quests (with objective hints), Character, Talents, Equipment,
+    Abilities. Patrols are replaced by roaming foes. ✅
+19. **Playtest pass**: you play through and we tune numbers and map layouts. ⏳ next
+20. **Polish after playtest**: painted art to replace the code-drawn shapes, sound, shop. (Some of this moves into V2.)
 
 ## Status notes
-- Unit tests: 40 passing (including quest flow, branches/flags, level scaling, data validation of the story).
-  UI smoke test passes: for each class it plays the first 5 quests (dialogue, 6 battles, the Jory choice, rewards) through
-  the real scenes, then every hub tab.
+- Unit tests: 45 passing (including quest flow, branches/flags, level scaling, data validation of the story, and map checks:
+  every NPC, battle spot and exit is on walkable ground and reachable, and the whole chapter can be played from the world).
+  UI smoke test passes: for each class it walks the world with click-to-move and plays the first 5 quests (dialogue,
+  6 battles, the Jory choice, rewards) through the real scenes; it also fights a roaming foe and opens every Journal tab.
 - Balance simulation over every story battle (AutoPilot, player level = battle level, starting gear): Warrior and Paladin win
   100%, Mage wins 99–100% except the optional Dire Bear (about 65%, a physical heavy-hitter vs cloth, so a gear check). With
   typical drops, every class wins 100%. Fights last 5–18 rounds. The AutoPilot plays near-optimally, so expect real fights to be harder. Tune after playtesting.

@@ -143,7 +143,8 @@ target_casting, self_resource_above, turn_at_least`.
 - **Rewards:** quest rewards (XP, credits, items) give most of the XP; battles add XP, credits and loot (per-enemy drop
   table, filtered by class). Doing every quest keeps you at the recommended level; the critical path alone leaves you about one
   level under for the last fights of each zone.
-- **Patrols:** every story battle you've won can be replayed from the Patrols tab, for XP, credits and loot.
+- **Roaming foes:** each map has visible enemies that wander near home and chase you when you come close. Beaten ones stay
+  gone until you leave the map and come back, so they are the way to pick up extra XP, credits and loot.
 - **Credits:** saved in V1; the shop arrives in V2. **No premium currency, ever.**
 - V1 level cap is **10**; the final cap is **30**.
 
@@ -155,8 +156,9 @@ All story content is in `data/story.json`: speakers (name, color) and chapters â
   a prerequisite and both unlock the next quest; you can do either or both.
 - **Flags:** choices and rewards set flags; any line can have `if_flag` / `unless_flag`, so later dialogue remembers what you did.
   `{name}` and `{class}` in a line are filled in.
-- **Screens:** the hub's Story tab is the quest log (status, giver, level, next step). The story scene plays dialogue with a
-  typewriter effect and portraits, shows choices, starts battles ("Continue story" after a win) and shows rewards.
+- **In the world:** see section 12. Each step is played where it happens: the quest giver's dialogue when you talk to them,
+  a battle at its spot on the map, and the dialogue, choice and reward after a battle as soon as you are back on the map.
+  The Journal's Quests tab is the quest log (status, giver, level, and what to do next).
 
 ### Chapter 1: Ash and Harvest (levels 1â€“10)
 An original story in a classic "first zone" shape: a quiet farm valley, small vermin, bandits, then something darker underneath.
@@ -195,3 +197,42 @@ Character    { name, class_id, level, xp, credits, stat_alloc{}, talents{}, equi
                quest_steps{}, quests_done[], flags{}, appearance{skin,hair} }
 Fighter      runtime battle copy: hp, resource, charges, momentum, statuses[], cooldowns{}, casting{}
 ```
+
+## 12. The world and the look
+**Look.** A storybook ink-and-watercolour style: parchment panels, wooden buttons, terracotta and gold ink, Cinzel for
+titles and Alegreya for text, and a paper-grain overlay on every screen. Everything is drawn in code (`scripts/ui/ink.gd`,
+`map_ground.gd`, `prop.gd`), with wobbly ink outlines over flat washes, so it can be swapped for painted art later
+without changing the game logic.
+
+**Overworld.** A 3/4 top-down view, 48-pixel tiles. Eight maps in `data/maps.json`:
+
+| Map | Zone | What happens there |
+|---|---|---|
+| Ashford Priory | Thornvale | Start. Warden-Sergeant Hale, Brother Benet, the first Burrowkin thief |
+| The Old Quarry | Thornvale | The Burrowkin dig site |
+| The Hollowdeep | Thornvale | Dark tunnels lit by candles; the Tunnel-boss |
+| Millbrook | Thornvale | The village: Reeve Maren, farmer Tull, the inn, market stalls, the mill. Hale moves here after *Report to Millbrook* |
+| Lantern Wood | Thornvale | The Red Lantern camp across the river |
+| Greyfield Steading | The Dustreach | Edda Marsh's farm, the windmill, the wheat where things walk at night |
+| Sunken Hollow | The Dustreach | Ruins; the stairs down to the crypt |
+| The Choir Crypt | The Dustreach | Dark crypt; the Cinder Magus and the Grave Warden |
+
+- **Ground** is ASCII rows (legend in the file): grass, flowers, bracken, path, cobbles, sand, wheat, dry grass, water,
+  bridges, cliffs, trees, cypresses, bushes, cave and crypt floors and walls. Trees, buildings and other objects are
+  y-sorted props, so you walk behind a house and in front of it.
+- **People** (`npcs`) can depend on the story: `requires` / `unless` (quests) and `if_flag`, so Hale moves from the Priory to
+  Millbrook, and Cael only appears at the steading if you spared him.
+- **Exits** link maps and can be gated by quests, with a line that explains why the way is closed.
+- **Story routing:** each quest step has an owner. Dialogue step 0 belongs to the quest giver; a step can name another
+  `npc`, or `"@spot"` (it plays when you confront the next battle's foe at its spot). Battle steps have `map`, `at` (the
+  tile) and `where` (for the objective text). Steps after a battle play on their own when you return to the map.
+- **Markers and objectives:** gold **!** for a new quest, silver **?** to continue one, a red ring with crossed swords for the
+  next story battle. The tracker on the HUD lists up to three objectives ("Talk to Reeve Maren Ashby in Millbrook.",
+  "Face Two-Knife Jory at the camp's edge (Lantern Wood).").
+- **Dark maps** (the Hollowdeep, the Choir Crypt) are tinted down and lit by candles, lanterns and the player's own light.
+- **Battles** use a painted backdrop chosen by the quest step or the map (meadow, town, forest, cave, fields, ruins,
+  crypt). After a battle, **Continue** takes you back to where you stood; after a loss you can **Retry**, and roaming foes
+  leave you alone for a few seconds.
+- **The Journal** (`J`) replaces the old camp screen: Quests, Character, Talents, Equipment and Abilities. In battle the
+  **Spellbook** (`K`) shows your abilities and talents read-only.
+

@@ -3,11 +3,11 @@
 ## Versions
 | Version | Scope |
 |---|---|
-| **V1** | 1v1 PvE battles. Warrior / Paladin / Mage with core kits (levels 1–9), class talent trees, stats, equipment, loot, Chapter 1 story (2 zones, 14 quests, 2 branches, choices with flags), Patrols, paper-doll characters, save/load. Level cap 10. |
+| **V1** | 1v1 PvE battles. Warrior / Paladin / Mage with core kits (levels 1–9), class talent trees, stats, equipment, loot, Chapter 1 story (2 zones, 14 quests, 2 branches, choices with flags), a walkable 3/4 top-down world (8 maps, NPCs, roaming foes), storybook look, paper-doll characters, save/load. Level cap 10. |
 | **V2** | **Specializations at level 10**, spec talent trees, level cap raised toward 30, shop (credits), random bonus stats on rares, Chapter 2 story, real sprite art for the paper doll, action-bar loadout (pick 8 actives). |
 | **V3** | Local co-op on one screen: 2 players vs 1–3 enemies, targeting UI, ally-target skills (heals, Blessings), taunt. Chapter 2. |
 | **V4** | Online co-op (Godot high-level multiplayer; the host runs the seeded engine and clients send actions). Chapter 3, levels 20–30. |
-| Later | Real art and animation, audio, more classes (e.g. Rogue, Priest, Hunter, Warlock archetypes), dual-spec, crafting, a walkable hub. |
+| Later | Painted art and animation to replace the code-drawn shapes, audio, more classes (e.g. Rogue, Priest, Hunter, Warlock archetypes), dual-spec, crafting. |
 
 ---
 

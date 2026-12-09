@@ -90,7 +90,13 @@
                   "enemy": "burrowkin_digger",
                   "level": 1,
                   "intro": "A big-eared shape hisses at you from behind the oil casks, clutching a lantern to its chest.",
-                  "scene": "meadow"
+                  "scene": "meadow",
+                  "map": "ashford",
+                  "at": [
+                    25,
+                    8
+                  ],
+                  "where": "by the oil casks behind the Priory"
                 },
                 {
                   "type": "dialogue",
@@ -139,14 +145,26 @@
                   "enemy": "grey_wolf",
                   "level": 2,
                   "intro": "A grey wolf slinks out of the bracken, hackles raised.",
-                  "scene": "meadow"
+                  "scene": "meadow",
+                  "map": "quarry",
+                  "at": [
+                    9,
+                    10
+                  ],
+                  "where": "in the bracken"
                 },
                 {
                   "type": "battle",
                   "enemy": "burrowkin_digger",
                   "level": 2,
                   "intro": "At the quarry mouth a digger drops its sack of candles and raises a pick.",
-                  "scene": "meadow"
+                  "scene": "meadow",
+                  "map": "quarry",
+                  "at": [
+                    23,
+                    13
+                  ],
+                  "where": "at the quarry mouth"
                 },
                 {
                   "type": "dialogue",
@@ -192,7 +210,13 @@
                   "enemy": "burrowkin_tunnelboss",
                   "level": 3,
                   "intro": "The tunnel opens into a cavern lit by a hundred stolen candles. Something huge in a cooking-pot helmet bangs a pick against the floor.",
-                  "scene": "cave"
+                  "scene": "cave",
+                  "map": "hollowdeep",
+                  "at": [
+                    15,
+                    4
+                  ],
+                  "where": "in the candle-lit cavern"
                 },
                 {
                   "type": "dialogue",
@@ -247,7 +271,8 @@
                       "speaker": "maren",
                       "text": "Oswin Tull's seed grain was stolen two nights ago; without it his farm won't see a spring. And there's a bounty on the gang's knife-man, Jory. Help with either and you'll have my thanks - and my ear."
                     }
-                  ]
+                  ],
+                  "npc": "maren"
                 },
                 {
                   "type": "reward",
@@ -285,14 +310,26 @@
                   "enemy": "bandit_thug",
                   "level": 3,
                   "intro": "A thug with a red lantern on his belt blocks the ford.",
-                  "scene": "forest"
+                  "scene": "forest",
+                  "map": "lanternwood",
+                  "at": [
+                    16,
+                    11
+                  ],
+                  "where": "at the ford"
                 },
                 {
                   "type": "battle",
                   "enemy": "bandit_captain",
                   "level": 4,
                   "intro": "The captain draws a heavy blade and plants himself in front of the grain wagon.",
-                  "scene": "forest"
+                  "scene": "forest",
+                  "map": "lanternwood",
+                  "at": [
+                    26,
+                    15
+                  ],
+                  "where": "by the stolen grain wagon"
                 },
                 {
                   "type": "dialogue",
@@ -339,14 +376,26 @@
                   "enemy": "bandit_thug",
                   "level": 3,
                   "intro": "Jory's lookout spots you and whistles a warning.",
-                  "scene": "forest"
+                  "scene": "forest",
+                  "map": "lanternwood",
+                  "at": [
+                    12,
+                    17
+                  ],
+                  "where": "at the edge of the woodcutters' camp"
                 },
                 {
                   "type": "battle",
                   "enemy": "two_knife_jory",
                   "level": 4,
                   "intro": "\"Another Warden pup?\" Jory flips a green-stained knife in each hand. \"Let's see how fast you bleed.\"",
-                  "scene": "forest"
+                  "scene": "forest",
+                  "map": "lanternwood",
+                  "at": [
+                    6,
+                    18
+                  ],
+                  "where": "at the woodcutters' camp"
                 },
                 {
                   "type": "choice",
@@ -467,7 +516,13 @@
                   "enemy": "dust_jackal",
                   "level": 5,
                   "intro": "A jackal, ribs showing, circles the goat pen.",
-                  "scene": "fields"
+                  "scene": "fields",
+                  "map": "greyfield",
+                  "at": [
+                    8,
+                    6
+                  ],
+                  "where": "in the goat pen"
                 },
                 {
                   "type": "dialogue",
@@ -504,7 +559,13 @@
                   "enemy": "blighted_hollowman",
                   "level": 6,
                   "intro": "A scarecrow turns its sack-cloth head toward you. Grey straw drips from its sleeves as it starts to walk.",
-                  "scene": "fields"
+                  "scene": "fields",
+                  "map": "greyfield",
+                  "at": [
+                    26,
+                    5
+                  ],
+                  "where": "in the north field"
                 },
                 {
                   "type": "dialogue",
@@ -550,7 +611,13 @@
                   "enemy": "dustreach_raider",
                   "level": 6,
                   "intro": "A gaunt man with a harvest scythe stands in the grain-store door. \"Please. Just walk away.\"",
-                  "scene": "fields"
+                  "scene": "fields",
+                  "map": "greyfield",
+                  "at": [
+                    26,
+                    18
+                  ],
+                  "where": "at the grain-store door"
                 },
                 {
                   "type": "choice",
@@ -606,14 +673,26 @@
                   "enemy": "stone_golem",
                   "level": 7,
                   "intro": "The ruin's ancient guardian grinds to its feet. Ash-sigils glow across its chest - the Choir has bound it to guard the way.",
-                  "scene": "ruins"
+                  "scene": "ruins",
+                  "map": "sunken_hollow",
+                  "at": [
+                    17,
+                    11
+                  ],
+                  "where": "among the fallen columns"
                 },
                 {
                   "type": "battle",
                   "enemy": "cult_acolyte",
                   "level": 7,
                   "intro": "Behind the golem, a Choir initiate looks up from a cold blue lantern and begins to sing.",
-                  "scene": "ruins"
+                  "scene": "ruins",
+                  "map": "sunken_hollow",
+                  "at": [
+                    21,
+                    8
+                  ],
+                  "where": "by the cold blue lantern"
                 },
                 {
                   "type": "dialogue",
@@ -656,7 +735,13 @@
                   "enemy": "dire_bear",
                   "level": 8,
                   "intro": "The bear rises on its hind legs, twice your height, ash streaking its fur.",
-                  "scene": "forest"
+                  "scene": "forest",
+                  "map": "greyfield",
+                  "at": [
+                    31,
+                    20
+                  ],
+                  "where": "in Callow's copse"
                 },
                 {
                   "type": "reward",
@@ -685,14 +770,21 @@
                       "speaker": "magus",
                       "text": "A Warden? Down here? The Choir sings for the Sleeper beneath the stones, little one. Every field we drain brings it closer to waking. Your valley is a meal."
                     }
-                  ]
+                  ],
+                  "npc": "@spot"
                 },
                 {
                   "type": "battle",
                   "enemy": "cinder_magus",
                   "level": 8,
                   "intro": "The Magus spreads its hands and the air fills with drifting embers.",
-                  "scene": "crypt"
+                  "scene": "crypt",
+                  "map": "choir_crypt",
+                  "at": [
+                    14,
+                    11
+                  ],
+                  "where": "in the Magus's chamber"
                 },
                 {
                   "type": "dialogue",
@@ -727,14 +819,21 @@
                       "speaker": "warden",
                       "text": "...I have guarded this door for four hundred years. I do not remember why. The singing tells me: no one passes."
                     }
-                  ]
+                  ],
+                  "npc": "@spot"
                 },
                 {
                   "type": "battle",
                   "enemy": "grave_warden",
                   "level": 9,
                   "intro": "The Grave Warden lifts a rusted greatblade. Cold fire burns behind its visor.",
-                  "scene": "crypt"
+                  "scene": "crypt",
+                  "map": "choir_crypt",
+                  "at": [
+                    14,
+                    5
+                  ],
+                  "where": "before the iron door"
                 },
                 {
                   "type": "dialogue",

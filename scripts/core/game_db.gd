@@ -17,6 +17,9 @@ var story: Dictionary = {}
 ## Flattened quest list in story order: each quest dict gets "zone_id", "zone_name", "chapter_id".
 var quests: Array = []
 var _quest_index: Dictionary = {}
+## Overworld maps (data/maps.json): map_id -> map dict. Tile size in pixels.
+var maps: Dictionary = {}
+var tile_size: int = 48
 
 
 static func get_db() -> GameDB:
@@ -51,6 +54,12 @@ func load_all(dir: String) -> void:
 				q["chapter_id"] = chapter["id"]
 				_quest_index[q["id"]] = q
 				quests.append(q)
+	var mp: Variant = _load_json(dir + "/maps.json")
+	if mp is Dictionary:
+		tile_size = int(mp.get("tile", 48))
+		maps = mp.get("maps", {})
+		for key in maps.keys():
+			maps[key]["id"] = key
 
 
 func get_skill(id: String) -> Dictionary:
@@ -75,6 +84,10 @@ func get_class_def(id: String) -> Dictionary:
 
 func get_quest(id: String) -> Dictionary:
 	return _lookup(_quest_index, id, "quest")
+
+
+func get_map(id: String) -> Dictionary:
+	return _lookup(maps, id, "map")
 
 
 func get_speaker(id: String) -> Dictionary:

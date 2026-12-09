@@ -1,0 +1,287 @@
+class_name StoryPanel
+extends Control
+## Dialogue box shown over the overworld. Plays a quest's steps (dialogue, choice, reward, battle intro) for as long
+## as they can play from where the player is, then closes. Also shows one-line chatter for townsfolk.
+##
+## play(quest_id, source): source is the NPC speaker id the player talked to, "@spot" (the player reached a battle
+## spot) or "auto" (resuming right after a won battle). Steps owned by someone else end the conversation.
+
+signal closed
+signal battle_requested(enemy_id: String, level: int, quest_id: String, scene: String)
+
+var c: CharacterData
+var quest: Dictionary = {}
+var source := ""
+var _box: PanelContainer
+var _box_name: Label
+var _box_text: RichTextLabel
+var _portrait: Control
+var _buttons: HBoxContainer
+var _lines: Array = []
+var _line_i := 0
+var _after_lines: Callable
+var _portrait_speaker := ""
+var _portrait_color := Color("#8a6a4a")
+var _portrait_letter := ""
+var _showed_anything := false
+
+
+func _ready() -> void:
+	theme = UiKit.make_theme()
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	c = Game.character
+	var margin := MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "right", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 20)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(margin)
+	var col := UiKit.vbox(0)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_child(col)
+	var gap := Control.new()
+	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(gap)
+	_box = UiKit.framed_panel(14)
+	_box.custom_minimum_size.y = 196
+	col.add_child(_box)
+	var row := UiKit.hbox(16)
+	_box.add_child(row)
+	_portrait = Control.new()
+	_portrait.custom_minimum_size = Vector2(110, 110)
+	_portrait.draw.connect(_draw_portrait)
+	row.add_child(_portrait)
+	var v := UiKit.vbox(6)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(v)
+	_box_name = UiKit.label("", 21, UiKit.ACCENT)
+	_box_name.add_theme_font_override("font", UiKit.font("title"))
+	v.add_child(_box_name)
+	_box_text = RichTextLabel.new()
+	_box_text.bbcode_enabled = true
+	_box_text.fit_content = true
+	_box_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	for k in ["normal_font_size", "italics_font_size", "bold_font_size"]:
+		_box_text.add_theme_font_size_override(k, 19)
+	v.add_child(_box_text)
+	_buttons = UiKit.hbox(10)
+	_buttons.alignment = BoxContainer.ALIGNMENT_END
+	v.add_child(_buttons)
+
+
+# --------------------------------------------------------------------------- entry points
+
+## Plays a quest from `p_source`. Returns false (and closes at once) if nothing could play from there.
+func play(quest_id: String, p_source: String) -> bool:
+	quest = GameDB.get_db().get_quest(quest_id)
+	source = p_source
+	_showed_anything = false
+	if quest.is_empty():
+		_close()
+		return false
+	_play_current_step()
+	return _showed_anything
+
+
+## One-off line from a townsperson.
+func chatter(name_text: String, speaker_id: String, col: Color, text: String) -> void:
+	quest = {}
+	_set_portrait(speaker_id, name_text, col)
+	_show_lines([{"speaker": speaker_id, "text": text, "name": name_text}], _close)
+
+
+func _close() -> void:
+	closed.emit()
+	queue_free()
+
+
+# --------------------------------------------------------------------------- portraits
+
+func _set_portrait(speaker_id: String, name_text := "", col := Color("#8a6a4a")) -> void:
+	_portrait_speaker = speaker_id
+	if speaker_id != "" and speaker_id != "narrator":
+		var sp := GameDB.get_db().get_speaker(speaker_id)
+		name_text = sp.get("name", name_text)
+		col = Color(sp.get("color", "#8a6a4a"))
+	_portrait_color = col
+	_portrait_letter = name_text.replace("\"", "").substr(0, 1)
+	_box_name.text = name_text
+	_box_name.add_theme_color_override("font_color", UiKit.ink_tone(col) if speaker_id != "narrator" else UiKit.MUTED)
+	_portrait.queue_redraw()
+
+
+func _draw_portrait() -> void:
+	var center := _portrait.size / 2.0
+	if _portrait_speaker == "narrator" or _portrait_letter == "":
+		_portrait.draw_circle(center, 50, Color("#e2cfa3"))
+		_portrait.draw_arc(center, 50, 0, TAU, 48, UiKit.TEXT, 2.5, true)
+		_portrait.draw_line(center + Vector2(-22, 24), center + Vector2(20, -26), UiKit.TEXT, 3.0, true)
+		_portrait.draw_colored_polygon(PackedVector2Array([center + Vector2(20, -26), center + Vector2(2, -8), center + Vector2(26, -14)]), UiKit.ACCENT)
+		return
+	UiKit.draw_medallion(_portrait, center, 54, _portrait_letter, _portrait_color)
+
+
+func _clear_buttons() -> void:
+	for b in _buttons.get_children():
+		b.queue_free()
+
+
+# --------------------------------------------------------------------------- step playback
+
+func _play_current_step() -> void:
+	var qid: String = quest["id"]
+	if c.quest_status(qid) == "done":
+		_close()
+		return
+	var i := int(c.quest_steps.get(qid, 0))
+	var step := c.current_step(qid)
+	var who := CharacterData.step_npc(quest, i)
+	match step.get("type", ""):
+		"battle":
+			if source == "@spot":
+				_show_battle_intro(step)
+			else:
+				_close()
+		"dialogue":
+			if who == "auto" or who == source:
+				_show_lines(c.visible_lines(step.get("lines", [])), _finish_step)
+			else:
+				_close()
+		"choice":
+			_show_choice(step)
+		"reward":
+			_show_reward()
+		_:
+			_close()
+
+
+func _finish_step() -> void:
+	c.advance_quest(quest["id"])
+	# Once a conversation is under way, the steps that follow it play on.
+	if source != "@spot":
+		source = "auto"
+	Game.save()
+	_play_current_step()
+
+
+func _show_lines(lines: Array, then: Callable) -> void:
+	_lines = lines
+	_line_i = 0
+	_after_lines = then
+	if _lines.is_empty():
+		then.call()
+		return
+	_showed_anything = true
+	_show_line()
+
+
+func _show_line() -> void:
+	var line: Dictionary = _lines[_line_i]
+	var sp: String = line.get("speaker", "narrator")
+	if line.has("name"):
+		_set_portrait(sp, line["name"], _portrait_color)
+	else:
+		_set_portrait(sp)
+	var text: String = line.get("text", "").replace("{name}", c.char_name if c != null else "")
+	_box_text.text = "[i]%s[/i]" % text if sp == "narrator" else text
+	_box_text.visible_ratio = 0.0
+	var tw := create_tween()
+	tw.tween_property(_box_text, "visible_ratio", 1.0, clampf(text.length() / 90.0, 0.2, 1.2))
+	_clear_buttons()
+	_buttons.add_child(UiKit.button("Continue ▸", _next_line, 160))
+
+
+func _next_line() -> void:
+	if _box_text.visible_ratio < 1.0:
+		_box_text.visible_ratio = 1.0
+		return
+	_line_i += 1
+	if _line_i < _lines.size():
+		_show_line()
+	else:
+		_lines = []
+		_after_lines.call()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var ke := event as InputEventKey
+	if ke == null or not ke.pressed or ke.echo:
+		return
+	if ke.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_E] and not _lines.is_empty() and _line_i < _lines.size():
+		_next_line()
+		get_viewport().set_input_as_handled()
+
+
+func _show_battle_intro(step: Dictionary) -> void:
+	_showed_anything = true
+	_lines = []
+	var enemy := GameDB.get_db().get_enemy(step["enemy"])
+	_set_portrait("narrator")
+	var lvl := int(step.get("level", enemy.get("level", 1)))
+	_box_name.text = "%s  ·  Level %d%s" % [enemy.get("name", "?"), lvl, "  ·  Boss" if enemy.get("boss", false) else ""]
+	_box_name.add_theme_color_override("font_color", UiKit.BAD)
+	var warn := ""
+	if lvl > c.level:
+		warn = "\n[color=#a5621a]This foe is above your level. Roaming foes in the area can help you catch up.[/color]"
+	_box_text.text = "[i]%s[/i]%s" % [step.get("intro", ""), warn]
+	_box_text.visible_ratio = 1.0
+	_clear_buttons()
+	_buttons.add_child(UiKit.button("Not yet", _close, 120))
+	_buttons.add_child(UiKit.button("Fight!", _fight.bind(step, lvl), 160))
+
+
+func _fight(step: Dictionary, lvl: int) -> void:
+	battle_requested.emit(step["enemy"], lvl, quest["id"], step.get("scene", ""))
+
+
+func _show_choice(step: Dictionary) -> void:
+	_showed_anything = true
+	_lines = []
+	_set_portrait("narrator")
+	_box_name.text = "Your choice"
+	_box_name.add_theme_color_override("font_color", UiKit.ACCENT)
+	_box_text.text = "[i]%s[/i]" % step.get("prompt", "")
+	_box_text.visible_ratio = 1.0
+	_clear_buttons()
+	var opts: Array = step.get("options", [])
+	for i in opts.size():
+		_buttons.add_child(UiKit.button(opts[i]["text"], _choose.bind(i)))
+
+
+func _choose(i: int) -> void:
+	var lines := c.choose_option(quest["id"], i)
+	source = "auto"
+	Game.save()
+	_show_lines(lines, _play_current_step)
+
+
+func _show_reward() -> void:
+	_showed_anything = true
+	_lines = []
+	var result := c.claim_reward(quest["id"])
+	Game.save()
+	_set_portrait("narrator")
+	_box_name.text = "Quest complete: %s" % quest["name"]
+	_box_name.add_theme_color_override("font_color", UiKit.GOOD)
+	var parts: Array = ["+%d XP" % int(result["xp"])]
+	if int(result["credits"]) > 0:
+		parts.append("+%d credits" % int(result["credits"]))
+	var text := "  ".join(parts)
+	var db := GameDB.get_db()
+	for item_id in result["loot"]:
+		var item := db.get_item(item_id)
+		text += "\n[color=#%s]%s[/color]" % [UiKit.rarity_color(item).to_html(false), item.get("name", item_id)]
+	if int(result["levels_gained"]) > 0:
+		text += "\n[color=#3f6f2a][b]Level up! You are now level %d. Open your Journal (J) to spend your points.[/b][/color]" % int(result["new_level"])
+	var unlocked: Array = []
+	for q in db.quests:
+		if c.quest_status(q["id"]) == "available" and (q.get("requires", []).has(quest["id"]) or q.get("requires_any", []).has(quest["id"])):
+			unlocked.append(q["name"])
+	if not unlocked.is_empty():
+		text += "\n[color=#6e5a42]New quests: %s[/color]" % ", ".join(unlocked)
+	_box_text.text = text
+	_box_text.visible_ratio = 1.0
+	_clear_buttons()
+	_buttons.add_child(UiKit.button("Continue", _close, 160))

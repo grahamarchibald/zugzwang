@@ -2,6 +2,9 @@ extends SceneTree
 ## Renders screenshots of each screen (needs a display; e.g. xvfb-run). Output dir: SHOT_DIR env or user://shots.
 ## SHOT_ENEMY / SHOT_LEVEL pick the battle opponent (default: Two-Knife Jory, a paper-doll boss).
 
+const WORLD := "res://scenes/world.tscn"
+const BATTLE := "res://scenes/battle.tscn"
+
 var out_dir := ""
 var game: Node
 
@@ -32,6 +35,30 @@ func _complete(c: CharacterData, qid: String, choice: int = 0) -> void:
 				c.advance_quest(qid)
 
 
+## Loads the world on `map_id` with the player standing on tile `at` (feet), and waits for it to settle.
+func _world(c: CharacterData, map_id: String, at: Vector2, arrived := false) -> Node:
+	c.map_id = map_id
+	c.map_pos = Vector2(at.x + 0.5, at.y + 0.62)
+	game.arrived = arrived
+	change_scene_to_file(WORLD)
+	await _frames(12)
+	return current_scene
+
+
+func _actor(world: Node, pred: Callable) -> Node:
+	for a in world._actors:
+		if pred.call(a):
+			return a
+	return null
+
+
+func _panel(world: Node) -> Node:
+	for ch in world._ui.get_children():
+		if ch.has_method("chatter") and not ch.is_queued_for_deletion():
+			return ch
+	return null
+
+
 func _run() -> void:
 	await process_frame
 	game = root.get_node("Game")
@@ -44,10 +71,20 @@ func _run() -> void:
 	menu._cycle_look("hair", 2)
 	await _shot("02_new_game")
 	menu.queue_free()
+	await _frames(2)
 
+	# A fresh start in Ashford: the map banner, and Hale waiting with a new quest.
 	var c := CharacterData.create("Aldric", "paladin")
 	c.appearance = {"skin": "#c99872", "hair": "#a0622c"}
 	game.character = c
+	var world := await _world(c, "ashford", Vector2(16, 11), true)
+	await create_timer(0.7).timeout  # let the map-name banner fade in
+	await _shot("03_world_ashford")
+	world._interact(_actor(world, func(a): return a.speaker == "hale"))
+	await _frames(100)
+	await _shot("04_world_dialogue")
+
+	# Further along: Millbrook, the Journal.
 	for qid in ["q_priory", "q_dig_site", "q_hollowdeep", "q_report", "q_seed", "q_road_east", "q_greyfield"]:
 		_complete(c, qid)
 	c.add_item("iron_shield")
@@ -56,26 +93,50 @@ func _run() -> void:
 	c.auto_allocate()
 	for t in ["p_divine_strength", "p_divine_strength", "p_devotion", "p_healing_light"]:
 		c.learn_talent(t)
-
-	var hub: Control = load("res://scenes/hub.tscn").instantiate()
-	root.add_child(hub)
-	var names := ["03_hub_story", "04_hub_patrols", "05_hub_character", "06_hub_talents", "07_hub_equipment", "08_hub_abilities"]
+	world = await _world(c, "millbrook", Vector2(17, 13))
+	await _shot("05_world_millbrook")
+	world._toggle_journal()
+	await _frames(3)
+	var names := ["06_journal_quests", "07_journal_character", "08_journal_talents", "09_journal_equipment", "10_journal_abilities"]
 	for i in names.size():
-		hub._tabs.current_tab = i
+		world._journal._tabs.current_tab = i
 		await _shot(names[i])
-	hub.queue_free()
+	world._toggle_journal()
 
-	# Story scene: dialogue, then a choice (the raider at the Dustreach).
+	# Greyfield: a raider waits at his battle spot; confronting him shows the battle intro.
 	_complete(c, "q_hollowmen")
-	await _story_until(c, "q_raiders", "dialogue", "09_story_dialogue")
-	await _story_until(c, "q_raiders", "choice", "10_story_choice")
+	c.advance_quest("q_raiders")  # Edda's briefing
+	world = await _world(c, "greyfield", Vector2(24, 17))
+	await _shot("11_world_spot")
+	world._interact(_actor(world, func(a): return a.kind == "spot"))
+	await _frames(10)
+	await _shot("12_world_battle_intro")
+	# After the fight, the choice plays on its own when you return to the map.
+	c.advance_quest("q_raiders")
+	world = await _world(c, "greyfield", Vector2(24, 17))
+	var guard := 0
+	while guard < 40 and c.current_step("q_raiders").get("type", "") == "choice" and _panel(world) != null \
+			and not _panel(world)._lines.is_empty():
+		_panel(world)._next_line()
+		guard += 1
+		await _frames(2)
+	await _frames(10)
+	await _shot("13_world_choice")
+
+	# The Choir Crypt: a dark map lit by candles and the player's lantern.
+	_complete(c, "q_raiders")
+	_complete(c, "q_ruins")
+	world = await _world(c, "choir_crypt", Vector2(14, 14))
+	await _shot("14_world_crypt")
 
 	var enemy := OS.get_environment("SHOT_ENEMY")
 	game.current_enemy_id = enemy if enemy != "" else "two_knife_jory"
 	game.current_enemy_level = int(OS.get_environment("SHOT_LEVEL")) if OS.get_environment("SHOT_LEVEL") != "" else 0
 	game.current_quest_id = ""
-	var battle: Control = load("res://scenes/battle.tscn").instantiate()
-	root.add_child(battle)
+	game.current_scene = "forest"
+	change_scene_to_file(BATTLE)
+	await _frames(4)
+	var battle: Node = current_scene
 	battle.speed = 6.0
 	var actions := 0
 	var frames := 0
@@ -84,49 +145,19 @@ func _run() -> void:
 			actions += 1
 			if actions == 3:
 				battle._show_skill_info("judgment")
-				await _shot("11_battle")
+				await _shot("15_battle")
 				battle._toggle_spellbook()
-				await _shot("13_spellbook_abilities")
+				await _shot("16_spellbook_abilities")
 				var tabs: TabContainer = battle._spellbook.find_children("*", "TabContainer", true, false)[0]
 				tabs.current_tab = 1
-				await _shot("14_spellbook_talents")
+				await _shot("17_spellbook_talents")
 				battle._toggle_spellbook()
 			battle._on_action_pressed(AutoPilot.choose(battle.engine, battle.player))
 		await process_frame
 		frames += 1
 	await _frames(60)
-	await _shot("12_results")
+	await _shot("18_results")
 	quit(0)
-
-
-## Opens the story scene on `qid` and screenshots once the first dialogue line is fully typed
-## (mode "dialogue") or once the choice buttons are up (mode "choice").
-func _story_until(c: CharacterData, qid: String, mode: String, shot_name: String) -> void:
-	game.current_quest_id = qid
-	var story: Control = load("res://scenes/story.tscn").instantiate()
-	root.add_child(story)
-	await _frames(3)
-	var guard := 0
-	while guard < 80:
-		guard += 1
-		var showing_lines: bool = not story._lines.is_empty() and story._line_i < story._lines.size()
-		if mode == "dialogue" and showing_lines:
-			await _frames(90)  # let the typewriter finish
-			break
-		if mode == "choice" and not showing_lines and c.current_step(qid).get("type", "") == "choice":
-			break
-		if showing_lines:
-			story._next_line()
-			story._next_line()
-		else:
-			c.advance_quest(qid)
-			story.queue_free()
-			story = load("res://scenes/story.tscn").instantiate()
-			root.add_child(story)
-		await _frames(1)
-	await _shot(shot_name)
-	story.queue_free()
-	await _frames(2)
 
 
 func _frames(n: int) -> void:

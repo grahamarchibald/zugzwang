@@ -2,15 +2,22 @@ extends Node
 ## Autoload "Game": holds the current character and moves between scenes.
 
 const MENU_SCENE := "res://scenes/main_menu.tscn"
-const HUB_SCENE := "res://scenes/hub.tscn"
+const WORLD_SCENE := "res://scenes/world.tscn"
 const BATTLE_SCENE := "res://scenes/battle.tscn"
-const STORY_SCENE := "res://scenes/story.tscn"
 
 var character: CharacterData = null
 var current_enemy_id: String = ""
 var current_enemy_level: int = 0
-## Quest being played, or "" for patrols.
+## Quest of the current battle, or "" for a roaming foe.
 var current_quest_id: String = ""
+## Roaming foe being fought ("map#index"), or "".
+var current_roamer: String = ""
+## Roamers beaten since the player last changed map; they come back when the map is re-entered.
+var defeated_roamers: Dictionary = {}
+## Set after a lost or fled battle: roamers leave the player alone for a few seconds.
+var grace := false
+## Set when the player enters a map (new game, continue, travel): the world shows the map's name.
+var arrived := false
 ## Backdrop for the next battle (a Scenery scene name); "" picks one from the quest or zone.
 var current_scene: String = ""
 var rng := RandomNumberGenerator.new()
@@ -27,14 +34,17 @@ func new_game(p_name: String, class_id: String, look: Dictionary = {}) -> void:
 	for k in look.keys():
 		character.appearance[k] = look[k]
 	save()
-	goto_hub()
+	arrived = true
+	goto_world()
 
 
 func continue_game() -> bool:
 	character = SaveSystem.load_character()
 	if character == null:
 		return false
-	goto_hub()
+	defeated_roamers.clear()
+	arrived = true
+	goto_world()
 	return true
 
 
@@ -43,28 +53,17 @@ func save() -> void:
 		SaveSystem.save(character)
 
 
-func start_quest(quest_id: String) -> void:
-	current_quest_id = quest_id
-	get_tree().change_scene_to_file(STORY_SCENE)
-
-
-func resume_story() -> void:
-	if current_quest_id == "" or character.quest_status(current_quest_id) == "done":
-		goto_hub()
-	else:
-		get_tree().change_scene_to_file(STORY_SCENE)
-
-
-func start_battle(enemy_id: String, level: int = 0, quest_id: String = "", scene: String = "") -> void:
+func start_battle(enemy_id: String, level: int = 0, quest_id: String = "", scene: String = "", roamer: String = "") -> void:
 	current_enemy_id = enemy_id
 	current_enemy_level = level
 	current_quest_id = quest_id
 	current_scene = scene
+	current_roamer = roamer
 	get_tree().change_scene_to_file(BATTLE_SCENE)
 
 
 func retry_battle() -> void:
-	start_battle(current_enemy_id, current_enemy_level, current_quest_id, current_scene)
+	start_battle(current_enemy_id, current_enemy_level, current_quest_id, current_scene, current_roamer)
 
 
 ## Called by the battle scene when the fight ends. Returns the result summary.
@@ -76,13 +75,33 @@ func finish_battle(won: bool, player_fighter: Fighter) -> Dictionary:
 		if step.get("type", "") == "battle" and step.get("enemy", "") == current_enemy_id:
 			character.advance_quest(current_quest_id)
 			result["story"] = true
+	if won and current_roamer != "":
+		defeated_roamers[current_roamer] = true
+	grace = not won
 	save()
 	return result
 
 
-func goto_hub() -> void:
+## Back to the overworld, where the character was standing.
+func goto_world() -> void:
 	current_quest_id = ""
-	get_tree().change_scene_to_file(HUB_SCENE)
+	current_roamer = ""
+	get_tree().change_scene_to_file(WORLD_SCENE)
+
+
+## Moves the character to another map, arriving on tile `arrive` (the map's spawn if empty).
+func travel(map_id: String, arrive: Array = []) -> void:
+	var m := GameDB.get_db().get_map(map_id)
+	if m.is_empty():
+		return
+	var at: Array = arrive if arrive.size() == 2 else m.get("spawn", [1, 1])
+	character.map_id = map_id
+	character.map_pos = WorldActor.feet(Vector2i(int(at[0]), int(at[1])), GameDB.get_db().tile_size) / float(GameDB.get_db().tile_size)
+	defeated_roamers.clear()
+	grace = false
+	arrived = true
+	save()
+	goto_world()
 
 
 func goto_menu() -> void:

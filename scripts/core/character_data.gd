@@ -30,6 +30,9 @@ var quests_done: Array = []
 var flags: Dictionary = {}
 ## Paper-doll customisation (skin / hair colour hex strings).
 var appearance: Dictionary = {"skin": "#e8c39e", "hair": "#5a3a22"}
+## Where the character stands in the overworld ("" = the starting map's spawn point).
+var map_id: String = ""
+var map_pos: Vector2 = Vector2.ZERO
 
 
 static func create(p_name: String, p_class: String) -> CharacterData:
@@ -461,23 +464,128 @@ func claim_reward(quest_id: String) -> Dictionary:
 	return result
 
 
-## Battles from story steps already won: repeatable for XP and loot.
-func patrols() -> Array:
-	var out: Array = []
-	var seen := {}
+# --------------------------------------------------------------------------- story in the overworld
+
+## Who plays a quest step: "" for battles; a speaker id (talk to that NPC); "@spot" (plays when you reach the
+## next battle's spot on the map); "auto" (plays straight after the previous step, e.g. after a won battle).
+static func step_npc(q: Dictionary, i: int) -> String:
+	var steps: Array = q.get("steps", [])
+	if i < 0 or i >= steps.size():
+		return ""
+	var st: Dictionary = steps[i]
+	if st.get("type", "") == "battle":
+		return ""
+	if st.has("npc"):
+		return st["npc"]
+	return q.get("giver", "") if i == 0 else "auto"
+
+
+func _step_index(qid: String) -> int:
+	return int(quest_steps.get(qid, 0))
+
+
+## True if this NPC entry (from maps.json) is present given story progress ("requires" / "unless" quest lists,
+## and an optional "if_flag" story flag).
+func npc_present(entry: Dictionary) -> bool:
+	var flag: String = entry.get("if_flag", "")
+	if flag != "" and not has_flag(flag):
+		return false
+	for q in entry.get("requires", []):
+		if not quests_done.has(q):
+			return false
+	for q in entry.get("unless", []):
+		if quests_done.has(q):
+			return false
+	return true
+
+
+## The quest this NPC can play right now ("" if none), and its marker: "!" new quest, "?" quest to continue.
+func npc_quest(speaker: String) -> Dictionary:
 	for q in db().quests:
-		var played := int(db().get_quest(q["id"]).get("steps", []).size()) if quests_done.has(q["id"]) else int(quest_steps.get(q["id"], 0))
+		var st := quest_status(q["id"])
+		if st == "available" or st == "in_progress":
+			var i := _step_index(q["id"])
+			if step_npc(q, i) == speaker:
+				return {"quest": q["id"], "marker": "!" if st == "available" else "?"}
+	return {}
+
+
+## Battle spots to show on a map: [{quest, step, enemy, level, at, scene, where}]. A spot appears for the quest's
+## current step when it is a battle on this map, or when the current step is an "@spot" dialogue leading to it.
+func active_spots(p_map_id: String) -> Array:
+	var out: Array = []
+	for q in db().quests:
+		var st := quest_status(q["id"])
+		if st != "available" and st != "in_progress":
+			continue
 		var steps: Array = q.get("steps", [])
-		for i in mini(played, steps.size()):
-			var st: Dictionary = steps[i]
-			if st.get("type", "") != "battle":
-				continue
-			var key := "%s@%d" % [st["enemy"], int(st.get("level", 0))]
-			if seen.has(key):
-				continue
-			seen[key] = true
-			out.append({"enemy": st["enemy"], "level": int(st.get("level", 0)), "zone": q["zone_name"], "scene": st.get("scene", "")})
+		var i := _step_index(q["id"])
+		if i >= steps.size():
+			continue
+		if step_npc(q, i) == "@spot":
+			i += 1
+		elif steps[i].get("type", "") != "battle":
+			continue
+		if i >= steps.size() or steps[i].get("type", "") != "battle":
+			continue
+		var b: Dictionary = steps[i]
+		if b.get("map", "") != p_map_id:
+			continue
+		out.append({"quest": q["id"], "step": i, "enemy": b["enemy"], "level": int(b.get("level", 0)), "at": b.get("at", [0, 0]),
+			"scene": b.get("scene", ""), "where": b.get("where", "")})
 	return out
+
+
+## A quest whose next step should play on its own (dialogue/choice/reward right after a won battle), or "".
+func pending_auto_quest() -> String:
+	for q in db().quests:
+		if quest_status(q["id"]) == "in_progress" and step_npc(q, _step_index(q["id"])) == "auto":
+			return q["id"]
+	return ""
+
+
+## Where an NPC can currently be found: {map, name} or {} if nowhere.
+func find_npc(speaker: String) -> Dictionary:
+	for mid in db().maps.keys():
+		var m: Dictionary = db().maps[mid]
+		for n in m.get("npcs", []):
+			if n.get("speaker", "") == speaker and npc_present(n):
+				return {"map": mid, "name": m.get("name", mid)}
+	return {}
+
+
+## Current objectives for the tracker and quest log: [{quest, name, text}], in story order.
+func objectives() -> Array:
+	var out: Array = []
+	for q in db().quests:
+		var st := quest_status(q["id"])
+		if st != "available" and st != "in_progress":
+			continue
+		out.append({"quest": q["id"], "name": q["name"], "text": objective_text(q["id"]), "status": st})
+	return out
+
+
+func objective_text(qid: String) -> String:
+	var q := db().get_quest(qid)
+	var steps: Array = q.get("steps", [])
+	var i := _step_index(qid)
+	if i >= steps.size():
+		return ""
+	var who := step_npc(q, i)
+	if who == "@spot":
+		i += 1
+		who = ""
+	if i < steps.size() and steps[i].get("type", "") == "battle":
+		var b: Dictionary = steps[i]
+		var place: String = db().get_map(b.get("map", "")).get("name", "") if b.get("map", "") != "" else ""
+		var foe: String = db().get_enemy(b["enemy"]).get("name", b["enemy"])
+		var where: String = b.get("where", "")
+		return "Face %s%s%s." % [foe, (" " + where) if where != "" else "", (" (%s)" % place) if place != "" else ""]
+	if who == "auto":
+		return "Continue the story."
+	var sp: String = db().get_speaker(who).get("name", who)
+	var loc := find_npc(who)
+	return "Talk to %s%s." % [sp, (" in %s" % loc["name"]) if not loc.is_empty() else ""]
 
 
 ## Applies the outcome of a battle. Returns a summary for the results screen.
@@ -512,12 +620,13 @@ func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: Ran
 
 func to_dict() -> Dictionary:
 	return {
-		"version": 2,
+		"version": 3,
 		"name": char_name, "class_id": class_id, "level": level, "xp": xp, "credits": credits,
 		"stat_alloc": stat_alloc.duplicate(), "talents": talents.duplicate(),
 		"equipped": equipped.duplicate(), "inventory": inventory.duplicate(), "victories": victories.duplicate(),
 		"quest_steps": quest_steps.duplicate(), "quests_done": quests_done.duplicate(), "flags": flags.duplicate(),
 		"appearance": appearance.duplicate(),
+		"map_id": map_id, "map_pos": [map_pos.x, map_pos.y],
 	}
 
 
@@ -547,4 +656,8 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	var look: Dictionary = d.get("appearance", {})
 	for k in look.keys():
 		c.appearance[k] = String(look[k])
+	c.map_id = String(d.get("map_id", ""))
+	var mp: Array = d.get("map_pos", [0, 0])
+	if mp.size() == 2:
+		c.map_pos = Vector2(float(mp[0]), float(mp[1]))
 	return c
