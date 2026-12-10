@@ -64,8 +64,10 @@ var phases: Array = []
 var phases_triggered: Dictionary = {}
 ## Extra damage taken by kind, e.g. {"holy": 0.25} for undead.
 var weaknesses: Dictionary = {}
-## Paper-doll look for humanoids (see PaperDoll.appearance_from_*).
+## Look for humanoids (see ArtFigure); empty for creatures.
 var appearance: Dictionary = {}
+## Creature rig for the battle figure (assets/art/figures.json), e.g. "wolf"; "" = humanoid or by shape.
+var rig: String = ""
 
 
 func is_alive() -> bool:
@@ -164,6 +166,7 @@ static func from_enemy(def: Dictionary, p_team: int, fighter_id: String, at_leve
 	f.shape = def.get("shape", "humanoid")
 	f.color = Color(def.get("color", "#999999"))
 	f.is_boss = bool(def.get("boss", false))
+	f.rig = def.get("rig", "")
 	f.stats = {"crit": 0.0, "block": 0.0, "deflect": 0.0}
 	for k in ["might", "finesse", "arcana", "focus", "armor", "ward"]:
 		f.stats[k] = roundf(float(def.get(k, 5 if k in ["might", "finesse", "arcana", "focus"] else 0)) * stat_mult)

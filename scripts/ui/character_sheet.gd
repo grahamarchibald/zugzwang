@@ -176,7 +176,7 @@ func _stage() -> Control:
 	var stage := Stage.new()
 	stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stage.custom_minimum_size = Vector2(380, 0)
-	var doll := PaperDoll.new(c.doll_appearance())
+	var doll := ArtFigure.humanoid(c.doll_appearance())
 	doll.scale = Vector2(2.4, 2.4)
 	stage.add_child(doll)
 	stage.doll = doll

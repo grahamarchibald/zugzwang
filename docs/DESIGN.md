@@ -159,12 +159,14 @@ tome = Arcana/Mana), **Armor** (plate: Warrior/Paladin; cloth: Mage; some drops 
 Items have a level requirement, allowed classes, base numbers (damage + scaling stat, armor, ward), stat bonuses and a rarity
 (common / rare / epic). V1 has fixed stats; random bonus stats come later.
 
-**Paper doll:** characters are cutout rigs (`scripts/ui/paper_doll.gd`): legs, torso, head, two arms, a weapon and an
-off-hand, each a separately drawn part with its own pivot, so attacks swing the arm and gear is visible. The look comes from
+**Figures:** characters are cutout rigs of SVG parts (`scripts/ui/art_figure.gd`, parts from `tools/make_art.py`, see
+docs/ART.md): thighs, shins, boots, torso, tabard, cape, head, hair, headgear, upper arms, forearms, hands, pauldron, a
+weapon and an off-hand, each with its own joint, so attacks swing the arm and gear is visible. The look comes from
 gear (`CharacterData.doll_appearance()`): armor type and color, a helm chosen by armor type, the weapon shape (sword, mace, club,
 dagger, scythe, staff, wand), the off-hand (shield, tome, dagger), plus skin and hair picked at character creation.
-Humanoid enemies give an `appearance` block in `enemies.json` and use the same rig. Creatures (beasts, golems, Burrowkin,
-scarecrows) use simple drawn shapes (`fighter_sprite.gd`). Real art can replace the drawn parts one by one later.
+Parts are recoloured per character (skin, hair, armour, trim, weapon and off-hand colours). Humanoid enemies give an
+`appearance` block in `enemies.json` and use the same rig; creatures name a `rig` (wolf, jackal, bear, golem, warden,
+burrowkin, scarecrow) and are recoloured from their `color`. The overworld shows creatures with the same figures.
 
 ## 8. Enemies and AI
 Enemies are fighters built from `enemies.json` with the same stat system as players. The AI is an **ordered rule list**

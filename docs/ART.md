@@ -8,7 +8,51 @@ of square skill icons, a Momentum bar along the bottom), but none of its art, ic
 shin, boot, weapon, shield, cape…) hung on a simple rig. Gear swaps by swapping parts. Anyone can open a part in
 Inkscape, Illustrator or Affinity and redraw it.
 
-## Style test: pick one
+**Style (chosen): B · Oil Painting.** Soft coloured edges instead of black outlines, smooth light across each form, a
+warm key light from the upper left, cool shade, and a cool rim light from behind. The starting town and the overworld
+follow a coastal-harbour mood: cliff terraces, slate-blue and terracotta roofs, ink-and-wash parchment.
+
+## Figures (in the game)
+
+![Battle figures](art/figures_enemies.jpg)
+
+`tools/make_art.py` writes every figure part in style B:
+
+- `art/figures/humanoid/`: the shared humanoid rig's parts in three armour types (`*_plate`, `*_leather`, `*_cloth`),
+  the head, hair, headgear (`gear_helm`, `gear_crown_helm`, `gear_hood`, `gear_hat`, `gear_straw`, `gear_scarf`),
+  weapons (`weapon_sword`, `_mace`, `_club`, `_dagger`, `_scythe`, `_staff`, `_wand`) and off-hands (`off_shield`,
+  `off_tome`, `off_dagger`).
+- `art/figures/<creature>/`: wolf, jackal, bear, golem, warden, burrowkin, scarecrow.
+- `art/figures/rigs.json`: the rigs (joints, rest angles, draw order, which joint swings in an attack) and the recolour
+  palette.
+- `assets/art/figures.json`: all of the above in one file, which the game reads (`scripts/ui/art_figure.gd`).
+
+**Recolouring.** Parts are drawn in default colours. Colours that follow the character are tied to a slot:
+
+| Slot | Default | Comes from |
+|---|---|---|
+| skin | `#cc946e` | character creation |
+| hair | `#4a2d1b` | character creation |
+| body | `#7f8a98` (plate), `#6a4a30` (leather), `#3e4a7a` (cloth) | the armour's colour; a creature's `color` (fur `#65605c`, stone `#7a756a`, mole `#7a6a50`, coat `#6a5a3a`) |
+| trim | `#7e2420` | the class (tabard, cape, hems) |
+| main | `#aab4c0` | the weapon's colour |
+| off | `#203860` | the off-hand's colour |
+
+Shades of a slot colour (the lit side, the shadow, the rim light, the outline) are listed in the palette with the recipe
+that made them, so a red-armoured captain gets red highlights and red shadows. Any other colour (gold, leather straps,
+wood, eyes) stays as drawn.
+
+**Editing a part.** Open any SVG in `art/figures/` in Inkscape, Illustrator or Affinity and redraw it, keeping the joint
+at (0, 0) (see below) and using the slot defaults above for anything that should follow the character's colours. When
+you run the game from the Godot editor, `art/figures/*.svg` is read directly, so the change shows up on the next run.
+Run `python3 tools/make_art.py --bundle` to pack your edits into `assets/art/figures.json` for exported builds. (Running
+`make_art.py` without `--bundle` regenerates every part and overwrites hand edits.)
+
+**Checking.** `tests/render_figures.gd` draws every class, gear combination and enemy, plus attack, hit and death poses:
+
+![Heroes and gear](art/figures_heroes.jpg)
+
+## Style test
 
 `tools/make_style_test.py` draws the same hero, wolf, forest backdrop, five skill icons and a nameplate in three
 treatments; `tests/style_board.gd` rigs the parts in Godot and renders them.
@@ -21,22 +65,21 @@ treatments; `tests/style_board.gd` rigs the parts in Godot and renders them.
 | **B · Oil Painting** | Soft coloured edges, smooth light, a cool rim light from the moon and a warm key light. The most WoW-like. | [battle](style_test/style_b_oil.jpg) |
 | **C · Grim Engraving** | Heavy black ink, hatched shadows, ash-grey palette with ember accents. The darkest. | [battle](style_test/style_c_engraving.jpg) |
 
-Heroes side by side: [style_heroes.jpg](style_test/style_heroes.jpg). Mixing is fine ("B's shading with A's outlines").
+Heroes side by side: [style_heroes.jpg](style_test/style_heroes.jpg).
 
-Once a variant is picked, it is rolled out in this order: battle backdrops → battle figures (all classes, gear parts,
-enemies) → skill icons → HUD frames → map tiles and props. The generator is only for the test: the chosen variant's
-SVGs become the hand-editable source files.
+Roll-out order for B: battle figures (done) → battle backdrops → the harbour town and overworld → skill icons and HUD
+frames.
 
 ## How the parts work
 
 - One SVG per part, drawn **with its joint at (0, 0)**: a thigh hangs down from the hip at (0, 0), a sword's grip
   centre is at (0, 0). Moving the drawing around the origin moves it around the joint.
-- `manifest.json` lists every part: its parent, where its joint sits on the parent (`at`), its rest rotation in degrees
+- The rig (`rigs.json`; `manifest.json` in the style test) lists every joint: its parent, where its joint sits on the parent (`at`), its rest rotation in degrees
   (`rot`), its draw order (`z`) and whether it is on the far side (`back`, drawn darker).
 - The game rasterizes each SVG at the size it is shown (sharp at any window size) and builds the rig at runtime.
 - Facing: figures are drawn facing right; enemies are mirrored.
 
-Folders: `art/style_test/<variant>/` holds `hero/`, `wolf/`, `icons/`, `backdrop.svg`, `nameplate.svg` and
+Style-test folders: `art/style_test/<variant>/` holds `hero/`, `wolf/`, `icons/`, `backdrop.svg`, `nameplate.svg` and
 `manifest.json`. Godot ignores the folder (`.gdignore`); the style board reads the SVGs directly.
 
 ## How to help with art

@@ -372,7 +372,7 @@ func to_fighter(p_team: int = 0, fighter_id: String = "p1") -> Fighter:
 	return f
 
 
-## Paper-doll description built from class, customisation and equipped gear (see PaperDoll).
+## Paper-doll description built from class, customisation and equipped gear (see ArtFigure).
 func doll_appearance() -> Dictionary:
 	var look := {"skin": appearance.get("skin", "#e8c39e"), "hair": appearance.get("hair", "#5a3a22"),
 		"armor": "cloth", "body": class_def().get("color", "#888888"), "trim": "#d0c080",

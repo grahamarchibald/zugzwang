@@ -26,7 +26,7 @@ var enemy_id: String
 var speed := 1.0
 
 var _arena: Control
-var _sprites: Dictionary = {}   # fighter id -> PaperDoll (humanoids) or FighterSprite (creatures)
+var _sprites: Dictionary = {}   # fighter id -> ArtFigure
 var _panels: Dictionary = {}    # fighter id -> {root, name, hp, res, charges, momentum, status}
 var _log: RichTextLabel
 var _actions: GridContainer
@@ -109,17 +109,7 @@ func _build_ui() -> void:
 	_arena.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_arena)
 	for f in [player, enemy]:
-		var sp: Node2D
-		if f.is_player or not f.appearance.is_empty():
-			var doll := PaperDoll.new(f.appearance)
-			doll.is_boss = f.is_boss
-			sp = doll
-		else:
-			var fs := FighterSprite.new()
-			fs.body_color = f.color
-			fs.shape = f.shape
-			fs.is_boss = f.is_boss
-			sp = fs
+		var sp := ArtFigure.for_fighter(f)
 		_arena.add_child(sp)
 		_sprites[f.id] = sp
 	_arena.resized.connect(_place_sprites)
@@ -389,8 +379,7 @@ func _place_sprites() -> void:
 	var k := clampf((feet - 150.0) / 150.0, SPRITE_SCALE_MIN, SPRITE_SCALE_MAX)
 	for f in [player, enemy]:
 		var sp: Node2D = _sprites[f.id]
-		var kk := k * (1.2 if f.is_boss and sp is PaperDoll else 1.0)
-		sp.scale = Vector2(1 if f.team == 0 else -1, 1) * kk
+		sp.scale = Vector2(1 if f.team == 0 else -1, 1) * k   # bosses are drawn larger by ArtFigure itself
 	_sprites[player.id].position = Vector2(w * 0.33, feet)
 	_sprites[enemy.id].position = Vector2(w * 0.67, feet)
 	_scenery.stand_ratio = (feet + 4.0) / h

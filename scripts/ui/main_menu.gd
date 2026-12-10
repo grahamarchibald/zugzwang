@@ -9,7 +9,7 @@ var _new_game_box: VBoxContainer
 var _title_box: VBoxContainer
 var _menu_panel: PanelContainer
 var _new_panel: PanelContainer
-var _preview: PaperDoll
+var _preview: ArtFigure
 var _skin_i := 0
 var _hair_i := 0
 const SKINS := ["#f1d2b6", "#e8c39e", "#c99872", "#9a6a46", "#6e4a30"]
@@ -97,7 +97,7 @@ func _build_new_game(root: Control) -> void:
 	var stage := Control.new()
 	stage.custom_minimum_size = Vector2(140, 160)
 	holder.add_child(stage)
-	_preview = PaperDoll.new({})
+	_preview = ArtFigure.humanoid({})
 	_preview.position = Vector2(70, 152)
 	stage.add_child(_preview)
 	look_row.add_child(holder)

@@ -4,9 +4,9 @@ extends Node2D
 ##   kind "npc":    townsperson or quest giver (data from maps.json "npcs").
 ##   kind "roamer": visible enemy that wanders near home and chases the player; touching it starts a battle.
 ##   kind "spot":   the next story battle, waiting where it happens (data from CharacterData.active_spots).
-## Humanoid enemies (those with a paper-doll appearance) walk as TopDolls; creatures reuse the battle FighterSprite.
+## Humanoid enemies (those with a paper-doll appearance) walk as TopDolls; creatures reuse their battle ArtFigure.
 
-const CREATURE_SCALE := 0.52
+const CREATURE_SCALE := 0.6
 
 var kind := "npc"
 var data: Dictionary = {}
@@ -78,13 +78,11 @@ static func make_enemy(p_kind: String, p_enemy_id: String, p_level: int, at: Arr
 		a.body = doll
 		a._marker_y = -78.0 * (1.25 if def.get("boss", false) else 1.0)
 	else:
-		var fs := FighterSprite.new()
-		fs.body_color = Color(def.get("color", "#999999"))
-		fs.shape = def.get("shape", "humanoid")
-		fs.is_boss = def.get("boss", false)
-		fs.scale = Vector2(-CREATURE_SCALE, CREATURE_SCALE)
-		a.body = fs
-		a._marker_y = -(150.0 if fs.is_boss else 112.0) * CREATURE_SCALE - 12.0
+		var rig: String = def.get("rig", ArtFigure.SHAPE_RIGS.get(def.get("shape", ""), "wolf"))
+		var fig := ArtFigure.creature(rig, Color(def.get("color", "#999999")), def.get("boss", false))
+		fig.scale = Vector2(-CREATURE_SCALE, CREATURE_SCALE)
+		a.body = fig
+		a._marker_y = -fig.height() * CREATURE_SCALE - 12.0
 	a.add_child(a.body)
 	a._add_marker()
 	return a
@@ -130,7 +128,7 @@ func face_towards(p: Vector2) -> void:
 	var d := p - position
 	if body is TopDoll:
 		(body as TopDoll).facing = (("right" if d.x > 0 else "left") if absf(d.x) > absf(d.y) else ("down" if d.y > 0 else "up"))
-	elif body is FighterSprite and absf(d.x) > 4:
+	elif body is ArtFigure and absf(d.x) > 4:
 		body.scale.x = CREATURE_SCALE * (1.0 if d.x > 0 else -1.0)
 
 
@@ -140,7 +138,7 @@ func set_walking(on: bool, dir: Vector2) -> void:
 		doll.moving = on
 		if on and dir.length() > 0.01:
 			doll.facing = (("right" if dir.x > 0 else "left") if absf(dir.x) > absf(dir.y) else ("down" if dir.y > 0 else "up"))
-	elif body is FighterSprite:
+	elif body is ArtFigure:
 		if on and absf(dir.x) > 0.01:
 			body.scale.x = CREATURE_SCALE * (1.0 if dir.x > 0 else -1.0)
 		body.position.y = -absf(sin(_t * 9.0)) * 3.0 if on else 0.0

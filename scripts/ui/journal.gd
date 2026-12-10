@@ -288,7 +288,7 @@ func _build_equipment() -> Control:
 	var holder := Control.new()
 	holder.custom_minimum_size = Vector2(200, 280)
 	preview.add_child(holder)
-	var doll := PaperDoll.new(c.doll_appearance())
+	var doll := ArtFigure.humanoid(c.doll_appearance())
 	doll.position = Vector2(100, 262)
 	doll.scale = Vector2(1.3, 1.3)
 	holder.add_child(doll)

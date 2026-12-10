@@ -59,11 +59,12 @@ walkable ground and reachable.
 |---|---|
 | `scripts/core/` | Pure logic, no nodes: `GameDB` (data), `Fighter`, `BattleEngine`, `EnemyAI`, `AutoPilot`, `CharacterData`, `SaveSystem` |
 | `scripts/world/` | The overworld: `world` (map scene: movement, collision, click-to-move, interaction, roaming foes), `map_ground` (tiles), `prop` (trees, buildings and other objects), `top_doll` (walking character), `world_actor` (NPCs, roamers, battle spots), `world_hud`, `story_panel` (dialogue over the map), `world_map_view` (M: area and region map) |
-| `scripts/ui/` | Screens built in code: `main_menu`, `journal` (quest log, character, talents, equipment, abilities), `battle`, `character_sheet` (T: stats, character, `talent_tree_view`), plus `ui_kit` (theme, fonts, widgets), `ink` (the ink-drawing kit), `scenery` (painted battle backdrops), `paper_doll` (gear-driven battle rig), `fighter_sprite` (creature shapes) and `skill_icon` |
+| `scripts/ui/` | Screens built in code: `main_menu`, `journal` (quest log, character, talents, equipment, abilities), `battle`, `character_sheet` (T: stats, character, `talent_tree_view`), plus `ui_kit` (theme, fonts, widgets), `ink` (the ink-drawing kit), `scenery` (painted battle backdrops), `art_figure` (battle figures rigged from the SVG parts in `assets/art/figures.json`) and `skill_icon` |
 | `assets/fonts/` | Cinzel and Alegreya (SIL Open Font License, licences included) |
+| `assets/art/` | `figures.json`: every figure part (SVG), the rigs and the recolour palette, bundled by `tools/make_art.py` |
 | `assets/sfx/` | Sound effects, synthesized from scratch by `tools/make_sounds.py` (played by `scripts/ui/sfx.gd`) |
-| `tools/` | `build_maps.py`, which writes `data/maps.json`; `make_sounds.py`, which writes `assets/sfx/*.wav`; `make_style_test.py`, which writes the art style test |
-| `art/` | Source art: `style_test/` (SVG parts and rigs for the three candidate styles). `art/reference/` is for reference images and is not committed |
+| `tools/` | `build_maps.py`, which writes `data/maps.json`; `make_sounds.py`, which writes `assets/sfx/*.wav`; `make_art.py`, which writes the figure parts (`art/figures/`) and bundles them; `make_style_test.py`, which writes the art style test |
+| `art/` | Source art: `figures/` (one editable SVG per figure part, see docs/ART.md) and `style_test/` (the three candidate styles). `art/reference/` is for reference images and is not committed |
 | `scripts/game_state.gd` | `Game` autoload: current character and scene changes |
 | `tests/` | Unit tests, UI smoke test, balance simulator, screenshot script |
 
@@ -77,6 +78,7 @@ SIM_RUNS=200 $GODOT --headless --path . -s res://tests/sim_balance.gd   # win ra
 $GODOT --path . -s res://tests/screenshots.gd             # PNGs of every screen in user://shots
 $GODOT --path . -s res://tests/battle_shots.gd            # combat feedback: intent, wind-up warning, proc glow
 $GODOT --path . -s res://tests/ui_shots.gd                # T (character & talents) and M (area and region map)
+python3 tools/make_art.py && $GODOT --path . -s res://tests/render_figures.gd   # every battle figure, plus attack/hit/death poses
 python3 tools/make_style_test.py && $GODOT --path . -s res://tests/style_board.gd   # the art style test board
 $GODOT --path . -s res://tests/render_maps.gd             # every map, whole-map overview and close-up
 ```

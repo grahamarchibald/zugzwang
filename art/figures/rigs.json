@@ -1,0 +1,3054 @@
+{
+ "rigs": {
+  "humanoid": {
+   "joints": [
+    {
+     "name": "pelvis",
+     "parent": "",
+     "at": [
+      0,
+      -139
+     ],
+     "rot": 0,
+     "z": 0,
+     "back": false
+    },
+    {
+     "name": "torso",
+     "parent": "pelvis",
+     "at": [
+      0,
+      0
+     ],
+     "rot": 3,
+     "z": 10,
+     "back": false
+    },
+    {
+     "name": "cape",
+     "parent": "torso",
+     "at": [
+      -14,
+      -100
+     ],
+     "rot": 0,
+     "z": 0,
+     "back": false
+    },
+    {
+     "name": "tabard",
+     "parent": "torso",
+     "at": [
+      0,
+      2
+     ],
+     "rot": 0,
+     "z": 16,
+     "back": false
+    },
+    {
+     "name": "head",
+     "parent": "torso",
+     "at": [
+      2,
+      -104
+     ],
+     "rot": -3,
+     "z": 20,
+     "back": false
+    },
+    {
+     "name": "hair",
+     "parent": "head",
+     "at": [
+      0,
+      0
+     ],
+     "rot": 0,
+     "z": 21,
+     "back": false
+    },
+    {
+     "name": "headgear",
+     "parent": "head",
+     "at": [
+      0,
+      0
+     ],
+     "rot": 0,
+     "z": 22,
+     "back": false
+    },
+    {
+     "name": "back_thigh",
+     "parent": "pelvis",
+     "at": [
+      -8,
+      -2
+     ],
+     "rot": 14,
+     "z": 4,
+     "back": true
+    },
+    {
+     "name": "back_shin",
+     "parent": "back_thigh",
+     "at": [
+      0,
+      64
+     ],
+     "rot": 6,
+     "z": 5,
+     "back": true
+    },
+    {
+     "name": "back_boot",
+     "parent": "back_shin",
+     "at": [
+      0,
+      60
+     ],
+     "rot": -20,
+     "z": 6,
+     "back": true
+    },
+    {
+     "name": "front_thigh",
+     "parent": "pelvis",
+     "at": [
+      5,
+      -2
+     ],
+     "rot": -12,
+     "z": 12,
+     "back": false
+    },
+    {
+     "name": "front_shin",
+     "parent": "front_thigh",
+     "at": [
+      0,
+      64
+     ],
+     "rot": 14,
+     "z": 13,
+     "back": false
+    },
+    {
+     "name": "front_boot",
+     "parent": "front_shin",
+     "at": [
+      0,
+      60
+     ],
+     "rot": -2,
+     "z": 14,
+     "back": false
+    },
+    {
+     "name": "back_upper",
+     "parent": "torso",
+     "at": [
+      -12,
+      -90
+     ],
+     "rot": -18,
+     "z": 1,
+     "back": true
+    },
+    {
+     "name": "back_fore",
+     "parent": "back_upper",
+     "at": [
+      0,
+      50
+     ],
+     "rot": -70,
+     "z": 2,
+     "back": true
+    },
+    {
+     "name": "back_hand",
+     "parent": "back_fore",
+     "at": [
+      0,
+      46
+     ],
+     "rot": 0,
+     "z": 3,
+     "back": true
+    },
+    {
+     "name": "offhand",
+     "parent": "back_hand",
+     "at": [
+      2,
+      8
+     ],
+     "rot": 80,
+     "z": 26,
+     "back": false
+    },
+    {
+     "name": "front_upper",
+     "parent": "torso",
+     "at": [
+      10,
+      -88
+     ],
+     "rot": -38,
+     "z": 27,
+     "back": false
+    },
+    {
+     "name": "front_fore",
+     "parent": "front_upper",
+     "at": [
+      0,
+      50
+     ],
+     "rot": -62,
+     "z": 29,
+     "back": false
+    },
+    {
+     "name": "front_hand",
+     "parent": "front_fore",
+     "at": [
+      0,
+      46
+     ],
+     "rot": 0,
+     "z": 31,
+     "back": false
+    },
+    {
+     "name": "weapon",
+     "parent": "front_hand",
+     "at": [
+      1,
+      9
+     ],
+     "rot": 109,
+     "z": 30,
+     "back": false
+    },
+    {
+     "name": "pauldron",
+     "parent": "torso",
+     "at": [
+      10,
+      -88
+     ],
+     "rot": 0,
+     "z": 32,
+     "back": false
+    }
+   ],
+   "attack": [
+    "front_upper",
+    -110,
+    30
+   ],
+   "hit": "torso",
+   "idle": "torso"
+  },
+  "wolf": {
+   "joints": [
+    {
+     "name": "root",
+     "parent": "",
+     "at": [
+      0,
+      -98
+     ],
+     "rot": 0,
+     "z": 0,
+     "back": false
+    },
+    {
+     "name": "body",
+     "parent": "root",
+     "at": [
+      0,
+      0
+     ],
+     "rot": 0,
+     "z": 5,
+     "back": false,
+     "part": "wolf/body"
+    },
+    {
+     "name": "tail",
+     "parent": "body",
+     "at": [
+      -80,
+      -30
+     ],
+     "rot": -10,
+     "z": 1,
+     "back": false,
+     "part": "wolf/tail"
+    },
+    {
+     "name": "head",
+     "parent": "body",
+     "at": [
+      78,
+      -62
+     ],
+     "rot": 12,
+     "z": 8,
+     "back": false,
+     "part": "wolf/head"
+    },
+    {
+     "name": "far_front",
+     "parent": "body",
+     "at": [
+      44,
+      2
+     ],
+     "rot": 8,
+     "z": 2,
+     "back": true,
+     "part": "wolf/front_leg"
+    },
+    {
+     "name": "far_back",
+     "parent": "body",
+     "at": [
+      -66,
+      0
+     ],
+     "rot": -6,
+     "z": 2,
+     "back": true,
+     "part": "wolf/back_leg"
+    },
+    {
+     "name": "near_front",
+     "parent": "body",
+     "at": [
+      56,
+      4
+     ],
+     "rot": -4,
+     "z": 6,
+     "back": false,
+     "part": "wolf/front_leg"
+    },
+    {
+     "name": "near_back",
+     "parent": "body",
+     "at": [
+      -54,
+      2
+     ],
+     "rot": 4,
+     "z": 6,
+     "back": false,
+     "part": "wolf/back_leg"
+    }
+   ],
+   "attack": [
+    "head",
+    -18,
+    22
+   ],
+   "hit": "body",
+   "idle": "body"
+  },
+  "jackal": {
+   "joints": [
+    {
+     "name": "root",
+     "parent": "",
+     "at": [
+      0,
+      -98
+     ],
+     "rot": 0,
+     "z": 0,
+     "back": false
+    },
+    {
+     "name": "body",
+     "parent": "root",
+     "at": [
+      0,
+      0
+     ],
+     "rot": 0,
+     "z": 5,
+     "back": false,
+     "part": "jackal/body"
+    },
+    {
+     "name": "tail",
+     "parent": "body",
+     "at": [
+      -80,
+      -30
+     ],
+     "rot": -10,
+     "z": 1,
+     "back": false,
+     "part": "jackal/tail"
+    },
+    {
+     "name": "head",
+     "parent": "body",
+     "at": [
+      78,
+      -62
+     ],
+     "rot": 12,
+     "z": 8,
+     "back": false,
+     "part": "jackal/head"
+    },
+    {
+     "name": "far_front",
+     "parent": "body",
+     "at": [
+      44,
+      2
+     ],
+     "rot": 8,
+     "z": 2,
+     "back": true,
+     "part": "jackal/front_leg"
+    },
+    {
+     "name": "far_back",
+     "parent": "body",
+     "at": [
+      -66,
+      0
+     ],
+     "rot": -6,
+     "z": 2,
+     "back": true,
+     "part": "jackal/back_leg"
+    },
+    {
+     "name": "near_front",
+     "parent": "body",
+     "at": [
+      56,
+      4
+     ],
+     "rot": -4,
+     "z": 6,
+     "back": false,
+     "part": "jackal/front_leg"
+    },
+    {
+     "name": "near_back",
+     "parent": "body",
+     "at": [
+      -54,
+      2
+     ],
+     "rot": 4,
+     "z": 6,
+     "back": false,
+     "part": "jackal/back_leg"
+    }
+   ],
+   "attack": [
+    "head",
+    -18,
+    22
+   ],
+   "hit": "body",
+   "idle": "body"
+  },
+  "bear": {
+   "joints": [
+    {
+     "name": "root",
+     "parent": "",
+     "at": [
+      0,
+      -104
+     ],
+     "rot": 0,
+     "z": 0,
+     "back": false
+    },
+    {
+     "name": "body",
+     "parent": "root",
+     "at": [
+      0,
+      0
+     ],
+     "rot": 0,
+     "z": 5,
+     "back": false,
+     "part": "bear/body"
+    },
+    {
+     "name": "tail",
+     "parent": "body",
+     "at": [
+      -94,
+      -24
+     ],
+     "rot": 0,
+     "z": 1,
+     "back": false,
+     "part": "bear/tail"
+    },
+    {
+     "name": "head",
+     "parent": "body",
+     "at": [
+      80,
+      -48
+     ],
+     "rot": 14,
+     "z": 8,
+     "back": false,
+     "part": "bear/head"
+    },
+    {
+     "name": "far_front",
+     "parent": "body",
+     "at": [
+      38,
+      8
+     ],
+     "rot": 6,
+     "z": 2,
+     "back": true,
+     "part": "bear/leg"
+    },
+    {
+     "name": "far_back",
+     "parent": "body",
+     "at": [
+      -74,
+      8
+     ],
+     "rot": -4,
+     "z": 2,
+     "back": true,
+     "part": "bear/leg"
+    },
+    {
+     "name": "near_front",
+     "parent": "body",
+     "at": [
+      52,
+      12
+     ],
+     "rot": -4,
+     "z": 6,
+     "back": false,
+     "part": "bear/leg"
+    },
+    {
+     "name": "near_back",
+     "parent": "body",
+     "at": [
+      -60,
+      12
+     ],
+     "rot": 4,
+     "z": 6,
+     "back": false,
+     "part": "bear/leg"
+    }
+   ],
+   "attack": [
+    "head",
+    -20,
+    24
+   ],
+   "hit": "body",
+   "idle": "body"
+  },
+  "golem": {
+   "joints": [
+    {
+     "name": "pelvis",
+     "parent": "",
+     "at": [
+      0,
+      -70
+     ],
+     "rot": 0,
+     "z": 0,
+     "back": false
+    },
+    {
+     "name": "torso",
+     "parent": "pelvis",
+     "at": [
+      0,
+      0
+     ],
+     "rot": 4,
+     "z": 10,
+     "back": false,
+     "part": "golem/torso"
+    },
+    {
+     "name": "head",
+     "parent": "torso",
+     "at": [
+      14,
+      -156
+     ],
+     "rot": 0,
+     "z": 20,
+     "back": false,
+     "part": "golem/head"
+    },
+    {
+     "name": "back_thigh",
+     "parent": "pelvis",
+     "at": [
+      -18,
+      4
+     ],
+     "rot": 8,
+     "z": 4,
+     "back": true,
+     "part": "golem/thigh"
+    },
+    {
+     "name": "back_foot",
+     "parent": "back_thigh",
+     "at": [
+      0,
+      50
+     ],
+     "rot": -8,
+     "z": 5,
+     "back": true,
+     "part": "golem/foot"
+    },
+    {
+     "name": "front_thigh",
+     "parent": "pelvis",
+     "at": [
+      16,
+      4
+     ],
+     "rot": -6,
+     "z": 12,
+     "back": false,
+     "part": "golem/thigh"
+    },
+    {
+     "name": "front_foot",
+     "parent": "front_thigh",
+     "at": [
+      0,
+      50
+     ],
+     "rot": 6,
+     "z": 13,
+     "back": false,
+     "part": "golem/foot"
+    },
+    {
+     "name": "back_upper",
+     "parent": "torso",
+     "at": [
+      -36,
+      -132
+     ],
+     "rot": 10,
+     "z": 1,
+     "back": true,
+     "part": "golem/upper"
+    },
+    {
+     "name": "back_fore",
+     "parent": "back_upper",
+     "at": [
+      0,
+      56
+     ],
+     "rot": -20,
+     "z": 2,
+     "back": true,
+     "part": "golem/fore"
+    },
+    {
+     "name": "back_fist",
+     "parent": "back_fore",
+     "at": [
+      0,
+      54
+     ],
+     "rot": 0,
+     "z": 3,
+     "back": true,
+     "part": "golem/fist"
+    },
+    {
+     "name": "front_upper",
+     "parent": "torso",
+     "at": [
+      34,
+      -130
+     ],
+     "rot": -20,
+     "z": 27,
+     "back": false,
+     "part": "golem/upper"
+    },
+    {
+     "name": "front_fore",
+     "parent": "front_upper",
+     "at": [
+      0,
+      56
+     ],
+     "rot": -30,
+     "z": 28,
+     "back": false,
+     "part": "golem/fore"
+    },
+    {
+     "name": "front_fist",
+     "parent": "front_fore",
+     "at": [
+      0,
+      54
+     ],
+     "rot": 0,
+     "z": 29,
+     "back": false,
+     "part": "golem/fist"
+    }
+   ],
+   "attack": [
+    "front_upper",
+    -110,
+    20
+   ],
+   "hit": "torso",
+   "idle": "torso"
+  },
+  "warden": {
+   "joints": [
+    {
+     "name": "pelvis",
+     "parent": "",
+     "at": [
+      0,
+      -70
+     ],
+     "rot": 0,
+     "z": 0,
+     "back": false
+    },
+    {
+     "name": "shroud",
+     "parent": "pelvis",
+     "at": [
+      -30,
+      -150
+     ],
+     "rot": 0,
+     "z": 0,
+     "back": false,
+     "part": "warden/shroud"
+    },
+    {
+     "name": "torso",
+     "parent": "pelvis",
+     "at": [
+      0,
+      0
+     ],
+     "rot": 4,
+     "z": 10,
+     "back": false,
+     "part": "warden/torso"
+    },
+    {
+     "name": "head",
+     "parent": "torso",
+     "at": [
+      14,
+      -156
+     ],
+     "rot": 0,
+     "z": 20,
+     "back": false,
+     "part": "warden/head"
+    },
+    {
+     "name": "back_thigh",
+     "parent": "pelvis",
+     "at": [
+      -18,
+      4
+     ],
+     "rot": 8,
+     "z": 4,
+     "back": true,
+     "part": "warden/thigh"
+    },
+    {
+     "name": "back_foot",
+     "parent": "back_thigh",
+     "at": [
+      0,
+      50
+     ],
+     "rot": -8,
+     "z": 5,
+     "back": true,
+     "part": "warden/foot"
+    },
+    {
+     "name": "front_thigh",
+     "parent": "pelvis",
+     "at": [
+      16,
+      4
+     ],
+     "rot": -6,
+     "z": 12,
+     "back": false,
+     "part": "warden/thigh"
+    },
+    {
+     "name": "front_foot",
+     "parent": "front_thigh",
+     "at": [
+      0,
+      50
+     ],
+     "rot": 6,
+     "z": 13,
+     "back": false,
+     "part": "warden/foot"
+    },
+    {
+     "name": "back_upper",
+     "parent": "torso",
+     "at": [
+      -36,
+      -132
+     ],
+     "rot": 10,
+     "z": 1,
+     "back": true,
+     "part": "warden/upper"
+    },
+    {
+     "name": "back_fore",
+     "parent": "back_upper",
+     "at": [
+      0,
+      56
+     ],
+     "rot": -20,
+     "z": 2,
+     "back": true,
+     "part": "warden/fore"
+    },
+    {
+     "name": "back_fist",
+     "parent": "back_fore",
+     "at": [
+      0,
+      54
+     ],
+     "rot": 0,
+     "z": 3,
+     "back": true,
+     "part": "warden/fist"
+    },
+    {
+     "name": "front_upper",
+     "parent": "torso",
+     "at": [
+      34,
+      -130
+     ],
+     "rot": -20,
+     "z": 27,
+     "back": false,
+     "part": "warden/upper"
+    },
+    {
+     "name": "front_fore",
+     "parent": "front_upper",
+     "at": [
+      0,
+      56
+     ],
+     "rot": -30,
+     "z": 28,
+     "back": false,
+     "part": "warden/fore"
+    },
+    {
+     "name": "front_fist",
+     "parent": "front_fore",
+     "at": [
+      0,
+      54
+     ],
+     "rot": 0,
+     "z": 29,
+     "back": false,
+     "part": "warden/fist"
+    }
+   ],
+   "attack": [
+    "front_upper",
+    -110,
+    20
+   ],
+   "hit": "torso",
+   "idle": "torso"
+  },
+  "burrowkin": {
+   "joints": [
+    {
+     "name": "pelvis",
+     "parent": "",
+     "at": [
+      0,
+      -46
+     ],
+     "rot": 0,
+     "z": 0,
+     "back": false
+    },
+    {
+     "name": "torso",
+     "parent": "pelvis",
+     "at": [
+      0,
+      0
+     ],
+     "rot": 8,
+     "z": 10,
+     "back": false,
+     "part": "burrowkin/torso"
+    },
+    {
+     "name": "head",
+     "parent": "torso",
+     "at": [
+      20,
+      -72
+     ],
+     "rot": 10,
+     "z": 20,
+     "back": false,
+     "part": "burrowkin/head"
+    },
+    {
+     "name": "back_thigh",
+     "parent": "pelvis",
+     "at": [
+      -12,
+      -2
+     ],
+     "rot": 12,
+     "z": 4,
+     "back": true,
+     "part": "burrowkin/thigh"
+    },
+    {
+     "name": "back_foot",
+     "parent": "back_thigh",
+     "at": [
+      0,
+      30
+     ],
+     "rot": -12,
+     "z": 5,
+     "back": true,
+     "part": "burrowkin/foot"
+    },
+    {
+     "name": "front_thigh",
+     "parent": "pelvis",
+     "at": [
+      8,
+      -2
+     ],
+     "rot": -10,
+     "z": 12,
+     "back": false,
+     "part": "burrowkin/thigh"
+    },
+    {
+     "name": "front_foot",
+     "parent": "front_thigh",
+     "at": [
+      0,
+      30
+     ],
+     "rot": 10,
+     "z": 13,
+     "back": false,
+     "part": "burrowkin/foot"
+    },
+    {
+     "name": "back_upper",
+     "parent": "torso",
+     "at": [
+      -14,
+      -58
+     ],
+     "rot": 10,
+     "z": 1,
+     "back": true,
+     "part": "burrowkin/upper"
+    },
+    {
+     "name": "back_fore",
+     "parent": "back_upper",
+     "at": [
+      0,
+      32
+     ],
+     "rot": -60,
+     "z": 2,
+     "back": true,
+     "part": "burrowkin/fore"
+    },
+    {
+     "name": "back_hand",
+     "parent": "back_fore",
+     "at": [
+      0,
+      26
+     ],
+     "rot": 0,
+     "z": 3,
+     "back": true,
+     "part": "burrowkin/hand"
+    },
+    {
+     "name": "front_upper",
+     "parent": "torso",
+     "at": [
+      16,
+      -56
+     ],
+     "rot": -40,
+     "z": 27,
+     "back": false,
+     "part": "burrowkin/upper"
+    },
+    {
+     "name": "front_fore",
+     "parent": "front_upper",
+     "at": [
+      0,
+      32
+     ],
+     "rot": -60,
+     "z": 28,
+     "back": false,
+     "part": "burrowkin/fore"
+    },
+    {
+     "name": "front_hand",
+     "parent": "front_fore",
+     "at": [
+      0,
+      26
+     ],
+     "rot": 0,
+     "z": 30,
+     "back": false,
+     "part": "burrowkin/hand"
+    },
+    {
+     "name": "weapon",
+     "parent": "front_hand",
+     "at": [
+      0,
+      7
+     ],
+     "rot": 112,
+     "z": 29,
+     "back": false,
+     "part": "burrowkin/pick"
+    }
+   ],
+   "attack": [
+    "front_upper",
+    -100,
+    40
+   ],
+   "hit": "torso",
+   "idle": "torso"
+  },
+  "scarecrow": {
+   "joints": [
+    {
+     "name": "pelvis",
+     "parent": "",
+     "at": [
+      0,
+      -140
+     ],
+     "rot": 0,
+     "z": 0,
+     "back": false
+    },
+    {
+     "name": "torso",
+     "parent": "pelvis",
+     "at": [
+      0,
+      0
+     ],
+     "rot": 4,
+     "z": 10,
+     "back": false,
+     "part": "scarecrow/torso"
+    },
+    {
+     "name": "head",
+     "parent": "torso",
+     "at": [
+      2,
+      -100
+     ],
+     "rot": 10,
+     "z": 20,
+     "back": false,
+     "part": "scarecrow/head"
+    },
+    {
+     "name": "back_thigh",
+     "parent": "pelvis",
+     "at": [
+      -8,
+      -2
+     ],
+     "rot": 10,
+     "z": 4,
+     "back": true,
+     "part": "scarecrow/thigh"
+    },
+    {
+     "name": "back_shin",
+     "parent": "back_thigh",
+     "at": [
+      0,
+      66
+     ],
+     "rot": 4,
+     "z": 5,
+     "back": true,
+     "part": "scarecrow/shin"
+    },
+    {
+     "name": "back_foot",
+     "parent": "back_shin",
+     "at": [
+      0,
+      66
+     ],
+     "rot": -14,
+     "z": 6,
+     "back": true,
+     "part": "scarecrow/foot"
+    },
+    {
+     "name": "front_thigh",
+     "parent": "pelvis",
+     "at": [
+      6,
+      -2
+     ],
+     "rot": -10,
+     "z": 12,
+     "back": false,
+     "part": "scarecrow/thigh"
+    },
+    {
+     "name": "front_shin",
+     "parent": "front_thigh",
+     "at": [
+      0,
+      66
+     ],
+     "rot": 8,
+     "z": 13,
+     "back": false,
+     "part": "scarecrow/shin"
+    },
+    {
+     "name": "front_foot",
+     "parent": "front_shin",
+     "at": [
+      0,
+      66
+     ],
+     "rot": 2,
+     "z": 14,
+     "back": false,
+     "part": "scarecrow/foot"
+    },
+    {
+     "name": "back_upper",
+     "parent": "torso",
+     "at": [
+      -14,
+      -92
+     ],
+     "rot": -60,
+     "z": 1,
+     "back": true,
+     "part": "scarecrow/upper"
+    },
+    {
+     "name": "back_fore",
+     "parent": "back_upper",
+     "at": [
+      0,
+      52
+     ],
+     "rot": -30,
+     "z": 2,
+     "back": true,
+     "part": "scarecrow/fore"
+    },
+    {
+     "name": "back_hand",
+     "parent": "back_fore",
+     "at": [
+      0,
+      48
+     ],
+     "rot": 0,
+     "z": 3,
+     "back": true,
+     "part": "scarecrow/hand"
+    },
+    {
+     "name": "front_upper",
+     "parent": "torso",
+     "at": [
+      12,
+      -90
+     ],
+     "rot": -50,
+     "z": 27,
+     "back": false,
+     "part": "scarecrow/upper"
+    },
+    {
+     "name": "front_fore",
+     "parent": "front_upper",
+     "at": [
+      0,
+      52
+     ],
+     "rot": -40,
+     "z": 28,
+     "back": false,
+     "part": "scarecrow/fore"
+    },
+    {
+     "name": "front_hand",
+     "parent": "front_fore",
+     "at": [
+      0,
+      48
+     ],
+     "rot": 0,
+     "z": 30,
+     "back": false,
+     "part": "scarecrow/hand"
+    },
+    {
+     "name": "weapon",
+     "parent": "front_hand",
+     "at": [
+      0,
+      8
+     ],
+     "rot": 92,
+     "z": 29,
+     "back": false,
+     "part": "scarecrow/scythe"
+    }
+   ],
+   "attack": [
+    "front_upper",
+    -90,
+    40
+   ],
+   "hit": "torso",
+   "idle": "torso"
+  }
+ },
+ "palette": {
+  "#cc946e": [
+   "skin",
+   []
+  ],
+  "#4a2d1b": [
+   "hair",
+   []
+  ],
+  "#7f8a98": [
+   "body",
+   []
+  ],
+  "#6a4a30": [
+   "body",
+   []
+  ],
+  "#3e4a7a": [
+   "body",
+   []
+  ],
+  "#7e2420": [
+   "trim",
+   []
+  ],
+  "#4c1613": [
+   "trim",
+   [
+    [
+     "#000000",
+     0.4
+    ]
+   ]
+  ],
+  "#aab4c0": [
+   "main",
+   []
+  ],
+  "#203860": [
+   "off",
+   []
+  ],
+  "#65605c": [
+   "body",
+   []
+  ],
+  "#968f87": [
+   "body",
+   [
+    [
+     "#f0e6d8",
+     0.35
+    ]
+   ]
+  ],
+  "#423e3c": [
+   "body",
+   [
+    [
+     "#000000",
+     0.35
+    ]
+   ]
+  ],
+  "#7a756a": [
+   "body",
+   []
+  ],
+  "#55524a": [
+   "body",
+   [
+    [
+     "#000000",
+     0.3
+    ]
+   ]
+  ],
+  "#7a6a50": [
+   "body",
+   []
+  ],
+  "#9d8f79": [
+   "body",
+   [
+    [
+     "#f0e6d8",
+     0.3
+    ]
+   ]
+  ],
+  "#6a5a3a": [
+   "body",
+   []
+  ],
+  "#4a3f29": [
+   "body",
+   [
+    [
+     "#000000",
+     0.3
+    ]
+   ]
+  ],
+  "#4a3422": [
+   "body",
+   [
+    [
+     "#000000",
+     0.3
+    ]
+   ]
+  ],
+  "#553b26": [
+   "body",
+   [
+    [
+     "#000000",
+     0.2
+    ]
+   ]
+  ],
+  "#1b2d4f": [
+   "off",
+   [
+    [
+     "#121830",
+     0.35
+    ]
+   ]
+  ],
+  "#3b4358": [
+   "body",
+   [
+    [
+     "#121830",
+     0.62
+    ]
+   ]
+  ],
+  "#5e6879": [
+   "body",
+   [
+    [
+     "#121830",
+     0.3
+    ]
+   ]
+  ],
+  "#c5b59c": [
+   "body",
+   [
+    [
+     "#ffd9a0",
+     0.55
+    ]
+   ]
+  ],
+  "#96acd1": [
+   "body",
+   [
+    [
+     "#a9c8ff",
+     0.55
+    ]
+   ]
+  ],
+  "#2f323c": [
+   "body",
+   [
+    [
+     "#0a0810",
+     0.68
+    ]
+   ]
+  ],
+  "#464c54": [
+   "body",
+   [
+    [
+     "#000000",
+     0.45
+    ]
+   ]
+  ],
+  "#3b1d2a": [
+   "trim",
+   [
+    [
+     "#121830",
+     0.62
+    ]
+   ]
+  ],
+  "#a55a46": [
+   "trim",
+   [
+    [
+     "#ffd9a0",
+     0.3
+    ]
+   ]
+  ],
+  "#8b5563": [
+   "trim",
+   [
+    [
+     "#a9c8ff",
+     0.3
+    ]
+   ]
+  ],
+  "#2f1115": [
+   "trim",
+   [
+    [
+     "#0a0810",
+     0.68
+    ]
+   ]
+  ],
+  "#281725": [
+   "trim",
+   [
+    [
+     "#000000",
+     0.4
+    ],
+    [
+     "#121830",
+     0.62
+    ]
+   ]
+  ],
+  "#82503d": [
+   "trim",
+   [
+    [
+     "#000000",
+     0.4
+    ],
+    [
+     "#ffd9a0",
+     0.3
+    ]
+   ]
+  ],
+  "#684b5a": [
+   "trim",
+   [
+    [
+     "#000000",
+     0.4
+    ],
+    [
+     "#a9c8ff",
+     0.3
+    ]
+   ]
+  ],
+  "#1f0c11": [
+   "trim",
+   [
+    [
+     "#000000",
+     0.4
+    ],
+    [
+     "#0a0810",
+     0.68
+    ]
+   ]
+  ],
+  "#2a0c0a": [
+   "trim",
+   [
+    [
+     "#000000",
+     0.4
+    ],
+    [
+     "#000000",
+     0.45
+    ]
+   ]
+  ],
+  "#332b30": [
+   "body",
+   [
+    [
+     "#121830",
+     0.62
+    ]
+   ]
+  ],
+  "#977552": [
+   "body",
+   [
+    [
+     "#ffd9a0",
+     0.3
+    ]
+   ]
+  ],
+  "#7d706e": [
+   "body",
+   [
+    [
+     "#a9c8ff",
+     0.3
+    ]
+   ]
+  ],
+  "#291d1a": [
+   "body",
+   [
+    [
+     "#0a0810",
+     0.68
+    ]
+   ]
+  ],
+  "#3a291a": [
+   "body",
+   [
+    [
+     "#000000",
+     0.45
+    ]
+   ]
+  ],
+  "#27232b": [
+   "body",
+   [
+    [
+     "#000000",
+     0.3
+    ],
+    [
+     "#121830",
+     0.62
+    ]
+   ]
+  ],
+  "#806648": [
+   "body",
+   [
+    [
+     "#000000",
+     0.3
+    ],
+    [
+     "#ffd9a0",
+     0.3
+    ]
+   ]
+  ],
+  "#666064": [
+   "body",
+   [
+    [
+     "#000000",
+     0.3
+    ],
+    [
+     "#a9c8ff",
+     0.3
+    ]
+   ]
+  ],
+  "#1e1616": [
+   "body",
+   [
+    [
+     "#000000",
+     0.3
+    ],
+    [
+     "#0a0810",
+     0.68
+    ]
+   ]
+  ],
+  "#594748": [
+   "skin",
+   [
+    [
+     "#121830",
+     0.62
+    ]
+   ]
+  ],
+  "#dba97d": [
+   "skin",
+   [
+    [
+     "#ffd9a0",
+     0.3
+    ]
+   ]
+  ],
+  "#c2a49a": [
+   "skin",
+   [
+    [
+     "#a9c8ff",
+     0.3
+    ]
+   ]
+  ],
+  "#48352e": [
+   "skin",
+   [
+    [
+     "#0a0810",
+     0.68
+    ]
+   ]
+  ],
+  "#70513d": [
+   "skin",
+   [
+    [
+     "#000000",
+     0.45
+    ]
+   ]
+  ],
+  "#232b4c": [
+   "body",
+   [
+    [
+     "#121830",
+     0.62
+    ]
+   ]
+  ],
+  "#787585": [
+   "body",
+   [
+    [
+     "#ffd9a0",
+     0.3
+    ]
+   ]
+  ],
+  "#5e70a2": [
+   "body",
+   [
+    [
+     "#a9c8ff",
+     0.3
+    ]
+   ]
+  ],
+  "#1b1d32": [
+   "body",
+   [
+    [
+     "#0a0810",
+     0.68
+    ]
+   ]
+  ],
+  "#222943": [
+   "body",
+   [
+    [
+     "#000000",
+     0.45
+    ]
+   ]
+  ],
+  "#272028": [
+   "hair",
+   [
+    [
+     "#121830",
+     0.62
+    ]
+   ]
+  ],
+  "#806143": [
+   "hair",
+   [
+    [
+     "#ffd9a0",
+     0.3
+    ]
+   ]
+  ],
+  "#665c5f": [
+   "hair",
+   [
+    [
+     "#a9c8ff",
+     0.3
+    ]
+   ]
+  ],
+  "#1e1414": [
+   "hair",
+   [
+    [
+     "#0a0810",
+     0.68
+    ]
+   ]
+  ],
+  "#29190f": [
+   "hair",
+   [
+    [
+     "#000000",
+     0.45
+    ]
+   ]
+  ],
+  "#2b252c": [
+   "body",
+   [
+    [
+     "#000000",
+     0.2
+    ],
+    [
+     "#121830",
+     0.62
+    ]
+   ]
+  ],
+  "#886a4b": [
+   "body",
+   [
+    [
+     "#000000",
+     0.2
+    ],
+    [
+     "#ffd9a0",
+     0.3
+    ]
+   ]
+  ],
+  "#6e6567": [
+   "body",
+   [
+    [
+     "#000000",
+     0.2
+    ],
+    [
+     "#a9c8ff",
+     0.3
+    ]
+   ]
+  ],
+  "#221817": [
+   "body",
+   [
+    [
+     "#000000",
+     0.2
+    ],
+    [
+     "#0a0810",
+     0.68
+    ]
+   ]
+  ],
+  "#4c5367": [
+   "main",
+   [
+    [
+     "#121830",
+     0.62
+    ]
+   ]
+  ],
+  "#7c8595": [
+   "main",
+   [
+    [
+     "#121830",
+     0.3
+    ]
+   ]
+  ],
+  "#d9c8ae": [
+   "main",
+   [
+    [
+     "#ffd9a0",
+     0.55
+    ]
+   ]
+  ],
+  "#a9bfe3": [
+   "main",
+   [
+    [
+     "#a9c8ff",
+     0.55
+    ]
+   ]
+  ],
+  "#3d3f48": [
+   "main",
+   [
+    [
+     "#0a0810",
+     0.68
+    ]
+   ]
+  ],
+  "#5e636a": [
+   "main",
+   [
+    [
+     "#000000",
+     0.45
+    ]
+   ]
+  ],
+  "#172442": [
+   "off",
+   [
+    [
+     "#121830",
+     0.62
+    ]
+   ]
+  ],
+  "#636873": [
+   "off",
+   [
+    [
+     "#ffd9a0",
+     0.3
+    ]
+   ]
+  ],
+  "#496390": [
+   "off",
+   [
+    [
+     "#a9c8ff",
+     0.3
+    ]
+   ]
+  ],
+  "#11172a": [
+   "off",
+   [
+    [
+     "#0a0810",
+     0.68
+    ]
+   ]
+  ],
+  "#15203c": [
+   "off",
+   [
+    [
+     "#121830",
+     0.35
+    ],
+    [
+     "#121830",
+     0.62
+    ]
+   ]
+  ],
+  "#5f6167": [
+   "off",
+   [
+    [
+     "#121830",
+     0.35
+    ],
+    [
+     "#ffd9a0",
+     0.3
+    ]
+   ]
+  ],
+  "#465c84": [
+   "off",
+   [
+    [
+     "#121830",
+     0.35
+    ],
+    [
+     "#a9c8ff",
+     0.3
+    ]
+   ]
+  ],
+  "#0f1424": [
+   "off",
+   [
+    [
+     "#121830",
+     0.35
+    ],
+    [
+     "#0a0810",
+     0.68
+    ]
+   ]
+  ],
+  "#323341": [
+   "body",
+   [
+    [
+     "#121830",
+     0.62
+    ]
+   ]
+  ],
+  "#8c7e6d": [
+   "body",
+   [
+    [
+     "#ffd9a0",
+     0.25
+    ]
+   ]
+  ],
+  "#73757d": [
+   "body",
+   [
+    [
+     "#a9c8ff",
+     0.2
+    ]
+   ]
+  ],
+  "#9b8a74": [
+   "body",
+   [
+    [
+     "#ffd9a0",
+     0.35
+    ]
+   ]
+  ],
+  "#272428": [
+   "body",
+   [
+    [
+     "#0a0810",
+     0.68
+    ]
+   ]
+  ],
+  "#444551": [
+   "body",
+   [
+    [
+     "#f0e6d8",
+     0.35
+    ],
+    [
+     "#121830",
+     0.62
+    ]
+   ]
+  ],
+  "#b0a28d": [
+   "body",
+   [
+    [
+     "#f0e6d8",
+     0.35
+    ],
+    [
+     "#ffd9a0",
+     0.25
+    ]
+   ]
+  ],
+  "#9a9a9f": [
+   "body",
+   [
+    [
+     "#f0e6d8",
+     0.35
+    ],
+    [
+     "#a9c8ff",
+     0.2
+    ]
+   ]
+  ],
+  "#bba990": [
+   "body",
+   [
+    [
+     "#f0e6d8",
+     0.35
+    ],
+    [
+     "#ffd9a0",
+     0.35
+    ]
+   ]
+  ],
+  "#373336": [
+   "body",
+   [
+    [
+     "#f0e6d8",
+     0.35
+    ],
+    [
+     "#0a0810",
+     0.68
+    ]
+   ]
+  ],
+  "#242635": [
+   "body",
+   [
+    [
+     "#000000",
+     0.35
+    ],
+    [
+     "#121830",
+     0.62
+    ]
+   ]
+  ],
+  "#716555": [
+   "body",
+   [
+    [
+     "#000000",
+     0.35
+    ],
+    [
+     "#ffd9a0",
+     0.25
+    ]
+   ]
+  ],
+  "#575a63": [
+   "body",
+   [
+    [
+     "#000000",
+     0.35
+    ],
+    [
+     "#a9c8ff",
+     0.2
+    ]
+   ]
+  ],
+  "#84745f": [
+   "body",
+   [
+    [
+     "#000000",
+     0.35
+    ],
+    [
+     "#ffd9a0",
+     0.35
+    ]
+   ]
+  ],
+  "#1c191e": [
+   "body",
+   [
+    [
+     "#000000",
+     0.35
+    ],
+    [
+     "#0a0810",
+     0.68
+    ]
+   ]
+  ],
+  "#242221": [
+   "body",
+   [
+    [
+     "#000000",
+     0.35
+    ],
+    [
+     "#000000",
+     0.45
+    ]
+   ]
+  ],
+  "#3a3b46": [
+   "body",
+   [
+    [
+     "#121830",
+     0.62
+    ]
+   ]
+  ],
+  "#a2937a": [
+   "body",
+   [
+    [
+     "#ffd9a0",
+     0.3
+    ]
+   ]
+  ],
+  "#888e97": [
+   "body",
+   [
+    [
+     "#a9c8ff",
+     0.3
+    ]
+   ]
+  ],
+  "#2e2b2d": [
+   "body",
+   [
+    [
+     "#0a0810",
+     0.68
+    ]
+   ]
+  ],
+  "#43403a": [
+   "body",
+   [
+    [
+     "#000000",
+     0.45
+    ]
+   ]
+  ],
+  "#2b2e3a": [
+   "body",
+   [
+    [
+     "#000000",
+     0.3
+    ],
+    [
+     "#121830",
+     0.62
+    ]
+   ]
+  ],
+  "#887a64": [
+   "body",
+   [
+    [
+     "#000000",
+     0.3
+    ],
+    [
+     "#ffd9a0",
+     0.3
+    ]
+   ]
+  ],
+  "#6e7580": [
+   "body",
+   [
+    [
+     "#000000",
+     0.3
+    ],
+    [
+     "#a9c8ff",
+     0.3
+    ]
+   ]
+  ],
+  "#222023": [
+   "body",
+   [
+    [
+     "#000000",
+     0.3
+    ],
+    [
+     "#0a0810",
+     0.68
+    ]
+   ]
+  ],
+  "#3a373c": [
+   "body",
+   [
+    [
+     "#121830",
+     0.62
+    ]
+   ]
+  ],
+  "#9b8664": [
+   "body",
+   [
+    [
+     "#ffd9a0",
+     0.25
+    ]
+   ]
+  ],
+  "#837d73": [
+   "body",
+   [
+    [
+     "#a9c8ff",
+     0.2
+    ]
+   ]
+  ],
+  "#a9916c": [
+   "body",
+   [
+    [
+     "#ffd9a0",
+     0.35
+    ]
+   ]
+  ],
+  "#2e2724": [
+   "body",
+   [
+    [
+     "#0a0810",
+     0.68
+    ]
+   ]
+  ],
+  "#564f43": [
+   "body",
+   [
+    [
+     "#f0e6d8",
+     0.3
+    ],
+    [
+     "#000000",
+     0.45
+    ]
+   ]
+  ],
+  "#47454c": [
+   "body",
+   [
+    [
+     "#f0e6d8",
+     0.3
+    ],
+    [
+     "#121830",
+     0.62
+    ]
+   ]
+  ],
+  "#baa585": [
+   "body",
+   [
+    [
+     "#f0e6d8",
+     0.3
+    ],
+    [
+     "#ffd9a0",
+     0.3
+    ]
+   ]
+  ],
+  "#a1a0a1": [
+   "body",
+   [
+    [
+     "#f0e6d8",
+     0.3
+    ],
+    [
+     "#a9c8ff",
+     0.3
+    ]
+   ]
+  ],
+  "#393332": [
+   "body",
+   [
+    [
+     "#f0e6d8",
+     0.3
+    ],
+    [
+     "#0a0810",
+     0.68
+    ]
+   ]
+  ],
+  "#333134": [
+   "body",
+   [
+    [
+     "#121830",
+     0.62
+    ]
+   ]
+  ],
+  "#978059": [
+   "body",
+   [
+    [
+     "#ffd9a0",
+     0.3
+    ]
+   ]
+  ],
+  "#7d7b75": [
+   "body",
+   [
+    [
+     "#a9c8ff",
+     0.3
+    ]
+   ]
+  ],
+  "#29221d": [
+   "body",
+   [
+    [
+     "#0a0810",
+     0.68
+    ]
+   ]
+  ],
+  "#27272d": [
+   "body",
+   [
+    [
+     "#000000",
+     0.3
+    ],
+    [
+     "#121830",
+     0.62
+    ]
+   ]
+  ],
+  "#806d4d": [
+   "body",
+   [
+    [
+     "#000000",
+     0.3
+    ],
+    [
+     "#ffd9a0",
+     0.3
+    ]
+   ]
+  ],
+  "#666869": [
+   "body",
+   [
+    [
+     "#000000",
+     0.3
+    ],
+    [
+     "#a9c8ff",
+     0.3
+    ]
+   ]
+  ],
+  "#1e1a18": [
+   "body",
+   [
+    [
+     "#000000",
+     0.3
+    ],
+    [
+     "#0a0810",
+     0.68
+    ]
+   ]
+  ]
+ },
+ "parts": {
+  "humanoid/torso_plate": {
+   "origin": [
+    -34,
+    -113
+   ]
+  },
+  "humanoid/tabard_plate": {
+   "origin": [
+    -20,
+    -3
+   ]
+  },
+  "humanoid/cape_plate": {
+   "origin": [
+    -45,
+    -5
+   ]
+  },
+  "humanoid/thigh_plate": {
+   "origin": [
+    -17,
+    -12
+   ]
+  },
+  "humanoid/shin_plate": {
+   "origin": [
+    -16,
+    -17
+   ]
+  },
+  "humanoid/boot_plate": {
+   "origin": [
+    -15,
+    -7
+   ]
+  },
+  "humanoid/upper_plate": {
+   "origin": [
+    -14,
+    -9
+   ]
+  },
+  "humanoid/fore_plate": {
+   "origin": [
+    -15,
+    -3
+   ]
+  },
+  "humanoid/hand_plate": {
+   "origin": [
+    -14,
+    -4
+   ]
+  },
+  "humanoid/pauldron_plate": {
+   "origin": [
+    -22,
+    -29
+   ]
+  },
+  "humanoid/torso_leather": {
+   "origin": [
+    -30,
+    -113
+   ]
+  },
+  "humanoid/tabard_leather": {
+   "origin": [
+    -21,
+    -3
+   ]
+  },
+  "humanoid/thigh_leather": {
+   "origin": [
+    -17,
+    -12
+   ]
+  },
+  "humanoid/shin_leather": {
+   "origin": [
+    -14,
+    -3
+   ]
+  },
+  "humanoid/boot_leather": {
+   "origin": [
+    -15,
+    -7
+   ]
+  },
+  "humanoid/upper_leather": {
+   "origin": [
+    -13,
+    -9
+   ]
+  },
+  "humanoid/fore_leather": {
+   "origin": [
+    -12,
+    -3
+   ]
+  },
+  "humanoid/hand_leather": {
+   "origin": [
+    -13,
+    -4
+   ]
+  },
+  "humanoid/pauldron_leather": {
+   "origin": [
+    -15,
+    -21
+   ]
+  },
+  "humanoid/torso_cloth": {
+   "origin": [
+    -29,
+    -113
+   ]
+  },
+  "humanoid/tabard_cloth": {
+   "origin": [
+    -33,
+    -3
+   ]
+  },
+  "humanoid/thigh_cloth": {
+   "origin": [
+    -17,
+    -12
+   ]
+  },
+  "humanoid/shin_cloth": {
+   "origin": [
+    -13,
+    -3
+   ]
+  },
+  "humanoid/boot_cloth": {
+   "origin": [
+    -14,
+    -5
+   ]
+  },
+  "humanoid/upper_cloth": {
+   "origin": [
+    -16,
+    -9
+   ]
+  },
+  "humanoid/fore_cloth": {
+   "origin": [
+    -20,
+    -3
+   ]
+  },
+  "humanoid/hand_cloth": {
+   "origin": [
+    -13,
+    -4
+   ]
+  },
+  "humanoid/pauldron_cloth": {
+   "origin": [
+    -20,
+    -25
+   ]
+  },
+  "humanoid/head": {
+   "origin": [
+    -21,
+    -67
+   ]
+  },
+  "humanoid/hair_short": {
+   "origin": [
+    -25,
+    -71
+   ]
+  },
+  "humanoid/hair_bald": {
+   "origin": [
+    -22,
+    -51
+   ]
+  },
+  "humanoid/gear_helm": {
+   "origin": [
+    -27,
+    -78
+   ]
+  },
+  "humanoid/gear_crown_helm": {
+   "origin": [
+    -27,
+    -77
+   ]
+  },
+  "humanoid/gear_hood": {
+   "origin": [
+    -31,
+    -77
+   ]
+  },
+  "humanoid/gear_hat": {
+   "origin": [
+    -35,
+    -131
+   ]
+  },
+  "humanoid/gear_straw": {
+   "origin": [
+    -35,
+    -67
+   ]
+  },
+  "humanoid/gear_scarf": {
+   "origin": [
+    -27,
+    -73
+   ]
+  },
+  "humanoid/weapon_sword": {
+   "origin": [
+    -21,
+    -135
+   ]
+  },
+  "humanoid/weapon_mace": {
+   "origin": [
+    -23,
+    -101
+   ]
+  },
+  "humanoid/weapon_club": {
+   "origin": [
+    -13,
+    -77
+   ]
+  },
+  "humanoid/weapon_dagger": {
+   "origin": [
+    -12,
+    -59
+   ]
+  },
+  "humanoid/weapon_scythe": {
+   "origin": [
+    -11,
+    -133
+   ]
+  },
+  "humanoid/weapon_staff": {
+   "origin": [
+    -21,
+    -155
+   ]
+  },
+  "humanoid/weapon_wand": {
+   "origin": [
+    -13,
+    -63
+   ]
+  },
+  "humanoid/off_shield": {
+   "origin": [
+    -33,
+    -58
+   ]
+  },
+  "humanoid/off_tome": {
+   "origin": [
+    -19,
+    -25
+   ]
+  },
+  "humanoid/off_dagger": {
+   "origin": [
+    -12,
+    -59
+   ]
+  },
+  "wolf/body": {
+   "origin": [
+    -91,
+    -85
+   ]
+  },
+  "wolf/tail": {
+   "origin": [
+    -69,
+    -9
+   ]
+  },
+  "wolf/head": {
+   "origin": [
+    -33,
+    -76
+   ]
+  },
+  "wolf/front_leg": {
+   "origin": [
+    -21,
+    -31
+   ]
+  },
+  "wolf/back_leg": {
+   "origin": [
+    -33,
+    -37
+   ]
+  },
+  "jackal/body": {
+   "origin": [
+    -91,
+    -85
+   ]
+  },
+  "jackal/tail": {
+   "origin": [
+    -69,
+    -9
+   ]
+  },
+  "jackal/head": {
+   "origin": [
+    -33,
+    -92
+   ]
+  },
+  "jackal/front_leg": {
+   "origin": [
+    -17,
+    -31
+   ]
+  },
+  "jackal/back_leg": {
+   "origin": [
+    -27,
+    -37
+   ]
+  },
+  "bear/body": {
+   "origin": [
+    -103,
+    -95
+   ]
+  },
+  "bear/head": {
+   "origin": [
+    -27,
+    -59
+   ]
+  },
+  "bear/leg": {
+   "origin": [
+    -27,
+    -37
+   ]
+  },
+  "bear/tail": {
+   "origin": [
+    -21,
+    -13
+   ]
+  },
+  "golem/torso": {
+   "origin": [
+    -63,
+    -173
+   ]
+  },
+  "golem/head": {
+   "origin": [
+    -23,
+    -43
+   ]
+  },
+  "golem/upper": {
+   "origin": [
+    -27,
+    -23
+   ]
+  },
+  "golem/fore": {
+   "origin": [
+    -21,
+    -3
+   ]
+  },
+  "golem/fist": {
+   "origin": [
+    -29,
+    -11
+   ]
+  },
+  "golem/thigh": {
+   "origin": [
+    -23,
+    -9
+   ]
+  },
+  "golem/foot": {
+   "origin": [
+    -27,
+    -5
+   ]
+  },
+  "warden/torso": {
+   "origin": [
+    -63,
+    -173
+   ]
+  },
+  "warden/head": {
+   "origin": [
+    -25,
+    -61
+   ]
+  },
+  "warden/upper": {
+   "origin": [
+    -27,
+    -23
+   ]
+  },
+  "warden/fore": {
+   "origin": [
+    -21,
+    -3
+   ]
+  },
+  "warden/fist": {
+   "origin": [
+    -29,
+    -11
+   ]
+  },
+  "warden/thigh": {
+   "origin": [
+    -23,
+    -9
+   ]
+  },
+  "warden/foot": {
+   "origin": [
+    -27,
+    -5
+   ]
+  },
+  "warden/shroud": {
+   "origin": [
+    -39,
+    -3
+   ]
+  },
+  "burrowkin/torso": {
+   "origin": [
+    -43,
+    -91
+   ]
+  },
+  "burrowkin/head": {
+   "origin": [
+    -37,
+    -88
+   ]
+  },
+  "burrowkin/upper": {
+   "origin": [
+    -12,
+    -5
+   ]
+  },
+  "burrowkin/fore": {
+   "origin": [
+    -11,
+    -3
+   ]
+  },
+  "burrowkin/hand": {
+   "origin": [
+    -13,
+    -3
+   ]
+  },
+  "burrowkin/thigh": {
+   "origin": [
+    -13,
+    -5
+   ]
+  },
+  "burrowkin/foot": {
+   "origin": [
+    -15,
+    -5
+   ]
+  },
+  "burrowkin/pick": {
+   "origin": [
+    -39,
+    -91
+   ]
+  },
+  "scarecrow/torso": {
+   "origin": [
+    -33,
+    -119
+   ]
+  },
+  "scarecrow/head": {
+   "origin": [
+    -41,
+    -79
+   ]
+  },
+  "scarecrow/upper": {
+   "origin": [
+    -12,
+    -5
+   ]
+  },
+  "scarecrow/fore": {
+   "origin": [
+    -12,
+    -5
+   ]
+  },
+  "scarecrow/hand": {
+   "origin": [
+    -15,
+    -3
+   ]
+  },
+  "scarecrow/thigh": {
+   "origin": [
+    -11,
+    -7
+   ]
+  },
+  "scarecrow/shin": {
+   "origin": [
+    -13,
+    -5
+   ]
+  },
+  "scarecrow/foot": {
+   "origin": [
+    -12,
+    -5
+   ]
+  },
+  "scarecrow/scythe": {
+   "origin": [
+    -6,
+    -133
+   ]
+  }
+ }
+}

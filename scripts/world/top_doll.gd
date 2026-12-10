@@ -1,7 +1,7 @@
 class_name TopDoll
 extends Node2D
 ## Top-down (3/4 view) walking character for the overworld. Origin is at the feet.
-## Uses the same appearance dictionary as PaperDoll (skin, hair, armor, body, trim, helm, main, main_color, off,
+## Uses the same appearance dictionary as ArtFigure (skin, hair, armor, body, trim, helm, main, main_color, off,
 ## off_color), so gear shows on the map too. Extra helm types for townsfolk: "straw" (hat), "scarf", "bald".
 ## facing: "down" | "up" | "left" | "right". Set `moving` to animate the walk cycle.
 
