@@ -37,6 +37,11 @@ var dim := false:
 	set(v):
 		dim = v
 		queue_redraw()
+## Draw this glyph instead of the skill's own (talent nodes use it).
+var glyph_override := "":
+	set(v):
+		glyph_override = v
+		queue_redraw()
 
 
 func _init(p_skill := "", p_size := 44) -> void:
@@ -64,7 +69,7 @@ func _draw() -> void:
 	draw_rect(r, Color("#2a1d12"))
 	draw_rect(r.grow(-2), Color("#3d2a19"))
 	draw_rect(r, Color("#a07a3a"), false, 2.0)
-	var g := glyph_for(skill_id)
+	var g := glyph_override if glyph_override != "" else glyph_for(skill_id)
 	var col := Color(TINTS.get(g, "#e0d0b0"))
 	if dim:
 		col = col.lerp(Color("#6d6458"), 0.7)

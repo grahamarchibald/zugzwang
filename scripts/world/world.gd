@@ -43,6 +43,8 @@ var _exit_armed := false
 var _bump_cd := 0.0
 var _journal: Control
 var _menu: Control
+var _sheet: Control
+var _mapview: Control
 var _rng := RandomNumberGenerator.new()
 
 
@@ -86,6 +88,8 @@ func _ready() -> void:
 	camera.position_smoothing_speed = 7.0
 	camera.offset = Vector2(0, -24)
 	player.add_child(camera)
+	_apply_zoom()
+	get_viewport().size_changed.connect(_apply_zoom)
 
 	if map.get("dark", false):
 		var cm := CanvasModulate.new()
@@ -279,6 +283,8 @@ func _build_ui() -> void:
 	hud_layer.add_child(hud)
 	hud.journal_pressed.connect(_toggle_journal)
 	hud.menu_pressed.connect(_toggle_menu)
+	hud.character_pressed.connect(_toggle_sheet)
+	hud.map_pressed.connect(_toggle_map)
 	_ui = CanvasLayer.new()
 	_ui.layer = 10
 	add_child(_ui)
@@ -484,6 +490,16 @@ func _unhandled_input(event: InputEvent) -> void:
 					_toggle_journal()
 					get_viewport().set_input_as_handled()
 				return
+			KEY_T:
+				if _menu == null and _journal == null and _mapview == null and not _story_open():
+					_toggle_sheet()
+					get_viewport().set_input_as_handled()
+				return
+			KEY_M:
+				if _menu == null and _journal == null and _sheet == null and not _story_open():
+					_toggle_map()
+					get_viewport().set_input_as_handled()
+				return
 			KEY_ESCAPE:
 				if _journal != null:
 					_toggle_journal()
@@ -499,9 +515,28 @@ func _unhandled_input(event: InputEvent) -> void:
 						get_viewport().set_input_as_handled()
 				return
 	var mb := event as InputEventMouseButton
+	if mb != null and mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and not _busy:
+		Game.map_zoom = clampf(Game.map_zoom + (0.08 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else -0.08), ZOOM_MIN, ZOOM_MAX)
+		_apply_zoom()
+		get_viewport().set_input_as_handled()
+		return
 	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and not _busy:
 		_click_to(get_global_mouse_position())
 		get_viewport().set_input_as_handled()
+
+
+const ZOOM_MIN := 0.6
+const ZOOM_MAX := 1.2
+
+
+## Applies Game.map_zoom, but never zooms out past the map's edges.
+func _apply_zoom() -> void:
+	if camera == null:
+		return
+	var view := get_viewport_rect().size
+	var fit := maxf(view.x / float(camera.limit_right), view.y / float(camera.limit_bottom))
+	var z := maxf(Game.map_zoom, fit)
+	camera.zoom = Vector2(z, z)
 
 
 func _story_open() -> bool:
@@ -702,6 +737,48 @@ func _toggle_journal() -> void:
 	_journal = Journal.new()
 	_journal.closed.connect(_toggle_journal)
 	_ui.add_child(_journal)
+
+
+## Character & Talents (T).
+func _toggle_sheet() -> void:
+	if _sheet != null:
+		_sheet.queue_free()
+		_sheet = null
+		_busy = false
+		Game.save()
+		player.set_appearance(c.doll_appearance())
+		hud.refresh()
+		return
+	if _busy:
+		return
+	_busy = true
+	_sheet = CharacterSheet.new(c, true)
+	_sheet.closed.connect(_toggle_sheet)
+	_sheet.changed.connect(hud.refresh)
+	_ui.add_child(_sheet)
+
+
+## Area and region map (M).
+func _toggle_map() -> void:
+	if _mapview != null:
+		_mapview.queue_free()
+		_mapview = null
+		_busy = false
+		return
+	if _busy:
+		return
+	_busy = true
+	var pins: Array = []
+	for a in _actors + _roamers.values():
+		if is_instance_valid(a):
+			pins.append({"kind": a.kind, "name": a.display_name, "marker": a.marker, "pos": a.position / T})
+	var exits: Array = []
+	for e in map.get("exits", []):
+		exits.append({"at": e["at"], "w": int(e.get("w", 1)), "h": int(e.get("h", 1)), "to": e["to"],
+			"label": e.get("label", ""), "open": _exit_open(e)})
+	_mapview = WorldMapView.new(c, map_id, player.position / T, pins, exits)
+	_mapview.closed.connect(_toggle_map)
+	_ui.add_child(_mapview)
 
 
 func _toggle_menu() -> void:

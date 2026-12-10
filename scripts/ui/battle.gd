@@ -205,6 +205,7 @@ func _build_ui() -> void:
 	var side := UiKit.vbox(4)
 	bar_row.add_child(side)
 	side.add_child(UiKit.button("Spellbook (K)", _toggle_spellbook, 130))
+	side.add_child(UiKit.button("Character (T)", _toggle_sheet, 130))
 	_speed_btn = UiKit.button("Speed: 1x", _cycle_speed, 130)
 	side.add_child(_speed_btn)
 	side.add_child(UiKit.button("Flee", _flee, 130))
@@ -619,9 +620,26 @@ func _toggle_spellbook() -> void:
 		tabs.add_child(scroll)
 
 
+## The character & talents screen (T), view only: it takes the spellbook's slot, so battle pauses while it is open.
+func _toggle_sheet() -> void:
+	if _spellbook != null:
+		_toggle_spellbook()
+		return
+	if _overlay != null:
+		return
+	var sheet := CharacterSheet.new(Game.character, false)
+	sheet.closed.connect(_toggle_spellbook)
+	_spellbook = sheet
+	_overlay_root.add_child(sheet)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	var ke := event as InputEventKey
 	if ke == null or not ke.pressed or ke.echo:
+		return
+	if ke.keycode == KEY_T:
+		_toggle_sheet()
+		get_viewport().set_input_as_handled()
 		return
 	if ke.keycode == KEY_K or (ke.keycode == KEY_ESCAPE and _spellbook != null):
 		_toggle_spellbook()

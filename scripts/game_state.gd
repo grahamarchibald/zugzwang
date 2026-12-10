@@ -23,10 +23,30 @@ var current_scene: String = ""
 var rng := RandomNumberGenerator.new()
 ## Tests set this to false so they never touch the real save file.
 var persist := true
+## Overworld camera zoom (below 1 shows more of the map); the mouse wheel changes it.
+var map_zoom := 0.8
 
 
 func _ready() -> void:
 	rng.randomize()
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+## F11 (or Cmd+Ctrl+F on a Mac) toggles fullscreen anywhere in the game.
+func _input(event: InputEvent) -> void:
+	var ke := event as InputEventKey
+	if ke == null or not ke.pressed or ke.echo:
+		return
+	if ke.keycode == KEY_F11 or (ke.keycode == KEY_F and ke.ctrl_pressed and ke.meta_pressed):
+		toggle_fullscreen()
+		get_viewport().set_input_as_handled()
+
+
+func toggle_fullscreen() -> void:
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED)
+	else:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 
 func new_game(p_name: String, class_id: String, look: Dictionary = {}) -> void:

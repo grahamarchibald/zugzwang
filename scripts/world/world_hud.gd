@@ -5,6 +5,8 @@ extends Control
 
 signal journal_pressed
 signal menu_pressed
+signal character_pressed
+signal map_pressed
 
 var c: CharacterData
 var _medallion: Control
@@ -88,7 +90,9 @@ func _ready() -> void:
 	btns.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	btns.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	add_child(btns)
-	btns.add_child(UiKit.button("Journal (J)", func(): journal_pressed.emit(), 150))
+	btns.add_child(UiKit.button("Character (T)", func(): character_pressed.emit(), 160))
+	btns.add_child(UiKit.button("Map (M)", func(): map_pressed.emit(), 110))
+	btns.add_child(UiKit.button("Journal (J)", func(): journal_pressed.emit(), 140))
 	btns.add_child(UiKit.button("Menu (Esc)", func(): menu_pressed.emit(), 140))
 
 	# Interaction prompt, bottom centre.
