@@ -283,4 +283,14 @@ without changing the game logic.
   leave you alone for a few seconds.
 - **The Journal** (`J`) replaces the old camp screen: Quests, Character, Talents, Equipment and Abilities. In battle the
   **Spellbook** (`K`) shows your abilities and talents read-only.
+- **Character & talents** (`T`): stats on the left (with gear bonuses in green and + buttons for attribute points), the
+  character large in the centre, the talent tree on the right as icon nodes in tiers with connecting lines and rank
+  badges ("2/3", "MAX"). Editable on the map, view only in battle (the battle waits while it is open).
+- **Map** (`M`): the Area tab draws the current map with you, people with quests, story battles, roaming foes and the
+  exits (greyed while closed); the Region tab lays out every map from the directions of its exits.
+- **Battle screen:** nameplates in the top corners (level badge, health, resource, statuses; the enemy's next move),
+  the round number and whose turn it is between them, fighters at about twice the paper doll's size, then a description
+  strip and the action bar: the chronicle (combat log) on the left, the basic attack as one big button, the other actions
+  in two rows of squares (hotkey, cost or cooldown, name), menu buttons on the right and the Momentum bar along the
+  bottom.
 

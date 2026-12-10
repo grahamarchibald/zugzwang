@@ -9,11 +9,14 @@ No premium currency, ever.
 - Design: [docs/DESIGN.md](docs/DESIGN.md)
 - Future plans (specializations at level 10, cap 30, co-op): [docs/ROADMAP.md](docs/ROADMAP.md)
 - V1 build steps and status: [docs/V1_PLAN.md](docs/V1_PLAN.md)
+- Art direction, the style test and how to contribute art: [docs/ART.md](docs/ART.md)
 
 ![Millbrook](docs/screenshots/05_world_millbrook.jpg)
 ![Dialogue on the map](docs/screenshots/04_world_dialogue.jpg)
 ![Battle](docs/screenshots/15_battle.jpg)
 ![A telegraphed boss move](docs/screenshots/b2_windup.jpg)
+![Character and talents (T)](docs/screenshots/20_character_sheet.jpg)
+![Region map (M)](docs/screenshots/22_map_region.jpg)
 
 ## Run it on macOS
 1. Install **Godot 4.5** (standard build, not .NET): download from godotengine.org, or `brew install --cask godot`.
@@ -24,13 +27,16 @@ Works on Apple Silicon and Intel Macs. It uses the GL Compatibility renderer, th
 
 **Controls**
 - **On the map:** `WASD` / arrow keys, or click where you want to go. `E` (or `Space` / `Enter`) talks to people, reads
-  signs and confronts the foe at a marked battle spot. `J` opens the Journal (quests, character, talents, equipment,
-  abilities); `Esc` opens the menu.
+  signs and confronts the foe at a marked battle spot. The mouse wheel zooms in and out. `T` opens your character and
+  talent tree (spend points here), `M` the map (the area you're in, plus a Region tab with every area and how they
+  connect), `J` the Journal (quests, equipment, abilities); `Esc` opens the menu.
+- **Window:** opens maximized; `F11` (or `Ctrl`+`Cmd`+`F` on a Mac) toggles fullscreen.
 - **Markers:** a gold **!** is a new quest, a silver **?** is a quest to continue, a red ring with crossed swords is the next story
   battle. Roaming foes chase you if you get close; touching one starts a battle.
 - **In dialogue:** `Space` / `Enter` / `E` continues.
-- **In battle:** mouse, or keys `1`–`0`, `-`, `=` for the action bar. Hover an action for details. `K` opens the Spellbook
-  (your abilities, procs and live cooldowns, and your talents). The Speed button plays animations at 1x, 2x or 4x.
+- **In battle:** mouse, or keys `1`–`0`, `-`, `=` for the actions: the big button is your basic attack, the two rows
+  hold the rest. Hover an action for details. `K` opens the Spellbook (abilities, procs, live cooldowns), `T` your
+  character and talents (view only). The Momentum bar runs along the bottom. Speed plays animations at 1x, 2x or 4x.
 - **Reading a fight:** under the enemy's name is its next move ("Next: Pick Slam ~42 dmg", **HEAVY** for big hits).
   When it **winds up** a big move, a red banner appears and your interrupt (Pummel / Rebuke / Counterspell) glows red:
   interrupt it, or brace with your defensive cooldown or Defend. A button that **glows gold** has a proc: it is free or
@@ -52,11 +58,12 @@ walkable ground and reachable.
 | Folder | What |
 |---|---|
 | `scripts/core/` | Pure logic, no nodes: `GameDB` (data), `Fighter`, `BattleEngine`, `EnemyAI`, `AutoPilot`, `CharacterData`, `SaveSystem` |
-| `scripts/world/` | The overworld: `world` (map scene: movement, collision, click-to-move, interaction, roaming foes), `map_ground` (tiles), `prop` (trees, buildings and other objects), `top_doll` (walking character), `world_actor` (NPCs, roamers, battle spots), `world_hud`, `story_panel` (dialogue over the map) |
-| `scripts/ui/` | Screens built in code: `main_menu`, `journal` (quest log, character, talents, equipment, abilities), `battle`, plus `ui_kit` (theme, fonts, widgets), `ink` (the ink-drawing kit), `scenery` (painted battle backdrops), `paper_doll` (gear-driven battle rig), `fighter_sprite` (creature shapes) and `skill_icon` |
+| `scripts/world/` | The overworld: `world` (map scene: movement, collision, click-to-move, interaction, roaming foes), `map_ground` (tiles), `prop` (trees, buildings and other objects), `top_doll` (walking character), `world_actor` (NPCs, roamers, battle spots), `world_hud`, `story_panel` (dialogue over the map), `world_map_view` (M: area and region map) |
+| `scripts/ui/` | Screens built in code: `main_menu`, `journal` (quest log, character, talents, equipment, abilities), `battle`, `character_sheet` (T: stats, character, `talent_tree_view`), plus `ui_kit` (theme, fonts, widgets), `ink` (the ink-drawing kit), `scenery` (painted battle backdrops), `paper_doll` (gear-driven battle rig), `fighter_sprite` (creature shapes) and `skill_icon` |
 | `assets/fonts/` | Cinzel and Alegreya (SIL Open Font License, licences included) |
 | `assets/sfx/` | Sound effects, synthesized from scratch by `tools/make_sounds.py` (played by `scripts/ui/sfx.gd`) |
-| `tools/` | `build_maps.py`, which writes `data/maps.json`; `make_sounds.py`, which writes `assets/sfx/*.wav` |
+| `tools/` | `build_maps.py`, which writes `data/maps.json`; `make_sounds.py`, which writes `assets/sfx/*.wav`; `make_style_test.py`, which writes the art style test |
+| `art/` | Source art: `style_test/` (SVG parts and rigs for the three candidate styles). `art/reference/` is for reference images and is not committed |
 | `scripts/game_state.gd` | `Game` autoload: current character and scene changes |
 | `tests/` | Unit tests, UI smoke test, balance simulator, screenshot script |
 
@@ -69,6 +76,8 @@ $GODOT --headless --path . -s res://tests/smoke_ui.gd     # walks the world and 
 SIM_RUNS=200 $GODOT --headless --path . -s res://tests/sim_balance.gd   # win rate per class per story battle (SIM_ONLY=enemy_id,... for a subset)
 $GODOT --path . -s res://tests/screenshots.gd             # PNGs of every screen in user://shots
 $GODOT --path . -s res://tests/battle_shots.gd            # combat feedback: intent, wind-up warning, proc glow
+$GODOT --path . -s res://tests/ui_shots.gd                # T (character & talents) and M (area and region map)
+python3 tools/make_style_test.py && $GODOT --path . -s res://tests/style_board.gd   # the art style test board
 $GODOT --path . -s res://tests/render_maps.gd             # every map, whole-map overview and close-up
 ```
 The balance simulator's AutoPilot plays close to optimally and spends every stat and talent point, so real fights

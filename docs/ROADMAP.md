@@ -54,6 +54,11 @@ Throughout: sound and game feel (hit sounds, spell cues, screen shake, hit-stop,
 - 22 original sound effects (`tools/make_sounds.py`), screen shake and hit-stop on crits.
 - Tests: proc, intent, interrupt, silence, cleanse and defensive rules; "every boss telegraphs"; "intents are honest".
 
+**Presentation pass** (between Phase 1 and 2): `T` character & talent screen and `M` area/region map; a maximized window
+with a wider view around the player; a combat layout after EpicDuel's (big fighters, corner nameplates with level
+badges, round banner and whose turn, two rows of square actions, Momentum bar along the bottom). Art: the direction is
+*dark painterly fantasy* built from SVG parts; three candidate treatments are in [ART.md](ART.md), waiting for a pick.
+
 Other paths considered: *content first* (Chapter 2 and more zones now; faster to "more game" but every fight stays shallow and
 later combat changes mean rebalancing more content) and *co-op first* (most WoW-like, but the biggest UI change, and more fun
 once classes have procs, defensives and specs).

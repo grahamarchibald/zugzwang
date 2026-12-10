@@ -5,3 +5,6 @@ builds/
 *.tmp
 .DS_Store
 *.zip
+
+# Art reference images (kept local: they may be copyrighted)
+art/reference/

@@ -1,0 +1,470 @@
+{
+ "title": "A \u00b7 Gilded Ink",
+ "blurb": "Bold dark outlines, banded light, gold trim. Closest to the EpicDuel look, in deeper colours.",
+ "back_tint": [
+  0.62,
+  0.62,
+  0.72
+ ],
+ "hero": [
+  {
+   "name": "pelvis",
+   "parent": "",
+   "at": [
+    0,
+    -139
+   ],
+   "rot": 0,
+   "z": 0,
+   "back": false,
+   "file": "",
+   "origin": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "torso",
+   "parent": "pelvis",
+   "at": [
+    0,
+    0
+   ],
+   "rot": 3,
+   "z": 10,
+   "back": false,
+   "file": "hero/torso.svg",
+   "origin": [
+    -36,
+    -115
+   ]
+  },
+  {
+   "name": "cape",
+   "parent": "torso",
+   "at": [
+    -14,
+    -100
+   ],
+   "rot": 0,
+   "z": 0,
+   "back": false,
+   "file": "hero/cape.svg",
+   "origin": [
+    -47,
+    -7
+   ]
+  },
+  {
+   "name": "tabard",
+   "parent": "torso",
+   "at": [
+    0,
+    2
+   ],
+   "rot": 0,
+   "z": 16,
+   "back": false,
+   "file": "hero/tabard.svg",
+   "origin": [
+    -22,
+    -5
+   ]
+  },
+  {
+   "name": "head",
+   "parent": "torso",
+   "at": [
+    2,
+    -104
+   ],
+   "rot": -3,
+   "z": 20,
+   "back": false,
+   "file": "hero/head.svg",
+   "origin": [
+    -29,
+    -79
+   ]
+  },
+  {
+   "name": "back_leg_thigh",
+   "parent": "pelvis",
+   "at": [
+    -8,
+    -2
+   ],
+   "rot": 14,
+   "z": 4,
+   "back": true,
+   "file": "hero/back_leg_thigh.svg",
+   "origin": [
+    -19,
+    -14
+   ]
+  },
+  {
+   "name": "back_leg_shin",
+   "parent": "back_leg_thigh",
+   "at": [
+    0,
+    64
+   ],
+   "rot": 6,
+   "z": 5,
+   "back": true,
+   "file": "hero/back_leg_shin.svg",
+   "origin": [
+    -18,
+    -19
+   ]
+  },
+  {
+   "name": "back_leg_boot",
+   "parent": "back_leg_shin",
+   "at": [
+    0,
+    60
+   ],
+   "rot": -20,
+   "z": 6,
+   "back": true,
+   "file": "hero/back_leg_boot.svg",
+   "origin": [
+    -17,
+    -9
+   ]
+  },
+  {
+   "name": "front_leg_thigh",
+   "parent": "pelvis",
+   "at": [
+    5,
+    -2
+   ],
+   "rot": -12,
+   "z": 12,
+   "back": false,
+   "file": "hero/front_leg_thigh.svg",
+   "origin": [
+    -19,
+    -14
+   ]
+  },
+  {
+   "name": "front_leg_shin",
+   "parent": "front_leg_thigh",
+   "at": [
+    0,
+    64
+   ],
+   "rot": 14,
+   "z": 13,
+   "back": false,
+   "file": "hero/front_leg_shin.svg",
+   "origin": [
+    -18,
+    -19
+   ]
+  },
+  {
+   "name": "front_leg_boot",
+   "parent": "front_leg_shin",
+   "at": [
+    0,
+    60
+   ],
+   "rot": -2,
+   "z": 14,
+   "back": false,
+   "file": "hero/front_leg_boot.svg",
+   "origin": [
+    -17,
+    -9
+   ]
+  },
+  {
+   "name": "back_arm_upper",
+   "parent": "torso",
+   "at": [
+    -12,
+    -90
+   ],
+   "rot": -18,
+   "z": 1,
+   "back": true,
+   "file": "hero/back_arm_upper.svg",
+   "origin": [
+    -16,
+    -11
+   ]
+  },
+  {
+   "name": "back_arm_fore",
+   "parent": "back_arm_upper",
+   "at": [
+    0,
+    50
+   ],
+   "rot": -70,
+   "z": 2,
+   "back": true,
+   "file": "hero/back_arm_fore.svg",
+   "origin": [
+    -17,
+    -5
+   ]
+  },
+  {
+   "name": "back_arm_hand",
+   "parent": "back_arm_fore",
+   "at": [
+    0,
+    46
+   ],
+   "rot": 0,
+   "z": 3,
+   "back": true,
+   "file": "hero/back_arm_hand.svg",
+   "origin": [
+    -16,
+    -6
+   ]
+  },
+  {
+   "name": "front_arm_upper",
+   "parent": "torso",
+   "at": [
+    10,
+    -88
+   ],
+   "rot": -38,
+   "z": 27,
+   "back": false,
+   "file": "hero/front_arm_upper.svg",
+   "origin": [
+    -16,
+    -11
+   ]
+  },
+  {
+   "name": "front_arm_fore",
+   "parent": "front_arm_upper",
+   "at": [
+    0,
+    50
+   ],
+   "rot": -62,
+   "z": 29,
+   "back": false,
+   "file": "hero/front_arm_fore.svg",
+   "origin": [
+    -17,
+    -5
+   ]
+  },
+  {
+   "name": "front_arm_hand",
+   "parent": "front_arm_fore",
+   "at": [
+    0,
+    46
+   ],
+   "rot": 0,
+   "z": 31,
+   "back": false,
+   "file": "hero/front_arm_hand.svg",
+   "origin": [
+    -16,
+    -6
+   ]
+  },
+  {
+   "name": "front_pauldron",
+   "parent": "front_arm_upper",
+   "at": [
+    0,
+    0
+   ],
+   "rot": 30,
+   "z": 32,
+   "back": false,
+   "file": "hero/front_pauldron.svg",
+   "origin": [
+    -24,
+    -31
+   ]
+  },
+  {
+   "name": "sword",
+   "parent": "front_arm_hand",
+   "at": [
+    1,
+    9
+   ],
+   "rot": 109,
+   "z": 30,
+   "back": false,
+   "file": "hero/sword.svg",
+   "origin": [
+    -23,
+    -137
+   ]
+  },
+  {
+   "name": "shield",
+   "parent": "back_arm_hand",
+   "at": [
+    2,
+    8
+   ],
+   "rot": 80,
+   "z": 26,
+   "back": false,
+   "file": "hero/shield.svg",
+   "origin": [
+    -33,
+    -58
+   ]
+  }
+ ],
+ "wolf": [
+  {
+   "name": "root",
+   "parent": "",
+   "at": [
+    0,
+    -98
+   ],
+   "rot": 0,
+   "z": 0,
+   "back": false,
+   "file": "",
+   "origin": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "body",
+   "parent": "root",
+   "at": [
+    0,
+    0
+   ],
+   "rot": 0,
+   "z": 5,
+   "back": false,
+   "file": "wolf/body.svg",
+   "origin": [
+    -93,
+    -87
+   ]
+  },
+  {
+   "name": "tail",
+   "parent": "body",
+   "at": [
+    -80,
+    -30
+   ],
+   "rot": -10,
+   "z": 1,
+   "back": false,
+   "file": "wolf/tail.svg",
+   "origin": [
+    -71,
+    -11
+   ]
+  },
+  {
+   "name": "head",
+   "parent": "body",
+   "at": [
+    78,
+    -62
+   ],
+   "rot": 12,
+   "z": 8,
+   "back": false,
+   "file": "wolf/head.svg",
+   "origin": [
+    -34,
+    -78
+   ]
+  },
+  {
+   "name": "far_front_leg",
+   "parent": "body",
+   "at": [
+    44,
+    2
+   ],
+   "rot": 8,
+   "z": 2,
+   "back": true,
+   "file": "wolf/far_front_leg.svg",
+   "origin": [
+    -23,
+    -33
+   ]
+  },
+  {
+   "name": "far_back_leg",
+   "parent": "body",
+   "at": [
+    -66,
+    0
+   ],
+   "rot": -6,
+   "z": 2,
+   "back": true,
+   "file": "wolf/far_back_leg.svg",
+   "origin": [
+    -35,
+    -39
+   ]
+  },
+  {
+   "name": "near_front_leg",
+   "parent": "body",
+   "at": [
+    56,
+    4
+   ],
+   "rot": -4,
+   "z": 6,
+   "back": false,
+   "file": "wolf/near_front_leg.svg",
+   "origin": [
+    -23,
+    -33
+   ]
+  },
+  {
+   "name": "near_back_leg",
+   "parent": "body",
+   "at": [
+    -54,
+    2
+   ],
+   "rot": 4,
+   "z": 6,
+   "back": false,
+   "file": "wolf/near_back_leg.svg",
+   "origin": [
+    -35,
+    -39
+   ]
+  }
+ ],
+ "icons": [
+  "strike",
+  "fireball",
+  "shield_wall",
+  "consecration",
+  "rend"
+ ],
+ "backdrop": "backdrop.svg",
+ "nameplate": "nameplate.svg"
+}
