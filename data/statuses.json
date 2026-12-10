@@ -15,5 +15,16 @@
   "arcane_surge": { "name": "Arcane Surge", "kind": "spell_empower", "pct": 0.5, "debuff": false, "stacking": "stack", "max_stacks": 2 },
   "intimidated": { "name": "Intimidated", "kind": "damage_dealt_mod", "pct": -0.3, "debuff": true, "stacking": "refresh" },
   "enraged": { "name": "Enraged", "kind": "damage_dealt_mod", "pct": 0.25, "debuff": false, "stacking": "refresh" },
-  "hardened": { "name": "Hardened", "kind": "damage_taken_mod", "pct": -0.35, "debuff": false, "stacking": "refresh" }
+  "hardened": { "name": "Hardened", "kind": "damage_taken_mod", "pct": -0.35, "debuff": false, "stacking": "refresh" },
+  "shield_wall": { "name": "Shield Wall", "kind": "damage_taken_mod", "pct": -0.5, "debuff": false, "stacking": "refresh" },
+  "divine_protection": { "name": "Divine Protection", "kind": "damage_taken_mod", "pct": -0.4, "debuff": false, "stacking": "refresh" },
+  "ice_block": { "name": "Ice Block", "kind": "immune", "debuff": false, "stacking": "refresh" },
+  "silenced": { "name": "Silenced", "kind": "silence", "debuff": true, "stacking": "refresh" },
+  "revenge": { "name": "Revenge", "kind": "proc", "debuff": false, "stacking": "refresh", "skills": ["heavy_blow"], "free": true, "damage_pct": 0.4, "desc": "Your next Heavy Blow costs no Rage and deals 40% more damage." },
+  "sudden_death": { "name": "Sudden Death", "kind": "proc", "debuff": false, "stacking": "refresh", "skills": ["execute"], "free": true, "ignore_requires": true, "desc": "Execute can be used at any health and costs no Rage." },
+  "divine_purpose": { "name": "Divine Purpose", "kind": "proc", "debuff": false, "stacking": "refresh", "skills": ["mending_light"], "as_charges": 3, "desc": "Your next Mending Light needs no Holy Power and heals as if you spent 3." },
+  "grand_crusader": { "name": "Grand Crusader", "kind": "proc", "debuff": false, "stacking": "refresh", "skills": ["judgment"], "free": true, "reset_cooldown": true, "desc": "Judgment is off cooldown and costs no Mana." },
+  "brain_freeze": { "name": "Brain Freeze", "kind": "proc", "debuff": false, "stacking": "refresh", "skills": ["fireball"], "free": true, "damage_pct": 0.4, "desc": "Your next Fireball costs no Mana and deals 40% more damage." },
+  "heating_up": { "name": "Heating Up", "kind": "proc", "debuff": false, "stacking": "refresh", "skills": ["fire_blast"], "free": true, "reset_cooldown": true, "desc": "Fire Blast is off cooldown and costs no Mana." },
+  "clearcasting": { "name": "Clearcasting", "kind": "proc", "debuff": false, "stacking": "refresh", "skills": ["arcane_missiles"], "free": true, "reset_cooldown": true, "desc": "Arcane Missiles is off cooldown and costs no Mana." }
 }

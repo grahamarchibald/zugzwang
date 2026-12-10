@@ -36,17 +36,21 @@ talent points, equip loot, beat the level-9 boss at the end of the chapter. Runs
     lights, HUD with objective tracker, dialogue over the map. Eight maps for Chapter 1. ✅
 18. **Journal**: the hub becomes an overlay on the map (`J`): Quests (with objective hints), Character, Talents, Equipment,
     Abilities. Patrols are replaced by roaming foes. ✅
-19. **Playtest pass**: you play through and we tune numbers and map layouts. ⏳ next
-20. **Polish after playtest**: painted art to replace the code-drawn shapes, sound, shop. (Some of this moves into V2.)
+19. **Combat depth** (Phase 1 of the gameplay plan in [ROADMAP.md](ROADMAP.md)): procs with glowing buttons, enemy intent,
+    an interrupt and a defensive cooldown per class, telegraphed boss moves with a warning banner, sound effects, screen
+    shake and hit-stop. ✅
+20. **Playtest pass**: you play through and we tune numbers and map layouts. ⏳ next
+21. **Polish after playtest**: painted art to replace the code-drawn shapes, music, shop. (Some of this moves into V2.)
 
 ## Status notes
-- Unit tests: 45 passing (including quest flow, branches/flags, level scaling, data validation of the story, and map checks:
+- Unit tests: 61 passing (including procs, intent, interrupts, silence, cleanse and defensives; quest flow, branches/flags, level scaling, data validation of the story, and map checks:
   every NPC, battle spot and exit is on walkable ground and reachable, and the whole chapter can be played from the world).
   UI smoke test passes: for each class it walks the world with click-to-move and plays the first 5 quests (dialogue,
   6 battles, the Jory choice, rewards) through the real scenes; it also fights a roaming foe and opens every Journal tab.
 - Balance simulation over every story battle (AutoPilot, player level = battle level, starting gear): Warrior and Paladin win
-  100%, Mage wins 99–100% except the optional Dire Bear (about 65%, a physical heavy-hitter vs cloth, so a gear check). With
-  typical drops, every class wins 100%. Fights last 5–18 rounds. The AutoPilot plays near-optimally, so expect real fights to be harder. Tune after playtesting.
+  100%. The Mage wins 98–100%, except the optional Dire Bear (about 80%, a physical heavy-hitter against cloth, so a gear
+  check) and the Grave Warden (about 92%). With typical drops, every class wins 98–100%. Fights last 5–19 rounds. The
+  AutoPilot interrupts every telegraph it can and spends procs at once. The AutoPilot plays near-optimally, so expect real fights to be harder. Tune after playtesting.
 
 ## Definition of done
 - `godot --headless -s res://tests/run_tests.gd` passes.

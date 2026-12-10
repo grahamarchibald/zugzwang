@@ -706,7 +706,8 @@
       "strike",
       "pick_slam",
       "rock_toss",
-      "rouse_the_warren"
+      "rouse_the_warren",
+      "cave_in"
     ],
     "ai": [
       {
@@ -715,6 +716,19 @@
           {
             "cond": "self_hp_below",
             "value": 0.6
+          }
+        ]
+      },
+      {
+        "use": "cave_in",
+        "if": [
+          {
+            "cond": "turn_at_least",
+            "value": 1
+          },
+          {
+            "cond": "chance",
+            "value": 0.55
           }
         ]
       },
@@ -773,7 +787,8 @@
       "strike",
       "twin_slash",
       "envenom",
-      "dirty_kick"
+      "dirty_kick",
+      "knife_flurry"
     ],
     "ai": [
       {
@@ -782,6 +797,19 @@
           {
             "cond": "target_lacks_status",
             "status": "poison"
+          }
+        ]
+      },
+      {
+        "use": "knife_flurry",
+        "if": [
+          {
+            "cond": "turn_at_least",
+            "value": 1
+          },
+          {
+            "cond": "chance",
+            "value": 0.5
           }
         ]
       },

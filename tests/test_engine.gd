@@ -124,6 +124,7 @@ func test_heavy_blow_needs_rage() -> void:
 
 func test_holy_power_and_mending_light() -> void:
 	var p := _hero("paladin")
+	p.procs = []  # no Divine Purpose: this test is about spending real Holy Power
 	var e := _dummy()
 	var eng := _engine(p, e)
 	check(not eng.can_use(p, "mending_light")["ok"], "needs holy power")
@@ -276,3 +277,253 @@ func test_full_battles_finish() -> void:
 					eng.ai_act()
 			steps += 1
 		check(eng.over, "%s battle should finish" % cid)
+
+
+# --------------------------------------------------------------------------- Phase 1: procs, intent, interrupts, defensives
+
+func _always_proc(f: Fighter) -> void:
+	var m := {}
+	for pr in f.procs:
+		m[pr["id"]] = 1.0
+	f.mods["proc_chance"] = m
+
+
+func test_procs_unlock_by_level() -> void:
+	var c := CharacterData.create("Hero", "warrior")
+	var ids := func(): return c.known_procs().map(func(p): return p["id"])
+	check_eq(ids.call(), ["revenge"], "level 1 warrior knows Revenge")
+	c.level = 6
+	check(ids.call().has("sudden_death"), "Sudden Death unlocks at 6")
+	for cid in ["warrior", "paladin", "mage"]:
+		var cc := CharacterData.create("Hero", cid)
+		check(not cc.to_fighter().procs.is_empty(), "%s starts with a proc" % cid)
+
+
+func test_revenge_procs_on_block() -> void:
+	var p := _hero("warrior")
+	p.max_hp = 100000
+	p.hp = p.max_hp
+	var e := _dummy()
+	var eng := _engine(p, e)
+	var strike := GameDB.get_db().get_skill("strike")
+	var blocked := false
+	for i in 60:
+		eng._effect_damage(e, p, strike["effects"][0], strike, {})
+		var evs := eng._flush()
+		if evs.any(func(ev): return ev["type"] == "damage" and ev["blocked"]):
+			blocked = true
+			check(p.has_status("revenge"), "blocking grants Revenge")
+			check(evs.any(func(ev): return ev["type"] == "proc" and ev["status"] == "revenge"), "proc event emitted")
+			break
+	check(blocked, "some hit out of 60 should be blocked")
+	p.resource = 0
+	check(eng.can_use(p, "heavy_blow")["ok"], "Revenge makes Heavy Blow free")
+	check_eq(eng.resource_cost(p, GameDB.get_db().get_skill("heavy_blow")), 0.0, "no Rage cost")
+	var events := eng.act("heavy_blow")
+	check(not p.has_status("revenge"), "Revenge is consumed")
+	check(events.any(func(ev): return ev["type"] == "use_skill" and ev["proc"] == "Revenge"), "use_skill names the proc")
+
+
+func test_proc_damage_bonus() -> void:
+	var base_total := 0
+	var proc_total := 0
+	for i in 2:
+		var p := _hero("mage")
+		p.procs = []
+		var e := _dummy()
+		var eng := _engine(p, e, 7)
+		if i == 1:
+			eng.add_status(p, "brain_freeze", 3, 0.0, p)
+		eng.act("fireball")
+		if i == 0:
+			base_total = e.max_hp - e.hp
+		else:
+			proc_total = e.max_hp - e.hp
+	check(proc_total > base_total * 1.25, "Brain Freeze Fireball hits harder (%d vs %d)" % [proc_total, base_total])
+
+
+func test_brain_freeze_from_frostbolt() -> void:
+	var p := _hero("mage")
+	_always_proc(p)
+	var e := _dummy()
+	var eng := _engine(p, e)
+	eng.act("frostbolt")
+	check(p.has_status("brain_freeze"), "Frostbolt procs Brain Freeze")
+	_pass_enemy_turn(eng)
+	eng.advance()
+	var mana := p.resource
+	eng.act("fireball")
+	check_near(p.resource, mana, 0.01, "Brain Freeze Fireball is free")
+
+
+func test_sudden_death_and_grand_crusader() -> void:
+	var w := _hero("warrior", 6)
+	var e := _dummy()
+	var eng := _engine(w, e)
+	w.resource = 0
+	check(not eng.can_use(w, "execute")["ok"], "Execute locked at full HP")
+	eng.add_status(w, "sudden_death", 3, 0.0, w)
+	check(eng.can_use(w, "execute")["ok"], "Sudden Death: Execute at any HP, free")
+
+	var p := _hero("paladin", 3)
+	var e2 := _dummy()
+	var eng2 := _engine(p, e2)
+	eng2.act("judgment")
+	_pass_enemy_turn(eng2)
+	eng2.advance()
+	check(not eng2.can_use(p, "judgment")["ok"], "Judgment on cooldown")
+	eng2.add_status(p, "grand_crusader", 3, 0.0, p)
+	check(eng2.can_use(p, "judgment")["ok"], "Grand Crusader resets Judgment")
+
+
+func test_divine_purpose_heals_as_three_charges() -> void:
+	var p := _hero("paladin")
+	var e := _dummy()
+	var eng := _engine(p, e)
+	p.charges = 0
+	check(not eng.can_use(p, "mending_light")["ok"], "no Holy Power, no Mending Light")
+	eng.add_status(p, "divine_purpose", 3, 0.0, p)
+	check(eng.can_use(p, "mending_light")["ok"], "Divine Purpose allows it")
+	p.hp = 20
+	eng.act("mending_light")
+	check_eq(p.charges, 0, "no charges spent or gained")
+	check(p.hp > 20 + 3 * 12, "heals like 3 charges (hp=%d)" % p.hp)
+	check(not p.has_status("divine_purpose"), "consumed")
+
+
+func test_intent_announced_and_followed() -> void:
+	for enemy_id in ["grey_wolf", "cult_acolyte", "burrowkin_tunnelboss", "two_knife_jory"]:
+		var p := _hero("warrior", 4)
+		p.stats["finesse"] = 0.0  # enemy acts first
+		var e := Fighter.from_enemy(GameDB.get_db().get_enemy(enemy_id), 1, "e1")
+		var eng := BattleEngine.new([p, e], 11)
+		var evs := eng.start()
+		check(evs.any(func(ev): return ev["type"] == "intent" and ev["actor"] == "e1"), "%s announces an intent" % enemy_id)
+		var planned := e.intent
+		check(planned != "", "intent set")
+		eng.advance()
+		check(eng.awaiting == e, "enemy acts first")
+		var acted := eng.ai_act()
+		var used := acted.filter(func(ev): return ev["type"] in ["use_skill", "cast_start"])
+		check(not used.is_empty() and used[0]["skill"] == planned, "%s follows its intent %s" % [enemy_id, planned])
+
+
+func test_intent_is_always_usable_when_the_turn_comes() -> void:
+	var db := GameDB.get_db()
+	var broken: Array = []
+	for enemy_id in db.enemies.keys():
+		var edef: Dictionary = db.get_enemy(enemy_id)
+		for cid in ["warrior", "paladin", "mage"]:
+			var c := CharacterData.create("Sim", cid)
+			c.level = int(edef.get("level", 1))
+			var eng := BattleEngine.new([c.to_fighter(), Fighter.from_enemy(edef, 1, "e1")], 3)
+			eng.start()
+			var steps := 0
+			while not eng.over and steps < 300:
+				eng.advance()
+				var a := eng.awaiting
+				if a != null:
+					if a.is_player:
+						eng.act(AutoPilot.choose(eng, a))
+					else:
+						if a.intent == "" or not eng.can_use(a, a.intent)["ok"]:
+							broken.append("%s/%s: %s" % [enemy_id, cid, a.intent])
+						eng.ai_act()
+				steps += 1
+	check(broken.is_empty(), "announced intents must be usable: %s" % str(broken.slice(0, 5)))
+
+
+func test_heavy_intent_for_boss_wind_up() -> void:
+	var p := _hero("mage", 3)
+	var e := Fighter.from_enemy(GameDB.get_db().get_enemy("burrowkin_tunnelboss"), 1, "e1")
+	e.ai_rules = [{"use": "cave_in", "if": []}]
+	var eng := BattleEngine.new([p, e], 1)
+	var evs := eng.start()
+	var intent: Array = evs.filter(func(ev): return ev["type"] == "intent")
+	check(not intent.is_empty() and intent[0]["skill"] == "cave_in", "plans Cave-In")
+	check(not intent.is_empty() and intent[0]["heavy"], "Cave-In is flagged heavy")
+
+
+func test_interrupt_locks_out_and_counterspell_silences() -> void:
+	var p := _hero("mage", 2)
+	var e := _dummy({"skills": ["strike", "defend", "stone_slam", "shadow_bolt"]})
+	var eng := _engine(p, e)
+	eng.act("strike")
+	eng.advance()
+	eng.act("stone_slam")
+	check(not e.casting.is_empty(), "enemy winds up")
+	var cd_before := e.cooldown_left("stone_slam")
+	eng.advance()
+	var evs := eng.act("counterspell")
+	check(e.casting.is_empty(), "Counterspell interrupts")
+	check(evs.any(func(ev): return ev["type"] == "interrupted"), "interrupted event")
+	check_eq(e.cooldown_left("stone_slam"), cd_before + 2, "interrupted move locked out 2 extra turns")
+	check(e.has_status("silenced"), "enemy is silenced")
+	var hp := p.hp
+	eng.advance()
+	check(eng.awaiting == e, "enemy still gets its turn")
+	check(not eng.can_use(e, "shadow_bolt")["ok"], "silenced: no spells on its next turn")
+	check(eng.can_use(e, "strike")["ok"], "attacks still allowed")
+	eng.act("defend")
+	check_eq(p.hp, hp, "the slam never lands")
+
+
+func test_interrupts_without_a_cast_just_hit() -> void:
+	for pair in [["warrior", "pummel"], ["paladin", "rebuke"], ["mage", "counterspell"]]:
+		var p := _hero(pair[0], 2)
+		p.resource = p.resource_max
+		var e := _dummy()
+		var eng := _engine(p, e)
+		eng.act(pair[1])
+		check(e.hp < e.max_hp, "%s deals a little damage" % pair[1])
+		check(not e.has_status("silenced"), "no silence without an interrupt")
+
+
+func test_defensive_cooldowns() -> void:
+	var w := _hero("warrior", 3)
+	var e := _dummy()
+	var eng := _engine(w, e)
+	eng.act("shield_wall")
+	var hp := w.hp
+	eng._apply_damage(e, w, 100, "physical", {})
+	check_eq(hp - w.hp, 50, "Shield Wall halves damage")
+
+	var pal := _hero("paladin", 3)
+	var e2 := _dummy()
+	var eng2 := _engine(pal, e2)
+	eng2.add_status(pal, "poison", 3, 5.0, e2)
+	eng2.add_status(pal, "intimidated", 2, 0.0, e2)
+	eng2.act("divine_protection")
+	check(not pal.has_status("poison"), "Divine Protection removes DoTs")
+	check(pal.has_status("intimidated"), "but not other debuffs")
+	var hp2 := pal.hp
+	eng2._apply_damage(e2, pal, 100, "physical", {})
+	check_eq(hp2 - pal.hp, 60, "Divine Protection: 40% less damage")
+
+	var m := _hero("mage", 3)
+	var e3 := _dummy()
+	var eng3 := _engine(m, e3)
+	eng3.add_status(m, "bleed", 3, 5.0, e3)
+	eng3.add_status(m, "chill", 3, 0.0, e3)
+	eng3.act("ice_block")
+	check(m.statuses.all(func(s): return not GameDB.get_db().get_status(s["id"]).get("debuff", false)), "Ice Block clears all debuffs")
+	var hp3 := m.hp
+	eng3._apply_damage(e3, m, 100, "physical", {})
+	check_eq(m.hp, hp3, "Ice Block: immune")
+
+
+func test_dark_mend_can_be_interrupted() -> void:
+	var p := _hero("paladin", 2)
+	p.resource = p.resource_max
+	var e := Fighter.from_enemy(GameDB.get_db().get_enemy("cult_acolyte"), 1, "e1")
+	var eng := _engine(p, e)
+	eng.act("strike")
+	eng.advance()
+	e.hp = 40
+	eng.act("dark_mend")
+	check(not e.casting.is_empty(), "Dark Mend is a wind-up now")
+	eng.advance()
+	eng.act("rebuke")
+	check(e.casting.is_empty(), "Rebuke interrupts it")
+	eng.advance()
+	check(e.hp <= 40, "no heal lands")

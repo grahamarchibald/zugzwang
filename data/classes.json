@@ -42,6 +42,14 @@
         "level": 2
       },
       {
+        "id": "pummel",
+        "level": 2
+      },
+      {
+        "id": "shield_wall",
+        "level": 3
+      },
+      {
         "id": "battle_shout",
         "level": 4
       },
@@ -52,6 +60,28 @@
       {
         "id": "intimidating_shout",
         "level": 8
+      }
+    ],
+    "procs": [
+      {
+        "id": "revenge",
+        "level": 1,
+        "on": "block",
+        "chance": 1.0,
+        "duration": 3
+      },
+      {
+        "id": "sudden_death",
+        "level": 6,
+        "on": "hit",
+        "tags": [
+          "attack"
+        ],
+        "exclude": [
+          "execute"
+        ],
+        "chance": 0.1,
+        "duration": 3
       }
     ],
     "finisher": "bladestorm",
@@ -106,6 +136,14 @@
         "level": 1
       },
       {
+        "id": "rebuke",
+        "level": 2
+      },
+      {
+        "id": "divine_protection",
+        "level": 3
+      },
+      {
         "id": "judgment",
         "level": 3
       },
@@ -120,6 +158,28 @@
       {
         "id": "flash_of_light",
         "level": 8
+      }
+    ],
+    "procs": [
+      {
+        "id": "divine_purpose",
+        "level": 1,
+        "on": "hit",
+        "from": [
+          "righteous_strike"
+        ],
+        "chance": 0.2,
+        "duration": 3
+      },
+      {
+        "id": "grand_crusader",
+        "level": 3,
+        "on": [
+          "block",
+          "deflect"
+        ],
+        "chance": 1.0,
+        "duration": 3
       }
     ],
     "finisher": "divine_shield",
@@ -174,6 +234,14 @@
         "level": 2
       },
       {
+        "id": "counterspell",
+        "level": 2
+      },
+      {
+        "id": "ice_block",
+        "level": 3
+      },
+      {
         "id": "fire_blast",
         "level": 4
       },
@@ -184,6 +252,42 @@
       {
         "id": "arcane_missiles",
         "level": 8
+      }
+    ],
+    "procs": [
+      {
+        "id": "brain_freeze",
+        "level": 1,
+        "on": "hit",
+        "from": [
+          "frostbolt"
+        ],
+        "chance": 0.25,
+        "duration": 3
+      },
+      {
+        "id": "heating_up",
+        "level": 4,
+        "on": "hit",
+        "from": [
+          "fireball"
+        ],
+        "chance": 0.15,
+        "crit_chance": 1.0,
+        "duration": 3
+      },
+      {
+        "id": "clearcasting",
+        "level": 8,
+        "on": "hit",
+        "tags": [
+          "spell"
+        ],
+        "exclude": [
+          "arcane_missiles"
+        ],
+        "chance": 0.12,
+        "duration": 3
       }
     ],
     "finisher": "arcane_surge",

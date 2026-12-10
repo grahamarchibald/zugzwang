@@ -54,6 +54,11 @@ var consumable_uses: int = 0
 ## Pending wind-up: { skill, target, ctx } or empty.
 var casting: Dictionary = {}
 
+## Proc triggers this fighter can roll (classes.json "procs" entries unlocked at its level).
+var procs: Array = []
+## AI fighters: the move announced for their next turn (shown to the player), or "" while winding up.
+var intent: String = ""
+
 var ai_rules: Array = []
 var phases: Array = []
 var phases_triggered: Dictionary = {}

@@ -39,7 +39,61 @@ static func abilities(c: CharacterData, fighter: Fighter = null) -> Control:
 		v.add_child(UiKit.wrap_label(skill.get("desc", ""), 14, UiKit.TEXT if known else UiKit.MUTED))
 		row.add_child(v)
 		box.add_child(p)
+	var procs: Array = cd.get("procs", [])
+	if not procs.is_empty():
+		var head := UiKit.label("Procs: lucky breaks that empower a skill. Its button glows while one is up.", 17, UiKit.ACCENT)
+		head.add_theme_font_override("font", UiKit.font("title"))
+		box.add_child(head)
+	for pr in procs:
+		var st := db.get_status(pr["id"])
+		var known := int(pr.get("level", 1)) <= c.level
+		var p := UiKit.panel(UiKit.PANEL_LIGHT if known else UiKit.PANEL, 8)
+		var row := UiKit.hbox(12)
+		p.add_child(row)
+		var skills: Array = st.get("skills", [""])
+		var icon := SkillIcon.new(skills[0], 46)
+		icon.dim = not known
+		row.add_child(icon)
+		var lvl := UiKit.label("Lv %d" % int(pr.get("level", 1)), 15, UiKit.ACCENT if known else UiKit.MUTED)
+		lvl.custom_minimum_size.x = 44
+		lvl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(lvl)
+		var v := UiKit.vbox(1)
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var title := UiKit.hbox(10)
+		title.add_child(UiKit.label(st.get("name", pr["id"]), 18, UiKit.TEXT if known else UiKit.MUTED))
+		title.add_child(UiKit.label(proc_trigger_text(pr), 14, UiKit.MUTED))
+		if not known:
+			title.add_child(UiKit.label("(unlocks at level %d)" % int(pr.get("level", 1)), 14, UiKit.WARN))
+		v.add_child(title)
+		v.add_child(UiKit.wrap_label(st.get("desc", "") + " Lasts 2 turns.", 14, UiKit.TEXT if known else UiKit.MUTED))
+		row.add_child(v)
+		box.add_child(p)
 	return box
+
+
+## "When Frostbolt hits (25%)", "When you block (always)" ... for a classes.json proc entry.
+static func proc_trigger_text(pr: Dictionary) -> String:
+	var db := GameDB.get_db()
+	var on: Variant = pr.get("on", "hit")
+	var triggers: Array = on if on is Array else [on]
+	var chance := float(pr.get("chance", 1.0))
+	var pct := "always" if chance >= 1.0 else "%d%%" % int(round(chance * 100))
+	var what := ""
+	if triggers.has("hit"):
+		if pr.has("from"):
+			var names: Array = (pr["from"] as Array).map(func(sid): return db.get_skill(sid).get("name", sid))
+			what = "When %s hits" % " or ".join(names)
+		elif "spell" in pr.get("tags", []):
+			what = "When your spells hit"
+		else:
+			what = "When your attacks hit"
+	else:
+		what = "When you %s" % " or ".join(triggers)
+	var txt := "%s (%s" % [what, pct]
+	if pr.has("crit_chance"):
+		txt += "; always on a critical hit"
+	return txt + ")"
 
 
 ## The class talent tree, tier by tier, with ink lines from each talent to the ones that require it.

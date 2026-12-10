@@ -1,7 +1,7 @@
 extends SceneTree
 ## Balance simulator: every class vs every story battle, at the battle's level.
 ##   godot --headless --path . -s res://tests/sim_balance.gd
-## Env: SIM_RUNS (default 200), SIM_GEAR=start|drops (default both)
+## Env: SIM_RUNS (default 200), SIM_GEAR=start|drops (default both), SIM_ONLY=enemy_id,enemy_id (subset)
 ##
 ## Simulated players use AutoPilot, auto-spend stat points by class priority, greedily spend talents,
 ## and (in "drops" mode) equip the best usable drops from earlier story battles.
@@ -20,8 +20,11 @@ func _initialize() -> void:
 			header += " | %-26s" % cid
 		print(header)
 		var battles := story_battles()
+		var only := OS.get_environment("SIM_ONLY").split(",", false)
 		for i in battles.size():
 			var b: Dictionary = battles[i]
+			if not only.is_empty() and not String(b["enemy"]) in only:
+				continue
 			var row := "%-18s" % ("%s (%d)" % [String(b["enemy"]).substr(0, 13), int(b["level"])])
 			for cid in ["warrior", "paladin", "mage"]:
 				var c := _make_character(cid, int(b["level"]), battles, i, mode == "drops")

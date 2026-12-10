@@ -13,6 +13,7 @@ No premium currency, ever.
 ![Millbrook](docs/screenshots/05_world_millbrook.jpg)
 ![Dialogue on the map](docs/screenshots/04_world_dialogue.jpg)
 ![Battle](docs/screenshots/15_battle.jpg)
+![A telegraphed boss move](docs/screenshots/b2_windup.jpg)
 
 ## Run it on macOS
 1. Install **Godot 4.5** (standard build, not .NET): download from godotengine.org, or `brew install --cask godot`.
@@ -28,8 +29,12 @@ Works on Apple Silicon and Intel Macs. It uses the GL Compatibility renderer, th
 - **Markers:** a gold **!** is a new quest, a silver **?** is a quest to continue, a red ring with crossed swords is the next story
   battle. Roaming foes chase you if you get close; touching one starts a battle.
 - **In dialogue:** `Space` / `Enter` / `E` continues.
-- **In battle:** mouse, or number keys `1`–`0` for the action bar. Hover an action for details. `K` opens the Spellbook
-  (your abilities with live cooldowns, and your talents). The Speed button plays animations at 1x, 2x or 4x.
+- **In battle:** mouse, or keys `1`–`0`, `-`, `=` for the action bar. Hover an action for details. `K` opens the Spellbook
+  (your abilities, procs and live cooldowns, and your talents). The Speed button plays animations at 1x, 2x or 4x.
+- **Reading a fight:** under the enemy's name is its next move ("Next: Pick Slam ~42 dmg", **HEAVY** for big hits).
+  When it **winds up** a big move, a red banner appears and your interrupt (Pummel / Rebuke / Counterspell) glows red:
+  interrupt it, or brace with your defensive cooldown or Defend. A button that **glows gold** has a proc: it is free or
+  empowered for the next 2 turns.
 
 **Save file:** `~/Library/Application Support/Godot/app_userdata/Duel RPG/save_slot_1.json`
 
@@ -50,7 +55,8 @@ walkable ground and reachable.
 | `scripts/world/` | The overworld: `world` (map scene: movement, collision, click-to-move, interaction, roaming foes), `map_ground` (tiles), `prop` (trees, buildings and other objects), `top_doll` (walking character), `world_actor` (NPCs, roamers, battle spots), `world_hud`, `story_panel` (dialogue over the map) |
 | `scripts/ui/` | Screens built in code: `main_menu`, `journal` (quest log, character, talents, equipment, abilities), `battle`, plus `ui_kit` (theme, fonts, widgets), `ink` (the ink-drawing kit), `scenery` (painted battle backdrops), `paper_doll` (gear-driven battle rig), `fighter_sprite` (creature shapes) and `skill_icon` |
 | `assets/fonts/` | Cinzel and Alegreya (SIL Open Font License, licences included) |
-| `tools/` | `build_maps.py`, which writes `data/maps.json` |
+| `assets/sfx/` | Sound effects, synthesized from scratch by `tools/make_sounds.py` (played by `scripts/ui/sfx.gd`) |
+| `tools/` | `build_maps.py`, which writes `data/maps.json`; `make_sounds.py`, which writes `assets/sfx/*.wav` |
 | `scripts/game_state.gd` | `Game` autoload: current character and scene changes |
 | `tests/` | Unit tests, UI smoke test, balance simulator, screenshot script |
 
@@ -60,8 +66,9 @@ GODOT=/Applications/Godot.app/Contents/MacOS/Godot   # adjust if needed
 $GODOT --headless --path . --import                   # first time only (builds the class cache)
 $GODOT --headless --path . -s res://tests/run_tests.gd    # unit tests
 $GODOT --headless --path . -s res://tests/smoke_ui.gd     # walks the world and plays the first 5 quests per class
-SIM_RUNS=200 $GODOT --headless --path . -s res://tests/sim_balance.gd   # win rate per class per story battle
+SIM_RUNS=200 $GODOT --headless --path . -s res://tests/sim_balance.gd   # win rate per class per story battle (SIM_ONLY=enemy_id,... for a subset)
 $GODOT --path . -s res://tests/screenshots.gd             # PNGs of every screen in user://shots
+$GODOT --path . -s res://tests/battle_shots.gd            # combat feedback: intent, wind-up warning, proc glow
 $GODOT --path . -s res://tests/render_maps.gd             # every map, whole-map overview and close-up
 ```
 The balance simulator's AutoPilot plays close to optimally and spends every stat and talent point, so real fights

@@ -196,6 +196,8 @@ func talent_mods() -> Dictionary:
 					key = m.get("skill", "")
 				"damage_kind_pct":
 					key = m.get("kind", "")
+				"proc_chance":
+					key = m.get("proc", "")
 			if key == "":
 				mods[t] = float(mods.get(t, 0.0)) + v
 			else:
@@ -212,6 +214,15 @@ func known_skills() -> Array:
 	for entry in class_def().get("skills", []):
 		if int(entry.get("level", 1)) <= level:
 			out.append(entry["id"])
+	return out
+
+
+## Class proc triggers unlocked at the current level (see classes.json "procs").
+func known_procs() -> Array:
+	var out: Array = []
+	for p in class_def().get("procs", []):
+		if int(p.get("level", 1)) <= level:
+			out.append(p)
 	return out
 
 
@@ -355,6 +366,7 @@ func to_fighter(p_team: int = 0, fighter_id: String = "p1") -> Fighter:
 	f.skills = known_skills()
 	f.finisher = cd.get("finisher", "") if finisher_unlocked() else ""
 	f.mods = talent_mods()
+	f.procs = known_procs()
 	f.consumables = {"health_potion": int(inventory.get("health_potion", 0))}
 	f.appearance = doll_appearance()
 	return f

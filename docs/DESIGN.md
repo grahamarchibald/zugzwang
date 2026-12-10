@@ -45,6 +45,7 @@ Each chance is a contest of "my stat vs yours", and every chance is capped, so n
 2. **Start of turn:** resource regen → cooldowns tick → damage-over-time ticks → if Stunned or Frozen, the turn is lost
    → status durations count down.
 3. **A pending wind-up spell resolves automatically** (see §4). Otherwise the fighter **chooses one action**.
+   Enemies follow the **intent** they announced (see §8).
 4. Resolve the action: roll crit, then block or deflect, apply mitigation, shields and effects.
 5. **Momentum** (0–100, players only): +8 per hit dealt, +4 per crit, +5 per hit taken. At 100 the class finisher unlocks (level 5+).
 6. Check for victory or defeat.
@@ -71,13 +72,28 @@ Statuses are the building blocks of skills. Each has a kind, duration (in turns)
 | `defend` | Defending | 40% damage reduction, +25% block |
 | `absorb` | Frost Barrier | Shield that soaks damage before HP |
 | `vulnerable` | Judged | Next direct hit takes +15%, then the status is consumed |
-| `immune` | Divine Shield | No damage, no new debuffs |
-| `damage_dealt_mod` / `damage_taken_mod` | Intimidated, Enraged, Hardened | Damage multipliers |
+| `immune` | Divine Shield, Ice Block | No damage, no new debuffs |
+| `damage_dealt_mod` / `damage_taken_mod` | Intimidated, Enraged, Hardened, Shield Wall (−50%), Divine Protection (−40%) | Damage multipliers |
 | `spell_empower` | Arcane Surge | Next N spells cost nothing and deal +50% |
+| `silence` | Silenced | No skills tagged `spell` |
+| `proc` | Revenge, Brain Freeze, ... | Empowers the listed skills once (see §5 Procs), then is consumed |
 
 **Wind-up skills** (`"wind_up": true`) spend one turn gathering power and fire at the start of the caster's next turn.
-The UI shows a warning when one starts. Stuns and freezes cancel it. This is the core of PvE tactics:
-bosses warn you before big attacks, and you can Defend, shield or interrupt.
+This is the core of PvE tactics: bosses warn you before big attacks, and you get exactly one turn to answer.
+- The enemy nameplate shows "Winding up: X", a warning banner under the round counter names your counters, and the
+  interrupt button glows ember-red.
+- **Counters:** an **interrupt** (`{"type": "interrupt", "lockout": 2}`) cancels the wind-up and adds 2 turns to that
+  move's cooldown; Counterspell also Silences. Stuns and freezes cancel it too. Or brace: a defensive cooldown, a shield or Defend.
+- Every boss has at least one (checked by `test_every_boss_telegraphs`):
+
+| Enemy | Telegraphed move | What it does |
+|---|---|---|
+| Burrowkin Tunnel-boss (boss) | **Cave-In** | 280% weapon hit, 50% stun |
+| Two-Knife Jory (boss) | **Knife Flurry** | 4 cuts + Bleeding |
+| Grave Warden (boss, phase 2) | **Doom** | Huge magic hit |
+| Stone Golem | Stone Slam | 260% weapon hit |
+| Cinder Magus | Pyre | Huge fire hit |
+| Cult Acolyte, Cinder Magus | Dark Mend | A self-heal that lands next turn: interrupt it |
 
 ## 5. Classes
 | Class | Role | Main stats | Resource |
@@ -98,6 +114,29 @@ bosses warn you before big attacks, and you can Defend, shield or interrupt.
 | 6 | **Execute**: huge hit, target < 25% HP | **Consecration**: holy hit + burn over time | **Evocation**: restore 50% Mana |
 | 8 | **Intimidating Shout**: enemy deals −30%, 2 turns | **Flash of Light**: Mana heal | **Arcane Missiles**: 3 hits |
 
+**Interrupts and defensives** (every class has both by level 3):
+| Lvl | Warrior | Paladin | Mage |
+|---|---|---|---|
+| 2 | **Pummel**: 10 Rage, cd 4, small hit + interrupt | **Rebuke**: 10 Mana, cd 4, holy hit + interrupt | **Counterspell**: 15 Mana, cd 5, interrupt + Silence on its next turn |
+| 3 | **Shield Wall**: free, cd 6, −50% damage for 2 enemy turns | **Divine Protection**: 15 Mana, cd 6, −40% damage for 2 enemy turns, removes damage-over-time | **Ice Block**: 20 Mana, cd 7, immune until your next turn, removes all debuffs |
+
+### Procs
+A proc is a lucky trigger (`classes.json` → `"procs"`) that grants a short buff of kind `proc` (`statuses.json`). While
+it is up, the empowered skill's button **glows gold** and the skill is free, stronger, off cooldown or freed from
+its requirement, depending on the proc. The buff lasts 2 turns and is consumed on use.
+Triggers: `hit` (one of your skills dealt direct damage; filter with `from` skill ids, `tags`, `exclude`), `block`, `deflect`.
+`chance` per trigger; `crit_chance` replaces it when the hit was critical. Talents can add chance with `proc_chance`.
+
+| Class | Proc (level) | Trigger | Effect |
+|---|---|---|---|
+| Warrior | **Revenge** (1) | You block a hit | Next Heavy Blow free, +40% damage |
+| Warrior | **Sudden Death** (6) | Your attacks hit, 10% | Execute usable at any HP, free |
+| Paladin | **Divine Purpose** (1) | Righteous Strike hits, 20% | Next Mending Light needs no Holy Power, heals as if 3 |
+| Paladin | **Grand Crusader** (3) | You block or deflect | Judgment off cooldown and free |
+| Mage | **Brain Freeze** (1) | Frostbolt hits, 25% | Next Fireball free, +40% damage |
+| Mage | **Heating Up** (4) | Fireball hits, 15% (always on a crit) | Fire Blast off cooldown and free |
+| Mage | **Clearcasting** (8) | Your spells hit, 12% | Arcane Missiles off cooldown and free |
+
 **Specializations** (Arms/Fury/Protection, Holy/Protection/Retribution, Fire/Frost/Arcane) unlock at level 10 and are
 described in [ROADMAP.md](ROADMAP.md).
 
@@ -112,7 +151,7 @@ described in [ROADMAP.md](ROADMAP.md).
 
 Modifier types (`talents.json` → `CharacterData.talent_mods()` → engine):
 `stat_flat, stat_pct, crit, block, deflect, rage_on_hit, resource_max, resource_regen, momentum_pct, potion_pct,
-skill_damage_pct, skill_heal_pct, skill_cost, skill_cooldown, skill_status_chance, damage_kind_pct`.
+skill_damage_pct, skill_heal_pct, skill_cost, skill_cooldown, skill_status_chance, damage_kind_pct, proc_chance`.
 
 ## 7. Equipment
 Slots: **Main Hand** (powers Strike and weapon skills), **Off Hand** (shield = armor/block and enables shield skills;
@@ -136,6 +175,15 @@ undead) multiply damage of that kind after mitigation.
 Conditions: `self_hp_below/above, target_hp_below, target_has/lacks_status, self_has/lacks_status, chance,
 target_casting, self_resource_above, turn_at_least`.
 **Phases:** at an HP threshold a boss gains skills, gets new AI rules and announces it in a line of story text.
+
+**Intent.** At the start of a battle, and at the end of each of its turns, an enemy picks its next move with the same
+rules (looking one turn ahead: cooldowns one tick lower, one turn of regen) and announces it. The nameplate shows
+"Next: Pick Slam ~42 dmg", flagged **HEAVY** at 20% or more of your max HP, or "(heal)", "(self buff)", "(winds up first)".
+On its turn it uses that move if it still can; an interrupt or silence makes it plan again. `test_intent_is_always_usable_when_the_turn_comes`
+plays every enemy against every class to check that intents are honest.
+
+**Feel.** Every battle event has a sound (`scripts/ui/sfx.gd` plays `assets/sfx/*.wav`, made from scratch by
+`tools/make_sounds.py`). Crits shake the screen and add a short hit-stop; big hits, interrupts and boss phases shake it too.
 
 ## 9. Progression and economy
 - XP to next level = `60 × L + 20 × L²`. XP from enemies far below your level is reduced, down to a minimum of 25%.

@@ -191,6 +191,7 @@ static func button(text: String, on_press: Callable, min_width: int = 0) -> Butt
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size.x = min_width
+	b.pressed.connect(func(): Sfx.play("click", -4.0))
 	b.pressed.connect(on_press)
 	return b
 

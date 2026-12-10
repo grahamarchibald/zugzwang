@@ -44,6 +44,58 @@ func test_statuses() -> void:
 		var d: Dictionary = db.statuses[st]
 		if d.has("on_max"):
 			check(db.statuses.has(d["on_max"]), "status %s on_max unknown" % st)
+		if d.get("kind", "") == "proc":
+			check(d.has("desc") and not d.get("skills", []).is_empty(), "proc %s needs desc and skills" % st)
+			for sid in d.get("skills", []):
+				_skill_ok(sid, "proc %s" % st)
+
+
+func test_class_procs() -> void:
+	for cid in db.classes.keys():
+		var c: Dictionary = db.classes[cid]
+		var class_skills: Array = c["skills"].map(func(e): return e["id"])
+		check(not c.get("procs", []).is_empty(), "class %s has no procs" % cid)
+		for p in c.get("procs", []):
+			var st: Dictionary = db.statuses.get(p["id"], {})
+			check(st.get("kind", "") == "proc", "class %s proc %s has no proc status" % [cid, p["id"]])
+			for sid in st.get("skills", []):
+				check(class_skills.has(sid), "class %s proc %s empowers a skill the class lacks: %s" % [cid, p["id"], sid])
+			for sid in p.get("from", []):
+				check(class_skills.has(sid), "class %s proc %s triggers from unknown skill %s" % [cid, p["id"], sid])
+			var on: Variant = p.get("on", "")
+			for t in (on if on is Array else [on]):
+				check(t in ["hit", "block", "deflect"], "class %s proc %s: bad trigger %s" % [cid, p["id"], t])
+
+
+## Phase 1 rule: by level 3 every class has an interrupt (level 2) and a defensive cooldown (level 3).
+func test_every_class_can_interrupt_and_defend() -> void:
+	for cid in db.classes.keys():
+		var has_interrupt := false
+		var has_defensive := false
+		for e in db.classes[cid]["skills"]:
+			var s: Dictionary = db.get_skill(e["id"])
+			if int(e["level"]) <= 2 and s["effects"].any(func(x): return x["type"] == "interrupt"):
+				has_interrupt = true
+			if int(e["level"]) <= 3 and "defensive" in s.get("tags", []):
+				has_defensive = true
+		check(has_interrupt, "class %s has no interrupt by level 2" % cid)
+		check(has_defensive, "class %s has no defensive by level 3" % cid)
+
+
+## Phase 1 done criterion: every boss has at least one telegraphed (wind-up) move, which interrupts counter.
+func test_every_boss_telegraphs() -> void:
+	for eid in db.enemies.keys():
+		var e: Dictionary = db.enemies[eid]
+		if not e.get("boss", false):
+			continue
+		var all_skills: Array = e["skills"].duplicate()
+		var rules: Array = e.get("ai", []).duplicate()
+		for p in e.get("phases", []):
+			all_skills.append_array(p.get("add_skills", []))
+			rules.append_array(p.get("ai", []))
+		var telegraphs := all_skills.filter(func(sid): return db.get_skill(sid).get("wind_up", false))
+		check(not telegraphs.is_empty(), "boss %s has no telegraphed move" % eid)
+		check(rules.any(func(r): return r["use"] in telegraphs), "boss %s never uses its telegraphed move" % eid)
 
 
 func test_enemies() -> void:

@@ -11,7 +11,7 @@
         "mods": [ { "type": "skill_damage_pct", "skill": "rend", "value": 0.25 } ] },
       { "id": "w_anger_management", "name": "Anger Management", "tier": 1, "max_rank": 2, "requires": [], "desc": "+3 Rage per hit dealt per rank.",
         "mods": [ { "type": "rage_on_hit", "value": 3 } ] },
-      { "id": "w_shield_wall", "name": "Shield Wall", "tier": 1, "max_rank": 2, "requires": ["w_toughness"], "desc": "+4% block chance per rank.",
+      { "id": "w_shield_wall", "name": "Shield Mastery", "tier": 1, "max_rank": 2, "requires": ["w_toughness"], "desc": "+4% block chance per rank.",
         "mods": [ { "type": "block", "value": 4 } ] },
       { "id": "w_battle_trance", "name": "Battle Trance", "tier": 2, "max_rank": 1, "requires": [], "desc": "Heavy Blow costs 10 less Rage.",
         "mods": [ { "type": "skill_cost", "skill": "heavy_blow", "value": -10 } ] },

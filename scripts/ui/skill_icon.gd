@@ -10,12 +10,19 @@ const GLYPHS := {
 	"flash_of_light": "heal", "divine_shield": "halo", "fireball": "flame", "frostbolt": "snow",
 	"frost_barrier": "barrier", "fire_blast": "burst", "evocation": "mana", "arcane_missiles": "missiles",
 	"arcane_surge": "star", "defend": "shield", "use_potion": "flask",
+	"pummel": "fist", "shield_wall": "tower", "rebuke": "holy_bolt", "divine_protection": "aegis",
+	"counterspell": "counter", "ice_block": "ice",
+	# Enemy moves (shown in the intent row).
+	"cave_in": "rocks", "rock_toss": "rocks", "pick_slam": "pick", "twin_slash": "daggers", "knife_flurry": "daggers",
+	"envenom": "daggers", "savage_bite": "claw", "maul": "claw", "stone_slam": "rocks", "crushing_blow": "hammer",
 }
 const TINTS := {
 	"sword": "#cfd3d6", "charge": "#e0a060", "axe": "#cfd3d6", "bleed": "#c0392b", "horn": "#e0b070", "skull": "#ece3cf",
 	"whirl": "#e7c56f", "hammer": "#e7c56f", "heal": "#8fd17f", "scales": "#f0d27a", "sun": "#f5c75a", "halo": "#f8e7a0",
 	"flame": "#ef7b3a", "snow": "#a8d8f0", "barrier": "#9fd3e8", "burst": "#f39a4a", "mana": "#6fa8e8",
 	"missiles": "#c59cf0", "star": "#d6a8ff", "shield": "#d0b58a", "flask": "#e0574a", "magic": "#b48cf0",
+	"fist": "#e3c39c", "tower": "#b9a27a", "holy_bolt": "#f5d76e", "aegis": "#f0d27a", "counter": "#c59cf0",
+	"ice": "#b8e4f5", "rocks": "#a89a8a", "daggers": "#cfd3d6", "pick": "#bfc4c8", "claw": "#ece0c8",
 }
 
 var skill_id := "":
@@ -177,5 +184,67 @@ func _glyph(g: String, c: Vector2, k: float, col: Color) -> void:
 			_poly([Vector2(-0.18, -1.0), Vector2(0.18, -1.0), Vector2(0.18, -0.4), Vector2(0.7, 0.3), Vector2(0.55, 0.9), Vector2(-0.55, 0.9),
 				Vector2(-0.7, 0.3), Vector2(-0.18, -0.4)], Color("#e9e2cf"), c, k)
 			_poly([Vector2(-0.6, 0.35), Vector2(0.6, 0.35), Vector2(0.5, 0.85), Vector2(-0.5, 0.85)], col, c, k)
+		"fist":
+			_poly([Vector2(-0.35, 0.55), Vector2(0.35, 0.55), Vector2(0.3, 1.0), Vector2(-0.3, 1.0)], Color("#8a5a30"), c, k)
+			_poly([Vector2(-0.6, -0.5), Vector2(0.55, -0.5), Vector2(0.72, -0.3), Vector2(0.72, 0.35), Vector2(0.45, 0.62),
+				Vector2(-0.4, 0.62), Vector2(-0.62, 0.35)], col, c, k)
+			for x in [-0.3, 0.05, 0.4]:
+				draw_line(c + Vector2(x, -0.5) * k, c + Vector2(x, -0.12) * k, ink, 1.5, true)
+			_poly([Vector2(-0.62, 0.0), Vector2(0.12, 0.0), Vector2(0.22, 0.16), Vector2(0.1, 0.32), Vector2(-0.62, 0.32)], col.darkened(0.15), c, k)
+			for i in 3:
+				var a := -PI / 4.0 + (i - 1) * 0.45
+				draw_line(c + Vector2(cos(a), sin(a)) * k * 0.95, c + Vector2(cos(a), sin(a)) * k * 1.25, Color("#f6ead0"), 2.0, true)
+		"tower":
+			_poly([Vector2(-0.62, -1.0), Vector2(0.62, -1.0), Vector2(0.62, 0.55), Vector2(0, 1.05), Vector2(-0.62, 0.55)], col, c, k)
+			_poly([Vector2(-0.4, -0.8), Vector2(0.4, -0.8), Vector2(0.4, 0.45), Vector2(0, 0.8), Vector2(-0.4, 0.45)], col.darkened(0.25), c, k)
+			draw_circle(c + Vector2(0, -0.1) * k, k * 0.22, ink)
+			draw_circle(c + Vector2(0, -0.1) * k, k * 0.17, Color("#e7c56f"))
+			for v in [Vector2(-0.5, -0.88), Vector2(0.5, -0.88), Vector2(-0.5, 0.45), Vector2(0.5, 0.45)]:
+				draw_circle(c + v * k, k * 0.07, Color("#e7c56f"))
+		"holy_bolt":
+			_poly([Vector2(0.2, -1.05), Vector2(-0.5, 0.12), Vector2(-0.05, 0.12), Vector2(-0.3, 1.05), Vector2(0.55, -0.22),
+				Vector2(0.1, -0.22), Vector2(0.45, -1.05)], col, c, k)
+		"aegis":
+			_poly([Vector2(-0.75, -0.9), Vector2(0.75, -0.9), Vector2(0.7, 0.2), Vector2(0, 1.0), Vector2(-0.7, 0.2)], col, c, k)
+			_poly([Vector2(-0.1, -0.75), Vector2(0.1, -0.75), Vector2(0.1, 0.65), Vector2(-0.1, 0.65)], Color("#fff4d0"), c, k)
+			_poly([Vector2(-0.5, -0.32), Vector2(0.5, -0.32), Vector2(0.5, -0.12), Vector2(-0.5, -0.12)], Color("#fff4d0"), c, k)
+		"counter":
+			var star: Array = []
+			for i in 8:
+				var a := TAU * i / 8.0 - PI / 2.0
+				star.append(Vector2(cos(a), sin(a)) * (0.55 if i % 2 == 0 else 0.22))
+			_poly(star, Color("#e9d8ff"), c, k)
+			draw_arc(c, k * 0.88, 0, TAU, 30, ink, 6.0, true)
+			draw_arc(c, k * 0.88, 0, TAU, 30, col, 4.0, true)
+			draw_line(c + Vector2(-0.62, -0.62) * k, c + Vector2(0.62, 0.62) * k, ink, 6.0, true)
+			draw_line(c + Vector2(-0.62, -0.62) * k, c + Vector2(0.62, 0.62) * k, col, 4.0, true)
+		"ice":
+			_poly([Vector2(0, -0.95), Vector2(0.82, -0.5), Vector2(0, -0.05), Vector2(-0.82, -0.5)], col.lightened(0.35), c, k)
+			_poly([Vector2(-0.82, -0.5), Vector2(0, -0.05), Vector2(0, 0.98), Vector2(-0.82, 0.52)], col, c, k)
+			_poly([Vector2(0, -0.05), Vector2(0.82, -0.5), Vector2(0.82, 0.52), Vector2(0, 0.98)], col.darkened(0.2), c, k)
+			draw_line(c + Vector2(-0.55, -0.1) * k, c + Vector2(-0.3, 0.45) * k, Color(1, 1, 1, 0.7), 1.5, true)
+		"rocks":
+			_poly([Vector2(-0.95, 0.95), Vector2(-0.75, 0.3), Vector2(-0.15, 0.18), Vector2(0.2, 0.6), Vector2(0.1, 0.98)], col, c, k)
+			_poly([Vector2(0.1, 0.98), Vector2(0.3, 0.4), Vector2(0.8, 0.32), Vector2(0.98, 0.95)], col.darkened(0.15), c, k)
+			_poly([Vector2(-0.25, -0.92), Vector2(0.2, -1.02), Vector2(0.38, -0.62), Vector2(0.02, -0.45), Vector2(-0.3, -0.58)], col.lightened(0.12), c, k)
+			for x in [-0.45, 0.55]:
+				draw_line(c + Vector2(x, -0.75) * k, c + Vector2(x, -0.2) * k, Color(col, 0.7), 2.0, true)
+		"daggers":
+			for a in [-0.6, 0.6]:
+				_poly(_rot([Vector2(-0.09, 0.25), Vector2(-0.09, -0.85), Vector2(0, -1.0), Vector2(0.09, -0.85), Vector2(0.09, 0.25)], a), col, c, k)
+				_poly(_rot([Vector2(-0.3, 0.25), Vector2(0.3, 0.25), Vector2(0.3, 0.37), Vector2(-0.3, 0.37)], a), Color("#c9a24f"), c, k)
+				_poly(_rot([Vector2(-0.07, 0.37), Vector2(0.07, 0.37), Vector2(0.07, 0.85), Vector2(-0.07, 0.85)], a), Color("#6b4a2a"), c, k)
+		"pick":
+			_poly(_rot([Vector2(-0.07, -0.55), Vector2(0.07, -0.55), Vector2(0.07, 1.05), Vector2(-0.07, 1.05)], 0.5), Color("#8a5a30"), c, k)
+			_poly(_rot([Vector2(-0.95, -0.35), Vector2(-0.3, -0.72), Vector2(0.3, -0.72), Vector2(0.95, -0.35), Vector2(0.3, -0.55),
+				Vector2(-0.3, -0.55)], 0.5), col, c, k)
+		"claw":
+			for i in 3:
+				var x := -0.75 + 0.5 * i
+				_poly([Vector2(x - 0.08, -0.95), Vector2(x + 0.08, -0.95), Vector2(x + 0.42, 0.9), Vector2(x + 0.3, 0.98)], col, c, k)
 		_:
 			draw_circle(c, k * 0.6, col)
+
+
+static func _rot(pts: Array, a: float) -> Array:
+	return pts.map(func(v): return (v as Vector2).rotated(a))
