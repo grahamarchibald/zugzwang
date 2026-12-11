@@ -52,7 +52,7 @@ func _run() -> void:
 				break
 	game.character = c
 	c.map_id = "millbrook"
-	c.map_pos = Vector2(17.5, 13.62)
+	c.map_pos = Vector2(24.5, 23.62)
 	game.arrived = false
 	change_scene_to_file(WORLD)
 	await _frames(12)

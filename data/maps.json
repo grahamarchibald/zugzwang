@@ -15,6 +15,11 @@
     "T": "tree (blocks)",
     "Y": "cypress (blocks)",
     "B": "bush (blocks)",
+    "s": "sea (blocks)",
+    "q": "quay flagstones",
+    "p": "pier planks",
+    "r": "retaining wall (blocks)",
+    "n": "stone stairs",
     "f": "cave floor",
     "X": "cave wall (blocks)",
     "k": "crypt floor",
@@ -246,7 +251,7 @@
           "to": "millbrook",
           "arrive": [
             1,
-            12
+            15
           ],
           "label": "Millbrook",
           "requires": [
@@ -589,117 +594,228 @@
       "zone": "thornvale",
       "scene": "town",
       "rows": [
-        "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT~~TTTTTTT",
-        "T......,...,...........,.....,.~~......T",
-        "T..............................~~.....YT",
-        "T..............................~~..Y.,.T",
-        "T.,.,.........................,~~,....,T",
-        "T..............................~~..T...T",
-        "T..............................~~T.....T",
-        "TT.............................~~.Y....T",
-        "T...B........#############.....~~....Y.T",
-        "TB.......,..,#############.....~~.Y....T",
-        "T..,.........#############.Y...~~......T",
-        "T....B.......#############.....~~......T",
-        "=============#############=====bb=======",
-        "=============#############=====bb=======",
-        "T,...........#############.....~~.Y...,T",
-        "T............#############.....~~.,....T",
-        "T...................==.........~~......T",
-        "T...................==.........~~.,....T",
-        "T..................Y==.........~~......T",
-        "T........,..........==.........~~.....TT",
-        "T.wwwwwwwww.........==.........~~....,.T",
-        "T.wwwwwwwww.........==T........~~,.....T",
-        "T.wwwwwwwww.....B..T==.........~~.YT...T",
-        "T.wwwwwwwww.........==.B.......~~T..,..T",
-        "T,,.................==.,.YB..T.~~.,....T",
-        "TTTTTTTTTTTTTTTTTTTT==TTTTTTTTT~~TTTTTTT"
+        "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT~~TTTTTTTTTT",
+        "T........................,..............~~..T.Y.T.TT",
+        "T.wwwwwwwwww.................,........B.~~TTY..T,TTT",
+        "T.wwwwwwwwww............................~~.T,T.T.T.T",
+        "T.wwwwwwwwww............................~~......T..T",
+        "T.wwwwwwwwww.................Y........,.~~...Y...TTT",
+        "T.wwwwwwwwww.................B..........~~.......YTT",
+        "T.wwwwwwwwww.......###########======....~~.........T",
+        "T......Y.....======###########======....~~.......Y.T",
+        "T........,..,======###########..........~~Y...T.T..T",
+        "T..rrrrrrrrrrnnrrrrrrrrnnnrrrrrrrrrrrrrr~~T,TT,TT.YT",
+        "T..rrrrrrrrrrnnrrrrrrrrnnnrrrrrrrrrrrrrr~~T..T.....T",
+        "T................#################,....,~~Y..T.YYT,T",
+        "T................#################.....,~~YT,.T....T",
+        "T................#################.....,~~.........T",
+        "=================#################======bb==========",
+        "=================#################======bb==========",
+        "T==..............#################......~~...==..B.T",
+        "T==..............#################......~~...==....T",
+        "T==..............#################......~~T..==....T",
+        "T==rrrrrrrrrrrrrrrrrrrrnnnrrrrrrrrrrrrrr~~...==....T",
+        "T==rrrrrrrrrrrrrrrrrrrrnnnrrrrrrrrrrrrrr~~.........T",
+        "T==qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq~~:........T",
+        "T==qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq~~:..==....T",
+        "T==qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq~~:.,==....T",
+        "T==qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq~~:......,.T",
+        "T==qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq~~:.......,T",
+        "T==::::::sssppsssssssssppsssssssssssppssss:........T",
+        "T==::::::sssppsssssssssppsssssssssssppssss::.B.....T",
+        "T==::::::sssppsssssssssppsssssssssssppssss::......,T",
+        "T==::::::sssppsssssssssppssssssqqqqqqqqqqqq:.,,...BT",
+        "T==::::::sssppsssssssssppssssssqqqqqqqqqqqq:.....B.T",
+        "T==::::::ssssssssssssssppsssssssssssssssss^^^^^^^^^^",
+        "T===:::::sssssssssssssssssssssssssssssssssssssssssss",
+        "T===:::::sssssssssssssssssssssssssssssssssssssssssss",
+        "T===:::::sssssssssssssssssssssssssssssssssssssssssss"
       ],
       "spawn": [
         1,
-        12
+        15
       ],
       "props": [
         {
           "kind": "hall",
           "at": [
-            16,
+            21,
             3
           ],
           "w": 7,
+          "h": 4,
+          "lit": true,
+          "roof": "#4e5a74"
+        },
+        {
+          "kind": "chapel",
+          "at": [
+            31,
+            2
+          ],
+          "w": 5,
           "h": 4,
           "lit": true
         },
         {
           "kind": "house",
           "at": [
-            7,
-            4
+            14,
+            3
           ],
           "w": 5,
           "h": 3,
           "lit": true,
-          "sign": "The Crooked Kettle"
+          "roof": "#4e5a74"
         },
         {
-          "kind": "house",
+          "kind": "fence",
           "at": [
-            25,
+            2,
+            8
+          ],
+          "to": [
+            10,
+            8
+          ]
+        },
+        {
+          "kind": "scarecrow",
+          "at": [
+            6,
+            4
+          ]
+        },
+        {
+          "kind": "haystack",
+          "at": [
+            10,
             3
-          ],
-          "w": 4,
-          "h": 3
+          ]
         },
         {
-          "kind": "house",
+          "kind": "cypress",
           "at": [
-            5,
-            15
-          ],
-          "w": 4,
-          "h": 3,
-          "roof": "#94401f"
+            37,
+            7
+          ]
         },
         {
-          "kind": "house",
+          "kind": "cypress",
           "at": [
-            12,
-            18
-          ],
-          "w": 4,
-          "h": 3
+            37,
+            4
+          ]
+        },
+        {
+          "kind": "cypress",
+          "at": [
+            29,
+            4
+          ]
+        },
+        {
+          "kind": "lantern",
+          "at": [
+            19,
+            7
+          ]
+        },
+        {
+          "kind": "lantern",
+          "at": [
+            29,
+            7
+          ]
+        },
+        {
+          "kind": "banner",
+          "at": [
+            20,
+            6
+          ]
+        },
+        {
+          "kind": "banner",
+          "at": [
+            28,
+            6
+          ]
         },
         {
           "kind": "house",
           "at": [
             2,
-            16
-          ],
-          "w": 3,
-          "h": 3,
-          "roof": "#94401f"
-        },
-        {
-          "kind": "mill",
-          "at": [
-            25,
-            18
+            12
           ],
           "w": 4,
-          "h": 3
+          "h": 3,
+          "roof": "#a8553a"
+        },
+        {
+          "kind": "house",
+          "at": [
+            8,
+            12
+          ],
+          "w": 5,
+          "h": 3,
+          "lit": true,
+          "roof": "#4e5a74"
+        },
+        {
+          "kind": "house",
+          "at": [
+            4,
+            17
+          ],
+          "w": 4,
+          "h": 3,
+          "roof": "#4e5a74"
+        },
+        {
+          "kind": "house",
+          "at": [
+            10,
+            17
+          ],
+          "w": 4,
+          "h": 3,
+          "roof": "#a8553a"
+        },
+        {
+          "kind": "house",
+          "at": [
+            35,
+            12
+          ],
+          "w": 4,
+          "h": 3,
+          "lit": true,
+          "roof": "#a8553a",
+          "sign": "Wardens"
+        },
+        {
+          "kind": "house",
+          "at": [
+            35,
+            17
+          ],
+          "w": 4,
+          "h": 3,
+          "roof": "#4e5a74"
         },
         {
           "kind": "well",
           "at": [
-            19,
-            12
+            21,
+            17
           ]
         },
         {
           "kind": "stall",
           "at": [
-            14,
+            18,
             13
           ],
           "color": "#b5532c"
@@ -707,81 +823,334 @@
         {
           "kind": "stall",
           "at": [
-            23,
+            28,
             13
           ],
           "color": "#3d6b9a"
         },
         {
-          "kind": "lantern",
+          "kind": "stall",
           "at": [
-            13,
-            9
-          ]
-        },
-        {
-          "kind": "lantern",
-          "at": [
-            25,
-            9
-          ]
-        },
-        {
-          "kind": "fence",
-          "at": [
-            1,
-            19
+            29,
+            18
           ],
-          "to": [
-            11,
+          "color": "#c9a24f"
+        },
+        {
+          "kind": "casks",
+          "at": [
+            32,
+            13
+          ]
+        },
+        {
+          "kind": "crates",
+          "at": [
+            17,
+            18
+          ]
+        },
+        {
+          "kind": "lantern",
+          "at": [
+            17,
+            12
+          ]
+        },
+        {
+          "kind": "lantern",
+          "at": [
+            33,
+            12
+          ]
+        },
+        {
+          "kind": "lantern",
+          "at": [
+            22,
             19
           ]
         },
         {
-          "kind": "haystack",
+          "kind": "lantern",
           "at": [
-            10,
-            22
+            26,
+            19
           ]
         },
         {
-          "kind": "scarecrow",
+          "kind": "banner",
           "at": [
-            6,
-            22
+            34,
+            14
           ]
         },
         {
           "kind": "sign",
           "at": [
-            2,
-            11
+            1,
+            14
           ],
           "text": "West: Ashford Priory"
         },
         {
           "kind": "sign",
           "at": [
-            22,
-            23
+            49,
+            14
           ],
-          "text": "South: Lantern Wood"
+          "text": "East: the Dustreach"
+        },
+        {
+          "kind": "house",
+          "at": [
+            4,
+            22
+          ],
+          "w": 6,
+          "h": 3,
+          "lit": true,
+          "roof": "#a8553a",
+          "sign": "The Crooked Kettle"
+        },
+        {
+          "kind": "warehouse",
+          "at": [
+            13,
+            22
+          ],
+          "w": 6,
+          "h": 3,
+          "roof": "#4e5a74"
+        },
+        {
+          "kind": "house",
+          "at": [
+            28,
+            22
+          ],
+          "w": 5,
+          "h": 3,
+          "lit": true,
+          "roof": "#4e5a74",
+          "sign": "Harbourmaster"
+        },
+        {
+          "kind": "mill",
+          "at": [
+            36,
+            22
+          ],
+          "w": 4,
+          "h": 3,
+          "roof": "#a8553a"
+        },
+        {
+          "kind": "crates",
+          "at": [
+            20,
+            23
+          ]
+        },
+        {
+          "kind": "casks",
+          "at": [
+            19,
+            22
+          ]
+        },
+        {
+          "kind": "casks",
+          "at": [
+            33,
+            23
+          ]
+        },
+        {
+          "kind": "nets",
+          "at": [
+            10,
+            26
+          ]
+        },
+        {
+          "kind": "nets",
+          "at": [
+            26,
+            26
+          ]
+        },
+        {
+          "kind": "bollard",
+          "at": [
+            16,
+            26
+          ]
+        },
+        {
+          "kind": "bollard",
+          "at": [
+            20,
+            26
+          ]
+        },
+        {
+          "kind": "bollard",
+          "at": [
+            30,
+            26
+          ]
+        },
+        {
+          "kind": "bollard",
+          "at": [
+            34,
+            31
+          ]
+        },
+        {
+          "kind": "bollard",
+          "at": [
+            39,
+            31
+          ]
+        },
+        {
+          "kind": "lantern",
+          "at": [
+            11,
+            25
+          ]
+        },
+        {
+          "kind": "lantern",
+          "at": [
+            22,
+            25
+          ]
+        },
+        {
+          "kind": "lantern",
+          "at": [
+            26,
+            25
+          ]
+        },
+        {
+          "kind": "lantern",
+          "at": [
+            34,
+            25
+          ]
+        },
+        {
+          "kind": "lantern",
+          "at": [
+            24,
+            32
+          ]
+        },
+        {
+          "kind": "ship",
+          "at": [
+            16,
+            29
+          ],
+          "w": 5,
+          "h": 2
+        },
+        {
+          "kind": "boat",
+          "at": [
+            11,
+            29
+          ]
+        },
+        {
+          "kind": "boat",
+          "at": [
+            26,
+            28
+          ]
+        },
+        {
+          "kind": "boat",
+          "at": [
+            35,
+            28
+          ]
+        },
+        {
+          "kind": "boat",
+          "at": [
+            7,
+            31
+          ],
+          "beached": true
+        },
+        {
+          "kind": "tower",
+          "at": [
+            31,
+            30
+          ],
+          "w": 2,
+          "h": 2,
+          "lit": true,
+          "roof": "#4e5a74"
+        },
+        {
+          "kind": "lighthouse",
+          "at": [
+            47,
+            25
+          ],
+          "w": 2,
+          "h": 2
+        },
+        {
+          "kind": "rock",
+          "at": [
+            44,
+            28
+          ]
+        },
+        {
+          "kind": "rock",
+          "at": [
+            50,
+            30
+          ]
         },
         {
           "kind": "sign",
           "at": [
-            37,
-            11
+            3,
+            32
           ],
-          "text": "East: the Dustreach"
+          "text": "South: Lantern Wood"
+        },
+        {
+          "kind": "gulls",
+          "at": [
+            19,
+            28
+          ]
+        },
+        {
+          "kind": "gulls",
+          "at": [
+            38,
+            33
+          ]
         }
       ],
       "npcs": [
         {
           "speaker": "maren",
           "at": [
-            19,
-            9
+            22,
+            8
           ],
           "facing": "down",
           "look": {
@@ -798,8 +1167,8 @@
         {
           "speaker": "tull",
           "at": [
-            11,
-            21
+            12,
+            5
           ],
           "facing": "left",
           "look": {
@@ -817,10 +1186,10 @@
         {
           "speaker": "hale",
           "at": [
-            23,
-            10
+            33,
+            16
           ],
-          "facing": "down",
+          "facing": "left",
           "look": {
             "armor": "plate",
             "body": "#7d8790",
@@ -843,8 +1212,8 @@
         {
           "name": "Innkeeper Bram",
           "at": [
-            9,
-            8
+            8,
+            25
           ],
           "facing": "down",
           "look": {
@@ -862,7 +1231,7 @@
         {
           "name": "Trader Ilse",
           "at": [
-            15,
+            19,
             14
           ],
           "facing": "down",
@@ -880,10 +1249,10 @@
         {
           "name": "Miller Dob",
           "at": [
-            27,
-            22
+            38,
+            25
           ],
-          "facing": "left",
+          "facing": "up",
           "look": {
             "armor": "leather",
             "body": "#5a6a4a",
@@ -892,7 +1261,48 @@
             "hair": "#2a1d14"
           },
           "chatter": [
-            "The wheel turns, but there's nothing to grind. Strange times."
+            "The tide turns the wheel, but there's nothing to grind. Strange times."
+          ]
+        },
+        {
+          "name": "Harbourmaster Oona",
+          "at": [
+            30,
+            25
+          ],
+          "facing": "down",
+          "look": {
+            "armor": "plate",
+            "body": "#3d5a6a",
+            "trim": "#c9a24f",
+            "helm": "scarf",
+            "main": "",
+            "off": "",
+            "off_color": "#3d6b9a",
+            "skin": "#c99872",
+            "hair": "#2a1d14"
+          },
+          "chatter": [
+            "Fish come in, grain doesn't. I've never seen the granary this empty with the boats this full."
+          ]
+        },
+        {
+          "name": "Fisher Pell",
+          "at": [
+            12,
+            30
+          ],
+          "facing": "left",
+          "look": {
+            "armor": "leather",
+            "body": "#4a5a6a",
+            "trim": "#a08050",
+            "skin": "#9a6a46",
+            "hair": "#2a1d14",
+            "helm": "straw"
+          },
+          "chatter": [
+            "Cod's running. Gulls know it, I know it, and now you know it."
           ]
         }
       ],
@@ -900,7 +1310,7 @@
         {
           "at": [
             0,
-            12
+            15
           ],
           "w": 1,
           "h": 2,
@@ -913,8 +1323,8 @@
         },
         {
           "at": [
-            20,
-            25
+            1,
+            35
           ],
           "w": 2,
           "h": 1,
@@ -931,8 +1341,8 @@
         },
         {
           "at": [
-            39,
-            12
+            51,
+            15
           ],
           "w": 1,
           "h": 2,
@@ -1078,8 +1488,8 @@
           "h": 1,
           "to": "millbrook",
           "arrive": [
-            20,
-            23
+            2,
+            34
           ],
           "label": "Millbrook"
         }
@@ -1314,8 +1724,8 @@
           "h": 2,
           "to": "millbrook",
           "arrive": [
-            38,
-            12
+            50,
+            15
           ],
           "label": "Millbrook"
         },

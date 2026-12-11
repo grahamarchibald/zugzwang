@@ -94,7 +94,7 @@ maps["ashford"] = {
     "exits": [
         {"at": [5, 0], "w": 2, "h": 1, "to": "quarry", "arrive": [5, 20], "label": "Old Quarry", "requires": ["q_priory"],
          "locked": "Hale wants you at the Priory until the thief is dealt with."},
-        {"at": [33, 13], "w": 1, "h": 3, "to": "millbrook", "arrive": [1, 12], "label": "Millbrook", "requires": ["q_hollowdeep"],
+        {"at": [33, 13], "w": 1, "h": 3, "to": "millbrook", "arrive": [1, 15], "label": "Millbrook", "requires": ["q_hollowdeep"],
          "locked": "The road to Millbrook can wait. The Burrowkin trouble comes first."},
     ],
     "roamers": [
@@ -162,60 +162,119 @@ maps["hollowdeep"] = {
 }
 
 # ------------------------------------------------------------------ Millbrook
+# A harbour town on three terraces where the brook meets the sea: the Reeve's hall and the chapel up top, the
+# market in the middle, the quay, piers and tidal mill at the bottom. Retaining walls (r) with stairs (n) between.
 r = random.Random(14)
-g = Grid(40, 26)
-g.border('T', gaps=[(0, 12, 1, 2, '='), (20, 25, 2, 1, '='), (39, 12, 1, 2, '=')])
-g.rect(31, 0, 2, 26, '~')                       # river
-g.rect(31, 12, 2, 2, 'b')                       # bridge
-g.rect(13, 8, 13, 8, '#')                       # plaza
-g.path([(0, 12), (13, 12)]); g.path([(26, 12), (39, 12)])
-g.path([(20, 16), (20, 24)])
-g.rect(2, 20, 9, 4, 'w')                        # Tull's barley
-g.scatter(1, 1, 29, 24, ['T', 'Y', 'B'], 0.04, r)
-g.scatter(33, 1, 6, 24, ['T', 'Y'], 0.15, r)
-g.scatter(1, 1, 38, 24, [','], 0.05, r)
-for (x, y, w, h) in [(16, 3, 7, 4), (7, 4, 5, 3), (25, 3, 4, 3), (5, 15, 4, 3), (12, 18, 4, 3), (25, 18, 4, 3), (2, 16, 3, 3)]:
-    g.rect(x - 1, y - 1, w + 2, h + 2, '.')
-g.rect(13, 8, 13, 8, '#'); g.rect(0, 12, 13, 2, '='); g.rect(26, 12, 5, 2, '='); g.rect(33, 12, 7, 2, '='); g.rect(20, 16, 2, 10, '=')
-g.rect(31, 12, 2, 2, 'b')
+g = Grid(52, 36)
+g.rect(0, 0, 52, 1, 'T'); g.rect(0, 0, 1, 36, 'T')
+g.rect(51, 0, 1, 15, 'T')
+g.scatter(1, 1, 38, 9, ['T', 'Y', 'B'], 0.05, r)
+g.scatter(42, 1, 9, 13, ['T', 'T', 'Y'], 0.32, r)
+g.scatter(42, 17, 9, 6, ['T', 'Y', 'B'], 0.12, r)
+g.scatter(1, 1, 50, 34, [','], 0.04, r)
+# Upper terrace: Tull's barley, the manor, the Reeve's hall and its court, the chapel.
+g.rect(2, 2, 10, 6, 'w')
+g.rect(13, 2, 7, 5, '.'); g.rect(20, 2, 9, 5, '.'); g.rect(30, 1, 7, 6, '.')
+g.rect(19, 7, 11, 3, '#')                       # hall court
+g.rect(13, 8, 6, 2, '='); g.rect(30, 7, 6, 2, '=')
+# The brook, from the hills to the sea.
+g.rect(40, 0, 2, 27, '~')
+# Retaining walls between the terraces, with stairs.
+g.rect(3, 10, 37, 2, 'r'); g.rect(13, 10, 2, 2, 'n'); g.rect(23, 10, 3, 2, 'n')
+g.rect(3, 20, 37, 2, 'r'); g.rect(23, 20, 3, 2, 'n')
+g.rect(1, 10, 2, 2, '.')
+# Middle terrace: the road, the market square, houses.
+for (x, y, w, h) in [(2, 12, 4, 3), (8, 12, 5, 3), (4, 17, 4, 3), (10, 17, 4, 3), (35, 12, 4, 3), (35, 17, 4, 3)]:
+    g.rect(x, y, w, h, '.')
+g.rect(17, 12, 17, 8, '#')                      # market square
+g.rect(0, 15, 17, 2, '='); g.rect(34, 15, 6, 2, '='); g.rect(42, 15, 10, 2, '=')
+g.rect(40, 15, 2, 2, 'b')
+g.rect(45, 17, 2, 7, '=')                       # down to the headland
+# The shore road down the west side to Lantern Wood.
+g.rect(1, 15, 2, 21, '=')
+# Harbour: the quay, the beach, the sea, the headland, the mole, the piers.
+g.rect(3, 22, 37, 5, 'q')
+g.rect(9, 27, 43, 9, 's')
+g.rect(3, 27, 6, 9, ':'); g.rect(3, 33, 1, 3, '='); g.set(4, 35, ':')
+g.rect(42, 21, 10, 12, '.'); g.rect(42, 22, 1, 6, ':'); g.rect(40, 27, 2, 1, 's')
+g.scatter(43, 24, 8, 8, ['B', ','], 0.12, r)
+g.rect(42, 32, 10, 1, '^')                      # headland cliff
+g.rect(42, 28, 2, 2, ':'); g.rect(43, 30, 1, 2, ':')
+g.rect(31, 30, 12, 2, 'q')                      # the mole
+g.rect(12, 27, 2, 5, 'p'); g.rect(23, 27, 2, 6, 'p'); g.rect(36, 27, 2, 3, 'p')
+g.rect(45, 23, 2, 2, '=')
+g.rect(51, 17, 1, 15, 'T')
 maps["millbrook"] = {
-    "name": "Millbrook", "zone": "thornvale", "scene": "town", "rows": g.rows(), "spawn": [1, 12],
+    "name": "Millbrook", "zone": "thornvale", "scene": "town", "rows": g.rows(), "spawn": [1, 15],
     "props": [
-        {"kind": "hall", "at": [16, 3], "w": 7, "h": 4, "lit": True},
-        {"kind": "house", "at": [7, 4], "w": 5, "h": 3, "lit": True, "sign": "The Crooked Kettle"},
-        {"kind": "house", "at": [25, 3], "w": 4, "h": 3},
-        {"kind": "house", "at": [5, 15], "w": 4, "h": 3, "roof": "#94401f"},
-        {"kind": "house", "at": [12, 18], "w": 4, "h": 3},
-        {"kind": "house", "at": [2, 16], "w": 3, "h": 3, "roof": "#94401f"},
-        {"kind": "mill", "at": [25, 18], "w": 4, "h": 3},
-        {"kind": "well", "at": [19, 12]},
-        {"kind": "stall", "at": [14, 13], "color": "#b5532c"}, {"kind": "stall", "at": [23, 13], "color": "#3d6b9a"},
-        {"kind": "lantern", "at": [13, 9]}, {"kind": "lantern", "at": [25, 9]},
-        {"kind": "fence", "at": [1, 19], "to": [11, 19]},
-        {"kind": "haystack", "at": [10, 22]}, {"kind": "scarecrow", "at": [6, 22]},
-        {"kind": "sign", "at": [2, 11], "text": "West: Ashford Priory"},
-        {"kind": "sign", "at": [22, 23], "text": "South: Lantern Wood"},
-        {"kind": "sign", "at": [37, 11], "text": "East: the Dustreach"},
+        # Upper terrace
+        {"kind": "hall", "at": [21, 3], "w": 7, "h": 4, "lit": True, "roof": "#4e5a74"},
+        {"kind": "chapel", "at": [31, 2], "w": 5, "h": 4, "lit": True},
+        {"kind": "house", "at": [14, 3], "w": 5, "h": 3, "lit": True, "roof": "#4e5a74"},
+        {"kind": "fence", "at": [2, 8], "to": [10, 8]},
+        {"kind": "scarecrow", "at": [6, 4]}, {"kind": "haystack", "at": [10, 3]},
+        {"kind": "cypress", "at": [37, 7]}, {"kind": "cypress", "at": [37, 4]}, {"kind": "cypress", "at": [29, 4]},
+        {"kind": "lantern", "at": [19, 7]}, {"kind": "lantern", "at": [29, 7]},
+        {"kind": "banner", "at": [20, 6]}, {"kind": "banner", "at": [28, 6]},
+        # Middle terrace
+        {"kind": "house", "at": [2, 12], "w": 4, "h": 3, "roof": "#a8553a"},
+        {"kind": "house", "at": [8, 12], "w": 5, "h": 3, "lit": True, "roof": "#4e5a74"},
+        {"kind": "house", "at": [4, 17], "w": 4, "h": 3, "roof": "#4e5a74"},
+        {"kind": "house", "at": [10, 17], "w": 4, "h": 3, "roof": "#a8553a"},
+        {"kind": "house", "at": [35, 12], "w": 4, "h": 3, "lit": True, "roof": "#a8553a", "sign": "Wardens"},
+        {"kind": "house", "at": [35, 17], "w": 4, "h": 3, "roof": "#4e5a74"},
+        {"kind": "well", "at": [21, 17]},
+        {"kind": "stall", "at": [18, 13], "color": "#b5532c"}, {"kind": "stall", "at": [28, 13], "color": "#3d6b9a"},
+        {"kind": "stall", "at": [29, 18], "color": "#c9a24f"},
+        {"kind": "casks", "at": [32, 13]}, {"kind": "crates", "at": [17, 18]},
+        {"kind": "lantern", "at": [17, 12]}, {"kind": "lantern", "at": [33, 12]},
+        {"kind": "lantern", "at": [22, 19]}, {"kind": "lantern", "at": [26, 19]},
+        {"kind": "banner", "at": [34, 14]},
+        {"kind": "sign", "at": [1, 14], "text": "West: Ashford Priory"},
+        {"kind": "sign", "at": [49, 14], "text": "East: the Dustreach"},
+        # Harbour
+        {"kind": "house", "at": [4, 22], "w": 6, "h": 3, "lit": True, "roof": "#a8553a", "sign": "The Crooked Kettle"},
+        {"kind": "warehouse", "at": [13, 22], "w": 6, "h": 3, "roof": "#4e5a74"},
+        {"kind": "house", "at": [28, 22], "w": 5, "h": 3, "lit": True, "roof": "#4e5a74", "sign": "Harbourmaster"},
+        {"kind": "mill", "at": [36, 22], "w": 4, "h": 3, "roof": "#a8553a"},
+        {"kind": "crates", "at": [20, 23]}, {"kind": "casks", "at": [19, 22]}, {"kind": "casks", "at": [33, 23]},
+        {"kind": "nets", "at": [10, 26]}, {"kind": "nets", "at": [26, 26]},
+        {"kind": "bollard", "at": [16, 26]}, {"kind": "bollard", "at": [20, 26]}, {"kind": "bollard", "at": [30, 26]},
+        {"kind": "bollard", "at": [34, 31]}, {"kind": "bollard", "at": [39, 31]},
+        {"kind": "lantern", "at": [11, 25]}, {"kind": "lantern", "at": [22, 25]}, {"kind": "lantern", "at": [26, 25]},
+        {"kind": "lantern", "at": [34, 25]}, {"kind": "lantern", "at": [24, 32]},
+        {"kind": "ship", "at": [16, 29], "w": 5, "h": 2},
+        {"kind": "boat", "at": [11, 29]}, {"kind": "boat", "at": [26, 28]}, {"kind": "boat", "at": [35, 28]},
+        {"kind": "boat", "at": [7, 31], "beached": True},
+        {"kind": "tower", "at": [31, 30], "w": 2, "h": 2, "lit": True, "roof": "#4e5a74"},
+        {"kind": "lighthouse", "at": [47, 25], "w": 2, "h": 2},
+        {"kind": "rock", "at": [44, 28]}, {"kind": "rock", "at": [50, 30]},
+        {"kind": "sign", "at": [3, 32], "text": "South: Lantern Wood"},
+        {"kind": "gulls", "at": [19, 28]}, {"kind": "gulls", "at": [38, 33]},
     ],
     "npcs": [
-        {"speaker": "maren", "at": [19, 9], "facing": "down", "look": MAREN,
+        {"speaker": "maren", "at": [22, 8], "facing": "down", "look": MAREN,
          "chatter": ["Millbrook doesn't run itself, {name}. Mostly it runs me."]},
-        {"speaker": "tull", "at": [11, 21], "facing": "left", "look": TULL,
+        {"speaker": "tull", "at": [12, 5], "facing": "left", "look": TULL,
          "chatter": ["The barley knows when it's looked after. So does a man."]},
-        {"speaker": "hale", "at": [23, 10], "facing": "down", "look": HALE, "requires": ["q_report"],
+        {"speaker": "hale", "at": [33, 16], "facing": "left", "look": HALE, "requires": ["q_report"],
          "chatter": ["Half my Wardens are out on the road. The other half are pretending not to be in the inn."]},
-        {"name": "Innkeeper Bram", "at": [9, 8], "facing": "down", "look": INNKEEP,
+        {"name": "Innkeeper Bram", "at": [8, 25], "facing": "down", "look": INNKEEP,
          "chatter": ["Rooms are cheap, the stew is cheaper. Don't ask what's in it, it's a Kettle tradition."]},
-        {"name": "Trader Ilse", "at": [15, 14], "facing": "down", "look": VILLAGER_A,
+        {"name": "Trader Ilse", "at": [19, 14], "facing": "down", "look": VILLAGER_A,
          "chatter": ["No grain's come from the Dustreach in a month. Prices are climbing like ivy."]},
-        {"name": "Miller Dob", "at": [27, 22], "facing": "left", "look": VILLAGER_B,
-         "chatter": ["The wheel turns, but there's nothing to grind. Strange times."]},
+        {"name": "Miller Dob", "at": [38, 25], "facing": "up", "look": VILLAGER_B,
+         "chatter": ["The tide turns the wheel, but there's nothing to grind. Strange times."]},
+        {"name": "Harbourmaster Oona", "at": [30, 25], "facing": "down", "look": WARDEN | {"helm": "scarf", "body": "#3d5a6a", "trim": "#c9a24f", "main": "", "off": ""},
+         "chatter": ["Fish come in, grain doesn't. I've never seen the granary this empty with the boats this full."]},
+        {"name": "Fisher Pell", "at": [12, 30], "facing": "left", "look": VILLAGER_B | {"body": "#4a5a6a", "helm": "straw"},
+         "chatter": ["Cod's running. Gulls know it, I know it, and now you know it."]},
     ],
     "exits": [
-        {"at": [0, 12], "w": 1, "h": 2, "to": "ashford", "arrive": [32, 14], "label": "Ashford Priory"},
-        {"at": [20, 25], "w": 2, "h": 1, "to": "lanternwood", "arrive": [16, 1], "label": "Lantern Wood", "requires": ["q_report"],
+        {"at": [0, 15], "w": 1, "h": 2, "to": "ashford", "arrive": [32, 14], "label": "Ashford Priory"},
+        {"at": [1, 35], "w": 2, "h": 1, "to": "lanternwood", "arrive": [16, 1], "label": "Lantern Wood", "requires": ["q_report"],
          "locked": "Speak with Reeve Maren Ashby before heading into Lantern Wood."},
-        {"at": [39, 12], "w": 1, "h": 2, "to": "greyfield", "arrive": [1, 11], "label": "The Dustreach", "requires": ["q_road_east"],
+        {"at": [51, 15], "w": 1, "h": 2, "to": "greyfield", "arrive": [1, 11], "label": "The Dustreach", "requires": ["q_road_east"],
          "locked": "The east road is closed. Maren's Wardens are turning travellers back."},
     ],
     "roamers": [],
@@ -244,7 +303,7 @@ maps["lanternwood"] = {
         {"kind": "sign", "at": [18, 2], "text": "North: Millbrook"},
     ],
     "npcs": [],
-    "exits": [{"at": [15, 0], "w": 3, "h": 1, "to": "millbrook", "arrive": [20, 23], "label": "Millbrook"}],
+    "exits": [{"at": [15, 0], "w": 3, "h": 1, "to": "millbrook", "arrive": [2, 34], "label": "Millbrook"}],
     "roamers": [
         {"enemy": "bandit_thug", "level": 3, "at": [20, 20], "radius": 2, "requires": ["q_report"]},
         {"enemy": "grey_wolf", "level": 3, "at": [8, 4], "radius": 3, "requires": ["q_report"]},
@@ -288,7 +347,7 @@ maps["greyfield"] = {
          "chatter": ["Edda put me to work mending fences. It's more than I deserved."]},
     ],
     "exits": [
-        {"at": [0, 11], "w": 1, "h": 2, "to": "millbrook", "arrive": [38, 12], "label": "Millbrook"},
+        {"at": [0, 11], "w": 1, "h": 2, "to": "millbrook", "arrive": [50, 15], "label": "Millbrook"},
         {"at": [35, 11], "w": 1, "h": 2, "to": "sunken_hollow", "arrive": [1, 10], "label": "Sunken Hollow", "requires": ["q_raiders"],
          "locked": "Edda needs you at the steading. The ruins can wait a little longer."},
     ],
@@ -350,7 +409,8 @@ maps["choir_crypt"] = {
 legend = {
     ".": "grass", ",": "flowers", "\"": "bracken", "=": "path", "#": "cobbles", ":": "sand", "w": "wheat", "d": "dry grass",
     "~": "water (blocks)", "b": "bridge / ford", "^": "cliff (blocks)", "T": "tree (blocks)", "Y": "cypress (blocks)",
-    "B": "bush (blocks)", "f": "cave floor", "X": "cave wall (blocks)", "k": "crypt floor", "W": "crypt wall (blocks)",
+    "B": "bush (blocks)", "s": "sea (blocks)", "q": "quay flagstones", "p": "pier planks", "r": "retaining wall (blocks)",
+    "n": "stone stairs", "f": "cave floor", "X": "cave wall (blocks)", "k": "crypt floor", "W": "crypt wall (blocks)",
 }
 out = collections.OrderedDict([("tile", 48), ("legend", legend), ("maps", maps)])
 # Compact JSON: rows one per line, everything else pretty.

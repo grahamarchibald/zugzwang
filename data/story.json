@@ -54,7 +54,7 @@
           "id": "thornvale",
           "name": "Thornvale",
           "levels": "1-5",
-          "description": "A green valley of orchards and old oaks. The Vale Wardens keep the peace from Ashford Priory, and the village of Millbrook sits at the crossroads.",
+          "description": "A green valley of orchards and old oaks. The Vale Wardens keep the peace from Ashford Priory, and the harbour town of Millbrook climbs the cliffs where the brook meets the sea.",
           "quests": [
             {
               "id": "q_priory",
@@ -257,7 +257,7 @@
                   "lines": [
                     {
                       "speaker": "narrator",
-                      "text": "Millbrook: a mill, a market, a crooked inn, and the Reeve's hall with its doors always open."
+                      "text": "Millbrook: a tidal mill at the brook's mouth, a market on the terraces, a crooked inn on the quay, and the Reeve's hall with its doors always open."
                     },
                     {
                       "speaker": "maren",

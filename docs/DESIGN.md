@@ -213,7 +213,7 @@ All story content is in `data/story.json`: speakers (name, color) and chapters �
 ### Chapter 1: Ash and Harvest (levels 1–10)
 An original story in a classic "first zone" shape: a quiet farm valley, small vermin, bandits, then something darker underneath.
 
-**Thornvale (L1–5).** Ashford Priory and the village of Millbrook, kept by the Vale Wardens.
+**Thornvale (L1–5).** Ashford Priory and the harbour town of Millbrook, kept by the Vale Wardens.
 1. *Trouble at the Priory*: Burrowkin (small tunnel critters) are stealing lamp oil. 2. *The Dig Site*. 3. *Into the
 Hollowdeep*: the Tunnel-boss says grey-robes are singing under the old stones, driving the Burrowkin up toward the light.
 4. *Report to Millbrook*: Reeve Maren Ashby has her own trouble: the Red Lantern gang is robbing the east road.
@@ -261,14 +261,15 @@ without changing the game logic.
 | Ashford Priory | Thornvale | Start. Warden-Sergeant Hale, Brother Benet, the first Burrowkin thief |
 | The Old Quarry | Thornvale | The Burrowkin dig site |
 | The Hollowdeep | Thornvale | Dark tunnels lit by candles; the Tunnel-boss |
-| Millbrook | Thornvale | The village: Reeve Maren, farmer Tull, the inn, market stalls, the mill. Hale moves here after *Report to Millbrook* |
+| Millbrook | Thornvale | The harbour town on three terraces: Reeve Maren's hall, the chapel and farmer Tull's barley above; the market in the middle; the quay, piers, the Crooked Kettle and the tidal mill below. Hale moves here after *Report to Millbrook* |
 | Lantern Wood | Thornvale | The Red Lantern camp across the river |
 | Greyfield Steading | The Dustreach | Edda Marsh's farm, the windmill, the wheat where things walk at night |
 | Sunken Hollow | The Dustreach | Ruins; the stairs down to the crypt |
 | The Choir Crypt | The Dustreach | Dark crypt; the Cinder Magus and the Grave Warden |
 
 - **Ground** is ASCII rows (legend in the file): grass, flowers, bracken, path, cobbles, sand, wheat, dry grass, water,
-  bridges, cliffs, trees, cypresses, bushes, cave and crypt floors and walls. Trees, buildings and other objects are
+  bridges, cliffs, trees, cypresses, bushes, cave and crypt floors and walls, and for the harbour: sea, quay, piers,
+  terrace walls and stairs. Trees, buildings and other objects are
   y-sorted props, so you walk behind a house and in front of it.
 - **People** (`npcs`) can depend on the story: `requires` / `unless` (quests) and `if_flag`, so Hale moves from the Priory to
   Millbrook, and Cael only appears at the steading if you spared him.

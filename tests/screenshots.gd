@@ -93,7 +93,7 @@ func _run() -> void:
 	c.auto_allocate()
 	for t in ["p_divine_strength", "p_divine_strength", "p_devotion", "p_healing_light"]:
 		c.learn_talent(t)
-	world = await _world(c, "millbrook", Vector2(17, 13))
+	world = await _world(c, "millbrook", Vector2(24, 23))
 	await _shot("05_world_millbrook")
 	world._toggle_journal()
 	await _frames(3)

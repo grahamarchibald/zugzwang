@@ -2,6 +2,7 @@ extends SceneTree
 ## Renders every overworld map: a whole-map overview (camera zoomed out) and a normal view at the spawn point.
 ## Needs a display (xvfb-run). Output dir: SHOT_DIR env or user://shots. MAPS env = comma list to limit.
 ## Story progress: QUESTS_DONE env = how many quests to mark done first (so gated NPCs, exits and roamers show).
+## POS env = "x,y" in tiles to stand somewhere other than the spawn for the normal view.
 
 var out_dir := ""
 
@@ -28,6 +29,9 @@ func _run() -> void:
 		for i in mini(done_n, db.quests.size()):
 			c.quests_done.append(db.quests[i]["id"])
 		c.map_id = mid
+		var pos := OS.get_environment("POS")
+		if pos != "":
+			c.map_pos = Vector2(float(pos.get_slice(",", 0)), float(pos.get_slice(",", 1)))
 		game.character = c
 		game.arrived = false
 		change_scene_to_file("res://scenes/world.tscn")

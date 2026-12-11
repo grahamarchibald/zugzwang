@@ -72,6 +72,27 @@ Millbrook harbour at dusk, also behind the main menu), `forest` (Lantern Wood), 
 - Godot's SVG renderer (ThorVG) skips SVG filters and text, and it can drop a filled path built from one long, nearly
   flat curve that bends both ways; split such a curve into several shorter ones.
 
+## The harbour town and the overworld
+
+![Millbrook, the whole map](art/millbrook_harbour.jpg)
+
+Millbrook is a harbour town on three terraces where the brook meets the sea: the Reeve's hall, the chapel and Tull's
+barley on top; the market square in the middle; the quay, piers, the Crooked Kettle, the warehouse, the harbourmaster
+and the tidal mill at the bottom, with a mole, its tower and a lighthouse on the headland closing off the bay.
+Sandstone terrace walls with stairs separate the levels.
+
+- The map lives in `tools/build_maps.py` (ASCII rows plus a prop list); run it to write `data/maps.json`. Harbour
+  tiles: `s` sea (shaded by depth, waves, foam on the shore), `q` quay flagstones (a sea wall shows below them where
+  the sea starts), `p` pier planks, `r` retaining wall (two rows make a tall dressed-stone wall with a capstone course),
+  `n` stairs. The drawing is in `scripts/world/map_ground.gd`.
+- Harbour props (`scripts/world/prop.gd`): `chapel` (with a spire), `warehouse` (loft door and hoist), `lighthouse`
+  (lamp and a slow beam), `ship` (a moored cog), `boat` (`"beached": true` to pull it onto the sand), `bollard`,
+  `nets`, `gulls` (circling, drawn above everything).
+- Roofs: a building's `"roof"` colour picks the material: blue-grey colours (`#4e5a74`) draw as slate, warm ones
+  (`#a8553a`) as terracotta pantiles. Halls, chapels and warehouses default to slate.
+- Every outdoor map gets soft glazes of light and shade over the grass and two-tone brush-stroke tufts, a step from
+  the flat washes toward style B.
+
 ## Style test
 
 `tools/make_style_test.py` draws the same hero, wolf, forest backdrop, five skill icons and a nameplate in three
@@ -87,8 +108,8 @@ treatments; `tests/style_board.gd` rigs the parts in Godot and renders them.
 
 Heroes side by side: [style_heroes.jpg](style_test/style_heroes.jpg).
 
-Roll-out order for B: battle figures (done) → battle backdrops (done) → the harbour town and overworld → skill icons
-and HUD frames.
+Roll-out order for B: battle figures (done) → battle backdrops (done) → the harbour town and overworld (done) → skill
+icons and HUD frames.
 
 ## How the parts work
 
