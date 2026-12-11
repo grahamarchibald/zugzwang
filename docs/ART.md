@@ -93,6 +93,24 @@ Sandstone terrace walls with stairs separate the levels.
 - Every outdoor map gets soft glazes of light and shade over the grass and two-tone brush-stroke tufts, a step from
   the flat washes toward style B.
 
+## Skill icons
+
+![Skill icons](art/icons.jpg)
+
+`tools/make_icons.py` paints one 64 × 64 icon per glyph in style B: a steel frame, a dark ground lit from the upper
+left in the glyph's colour family (steel, fire, frost, holy, arcane, life, blood, earth, guard), and the glyph shaded
+like the figures. It writes `art/icons/<glyph>.svg` and bundles them into `assets/art/icons.json`.
+
+- Skills map to glyphs in `SkillIcon.GLYPHS` (`scripts/ui/skill_icon.gd`); several skills can share one, talents pick
+  one from what they modify, and enemy moves in the intent row use the same set. A skill with no entry gets one from
+  its first effect (heal, holy, magic or physical damage).
+- The game rasterizes each icon at the size it is shown (28 px in the intent row, 44–64 px on the action bar, larger
+  on the talent tree), greys it when it can't be used and veils it with the turns left on a cooldown. A glyph with no
+  SVG falls back to the old inked vector glyph.
+- Editing: as with figures, the editor reads `art/icons/*.svg` directly; run `python3 tools/make_icons.py --bundle`
+  to pack your edits (without `--bundle` it repaints every icon and overwrites hand edits). To add a glyph, add it to
+  `ICONS` in the tool and to `GLYPHS`/`TINTS` in `skill_icon.gd`. `tests/render_icons.gd` draws the sheet above.
+
 ## Style test
 
 `tools/make_style_test.py` draws the same hero, wolf, forest backdrop, five skill icons and a nameplate in three
@@ -109,7 +127,7 @@ treatments; `tests/style_board.gd` rigs the parts in Godot and renders them.
 Heroes side by side: [style_heroes.jpg](style_test/style_heroes.jpg).
 
 Roll-out order for B: battle figures (done) → battle backdrops (done) → the harbour town and overworld (done) → skill
-icons and HUD frames.
+icons (done) → HUD frames (next).
 
 ## How the parts work
 

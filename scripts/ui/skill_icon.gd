@@ -1,7 +1,12 @@
 class_name SkillIcon
 extends Control
-## A small framed tile with an inked glyph for a skill (sword, flame, snowflake, sun, shield, flask...).
+## A small framed tile with a painted glyph for a skill (sword, flame, snowflake, sun, shield, flask...).
 ## Set `skill_id`; `cooldown` > 0 draws a dark veil with the turns left; `dim` greys it out.
+## The icons are SVGs in style B (tools/make_icons.py writes art/icons/<glyph>.svg and bundles them into
+## assets/art/icons.json); a glyph with no SVG falls back to the inked vector glyph drawn below.
+
+const ICONS_PATH := "res://assets/art/icons.json"
+const ICONS_SRC := "res://art/icons/"
 
 const GLYPHS := {
 	"strike": "sword", "charge": "charge", "heavy_blow": "axe", "rend": "bleed", "battle_shout": "horn",
@@ -24,6 +29,10 @@ const TINTS := {
 	"fist": "#e3c39c", "tower": "#b9a27a", "holy_bolt": "#f5d76e", "aegis": "#f0d27a", "counter": "#c59cf0",
 	"ice": "#b8e4f5", "rocks": "#a89a8a", "daggers": "#cfd3d6", "pick": "#bfc4c8", "claw": "#ece0c8",
 }
+
+static var _icons: Dictionary = {}       # glyph -> SVG text from the bundle
+static var _svg_cache: Dictionary = {}   # glyph -> SVG text as found (file or bundle), "" if none
+static var _tex_cache: Dictionary = {}   # "glyph@px" -> texture
 
 var skill_id := "":
 	set(v):
@@ -62,18 +71,54 @@ static func glyph_for(sid: String) -> String:
 	return "star"
 
 
+## The glyph's SVG: art/icons/<glyph>.svg when it is there (so edits show without re-bundling), else the bundle.
+static func icon_svg(g: String) -> String:
+	if not _svg_cache.has(g):
+		var path := ICONS_SRC + g + ".svg"
+		var svg := FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
+		if svg == "":
+			if _icons.is_empty() and FileAccess.file_exists(ICONS_PATH):
+				var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(ICONS_PATH))
+				if parsed is Dictionary:
+					_icons = (parsed as Dictionary).get("icons", {})
+			svg = String(_icons.get(g, ""))
+		_svg_cache[g] = svg
+	return _svg_cache[g]
+
+
+## The glyph's icon rasterized at `px` pixels square, or null if it has no SVG.
+static func icon_texture(g: String, px: int) -> Texture2D:
+	var key := "%s@%d" % [g, px]
+	if not _tex_cache.has(key):
+		var svg := icon_svg(g)
+		var tex: Texture2D = null
+		if svg != "":
+			var img := Image.new()
+			if img.load_svg_from_string(svg, px / 64.0) == OK:
+				tex = ImageTexture.create_from_image(img)
+		if _tex_cache.size() > 300:
+			_tex_cache.clear()
+		_tex_cache[key] = tex
+	return _tex_cache[key]
+
+
 func _draw() -> void:
 	var s := minf(size.x, size.y)
 	var o := (size - Vector2(s, s)) / 2.0
 	var r := Rect2(o, Vector2(s, s))
-	draw_rect(r, Color("#2a1d12"))
-	draw_rect(r.grow(-2), Color("#3d2a19"))
-	draw_rect(r, Color("#a07a3a"), false, 2.0)
 	var g := glyph_override if glyph_override != "" else glyph_for(skill_id)
-	var col := Color(TINTS.get(g, "#e0d0b0"))
-	if dim:
-		col = col.lerp(Color("#6d6458"), 0.7)
-	_glyph(g, r.get_center(), s * 0.36, col)
+	var shown := s * absf(get_screen_transform().get_scale().y) if is_inside_tree() else s
+	var tex := icon_texture(g, clampi(int(ceil(shown)), 16, 256))
+	if tex != null:
+		draw_texture_rect(tex, r, false, Color(0.46, 0.44, 0.42) if dim else Color.WHITE)
+	else:
+		draw_rect(r, Color("#2a1d12"))
+		draw_rect(r.grow(-2), Color("#3d2a19"))
+		draw_rect(r, Color("#a07a3a"), false, 2.0)
+		var col := Color(TINTS.get(g, "#e0d0b0"))
+		if dim:
+			col = col.lerp(Color("#6d6458"), 0.7)
+		_glyph(g, r.get_center(), s * 0.36, col)
 	if cooldown > 0:
 		draw_rect(r.grow(-2), Color(0, 0, 0, 0.6))
 		var f := UiKit.font("bold")
