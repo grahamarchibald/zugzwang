@@ -1,0 +1,87 @@
+# Dev notes
+
+One entry per update, oldest first. Pictures are from the build at that update (for 0.5 and 0.8, the next one, which first captured those screens).
+
+## 0.1 · Design and battle engine (8f2e81d)
+- Design doc, roadmap and V1 plan; three classes (Warrior, Paladin, Mage) with resources, skills and talent trees.
+- Data-driven game data (`data/*.json`): classes, skills, statuses, talents, enemies, items.
+- Turn-based 1v1 battle engine, enemy AI and an AutoPilot that plays the player's side; unit tests.
+
+## 0.2 · Balance simulator (56da898)
+- `tests/sim_balance.gd` plays thousands of fights per class per enemy and reports win rates.
+- First tuning pass on damage, health and costs from its numbers.
+
+## 0.3 · First playable UI (bd5dee3)
+- Main menu, character creation, hub (talents, equipment) and battle screen; UI smoke test; macOS export preset.
+
+<img src="devnotes/03_new_game.jpg" width="360"> <img src="devnotes/03_battle.jpg" width="360">
+
+## 0.4 · Chapter 1 story and paper dolls (5426fc6)
+- *Ash and Harvest*: 2 zones, 14 quests with dialogue, battles, choices and rewards; two branches; flags that change
+  later dialogue.
+- Paper-doll characters that show equipped gear; skin and hair picked at creation.
+- Enemy level scaling, damage-type weaknesses, new enemies and items.
+
+<img src="devnotes/04_dialogue.jpg" width="360"> <img src="devnotes/04_battle.jpg" width="360">
+
+## 0.5 · Storybook look and combat reskin (05b2dba)
+- Parchment, ink and terracotta palette; Cinzel and Alegreya fonts; paper-grain overlay.
+- Ink-drawn battle backdrops; framed nameplates, round banner, parchment chronicle, wooden action bar with icons.
+- Spellbook (K): abilities and talents, view only, in battle.
+
+<img src="devnotes/05_battle.jpg" width="360"> <img src="devnotes/05_spellbook.jpg" width="360">
+
+## 0.6 · The walkable world (e227fc6)
+- Eight maps in 3/4 top-down view (`tools/build_maps.py`), y-sorted props, a walking doll that shows your gear.
+- WASD or click-to-move, NPCs with ! / ? markers, battle spots, quest-gated exits, roaming foes, dark lit maps.
+- The hub becomes the Journal (J). Tests check every map is walkable and reachable.
+
+<img src="devnotes/06_world.jpg" width="360"> <img src="devnotes/06_dialogue.jpg" width="360">
+
+## 0.7 · Combat depth (a28c064)
+- Procs that make action buttons glow; the enemy's next move shown above its nameplate.
+- Interrupts and defensive skills per class; bosses telegraph big moves a turn ahead.
+- Sound effects and hit feedback.
+
+<img src="devnotes/07_windup.jpg" width="360"> <img src="devnotes/07_proc.jpg" width="360">
+
+## 0.8 · Character sheet, maps, bigger window (390e739)
+- T: stats, the character large in the centre, and the talent tree as icon nodes.
+- M: area map of the current map and a region map of how maps connect.
+- The window opens maximized (F11 fullscreen); the map camera shows more, with wheel zoom.
+
+<img src="devnotes/08_sheet.jpg" width="360"> <img src="devnotes/08_map.jpg" width="360">
+
+## 0.9 · Combat layout and art style test (33b129f)
+- Battle laid out after your references: big fighters, corner nameplates, two rows of square skills, Momentum bar.
+- Style test: one hero, wolf, backdrop and five icons in three treatments (A Gilded Ink, B Oil Painting,
+  C Grim Engraving). You picked **B**.
+
+<img src="devnotes/09_battle.jpg" width="360"> <img src="devnotes/09_style_board.jpg" width="360">
+
+## 0.10 · Battle figures in style B (99988d5)
+- Every hero and enemy rebuilt from SVG parts on rigs (humanoid plus 7 creatures), with soft light and rim light.
+- Gear swaps by swapping parts; colours follow the character (skin, hair, armour, class trim, weapon).
+- Attack, cast, hit and death animations.
+
+<img src="devnotes/10_heroes.jpg" width="360"> <img src="devnotes/10_enemies.jpg" width="360">
+
+## 0.11 · Battle backdrops in style B (564d975)
+- Seven painted scenes: meadow, harbour town (also the main menu), forest, cave, fields, ruins, crypt.
+- Scaled to fill any screen, with the fighters' feet always on the painted road.
+
+<img src="devnotes/11_backdrops.jpg" width="360"> <img src="devnotes/11_battle.jpg" width="360">
+
+## 0.12 · Millbrook, the harbour town (4ecbd77)
+- Millbrook rebuilt on three terraces where the brook meets the sea: hall and chapel, market, quay, piers, tidal
+  mill, a ship, a mole with a tower, a lighthouse, gulls. Two new townsfolk.
+- New tiles (sea, quay, piers, stone walls, stairs); slate and terracotta roofs; painted light and shade on every
+  outdoor map.
+
+<img src="devnotes/12_harbour.jpg" width="360"> <img src="devnotes/12_quay.jpg" width="360">
+
+## 0.13 · Skill icons in style B (1fd6045)
+- 32 painted icons (`tools/make_icons.py`) on the action bar, spellbook, talent tree and enemy intent.
+- Sharp at any size; greyed when unusable; cooldown veil kept.
+
+<img src="devnotes/13_icons.jpg" width="360"> <img src="devnotes/13_battle.jpg" width="360">

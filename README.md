@@ -10,6 +10,7 @@ No premium currency, ever.
 - Future plans (specializations at level 10, cap 30, co-op): [docs/ROADMAP.md](docs/ROADMAP.md)
 - V1 build steps and status: [docs/V1_PLAN.md](docs/V1_PLAN.md)
 - Art direction, the style test and how to contribute art: [docs/ART.md](docs/ART.md)
+- What changed in each update, with pictures: [docs/DEVNOTES.md](docs/DEVNOTES.md)
 
 ![Millbrook](docs/screenshots/05_world_millbrook.jpg)
 ![Dialogue on the map](docs/screenshots/04_world_dialogue.jpg)
