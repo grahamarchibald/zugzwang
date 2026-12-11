@@ -73,11 +73,11 @@ func _run() -> void:
 	menu.queue_free()
 	await _frames(2)
 
-	# A fresh start in Ashford: the map banner, and Hale waiting with a new quest.
+	# A fresh start on Millbrook's quay: the map banner, and Hale waiting with a new quest.
 	var c := CharacterData.create("Aldric", "paladin")
 	c.appearance = {"skin": "#c99872", "hair": "#a0622c"}
 	game.character = c
-	var world := await _world(c, "ashford", Vector2(16, 11), true)
+	var world := await _world(c, "millbrook", Vector2(24, 25), true)
 	await create_timer(0.7).timeout  # let the map-name banner fade in
 	await _shot("03_world_ashford")
 	world._interact(_actor(world, func(a): return a.speaker == "hale"))

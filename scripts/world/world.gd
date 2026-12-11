@@ -58,7 +58,7 @@ func _ready() -> void:
 	_rng.randomize()
 	map_id = c.map_id
 	if map_id == "" or not db.maps.has(map_id):
-		map_id = "ashford"
+		map_id = "millbrook"
 		c.map_pos = Vector2.ZERO
 	c.map_id = map_id
 	map = db.get_map(map_id)

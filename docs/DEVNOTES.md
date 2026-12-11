@@ -85,3 +85,9 @@ One entry per update, oldest first. Pictures are from the build at that update (
 - Sharp at any size; greyed when unusable; cooldown veil kept.
 
 <img src="devnotes/13_icons.jpg" width="360"> <img src="devnotes/13_battle.jpg" width="360">
+
+## 0.14 · The story starts in the harbour
+- A new game starts on Millbrook's quay, off the morning boat. Hale recruits you there and sends you up the west road
+  to Ashford Priory for the first Burrowkin fight.
+- Hale waits at the Priory after that first quest and returns to Millbrook after *Report to Millbrook*. The road between
+  the two is open from the start.

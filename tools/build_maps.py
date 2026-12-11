@@ -84,7 +84,7 @@ maps["ashford"] = {
         {"kind": "haystack", "at": [9, 12]},
     ],
     "npcs": [
-        {"speaker": "hale", "at": [15, 8], "facing": "down", "look": HALE, "unless": ["q_report"],
+        {"speaker": "hale", "at": [15, 8], "facing": "down", "look": HALE, "requires": ["q_priory"], "unless": ["q_report"],
          "chatter": ["Keep your guard up, {name}. The Wardens watch Thornvale, and now you're one of us."]},
         {"speaker": "benet", "at": [18, 8], "facing": "down", "look": BENET,
          "chatter": ["The Priory has stood for three hundred years. Lamp oil is the least of what it has lost.", "Light keep you, {name}."]},
@@ -94,8 +94,7 @@ maps["ashford"] = {
     "exits": [
         {"at": [5, 0], "w": 2, "h": 1, "to": "quarry", "arrive": [5, 20], "label": "Old Quarry", "requires": ["q_priory"],
          "locked": "Hale wants you at the Priory until the thief is dealt with."},
-        {"at": [33, 13], "w": 1, "h": 3, "to": "millbrook", "arrive": [1, 15], "label": "Millbrook", "requires": ["q_hollowdeep"],
-         "locked": "The road to Millbrook can wait. The Burrowkin trouble comes first."},
+        {"at": [33, 13], "w": 1, "h": 3, "to": "millbrook", "arrive": [1, 15], "label": "Millbrook"},
     ],
     "roamers": [
         {"enemy": "burrowkin_digger", "level": 1, "at": [28, 9], "radius": 3, "requires": ["q_priory"]},
@@ -205,7 +204,7 @@ g.rect(12, 27, 2, 5, 'p'); g.rect(23, 27, 2, 6, 'p'); g.rect(36, 27, 2, 3, 'p')
 g.rect(45, 23, 2, 2, '=')
 g.rect(51, 17, 1, 15, 'T')
 maps["millbrook"] = {
-    "name": "Millbrook", "zone": "thornvale", "scene": "town", "rows": g.rows(), "spawn": [1, 15],
+    "name": "Millbrook", "zone": "thornvale", "scene": "town", "rows": g.rows(), "spawn": [24, 25],   # a new game starts here, off the boat
     "props": [
         # Upper terrace
         {"kind": "hall", "at": [21, 3], "w": 7, "h": 4, "lit": True, "roof": "#4e5a74"},
@@ -257,6 +256,8 @@ maps["millbrook"] = {
          "chatter": ["Millbrook doesn't run itself, {name}. Mostly it runs me."]},
         {"speaker": "tull", "at": [12, 5], "facing": "left", "look": TULL,
          "chatter": ["The barley knows when it's looked after. So does a man."]},
+        {"speaker": "hale", "at": [26, 24], "facing": "left", "look": HALE, "unless": ["q_priory"],
+         "chatter": ["The Priory's up the west road, {name}. Follow the wall and keep the sea on your left."]},
         {"speaker": "hale", "at": [33, 16], "facing": "left", "look": HALE, "requires": ["q_report"],
          "chatter": ["Half my Wardens are out on the road. The other half are pretending not to be in the inn."]},
         {"name": "Innkeeper Bram", "at": [8, 25], "facing": "down", "look": INNKEEP,

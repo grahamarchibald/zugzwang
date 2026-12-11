@@ -258,10 +258,10 @@ without changing the game logic.
 
 | Map | Zone | What happens there |
 |---|---|---|
-| Ashford Priory | Thornvale | Start. Warden-Sergeant Hale, Brother Benet, the first Burrowkin thief |
+| Ashford Priory | Thornvale | Up the west road from Millbrook. Brother Benet, the first Burrowkin thief; Hale waits here after the first quest |
 | The Old Quarry | Thornvale | The Burrowkin dig site |
 | The Hollowdeep | Thornvale | Dark tunnels lit by candles; the Tunnel-boss |
-| Millbrook | Thornvale | The harbour town on three terraces: Reeve Maren's hall, the chapel and farmer Tull's barley above; the market in the middle; the quay, piers, the Crooked Kettle and the tidal mill below. Hale moves here after *Report to Millbrook* |
+| Millbrook | Thornvale | The harbour town on three terraces: Reeve Maren's hall, the chapel and farmer Tull's barley above; the market in the middle; the quay, piers, the Crooked Kettle and the tidal mill below. The game starts on the quay, where Hale recruits you; he goes up to the Priory after the first quest and comes back after *Report to Millbrook* |
 | Lantern Wood | Thornvale | The Red Lantern camp across the river |
 | Greyfield Steading | The Dustreach | Edda Marsh's farm, the windmill, the wheat where things walk at night |
 | Sunken Hollow | The Dustreach | Ruins; the stairs down to the crypt |

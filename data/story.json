@@ -69,19 +69,19 @@
                   "lines": [
                     {
                       "speaker": "narrator",
-                      "text": "Ashford Priory. Morning bells, wet grass, and a dozen new recruits in borrowed gear. You are one of them."
+                      "text": "Millbrook harbour. Gulls, tar and a cold wind off the sea. A dozen new Warden recruits step off the morning boat in borrowed gear. You are one of them."
                     },
                     {
                       "speaker": "hale",
-                      "text": "{name}, is it? Good. I've no time for speeches. Something's been crawling into the cellars every night and taking our lamp oil."
-                    },
-                    {
-                      "speaker": "benet",
-                      "text": "Burrowkin, Sergeant. Little diggers from the hills. They have never come this close to the Priory before."
+                      "text": "{name}, is it? Good. I've no time for speeches. Something's been crawling into the Priory cellars every night and taking our lamp oil."
                     },
                     {
                       "speaker": "hale",
-                      "text": "Then they've got bold. One's in the cellar right now - I can hear it chewing through the casks. Go and show it the way out."
+                      "text": "Burrowkin, Prior Benet reckons. Little diggers from the hills. They've never come this close to the Priory before."
+                    },
+                    {
+                      "speaker": "hale",
+                      "text": "So they've got bold. One's in the cellar right now, chewing through the casks. The Priory is up the west road. Go and show it the way out."
                     }
                   ]
                 },

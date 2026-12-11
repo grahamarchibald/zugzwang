@@ -175,6 +175,9 @@
             "skin": "#d9b08c",
             "hair": "#4a3020"
           },
+          "requires": [
+            "q_priory"
+          ],
           "unless": [
             "q_report"
           ],
@@ -253,11 +256,7 @@
             1,
             15
           ],
-          "label": "Millbrook",
-          "requires": [
-            "q_hollowdeep"
-          ],
-          "locked": "The road to Millbrook can wait. The Burrowkin trouble comes first."
+          "label": "Millbrook"
         }
       ],
       "roamers": [
@@ -632,8 +631,8 @@
         "T===:::::sssssssssssssssssssssssssssssssssssssssssss"
       ],
       "spawn": [
-        1,
-        15
+        24,
+        25
       ],
       "props": [
         {
@@ -1181,6 +1180,32 @@
           },
           "chatter": [
             "The barley knows when it's looked after. So does a man."
+          ]
+        },
+        {
+          "speaker": "hale",
+          "at": [
+            26,
+            24
+          ],
+          "facing": "left",
+          "look": {
+            "armor": "plate",
+            "body": "#7d8790",
+            "trim": "#3d6b9a",
+            "helm": "helm",
+            "main": "sword",
+            "main_color": "#c8ccd0",
+            "off": "shield",
+            "off_color": "#3d6b9a",
+            "skin": "#d9b08c",
+            "hair": "#4a3020"
+          },
+          "unless": [
+            "q_priory"
+          ],
+          "chatter": [
+            "The Priory's up the west road, {name}. Follow the wall and keep the sea on your left."
           ]
         },
         {

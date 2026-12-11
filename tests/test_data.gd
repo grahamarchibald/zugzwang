@@ -205,7 +205,7 @@ func _battle_steps() -> Array:
 
 func test_maps_well_formed() -> void:
 	check(not db.maps.is_empty(), "no maps loaded")
-	check(db.maps.has("ashford"), "the starting map 'ashford' is missing")
+	check(db.maps.has("millbrook"), "the starting map 'millbrook' is missing")
 	for mid in db.maps.keys():
 		var m: Dictionary = db.maps[mid]
 		var rows: Array = m["rows"]
