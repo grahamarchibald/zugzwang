@@ -52,6 +52,26 @@ Run `python3 tools/make_art.py --bundle` to pack your edits into `assets/art/fig
 
 ![Heroes and gear](art/figures_heroes.jpg)
 
+## Battle backdrops
+
+![Battle backdrops](art/backdrops.jpg)
+
+`tools/make_backdrops.py` paints the seven battle scenes in style B: `meadow` (Thornvale at golden hour), `town` (the
+Millbrook harbour at dusk, also behind the main menu), `forest` (Lantern Wood), `cave` (the Burrowkin galleries),
+`fields` (Greyfield and the Dustreach), `ruins` (the old chapel) and `crypt` (the Choir Crypt). It writes
+`art/backdrops/<scene>.svg` (the editable source) and bundles them into `assets/art/backdrops.json`.
+
+- Canvas 1280 × 900. The fighters' feet go on the **stand line, y = 635** (the painted road). The game scales the
+  painting to cover the battle area and shifts it so the stand line meets the fighters' feet, so on a 16:9 screen
+  about y 180–900 shows, and everything below y ≈ 650 sits behind the action bar. The extra sky at the top is for
+  taller screens.
+- Keep the band between the fighters (x ≈ 280–1000, y ≈ 270–640) calm; busy detail goes at the sides.
+- Editing: as with figures, the editor reads `art/backdrops/*.svg` directly; run
+  `python3 tools/make_backdrops.py --bundle` to pack your edits for exported builds (without `--bundle` it repaints
+  every scene and overwrites hand edits).
+- Godot's SVG renderer (ThorVG) skips SVG filters and text, and it can drop a filled path built from one long, nearly
+  flat curve that bends both ways; split such a curve into several shorter ones.
+
 ## Style test
 
 `tools/make_style_test.py` draws the same hero, wolf, forest backdrop, five skill icons and a nameplate in three
@@ -67,8 +87,8 @@ treatments; `tests/style_board.gd` rigs the parts in Godot and renders them.
 
 Heroes side by side: [style_heroes.jpg](style_test/style_heroes.jpg).
 
-Roll-out order for B: battle figures (done) → battle backdrops → the harbour town and overworld → skill icons and HUD
-frames.
+Roll-out order for B: battle figures (done) → battle backdrops (done) → the harbour town and overworld → skill icons
+and HUD frames.
 
 ## How the parts work
 

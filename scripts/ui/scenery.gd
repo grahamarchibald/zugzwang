@@ -1,7 +1,11 @@
 class_name Scenery
 extends Control
-## Painted side-view backdrop (battles, dialogue, menus), drawn with the Ink kit in a storybook style.
-## Set `scene` to one of SCENES. Fighters stand at about 84% of the height; the ground band starts at `ground_ratio`.
+## Painted side-view backdrop (battles, menus). Set `scene` to one of SCENES.
+##
+## Each scene is a painting in the game's art style (assets/art/backdrops.json, written by tools/make_backdrops.py;
+## editor runs prefer res://art/backdrops/<scene>.svg so hand edits show up at once). It is scaled to cover the area
+## and shifted so its stand line (where the road is painted) meets `stand_ratio`, where the fighters' feet are, then
+## rasterized at the size it is shown. Without a painting, the scene falls back to the older Ink drawing below.
 
 const SCENES := ["menu", "meadow", "town", "forest", "cave", "fields", "ruins", "crypt"]
 const ZONE_SCENES := {"thornvale": "meadow", "dustreach": "fields"}
@@ -10,6 +14,14 @@ var scene := "meadow":
 	set(v):
 		scene = v if v in SCENES else "meadow"
 		queue_redraw()
+const PAINTINGS := "res://assets/art/backdrops.json"
+const PAINTING_SRC := "res://art/backdrops/"
+## Scenes without a painting of their own that borrow one.
+const PAINTING_ALIAS := {"menu": "town"}
+
+static var _paintings: Dictionary = {}
+static var _raster_cache: Dictionary = {}   # "scene@scale" -> ImageTexture
+
 var seed_value := 7
 var ground_ratio := 0.72
 ## Where the fighters stand (the worn path is drawn here), as a fraction of the height.
@@ -38,6 +50,8 @@ func _draw() -> void:
 	var h := size.y
 	if w < 10 or h < 10:
 		return
+	if _draw_painting(w, h):
+		return
 	var gy := h * ground_ratio
 	match scene:
 		"menu":
@@ -58,7 +72,53 @@ func _draw() -> void:
 			_meadow(rng, w, h, gy)
 
 
-# --------------------------------------------------------------------------- shared layers
+# --------------------------------------------------------------------------- paintings
+
+static func paintings() -> Dictionary:
+	if _paintings.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PAINTINGS)) if FileAccess.file_exists(PAINTINGS) else null
+		_paintings = parsed if parsed is Dictionary else {"scenes": {}}
+	return _paintings
+
+
+## The painting's SVG for a scene ("" if it has none).
+static func painting_svg(scene_name: String) -> String:
+	var key: String = PAINTING_ALIAS.get(scene_name, scene_name)
+	var path := PAINTING_SRC + key + ".svg"
+	if FileAccess.file_exists(path):
+		return FileAccess.get_file_as_string(path)
+	return String(paintings()["scenes"].get(key, ""))
+
+
+func _draw_painting(w: float, h: float) -> bool:
+	var svg := painting_svg(scene)
+	if svg == "":
+		return false
+	var data := paintings()
+	var canvas := Vector2(1280, 900)
+	if data.has("size"):
+		canvas = Vector2(data["size"][0], data["size"][1])
+	var stand := float(data.get("stand", canvas.y * 0.7))
+	# Cover the area; line the painted stand line up with the fighters' feet as far as the painting allows.
+	var k := maxf(w / canvas.x, h / canvas.y)
+	var oy := clampf(h * stand_ratio - stand * k, h - canvas.y * k, 0.0)
+	var ox := (w - canvas.x * k) * 0.5
+	var shown := k * absf(get_screen_transform().get_scale().y)
+	var raster := clampf(snappedf(shown, 0.125), 0.25, 4096.0 / canvas.x)
+	var key := "%s@%.3f@%d" % [scene, raster, svg.hash()]
+	if not _raster_cache.has(key):
+		if _raster_cache.size() > 8:
+			_raster_cache.clear()
+		var img := Image.new()
+		if img.load_svg_from_string(svg, raster) != OK:
+			push_error("Scenery: cannot rasterize the %s painting" % scene)
+			return false
+		_raster_cache[key] = ImageTexture.create_from_image(img)
+	draw_texture_rect(_raster_cache[key], Rect2(ox, oy, canvas.x * k, canvas.y * k), false)
+	return true
+
+
+# --------------------------------------------------------------------------- shared layers (Ink fallback)
 
 func _sky_and_clouds(rng: RandomNumberGenerator, w: float, gy: float, top := Ink.SKY_TOP, low := Ink.SKY_LOW, clouds := 4) -> void:
 	Ink.sky(self, Rect2(0, 0, w, gy + 4), top, low)

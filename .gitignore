@@ -8,3 +8,4 @@ builds/
 
 # Art reference images (kept local: they may be copyrighted)
 art/reference/
+__pycache__/

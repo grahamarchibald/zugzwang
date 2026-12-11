@@ -280,8 +280,8 @@ without changing the game logic.
   next story battle. The tracker on the HUD lists up to three objectives ("Talk to Reeve Maren Ashby in Millbrook.",
   "Face Two-Knife Jory at the camp's edge (Lantern Wood).").
 - **Dark maps** (the Hollowdeep, the Choir Crypt) are tinted down and lit by candles, lanterns and the player's own light.
-- **Battles** use a painted backdrop chosen by the quest step or the map (meadow, town, forest, cave, fields, ruins,
-  crypt). After a battle, **Continue** takes you back to where you stood; after a loss you can **Retry**, and roaming foes
+- **Battles** use a painted backdrop chosen by the quest step or the map (meadow, town (the Millbrook harbour), forest,
+  cave, fields, ruins, crypt; see docs/ART.md). After a battle, **Continue** takes you back to where you stood; after a loss you can **Retry**, and roaming foes
   leave you alone for a few seconds.
 - **The Journal** (`J`) replaces the old camp screen: Quests, Character, Talents, Equipment and Abilities. In battle the
   **Spellbook** (`K`) shows your abilities and talents read-only.
