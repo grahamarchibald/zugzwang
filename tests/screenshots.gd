@@ -35,10 +35,10 @@ func _complete(c: CharacterData, qid: String, choice: int = 0) -> void:
 				c.advance_quest(qid)
 
 
-## Loads the world on `map_id` with the player standing on tile `at` (feet), and waits for it to settle.
+## Loads the world on screen `map_id` with the player standing at `at` (canvas pixels), and waits for it to settle.
 func _world(c: CharacterData, map_id: String, at: Vector2, arrived := false) -> Node:
 	c.map_id = map_id
-	c.map_pos = Vector2(at.x + 0.5, at.y + 0.62)
+	c.map_pos = at
 	game.arrived = arrived
 	change_scene_to_file(WORLD)
 	await _frames(12)
@@ -73,28 +73,29 @@ func _run() -> void:
 	menu.queue_free()
 	await _frames(2)
 
-	# A fresh start on Millbrook's quay: the map banner, and Hale waiting with a new quest.
+	# A fresh start in the Abbey yard: the screen banner, and Prior Benet waiting with a new quest.
 	var c := CharacterData.create("Aldric", "paladin")
 	c.appearance = {"skin": "#c99872", "hair": "#a0622c"}
 	game.character = c
-	var world := await _world(c, "millbrook", Vector2(24, 25), true)
-	await create_timer(0.7).timeout  # let the map-name banner fade in
-	await _shot("03_world_ashford")
-	world._interact(_actor(world, func(a): return a.speaker == "hale"))
+	var world := await _world(c, "abbey_yard", Vector2(520, 720), true)
+	await create_timer(0.7).timeout  # let the banner fade in
+	await _shot("03_world_abbey")
+	world._interact(_actor(world, func(a): return a.speaker == "benet"))
 	await _frames(100)
 	await _shot("04_world_dialogue")
 
-	# Further along: Millbrook, the Journal.
-	for qid in ["q_priory", "q_dig_site", "q_hollowdeep", "q_report", "q_seed", "q_road_east", "q_greyfield"]:
+	# Further along: Millbrook quay, a little hurt after a fight, and the Journal.
+	for qid in ["q_cellar", "q_wolves", "q_letter", "q_copper"]:
 		_complete(c, qid)
 	c.add_item("iron_shield")
-	c.equip("captains_mace")
 	c.equip("iron_shield")
 	c.auto_allocate()
-	for t in ["p_divine_strength", "p_divine_strength", "p_devotion", "p_healing_light"]:
+	for t in ["p_divine_strength", "p_devotion"]:
 		c.learn_talent(t)
-	world = await _world(c, "millbrook", Vector2(24, 23))
-	await _shot("05_world_millbrook")
+	c.hp_frac = 0.62
+	c.mana_frac = 0.45
+	world = await _world(c, "mb_quay", Vector2(560, 740))
+	await _shot("05_world_quay")
 	world._toggle_journal()
 	await _frames(3)
 	var names := ["06_journal_quests", "07_journal_character", "08_journal_talents", "09_journal_equipment", "10_journal_abilities"]
@@ -103,37 +104,44 @@ func _run() -> void:
 		await _shot(names[i])
 	world._toggle_journal()
 
-	# Greyfield: a raider waits at his battle spot; confronting him shows the battle intro.
-	_complete(c, "q_hollowmen")
-	c.advance_quest("q_raiders")  # Edda's briefing
-	world = await _world(c, "greyfield", Vector2(24, 17))
+	# Gull Point: the lookout waits below the dark lighthouse; confronting him plays the scene, then the fight intro.
+	c.restore()
+	c.advance_quest("q_keeper")  # Pell's briefing
+	world = await _world(c, "gp_cliffs", Vector2(560, 730))
 	await _shot("11_world_spot")
 	world._interact(_actor(world, func(a): return a.kind == "spot"))
 	await _frames(10)
-	await _shot("12_world_battle_intro")
-	# After the fight, the choice plays on its own when you return to the map.
-	c.advance_quest("q_raiders")
-	world = await _world(c, "greyfield", Vector2(24, 17))
-	var guard := 0
-	while guard < 40 and c.current_step("q_raiders").get("type", "") == "choice" and _panel(world) != null \
-			and not _panel(world)._lines.is_empty():
+	while _panel(world) != null and not _panel(world)._lines.is_empty():
 		_panel(world)._next_line()
-		guard += 1
-		await _frames(2)
+		await _frames(3)
+	await _frames(10)
+	await _shot("12_world_battle_intro")
+
+	# Lantern Wood: after beating Jory, the choice plays on its own when you come back to the screen.
+	_complete(c, "q_keeper")
+	while c.current_step("q_jory").get("type", "") != "choice":
+		c.advance_quest("q_jory")
+	world = await _world(c, "lw_path", Vector2(760, 730))
 	await _frames(10)
 	await _shot("13_world_choice")
 
-	# The Choir Crypt: a dark map lit by candles and the player's lantern.
-	_complete(c, "q_raiders")
-	_complete(c, "q_ruins")
-	world = await _world(c, "choir_crypt", Vector2(14, 14))
-	await _shot("14_world_crypt")
+	# The map of every screen, then the dark sea cave.
+	_complete(c, "q_jory")
+	world = await _world(c, "mb_square", Vector2(400, 730))
+	world._toggle_map()
+	await _frames(6)
+	await _shot("14_world_map")
+	world._toggle_map()
+	for qid in ["q_feud", "q_scarecrows", "q_gleaners", "q_camp"]:
+		_complete(c, qid)
+	world = await _world(c, "gp_cave", Vector2(300, 730))
+	await _shot("14_world_cave")
 
 	var enemy := OS.get_environment("SHOT_ENEMY")
 	game.current_enemy_id = enemy if enemy != "" else "two_knife_jory"
 	game.current_enemy_level = int(OS.get_environment("SHOT_LEVEL")) if OS.get_environment("SHOT_LEVEL") != "" else 0
 	game.current_quest_id = ""
-	game.current_scene = "forest"
+	game.current_scene = "lw_path"
 	change_scene_to_file(BATTLE)
 	await _frames(4)
 	var battle: Node = current_scene

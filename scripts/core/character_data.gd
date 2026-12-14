@@ -32,7 +32,13 @@ var flags: Dictionary = {}
 var appearance: Dictionary = {"skin": "#e8c39e", "hair": "#5a3a22"}
 ## Where the character stands in the overworld ("" = the starting map's spawn point).
 var map_id: String = ""
+## Where the character stands on that screen, in canvas pixels (see tools/build_world.py).
 var map_pos: Vector2 = Vector2.ZERO
+## Health and mana carried between fights, as fractions of the maximum. They refill out of combat over
+## REGEN_SECONDS, at once when resting at an inn or with a healer, and battles start from them.
+var hp_frac: float = 1.0
+var mana_frac: float = 1.0
+const REGEN_SECONDS := 60.0
 
 
 static func create(p_name: String, p_class: String) -> CharacterData:
@@ -345,12 +351,14 @@ func to_fighter(p_team: int = 0, fighter_id: String = "p1") -> Fighter:
 	for k in ["might", "finesse", "arcana", "focus", "armor", "ward", "crit", "block", "deflect"]:
 		f.stats[k] = float(s[k])
 	f.max_hp = int(s["max_hp"])
-	f.hp = f.max_hp
+	f.hp = clampi(roundi(f.max_hp * hp_frac), 1, f.max_hp)
 	var res: Dictionary = cd.get("resource", {})
 	f.resource_type = res.get("type", "mana")
 	f.resource_name = res.get("name", "Mana")
 	f.resource_max = float(s["resource_max"])
 	f.resource = minf(float(res.get("start", f.resource_max)), f.resource_max)
+	if f.resource_type == "mana":
+		f.resource = f.resource_max * clampf(mana_frac, 0.0, 1.0)
 	f.resource_regen = float(s["resource_regen"])
 	f.rage_on_hit = float(res.get("on_hit", 0))
 	f.rage_taken_pct = float(res.get("on_taken_pct", 0))
@@ -395,6 +403,38 @@ func doll_appearance() -> Dictionary:
 		look["off_color"] = off.get("color", "#7a5530")
 	look["trim"] = {"warrior": "#c05030", "paladin": "#e0b85a", "mage": "#c0d0ff"}.get(class_id, "#d0c080")
 	return look
+
+
+# --------------------------------------------------------------------------- health between fights
+
+## True if this class carries mana between fights (rage always starts empty).
+func uses_mana() -> bool:
+	return String(class_def().get("resource", {}).get("type", "")) == "mana"
+
+
+## Out-of-combat recovery: empty to full in REGEN_SECONDS.
+func regen(seconds: float) -> void:
+	hp_frac = minf(1.0, hp_frac + seconds / REGEN_SECONDS)
+	mana_frac = minf(1.0, mana_frac + seconds / REGEN_SECONDS)
+
+
+func restore() -> void:
+	hp_frac = 1.0
+	mana_frac = 1.0
+
+
+func is_rested() -> bool:
+	return hp_frac >= 1.0 and (mana_frac >= 1.0 or not uses_mana())
+
+
+## Keeps what a battle left: health and mana as they ended (a loss leaves you at a quarter of your health).
+func keep_after_battle(f: Fighter, won: bool) -> void:
+	if won:
+		hp_frac = clampf(float(f.hp) / float(maxi(f.max_hp, 1)), 0.05, 1.0)
+	else:
+		hp_frac = maxf(0.25, minf(hp_frac, float(f.hp) / float(maxi(f.max_hp, 1))))
+	if f.resource_type == "mana":
+		mana_frac = clampf(f.resource / maxf(f.resource_max, 1.0), 0.0, 1.0)
 
 
 # --------------------------------------------------------------------------- battle results
@@ -632,13 +672,13 @@ func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: Ran
 
 func to_dict() -> Dictionary:
 	return {
-		"version": 3,
+		"version": 4,
 		"name": char_name, "class_id": class_id, "level": level, "xp": xp, "credits": credits,
 		"stat_alloc": stat_alloc.duplicate(), "talents": talents.duplicate(),
 		"equipped": equipped.duplicate(), "inventory": inventory.duplicate(), "victories": victories.duplicate(),
 		"quest_steps": quest_steps.duplicate(), "quests_done": quests_done.duplicate(), "flags": flags.duplicate(),
 		"appearance": appearance.duplicate(),
-		"map_id": map_id, "map_pos": [map_pos.x, map_pos.y],
+		"map_id": map_id, "map_pos": [map_pos.x, map_pos.y], "hp_frac": hp_frac, "mana_frac": mana_frac,
 	}
 
 
@@ -672,4 +712,8 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	var mp: Array = d.get("map_pos", [0, 0])
 	if mp.size() == 2:
 		c.map_pos = Vector2(float(mp[0]), float(mp[1]))
+	if int(d.get("version", 1)) < 4:
+		c.map_id = ""   # saves from the old top-down world start again at the Abbey
+	c.hp_frac = clampf(float(d.get("hp_frac", 1.0)), 0.05, 1.0)
+	c.mana_frac = clampf(float(d.get("mana_frac", 1.0)), 0.0, 1.0)
 	return c

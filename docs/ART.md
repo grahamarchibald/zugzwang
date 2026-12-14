@@ -72,26 +72,28 @@ Millbrook harbour at dusk, also behind the main menu), `forest` (Lantern Wood), 
 - Godot's SVG renderer (ThorVG) skips SVG filters and text, and it can drop a filled path built from one long, nearly
   flat curve that bends both ways; split such a curve into several shorter ones.
 
-## The harbour town and the overworld
+## Exploration screens
 
-![Millbrook, the whole map](art/millbrook_harbour.jpg)
+![Eight of the nineteen screens](art/scenes.jpg)
 
-Millbrook is a harbour town on three terraces where the brook meets the sea: the Reeve's hall, the chapel and Tull's
-barley on top; the market square in the middle; the quay, piers, the Crooked Kettle, the warehouse, the harbourmaster
-and the tidal mill at the bottom, with a mole, its tower and a lighthouse on the headland closing off the bay.
-Sandstone terrace walls with stairs separate the levels.
+Exploring happens on side-on painted screens (1280 x 900), one painting per screen: Saint Ivo's Abbey, Millbrook's gate,
+market square, quay and inn, the Copperhollow mine, Thornfield's farms, Lantern Wood and Gull Point with its sea cave
+and the wreckers' Hold.
 
-- The map lives in `tools/build_maps.py` (ASCII rows plus a prop list); run it to write `data/maps.json`. Harbour
-  tiles: `s` sea (shaded by depth, waves, foam on the shore), `q` quay flagstones (a sea wall shows below them where
-  the sea starts), `p` pier planks, `r` retaining wall (two rows make a tall dressed-stone wall with a capstone course),
-  `n` stairs. The drawing is in `scripts/world/map_ground.gd`.
-- Harbour props (`scripts/world/prop.gd`): `chapel` (with a spire), `warehouse` (loft door and hoist), `lighthouse`
-  (lamp and a slow beam), `ship` (a moored cog), `boat` (`"beached": true` to pull it onto the sand), `bollard`,
-  `nets`, `gulls` (circling, drawn above everything).
-- Roofs: a building's `"roof"` colour picks the material: blue-grey colours (`#4e5a74`) draw as slate, warm ones
-  (`#a8553a`) as terracotta pantiles. Halls, chapels and warehouses default to slate.
-- Every outdoor map gets soft glazes of light and shade over the grass and two-tone brush-stroke tufts, a step from
-  the flat washes toward style B.
+- The layout (floor band, doors, edges, people, foes) lives in `tools/build_world.py`; run it to write
+  `data/maps.json`. The paintings are in `tools/make_scenes.py`, one function per screen built from shared layers
+  (sky, sea, hills, tree lines; cobbles, flagstones, planks, grass, rock floors; façades, timber frames, windows, doors,
+  arches, stairs; barrels, crates, fences, lanterns, signposts; forest and cave backs). It reads door rectangles from
+  the layout, so a painted door always sits where the game puts the clickable one.
+- `python3 tools/make_scenes.py [ids]` repaints `art/scenes/<id>.svg`; add `--bundle` to pack them into
+  `assets/art/scenes.json` for exported builds.
+- To check a painting against its layout: `SCENE_GUIDES=1 SHOT_DIR=/tmp/s godot --headless --path . -s
+  res://tests/render_scenes.gd` draws the floor band, doors, people (green), foes (red) and story fight spots (magenta)
+  over each screen.
+- The floor band sits between canvas y 640 and 790 (the cellar and cave start nearer the wall); characters are drawn
+  a little bigger nearer the front. The world view keeps the bottom of the painting on screen and crops the sky on
+  wide or short windows.
+- Battles on a screen use that screen's painting as their backdrop.
 
 ## Skill icons
 
@@ -127,7 +129,7 @@ treatments; `tests/style_board.gd` rigs the parts in Godot and renders them.
 Heroes side by side: [style_heroes.jpg](style_test/style_heroes.jpg).
 
 Roll-out order for B: battle figures (done) → battle backdrops (done) → the harbour town and overworld (done) → skill
-icons (done) → HUD frames (next).
+icons (done) → side-on exploration screens and the HUD bar (done).
 
 ## How the parts work
 

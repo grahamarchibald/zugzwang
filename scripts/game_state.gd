@@ -10,21 +10,20 @@ var current_enemy_id: String = ""
 var current_enemy_level: int = 0
 ## Quest of the current battle, or "" for a roaming foe.
 var current_quest_id: String = ""
-## Roaming foe being fought ("map#index"), or "".
+## Roaming foe being fought ("screen#index"), or "".
 var current_roamer: String = ""
-## Roamers beaten since the player last changed map; they come back when the map is re-entered.
+## Roaming foes beaten: "screen#index" -> the time (seconds since start) they were beaten. Each comes back after
+## its "respawn" seconds (data/maps.json).
 var defeated_roamers: Dictionary = {}
-## Set after a lost or fled battle: roamers leave the player alone for a few seconds.
-var grace := false
-## Set when the player enters a map (new game, continue, travel): the world shows the map's name.
+## Health and mana when the current battle started, so Retry can start it again from the same state.
+var _battle_start: Vector2 = Vector2.ONE
+## Set when the player enters a screen (new game, continue, travel): the world shows the screen's name.
 var arrived := false
 ## Backdrop for the next battle (a Scenery scene name); "" picks one from the quest or zone.
 var current_scene: String = ""
 var rng := RandomNumberGenerator.new()
 ## Tests set this to false so they never touch the real save file.
 var persist := true
-## Overworld camera zoom (below 1 shows more of the map); the mouse wheel changes it.
-var map_zoom := 0.8
 
 
 func _ready() -> void:
@@ -79,25 +78,28 @@ func start_battle(enemy_id: String, level: int = 0, quest_id: String = "", scene
 	current_quest_id = quest_id
 	current_scene = scene
 	current_roamer = roamer
+	_battle_start = Vector2(character.hp_frac, character.mana_frac)
 	get_tree().change_scene_to_file(BATTLE_SCENE)
 
 
 func retry_battle() -> void:
+	character.hp_frac = _battle_start.x
+	character.mana_frac = _battle_start.y
 	start_battle(current_enemy_id, current_enemy_level, current_quest_id, current_scene, current_roamer)
 
 
 ## Called by the battle scene when the fight ends. Returns the result summary.
-## Winning a story battle advances that quest; result["story"] is then true.
+## Winning a story battle advances that quest; result["story"] is then true. Health and mana carry over.
 func finish_battle(won: bool, player_fighter: Fighter) -> Dictionary:
 	var result := character.apply_battle_result(current_enemy_id, won, player_fighter, rng, current_enemy_level)
+	character.keep_after_battle(player_fighter, won)
 	if won and current_quest_id != "":
 		var step := character.current_step(current_quest_id)
 		if step.get("type", "") == "battle" and step.get("enemy", "") == current_enemy_id:
 			character.advance_quest(current_quest_id)
 			result["story"] = true
 	if won and current_roamer != "":
-		defeated_roamers[current_roamer] = true
-	grace = not won
+		defeated_roamers[current_roamer] = now()
 	save()
 	return result
 
@@ -109,16 +111,20 @@ func goto_world() -> void:
 	get_tree().change_scene_to_file(WORLD_SCENE)
 
 
-## Moves the character to another map, arriving on tile `arrive` (the map's spawn if empty).
+## Seconds since the game started (for respawn timers).
+func now() -> float:
+	return Time.get_ticks_msec() / 1000.0
+
+
+## Moves the character to another screen, arriving at `arrive` (canvas pixels; the screen's middle if empty).
 func travel(map_id: String, arrive: Array = []) -> void:
 	var m := GameDB.get_db().get_map(map_id)
 	if m.is_empty():
 		return
-	var at: Array = arrive if arrive.size() == 2 else m.get("spawn", [1, 1])
+	var fl: Array = m.get("floor", [40, 640, 1240, 790])
+	var at: Array = arrive if arrive.size() == 2 else [(fl[0] + fl[2]) / 2, (fl[1] + fl[3]) / 2]
 	character.map_id = map_id
-	character.map_pos = WorldActor.feet(Vector2i(int(at[0]), int(at[1])), GameDB.get_db().tile_size) / float(GameDB.get_db().tile_size)
-	defeated_roamers.clear()
-	grace = false
+	character.map_pos = Vector2(float(at[0]), float(at[1]))
 	arrived = true
 	save()
 	goto_world()

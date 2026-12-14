@@ -51,8 +51,8 @@ func _run() -> void:
 				c.learn_talent(t["id"])
 				break
 	game.character = c
-	c.map_id = "millbrook"
-	c.map_pos = Vector2(24.5, 23.62)
+	c.map_id = "mb_square"
+	c.map_pos = Vector2(600, 730)
 	game.arrived = false
 	change_scene_to_file(WORLD)
 	await _frames(12)
@@ -69,10 +69,7 @@ func _run() -> void:
 	await _key(KEY_M)
 	if world._mapview == null:
 		push_error("M did not open the map")
-	await _shot("21_map_area")
-	var tabs: TabContainer = world._mapview.find_children("*", "TabContainer", true, false)[0]
-	tabs.current_tab = 1
-	await _shot("22_map_region")
+	await _shot("21_map")
 	await _key(KEY_ESCAPE)
 	if world._mapview != null:
 		push_error("Esc did not close the map")
@@ -81,7 +78,7 @@ func _run() -> void:
 	game.current_enemy_id = "grey_wolf"
 	game.current_enemy_level = c.level
 	game.current_quest_id = ""
-	game.current_scene = "forest"
+	game.current_scene = "lw_path"
 	change_scene_to_file("res://scenes/battle.tscn")
 	await _frames(30)
 	var battle: Node = current_scene

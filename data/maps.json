@@ -1,2144 +1,1365 @@
 {
-  "tile": 48,
-  "legend": {
-    ".": "grass",
-    ",": "flowers",
-    "\"": "bracken",
-    "=": "path",
-    "#": "cobbles",
-    ":": "sand",
-    "w": "wheat",
-    "d": "dry grass",
-    "~": "water (blocks)",
-    "b": "bridge / ford",
-    "^": "cliff (blocks)",
-    "T": "tree (blocks)",
-    "Y": "cypress (blocks)",
-    "B": "bush (blocks)",
-    "s": "sea (blocks)",
-    "q": "quay flagstones",
-    "p": "pier planks",
-    "r": "retaining wall (blocks)",
-    "n": "stone stairs",
-    "f": "cave floor",
-    "X": "cave wall (blocks)",
-    "k": "crypt floor",
-    "W": "crypt wall (blocks)"
-  },
-  "maps": {
-    "ashford": {
-      "name": "Ashford Priory",
-      "zone": "thornvale",
-      "scene": "meadow",
-      "music": "",
-      "rows": [
-        "TTT^^==^^^^^^^^^^^^^^^^^^^^^^^^^^^",
-        "TTT^^==^^^^^^^^^^^^^^^^^^^^^^^^^^^",
-        "TTT^^==^^^^^^^^^^^^^^^^^^^^^^^^^^^",
-        "TTT..==..................B.T,.....",
-        "TTT..==T.,,.......................",
-        "TTT..==Y....................,.....",
-        "TTT..==......................,....",
-        "TTT..==..Y.#############..........",
-        "TTT.,========###########....Y,.Y,.",
-        "TTT,.========###########.......T..",
-        "TTT..B....,....==.................",
-        "TTT............==.................",
-        "TTT............===.T..............",
-        "TTT.BB.........===================",
-        "TTT.~~~........===================",
-        "TTT~~~~~.....,..==========.......=",
-        "TTT~~~~~...,......................",
-        "TTT~~~~~T.B..........T..T..T..T...",
-        "TTT~~~~~.......,......,T.,........",
-        "TTT.~~~..............TT.TY.T..T...",
-        "TTT..,................,,..........",
-        "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
-      ],
-      "spawn": [
-        16,
-        11
-      ],
-      "props": [
-        {
-          "kind": "hall",
-          "at": [
-            12,
-            3
-          ],
-          "w": 7,
-          "h": 4
-        },
-        {
-          "kind": "tower",
-          "at": [
-            20,
-            3
-          ],
-          "w": 2,
-          "h": 3
-        },
-        {
-          "kind": "casks",
-          "at": [
-            24,
-            5
-          ]
-        },
-        {
-          "kind": "casks",
-          "at": [
-            25,
-            6
-          ]
-        },
-        {
-          "kind": "crates",
-          "at": [
-            26,
-            5
-          ]
-        },
-        {
-          "kind": "well",
-          "at": [
-            21,
-            8
-          ]
-        },
-        {
-          "kind": "fence",
-          "at": [
-            20,
-            16
-          ],
-          "to": [
-            32,
-            16
-          ]
-        },
-        {
-          "kind": "sign",
-          "at": [
-            7,
-            8
-          ],
-          "text": "North: the Old Quarry"
-        },
-        {
-          "kind": "sign",
-          "at": [
-            30,
-            13
-          ],
-          "text": "East: Millbrook"
-        },
-        {
-          "kind": "banner",
-          "at": [
-            11,
-            6
-          ]
-        },
-        {
-          "kind": "banner",
-          "at": [
-            23,
-            6
-          ]
-        },
-        {
-          "kind": "haystack",
-          "at": [
-            9,
-            12
-          ]
-        }
-      ],
-      "npcs": [
-        {
-          "speaker": "hale",
-          "at": [
-            15,
-            8
-          ],
-          "facing": "down",
-          "look": {
-            "armor": "plate",
-            "body": "#7d8790",
-            "trim": "#3d6b9a",
-            "helm": "helm",
-            "main": "sword",
-            "main_color": "#c8ccd0",
-            "off": "shield",
-            "off_color": "#3d6b9a",
-            "skin": "#d9b08c",
-            "hair": "#4a3020"
-          },
-          "requires": [
-            "q_priory"
-          ],
-          "unless": [
-            "q_report"
-          ],
-          "chatter": [
-            "Keep your guard up, {name}. The Wardens watch Thornvale, and now you're one of us."
-          ]
-        },
-        {
-          "speaker": "benet",
-          "at": [
-            18,
-            8
-          ],
-          "facing": "down",
-          "look": {
-            "armor": "cloth",
-            "body": "#e4dccb",
-            "trim": "#c9a24f",
-            "helm": "bald",
-            "skin": "#e8c39e",
-            "hair": "#9a9a9a"
-          },
-          "chatter": [
-            "The Priory has stood for three hundred years. Lamp oil is the least of what it has lost.",
-            "Light keep you, {name}."
-          ]
-        },
-        {
-          "name": "Recruit Wil",
-          "at": [
-            13,
-            9
-          ],
-          "facing": "right",
-          "look": {
-            "armor": "leather",
-            "body": "#6f6a52",
-            "trim": "#a08050",
-            "skin": "#e0b892",
-            "hair": "#2a1d14",
-            "main": "club"
-          },
-          "chatter": [
-            "Hale says I hold my club like a soup ladle. I think that's unfair to ladles."
-          ]
-        }
-      ],
-      "exits": [
-        {
-          "at": [
-            5,
-            0
-          ],
-          "w": 2,
-          "h": 1,
-          "to": "quarry",
-          "arrive": [
-            5,
-            20
-          ],
-          "label": "Old Quarry",
-          "requires": [
-            "q_priory"
-          ],
-          "locked": "Hale wants you at the Priory until the thief is dealt with."
-        },
-        {
-          "at": [
-            33,
-            13
-          ],
-          "w": 1,
-          "h": 3,
-          "to": "millbrook",
-          "arrive": [
-            1,
-            15
-          ],
-          "label": "Millbrook"
-        }
-      ],
-      "roamers": [
-        {
-          "enemy": "burrowkin_digger",
-          "level": 1,
-          "at": [
-            28,
-            9
-          ],
-          "radius": 3,
-          "requires": [
-            "q_priory"
-          ]
-        },
-        {
-          "enemy": "grey_wolf",
-          "level": 2,
-          "at": [
-            9,
-            18
-          ],
-          "radius": 2,
-          "requires": [
-            "q_dig_site"
-          ]
-        }
-      ]
-    },
-    "quarry": {
-      "name": "The Old Quarry",
-      "zone": "thornvale",
-      "scene": "meadow",
-      "rows": [
-        "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-        "T....Y....,B....T^^^^^^^^^^^^^^T",
-        "TB...T..,.......,^^^^^^^^^^^^^^T",
-        "T....B,...BT.....^^::::::::::^^T",
-        "T.......YT.......^^::::::::::^^T",
-        "T.Y..,.,.........^^::::::::::^^T",
-        "T...,............^^::::::::::^^T",
-        "T.....\"\"\"\"\"\"\"\"\"..^^::::::::::^^T",
-        "T.....\"\"\"\"\"\"\"\"\"Y.^^::::::::::^^T",
-        "T.....\"\"\"\"\"\"\"\"\"..^^::::::::::^^T",
-        "T.....\"\"\"\"\"\"\"\"\"..^^::::::::::^^T",
-        "T.....\"\"\"\"\"\"\"\"\"..^^::::::::::^^T",
-        "T.....\"\"\"\"\"\"\"\"\"..^^^^^::::^^^^^T",
-        "TB,T.....Y.............==......T",
-        "T...Y=========........,==......T",
-        "TY...=========,........==......T",
-        "T...B==....Y=============.,....T",
-        "T...,==.....=============.....,T",
-        "T....==.T.....T...,.....,......T",
-        "T....==,.....Y.....,...........T",
-        "T...,==.............,..,.......T",
-        "TTTTT==TTTTTTTTTTTTTTTTTTTTTTTTT"
-      ],
-      "spawn": [
-        5,
-        19
-      ],
-      "props": [
-        {
-          "kind": "cave_mouth",
-          "at": [
-            26,
-            3
-          ],
-          "w": 3,
-          "h": 1
-        },
-        {
-          "kind": "rock",
-          "at": [
-            20,
-            5
-          ]
-        },
-        {
-          "kind": "rock",
-          "at": [
-            27,
-            9
-          ]
-        },
-        {
-          "kind": "rock",
-          "at": [
-            14,
-            18
-          ]
-        },
-        {
-          "kind": "crates",
-          "at": [
-            20,
-            10
-          ]
-        },
-        {
-          "kind": "candles",
-          "at": [
-            24,
-            9
-          ]
-        },
-        {
-          "kind": "sign",
-          "at": [
-            7,
-            18
-          ],
-          "text": "South: Ashford Priory"
-        }
-      ],
-      "npcs": [],
-      "exits": [
-        {
-          "at": [
-            5,
-            21
-          ],
-          "w": 2,
-          "h": 1,
-          "to": "ashford",
-          "arrive": [
-            5,
-            2
-          ],
-          "label": "Ashford Priory"
-        },
-        {
-          "at": [
-            26,
-            4
-          ],
-          "w": 3,
-          "h": 1,
-          "to": "hollowdeep",
-          "arrive": [
-            14,
-            17
-          ],
-          "label": "The Hollowdeep",
-          "requires": [
-            "q_dig_site"
-          ],
-          "locked": "A cold draught blows from the tunnel. Report the dig site to Hale before going deeper."
-        }
-      ],
-      "roamers": [
-        {
-          "enemy": "grey_wolf",
-          "level": 2,
-          "at": [
-            10,
-            4
-          ],
-          "radius": 3,
-          "requires": [
-            "q_priory"
-          ]
-        },
-        {
-          "enemy": "burrowkin_digger",
-          "level": 2,
-          "at": [
-            22,
-            6
-          ],
-          "radius": 2,
-          "requires": [
-            "q_dig_site"
-          ]
-        }
-      ]
-    },
-    "hollowdeep": {
-      "name": "The Hollowdeep",
-      "zone": "thornvale",
-      "scene": "cave",
-      "dark": true,
-      "rows": [
-        "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
-        "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
-        "XXXXXXXffffffffffffffffXXXXXXX",
-        "XXXXXXXXfffffffffffffffXXXXXXX",
-        "XXXXXXXffffffffffffffffXXXXXXX",
-        "XXXXXXXfffffffffffffXffXXXXXXX",
-        "XXXXXXXffffffffffffffffXXXXXXX",
-        "XXXXXXXffffffffffffffffXXXXXXX",
-        "XXXXXXXfffffXffffffffXfXXXXXXX",
-        "XXXXffffXXXXXffffXXXXfffffXXXX",
-        "XXXXffffXXXXXffffXXXXfffffXXXX",
-        "XXXXffffXXXXXffffXXXXfffffXXXX",
-        "XXXXffffffffffffffffffffffXXXX",
-        "XXXXXffffffffffffffffffffXXXXX",
-        "XXXXXffffffffffffffffffffXXXXX",
-        "XXXXXXXXXXXXXXffXXXXXXXXXXXXXX",
-        "XXXXXXXXXXXXXffffXXXXXXXXXXXXX",
-        "XXXXXXXXXXXXXffffXXXXXXXXXXXXX",
-        "XXXXXXXXXXXXXffffXXXXXXXXXXXXX",
-        "XXXXXXXXXXXXXXffXXXXXXXXXXXXXX"
-      ],
-      "spawn": [
-        14,
-        17
-      ],
-      "props": [
-        {
-          "kind": "candles",
-          "at": [
-            9,
-            3
-          ]
-        },
-        {
-          "kind": "candles",
-          "at": [
-            20,
-            3
-          ]
-        },
-        {
-          "kind": "candles",
-          "at": [
-            11,
-            7
-          ]
-        },
-        {
-          "kind": "candles",
-          "at": [
-            19,
-            7
-          ]
-        },
-        {
-          "kind": "candles",
-          "at": [
-            6,
-            13
-          ]
-        },
-        {
-          "kind": "candles",
-          "at": [
-            23,
-            13
-          ]
-        },
-        {
-          "kind": "crates",
-          "at": [
-            8,
-            6
-          ]
-        },
-        {
-          "kind": "casks",
-          "at": [
-            21,
-            5
-          ]
-        },
-        {
-          "kind": "rock",
-          "at": [
-            5,
-            10
-          ]
-        },
-        {
-          "kind": "rock",
-          "at": [
-            24,
-            10
-          ]
-        },
-        {
-          "kind": "lantern",
-          "at": [
-            15,
-            15
-          ]
-        }
-      ],
-      "npcs": [],
-      "exits": [
-        {
-          "at": [
-            14,
-            19
-          ],
-          "w": 2,
-          "h": 1,
-          "to": "quarry",
-          "arrive": [
-            27,
-            6
-          ],
-          "label": "The Old Quarry"
-        }
-      ],
-      "roamers": [
-        {
-          "enemy": "burrowkin_digger",
-          "level": 2,
-          "at": [
-            6,
-            13
-          ],
-          "radius": 2,
-          "requires": [
-            "q_dig_site"
-          ]
-        },
-        {
-          "enemy": "burrowkin_digger",
-          "level": 3,
-          "at": [
-            22,
-            13
-          ],
-          "radius": 2,
-          "requires": [
-            "q_hollowdeep"
-          ]
-        }
-      ]
-    },
-    "millbrook": {
-      "name": "Millbrook",
-      "zone": "thornvale",
-      "scene": "town",
-      "rows": [
-        "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT~~TTTTTTTTTT",
-        "T........................,..............~~..T.Y.T.TT",
-        "T.wwwwwwwwww.................,........B.~~TTY..T,TTT",
-        "T.wwwwwwwwww............................~~.T,T.T.T.T",
-        "T.wwwwwwwwww............................~~......T..T",
-        "T.wwwwwwwwww.................Y........,.~~...Y...TTT",
-        "T.wwwwwwwwww.................B..........~~.......YTT",
-        "T.wwwwwwwwww.......###########======....~~.........T",
-        "T......Y.....======###########======....~~.......Y.T",
-        "T........,..,======###########..........~~Y...T.T..T",
-        "T..rrrrrrrrrrnnrrrrrrrrnnnrrrrrrrrrrrrrr~~T,TT,TT.YT",
-        "T..rrrrrrrrrrnnrrrrrrrrnnnrrrrrrrrrrrrrr~~T..T.....T",
-        "T................#################,....,~~Y..T.YYT,T",
-        "T................#################.....,~~YT,.T....T",
-        "T................#################.....,~~.........T",
-        "=================#################======bb==========",
-        "=================#################======bb==========",
-        "T==..............#################......~~...==..B.T",
-        "T==..............#################......~~...==....T",
-        "T==..............#################......~~T..==....T",
-        "T==rrrrrrrrrrrrrrrrrrrrnnnrrrrrrrrrrrrrr~~...==....T",
-        "T==rrrrrrrrrrrrrrrrrrrrnnnrrrrrrrrrrrrrr~~.........T",
-        "T==qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq~~:........T",
-        "T==qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq~~:..==....T",
-        "T==qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq~~:.,==....T",
-        "T==qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq~~:......,.T",
-        "T==qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq~~:.......,T",
-        "T==::::::sssppsssssssssppsssssssssssppssss:........T",
-        "T==::::::sssppsssssssssppsssssssssssppssss::.B.....T",
-        "T==::::::sssppsssssssssppsssssssssssppssss::......,T",
-        "T==::::::sssppsssssssssppssssssqqqqqqqqqqqq:.,,...BT",
-        "T==::::::sssppsssssssssppssssssqqqqqqqqqqqq:.....B.T",
-        "T==::::::ssssssssssssssppsssssssssssssssss^^^^^^^^^^",
-        "T===:::::sssssssssssssssssssssssssssssssssssssssssss",
-        "T===:::::sssssssssssssssssssssssssssssssssssssssssss",
-        "T===:::::sssssssssssssssssssssssssssssssssssssssssss"
-      ],
-      "spawn": [
-        24,
-        25
-      ],
-      "props": [
-        {
-          "kind": "hall",
-          "at": [
-            21,
-            3
-          ],
-          "w": 7,
-          "h": 4,
-          "lit": true,
-          "roof": "#4e5a74"
-        },
-        {
-          "kind": "chapel",
-          "at": [
-            31,
-            2
-          ],
-          "w": 5,
-          "h": 4,
-          "lit": true
-        },
-        {
-          "kind": "house",
-          "at": [
-            14,
-            3
-          ],
-          "w": 5,
-          "h": 3,
-          "lit": true,
-          "roof": "#4e5a74"
-        },
-        {
-          "kind": "fence",
-          "at": [
-            2,
-            8
-          ],
-          "to": [
-            10,
-            8
-          ]
-        },
-        {
-          "kind": "scarecrow",
-          "at": [
-            6,
-            4
-          ]
-        },
-        {
-          "kind": "haystack",
-          "at": [
-            10,
-            3
-          ]
-        },
-        {
-          "kind": "cypress",
-          "at": [
-            37,
-            7
-          ]
-        },
-        {
-          "kind": "cypress",
-          "at": [
-            37,
-            4
-          ]
-        },
-        {
-          "kind": "cypress",
-          "at": [
-            29,
-            4
-          ]
-        },
-        {
-          "kind": "lantern",
-          "at": [
-            19,
-            7
-          ]
-        },
-        {
-          "kind": "lantern",
-          "at": [
-            29,
-            7
-          ]
-        },
-        {
-          "kind": "banner",
-          "at": [
-            20,
-            6
-          ]
-        },
-        {
-          "kind": "banner",
-          "at": [
-            28,
-            6
-          ]
-        },
-        {
-          "kind": "house",
-          "at": [
-            2,
-            12
-          ],
-          "w": 4,
-          "h": 3,
-          "roof": "#a8553a"
-        },
-        {
-          "kind": "house",
-          "at": [
-            8,
-            12
-          ],
-          "w": 5,
-          "h": 3,
-          "lit": true,
-          "roof": "#4e5a74"
-        },
-        {
-          "kind": "house",
-          "at": [
-            4,
-            17
-          ],
-          "w": 4,
-          "h": 3,
-          "roof": "#4e5a74"
-        },
-        {
-          "kind": "house",
-          "at": [
-            10,
-            17
-          ],
-          "w": 4,
-          "h": 3,
-          "roof": "#a8553a"
-        },
-        {
-          "kind": "house",
-          "at": [
-            35,
-            12
-          ],
-          "w": 4,
-          "h": 3,
-          "lit": true,
-          "roof": "#a8553a",
-          "sign": "Wardens"
-        },
-        {
-          "kind": "house",
-          "at": [
-            35,
-            17
-          ],
-          "w": 4,
-          "h": 3,
-          "roof": "#4e5a74"
-        },
-        {
-          "kind": "well",
-          "at": [
-            21,
-            17
-          ]
-        },
-        {
-          "kind": "stall",
-          "at": [
-            18,
-            13
-          ],
-          "color": "#b5532c"
-        },
-        {
-          "kind": "stall",
-          "at": [
-            28,
-            13
-          ],
-          "color": "#3d6b9a"
-        },
-        {
-          "kind": "stall",
-          "at": [
-            29,
-            18
-          ],
-          "color": "#c9a24f"
-        },
-        {
-          "kind": "casks",
-          "at": [
-            32,
-            13
-          ]
-        },
-        {
-          "kind": "crates",
-          "at": [
-            17,
-            18
-          ]
-        },
-        {
-          "kind": "lantern",
-          "at": [
-            17,
-            12
-          ]
-        },
-        {
-          "kind": "lantern",
-          "at": [
-            33,
-            12
-          ]
-        },
-        {
-          "kind": "lantern",
-          "at": [
-            22,
-            19
-          ]
-        },
-        {
-          "kind": "lantern",
-          "at": [
-            26,
-            19
-          ]
-        },
-        {
-          "kind": "banner",
-          "at": [
-            34,
-            14
-          ]
-        },
-        {
-          "kind": "sign",
-          "at": [
-            1,
-            14
-          ],
-          "text": "West: Ashford Priory"
-        },
-        {
-          "kind": "sign",
-          "at": [
-            49,
-            14
-          ],
-          "text": "East: the Dustreach"
-        },
-        {
-          "kind": "house",
-          "at": [
-            4,
-            22
-          ],
-          "w": 6,
-          "h": 3,
-          "lit": true,
-          "roof": "#a8553a",
-          "sign": "The Crooked Kettle"
-        },
-        {
-          "kind": "warehouse",
-          "at": [
-            13,
-            22
-          ],
-          "w": 6,
-          "h": 3,
-          "roof": "#4e5a74"
-        },
-        {
-          "kind": "house",
-          "at": [
-            28,
-            22
-          ],
-          "w": 5,
-          "h": 3,
-          "lit": true,
-          "roof": "#4e5a74",
-          "sign": "Harbourmaster"
-        },
-        {
-          "kind": "mill",
-          "at": [
-            36,
-            22
-          ],
-          "w": 4,
-          "h": 3,
-          "roof": "#a8553a"
-        },
-        {
-          "kind": "crates",
-          "at": [
-            20,
-            23
-          ]
-        },
-        {
-          "kind": "casks",
-          "at": [
-            19,
-            22
-          ]
-        },
-        {
-          "kind": "casks",
-          "at": [
-            33,
-            23
-          ]
-        },
-        {
-          "kind": "nets",
-          "at": [
-            10,
-            26
-          ]
-        },
-        {
-          "kind": "nets",
-          "at": [
-            26,
-            26
-          ]
-        },
-        {
-          "kind": "bollard",
-          "at": [
-            16,
-            26
-          ]
-        },
-        {
-          "kind": "bollard",
-          "at": [
-            20,
-            26
-          ]
-        },
-        {
-          "kind": "bollard",
-          "at": [
-            30,
-            26
-          ]
-        },
-        {
-          "kind": "bollard",
-          "at": [
-            34,
-            31
-          ]
-        },
-        {
-          "kind": "bollard",
-          "at": [
-            39,
-            31
-          ]
-        },
-        {
-          "kind": "lantern",
-          "at": [
-            11,
-            25
-          ]
-        },
-        {
-          "kind": "lantern",
-          "at": [
-            22,
-            25
-          ]
-        },
-        {
-          "kind": "lantern",
-          "at": [
-            26,
-            25
-          ]
-        },
-        {
-          "kind": "lantern",
-          "at": [
-            34,
-            25
-          ]
-        },
-        {
-          "kind": "lantern",
-          "at": [
-            24,
-            32
-          ]
-        },
-        {
-          "kind": "ship",
-          "at": [
-            16,
-            29
-          ],
-          "w": 5,
-          "h": 2
-        },
-        {
-          "kind": "boat",
-          "at": [
-            11,
-            29
-          ]
-        },
-        {
-          "kind": "boat",
-          "at": [
-            26,
-            28
-          ]
-        },
-        {
-          "kind": "boat",
-          "at": [
-            35,
-            28
-          ]
-        },
-        {
-          "kind": "boat",
-          "at": [
-            7,
-            31
-          ],
-          "beached": true
-        },
-        {
-          "kind": "tower",
-          "at": [
-            31,
-            30
-          ],
-          "w": 2,
-          "h": 2,
-          "lit": true,
-          "roof": "#4e5a74"
-        },
-        {
-          "kind": "lighthouse",
-          "at": [
-            47,
-            25
-          ],
-          "w": 2,
-          "h": 2
-        },
-        {
-          "kind": "rock",
-          "at": [
-            44,
-            28
-          ]
-        },
-        {
-          "kind": "rock",
-          "at": [
-            50,
-            30
-          ]
-        },
-        {
-          "kind": "sign",
-          "at": [
-            3,
-            32
-          ],
-          "text": "South: Lantern Wood"
-        },
-        {
-          "kind": "gulls",
-          "at": [
-            19,
-            28
-          ]
-        },
-        {
-          "kind": "gulls",
-          "at": [
-            38,
-            33
-          ]
-        }
-      ],
-      "npcs": [
-        {
-          "speaker": "maren",
-          "at": [
-            22,
-            8
-          ],
-          "facing": "down",
-          "look": {
-            "armor": "cloth",
-            "body": "#5a6e8a",
-            "trim": "#d0c080",
-            "skin": "#e8c39e",
-            "hair": "#8a8a8a"
-          },
-          "chatter": [
-            "Millbrook doesn't run itself, {name}. Mostly it runs me."
-          ]
-        },
-        {
-          "speaker": "tull",
-          "at": [
-            12,
-            5
-          ],
-          "facing": "left",
-          "look": {
-            "armor": "leather",
-            "body": "#7a5a3a",
-            "trim": "#a08050",
-            "helm": "straw",
-            "skin": "#c99872",
-            "hair": "#5a3a22"
-          },
-          "chatter": [
-            "The barley knows when it's looked after. So does a man."
-          ]
-        },
-        {
-          "speaker": "hale",
-          "at": [
-            26,
-            24
-          ],
-          "facing": "left",
-          "look": {
-            "armor": "plate",
-            "body": "#7d8790",
-            "trim": "#3d6b9a",
-            "helm": "helm",
-            "main": "sword",
-            "main_color": "#c8ccd0",
-            "off": "shield",
-            "off_color": "#3d6b9a",
-            "skin": "#d9b08c",
-            "hair": "#4a3020"
-          },
-          "unless": [
-            "q_priory"
-          ],
-          "chatter": [
-            "The Priory's up the west road, {name}. Follow the wall and keep the sea on your left."
-          ]
-        },
-        {
-          "speaker": "hale",
-          "at": [
-            33,
-            16
-          ],
-          "facing": "left",
-          "look": {
-            "armor": "plate",
-            "body": "#7d8790",
-            "trim": "#3d6b9a",
-            "helm": "helm",
-            "main": "sword",
-            "main_color": "#c8ccd0",
-            "off": "shield",
-            "off_color": "#3d6b9a",
-            "skin": "#d9b08c",
-            "hair": "#4a3020"
-          },
-          "requires": [
-            "q_report"
-          ],
-          "chatter": [
-            "Half my Wardens are out on the road. The other half are pretending not to be in the inn."
-          ]
-        },
-        {
-          "name": "Innkeeper Bram",
-          "at": [
-            8,
-            25
-          ],
-          "facing": "down",
-          "look": {
-            "armor": "cloth",
-            "body": "#8a5a3a",
-            "trim": "#e0d0a0",
-            "helm": "bald",
-            "skin": "#e8c39e",
-            "hair": "#5a3a22"
-          },
-          "chatter": [
-            "Rooms are cheap, the stew is cheaper. Don't ask what's in it, it's a Kettle tradition."
-          ]
-        },
-        {
-          "name": "Trader Ilse",
-          "at": [
-            19,
-            14
-          ],
-          "facing": "down",
-          "look": {
-            "armor": "cloth",
-            "body": "#7a6a8a",
-            "trim": "#c0a070",
-            "skin": "#f1d2b6",
-            "hair": "#a0622c"
-          },
-          "chatter": [
-            "No grain's come from the Dustreach in a month. Prices are climbing like ivy."
-          ]
-        },
-        {
-          "name": "Miller Dob",
-          "at": [
-            38,
-            25
-          ],
-          "facing": "up",
-          "look": {
-            "armor": "leather",
-            "body": "#5a6a4a",
-            "trim": "#a08050",
-            "skin": "#9a6a46",
-            "hair": "#2a1d14"
-          },
-          "chatter": [
-            "The tide turns the wheel, but there's nothing to grind. Strange times."
-          ]
-        },
-        {
-          "name": "Harbourmaster Oona",
-          "at": [
-            30,
-            25
-          ],
-          "facing": "down",
-          "look": {
-            "armor": "plate",
-            "body": "#3d5a6a",
-            "trim": "#c9a24f",
-            "helm": "scarf",
-            "main": "",
-            "off": "",
-            "off_color": "#3d6b9a",
-            "skin": "#c99872",
-            "hair": "#2a1d14"
-          },
-          "chatter": [
-            "Fish come in, grain doesn't. I've never seen the granary this empty with the boats this full."
-          ]
-        },
-        {
-          "name": "Fisher Pell",
-          "at": [
-            12,
-            30
-          ],
-          "facing": "left",
-          "look": {
-            "armor": "leather",
-            "body": "#4a5a6a",
-            "trim": "#a08050",
-            "skin": "#9a6a46",
-            "hair": "#2a1d14",
-            "helm": "straw"
-          },
-          "chatter": [
-            "Cod's running. Gulls know it, I know it, and now you know it."
-          ]
-        }
-      ],
-      "exits": [
-        {
-          "at": [
-            0,
-            15
-          ],
-          "w": 1,
-          "h": 2,
-          "to": "ashford",
-          "arrive": [
-            32,
-            14
-          ],
-          "label": "Ashford Priory"
-        },
-        {
-          "at": [
-            1,
-            35
-          ],
-          "w": 2,
-          "h": 1,
-          "to": "lanternwood",
-          "arrive": [
-            16,
-            1
-          ],
-          "label": "Lantern Wood",
-          "requires": [
-            "q_report"
-          ],
-          "locked": "Speak with Reeve Maren Ashby before heading into Lantern Wood."
-        },
-        {
-          "at": [
-            51,
-            15
-          ],
-          "w": 1,
-          "h": 2,
-          "to": "greyfield",
-          "arrive": [
-            1,
-            11
-          ],
-          "label": "The Dustreach",
-          "requires": [
-            "q_road_east"
-          ],
-          "locked": "The east road is closed. Maren's Wardens are turning travellers back."
-        }
-      ],
-      "roamers": []
-    },
-    "lanternwood": {
-      "name": "Lantern Wood",
-      "zone": "thornvale",
-      "scene": "forest",
-      "rows": [
-        "TTTTTTTTTTTTTTT===TTTTTTTTTTTTTTTT",
-        "T.TYY..T.BY.T.B===...BT..Y....BT.T",
-        "TT...YTTTBB...Y===..T.TB.....BB.TT",
-        "T.B.T.T...T..TT===T.T......YTB.TYT",
-        "T..Y...Y.......===...TTYYTT....Y.T",
-        "T.YYY.........T===..B..B.TT,....YT",
-        "TB..,BT.YT.Y...===T....B.BTTY....T",
-        "T.TY....,,Y....===.TT.T..T.......T",
-        "T~~~~~~~~~~~~~~bbb~~~~~~~~~~~~~~~T",
-        "T~~~~~~~~~~~~~~bbb~~~~~~~~~~~~~~~T",
-        "TB..YT.,...TY.Y===B...T,T..B.,..,T",
-        "TTTTB..T.T....T===Y.T.......,,...T",
-        "T.T..,.T..Y.,.T===..T.T.=======..T",
-        "T...........YTT===......=======.BT",
-        "T..::::::::..T.================..T",
-        "T..::::::::...T================..T",
-        "T..::::::::=======B.Y.T.=======..T",
-        "TT.::::::::=======..............TT",
-        "T.,::::::::...Y===..,B.T.BT.T.T.BT",
-        "T..::::::::.T.T==......T..Y....T.T",
-        "T...........TTY==......Y.......B.T",
-        "TY..YT...YY...Y==......Y.T.BT.YTBT",
-        "TTTTYTT.......B===........,,.T...T",
-        "TTTTTTTTTTTTTTT===TTTTTTTTTTTTTTTT"
-      ],
-      "spawn": [
-        16,
-        1
-      ],
-      "props": [
-        {
-          "kind": "wagon",
-          "at": [
-            27,
-            13
-          ]
-        },
-        {
-          "kind": "casks",
-          "at": [
-            29,
-            15
-          ]
-        },
-        {
-          "kind": "crates",
-          "at": [
-            25,
-            12
-          ]
-        },
-        {
-          "kind": "tent",
-          "at": [
-            4,
-            14
-          ]
-        },
-        {
-          "kind": "tent",
-          "at": [
-            8,
-            14
-          ]
-        },
-        {
-          "kind": "campfire",
-          "at": [
-            6,
-            17
-          ]
-        },
-        {
-          "kind": "logs",
-          "at": [
-            9,
-            19
-          ]
-        },
-        {
-          "kind": "lantern",
-          "at": [
-            12,
-            15
-          ],
-          "color": "#e0533a"
-        },
-        {
-          "kind": "lantern",
-          "at": [
-            23,
-            13
-          ],
-          "color": "#e0533a"
-        },
-        {
-          "kind": "lantern",
-          "at": [
-            18,
-            10
-          ],
-          "color": "#e0533a"
-        },
-        {
-          "kind": "sign",
-          "at": [
-            18,
-            2
-          ],
-          "text": "North: Millbrook"
-        }
-      ],
-      "npcs": [],
-      "exits": [
-        {
-          "at": [
-            15,
-            0
-          ],
-          "w": 3,
-          "h": 1,
-          "to": "millbrook",
-          "arrive": [
-            2,
-            34
-          ],
-          "label": "Millbrook"
-        }
-      ],
-      "roamers": [
-        {
-          "enemy": "bandit_thug",
-          "level": 3,
-          "at": [
-            20,
-            20
-          ],
-          "radius": 2,
-          "requires": [
-            "q_report"
-          ]
-        },
-        {
-          "enemy": "grey_wolf",
-          "level": 3,
-          "at": [
-            8,
-            4
-          ],
-          "radius": 3,
-          "requires": [
-            "q_report"
-          ]
-        }
-      ]
-    },
-    "greyfield": {
-      "name": "Greyfield Steading",
-      "zone": "dustreach",
-      "scene": "fields",
-      "rows": [
-        "YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY",
-        "YddddddddBd::::dddBdddddBddddddddddY",
-        "YdddddBdddd::::dddBBwwwwwwwwwwwwwddY",
-        "YdddddddddddddddddddwwwwwwwwwwwwwddY",
-        "YdddddddddddddddddddwwwwwwwwwwwwwddY",
-        "YdddddddddddddddddddwwwwwwwwwwwwwddY",
-        "YdddddddddddddddddddwwwwwwwwwwwwwddY",
-        "YdddddddddddBdddddddwwwwwwwwwwwwwddY",
-        "Yddddddddddddddd==ddwwwwwwwwwwwwwBdY",
-        "Yddddddddddddddd==ddd:::ddddd:::dddY",
-        "YddddBdddddddddd==dBd:::dddddddddddY",
-        "====================================",
-        "====================================",
-        "Yddddddddddddddddddddddddd==dddddddY",
-        "YddddddddddddddBdddddddddd==dddBdddY",
-        "Ydd:::dddddddddddBdddddddd==ddddddBY",
-        "Ydd:::ddddddddddddddBddddd==dddddddY",
-        "YddddddddddddBdddBBddddddd==ddYT.YTY",
-        "YdwwwwwwwwwwddddddddddddBd==.TTY.T.Y",
-        "YdwwwwwwwwwwddddddddddddddddTT...T.Y",
-        "YdwwwwwwwwwwdddddBdddddddddd......TY",
-        "YdwwwwwwwwwwddddddddddddddddTT...Y.Y",
-        "Yddddddddddddddddddddddddddd.TT.T..Y",
-        "YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY"
-      ],
-      "spawn": [
-        1,
-        11
-      ],
-      "props": [
-        {
-          "kind": "house",
-          "at": [
-            14,
-            5
-          ],
-          "w": 5,
-          "h": 3
-        },
-        {
-          "kind": "barn",
-          "at": [
-            24,
-            14
-          ],
-          "w": 5,
-          "h": 3
-        },
-        {
-          "kind": "windmill",
-          "at": [
-            7,
-            14
-          ],
-          "w": 3,
-          "h": 3
-        },
-        {
-          "kind": "fence",
-          "at": [
-            5,
-            3
-          ],
-          "to": [
-            11,
-            3
-          ]
-        },
-        {
-          "kind": "fence",
-          "at": [
-            5,
-            8
-          ],
-          "to": [
-            11,
-            8
-          ]
-        },
-        {
-          "kind": "scarecrow",
-          "at": [
-            23,
-            4
-          ]
-        },
-        {
-          "kind": "scarecrow",
-          "at": [
-            30,
-            6
-          ]
-        },
-        {
-          "kind": "haystack",
-          "at": [
-            20,
-            15
-          ]
-        },
-        {
-          "kind": "casks",
-          "at": [
-            30,
-            15
-          ]
-        },
-        {
-          "kind": "deadtree",
-          "at": [
-            4,
-            10
-          ]
-        },
-        {
-          "kind": "deadtree",
-          "at": [
-            12,
-            20
-          ]
-        },
-        {
-          "kind": "deadtree",
-          "at": [
-            21,
-            20
-          ]
-        },
-        {
-          "kind": "sign",
-          "at": [
-            2,
-            10
-          ],
-          "text": "West: Millbrook"
-        },
-        {
-          "kind": "sign",
-          "at": [
-            33,
-            10
-          ],
-          "text": "East: Sunken Hollow"
-        }
-      ],
-      "npcs": [
-        {
-          "speaker": "edda",
-          "at": [
-            16,
-            9
-          ],
-          "facing": "down",
-          "look": {
-            "armor": "cloth",
-            "body": "#9a6a4a",
-            "trim": "#a04a3a",
-            "helm": "scarf",
-            "skin": "#e8c39e",
-            "hair": "#5a3a22"
-          },
-          "chatter": [
-            "Dust in the bread, dust in the well. You get used to it. You shouldn't have to."
-          ]
-        },
-        {
-          "speaker": "cael",
-          "at": [
-            22,
-            12
-          ],
-          "facing": "down",
-          "requires": [
-            "q_raiders"
-          ],
-          "if_flag": "spared_raider",
-          "look": {
-            "armor": "leather",
-            "body": "#6a5a42",
-            "trim": "#8a7a5a",
-            "skin": "#c99872",
-            "hair": "#2a1d14"
-          },
-          "chatter": [
-            "Edda put me to work mending fences. It's more than I deserved."
-          ]
-        }
-      ],
-      "exits": [
-        {
-          "at": [
-            0,
-            11
-          ],
-          "w": 1,
-          "h": 2,
-          "to": "millbrook",
-          "arrive": [
-            50,
-            15
-          ],
-          "label": "Millbrook"
-        },
-        {
-          "at": [
-            35,
-            11
-          ],
-          "w": 1,
-          "h": 2,
-          "to": "sunken_hollow",
-          "arrive": [
-            1,
-            10
-          ],
-          "label": "Sunken Hollow",
-          "requires": [
-            "q_raiders"
-          ],
-          "locked": "Edda needs you at the steading. The ruins can wait a little longer."
-        }
-      ],
-      "roamers": [
-        {
-          "enemy": "dust_jackal",
-          "level": 5,
-          "at": [
-            10,
-            19
-          ],
-          "radius": 3,
-          "requires": [
-            "q_greyfield"
-          ]
-        },
-        {
-          "enemy": "blighted_hollowman",
-          "level": 6,
-          "at": [
-            31,
-            3
-          ],
-          "radius": 2,
-          "requires": [
-            "q_hollowmen"
-          ]
-        }
-      ]
-    },
-    "sunken_hollow": {
-      "name": "Sunken Hollow",
-      "zone": "dustreach",
-      "scene": "ruins",
-      "rows": [
-        "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
-        "^^^^^^^........Y......,..^^^^^^^",
-        "^^^^^^^...,.............,^^^^^^^",
-        "^^^^^^^.........Y........^^^^^^^",
-        "^^^^^^^...::::::::::::::::.....^",
-        "^^^^^^^...::::::::::::::::YY...^",
-        "^^^^^^^...::::::::::::::::,....^",
-        "^.........::::::::::::::::.....^",
-        "^.........::::::::::::::::.....^",
-        "^.........::::::::::::::::.....^",
-        "============::::::::::::::.....^",
-        "============::::::::::::::.....^",
-        "^.......B.::::::::::::::::....Y^",
-        "^.Y..,..B.::::::::::::::::.....^",
-        "^.B.Y.....::::::::::::::::.....^",
-        "^..Y...,..::::::::::::::::.....^",
-        "^.........::::::::::::::::,....^",
-        "^^^^^^....::::::::::::::::.....^",
-        "^^^^^^...........,....,........^",
-        "^^^^^^.................,.......^",
-        "^^^^^^.B.........,.............^",
-        "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
-      ],
-      "spawn": [
-        1,
-        10
-      ],
-      "props": [
-        {
-          "kind": "column",
-          "at": [
-            11,
-            5
-          ]
-        },
-        {
-          "kind": "column",
-          "at": [
-            11,
-            15
-          ]
-        },
-        {
-          "kind": "column",
-          "at": [
-            24,
-            15
-          ]
-        },
-        {
-          "kind": "column",
-          "at": [
-            17,
-            4
-          ],
-          "broken": true
-        },
-        {
-          "kind": "column",
-          "at": [
-            13,
-            9
-          ],
-          "broken": true
-        },
-        {
-          "kind": "column",
-          "at": [
-            22,
-            9
-          ],
-          "broken": true
-        },
-        {
-          "kind": "arch",
-          "at": [
-            16,
-            13
-          ],
-          "w": 3,
-          "h": 1
-        },
-        {
-          "kind": "stairs",
-          "at": [
-            23,
-            4
-          ],
-          "w": 2,
-          "h": 1
-        },
-        {
-          "kind": "statue",
-          "at": [
-            19,
-            16
-          ]
-        },
-        {
-          "kind": "lantern",
-          "at": [
-            21,
-            7
-          ],
-          "color": "#9fd0c0"
-        },
-        {
-          "kind": "rock",
-          "at": [
-            8,
-            14
-          ]
-        },
-        {
-          "kind": "rock",
-          "at": [
-            27,
-            12
-          ]
-        }
-      ],
-      "npcs": [],
-      "exits": [
-        {
-          "at": [
-            0,
-            10
-          ],
-          "w": 1,
-          "h": 2,
-          "to": "greyfield",
-          "arrive": [
-            34,
-            11
-          ],
-          "label": "Greyfield"
-        },
-        {
-          "at": [
-            23,
-            4
-          ],
-          "w": 2,
-          "h": 1,
-          "to": "choir_crypt",
-          "arrive": [
-            13,
-            17
-          ],
-          "label": "The Choir Crypt",
-          "requires": [
-            "q_ruins"
-          ],
-          "locked": "The stairs are sealed by a cold blue glow. Something here still guards them."
-        }
-      ],
-      "roamers": [
-        {
-          "enemy": "cult_acolyte",
-          "level": 7,
-          "at": [
-            27,
-            16
-          ],
-          "radius": 2,
-          "requires": [
-            "q_ruins"
-          ]
-        },
-        {
-          "enemy": "stone_golem",
-          "level": 7,
-          "at": [
-            8,
-            16
-          ],
-          "radius": 1,
-          "requires": [
-            "q_ruins"
-          ]
-        }
-      ]
-    },
-    "choir_crypt": {
-      "name": "The Choir Crypt",
-      "zone": "dustreach",
-      "scene": "crypt",
-      "dark": true,
-      "rows": [
-        "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
-        "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
-        "WWWWWWWWWWWkkkkkkWWWWWWWWWWW",
-        "WWWWWWWWWWWkkkkkkWWWWWWWWWWW",
-        "WWWWWWWWWWWkkkkkkWWWWWWWWWWW",
-        "WWWWWWWWWWWkkkkkkWWWWWWWWWWW",
-        "WWWWWWWWWWWkkkkkkWWWWWWWWWWW",
-        "WWWWWWWWWWWkkkkkkWWWWWWWWWWW",
-        "WWWWkkkkkkkkkkkkkkkkkkkkWWWW",
-        "WWWWkkkkkkkkkkkkkkkkkkkkWWWW",
-        "WWWWkkkkkkkkkkkkkkkkkkkkWWWW",
-        "WWWWkkkkkkkkkkkkkkkkkkkkWWWW",
-        "WWWWkkkkkkkkkkkkkkkkkkkkWWWW",
-        "WWWkkkkkkkkkkkkkkkkkkkkkkWWW",
-        "WWWkkkkkkWWkkkkkkWWkkkkkkWWW",
-        "WWWkkkkkkWWkkkkkkWWkkkkkkWWW",
-        "WWWkkkkkkWWkkkkkkWWkkkkkkWWW",
-        "WWWWWWWWWWWkkkkkkWWWWWWWWWWW",
-        "WWWWWWWWWWWkkkkkkWWWWWWWWWWW",
-        "WWWWWWWWWWWkkkkkkWWWWWWWWWWW"
-      ],
-      "spawn": [
-        13,
-        17
-      ],
-      "props": [
-        {
-          "kind": "iron_door",
-          "at": [
-            13,
-            2
-          ],
-          "w": 2,
-          "h": 1
-        },
-        {
-          "kind": "candles",
-          "at": [
-            11,
-            3
-          ]
-        },
-        {
-          "kind": "candles",
-          "at": [
-            16,
-            3
-          ]
-        },
-        {
-          "kind": "candles",
-          "at": [
-            5,
-            9
-          ]
-        },
-        {
-          "kind": "candles",
-          "at": [
-            22,
-            9
-          ]
-        },
-        {
-          "kind": "candles",
-          "at": [
-            4,
-            15
-          ]
-        },
-        {
-          "kind": "candles",
-          "at": [
-            23,
-            15
-          ]
-        },
-        {
-          "kind": "sarcophagus",
-          "at": [
-            6,
-            11
-          ]
-        },
-        {
-          "kind": "sarcophagus",
-          "at": [
-            20,
-            11
-          ]
-        },
-        {
-          "kind": "statue",
-          "at": [
-            9,
-            9
-          ]
-        },
-        {
-          "kind": "statue",
-          "at": [
-            18,
-            9
-          ]
-        },
-        {
-          "kind": "lantern",
-          "at": [
-            14,
-            15
-          ],
-          "color": "#9fd0c0"
-        }
-      ],
-      "npcs": [],
-      "exits": [
-        {
-          "at": [
-            13,
-            19
-          ],
-          "w": 2,
-          "h": 1,
-          "to": "sunken_hollow",
-          "arrive": [
-            23,
-            6
-          ],
-          "label": "Sunken Hollow"
-        }
-      ],
-      "roamers": [
-        {
-          "enemy": "cult_acolyte",
-          "level": 8,
-          "at": [
-            5,
-            15
-          ],
-          "radius": 1,
-          "requires": [
-            "q_magus"
-          ]
-        }
-      ]
+ "canvas": [
+  1280,
+  900
+ ],
+ "start": {
+  "map": "abbey_yard",
+  "at": [
+   560,
+   720
+  ]
+ },
+ "areas": {
+  "Saint Ivo's Abbey": "#c9a24f",
+  "Millbrook": "#5a8aa8",
+  "Copperhollow": "#b0703a",
+  "Thornfield": "#8aa04a",
+  "Lantern Wood": "#4a7a4a",
+  "Gull Point": "#7a8ab8"
+ },
+ "maps": {
+  "abbey_garden": {
+   "name": "Abbey Garden",
+   "area": "Saint Ivo's Abbey",
+   "zone": "abbey_shore",
+   "grid": [
+    0,
+    1
+   ],
+   "floor": [
+    40,
+    640,
+    1240,
+    790
+   ],
+   "exits": [
+    {
+     "side": "right",
+     "to": "abbey_yard",
+     "label": "Abbey yard",
+     "arrive": [
+      110,
+      715
+     ]
     }
+   ],
+   "npcs": [
+    {
+     "speaker": "wenna",
+     "at": [
+      860,
+      700
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "cloth",
+      "body": "#6a7a52",
+      "trim": "#e4dccb",
+      "helm": "scarf",
+      "skin": "#f1d2b6",
+      "hair": "#a0622c"
+     },
+     "chatter": [
+      "Mind the sage.",
+      "Bees don't sting if you don't panic. Mostly."
+     ],
+     "heals": true
+    }
+   ],
+   "foes": [],
+   "dark": false
+  },
+  "abbey_yard": {
+   "name": "Saint Ivo's Abbey",
+   "area": "Saint Ivo's Abbey",
+   "zone": "abbey_shore",
+   "grid": [
+    1,
+    1
+   ],
+   "floor": [
+    40,
+    640,
+    1240,
+    790
+   ],
+   "exits": [
+    {
+     "side": "left",
+     "to": "abbey_garden",
+     "label": "Garden",
+     "arrive": [
+      1170,
+      715
+     ]
+    },
+    {
+     "side": "door",
+     "to": "abbey_cellar",
+     "rect": [
+      318,
+      528,
+      96,
+      116
+     ],
+     "label": "Cellar",
+     "arrive": [
+      166,
+      660
+     ]
+    },
+    {
+     "side": "right",
+     "to": "mb_road",
+     "label": "Millbrook",
+     "arrive": [
+      110,
+      715
+     ]
+    }
+   ],
+   "npcs": [
+    {
+     "speaker": "benet",
+     "at": [
+      720,
+      690
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "cloth",
+      "body": "#e4dccb",
+      "trim": "#c9a24f",
+      "helm": "bald",
+      "skin": "#e8c39e",
+      "hair": "#9a9a9a"
+     },
+     "chatter": [
+      "The Abbey has stood on this cliff for four hundred years, {name}. It will stand a while longer.",
+      "Sister Wenna in the garden will patch you up if you need it."
+     ]
+    },
+    {
+     "name": "Brother Aldo",
+     "at": [
+      1040,
+      712
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "cloth",
+      "body": "#8a7a62",
+      "trim": "#c9a24f",
+      "helm": "bald",
+      "skin": "#e0b892",
+      "hair": "#5a3a22"
+     },
+     "chatter": [
+      "I'm fine. They'll grow back.",
+      "Have you ever smelled burnt eyebrow? Don't."
+     ]
+    }
+   ],
+   "foes": [],
+   "dark": false
+  },
+  "abbey_cellar": {
+   "name": "Abbey Cellar",
+   "area": "Saint Ivo's Abbey",
+   "zone": "abbey_shore",
+   "grid": [
+    1,
+    2
+   ],
+   "floor": [
+    150,
+    650,
+    1180,
+    790
+   ],
+   "exits": [
+    {
+     "side": "door",
+     "to": "abbey_yard",
+     "rect": [
+      96,
+      470,
+      140,
+      172
+     ],
+     "label": "Up to the yard",
+     "arrive": [
+      366,
+      658
+     ]
+    }
+   ],
+   "npcs": [],
+   "foes": [],
+   "dark": true
+  },
+  "mb_road": {
+   "name": "Millbrook Gate",
+   "area": "Millbrook",
+   "zone": "abbey_shore",
+   "grid": [
+    2,
+    1
+   ],
+   "floor": [
+    40,
+    640,
+    1240,
+    790
+   ],
+   "exits": [
+    {
+     "side": "left",
+     "to": "abbey_yard",
+     "label": "Saint Ivo's",
+     "arrive": [
+      1170,
+      715
+     ]
+    },
+    {
+     "side": "door",
+     "to": "mine_mouth",
+     "rect": [
+      400,
+      520,
+      120,
+      124
+     ],
+     "label": "Copperhollow track",
+     "arrive": [
+      110,
+      715
+     ]
+    },
+    {
+     "side": "right",
+     "to": "mb_square",
+     "label": "Market square",
+     "arrive": [
+      110,
+      715
+     ]
+    }
+   ],
+   "npcs": [
+    {
+     "speaker": "hale",
+     "at": [
+      700,
+      700
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "plate",
+      "body": "#7d8790",
+      "trim": "#3d6b9a",
+      "helm": "helm",
+      "main": "sword",
+      "main_color": "#c8ccd0",
+      "off": "shield",
+      "off_color": "#3d6b9a",
+      "skin": "#d9b08c",
+      "hair": "#4a3020"
+     },
+     "chatter": [
+      "Keep your blade clean and your boots cleaner, recruit.",
+      "The track up to Copperhollow leaves the road just here."
+     ]
+    },
+    {
+     "name": "Gate Guard",
+     "at": [
+      1060,
+      690
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "plate",
+      "body": "#8a9098",
+      "trim": "#3d6b9a",
+      "helm": "helm",
+      "main": "sword",
+      "off": "shield",
+      "off_color": "#3d6b9a",
+      "skin": "#c99872",
+      "hair": "#2a1d14"
+     },
+     "chatter": [
+      "Move along.",
+      "Lovely day for standing still. Every day is."
+     ]
+    }
+   ],
+   "foes": [],
+   "dark": false
+  },
+  "mb_square": {
+   "name": "Market Square",
+   "area": "Millbrook",
+   "zone": "abbey_shore",
+   "grid": [
+    3,
+    1
+   ],
+   "floor": [
+    40,
+    640,
+    1240,
+    790
+   ],
+   "exits": [
+    {
+     "side": "left",
+     "to": "mb_road",
+     "label": "Town gate",
+     "arrive": [
+      1170,
+      715
+     ]
+    },
+    {
+     "side": "door",
+     "to": "tf_lane",
+     "rect": [
+      556,
+      500,
+      150,
+      144
+     ],
+     "label": "North road to Thornfield",
+     "arrive": [
+      110,
+      715
+     ]
+    },
+    {
+     "side": "right",
+     "to": "mb_quay",
+     "label": "The quay",
+     "arrive": [
+      110,
+      715
+     ]
+    }
+   ],
+   "npcs": [
+    {
+     "speaker": "maren",
+     "at": [
+      880,
+      700
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "cloth",
+      "body": "#5a6e8a",
+      "trim": "#d0c080",
+      "skin": "#e8c39e",
+      "hair": "#8a8a8a"
+     },
+     "chatter": [
+      "Millbrook runs on fish, salt and gossip, {name}. Mostly gossip.",
+      "If you see Pell, tell him the harbour dues are late. Again."
+     ]
+    },
+    {
+     "name": "Fishwife Nan",
+     "at": [
+      260,
+      716
+     ],
+     "facing": "right",
+     "look": {
+      "armor": "cloth",
+      "body": "#7a6a8a",
+      "trim": "#c0a070",
+      "skin": "#f1d2b6",
+      "hair": "#a0622c"
+     },
+     "chatter": [
+      "Herring! Fresh herring! Well. Fresh-ish.",
+      "Mind the gulls, love. They steal."
+     ]
+    },
+    {
+     "speaker": "tamsin",
+     "at": [
+      1010,
+      720
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "cloth",
+      "body": "#b07a8a",
+      "trim": "#f0e0c0",
+      "skin": "#f1d2b6",
+      "hair": "#c08040"
+     },
+     "chatter": [
+      "We did it, Warden! Married at the harbour chapel!"
+     ],
+     "if_flag": "feud_eloped"
+    },
+    {
+     "speaker": "rob",
+     "at": [
+      1080,
+      712
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "leather",
+      "body": "#5a6a8a",
+      "trim": "#c0a070",
+      "skin": "#d9b08c",
+      "hair": "#2a1d14"
+     },
+     "chatter": [
+      "Hester's furious. Worth it."
+     ],
+     "if_flag": "feud_eloped"
+    }
+   ],
+   "foes": [],
+   "dark": false
+  },
+  "mb_quay": {
+   "name": "Millbrook Quay",
+   "area": "Millbrook",
+   "zone": "abbey_shore",
+   "grid": [
+    4,
+    1
+   ],
+   "floor": [
+    40,
+    640,
+    1240,
+    790
+   ],
+   "exits": [
+    {
+     "side": "left",
+     "to": "mb_square",
+     "label": "Market square",
+     "arrive": [
+      1170,
+      715
+     ]
+    },
+    {
+     "side": "door",
+     "to": "mb_inn",
+     "rect": [
+      236,
+      520,
+      110,
+      124
+     ],
+     "label": "The Crooked Kettle",
+     "arrive": [
+      152,
+      660
+     ]
+    },
+    {
+     "side": "right",
+     "to": "gp_cliffs",
+     "label": "Gull Point",
+     "arrive": [
+      110,
+      715
+     ]
+    }
+   ],
+   "npcs": [
+    {
+     "speaker": "pell",
+     "at": [
+      760,
+      700
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "leather",
+      "body": "#3e5a6a",
+      "trim": "#c0b080",
+      "helm": "none",
+      "skin": "#c99872",
+      "hair": "#d0d0d0"
+     },
+     "chatter": [
+      "Every ship that sinks off the Point is a ship that doesn't pay harbour dues.",
+      "The tide turns at noon. It always does."
+     ]
+    },
+    {
+     "speaker": "edda",
+     "at": [
+      1050,
+      720
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "cloth",
+      "body": "#9a6a4a",
+      "trim": "#a04a3a",
+      "helm": "scarf",
+      "skin": "#e8c39e",
+      "hair": "#5a3a22"
+     },
+     "chatter": [
+      "The sea gives, the sea takes. Lately it mostly takes."
+     ],
+     "requires": [
+      "q_scarecrows"
+     ]
+    },
+    {
+     "name": "Old Sailor",
+     "at": [
+      470,
+      728
+     ],
+     "facing": "right",
+     "look": {
+      "armor": "leather",
+      "body": "#3a4a6a",
+      "trim": "#d0c8b0",
+      "helm": "scarf",
+      "skin": "#9a6a46",
+      "hair": "#2a1d14"
+     },
+     "chatter": [
+      "Red light at night, sailor's fright. That's not how it goes. It is now."
+     ]
+    }
+   ],
+   "foes": [],
+   "dark": false
+  },
+  "mb_inn": {
+   "name": "The Crooked Kettle",
+   "area": "Millbrook",
+   "zone": "abbey_shore",
+   "grid": [
+    4,
+    2
+   ],
+   "floor": [
+    150,
+    650,
+    1180,
+    790
+   ],
+   "exits": [
+    {
+     "side": "door",
+     "to": "mb_quay",
+     "rect": [
+      92,
+      486,
+      120,
+      156
+     ],
+     "label": "Out to the quay",
+     "arrive": [
+      291,
+      658
+     ]
+    }
+   ],
+   "npcs": [
+    {
+     "speaker": "dobbs",
+     "at": [
+      780,
+      690
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "cloth",
+      "body": "#8a5a3a",
+      "trim": "#e0d0a0",
+      "helm": "bald",
+      "skin": "#e8c39e",
+      "hair": "#5a3a22"
+     },
+     "chatter": [
+      "Sit by the fire, Warden. Rest your feet - it's on the house.",
+      "Best fish stew on the coast. Only fish stew on the coast, but still."
+     ],
+     "heals": true
+    },
+    {
+     "name": "Card Player",
+     "at": [
+      1040,
+      720
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "leather",
+      "body": "#3a4a6a",
+      "trim": "#d0c8b0",
+      "helm": "scarf",
+      "skin": "#9a6a46",
+      "hair": "#2a1d14"
+     },
+     "chatter": [
+      "Deal you in? No? Wise."
+     ]
+    }
+   ],
+   "foes": [],
+   "dark": false
+  },
+  "mine_mouth": {
+   "name": "Copperhollow",
+   "area": "Copperhollow",
+   "zone": "abbey_shore",
+   "grid": [
+    2,
+    2
+   ],
+   "floor": [
+    40,
+    640,
+    1240,
+    790
+   ],
+   "exits": [
+    {
+     "side": "left",
+     "to": "mb_road",
+     "label": "Millbrook",
+     "arrive": [
+      460,
+      658
+     ]
+    },
+    {
+     "side": "door",
+     "to": "mine_gallery",
+     "rect": [
+      830,
+      470,
+      170,
+      172
+     ],
+     "label": "Into the mine",
+     "arrive": [
+      145,
+      656
+     ]
+    }
+   ],
+   "npcs": [
+    {
+     "name": "Miner Gruff",
+     "at": [
+      300,
+      712
+     ],
+     "facing": "right",
+     "look": {
+      "armor": "leather",
+      "body": "#5a4a3a",
+      "trim": "#a08050",
+      "helm": "hood",
+      "main": "club",
+      "skin": "#d9b08c",
+      "hair": "#2a1d14"
+     },
+     "chatter": [
+      "I'm not going back in there. Not for double pay.",
+      "The little devils took my lunch. Every day. For a month."
+     ]
+    }
+   ],
+   "foes": [
+    {
+     "enemy": "grey_wolf",
+     "level": 2,
+     "at": [
+      560,
+      720
+     ],
+     "wander": 70,
+     "respawn": 90
+    },
+    {
+     "enemy": "burrowkin_digger",
+     "level": 2,
+     "at": [
+      1120,
+      740
+     ],
+     "wander": 70,
+     "respawn": 90
+    }
+   ],
+   "dark": false
+  },
+  "mine_gallery": {
+   "name": "Copperhollow Gallery",
+   "area": "Copperhollow",
+   "zone": "abbey_shore",
+   "grid": [
+    2,
+    3
+   ],
+   "floor": [
+    40,
+    640,
+    1240,
+    790
+   ],
+   "exits": [
+    {
+     "side": "door",
+     "to": "mine_mouth",
+     "rect": [
+      70,
+      470,
+      150,
+      172
+     ],
+     "label": "Out of the mine",
+     "arrive": [
+      915,
+      656
+     ]
+    },
+    {
+     "side": "right",
+     "to": "mine_vein",
+     "label": "The Deep Vein",
+     "arrive": [
+      110,
+      715
+     ]
+    }
+   ],
+   "npcs": [],
+   "foes": [
+    {
+     "enemy": "burrowkin_digger",
+     "level": 3,
+     "at": [
+      560,
+      710
+     ],
+     "wander": 70,
+     "respawn": 90
+    },
+    {
+     "enemy": "burrowkin_digger",
+     "level": 3,
+     "at": [
+      930,
+      750
+     ],
+     "wander": 70,
+     "respawn": 90
+    }
+   ],
+   "dark": true
+  },
+  "mine_vein": {
+   "name": "The Deep Vein",
+   "area": "Copperhollow",
+   "zone": "abbey_shore",
+   "grid": [
+    3,
+    3
+   ],
+   "floor": [
+    40,
+    640,
+    1240,
+    790
+   ],
+   "exits": [
+    {
+     "side": "left",
+     "to": "mine_gallery",
+     "label": "Gallery",
+     "arrive": [
+      1170,
+      715
+     ]
+    }
+   ],
+   "npcs": [],
+   "foes": [
+    {
+     "enemy": "burrowkin_digger",
+     "level": 3,
+     "at": [
+      420,
+      740
+     ],
+     "wander": 70,
+     "respawn": 90
+    }
+   ],
+   "dark": true
+  },
+  "tf_lane": {
+   "name": "Thornfield Lane",
+   "area": "Thornfield",
+   "zone": "thornfield",
+   "grid": [
+    3,
+    0
+   ],
+   "floor": [
+    40,
+    640,
+    1240,
+    790
+   ],
+   "exits": [
+    {
+     "side": "left",
+     "to": "mb_square",
+     "label": "Millbrook",
+     "arrive": [
+      631,
+      658
+     ]
+    },
+    {
+     "side": "right",
+     "to": "tf_tull",
+     "label": "Tull Farm",
+     "arrive": [
+      110,
+      715
+     ]
+    }
+   ],
+   "npcs": [],
+   "foes": [
+    {
+     "enemy": "dust_jackal",
+     "level": 4,
+     "at": [
+      1000,
+      740
+     ],
+     "wander": 70,
+     "respawn": 90
+    }
+   ],
+   "dark": false
+  },
+  "tf_tull": {
+   "name": "Tull Farm",
+   "area": "Thornfield",
+   "zone": "thornfield",
+   "grid": [
+    4,
+    0
+   ],
+   "floor": [
+    40,
+    640,
+    1240,
+    790
+   ],
+   "exits": [
+    {
+     "side": "left",
+     "to": "tf_lane",
+     "label": "Thornfield Lane",
+     "arrive": [
+      1170,
+      715
+     ]
+    },
+    {
+     "side": "right",
+     "to": "tf_orchard",
+     "label": "Ashby Orchard",
+     "arrive": [
+      110,
+      715
+     ]
+    }
+   ],
+   "npcs": [
+    {
+     "speaker": "tull",
+     "at": [
+      560,
+      700
+     ],
+     "facing": "right",
+     "look": {
+      "armor": "leather",
+      "body": "#7a5a3a",
+      "trim": "#a08050",
+      "helm": "straw",
+      "skin": "#c99872",
+      "hair": "#5a3a22"
+     },
+     "chatter": [
+      "The Ashbys? Don't talk to me about the Ashbys.",
+      "Grain's grain. Can't eat a grudge."
+     ]
+    },
+    {
+     "name": "Farmhand",
+     "at": [
+      300,
+      730
+     ],
+     "facing": "right",
+     "look": {
+      "armor": "leather",
+      "body": "#5a6a4a",
+      "trim": "#a08050",
+      "helm": "straw",
+      "skin": "#9a6a46",
+      "hair": "#2a1d14"
+     },
+     "chatter": [
+      "Morning.",
+      "Lovely weather for mud."
+     ]
+    }
+   ],
+   "foes": [],
+   "dark": false
+  },
+  "tf_orchard": {
+   "name": "Ashby Orchard",
+   "area": "Thornfield",
+   "zone": "thornfield",
+   "grid": [
+    5,
+    0
+   ],
+   "floor": [
+    40,
+    640,
+    1240,
+    790
+   ],
+   "exits": [
+    {
+     "side": "left",
+     "to": "tf_tull",
+     "label": "Tull Farm",
+     "arrive": [
+      1170,
+      715
+     ]
+    },
+    {
+     "side": "right",
+     "to": "lw_path",
+     "label": "Lantern Wood",
+     "arrive": [
+      110,
+      715
+     ]
+    }
+   ],
+   "npcs": [
+    {
+     "speaker": "hester",
+     "at": [
+      260,
+      700
+     ],
+     "facing": "right",
+     "look": {
+      "armor": "cloth",
+      "body": "#7a4a5a",
+      "trim": "#d0b090",
+      "helm": "scarf",
+      "skin": "#e8c39e",
+      "hair": "#bcbcbc"
+     },
+     "chatter": [
+      "Three feet of fence, Warden. Three feet. Sixty years of sulking."
+     ]
+    },
+    {
+     "speaker": "tamsin",
+     "at": [
+      1010,
+      716
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "cloth",
+      "body": "#b07a8a",
+      "trim": "#f0e0c0",
+      "skin": "#f1d2b6",
+      "hair": "#c08040"
+     },
+     "chatter": [
+      "Please don't tell Father you saw me here."
+     ],
+     "unless": [
+      "q_feud"
+     ]
+    },
+    {
+     "speaker": "rob",
+     "at": [
+      1090,
+      706
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "leather",
+      "body": "#5a6a8a",
+      "trim": "#c0a070",
+      "skin": "#d9b08c",
+      "hair": "#2a1d14"
+     },
+     "chatter": [
+      "Hello. I'm just... picking apples. With Tamsin. Separately."
+     ],
+     "unless": [
+      "q_feud"
+     ]
+    }
+   ],
+   "foes": [
+    {
+     "enemy": "dust_jackal",
+     "level": 5,
+     "at": [
+      700,
+      760
+     ],
+     "wander": 70,
+     "respawn": 90
+    }
+   ],
+   "dark": false
+  },
+  "lw_path": {
+   "name": "Lantern Wood",
+   "area": "Lantern Wood",
+   "zone": "thornfield",
+   "grid": [
+    6,
+    0
+   ],
+   "floor": [
+    40,
+    640,
+    1240,
+    790
+   ],
+   "exits": [
+    {
+     "side": "left",
+     "to": "tf_orchard",
+     "label": "Ashby Orchard",
+     "arrive": [
+      1170,
+      715
+     ]
+    },
+    {
+     "side": "right",
+     "to": "lw_camp",
+     "label": "Deeper in",
+     "arrive": [
+      110,
+      715
+     ]
+    }
+   ],
+   "npcs": [],
+   "foes": [
+    {
+     "enemy": "grey_wolf",
+     "level": 5,
+     "at": [
+      820,
+      760
+     ],
+     "wander": 90,
+     "respawn": 90
+    }
+   ],
+   "dark": false
+  },
+  "lw_camp": {
+   "name": "The Wreckers' Camp",
+   "area": "Lantern Wood",
+   "zone": "wild_coast",
+   "grid": [
+    7,
+    0
+   ],
+   "floor": [
+    40,
+    640,
+    1240,
+    790
+   ],
+   "exits": [
+    {
+     "side": "left",
+     "to": "lw_path",
+     "label": "The wood road",
+     "arrive": [
+      1170,
+      715
+     ]
+    },
+    {
+     "side": "right",
+     "to": "lw_den",
+     "label": "The old den",
+     "arrive": [
+      110,
+      715
+     ]
+    }
+   ],
+   "npcs": [],
+   "foes": [
+    {
+     "enemy": "bandit_thug",
+     "level": 6,
+     "at": [
+      300,
+      740
+     ],
+     "wander": 70,
+     "respawn": 90
+    }
+   ],
+   "dark": false
+  },
+  "lw_den": {
+   "name": "Old Scar's Den",
+   "area": "Lantern Wood",
+   "zone": "wild_coast",
+   "grid": [
+    8,
+    0
+   ],
+   "floor": [
+    40,
+    640,
+    1240,
+    790
+   ],
+   "exits": [
+    {
+     "side": "left",
+     "to": "lw_camp",
+     "label": "The camp",
+     "arrive": [
+      1170,
+      715
+     ]
+    }
+   ],
+   "npcs": [],
+   "foes": [
+    {
+     "enemy": "grey_wolf",
+     "level": 7,
+     "at": [
+      380,
+      740
+     ],
+     "wander": 70,
+     "respawn": 90
+    }
+   ],
+   "dark": false
+  },
+  "gp_cliffs": {
+   "name": "Gull Point",
+   "area": "Gull Point",
+   "zone": "wild_coast",
+   "grid": [
+    5,
+    1
+   ],
+   "floor": [
+    40,
+    640,
+    1240,
+    790
+   ],
+   "exits": [
+    {
+     "side": "left",
+     "to": "mb_quay",
+     "label": "Millbrook Quay",
+     "arrive": [
+      1170,
+      715
+     ]
+    },
+    {
+     "side": "door",
+     "to": "gp_cave",
+     "rect": [
+      1060,
+      520,
+      150,
+      124
+     ],
+     "label": "Down to the sea cave",
+     "requires": [
+      "q_camp"
+     ],
+     "locked": "The tide is in. Find out where the Hold is first.",
+     "arrive": [
+      145,
+      656
+     ]
+    }
+   ],
+   "npcs": [
+    {
+     "speaker": "corrie",
+     "at": [
+      520,
+      700
+     ],
+     "facing": "right",
+     "look": {
+      "armor": "cloth",
+      "body": "#4a5a7a",
+      "trim": "#f0d890",
+      "helm": "hood",
+      "skin": "#e0b48c",
+      "hair": "#e0e0e0"
+     },
+     "chatter": [
+      "She's burning bright, Warden. Bright as a new penny.",
+      "Every night I light her, I think of you."
+     ],
+     "requires": [
+      "q_lamp"
+     ]
+    }
+   ],
+   "foes": [
+    {
+     "enemy": "bandit_thug",
+     "level": 4,
+     "at": [
+      660,
+      750
+     ],
+     "wander": 70,
+     "respawn": 90
+    }
+   ],
+   "dark": false
+  },
+  "gp_cave": {
+   "name": "The Sea Cave",
+   "area": "Gull Point",
+   "zone": "wild_coast",
+   "grid": [
+    5,
+    2
+   ],
+   "floor": [
+    40,
+    640,
+    1240,
+    790
+   ],
+   "exits": [
+    {
+     "side": "door",
+     "to": "gp_cliffs",
+     "rect": [
+      70,
+      450,
+      150,
+      192
+     ],
+     "label": "Up to the Point",
+     "arrive": [
+      1135,
+      658
+     ]
+    },
+    {
+     "side": "right",
+     "to": "gp_hold",
+     "label": "The Hold",
+     "requires": [
+      "q_lamp"
+     ],
+     "locked": "The Red Lanterns guard the way. Free the keeper first.",
+     "arrive": [
+      110,
+      715
+     ]
+    }
+   ],
+   "npcs": [],
+   "foes": [
+    {
+     "enemy": "cult_acolyte",
+     "level": 7,
+     "at": [
+      560,
+      750
+     ],
+     "wander": 70,
+     "respawn": 90
+    }
+   ],
+   "dark": true
+  },
+  "gp_hold": {
+   "name": "The Wreckers' Hold",
+   "area": "Gull Point",
+   "zone": "wild_coast",
+   "grid": [
+    6,
+    2
+   ],
+   "floor": [
+    40,
+    640,
+    1240,
+    790
+   ],
+   "exits": [
+    {
+     "side": "left",
+     "to": "gp_cave",
+     "label": "The sea cave",
+     "arrive": [
+      1170,
+      715
+     ]
+    }
+   ],
+   "npcs": [],
+   "foes": [],
+   "dark": true
   }
+ }
 }

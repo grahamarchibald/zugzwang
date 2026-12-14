@@ -31,9 +31,10 @@ talent points, equip loot, beat the level-9 boss at the end of the chapter. Runs
     rig. ✅
 16. **Storybook look**: parchment and wood theme, Cinzel and Alegreya fonts, paper-grain overlay, painted battle backdrops
     per scene, reskinned battle screen, in-battle **Spellbook** (`K`, view-only abilities and talents). ✅
-17. **Overworld**: 3/4 top-down maps (ground tiles, y-sorted props, water, cliffs), walking character doll with gear, WASD and
-    click-to-move (A* pathfinding), NPCs with quest markers, battle spots, quest-gated exits, roaming foes, dark maps with
-    lights, HUD with objective tracker, dialogue over the map. Eight maps for Chapter 1. ✅
+17. **Overworld**: side-on painted screens with click-to-walk (and WASD), walking figures with gear, NPCs with quest
+    markers, story fights and roaming foes you click, doors and edges (some quest-gated), a HUD bar with health, mana,
+    experience and the objective, health that recovers over time, healers, dialogue over the scene. Nineteen screens for
+    Chapter 1 (first built as eight 3/4 tile maps, replaced in 0.15). ✅
 18. **Journal**: the hub becomes an overlay on the map (`J`): Quests (with objective hints), Character, Talents, Equipment,
     Abilities. Patrols are replaced by roaming foes. ✅
 19. **Combat depth** (Phase 1 of the gameplay plan in [ROADMAP.md](ROADMAP.md)): procs with glowing buttons, enemy intent,

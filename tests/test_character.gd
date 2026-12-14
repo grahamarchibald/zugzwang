@@ -101,42 +101,72 @@ func test_enemy_level_scaling() -> void:
 
 func test_quest_flow() -> void:
 	var c := CharacterData.create("Ana", "paladin")
-	check_eq(c.quest_status("q_priory"), "available", "first quest available")
-	check_eq(c.quest_status("q_dig_site"), "locked", "second locked")
-	check_eq(c.current_step("q_priory")["type"], "dialogue", "starts with dialogue")
-	c.advance_quest("q_priory")
-	check_eq(c.quest_status("q_priory"), "in_progress", "in progress")
-	check_eq(c.current_step("q_priory")["type"], "battle", "then a battle")
-	c.advance_quest("q_priory")
-	c.advance_quest("q_priory")
-	var r := c.claim_reward("q_priory")
+	check_eq(c.quest_status("q_cellar"), "available", "first quest available")
+	check_eq(c.quest_status("q_wolves"), "locked", "second locked")
+	check_eq(c.current_step("q_cellar")["type"], "dialogue", "starts with dialogue")
+	c.advance_quest("q_cellar")
+	check_eq(c.quest_status("q_cellar"), "in_progress", "in progress")
+	check_eq(c.current_step("q_cellar")["type"], "battle", "then a battle")
+	c.advance_quest("q_cellar")
+	c.advance_quest("q_cellar")
+	var r := c.claim_reward("q_cellar")
 	check(r["xp"] > 0, "quest xp")
-	check_eq(c.quest_status("q_priory"), "done", "quest done")
-	check_eq(c.quest_status("q_dig_site"), "available", "next unlocked")
-	check_eq(c.objectives()[0]["quest"], "q_dig_site", "objective moves on to the next quest")
+	check_eq(c.quest_status("q_cellar"), "done", "quest done")
+	check_eq(c.quest_status("q_wolves"), "available", "next unlocked")
+	check_eq(c.objectives()[0]["quest"], "q_wolves", "objective moves on to the next quest")
 
 
 func test_branches_and_flags() -> void:
 	var c := CharacterData.create("Ana", "mage")
-	for q in ["q_priory", "q_dig_site", "q_hollowdeep", "q_report"]:
+	for q in ["q_cellar", "q_wolves", "q_letter", "q_copper", "q_keeper"]:
 		c.quests_done.append(q)
-	check_eq(c.quest_status("q_seed"), "available", "branch A open")
+	check_eq(c.quest_status("q_grain"), "available", "branch A open")
 	check_eq(c.quest_status("q_jory"), "available", "branch B open")
-	check_eq(c.quest_status("q_road_east"), "locked", "road east needs a branch")
+	check_eq(c.quest_status("q_feud"), "locked", "the feud needs a branch")
 	# Play Jory's quest up to its choice.
-	var steps: Array = GameDB.get_db().get_quest("q_jory")["steps"]
 	while c.current_step("q_jory")["type"] != "choice":
 		c.advance_quest("q_jory")
 	var lines := c.choose_option("q_jory", 0)
 	check(c.has_flag("jory_captured"), "choice sets flag")
 	check(lines.size() > 0, "choice returns follow-up lines")
 	c.claim_reward("q_jory")
-	check_eq(c.quest_status("q_road_east"), "available", "either branch unlocks the road east")
-	var shown := c.visible_lines(c.current_step("q_road_east")["lines"])
+	check_eq(c.quest_status("q_feud"), "available", "either branch opens the feud")
+	var shown := c.visible_lines(c.current_step("q_feud")["lines"])
 	var texts: String = "".join(shown.map(func(l): return l["text"]))
-	check(texts.contains("confession"), "flagged line shown")
-	check(not texts.contains("barley"), "unflagged line hidden")
 	check(not texts.contains("{name}"), "name substituted")
+	# The eloping lovers turn up in Millbrook only if you helped them run.
+	check_eq(c.find_npc("tamsin").get("map", ""), "tf_orchard", "Tamsin waits in the orchard during the feud")
+	c.flags["feud_eloped"] = true
+	c.quests_done.append("q_feud")
+	check_eq(c.find_npc("tamsin").get("map", ""), "mb_square", "after eloping she lives in Millbrook")
+
+
+func test_health_carries_between_fights() -> void:
+	var c := CharacterData.create("Ana", "mage")
+	var f := c.to_fighter()
+	check_eq(f.hp, f.max_hp, "a fresh character starts at full health")
+	f.hp = f.max_hp / 2
+	f.resource = f.resource_max * 0.25
+	c.keep_after_battle(f, true)
+	check(absf(c.hp_frac - 0.5) < 0.02, "a won fight keeps the health it ended with")
+	check(absf(c.mana_frac - 0.25) < 0.02, "and the mana")
+	var f2 := c.to_fighter()
+	check(absf(float(f2.hp) / f2.max_hp - 0.5) < 0.02, "the next fight starts from there")
+	check(absf(f2.resource / f2.resource_max - 0.25) < 0.02, "with the mana left")
+	c.regen(30.0)
+	check(absf(c.hp_frac - 1.0) < 0.001, "30 s out of combat recovers half the health")
+	check(absf(c.mana_frac - 0.75) < 0.001, "and half the mana")
+	check(not c.is_rested(), "a mage is not rested until the mana is back too")
+	c.regen(15.0)
+	check(c.is_rested(), "full again")
+	f2.hp = 0
+	c.keep_after_battle(f2, false)
+	check(absf(c.hp_frac - 0.25) < 0.001, "a lost fight leaves a quarter of your health")
+	c.restore()
+	check(c.is_rested(), "resting refills at once")
+	var w := CharacterData.create("Bo", "warrior")
+	check(not w.uses_mana(), "warriors use rage, which always starts empty")
+	check_eq(w.to_fighter().resource, 0.0, "rage starts at 0")
 
 
 func test_save_roundtrip() -> void:
@@ -146,8 +176,11 @@ func test_save_roundtrip() -> void:
 	c.learn_talent("p_devotion")
 	c.add_item("iron_shield")
 	c.flags["jory_captured"] = true
-	c.quests_done.append("q_priory")
-	c.quest_steps["q_dig_site"] = 2
+	c.quests_done.append("q_cellar")
+	c.quest_steps["q_wolves"] = 2
+	c.hp_frac = 0.5
+	c.map_id = "mb_quay"
+	c.map_pos = Vector2(700, 720)
 	c.appearance["hair"] = "#ff0000"
 	var path := "user://test_save.json"
 	check(SaveSystem.save(c, path), "save ok")
@@ -160,22 +193,21 @@ func test_save_roundtrip() -> void:
 
 func test_overworld_routing() -> void:
 	var c := CharacterData.create("Ana", "warrior")
-	var priory := c.db().get_quest("q_priory")
-	check_eq(CharacterData.step_npc(priory, 0), "hale", "first step belongs to the giver")
-	check_eq(CharacterData.step_npc(priory, 1), "", "battles belong to their spot")
-	check_eq(CharacterData.step_npc(priory, 2), "auto", "the dialogue after a battle plays on its own")
-	check_eq(c.npc_quest("hale").get("marker", ""), "!", "Hale offers a new quest")
-	check(c.active_spots("ashford").is_empty(), "no battle spot before talking to Hale")
-	c.advance_quest("q_priory")
-	check_eq(c.npc_quest("hale"), {}, "Hale has nothing more to say until the fight")
-	var spots := c.active_spots("ashford")
+	var cellar := c.db().get_quest("q_cellar")
+	check_eq(CharacterData.step_npc(cellar, 0), "benet", "first step belongs to the giver")
+	check_eq(CharacterData.step_npc(cellar, 1), "", "battles belong to their spot")
+	check_eq(CharacterData.step_npc(cellar, 2), "auto", "the dialogue after a battle plays on its own")
+	check_eq(c.npc_quest("benet").get("marker", ""), "!", "Benet offers a new quest")
+	check(c.active_spots("abbey_cellar").is_empty(), "no battle spot before talking to Benet")
+	c.advance_quest("q_cellar")
+	check_eq(c.npc_quest("benet"), {}, "Benet has nothing more to say until the fight")
+	var spots := c.active_spots("abbey_cellar")
 	check_eq(spots.size(), 1, "the thief waits at its spot")
 	check_eq(spots[0]["enemy"], "burrowkin_digger", "spot enemy")
-	check(c.objective_text("q_priory").begins_with("Face "), "objective points to the fight")
-	c.advance_quest("q_priory")
-	check_eq(c.pending_auto_quest(), "q_priory", "the follow-up plays automatically")
-	check(c.find_npc("maren").get("map", "") == "millbrook", "Maren is in Millbrook")
-	check_eq(c.find_npc("cael"), {}, "Cael only appears after you spare him")
-	c.flags["spared_raider"] = true
-	c.quests_done.append("q_raiders")
-	check_eq(c.find_npc("cael").get("map", ""), "greyfield", "spared Cael stays at the steading")
+	check(c.objective_text("q_cellar").begins_with("Face "), "objective points to the fight")
+	c.advance_quest("q_cellar")
+	check_eq(c.pending_auto_quest(), "q_cellar", "the follow-up plays automatically")
+	check_eq(c.find_npc("maren").get("map", ""), "mb_square", "Maren is in the market square")
+	check_eq(c.find_npc("corrie"), {}, "the keeper is missing until you free him")
+	c.quests_done.append("q_lamp")
+	check_eq(c.find_npc("corrie").get("map", ""), "gp_cliffs", "Corrie is back at his lighthouse")

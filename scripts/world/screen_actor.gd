@@ -1,0 +1,160 @@
+class_name ScreenActor
+extends Node2D
+## Someone standing in a side-on screen: their battle figure (ArtFigure), a name label under their feet and a marker
+## over their head: "!" a new quest, "?" a quest to continue, "fight" a story battle waiting here.
+##
+## Origin = feet, in canvas pixels of the screen painting. Characters further back (smaller y) are drawn a little
+## smaller (see depth_scale()). kind: "player", "npc", "foe" (a roaming foe) or "spot" (a story battle).
+
+const NEAR_Y := 790.0
+const FAR_Y := 640.0
+const NEAR_SCALE := 1.32
+const FAR_SCALE := 1.08
+
+var kind := "npc"
+var display_name := ""
+## Story speaker id for NPCs ("" for bystanders and foes).
+var speaker := ""
+## The entry this actor came from (maps.json NPC/foe, or an active_spots() record).
+var data: Dictionary = {}
+var marker := "":
+	set(v):
+		marker = v
+		queue_redraw()
+var hovered := false:
+	set(v):
+		if hovered != v:
+			hovered = v
+			queue_redraw()
+var name_color := Color("#f6ead0")
+## Small second line under the name ("Level 3", "Story").
+var sub_text := ""
+var figure: ArtFigure
+## 1 = facing right, -1 = facing left.
+var facing := 1
+var speed := 300.0
+## Where this actor is walking to (null when standing).
+var goal: Variant = null
+## Roaming: home point, how far it wanders, and the pause before its next stroll.
+var home := Vector2.ZERO
+var wander := 0.0
+var _rest := 0.0
+var _time := 0.0
+var _rng := RandomNumberGenerator.new()
+
+
+static func create(p_kind: String, p_name: String, fig: ArtFigure, at: Vector2) -> ScreenActor:
+	var a := ScreenActor.new()
+	a.kind = p_kind
+	a.display_name = p_name
+	a.figure = fig
+	a.position = at
+	a.home = at
+	return a
+
+
+func _ready() -> void:
+	_rng.randomize()
+	_rest = _rng.randf_range(0.5, 3.0)
+	if figure != null:
+		add_child(figure)
+		figure.show_behind_parent = true
+	_apply_scale()
+
+
+static func depth_scale(y: float) -> float:
+	return lerpf(FAR_SCALE, NEAR_SCALE, clampf((y - FAR_Y) / (NEAR_Y - FAR_Y), 0.0, 1.0))
+
+
+func set_facing(dir: int) -> void:
+	if dir != 0:
+		facing = signi(dir)
+		_apply_scale()
+
+
+func face_towards(p: Vector2) -> void:
+	set_facing(1 if p.x > position.x else -1)
+
+
+func _apply_scale() -> void:
+	if figure != null:
+		var s := depth_scale(position.y)
+		figure.scale = Vector2(s * facing, s)
+
+
+## Height of the figure above the feet, in canvas pixels.
+func figure_height() -> float:
+	if figure == null:
+		return 120.0
+	return figure.height() * absf(figure.scale.y)
+
+
+## The clickable area around the figure, in the parent's (canvas) coordinates.
+func hit_rect() -> Rect2:
+	var h := maxf(figure_height(), 90.0)
+	var w := maxf(h * 0.55, 80.0)
+	return Rect2(position.x - w / 2.0, position.y - h, w, h + 34)
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	if goal != null:
+		var g: Vector2 = goal
+		var step := speed * delta
+		var d := g - position
+		if d.length() <= step:
+			position = g
+			goal = null
+		else:
+			position += d.normalized() * step
+			if absf(d.x) > 2.0:
+				set_facing(1 if d.x > 0 else -1)
+		_apply_scale()
+	if figure != null:
+		figure.walking = goal != null
+	if kind == "foe" and wander > 0.0 and goal == null:
+		_rest -= delta
+		if _rest <= 0.0:
+			_rest = _rng.randf_range(1.5, 4.5)
+			goal = home + Vector2(_rng.randf_range(-wander, wander), _rng.randf_range(-14.0, 14.0))
+	if marker != "":
+		queue_redraw()
+
+
+func _draw() -> void:
+	var font := UiKit.font("bold")
+	var size := 17
+	var w := font.get_string_size(display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var y := 22.0
+	if kind != "player" or hovered:
+		var plate := Rect2(-w / 2.0 - 8, y - 15, w + 16, 21 + (15 if sub_text != "" else 0))
+		draw_rect(plate, Color(0.06, 0.04, 0.03, 0.62 if hovered else 0.42))
+		if hovered:
+			draw_rect(plate, Color(UiKit.GOLD, 0.8), false, 1.5)
+	draw_string_outline(font, Vector2(-w / 2.0, y), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 5, Color(0.08, 0.05, 0.03, 0.9))
+	draw_string(font, Vector2(-w / 2.0, y), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, size,
+		name_color.lightened(0.2) if hovered else name_color)
+	if sub_text != "":
+		var f2 := UiKit.font("body")
+		var w2 := f2.get_string_size(sub_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		draw_string_outline(f2, Vector2(-w2 / 2.0, y + 15), sub_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0.08, 0.05, 0.03, 0.9))
+		draw_string(f2, Vector2(-w2 / 2.0, y + 15), sub_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#d8c8a8"))
+	if marker != "":
+		var top := -figure_height() - 26.0 + sin(_time * 3.0) * 4.0
+		_draw_marker(Vector2(0, top))
+
+
+func _draw_marker(p: Vector2) -> void:
+	if marker == "fight":
+		draw_circle(p, 17, Color(0.1, 0.05, 0.03, 0.75))
+		draw_arc(p, 17, 0, TAU, 32, Color("#e05a3a"), 2.0, true)
+		for s: float in [-1.0, 1.0]:
+			draw_line(p + Vector2(-9 * s, 9), p + Vector2(8 * s, -8), Color("#f0e0c0"), 3.0, true)
+			draw_line(p + Vector2(-9 * s, 3), p + Vector2(-3 * s, 9), Color("#f0e0c0"), 2.0, true)
+		return
+	var font := UiKit.font("title")
+	var col := UiKit.GOLD if marker == "!" else Color("#cfd8e0")
+	var sz := 40
+	var w := font.get_string_size(marker, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
+	draw_string_outline(font, p + Vector2(-w / 2.0, 14), marker, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 8, Color("#2a1f15"))
+	draw_string(font, p + Vector2(-w / 2.0, 14), marker, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, col)

@@ -1052,7 +1052,7 @@ func _show_results(won: bool) -> void:
 				var item := db.get_item(item_id)
 				v.add_child(UiKit.label("  " + item.get("name", item_id), 17, UiKit.rarity_color(item)))
 	else:
-		v.add_child(UiKit.wrap_label("You were defeated. No XP was lost. Spend your points, check your gear, and try again.", 15, UiKit.TEXT))
+		v.add_child(UiKit.wrap_label("You were defeated and limp away with a quarter of your health. No XP was lost. Rest, spend your points, check your gear, and try again.", 15, UiKit.TEXT))
 	var buttons := UiKit.hbox(10)
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(buttons)

@@ -1,10 +1,11 @@
 extends SceneTree
 ## Headless UI smoke test: plays the opening quests through the real scenes for each class, the way a player
-## would: walk (click-to-move pathing) to the quest giver or battle spot, talk through the StoryPanel, fight in the
-## battle scene, come back to the map. Also fights a roaming foe, and opens the Journal (every tab) and the menu.
+## would: click the quest giver or battle spot (the player walks there), talk through the StoryPanel, fight in the
+## battle scene, come back to the screen. Also walks off a screen edge, rests with a healer, fights a roaming foe,
+## and opens the Journal (every tab), the map and the menu.
 ##   godot --headless --path . -s res://tests/smoke_ui.gd
 
-const QUESTS := ["q_priory", "q_dig_site", "q_hollowdeep", "q_report", "q_jory"]
+const QUESTS := ["q_cellar", "q_wolves", "q_letter", "q_copper", "q_keeper", "q_jory"]
 
 var _errors: Array = []
 var game: Node
@@ -45,6 +46,8 @@ func _run() -> void:
 			_errors.append("%s: Jory choice flag not set" % cid)
 		print("%s: level %d, map %s, quests done %s" % [cid, c.level, c.map_id, str(c.quests_done)])
 		if cid == "warrior":
+			await _walk_off_edge()
+			await _rest_with_healer()
 			await _fight_roamer()
 		await _journal_and_menu(cid)
 
@@ -86,6 +89,7 @@ func _play_quest(qid: String) -> void:
 			await _frames(2)
 			continue
 		var world := scene
+		c.restore()   # the smoke test does not wait for health to come back between fights
 		if world._busy:
 			var panel := _panel(world)
 			if panel != null:
@@ -143,20 +147,59 @@ func _spot_map(qid: String) -> String:
 
 ## Clicks on a target and waits until the player has walked there and the conversation opened.
 func _walk_to(world: Node, target: Node2D) -> void:
-	world._click_to(target.position)
+	world.click_at(target.position + Vector2(0, -40))
 	var frames := 0
 	while frames < 4000:
 		await process_frame
 		frames += 1
 		if current_scene != world or world._busy:
 			return
-		if world._path.is_empty() and world._pending_target == null:
+		if world.player.goal == null and world._pending.is_empty():
 			break
 	if current_scene == world and not world._busy:
-		var label: String = target.display_name if target is WorldActor else str(target)
-		_errors.append("could not reach %s on %s from %s" % [label, world.map_id, str(world._tile_of(world.player.position))])
+		_errors.append("could not reach %s on %s from %s" % [target.display_name, world.map_id, str(world.player.position)])
 		# Unstick: interact directly so the rest of the run can continue.
 		world._interact(target)
+
+
+## Clicks the right edge of the Abbey yard and checks that the player walks over to Millbrook's gate.
+func _walk_off_edge() -> void:
+	game.travel("abbey_yard")
+	await _frames(4)
+	var world := current_scene
+	world.click_at(Vector2(1260, 720))
+	var frames := 0
+	while frames < 3000 and current_scene == world:
+		await process_frame
+		frames += 1
+	await _frames(4)
+	if not _is_world(current_scene) or current_scene.map_id != "mb_road":
+		_errors.append("walking off the yard's right edge did not reach mb_road")
+	elif current_scene.player.position.x > 300:
+		_errors.append("arrived at mb_road away from its left edge (%s)" % str(current_scene.player.position))
+
+
+## Hurt, then talk to Sister Wenna: health comes back at once.
+func _rest_with_healer() -> void:
+	var c: CharacterData = game.character
+	game.travel("abbey_garden")
+	await _frames(4)
+	var world := current_scene
+	c.hp_frac = 0.3
+	var wenna: Node2D = null
+	for a in world._actors:
+		if a.speaker == "wenna":
+			wenna = a
+	if wenna == null:
+		_errors.append("Sister Wenna is not in the garden")
+		return
+	await _walk_to(world, wenna)
+	await _frames(2)
+	if not c.is_rested():
+		_errors.append("talking to the healer did not restore health (%.2f)" % c.hp_frac)
+	while world._busy and _panel(world) != null:
+		_press_last_button(_panel(world))
+		await _frames(2)
 
 
 func _press_last_button(panel: Node) -> void:
@@ -195,30 +238,30 @@ func _drive_battle(battle: Node) -> void:
 	await _frames(4)
 
 
-## Teleports next to a roaming foe on Ashford and lets it start a battle.
+## Clicks a roaming foe at the Copperhollow mine mouth: the player walks over and the fight starts.
 func _fight_roamer() -> void:
-	game.travel("ashford")
+	game.character.restore()
+	game.travel("mine_mouth")
 	await _frames(4)
 	var world := current_scene
-	if not _is_world(world) or world._roamers.is_empty():
-		_errors.append("no roamers on Ashford")
+	if not _is_world(world) or world._foes.is_empty():
+		_errors.append("no roaming foes at the mine mouth")
 		return
-	var key: String = world._roamers.keys()[0]
-	var r: WorldActor = world._roamers[key]
-	world._grace = 0.0
-	world.player.position = r.position + Vector2(18, 0)
+	var key: String = world._foes.keys()[0]
+	var r: Node2D = world._foes[key]
+	world.click_at(r.position + Vector2(0, -40))
 	var frames := 0
-	while not _is_battle(current_scene) and frames < 120:
+	while not _is_battle(current_scene) and frames < 3000:
 		await process_frame
 		frames += 1
 	if not _is_battle(current_scene):
-		_errors.append("touching a roamer did not start a battle")
+		_errors.append("clicking a roaming foe did not start a battle")
 		return
 	await _drive_battle(current_scene)
 	if not game.defeated_roamers.has(key):
 		_errors.append("roamer %s not marked defeated (lost?)" % key)
-	elif _is_world(current_scene) and current_scene._roamers.has(key):
-		_errors.append("defeated roamer %s still on the map" % key)
+	elif _is_world(current_scene) and current_scene._foes.has(key):
+		_errors.append("defeated roamer %s still on the screen" % key)
 
 
 func _journal_and_menu(cid: String) -> void:
@@ -249,6 +292,12 @@ func _journal_and_menu(cid: String) -> void:
 	await _frames(2)
 	if world._journal != null or world._busy:
 		_errors.append("%s: journal did not close" % cid)
+	world._toggle_map()
+	await _frames(3)
+	if world._mapview == null:
+		_errors.append("%s: map did not open" % cid)
+	world._toggle_map()
+	await _frames(2)
 	world._toggle_menu()
 	await _frames(2)
 	world._toggle_menu()

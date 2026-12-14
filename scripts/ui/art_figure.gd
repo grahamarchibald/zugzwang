@@ -55,6 +55,15 @@ var flash: float = 0.0:
 		flash = v
 		modulate = Color(1.0 + v * 1.5, 1.0 + v * 1.5, 1.0 + v * 1.5, modulate.a)
 var casting: bool = false
+## Exploration: swing the legs and arms in a walk cycle while true (see _walk()).
+var walking: bool = false:
+	set(v):
+		if walking and not v:
+			_rest_pose()
+		walking = v
+## Walk cycle speed in strides per second.
+var stride_rate: float = 1.6
+var _walk_phase: float = 0.0
 
 var _rig: Node2D
 var _joints: Dictionary = {}     # joint name -> Node2D
@@ -322,6 +331,8 @@ func _process(delta: float) -> void:
 	_time += delta
 	if _rig == null:
 		return
+	if walking:
+		_walk(delta)
 	_ensure_textures()
 	queue_redraw()
 
@@ -379,6 +390,41 @@ func _start_idle() -> void:
 	var breathe := _base_scale * 1.018
 	_idle_tween.tween_property(_rig, "scale:y", breathe, 0.95).set_trans(Tween.TRANS_SINE)
 	_idle_tween.tween_property(_rig, "scale:y", _base_scale, 0.95).set_trans(Tween.TRANS_SINE)
+
+
+## Biped: thighs swing opposite each other, the shins bend on the back swing, the arms counter-swing.
+## Quadruped: diagonal pairs of legs move together. The body bobs twice per stride.
+const WALK_LEGS := {
+	"biped": [["front_thigh", 26.0, 0.0], ["back_thigh", 26.0, PI], ["front_upper", 16.0, PI], ["back_upper", 16.0, 0.0]],
+	"quad": [["near_front", 24.0, 0.0], ["far_back", 24.0, 0.0], ["far_front", 24.0, PI], ["near_back", 24.0, PI]],
+}
+
+
+func _walk(delta: float) -> void:
+	_walk_phase = fmod(_walk_phase + delta * stride_rate * TAU, TAU)
+	var quad := rig_id in QUADRUPEDS
+	for spec: Array in WALK_LEGS["quad" if quad else "biped"]:
+		var jn: String = spec[0]
+		var j := joint(jn)
+		if j == null or not _rest.has(jn):
+			continue
+		j.rotation = float(_rest[jn]) + deg_to_rad(float(spec[1])) * sin(_walk_phase + float(spec[2]))
+	if not quad:
+		for pair: Array in [["front_shin", 0.0], ["back_shin", PI]]:
+			var shin := joint(pair[0])
+			if shin != null and _rest.has(pair[0]):
+				# Bend the knee while that leg swings forward (sin falling), straight when planted.
+				shin.rotation = float(_rest[pair[0]]) + deg_to_rad(30.0) * maxf(0.0, -cos(_walk_phase + float(pair[1])))
+	_rig.position.y = -absf(sin(_walk_phase)) * 3.0
+
+
+func _rest_pose() -> void:
+	for jn: String in _rest.keys():
+		var j := joint(jn)
+		if j != null:
+			j.rotation = float(_rest[jn])
+	if _rig != null:
+		_rig.position.y = 0.0
 
 
 func _swing(joint_name: String, wind: float, strike: float, speed: float) -> void:

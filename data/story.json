@@ -1,877 +1,1175 @@
 {
-  "speakers": {
-    "narrator": {
-      "name": "",
-      "color": "#9a9cb0"
-    },
-    "hale": {
-      "name": "Warden-Sergeant Hale",
-      "color": "#7fa6c9"
-    },
-    "benet": {
-      "name": "Prior Benet",
-      "color": "#e3d08a"
-    },
-    "maren": {
-      "name": "Reeve Maren Ashby",
-      "color": "#c9a46e"
-    },
-    "tull": {
-      "name": "Oswin Tull",
-      "color": "#93b56f"
-    },
-    "tunnelboss": {
-      "name": "Burrowkin Tunnel-boss",
-      "color": "#c08a46"
-    },
-    "jory": {
-      "name": "\"Two-Knife\" Jory",
-      "color": "#d05a4a"
-    },
-    "edda": {
-      "name": "Edda Marsh",
-      "color": "#c99a8a"
-    },
-    "cael": {
-      "name": "Cael the Raider",
-      "color": "#b08a5a"
-    },
-    "magus": {
-      "name": "The Cinder Magus",
-      "color": "#ff9a50"
-    },
-    "warden": {
-      "name": "The Grave Warden",
-      "color": "#8fe6ff"
-    }
+ "speakers": {
+  "narrator": {
+   "name": "",
+   "color": "#9a9cb0"
   },
-  "chapters": [
+  "benet": {
+   "name": "Prior Benet",
+   "color": "#e3d08a"
+  },
+  "wenna": {
+   "name": "Sister Wenna",
+   "color": "#a9c98a"
+  },
+  "maren": {
+   "name": "Reeve Maren Holt",
+   "color": "#c9a46e"
+  },
+  "hale": {
+   "name": "Warden-Sergeant Hale",
+   "color": "#7fa6c9"
+  },
+  "pell": {
+   "name": "Harbourmaster Pell",
+   "color": "#8ab8c0"
+  },
+  "dobbs": {
+   "name": "Dobbs of the Crooked Kettle",
+   "color": "#d8a26a"
+  },
+  "tull": {
+   "name": "Oswin Tull",
+   "color": "#93b56f"
+  },
+  "hester": {
+   "name": "Hester Ashby",
+   "color": "#c99a8a"
+  },
+  "tamsin": {
+   "name": "Tamsin Tull",
+   "color": "#e0b0c0"
+  },
+  "rob": {
+   "name": "Rob Ashby",
+   "color": "#b0c0e0"
+  },
+  "edda": {
+   "name": "Edda Marsh",
+   "color": "#b8a888"
+  },
+  "corrie": {
+   "name": "Keeper Corrie",
+   "color": "#f0d890"
+  },
+  "venn": {
+   "name": "Captain Sable Venn",
+   "color": "#d05a4a"
+  },
+  "tunnelboss": {
+   "name": "Burrowkin Tunnel-boss",
+   "color": "#c08a46"
+  },
+  "jory": {
+   "name": "\"Two-Knife\" Jory",
+   "color": "#d05a4a"
+  },
+  "magus": {
+   "name": "The Lamplighter",
+   "color": "#ff9a50"
+  },
+  "warden": {
+   "name": "The Grave Warden",
+   "color": "#8fe6ff"
+  }
+ },
+ "chapters": [
+  {
+   "id": "ch1",
+   "name": "Chapter 1: Lights on the Rocks",
+   "zones": [
     {
-      "id": "ch1",
-      "name": "Chapter 1: Ash and Harvest",
-      "zones": [
+     "id": "abbey_shore",
+     "name": "Saint Ivo's and Millbrook",
+     "levels": "1-4",
+     "description": "Saint Ivo's Abbey stands on the cliffs above Millbrook, a harbour town of fishermen and traders. Behind it rise the copper hills, where the burrowkin dig.",
+     "quests": [
+      {
+       "id": "q_cellar",
+       "name": "Something in the Cellar",
+       "level": 1,
+       "requires": [],
+       "giver": "benet",
+       "summary": "Something has been at the Abbey's lamp oil. Find it in the cellar and drive it out.",
+       "steps": [
         {
-          "id": "thornvale",
-          "name": "Thornvale",
-          "levels": "1-5",
-          "description": "A green valley of orchards and old oaks. The Vale Wardens keep the peace from Ashford Priory, and the harbour town of Millbrook climbs the cliffs where the brook meets the sea.",
-          "quests": [
-            {
-              "id": "q_priory",
-              "name": "Trouble at the Priory",
-              "level": 1,
-              "requires": [],
-              "giver": "hale",
-              "summary": "Burrowkin have been stealing lamp oil from Ashford Priory. Drive off the thief.",
-              "steps": [
-                {
-                  "type": "dialogue",
-                  "lines": [
-                    {
-                      "speaker": "narrator",
-                      "text": "Millbrook harbour. Gulls, tar and a cold wind off the sea. A dozen new Warden recruits step off the morning boat in borrowed gear. You are one of them."
-                    },
-                    {
-                      "speaker": "hale",
-                      "text": "{name}, is it? Good. I've no time for speeches. Something's been crawling into the Priory cellars every night and taking our lamp oil."
-                    },
-                    {
-                      "speaker": "hale",
-                      "text": "Burrowkin, Prior Benet reckons. Little diggers from the hills. They've never come this close to the Priory before."
-                    },
-                    {
-                      "speaker": "hale",
-                      "text": "So they've got bold. One's in the cellar right now, chewing through the casks. The Priory is up the west road. Go and show it the way out."
-                    }
-                  ]
-                },
-                {
-                  "type": "battle",
-                  "enemy": "burrowkin_digger",
-                  "level": 1,
-                  "intro": "A big-eared shape hisses at you from behind the oil casks, clutching a lantern to its chest.",
-                  "scene": "meadow",
-                  "map": "ashford",
-                  "at": [
-                    25,
-                    8
-                  ],
-                  "where": "by the oil casks behind the Priory"
-                },
-                {
-                  "type": "dialogue",
-                  "lines": [
-                    {
-                      "speaker": "hale",
-                      "text": "Not bad for a first day. It didn't want our oil for its lamps, you know. Prior Benet says they've been hoarding light."
-                    },
-                    {
-                      "speaker": "benet",
-                      "text": "Creatures that live in the dark, suddenly afraid of it. I don't like it, {name}."
-                    }
-                  ]
-                },
-                {
-                  "type": "reward",
-                  "xp": 60,
-                  "credits": 10,
-                  "items": [
-                    "health_potion"
-                  ]
-                }
-              ]
-            },
-            {
-              "id": "q_dig_site",
-              "name": "The Dig Site",
-              "level": 2,
-              "requires": [
-                "q_priory"
-              ],
-              "giver": "hale",
-              "summary": "Follow the Burrowkin tracks to their dig site in the hills above the Priory.",
-              "steps": [
-                {
-                  "type": "dialogue",
-                  "lines": [
-                    {
-                      "speaker": "hale",
-                      "text": "Their tracks lead up to the old quarry. Wolves have been hunting up there too, so mind your back."
-                    }
-                  ]
-                },
-                {
-                  "type": "battle",
-                  "enemy": "grey_wolf",
-                  "level": 2,
-                  "intro": "A grey wolf slinks out of the bracken, hackles raised.",
-                  "scene": "meadow",
-                  "map": "quarry",
-                  "at": [
-                    9,
-                    10
-                  ],
-                  "where": "in the bracken"
-                },
-                {
-                  "type": "battle",
-                  "enemy": "burrowkin_digger",
-                  "level": 2,
-                  "intro": "At the quarry mouth a digger drops its sack of candles and raises a pick.",
-                  "scene": "meadow",
-                  "map": "quarry",
-                  "at": [
-                    23,
-                    13
-                  ],
-                  "where": "at the quarry mouth"
-                },
-                {
-                  "type": "dialogue",
-                  "lines": [
-                    {
-                      "speaker": "narrator",
-                      "text": "Among the spoil heaps you find stones scratched with strange marks: a circle of lines, like an open mouth singing. The marks are smeared with grey ash."
-                    },
-                    {
-                      "speaker": "hale",
-                      "text": "Burrowkin don't write. Somebody else has been down there."
-                    }
-                  ]
-                },
-                {
-                  "type": "reward",
-                  "xp": 90,
-                  "credits": 12
-                }
-              ]
-            },
-            {
-              "id": "q_hollowdeep",
-              "name": "Into the Hollowdeep",
-              "level": 3,
-              "requires": [
-                "q_dig_site"
-              ],
-              "giver": "hale",
-              "summary": "Enter the Burrowkin warrens and confront their Tunnel-boss.",
-              "steps": [
-                {
-                  "type": "dialogue",
-                  "lines": [
-                    {
-                      "speaker": "hale",
-                      "text": "The warrens go deep. Their boss will be the one wearing the most stolen cookware. Find out what's driving them out."
-                    }
-                  ]
-                },
-                {
-                  "type": "battle",
-                  "enemy": "burrowkin_tunnelboss",
-                  "level": 3,
-                  "intro": "The tunnel opens into a cavern lit by a hundred stolen candles. Something huge in a cooking-pot helmet bangs a pick against the floor.",
-                  "scene": "cave",
-                  "map": "hollowdeep",
-                  "at": [
-                    15,
-                    4
-                  ],
-                  "where": "in the candle-lit cavern"
-                },
-                {
-                  "type": "dialogue",
-                  "lines": [
-                    {
-                      "speaker": "tunnelboss",
-                      "text": "Enough! Enough! We go! We only want light, big-folk. Light keeps the singing away."
-                    },
-                    {
-                      "speaker": "tunnelboss",
-                      "text": "Deep down, under the old stones, grey-robes sing. Every night louder. The ground goes cold and grey where they sing. So we dig up. Away."
-                    },
-                    {
-                      "speaker": "narrator",
-                      "text": "The Tunnel-boss presses its lantern into your hands - a peace offering - and scurries into the dark."
-                    }
-                  ]
-                },
-                {
-                  "type": "reward",
-                  "xp": 120,
-                  "credits": 15
-                }
-              ]
-            },
-            {
-              "id": "q_report",
-              "name": "Report to Millbrook",
-              "level": 3,
-              "requires": [
-                "q_hollowdeep"
-              ],
-              "giver": "hale",
-              "summary": "Take word of the grey-robes to Reeve Maren Ashby in Millbrook.",
-              "steps": [
-                {
-                  "type": "dialogue",
-                  "lines": [
-                    {
-                      "speaker": "narrator",
-                      "text": "Millbrook: a tidal mill at the brook's mouth, a market on the terraces, a crooked inn on the quay, and the Reeve's hall with its doors always open."
-                    },
-                    {
-                      "speaker": "maren",
-                      "text": "Grey-robes singing under the hills. Wonderful. As if I didn't have enough to worry about."
-                    },
-                    {
-                      "speaker": "maren",
-                      "text": "The Red Lantern gang has been robbing every wagon on the east road. Half my Wardens are out chasing them. I'll send word to the Priory about your cultists - but right now I need hands."
-                    },
-                    {
-                      "speaker": "maren",
-                      "text": "Oswin Tull's seed grain was stolen two nights ago; without it his farm won't see a spring. And there's a bounty on the gang's knife-man, Jory. Help with either and you'll have my thanks - and my ear."
-                    }
-                  ],
-                  "npc": "maren"
-                },
-                {
-                  "type": "reward",
-                  "xp": 90,
-                  "credits": 10
-                }
-              ]
-            },
-            {
-              "id": "q_seed",
-              "name": "Seed for the Spring",
-              "level": 4,
-              "requires": [
-                "q_report"
-              ],
-              "giver": "tull",
-              "branch": "A",
-              "summary": "Recover Oswin Tull's stolen seed grain from the Red Lanterns.",
-              "steps": [
-                {
-                  "type": "dialogue",
-                  "lines": [
-                    {
-                      "speaker": "tull",
-                      "text": "Twelve sacks. My grandfather's barley, saved year on year. They took it for the brewers in the city - it'll be malt by midsummer if you don't hurry."
-                    },
-                    {
-                      "speaker": "tull",
-                      "text": "Their wagon's camped at the ford. A captain with a red sash runs that crew."
-                    }
-                  ]
-                },
-                {
-                  "type": "battle",
-                  "enemy": "bandit_thug",
-                  "level": 3,
-                  "intro": "A thug with a red lantern on his belt blocks the ford.",
-                  "scene": "forest",
-                  "map": "lanternwood",
-                  "at": [
-                    16,
-                    11
-                  ],
-                  "where": "at the ford"
-                },
-                {
-                  "type": "battle",
-                  "enemy": "bandit_captain",
-                  "level": 4,
-                  "intro": "The captain draws a heavy blade and plants himself in front of the grain wagon.",
-                  "scene": "forest",
-                  "map": "lanternwood",
-                  "at": [
-                    26,
-                    15
-                  ],
-                  "where": "by the stolen grain wagon"
-                },
-                {
-                  "type": "dialogue",
-                  "lines": [
-                    {
-                      "speaker": "tull",
-                      "text": "All twelve sacks! I don't have much, {name}, but this was my father's. Better it fights than rusts on my wall."
-                    }
-                  ]
-                },
-                {
-                  "type": "reward",
-                  "xp": 150,
-                  "credits": 20,
-                  "items": [
-                    "captains_mace"
-                  ],
-                  "set_flag": "helped_tull"
-                }
-              ]
-            },
-            {
-              "id": "q_jory",
-              "name": "Bounty: Two-Knife Jory",
-              "level": 4,
-              "requires": [
-                "q_report"
-              ],
-              "giver": "hale",
-              "branch": "B",
-              "summary": "Track down Red Lantern lieutenant \"Two-Knife\" Jory.",
-              "steps": [
-                {
-                  "type": "dialogue",
-                  "lines": [
-                    {
-                      "speaker": "hale",
-                      "text": "Jory. Knifed two of my Wardens last month - poisoned blades. He drinks at a woodcutters' camp north of the road. Bring him in, or don't come back without the bounty."
-                    }
-                  ]
-                },
-                {
-                  "type": "battle",
-                  "enemy": "bandit_thug",
-                  "level": 3,
-                  "intro": "Jory's lookout spots you and whistles a warning.",
-                  "scene": "forest",
-                  "map": "lanternwood",
-                  "at": [
-                    12,
-                    17
-                  ],
-                  "where": "at the edge of the woodcutters' camp"
-                },
-                {
-                  "type": "battle",
-                  "enemy": "two_knife_jory",
-                  "level": 4,
-                  "intro": "\"Another Warden pup?\" Jory flips a green-stained knife in each hand. \"Let's see how fast you bleed.\"",
-                  "scene": "forest",
-                  "map": "lanternwood",
-                  "at": [
-                    6,
-                    18
-                  ],
-                  "where": "at the woodcutters' camp"
-                },
-                {
-                  "type": "choice",
-                  "prompt": "Jory is on his knees, knives in the dirt.",
-                  "options": [
-                    {
-                      "text": "Take him back to Hale alive.",
-                      "set_flag": "jory_captured",
-                      "lines": [
-                        {
-                          "speaker": "jory",
-                          "text": "Alive, eh? Fine. Fine! I'll talk. The gang's not the problem out east - something's draining the Dustreach dry, and they're paying us to keep the roads quiet."
-                        }
-                      ]
-                    },
-                    {
-                      "text": "Collect the bounty and leave him to the Wardens.",
-                      "set_flag": "jory_bounty",
-                      "credits": 40,
-                      "lines": [
-                        {
-                          "speaker": "hale",
-                          "text": "Forty silver, as promised. Jory'll hang in Millbrook come market day. Good riddance."
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "reward",
-                  "xp": 150,
-                  "credits": 20
-                }
-              ]
-            },
-            {
-              "id": "q_road_east",
-              "name": "The Road to the Dustreach",
-              "level": 5,
-              "requires_any": [
-                "q_seed",
-                "q_jory"
-              ],
-              "giver": "maren",
-              "summary": "The grain shipments from the Dustreach have stopped. Find out why.",
-              "steps": [
-                {
-                  "type": "dialogue",
-                  "lines": [
-                    {
-                      "speaker": "maren",
-                      "text": "You've done right by Millbrook, {name}."
-                    },
-                    {
-                      "speaker": "maren",
-                      "if_flag": "helped_tull",
-                      "text": "Oswin is telling the whole market how you brought his barley home. You've made a friend for life."
-                    },
-                    {
-                      "speaker": "maren",
-                      "if_flag": "jory_captured",
-                      "text": "And Jory's confession has me worried. Someone is paying bandits to keep people away from the east."
-                    },
-                    {
-                      "speaker": "maren",
-                      "text": "Here's the trouble: no grain has come up from the Dustreach in three weeks. No riders, no letters. The farms out there feed half the valley."
-                    },
-                    {
-                      "speaker": "maren",
-                      "text": "Go east. Find Edda Marsh at Greyfield Steading - if anyone knows what's happening, she does."
-                    }
-                  ]
-                },
-                {
-                  "type": "reward",
-                  "xp": 150,
-                  "credits": 25,
-                  "items": [
-                    "health_potion",
-                    "health_potion"
-                  ]
-                }
-              ]
-            }
-          ]
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "narrator",
+           "text": "Saint Ivo's Abbey, on the cliffs above Millbrook. You came here to train with the Vale Wardens. Your first morning starts with a scream from the kitchens."
+          },
+          {
+           "speaker": "benet",
+           "text": "{name}! Good, you're up. Brother Aldo went down for oil and came back up without his eyebrows."
+          },
+          {
+           "speaker": "benet",
+           "text": "Something is in the cellar. It hisses, it bites, and it has drunk half our lamp oil. The cellar door is there, beside the chapel. Would you mind?"
+          }
+         ]
         },
         {
-          "id": "dustreach",
-          "name": "The Dustreach",
-          "levels": "5-10",
-          "description": "Wide farmland gone grey and brittle. Fields crack, wells taste of ash, and families are walking away from farms their great-grandparents cleared.",
-          "quests": [
-            {
-              "id": "q_greyfield",
-              "name": "Greyfield",
-              "level": 5,
-              "requires": [
-                "q_road_east"
-              ],
-              "giver": "edda",
-              "summary": "Reach Greyfield Steading and help Edda Marsh.",
-              "steps": [
-                {
-                  "type": "dialogue",
-                  "lines": [
-                    {
-                      "speaker": "narrator",
-                      "text": "The road east climbs out of the green and into dust. By noon the wheat on either side is grey to the root."
-                    },
-                    {
-                      "speaker": "edda",
-                      "text": "Millbrook sent you? Took them long enough. Help me with the jackals first, then we'll talk - they've had two of my goats this week."
-                    }
-                  ]
-                },
-                {
-                  "type": "battle",
-                  "enemy": "dust_jackal",
-                  "level": 5,
-                  "intro": "A jackal, ribs showing, circles the goat pen.",
-                  "scene": "fields",
-                  "map": "greyfield",
-                  "at": [
-                    8,
-                    6
-                  ],
-                  "where": "in the goat pen"
-                },
-                {
-                  "type": "dialogue",
-                  "lines": [
-                    {
-                      "speaker": "edda",
-                      "text": "It started at the turn of the season. The soil went cold, then grey. Nothing grows. Then the scarecrows started walking."
-                    },
-                    {
-                      "speaker": "edda",
-                      "text": "I know how that sounds. Go and look at the north field if you don't believe me."
-                    }
-                  ]
-                },
-                {
-                  "type": "reward",
-                  "xp": 300,
-                  "credits": 20
-                }
-              ]
-            },
-            {
-              "id": "q_hollowmen",
-              "name": "Things in the Wheat",
-              "level": 6,
-              "requires": [
-                "q_greyfield"
-              ],
-              "giver": "edda",
-              "summary": "Investigate the walking scarecrows in Edda's north field.",
-              "steps": [
-                {
-                  "type": "battle",
-                  "enemy": "blighted_hollowman",
-                  "level": 6,
-                  "intro": "A scarecrow turns its sack-cloth head toward you. Grey straw drips from its sleeves as it starts to walk.",
-                  "scene": "fields",
-                  "map": "greyfield",
-                  "at": [
-                    26,
-                    5
-                  ],
-                  "where": "in the north field"
-                },
-                {
-                  "type": "dialogue",
-                  "lines": [
-                    {
-                      "speaker": "narrator",
-                      "text": "Inside the collapsed scarecrow, stitched into the sacking, is the same mark you saw at the Burrowkin dig site: the singing mouth, drawn in ash."
-                    },
-                    {
-                      "speaker": "edda",
-                      "text": "The Ashen Choir. My grandmother used to frighten us with stories about them. They pull the life out of the land to feed something under the old ruins."
-                    }
-                  ]
-                },
-                {
-                  "type": "reward",
-                  "xp": 400,
-                  "credits": 25
-                }
-              ]
-            },
-            {
-              "id": "q_raiders",
-              "name": "Hungry Men",
-              "level": 6,
-              "requires": [
-                "q_hollowmen"
-              ],
-              "giver": "edda",
-              "summary": "Drive off the raiders attacking Greyfield's grain store.",
-              "steps": [
-                {
-                  "type": "dialogue",
-                  "lines": [
-                    {
-                      "speaker": "edda",
-                      "text": "Raiders at the grain store! They're not bandits - they're the Callow family from the next farm over. Their land died first."
-                    }
-                  ]
-                },
-                {
-                  "type": "battle",
-                  "enemy": "dustreach_raider",
-                  "level": 6,
-                  "intro": "A gaunt man with a harvest scythe stands in the grain-store door. \"Please. Just walk away.\"",
-                  "scene": "fields",
-                  "map": "greyfield",
-                  "at": [
-                    26,
-                    18
-                  ],
-                  "where": "at the grain-store door"
-                },
-                {
-                  "type": "choice",
-                  "prompt": "Cael Callow drops his scythe. His hands are shaking.",
-                  "options": [
-                    {
-                      "text": "Let him go - and give him a sack of grain.",
-                      "set_flag": "spared_raider",
-                      "lines": [
-                        {
-                          "speaker": "cael",
-                          "text": "You... thank you. Listen: the grey-robes came through the ruins at Sunken Hollow. My boy saw them go underground. They carry lanterns that burn cold."
-                        },
-                        {
-                          "speaker": "edda",
-                          "if_flag": "jory_captured",
-                          "text": "Sunken Hollow. That's where your knife-man said the Red Lanterns were being paid to keep folk away from."
-                        }
-                      ]
-                    },
-                    {
-                      "text": "Hand him over to the Wardens.",
-                      "set_flag": "raider_arrested",
-                      "credits": 30,
-                      "lines": [
-                        {
-                          "speaker": "edda",
-                          "text": "It's the law, I suppose. The Wardens found grey-robe sigils in his barn, though. He'd been watching the ruins at Sunken Hollow."
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "reward",
-                  "xp": 500,
-                  "credits": 25
-                }
-              ]
-            },
-            {
-              "id": "q_ruins",
-              "name": "The Sunken Hollow",
-              "level": 7,
-              "requires": [
-                "q_raiders"
-              ],
-              "giver": "edda",
-              "summary": "Search the old ruins at Sunken Hollow for the Ashen Choir.",
-              "steps": [
-                {
-                  "type": "battle",
-                  "enemy": "stone_golem",
-                  "level": 7,
-                  "intro": "The ruin's ancient guardian grinds to its feet. Ash-sigils glow across its chest - the Choir has bound it to guard the way.",
-                  "scene": "ruins",
-                  "map": "sunken_hollow",
-                  "at": [
-                    17,
-                    11
-                  ],
-                  "where": "among the fallen columns"
-                },
-                {
-                  "type": "battle",
-                  "enemy": "cult_acolyte",
-                  "level": 7,
-                  "intro": "Behind the golem, a Choir initiate looks up from a cold blue lantern and begins to sing.",
-                  "scene": "ruins",
-                  "map": "sunken_hollow",
-                  "at": [
-                    21,
-                    8
-                  ],
-                  "where": "by the cold blue lantern"
-                },
-                {
-                  "type": "dialogue",
-                  "lines": [
-                    {
-                      "speaker": "narrator",
-                      "text": "Steps lead down beneath the ruin. Far below, many voices are singing one long note. The air tastes of ash."
-                    }
-                  ]
-                },
-                {
-                  "type": "reward",
-                  "xp": 600,
-                  "credits": 30
-                }
-              ]
-            },
-            {
-              "id": "q_bear",
-              "name": "The Maddened Beast",
-              "level": 8,
-              "requires": [
-                "q_ruins"
-              ],
-              "giver": "edda",
-              "optional": true,
-              "summary": "Optional: a huge bear, driven mad by the Choir's rituals, is tearing through the last green copse.",
-              "steps": [
-                {
-                  "type": "dialogue",
-                  "lines": [
-                    {
-                      "speaker": "edda",
-                      "text": "There's a bear in Callow's copse - or there was a bear. Now it's something bigger, with grey froth on its jaws. It'll kill someone."
-                    }
-                  ]
-                },
-                {
-                  "type": "battle",
-                  "enemy": "dire_bear",
-                  "level": 8,
-                  "intro": "The bear rises on its hind legs, twice your height, ash streaking its fur.",
-                  "scene": "forest",
-                  "map": "greyfield",
-                  "at": [
-                    31,
-                    20
-                  ],
-                  "where": "in Callow's copse"
-                },
-                {
-                  "type": "reward",
-                  "xp": 500,
-                  "credits": 40,
-                  "items": [
-                    "bear_totem"
-                  ]
-                }
-              ]
-            },
-            {
-              "id": "q_magus",
-              "name": "The Cinder Magus",
-              "level": 8,
-              "requires": [
-                "q_ruins"
-              ],
-              "giver": "edda",
-              "summary": "Descend beneath Sunken Hollow and defeat the Choir's pyromancer.",
-              "steps": [
-                {
-                  "type": "dialogue",
-                  "lines": [
-                    {
-                      "speaker": "magus",
-                      "text": "A Warden? Down here? The Choir sings for the Sleeper beneath the stones, little one. Every field we drain brings it closer to waking. Your valley is a meal."
-                    }
-                  ],
-                  "npc": "@spot"
-                },
-                {
-                  "type": "battle",
-                  "enemy": "cinder_magus",
-                  "level": 8,
-                  "intro": "The Magus spreads its hands and the air fills with drifting embers.",
-                  "scene": "crypt",
-                  "map": "choir_crypt",
-                  "at": [
-                    14,
-                    11
-                  ],
-                  "where": "in the Magus's chamber"
-                },
-                {
-                  "type": "dialogue",
-                  "lines": [
-                    {
-                      "speaker": "narrator",
-                      "text": "The singing falters. Beyond the Magus's chamber, a great iron door stands half open. Something on the other side is breathing."
-                    }
-                  ]
-                },
-                {
-                  "type": "reward",
-                  "xp": 600,
-                  "credits": 40
-                }
-              ]
-            },
-            {
-              "id": "q_crypt",
-              "name": "The Choir Crypt",
-              "level": 9,
-              "requires": [
-                "q_magus"
-              ],
-              "giver": "edda",
-              "summary": "Defeat the Grave Warden that guards the Choir's crypt.",
-              "steps": [
-                {
-                  "type": "dialogue",
-                  "lines": [
-                    {
-                      "speaker": "warden",
-                      "text": "...I have guarded this door for four hundred years. I do not remember why. The singing tells me: no one passes."
-                    }
-                  ],
-                  "npc": "@spot"
-                },
-                {
-                  "type": "battle",
-                  "enemy": "grave_warden",
-                  "level": 9,
-                  "intro": "The Grave Warden lifts a rusted greatblade. Cold fire burns behind its visor.",
-                  "scene": "crypt",
-                  "map": "choir_crypt",
-                  "at": [
-                    14,
-                    5
-                  ],
-                  "where": "before the iron door"
-                },
-                {
-                  "type": "dialogue",
-                  "lines": [
-                    {
-                      "speaker": "warden",
-                      "text": "...Free. Thank you. The Sleeper... is not here. Only its voice. The Choir sings from... the north..."
-                    },
-                    {
-                      "speaker": "narrator",
-                      "text": "The Warden crumbles to ash. Behind the iron door there is no monster - only an empty chamber, a cold blue lantern, and a map of the valley with Millbrook circled in grey."
-                    },
-                    {
-                      "speaker": "edda",
-                      "if_flag": "spared_raider",
-                      "text": "Cael's boy says the fields by the ruin are already greening at the edges. Whatever you did down there, it helped."
-                    },
-                    {
-                      "speaker": "maren",
-                      "text": "You'd better come back to Millbrook, {name}. If the Choir is coming for us, I want you there when it arrives."
-                    },
-                    {
-                      "speaker": "narrator",
-                      "text": "END OF CHAPTER 1. Thank you for playing the prototype."
-                    }
-                  ]
-                },
-                {
-                  "type": "reward",
-                  "xp": 800,
-                  "credits": 100,
-                  "set_flag": "chapter1_complete"
-                }
-              ]
-            }
-          ]
+         "type": "battle",
+         "enemy": "burrowkin_digger",
+         "level": 1,
+         "intro": "A big-eared shape hisses at you from behind the casks, a jug of oil hugged to its chest.",
+         "scene": "abbey_cellar",
+         "map": "abbey_cellar",
+         "at": [
+          760,
+          720
+         ],
+         "where": "among the oil casks in the Abbey cellar"
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "benet",
+           "text": "A burrowkin? They live in the copper hills. They never come this far down."
+          },
+          {
+           "speaker": "benet",
+           "text": "And look at this - it had a string of red glass beads round its neck. Burrowkin don't make glass. Somebody gave it those."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 60,
+         "credits": 10,
+         "items": [
+          "health_potion"
+         ]
         }
-      ]
+       ]
+      },
+      {
+       "id": "q_wolves",
+       "name": "Wolves at the Wall",
+       "level": 2,
+       "requires": [
+        "q_cellar"
+       ],
+       "giver": "wenna",
+       "summary": "Wolves are getting into the Abbey garden through a hole under the wall.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "wenna",
+           "text": "You're the one who cleared the cellar? Then come and look at my wall."
+          },
+          {
+           "speaker": "wenna",
+           "text": "Something dug under it in the night - a neat little tunnel, like a mole with a shovel. And now the wolves come through it after my hens."
+          },
+          {
+           "speaker": "wenna",
+           "text": "There's one in the beds right now. Please don't trample the sage."
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "grey_wolf",
+         "level": 2,
+         "intro": "A grey wolf lifts its head from the hen house, feathers on its muzzle.",
+         "scene": "abbey_garden",
+         "map": "abbey_garden",
+         "at": [
+          470,
+          700
+         ],
+         "where": "in Sister Wenna's herb beds"
+        },
+        {
+         "type": "battle",
+         "enemy": "burrowkin_digger",
+         "level": 2,
+         "intro": "As the wolf falls, a burrowkin pops out of the tunnel, sees you, and grabs its pick.",
+         "scene": "abbey_garden",
+         "map": "abbey_garden",
+         "at": [
+          180,
+          735
+         ],
+         "where": "at the hole under the garden wall"
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "wenna",
+           "text": "So that's who dug it. They're coming from the hills - from Copperhollow, I'd wager."
+          },
+          {
+           "speaker": "wenna",
+           "text": "If you're ever hurt, come and see me. Nothing's ever so bad that a cup of nettle tea won't help."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 90,
+         "credits": 12
+        }
+       ]
+      },
+      {
+       "id": "q_letter",
+       "name": "A Letter for the Reeve",
+       "level": 2,
+       "requires": [
+        "q_wolves"
+       ],
+       "giver": "benet",
+       "summary": "Take Prior Benet's letter down to Reeve Maren Holt in Millbrook's market square.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "benet",
+           "text": "Burrowkin in my cellar, wolves in my garden, and red glass that nobody can explain. This is a job for the Reeve."
+          },
+          {
+           "speaker": "benet",
+           "text": "Take this letter down to Millbrook. Maren Holt keeps the peace there. You'll find her in the market square, shouting at somebody."
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "maren",
+           "text": "A letter from Benet? He only writes when something's wrong."
+          },
+          {
+           "speaker": "maren",
+           "text": "...Red glass. Wonderful. Do you know what red glass is good for, {name}? Lanterns. Red lanterns."
+          },
+          {
+           "speaker": "maren",
+           "text": "Three ships have gone onto the rocks off Gull Point since midsummer. The crews swore they saw a light where no light should be."
+          }
+         ],
+         "npc": "maren"
+        },
+        {
+         "type": "reward",
+         "xp": 90,
+         "credits": 10
+        }
+       ]
+      },
+      {
+       "id": "q_copper",
+       "name": "Copperhollow",
+       "level": 3,
+       "requires": [
+        "q_letter"
+       ],
+       "giver": "maren",
+       "summary": "The miners have fled Copperhollow. Find out why the burrowkin are trading oil for red glass.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "maren",
+           "text": "The burrowkin came out of Copperhollow mine a month ago and the miners ran. Now the tunnels belong to them."
+          },
+          {
+           "speaker": "maren",
+           "text": "Their leader is a big brute they call the Tunnel-boss. If anyone knows where that glass came from, it does."
+          },
+          {
+           "speaker": "maren",
+           "text": "The track to the mine leaves the coast road at the town gate. Sergeant Hale is there - tell him I sent you."
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "burrowkin_tunnelboss",
+         "level": 3,
+         "intro": "The Tunnel-boss sits on a heap of pots, pans and oil jugs, wearing a cooking pot for a helmet. It does not want to talk.",
+         "scene": "mine_vein",
+         "map": "mine_vein",
+         "at": [
+          820,
+          715
+         ],
+         "where": "in the Deep Vein of Copperhollow"
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "narrator",
+           "text": "Behind the Tunnel-boss is its hoard: oil jars from half the farms in the vale, and a small chest of red glass panes, each one cut to fit a lantern."
+          },
+          {
+           "speaker": "narrator",
+           "text": "Wrapped round the chest is a scrap of sailcloth, painted with a red lantern."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 120,
+         "credits": 15
+        }
+       ]
+      },
+      {
+       "id": "q_keeper",
+       "name": "Lights on the Rocks",
+       "level": 4,
+       "requires": [
+        "q_copper"
+       ],
+       "giver": "pell",
+       "summary": "The Gull Point lighthouse has gone dark and its keeper is missing. Go and look.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "pell",
+           "text": "Lantern panes? Red ones? Then I know what's been happening off the Point."
+          },
+          {
+           "speaker": "pell",
+           "text": "A ship sees a light and steers for it. If it's our lighthouse, she's safe. If someone hangs a red lantern on the wrong rock, she's matchwood by morning."
+          },
+          {
+           "speaker": "pell",
+           "text": "And now the lighthouse itself is dark. Old Corrie hasn't come down for his bread in three days. Gull Point is past the end of the quay. Please hurry."
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "narrator",
+           "text": "The lighthouse door hangs off its hinges. The great lamp at the top is smashed, and someone has chalked a lantern on the wall."
+          },
+          {
+           "speaker": "narrator",
+           "text": "Down by the steps a man in a red scarf is watching the sea. He hasn't seen you yet."
+          }
+         ],
+         "npc": "@spot"
+        },
+        {
+         "type": "battle",
+         "enemy": "bandit_thug",
+         "level": 4,
+         "intro": "The lookout spins round and pulls a cutlass. \"The Point's closed, friend.\"",
+         "scene": "gp_cliffs",
+         "map": "gp_cliffs",
+         "at": [
+          990,
+          712
+         ],
+         "where": "below the dark lighthouse"
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "narrator",
+           "text": "The lookout carries a page torn from the keeper's logbook. On the back, in a different hand: \"Old man is in the hold. The Captain wants him alive.\""
+          },
+          {
+           "speaker": "narrator",
+           "text": "The Red Lanterns are real, and they have Corrie. Take this to Harbourmaster Pell."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 150,
+         "credits": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "thornfield",
+     "name": "Thornfield and Lantern Wood",
+     "levels": "4-6",
+     "description": "Farms and orchards climb inland from Millbrook to the edge of Lantern Wood, where the road east runs under old oaks.",
+     "quests": [
+      {
+       "id": "q_grain",
+       "name": "The Stolen Grain",
+       "level": 4,
+       "requires": [
+        "q_keeper"
+       ],
+       "giver": "tull",
+       "summary": "Red Lanterns are robbing Tull Farm. Drive them off.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "tull",
+           "text": "Wardens! At last. Two nights running they've come for my grain - men in red scarves, with a cart."
+          },
+          {
+           "speaker": "tull",
+           "text": "They don't even take it to sell. They say they need it \"for the crew\". What crew? We're a farm!"
+          },
+          {
+           "speaker": "tull",
+           "text": "One of them is still sitting in my lane, bold as brass, waiting for the cart to come back."
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "bandit_thug",
+         "level": 4,
+         "intro": "A Red Lantern sits on a milestone, sharpening a cleaver. \"This lane's ours tonight.\"",
+         "scene": "tf_lane",
+         "map": "tf_lane",
+         "at": [
+          700,
+          720
+         ],
+         "where": "in Thornfield Lane"
+        },
+        {
+         "type": "battle",
+         "enemy": "bandit_captain",
+         "level": 4,
+         "intro": "A big man in a red-trimmed coat steps out of the barn with a sack on each shoulder. He drops them and picks up a mace.",
+         "scene": "tf_tull",
+         "map": "tf_tull",
+         "at": [
+          990,
+          725
+         ],
+         "where": "by Tull's barn"
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "tull",
+           "text": "That's the one who's been giving the orders! Ha!"
+          },
+          {
+           "speaker": "tull",
+           "text": "He had this on him - a crew list. Twenty names, and at the top: \"Capt. S. Venn\"."
+          },
+          {
+           "speaker": "tull",
+           "text": "Take his mace, Warden. I've no use for it, and he won't need it where Hale's sending him."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 150,
+         "credits": 20,
+         "items": [
+          "captains_mace"
+         ],
+         "set_flag": "helped_tull"
+        }
+       ],
+       "branch": "A"
+      },
+      {
+       "id": "q_jory",
+       "name": "Bounty: Two-Knife Jory",
+       "level": 4,
+       "requires": [
+        "q_keeper"
+       ],
+       "giver": "hale",
+       "summary": "Sergeant Hale has a bounty on Two-Knife Jory, a Red Lantern who robs the Lantern Wood road.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "hale",
+           "text": "Pell told me about the Point. If it's Red Lanterns, I've got a name for you: Two-Knife Jory."
+          },
+          {
+           "speaker": "hale",
+           "text": "He robs carts on the Lantern Wood road and he's quick with those knives. Forty silver for him, and I'd rather have him alive."
+          },
+          {
+           "speaker": "hale",
+           "text": "Go east through Thornfield and into the wood. Watch your back."
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "bandit_thug",
+         "level": 4,
+         "intro": "A Red Lantern lounges against a tree on the road. He whistles - and you hear someone answer from deeper in.",
+         "scene": "lw_path",
+         "map": "lw_path",
+         "at": [
+          620,
+          720
+         ],
+         "where": "on the Lantern Wood road"
+        },
+        {
+         "type": "battle",
+         "enemy": "two_knife_jory",
+         "level": 4,
+         "intro": "Jory drops from a branch, one knife in each hand. \"Wardens. Always wardens.\"",
+         "scene": "lw_path",
+         "map": "lw_path",
+         "at": [
+          1010,
+          700
+         ],
+         "where": "under the hanging lantern"
+        },
+        {
+         "type": "choice",
+         "prompt": "Jory is on his knees, knives in the dirt.",
+         "options": [
+          {
+           "text": "Take him back to Hale alive.",
+           "set_flag": "jory_captured",
+           "lines": [
+            {
+             "speaker": "jory",
+             "text": "Alive, eh? Fine. Fine! I'll talk. The Captain's got a hold in the sea caves under Gull Point. And she's not doing it for the cargo - someone's paying her."
+            }
+           ]
+          },
+          {
+           "text": "Collect the bounty and leave him to the Wardens.",
+           "set_flag": "jory_bounty",
+           "credits": 40,
+           "lines": [
+            {
+             "speaker": "hale",
+             "text": "Forty silver, as promised. Jory can tell his story to the Reeve."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 150,
+         "credits": 20
+        }
+       ],
+       "branch": "B"
+      },
+      {
+       "id": "q_feud",
+       "name": "Two Farms, One Fence",
+       "level": 5,
+       "requires": [],
+       "giver": "hester",
+       "summary": "The Tulls and the Ashbys have been feuding for years. Now their children want to marry.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "hester",
+           "text": "You're the Warden who saved Oswin Tull's grain? Then perhaps he'll listen to you. He won't listen to me."
+          },
+          {
+           "speaker": "hester",
+           "text": "My Rob wants to marry his Tamsin. Oswin says no Tull will ever marry an Ashby, because my grandfather moved a fence in the year of the long winter."
+          },
+          {
+           "speaker": "hester",
+           "text": "And as if that weren't enough, jackals have got into my pumpkin field. Could you see to those first?"
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "dust_jackal",
+         "level": 5,
+         "intro": "A lean jackal looks up from a split pumpkin and snarls.",
+         "scene": "tf_orchard",
+         "map": "tf_orchard",
+         "at": [
+          860,
+          730
+         ],
+         "where": "in the Ashby pumpkin field"
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "tamsin",
+           "text": "Warden! You're the one Hester sent? Please, help us. Rob and I have a plan."
+          },
+          {
+           "speaker": "rob",
+           "text": "We'll run off to Millbrook and get married at the harbour chapel. Then they'll have to make peace."
+          },
+          {
+           "speaker": "tamsin",
+           "text": "Or you could talk to Father. He might listen to a Warden. Probably not. But he might."
+          }
+         ],
+         "npc": "tamsin"
+        },
+        {
+         "type": "choice",
+         "prompt": "Tamsin and Rob look at you hopefully.",
+         "options": [
+          {
+           "text": "Talk Oswin round. Make peace properly.",
+           "set_flag": "feud_peace",
+           "lines": [
+            {
+             "speaker": "tull",
+             "text": "...The fence, Warden. It was moved. Three feet! But. Well. It was a long time ago."
+            },
+            {
+             "speaker": "tull",
+             "text": "Fine. They can marry. But the Ashbys are paying for the beer."
+            }
+           ]
+          },
+          {
+           "text": "Help them run away to Millbrook.",
+           "set_flag": "feud_eloped",
+           "credits": 15,
+           "lines": [
+            {
+             "speaker": "rob",
+             "text": "Thank you! Here - it's not much, it's all we've got. We'll send you a slice of the cake."
+            },
+            {
+             "speaker": "narrator",
+             "text": "By the time Oswin finds the note, they're halfway to the harbour."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 300,
+         "credits": 20
+        }
+       ],
+       "requires_any": [
+        "q_grain",
+        "q_jory"
+       ]
+      },
+      {
+       "id": "q_scarecrows",
+       "name": "Things in the Straw",
+       "level": 6,
+       "requires": [
+        "q_feud"
+       ],
+       "giver": "hester",
+       "summary": "The Ashby scarecrows are walking. Put them down.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "hester",
+           "text": "Warden. I know how this sounds. The scarecrows are walking."
+          },
+          {
+           "speaker": "hester",
+           "text": "They walk at dusk, up and down the rows. Yesterday one of them stood at my window. It didn't do anything. It just stood there."
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "blighted_hollowman",
+         "level": 6,
+         "intro": "The scarecrow turns its sack head towards you. Grey straw drifts out of its sleeves.",
+         "scene": "tf_orchard",
+         "map": "tf_orchard",
+         "at": [
+          520,
+          700
+         ],
+         "where": "among Hester's apple trees"
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "narrator",
+           "text": "The scarecrow falls apart. Inside it, under the straw, is a lump of grey ash shaped like a closed eye."
+          },
+          {
+           "speaker": "hester",
+           "text": "That isn't ours. Someone put it there. Someone walked through my orchard at night and put that inside."
+          },
+          {
+           "speaker": "hester",
+           "text": "Take it to Benet up at the Abbey. He'll know what it is. And thank you, Warden. I'll sleep tonight."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 400,
+         "credits": 25
+        }
+       ]
+      },
+      {
+       "id": "q_gleaners",
+       "name": "Hungry Men",
+       "level": 6,
+       "requires": [
+        "q_scarecrows"
+       ],
+       "giver": "edda",
+       "summary": "Starving gleaners are stripping the wrecks that wash up on the shore. One of them has turned to robbery.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "edda",
+           "text": "You're a Warden? Then listen before you judge us."
+          },
+          {
+           "speaker": "edda",
+           "text": "My husband's boat went down off the Point. So did my brother's. We pick the wrecks because there's nothing else."
+          },
+          {
+           "speaker": "edda",
+           "text": "But one of us - Garrick - has gone too far. He's robbing travellers on the wood road now, with a scythe. Stop him before he kills someone. Please. Don't kill him."
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "dustreach_raider",
+         "level": 6,
+         "intro": "A gaunt man in a fisherman's smock raises a scythe. \"I've got children, Warden.\"",
+         "scene": "lw_path",
+         "map": "lw_path",
+         "at": [
+          330,
+          725
+         ],
+         "where": "at the edge of Lantern Wood"
+        },
+        {
+         "type": "choice",
+         "prompt": "Garrick sits in the leaves, the scythe out of reach.",
+         "options": [
+          {
+           "text": "Let him go home to his family.",
+           "set_flag": "garrick_spared",
+           "lines": [
+            {
+             "speaker": "edda",
+             "text": "Thank you. I'll see he doesn't do it again. And Warden - the Red Lanterns have a camp in the wood. They pay gleaners to keep away from it."
+            }
+           ]
+          },
+          {
+           "text": "Take him to the Reeve.",
+           "set_flag": "garrick_jailed",
+           "credits": 30,
+           "lines": [
+            {
+             "speaker": "maren",
+             "text": "Thirty silver from the town for stopping him. I'll see his family gets bread. It's not their fault the sea took their boats."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 500,
+         "credits": 25
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "wild_coast",
+     "name": "The Wild Coast",
+     "levels": "7-9",
+     "description": "Past the end of Millbrook quay the cliffs run out to Gull Point and its lighthouse. Below it the sea has carved caves into the rock.",
+     "quests": [
+      {
+       "id": "q_camp",
+       "name": "The Wreckers' Camp",
+       "level": 7,
+       "requires": [
+        "q_gleaners"
+       ],
+       "giver": "maren",
+       "summary": "The Red Lanterns have a camp in Lantern Wood. Break it up and find out where Captain Venn is hiding.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "maren",
+           "text": "We know who they are now, {name}. Captain Sable Venn and her Red Lanterns."
+          },
+          {
+           "speaker": "maren",
+           "text": "Edda's people say there's a camp deep in Lantern Wood, past the road. That's where they keep the lanterns and the grain."
+          },
+          {
+           "speaker": "maren",
+           "text": "Break it up. And bring me anything with Venn's name on it."
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "bandit_thug",
+         "level": 6,
+         "intro": "A Red Lantern drops a crate of red glass and shouts for the others.",
+         "scene": "lw_camp",
+         "map": "lw_camp",
+         "at": [
+          520,
+          715
+         ],
+         "where": "among the tents of the camp"
+        },
+        {
+         "type": "battle",
+         "enemy": "bandit_captain",
+         "level": 7,
+         "intro": "The camp's quartermaster comes out of the big tent, pulling on a gauntlet.",
+         "scene": "lw_camp",
+         "map": "lw_camp",
+         "at": [
+          930,
+          700
+         ],
+         "where": "by the lantern store"
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "narrator",
+           "text": "In the quartermaster's tent you find a sea chart. Six rocks off Gull Point are marked with little red lanterns."
+          },
+          {
+           "speaker": "narrator",
+           "text": "A seventh mark sits under the Point itself: a cave, labelled \"the Hold\". Beside it, a note: \"Payment from the Choir - on delivery of the old man.\""
+          },
+          {
+           "speaker": "maren",
+           "text": "The Choir? I don't know any choir. But I know where that cave is. Take the chart to Pell."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 600,
+         "credits": 30
+        }
+       ]
+      },
+      {
+       "id": "q_bear",
+       "name": "Old Scar",
+       "level": 8,
+       "requires": [
+        "q_camp"
+       ],
+       "giver": "hale",
+       "summary": "A huge bear called Old Scar has gone mad in Lantern Wood. Hale wants it stopped.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "hale",
+           "text": "One more job before you go cave-diving. There's a bear in the east of the wood - Old Scar, the foresters call it."
+          },
+          {
+           "speaker": "hale",
+           "text": "It's been a grumpy old thing for twenty years, but it never killed anyone. Now it's killed two. Something has driven it mad."
+          },
+          {
+           "speaker": "hale",
+           "text": "Its den is past the Red Lantern camp. Be careful, {name}. I mean it."
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "dire_bear",
+         "level": 8,
+         "intro": "Old Scar rises on its hind legs. Its eyes are grey and empty, like the ash in the scarecrow.",
+         "scene": "lw_den",
+         "map": "lw_den",
+         "at": [
+          780,
+          720
+         ],
+         "where": "in its den beyond the camp"
+        },
+        {
+         "type": "reward",
+         "xp": 500,
+         "credits": 40,
+         "items": [
+          "bear_totem"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "q_lamp",
+       "name": "The Keeper in the Cave",
+       "level": 8,
+       "requires": [
+        "q_camp"
+       ],
+       "giver": "pell",
+       "summary": "Corrie the lighthouse keeper is held in the sea cave under Gull Point. Get him out.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "pell",
+           "text": "So that's the Hold. Under the Point the whole time, right under Corrie's feet."
+          },
+          {
+           "speaker": "pell",
+           "text": "The path down to the cave is round the back of the lighthouse. At low tide you can walk in. Bring Corrie home, {name}."
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "stone_golem",
+         "level": 7,
+         "intro": "A shape of old, sea-worn stone heaves itself up out of the shallows. Someone has painted a red lantern on its chest.",
+         "scene": "gp_cave",
+         "map": "gp_cave",
+         "at": [
+          700,
+          710
+         ],
+         "where": "at the mouth of the sea cave"
+        },
+        {
+         "type": "battle",
+         "enemy": "cult_acolyte",
+         "level": 7,
+         "intro": "A figure in a grey hood is singing softly to the man chained to the rock. It turns, and the song becomes a curse.",
+         "scene": "gp_cave",
+         "map": "gp_cave",
+         "at": [
+          1020,
+          700
+         ],
+         "where": "beside the chained keeper"
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "corrie",
+           "text": "Warden? Oh, thank the tides. Get these chains off me."
+          },
+          {
+           "speaker": "corrie",
+           "text": "It's not the wrecking they're after. That grey lot - the Choir - they want something that sank with the ships. They needed the light out so they could bring more ships down."
+          },
+          {
+           "speaker": "corrie",
+           "text": "Get me up to my lamp. I've got spare glass. I'll have it burning by dark."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 600,
+         "credits": 40
+        }
+       ]
+      },
+      {
+       "id": "q_venn",
+       "name": "The Lamplighter",
+       "level": 9,
+       "requires": [
+        "q_lamp"
+       ],
+       "giver": "corrie",
+       "summary": "The lighthouse burns again. Now go into the Hold and end the Red Lanterns.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "corrie",
+           "text": "There. Look at her burn. No ship will mistake that for a red lantern."
+          },
+          {
+           "speaker": "corrie",
+           "text": "Venn will know what it means. She'll be in the Hold, through the back of the sea cave. And she'll have the Lamplighter with her - the one who lights their false lamps with a snap of his fingers."
+          },
+          {
+           "speaker": "corrie",
+           "text": "Go carefully, Warden."
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "narrator",
+           "text": "The Hold is a sea cave stacked with salvage: crates, barrels, the broken bow of a ship."
+          },
+          {
+           "speaker": "venn",
+           "text": "So you're the Warden who's been kicking my crew around the vale. I'm almost impressed."
+          },
+          {
+           "speaker": "venn",
+           "text": "Lamplighter! Put this one out."
+          }
+         ],
+         "npc": "@spot"
+        },
+        {
+         "type": "battle",
+         "enemy": "cinder_magus",
+         "level": 8,
+         "intro": "The Lamplighter raises his hands. Little red flames dance on every finger.",
+         "scene": "gp_hold",
+         "map": "gp_hold",
+         "at": [
+          700,
+          705
+         ],
+         "where": "in the Wreckers' Hold"
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "venn",
+           "text": "...Fine. Fine! You win. Do you know who's been paying me? The Ashen Choir. Grey hoods, grey ash, grey eyes."
+          },
+          {
+           "speaker": "venn",
+           "text": "They wanted the ships brought down because of what's in their holds. Old bones, from somewhere over the sea. And they've already got the first box open."
+          },
+          {
+           "speaker": "narrator",
+           "text": "Behind the ship's broken bow, something armoured stands up. Its eyes burn cold blue."
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "grave_warden",
+         "level": 9,
+         "intro": "The thing from the box draws a sword that is older than Millbrook. It does not breathe.",
+         "scene": "gp_hold",
+         "map": "gp_hold",
+         "at": [
+          1000,
+          690
+         ],
+         "where": "in the depths of the Hold"
+        },
+        {
+         "type": "choice",
+         "prompt": "The Warden-thing is dust. Sable Venn sits on a crate, her sword at her feet.",
+         "options": [
+          {
+           "text": "Take Venn to the Reeve to stand trial.",
+           "set_flag": "venn_jailed",
+           "lines": [
+            {
+             "speaker": "venn",
+             "text": "Fair enough. But keep me alive, Warden. When the Choir comes back for their boxes, you'll want to hear what I know."
+            }
+           ]
+          },
+          {
+           "text": "Let her sail away, if she swears never to come back.",
+           "set_flag": "venn_freed",
+           "credits": 60,
+           "lines": [
+            {
+             "speaker": "venn",
+             "text": "Here - sixty silver, all I've got. You're a strange sort of Warden."
+            },
+            {
+             "speaker": "venn",
+             "text": "A warning, for free: the Choir's boxes came from the east. If I were you, I'd look there."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "maren",
+           "text": "The light burns on Gull Point, the Red Lanterns are finished, and Millbrook's boats can sail again. Well done, {name}."
+          },
+          {
+           "speaker": "maren",
+           "text": "But I've had a letter from the Abbey. Benet says the grey ash from the scarecrow is spreading. And there's talk of grey hoods on the east road."
+          },
+          {
+           "speaker": "narrator",
+           "text": "End of Chapter 1. The Ashen Choir will return."
+          }
+         ],
+         "npc": "auto"
+        },
+        {
+         "type": "reward",
+         "xp": 800,
+         "credits": 100,
+         "set_flag": "chapter1_complete"
+        }
+       ]
+      }
+     ]
     }
-  ]
+   ]
+  }
+ ]
 }

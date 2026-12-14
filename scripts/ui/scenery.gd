@@ -10,16 +10,21 @@ extends Control
 const SCENES := ["menu", "meadow", "town", "forest", "cave", "fields", "ruins", "crypt"]
 const ZONE_SCENES := {"thornvale": "meadow", "dustreach": "fields"}
 
+## A battle scene name from SCENES, or an exploration screen id (its painting from assets/art/scenes.json).
 var scene := "meadow":
 	set(v):
-		scene = v if v in SCENES else "meadow"
+		scene = v if v in SCENES or has_screen_painting(v) else "meadow"
 		queue_redraw()
 const PAINTINGS := "res://assets/art/backdrops.json"
 const PAINTING_SRC := "res://art/backdrops/"
+## Exploration screens (tools/make_scenes.py): same canvas, their own stand line.
+const SCREENS := "res://assets/art/scenes.json"
+const SCREEN_SRC := "res://art/scenes/"
 ## Scenes without a painting of their own that borrow one.
 const PAINTING_ALIAS := {"menu": "town"}
 
 static var _paintings: Dictionary = {}
+static var _screens: Dictionary = {}
 static var _raster_cache: Dictionary = {}   # "scene@scale" -> ImageTexture
 
 var seed_value := 7
@@ -81,20 +86,52 @@ static func paintings() -> Dictionary:
 	return _paintings
 
 
-## The painting's SVG for a scene ("" if it has none).
+static func screens() -> Dictionary:
+	if _screens.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SCREENS)) if FileAccess.file_exists(SCREENS) else null
+		_screens = parsed if parsed is Dictionary else {"scenes": {}}
+	return _screens
+
+
+static func has_screen_painting(screen_id: String) -> bool:
+	return screens()["scenes"].has(screen_id)
+
+
+## The painting's SVG for a scene or screen ("" if it has none).
 static func painting_svg(scene_name: String) -> String:
 	var key: String = PAINTING_ALIAS.get(scene_name, scene_name)
+	if has_screen_painting(key):
+		var spath := SCREEN_SRC + key + ".svg"
+		if FileAccess.file_exists(spath):
+			return FileAccess.get_file_as_string(spath)
+		return String(screens()["scenes"][key])
 	var path := PAINTING_SRC + key + ".svg"
 	if FileAccess.file_exists(path):
 		return FileAccess.get_file_as_string(path)
 	return String(paintings()["scenes"].get(key, ""))
 
 
-func _draw_painting(w: float, h: float) -> bool:
-	var svg := painting_svg(scene)
+## The painting rasterized at `raster` pixels per canvas pixel (cached), or null.
+static func painting_texture(scene_name: String, raster: float) -> Texture2D:
+	var svg := painting_svg(scene_name)
 	if svg == "":
+		return null
+	var key := "%s@%.3f@%d" % [scene_name, raster, svg.hash()]
+	if not _raster_cache.has(key):
+		if _raster_cache.size() > 8:
+			_raster_cache.clear()
+		var img := Image.new()
+		if img.load_svg_from_string(svg, raster) != OK:
+			push_error("Scenery: cannot rasterize the %s painting" % scene_name)
+			return null
+		_raster_cache[key] = ImageTexture.create_from_image(img)
+	return _raster_cache[key]
+
+
+func _draw_painting(w: float, h: float) -> bool:
+	if painting_svg(scene) == "":
 		return false
-	var data := paintings()
+	var data := screens() if has_screen_painting(scene) else paintings()
 	var canvas := Vector2(1280, 900)
 	if data.has("size"):
 		canvas = Vector2(data["size"][0], data["size"][1])
@@ -105,16 +142,10 @@ func _draw_painting(w: float, h: float) -> bool:
 	var ox := (w - canvas.x * k) * 0.5
 	var shown := k * absf(get_screen_transform().get_scale().y)
 	var raster := clampf(snappedf(shown, 0.125), 0.25, 4096.0 / canvas.x)
-	var key := "%s@%.3f@%d" % [scene, raster, svg.hash()]
-	if not _raster_cache.has(key):
-		if _raster_cache.size() > 8:
-			_raster_cache.clear()
-		var img := Image.new()
-		if img.load_svg_from_string(svg, raster) != OK:
-			push_error("Scenery: cannot rasterize the %s painting" % scene)
-			return false
-		_raster_cache[key] = ImageTexture.create_from_image(img)
-	draw_texture_rect(_raster_cache[key], Rect2(ox, oy, canvas.x * k, canvas.y * k), false)
+	var tex := painting_texture(scene, raster)
+	if tex == null:
+		return false
+	draw_texture_rect(tex, Rect2(ox, oy, canvas.x * k, canvas.y * k), false)
 	return true
 
 

@@ -1,51 +1,42 @@
 extends Node2D
-## The overworld: a 3/4 top-down map. Walk with WASD / arrow keys or click to move; E (or Space / Enter) talks to
-## people, reads signs and starts the story battle at a marked spot. Roaming foes chase you; touching one starts a
-## battle. Story steps play in a StoryPanel over the map; battles switch to the battle scene and come back here.
-## The Journal (J) holds the quest log, character, talents, equipment and abilities.
+## The exploration world: one side-on painted screen at a time (data/maps.json, art/scenes/*.svg), in the manner of
+## classic browser RPG towns. Click the floor to walk there; click someone to walk up and talk; click a foe to fight it;
+## walk off a screen edge or click a door to go to the next screen. WASD / arrows walk too, E talks.
+##
+## The screen is a "stage" in canvas pixels (1280 x 900), scaled to cover the window and pinned to its bottom edge,
+## where the HUD bar sits. Health and mana recover out of combat (CharacterData.regen); resting with a healer or at
+## the inn refills them at once.
 
-const SPEED := 190.0
-## Feet hitbox: half width, and height above the feet point.
-const FOOT_W := 11.0
-const FOOT_H := 9.0
-const INTERACT_RANGE := 1.75   # tiles
-const ROAM_SPEED := 52.0
-const CHASE_SPEED := 118.0
-const CHASE_RANGE := 3.4       # tiles
-const GRACE_SECONDS := 3.0
+const CANVAS := Vector2(1280, 900)
+## How close (canvas px) the player stops beside someone to talk or fight.
+const TALK_GAP := 96.0
+## Clicks this close to a screen edge (inside the floor) use that edge's exit.
+const EDGE_ZONE := 60.0
+const KEY_SPEED := 300.0
 
 var c: CharacterData
-var db: GameDB
-var map: Dictionary = {}
 var map_id := ""
-var T := 48
-var w := 0
-var h := 0
-
-var ground: MapGround
-var sorted: Node2D
-var player: TopDoll
-var camera: Camera2D
+var map: Dictionary = {}
+var floor_rect := Rect2(40, 640, 1200, 150)
+var stage: Node2D
+var player: ScreenActor
 var hud: WorldHud
-
+var _backdrop: Backdrop
+var _actors_node: Node2D
+var _tags_node: Node2D
+var _actors: Array = []          # NPCs and story spots
+var _foes: Dictionary = {}       # "screen#i" -> ScreenActor (roaming foes on this screen)
 var _ui: CanvasLayer
 var _fade: ColorRect
-var _solid := PackedByteArray()   # 0 free, 1 blocked, 2 locked exit
-var _astar := AStarGrid2D.new()
-var _props: Array = []
-var _actors: Array = []           # npcs and battle spots
-var _roamers: Dictionary = {}     # key -> WorldActor
-var _path: Array = []
-var _pending_target: Node2D = null
 var _busy := false
-var _grace := 0.0
-var _exit_armed := false
-var _bump_cd := 0.0
-var _journal: Control
-var _menu: Control
-var _sheet: Control
-var _mapview: Control
-var _rng := RandomNumberGenerator.new()
+## What to do on arriving at the walk goal: {"kind": "actor"|"door"|"edge", ...} or {}.
+var _pending: Dictionary = {}
+var _hover: ScreenActor = null
+var _journal: Control = null
+var _sheet: Control = null
+var _mapview: Control = null
+var _menu: Control = null
+var _tick := 0.0
 
 
 func _ready() -> void:
@@ -53,252 +44,152 @@ func _ready() -> void:
 	if c == null:
 		Game.goto_menu()
 		return
-	db = GameDB.get_db()
-	T = db.tile_size
-	_rng.randomize()
+	var db := GameDB.get_db()
+	if c.map_id == "" or db.get_map(c.map_id).is_empty():
+		c.map_id = String(db.world_start.get("map", "abbey_yard"))
+		var at: Array = db.world_start.get("at", [560, 720])
+		c.map_pos = Vector2(float(at[0]), float(at[1]))
 	map_id = c.map_id
-	if map_id == "" or not db.maps.has(map_id):
-		map_id = "millbrook"
-		c.map_pos = Vector2.ZERO
-	c.map_id = map_id
 	map = db.get_map(map_id)
-	var rows: Array = map["rows"]
-	h = rows.size()
-	w = String(rows[0]).length()
+	var fl: Array = map.get("floor", [40, 640, 1240, 790])
+	floor_rect = Rect2(float(fl[0]), float(fl[1]), float(fl[2]) - float(fl[0]), float(fl[3]) - float(fl[1]))
 
-	ground = MapGround.new()
-	ground.setup(rows, T, map.get("zone", "") == "dustreach")
-	add_child(ground)
-	sorted = Node2D.new()
-	sorted.y_sort_enabled = true
-	add_child(sorted)
-	_build_props()
-	_build_exit_tags()
+	stage = Node2D.new()
+	add_child(stage)
+	_backdrop = Backdrop.new()
+	_backdrop.scene_id = map_id
+	stage.add_child(_backdrop)
+	_tags_node = Node2D.new()
+	stage.add_child(_tags_node)
+	_actors_node = Node2D.new()
+	_actors_node.y_sort_enabled = true
+	stage.add_child(_actors_node)
 
-	player = TopDoll.new(c.doll_appearance())
-	var spawn: Array = map.get("spawn", [1, 1])
-	player.position = WorldActor.feet(Vector2i(int(spawn[0]), int(spawn[1])), T) if c.map_pos == Vector2.ZERO else c.map_pos * T
-	sorted.add_child(player)
-	camera = Camera2D.new()
-	camera.limit_left = 0
-	camera.limit_top = 0
-	camera.limit_right = w * T
-	camera.limit_bottom = h * T
-	camera.position_smoothing_enabled = true
-	camera.position_smoothing_speed = 7.0
-	camera.offset = Vector2(0, -24)
-	player.add_child(camera)
-	_apply_zoom()
-	get_viewport().size_changed.connect(_apply_zoom)
-
-	if map.get("dark", false):
-		var cm := CanvasModulate.new()
-		cm.color = Color("#4b4556")
-		add_child(cm)
-		_add_light(player, Vector2(0, -26), 1.0, 4.6, Color("#ffd9a0"))
+	player = ScreenActor.create("player", c.char_name, ArtFigure.humanoid(c.doll_appearance()), _clamp_floor(c.map_pos))
+	player.name_color = UiKit.GOLD
+	_actors_node.add_child(player)
+	player.set_facing(1 if player.position.x < CANVAS.x / 2 else -1)
 
 	_rebuild_actors()
-	_sync_roamers()
+	_sync_foes()
+	_build_exit_tags()
 	_build_ui()
-	_exit_armed = _exit_at(_tile_of(player.position)).is_empty()
-	if Game.grace:
-		_grace = GRACE_SECONDS
-		Game.grace = false
+	get_viewport().size_changed.connect(_layout)
+	_layout()
 	if Game.arrived:
 		Game.arrived = false
-		var zone := _zone_name()
-		hud.show_banner(map.get("name", map_id), zone)
+		hud.show_banner(String(map.get("name", "")), _place_sub())
 	_check_auto_story.call_deferred()
 
 
-func _zone_name() -> String:
-	for chapter in db.story.get("chapters", []):
-		for zone in chapter.get("zones", []):
-			if zone.get("id", "") == map.get("zone", ""):
-				return zone.get("name", "")
+## The line under a screen's name: its area, or (when the screen is named after its area) the story zone.
+func _place_sub() -> String:
+	var area := String(map.get("area", ""))
+	if area != String(map.get("name", "")):
+		return area
+	for z: Dictionary in GameDB.get_db().zones():
+		if z.get("id", "") == map.get("zone", ""):
+			return String(z.get("name", ""))
 	return ""
 
 
-# --------------------------------------------------------------------------- building
+# --------------------------------------------------------------------------- layout
 
-func _build_props() -> void:
-	# Trees, cypresses and bushes come from the ground rows; everything else from the map's prop list.
-	var auto := {"T": "tree", "Y": "cypress", "B": "bush"}
-	for y in h:
-		for x in w:
-			var ch := ground.at(x, y)
-			if auto.has(ch):
-				_add_prop({"kind": auto[ch], "at": [x, y]})
-	for p in map.get("props", []):
-		_add_prop(p)
+## Scale the canvas to cover the window and pin its bottom to the window's bottom (the HUD bar covers y > ~800).
+func _layout() -> void:
+	var vs := get_viewport_rect().size
+	var k := maxf(vs.x / CANVAS.x, vs.y / CANVAS.y)
+	stage.scale = Vector2(k, k)
+	stage.position = Vector2((vs.x - CANVAS.x * k) * 0.5, vs.y - CANVAS.y * k)
+	_backdrop.queue_redraw()
 
 
-func _add_prop(p: Dictionary) -> void:
-	var prop := Prop.new(p["kind"], p, T)
-	var at: Array = p.get("at", [0, 0])
-	prop.position = Vector2((int(at[0]) + prop.fw * 0.5) * T, (int(at[1]) + prop.fh) * T - 3)
-	sorted.add_child(prop)
-	_props.append(prop)
-	if map.get("dark", false) and prop.kind in ["candles", "lantern", "campfire"]:
-		_add_light(prop, Vector2(0, -30), 0.9, 2.6, Color("#ffcf8a"))
+func _clamp_floor(p: Vector2) -> Vector2:
+	return Vector2(clampf(p.x, floor_rect.position.x, floor_rect.end.x), clampf(p.y, floor_rect.position.y, floor_rect.end.y))
 
 
-func _add_light(parent: Node2D, offset: Vector2, energy: float, scale_k: float, col: Color) -> void:
-	var tex := GradientTexture2D.new()
-	tex.width = 128
-	tex.height = 128
-	tex.fill = GradientTexture2D.FILL_RADIAL
-	tex.fill_from = Vector2(0.5, 0.5)
-	tex.fill_to = Vector2(1.0, 0.5)
-	var g := Gradient.new()
-	g.set_color(0, Color(1, 1, 1, 1))
-	g.set_color(1, Color(1, 1, 1, 0))
-	g.add_point(0.45, Color(1, 1, 1, 0.55))
-	tex.gradient = g
-	var light := PointLight2D.new()
-	light.texture = tex
-	light.texture_scale = scale_k
-	light.energy = energy
-	light.color = col
-	light.position = offset
-	parent.add_child(light)
+# --------------------------------------------------------------------------- people and foes
 
-
-func _build_exit_tags() -> void:
-	for e in map.get("exits", []):
-		var tag := ExitTag.new()
-		tag.text = "→ " + String(e.get("label", e["to"]))
-		tag.locked = not _exit_open(e)
-		var at: Array = e["at"]
-		var ew := int(e.get("w", 1))
-		var eh := int(e.get("h", 1))
-		var center := Vector2((int(at[0]) + ew * 0.5) * T, (int(at[1]) + eh * 0.5) * T)
-		# Pull the label inwards from the map edge so it is readable.
-		var inward := Vector2.ZERO
-		if int(at[0]) == 0:
-			inward.x = 1
-		elif int(at[0]) + ew >= w:
-			inward.x = -1
-		if int(at[1]) == 0:
-			inward.y = 1
-		elif int(at[1]) + eh >= h:
-			inward.y = -1
-		# Exits inside the map (stairs, doors) get their label just below.
-		tag.position = center + (inward * T * 1.4 if inward != Vector2.ZERO else Vector2(0, T * 1.25))
-		tag.z_index = 4
-		add_child(tag)
-
-
-## NPCs present at this point in the story, and the battle spots of current quest steps.
 func _rebuild_actors() -> void:
 	for a in _actors:
-		a.queue_free()
+		if is_instance_valid(a):
+			a.queue_free()
 	_actors.clear()
-	for entry in map.get("npcs", []):
-		if c.npc_present(entry):
-			var a := WorldActor.make_npc(entry, T)
-			sorted.add_child(a)
-			_actors.append(a)
-	for spot in c.active_spots(map_id):
-		var a := WorldActor.make_enemy("spot", spot["enemy"], int(spot["level"]), spot["at"], T)
-		a.data = spot
+	var db := GameDB.get_db()
+	for n: Dictionary in map.get("npcs", []):
+		if not c.npc_present(n):
+			continue
+		var sp: String = n.get("speaker", "")
+		var nm: String = n.get("name", "")
+		if sp != "":
+			nm = String(db.get_speaker(sp).get("name", sp))
+		var at: Array = n["at"]
+		var a := ScreenActor.create("npc", nm, ArtFigure.humanoid(n.get("look", {})), Vector2(float(at[0]), float(at[1])))
+		a.speaker = sp
+		a.data = n
+		_actors_node.add_child(a)
+		a.set_facing(-1 if String(n.get("facing", "left")) == "left" else 1)
+		_actors.append(a)
+	for s: Dictionary in c.active_spots(map_id):
+		var enemy := db.get_enemy(s["enemy"])
+		var at: Array = s["at"]
+		var a := ScreenActor.create("spot", String(enemy.get("name", s["enemy"])), _foe_figure(s["enemy"], int(s["level"])),
+			Vector2(float(at[0]), float(at[1])))
+		a.data = s
+		a.name_color = Color("#ffb070")
+		a.sub_text = "Level %d%s" % [int(s["level"]), "  ·  Boss" if enemy.get("boss", false) else ""]
 		a.marker = "fight"
-		a.face_towards(a.position + Vector2(-1, 1))
-		sorted.add_child(a)
+		_actors_node.add_child(a)
+		a.face_towards(player.position)
 		_actors.append(a)
 	_update_markers()
-	_rebuild_solid()
+
+
+func _foe_figure(enemy_id: String, level: int) -> ArtFigure:
+	return ArtFigure.for_fighter(Fighter.from_enemy(GameDB.get_db().get_enemy(enemy_id), 1, "e", level))
 
 
 func _update_markers() -> void:
-	for a in _actors:
+	for a: ScreenActor in _actors:
 		if a.kind == "npc" and a.speaker != "":
-			a.marker = c.npc_quest(a.speaker).get("marker", "")
+			a.marker = String(c.npc_quest(a.speaker).get("marker", ""))
 
 
-## Roamers present given story progress, minus those beaten since arriving on this map.
-func _sync_roamers() -> void:
-	var list: Array = map.get("roamers", [])
-	for i in list.size():
-		var r: Dictionary = list[i]
+## Roaming foes: present unless beaten less than their "respawn" seconds ago.
+func _sync_foes() -> void:
+	var foes: Array = map.get("foes", [])
+	for i in foes.size():
+		var f: Dictionary = foes[i]
 		var key := "%s#%d" % [map_id, i]
-		var present := not Game.defeated_roamers.has(key)
-		for q in r.get("requires", []):
-			if not c.quests_done.has(q):
-				present = false
-		if present and not _roamers.has(key):
-			var a := WorldActor.make_enemy("roamer", r["enemy"], int(r.get("level", 1)), r["at"], T)
-			a.key = key
-			a.data = r
-			a.radius = float(r.get("radius", 2))
-			a.wait = _rng.randf_range(0.2, 2.0)
-			sorted.add_child(a)
-			_roamers[key] = a
-		elif not present and _roamers.has(key):
-			_roamers[key].queue_free()
-			_roamers.erase(key)
+		var beaten: bool = Game.defeated_roamers.has(key)
+		if beaten and Game.now() - float(Game.defeated_roamers[key]) >= float(f.get("respawn", 90)):
+			Game.defeated_roamers.erase(key)
+			beaten = false
+		if beaten and _foes.has(key):
+			_foes[key].queue_free()
+			_foes.erase(key)
+		elif not beaten and not _foes.has(key):
+			var enemy := GameDB.get_db().get_enemy(f["enemy"])
+			var at: Array = f["at"]
+			var a := ScreenActor.create("foe", String(enemy.get("name", f["enemy"])), _foe_figure(f["enemy"], int(f["level"])),
+				Vector2(float(at[0]), float(at[1])))
+			a.data = f.duplicate()
+			a.data["key"] = key
+			a.name_color = Color("#ff8a6a")
+			a.sub_text = "Level %d" % int(f["level"])
+			a.wander = float(f.get("wander", 70))
+			a.speed = 70.0
+			_actors_node.add_child(a)
+			a.set_facing(-1)
+			_foes[key] = a
 
 
-func _rebuild_solid() -> void:
-	_solid = MapGround.static_solid(map)
-	for a in _actors:
-		_set_solid(a.tile.x, a.tile.y, 1)
-	for e in map.get("exits", []):
-		if not _exit_open(e):
-			var at: Array = e["at"]
-			for y in range(int(at[1]), int(at[1]) + int(e.get("h", 1))):
-				for x in range(int(at[0]), int(at[0]) + int(e.get("w", 1))):
-					_set_solid(x, y, 2)
-	_astar.region = Rect2i(0, 0, w, h)
-	_astar.cell_size = Vector2(T, T)
-	_astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
-	_astar.update()
-	_astar.fill_solid_region(_astar.region, false)
-	for y in h:
-		for x in w:
-			if _solid[y * w + x] != 0:
-				_astar.set_point_solid(Vector2i(x, y), true)
-
-
-func _set_solid(x: int, y: int, v: int) -> void:
-	if x >= 0 and y >= 0 and x < w and y < h:
-		_solid[y * w + x] = v
-
-
-func _cell(t: Vector2i) -> int:
-	if t.x < 0 or t.y < 0 or t.x >= w or t.y >= h:
-		return 1
-	return _solid[t.y * w + t.x]
-
-
-func _tile_of(p: Vector2) -> Vector2i:
-	return Vector2i(floori(p.x / T), floori(p.y / T))
-
-
-func _build_ui() -> void:
-	var hud_layer := CanvasLayer.new()
-	hud_layer.layer = 5
-	add_child(hud_layer)
-	hud = WorldHud.new()
-	hud_layer.add_child(hud)
-	hud.journal_pressed.connect(_toggle_journal)
-	hud.menu_pressed.connect(_toggle_menu)
-	hud.character_pressed.connect(_toggle_sheet)
-	hud.map_pressed.connect(_toggle_map)
-	_ui = CanvasLayer.new()
-	_ui.layer = 10
-	add_child(_ui)
-	var top := CanvasLayer.new()
-	top.layer = 20
-	add_child(top)
-	top.add_child(UiKit.paper_overlay())
-	_fade = ColorRect.new()
-	_fade.color = Color("#1e150d")
-	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top.add_child(_fade)
-	var tw := create_tween()
-	tw.tween_property(_fade, "color:a", 0.0, 0.45)
+func _all_targets() -> Array:
+	var out: Array = []
+	for a in _actors + _foes.values():
+		if is_instance_valid(a) and not a.is_queued_for_deletion():
+			out.append(a)
+	return out
 
 
 # --------------------------------------------------------------------------- exits
@@ -310,176 +201,113 @@ func _exit_open(e: Dictionary) -> bool:
 	return true
 
 
-func _exit_at(t: Vector2i) -> Dictionary:
-	for e in map.get("exits", []):
-		var at: Array = e["at"]
-		if Rect2i(int(at[0]), int(at[1]), int(e.get("w", 1)), int(e.get("h", 1))).has_point(t):
+func _exit_on_side(side: String) -> Dictionary:
+	for e: Dictionary in map.get("exits", []):
+		if e["side"] == side:
 			return e
 	return {}
 
 
+func _door_at(p: Vector2) -> Dictionary:
+	for e: Dictionary in map.get("exits", []):
+		if e["side"] == "door":
+			var r: Array = e["rect"]
+			if Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3])).grow(10).has_point(p):
+				return e
+	return {}
+
+
+func _door_foot(e: Dictionary) -> Vector2:
+	var r: Array = e["rect"]
+	return _clamp_floor(Vector2(float(r[0]) + float(r[2]) / 2.0, float(r[1]) + float(r[3]) + 14.0))
+
+
+func _build_exit_tags() -> void:
+	for ch in _tags_node.get_children():
+		ch.queue_free()
+	for e: Dictionary in map.get("exits", []):
+		var tag := ExitTag.new()
+		tag.locked = not _exit_open(e)
+		match String(e["side"]):
+			"left":
+				tag.text = "◀  " + String(e.get("label", ""))
+				tag.position = Vector2(floor_rect.position.x + 70, floor_rect.position.y - 22)
+			"right":
+				tag.text = String(e.get("label", "")) + "  ▶"
+				tag.position = Vector2(floor_rect.end.x - 70, floor_rect.position.y - 22)
+			_:
+				var r: Array = e["rect"]
+				tag.text = String(e.get("label", ""))
+				tag.position = Vector2(float(r[0]) + float(r[2]) / 2.0, float(r[1]) - 18.0)
+		_tags_node.add_child(tag)
+
+
 func _travel(e: Dictionary) -> void:
+	if not _exit_open(e):
+		hud.toast(String(e.get("locked", "The way is closed for now.")))
+		return
 	_busy = true
-	player.moving = false
+	player.goal = null
 	var tw := create_tween()
 	tw.tween_property(_fade, "color:a", 1.0, 0.3)
 	tw.tween_callback(Game.travel.bind(String(e["to"]), e.get("arrive", [])))
 
 
-# --------------------------------------------------------------------------- per-frame
+# --------------------------------------------------------------------------- per frame
 
 func _process(delta: float) -> void:
-	if player == null:
+	if c == null:
 		return
-	_bump_cd = maxf(0.0, _bump_cd - delta)
-	if _grace > 0.0:
-		_grace -= delta
-		player.modulate.a = 0.45 + 0.45 * absf(sin(_grace * 9.0)) if _grace > 0.0 else 1.0
+	_tick += delta
+	if not c.is_rested():
+		c.regen(delta)
+	if _tick >= 0.1:
+		_tick = 0.0
+		hud.refresh_vitals()
+		_sync_foes()
 	if _busy:
-		player.moving = false
-		for r in _roamers.values():
-			r.set_walking(false, Vector2.ZERO)
-		hud.set_prompt("")
 		return
-	_move_player(delta)
-	# Keep the character's position current so any save (Journal, menu) records it. Once a travel has switched
-	# the character to another map, this map stops writing.
-	if c.map_id == map_id:
-		c.map_pos = player.position / float(T)
-	_update_roamers(delta)
-	var t := _best_target()
-	hud.set_prompt(_prompt_for(t) if t != null else "")
+	var key := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
+	if Input.is_physical_key_pressed(KEY_A):
+		key.x = -1
+	elif Input.is_physical_key_pressed(KEY_D):
+		key.x = 1
+	if Input.is_physical_key_pressed(KEY_W):
+		key.y = -1
+	elif Input.is_physical_key_pressed(KEY_S):
+		key.y = 1
+	if key != Vector2.ZERO:
+		_pending = {}
+		var to := _clamp_floor(player.position + key.normalized() * KEY_SPEED * delta * Vector2(1.0, 0.6))
+		player.goal = to
+		if key.x < 0 and player.position.x <= floor_rect.position.x + 1:
+			_try_edge("left")
+		elif key.x > 0 and player.position.x >= floor_rect.end.x - 1:
+			_try_edge("right")
+	elif player.goal == null and not _pending.is_empty():
+		_arrive()
+	c.map_pos = player.position
 
 
-func _input_dir() -> Vector2:
-	var d := Vector2.ZERO
-	if Input.is_action_pressed("ui_left") or Input.is_physical_key_pressed(KEY_A):
-		d.x -= 1
-	if Input.is_action_pressed("ui_right") or Input.is_physical_key_pressed(KEY_D):
-		d.x += 1
-	if Input.is_action_pressed("ui_up") or Input.is_physical_key_pressed(KEY_W):
-		d.y -= 1
-	if Input.is_action_pressed("ui_down") or Input.is_physical_key_pressed(KEY_S):
-		d.y += 1
-	return d.normalized()
-
-
-func _move_player(delta: float) -> void:
-	var dir := _input_dir()
-	var moved := Vector2.ZERO
-	if dir != Vector2.ZERO:
-		_path.clear()
-		_pending_target = null
-		var before := player.position
-		var step := dir * SPEED * delta
-		var nx := player.position + Vector2(step.x, 0)
-		if not _blocked(nx):
-			player.position = nx
-		var ny := player.position + Vector2(0, step.y)
-		if not _blocked(ny):
-			player.position = ny
-		moved = player.position - before
-		_face(dir)
-	elif not _path.is_empty():
-		var target: Vector2 = _path[0]
-		var d := target - player.position
-		var step_len := SPEED * delta
-		if d.length() <= step_len:
-			player.position = target
-			_path.pop_front()
-			if _path.is_empty():
-				_arrived()
-		else:
-			player.position += d.normalized() * step_len
-		moved = d
-		_face(d)
-	player.moving = moved.length() > 0.01
-	if player.moving:
-		_check_exit()
-
-
-func _face(d: Vector2) -> void:
-	if d.length() < 0.01:
-		return
-	player.facing = (("right" if d.x > 0 else "left") if absf(d.x) > absf(d.y) else ("down" if d.y > 0 else "up"))
-
-
-func _blocked(p: Vector2) -> bool:
-	for corner in [Vector2(-FOOT_W, -FOOT_H), Vector2(FOOT_W, -FOOT_H), Vector2(-FOOT_W, 0), Vector2(FOOT_W, 0)]:
-		var t := _tile_of(p + corner)
-		var v := _cell(t)
-		if v == 2:
-			_bump_locked(t)
-		if v != 0:
-			return true
-	return false
-
-
-func _bump_locked(t: Vector2i) -> void:
-	if _bump_cd > 0.0:
-		return
-	_bump_cd = 3.0
-	var e := _exit_at(t)
-	hud.toast(String(e.get("locked", "The way is closed for now.")))
-
-
-func _check_exit() -> void:
-	var e := _exit_at(_tile_of(player.position))
-	if e.is_empty():
-		_exit_armed = true
-	elif _exit_armed and _exit_open(e):
+func _try_edge(side: String) -> void:
+	var e := _exit_on_side(side)
+	if not e.is_empty():
 		_travel(e)
 
 
-# --------------------------------------------------------------------------- roamers
-
-func _update_roamers(delta: float) -> void:
-	for r: WorldActor in _roamers.values():
-		var to_player := player.position - r.position
-		var dist := to_player.length()
-		if _grace <= 0.0 and dist < 30.0:
-			_start_battle(r.enemy_id, r.level, "", map.get("scene", "meadow"), r.key)
-			return
-		var leash := (r.radius + 2.5) * T
-		r.chasing = _grace <= 0.0 and dist < CHASE_RANGE * T and r.position.distance_to(r.home) < leash
-		var goal: Vector2
-		var speed := ROAM_SPEED
-		if r.chasing:
-			goal = player.position
-			speed = CHASE_SPEED
-		else:
-			if r.wait > 0.0:
-				r.wait -= delta
-				r.set_walking(false, Vector2.ZERO)
-				continue
-			goal = r.target
-			if r.position.distance_to(goal) < 4.0:
-				r.wait = _rng.randf_range(1.0, 3.2)
-				r.target = _roam_target(r)
-				r.set_walking(false, Vector2.ZERO)
-				continue
-		var d := (goal - r.position).normalized() * speed * delta
-		var moved := false
-		if _cell(_tile_of(r.position + Vector2(d.x, 0))) == 0:
-			r.position.x += d.x
-			moved = true
-		if _cell(_tile_of(r.position + Vector2(0, d.y))) == 0:
-			r.position.y += d.y
-			moved = true
-		if not moved and not r.chasing:
-			r.target = r.home
-		r.set_walking(moved, d)
+func _arrive() -> void:
+	var p := _pending
+	_pending = {}
+	match String(p.get("kind", "")):
+		"actor":
+			var a: ScreenActor = p["actor"]
+			if is_instance_valid(a) and not a.is_queued_for_deletion():
+				_interact(a)
+		"door", "edge":
+			_travel(p["exit"])
 
 
-func _roam_target(r: WorldActor) -> Vector2:
-	for attempt in 6:
-		var p := r.home + Vector2(_rng.randf_range(-r.radius, r.radius), _rng.randf_range(-r.radius, r.radius)) * T
-		if _cell(_tile_of(p)) == 0:
-			return p
-	return r.home
-
-
-# --------------------------------------------------------------------------- interaction
+# --------------------------------------------------------------------------- input
 
 func _unhandled_input(event: InputEvent) -> void:
 	var ke := event as InputEventKey
@@ -503,41 +331,142 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_ESCAPE:
 				if _journal != null:
 					_toggle_journal()
+				elif _sheet != null:
+					_toggle_sheet()
+				elif _mapview != null:
+					_toggle_map()
 				elif not _story_open():
 					_toggle_menu()
 				get_viewport().set_input_as_handled()
 				return
 			KEY_E, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER:
 				if not _busy:
-					var t := _best_target()
+					var t := _nearest_target(TALK_GAP * 1.6)
 					if t != null:
 						_interact(t)
 						get_viewport().set_input_as_handled()
 				return
+	var mm := event as InputEventMouseMotion
+	if mm != null and not _busy:
+		_set_hover(_target_at(stage.get_local_mouse_position()))
+		return
 	var mb := event as InputEventMouseButton
-	if mb != null and mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and not _busy:
-		Game.map_zoom = clampf(Game.map_zoom + (0.08 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else -0.08), ZOOM_MIN, ZOOM_MAX)
-		_apply_zoom()
-		get_viewport().set_input_as_handled()
-		return
 	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and not _busy:
-		_click_to(get_global_mouse_position())
+		click_at(stage.get_local_mouse_position())
 		get_viewport().set_input_as_handled()
 
 
-const ZOOM_MIN := 0.6
-const ZOOM_MAX := 1.2
-
-
-## Applies Game.map_zoom, but never zooms out past the map's edges.
-func _apply_zoom() -> void:
-	if camera == null:
+func _set_hover(a: ScreenActor) -> void:
+	if _hover == a:
 		return
-	var view := get_viewport_rect().size
-	var fit := maxf(view.x / float(camera.limit_right), view.y / float(camera.limit_bottom))
-	var z := maxf(Game.map_zoom, fit)
-	camera.zoom = Vector2(z, z)
+	if _hover != null and is_instance_valid(_hover):
+		_hover.hovered = false
+	_hover = a
+	if a != null:
+		a.hovered = true
+	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if a != null else Input.CURSOR_ARROW)
 
+
+func _target_at(p: Vector2) -> ScreenActor:
+	var best: ScreenActor = null
+	for a: ScreenActor in _all_targets():
+		if a.hit_rect().has_point(p) and (best == null or a.position.y > best.position.y):
+			best = a
+	return best
+
+
+func _nearest_target(reach: float) -> ScreenActor:
+	var best: ScreenActor = null
+	var best_d := reach
+	for a: ScreenActor in _all_targets():
+		var d := a.position.distance_to(player.position)
+		if d < best_d:
+			best_d = d
+			best = a
+	return best
+
+
+## A click on the screen at canvas point p: someone, a door, an edge, or just somewhere to walk.
+func click_at(p: Vector2) -> void:
+	var a := _target_at(p)
+	if a != null:
+		walk_to_actor(a)
+		return
+	var door := _door_at(p)
+	if not door.is_empty():
+		if not _exit_open(door):
+			hud.toast(String(door.get("locked", "The way is closed for now.")))
+			return
+		_walk(_door_foot(door), {"kind": "door", "exit": door})
+		return
+	var goal := _clamp_floor(p)
+	for side: String in ["left", "right"]:
+		var e := _exit_on_side(side)
+		if e.is_empty():
+			continue
+		var near := p.x <= floor_rect.position.x + EDGE_ZONE if side == "left" else p.x >= floor_rect.end.x - EDGE_ZONE
+		if near:
+			if not _exit_open(e):
+				hud.toast(String(e.get("locked", "The way is closed for now.")))
+				return
+			goal.x = floor_rect.position.x if side == "left" else floor_rect.end.x
+			_walk(goal, {"kind": "edge", "exit": e})
+			return
+	_walk(goal, {})
+
+
+func walk_to_actor(a: ScreenActor) -> void:
+	var side := -1.0 if player.position.x < a.position.x else 1.0
+	var spot := _clamp_floor(Vector2(a.position.x + side * TALK_GAP, a.position.y))
+	if spot.distance_to(player.position) < 12.0 or player.position.distance_to(a.position) <= TALK_GAP * 1.1:
+		_interact(a)
+		return
+	if a.kind == "foe":
+		a.goal = null
+		a.wander = 0.0   # it waits for you
+	_walk(spot, {"kind": "actor", "actor": a})
+
+
+func _walk(goal: Vector2, then: Dictionary) -> void:
+	_pending = then
+	player.goal = goal
+	if player.position.distance_to(goal) < 2.0:
+		player.goal = null
+
+
+func _interact(a: ScreenActor) -> void:
+	_pending = {}
+	player.goal = null
+	player.face_towards(a.position)
+	match a.kind:
+		"spot":
+			_open_story(String(a.data["quest"]), "@spot")
+		"foe":
+			a.face_towards(player.position)
+			_start_battle(String(a.data["enemy"]), int(a.data["level"]), "", map_id, String(a.data["key"]))
+		_:
+			a.face_towards(player.position)
+			if a.speaker != "":
+				var q := c.npc_quest(a.speaker)
+				if not q.is_empty():
+					_open_story(String(q["quest"]), a.speaker)
+					return
+			var lines: Array = a.data.get("chatter", [])
+			var text: String = String(lines[randi() % lines.size()]) if not lines.is_empty() else "..."
+			text = text.replace("{name}", c.char_name)
+			if a.data.get("heals", false):
+				if c.is_rested():
+					text += "\n[i]You're already rested.[/i]"
+				else:
+					c.restore()
+					Sfx.play("heal")
+					text += "\n[i]You rest a while. Health and mana are restored.[/i]"
+					Game.save()
+			var col := Color(GameDB.get_db().get_speaker(a.speaker).get("color", "#8a6a4a")) if a.speaker != "" else Color("#8a6a4a")
+			_new_panel().chatter(a.display_name, a.speaker, col, text)
+
+
+# --------------------------------------------------------------------------- story & battles
 
 func _story_open() -> bool:
 	for ch in _ui.get_children():
@@ -546,131 +475,10 @@ func _story_open() -> bool:
 	return false
 
 
-## Things you can interact with: NPCs, battle spots, signs.
-func _targets() -> Array:
-	var out: Array = _actors.duplicate()
-	for p in _props:
-		if p.kind == "sign":
-			out.append(p)
-	return out
-
-
-func _target_tile(t: Node2D) -> Vector2i:
-	if t is WorldActor:
-		return t.tile
-	var at: Array = t.data.get("at", [0, 0])
-	return Vector2i(int(at[0]), int(at[1]))
-
-
-func _best_target() -> Node2D:
-	var best: Node2D = null
-	var best_score := INF
-	var facing_v: Vector2 = {"down": Vector2.DOWN, "up": Vector2.UP, "left": Vector2.LEFT, "right": Vector2.RIGHT}[player.facing]
-	for t in _targets():
-		if not is_instance_valid(t):
-			continue
-		var tc := (Vector2(_target_tile(t)) + Vector2(0.5, 0.5)) * T
-		var d := tc - (player.position + Vector2(0, -T * 0.12))
-		var dist := d.length() / T
-		if dist > INTERACT_RANGE:
-			continue
-		var score := dist - 0.4 * facing_v.dot(d.normalized())
-		if score < best_score:
-			best_score = score
-			best = t
-	return best
-
-
-func _prompt_for(t: Node2D) -> String:
-	if t is WorldActor:
-		var a := t as WorldActor
-		if a.kind == "spot":
-			return "E  ·  Confront %s" % a.display_name
-		return "E  ·  Talk to %s" % a.display_name
-	return "E  ·  Read the sign"
-
-
-func _interact(t: Node2D) -> void:
-	_path.clear()
-	_pending_target = null
-	if t is WorldActor:
-		var a := t as WorldActor
-		_face(a.position - player.position)
-		if a.kind == "spot":
-			_open_story(String(a.data["quest"]), "@spot")
-			return
-		a.face_towards(player.position)
-		if a.speaker != "":
-			var q := c.npc_quest(a.speaker)
-			if not q.is_empty():
-				_open_story(String(q["quest"]), a.speaker)
-				return
-		var panel := _new_panel()
-		panel.chatter(a.display_name, a.speaker, Color("#8a6a4a"), a.next_chatter())
-		return
-	hud.toast(String(t.data.get("text", "")))
-
-
-func _click_to(wp: Vector2) -> void:
-	var goal := _tile_of(wp)
-	var target: Node2D = null
-	for t in _targets():
-		if is_instance_valid(t) and _target_tile(t) == goal:
-			target = t
-	if target == null:
-		for t in _targets():
-			# Clicking on the upper body of an NPC counts too.
-			if is_instance_valid(t) and t is WorldActor and _target_tile(t) == goal + Vector2i(0, 1):
-				target = t
-				goal = _target_tile(t)
-	var from := _tile_of(player.position)
-	if target != null:
-		var tc := (Vector2(goal) + Vector2(0.5, 0.5)) * T
-		if tc.distance_to(player.position) / T <= INTERACT_RANGE:
-			_interact(target)
-			return
-		var best: Array = []
-		for n in [Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]:
-			var nt: Vector2i = goal + n
-			if _cell(nt) != 0:
-				continue
-			var p := _astar.get_id_path(from, nt)
-			if not p.is_empty() and (best.is_empty() or p.size() < best.size()):
-				best = p
-		if best.is_empty():
-			return
-		_set_path(best)
-		_pending_target = target
-		return
-	if _cell(goal) == 2:
-		_bump_locked(goal)
-		return
-	if _cell(goal) != 0 or _cell(from) != 0:
-		return
-	_set_path(_astar.get_id_path(from, goal))
-	_pending_target = null
-
-
-func _set_path(ids: Array) -> void:
-	_path.clear()
-	for i in ids.size():
-		if i == 0 and ids.size() > 1:
-			continue
-		_path.append(WorldActor.feet(ids[i], T))
-
-
-func _arrived() -> void:
-	if _pending_target != null and is_instance_valid(_pending_target):
-		var t := _pending_target
-		_pending_target = null
-		_interact(t)
-
-
-# --------------------------------------------------------------------------- story & battles
-
 func _new_panel() -> StoryPanel:
 	_busy = true
-	player.moving = false
+	player.goal = null
+	_set_hover(null)
 	var sp := StoryPanel.new()
 	sp.closed.connect(_on_story_closed)
 	sp.battle_requested.connect(_on_battle_requested)
@@ -691,49 +499,82 @@ func _check_auto_story() -> void:
 func _on_story_closed() -> void:
 	_busy = false
 	_rebuild_actors()
-	_sync_roamers()
-	for tag in get_children():
-		if tag is ExitTag:
-			tag.queue_free()
 	_build_exit_tags()
-	player.set_appearance(c.doll_appearance())
+	player.figure.set_appearance(c.doll_appearance())
 	hud.refresh()
+	Game.save()
 
 
 func _on_battle_requested(enemy_id: String, level: int, quest_id: String, scene: String) -> void:
-	_start_battle(enemy_id, level, quest_id, scene if scene != "" else String(map.get("scene", "meadow")), "")
-
-
-func _store_position() -> void:
-	c.map_id = map_id
-	c.map_pos = player.position / float(T)
+	_start_battle(enemy_id, level, quest_id, scene if scene != "" else map_id, "")
 
 
 func _start_battle(enemy_id: String, level: int, quest_id: String, scene: String, roamer_key: String) -> void:
 	_busy = true
-	player.moving = false
-	_store_position()
+	player.goal = null
+	c.map_pos = player.position
 	Game.save()
 	var tw := create_tween()
 	tw.tween_property(_fade, "color:a", 1.0, 0.35)
 	tw.tween_callback(Game.start_battle.bind(enemy_id, level, quest_id, scene, roamer_key))
 
 
-# --------------------------------------------------------------------------- journal & menu
+# --------------------------------------------------------------------------- HUD, journal, sheet, map, menu
+
+func _build_ui() -> void:
+	var hud_layer := CanvasLayer.new()
+	hud_layer.layer = 5
+	add_child(hud_layer)
+	hud = WorldHud.new()
+	hud.screen_name = String(map.get("name", "")) + "  ·  " + _place_sub()
+	hud_layer.add_child(hud)
+	hud.journal_pressed.connect(_hud_button.bind("journal"))
+	hud.character_pressed.connect(_hud_button.bind("character"))
+	hud.map_pressed.connect(_hud_button.bind("map"))
+	hud.menu_pressed.connect(_hud_button.bind("menu"))
+	_ui = CanvasLayer.new()
+	_ui.layer = 10
+	add_child(_ui)
+	var top := CanvasLayer.new()
+	top.layer = 20
+	add_child(top)
+	top.add_child(UiKit.paper_overlay())
+	_fade = ColorRect.new()
+	_fade.color = Color(0, 0, 0, 1)
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(_fade)
+	create_tween().tween_property(_fade, "color:a", 0.0, 0.35)
+
+
+## A HUD button: opens its panel (or closes it if it is the one open); ignored while something else is open.
+func _hud_button(which: String) -> void:
+	var open: Control = {"journal": _journal, "character": _sheet, "map": _mapview, "menu": _menu}[which]
+	if _busy and open == null:
+		return
+	match which:
+		"journal":
+			_toggle_journal()
+		"character":
+			_toggle_sheet()
+		"map":
+			_toggle_map()
+		_:
+			_toggle_menu()
+
 
 func _toggle_journal() -> void:
 	if _journal != null:
 		_journal.queue_free()
 		_journal = null
 		_busy = false
-		player.set_appearance(c.doll_appearance())
+		player.figure.set_appearance(c.doll_appearance())
 		hud.refresh()
 		return
 	if _busy:
 		return
-	if _menu != null:
-		_toggle_menu()
 	_busy = true
+	player.goal = null
 	_journal = Journal.new()
 	_journal.closed.connect(_toggle_journal)
 	_ui.add_child(_journal)
@@ -746,19 +587,20 @@ func _toggle_sheet() -> void:
 		_sheet = null
 		_busy = false
 		Game.save()
-		player.set_appearance(c.doll_appearance())
+		player.figure.set_appearance(c.doll_appearance())
 		hud.refresh()
 		return
 	if _busy:
 		return
 	_busy = true
+	player.goal = null
 	_sheet = CharacterSheet.new(c, true)
 	_sheet.closed.connect(_toggle_sheet)
 	_sheet.changed.connect(hud.refresh)
 	_ui.add_child(_sheet)
 
 
-## Area and region map (M).
+## The map of all screens (M).
 func _toggle_map() -> void:
 	if _mapview != null:
 		_mapview.queue_free()
@@ -768,15 +610,8 @@ func _toggle_map() -> void:
 	if _busy:
 		return
 	_busy = true
-	var pins: Array = []
-	for a in _actors + _roamers.values():
-		if is_instance_valid(a):
-			pins.append({"kind": a.kind, "name": a.display_name, "marker": a.marker, "pos": a.position / T})
-	var exits: Array = []
-	for e in map.get("exits", []):
-		exits.append({"at": e["at"], "w": int(e.get("w", 1)), "h": int(e.get("h", 1)), "to": e["to"],
-			"label": e.get("label", ""), "open": _exit_open(e)})
-	_mapview = WorldMapView.new(c, map_id, player.position / T, pins, exits)
+	player.goal = null
+	_mapview = WorldMapView.new(c, map_id)
 	_mapview.closed.connect(_toggle_map)
 	_ui.add_child(_mapview)
 
@@ -790,6 +625,7 @@ func _toggle_menu() -> void:
 	if _busy:
 		return
 	_busy = true
+	player.goal = null
 	_menu = ColorRect.new()
 	(_menu as ColorRect).color = Color(0.1, 0.07, 0.04, 0.5)
 	_menu.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -809,17 +645,33 @@ func _toggle_menu() -> void:
 	v.add_child(UiKit.button("Resume", _toggle_menu, 260))
 	v.add_child(UiKit.button("Journal", func(): _toggle_menu(); _toggle_journal(), 260))
 	v.add_child(UiKit.button("Save & Main Menu", _save_and_quit, 260))
-	v.add_child(UiKit.wrap_label("WASD / arrows or click to move · E to talk · J journal", 13))
+	v.add_child(UiKit.wrap_label("Click to walk, talk and fight · walk off an edge or click a door to travel\n"
+		+ "WASD / arrows walk · E talk · T character · J journal · M map", 13))
 
 
 func _save_and_quit() -> void:
-	_store_position()
+	c.map_pos = player.position
 	Game.save()
 	_busy = true
 	Game.goto_menu()
 
 
-## A little parchment label at a map exit ("→ Millbrook"), with a padlock while the way is closed.
+## The screen's painting, drawn in canvas pixels and rasterized at the size it is shown.
+class Backdrop:
+	extends Node2D
+	var scene_id := ""
+
+	func _draw() -> void:
+		var shown := absf(get_global_transform_with_canvas().get_scale().y)
+		var raster := clampf(snappedf(shown, 0.125), 0.25, 4096.0 / 1280.0)
+		var tex := Scenery.painting_texture(scene_id, raster)
+		if tex != null:
+			draw_texture_rect(tex, Rect2(Vector2.ZERO, Vector2(1280, 900)), false)
+		else:
+			draw_rect(Rect2(Vector2.ZERO, Vector2(1280, 900)), Color("#3a2a1c"))
+
+
+## A little parchment label at an exit ("◀ Garden"), with a padlock while the way is closed.
 class ExitTag:
 	extends Node2D
 	var text := ""
@@ -827,15 +679,15 @@ class ExitTag:
 
 	func _draw() -> void:
 		var f := UiKit.font("title")
-		var s := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15)
+		var s := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16)
 		var pad := Vector2(10, 5)
 		var lock_w := 16.0 if locked else 0.0
 		var r := Rect2(Vector2(-s.x / 2.0 - pad.x - lock_w / 2.0, -s.y / 2.0 - pad.y), s + pad * 2 + Vector2(lock_w, 0))
 		draw_rect(Rect2(r.position + Vector2(2, 3), r.size), Color(0, 0, 0, 0.22))
-		draw_rect(r, Color("#efe2c2"))
+		draw_rect(r, Color("#efe2c2", 0.92))
 		draw_rect(r, Color("#5a4530"), false, 1.5)
 		var col := Color("#6e5a42") if locked else Color("#9c3f1c")
-		draw_string(f, Vector2(r.position.x + pad.x, r.position.y + pad.y + s.y * 0.78), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, col)
+		draw_string(f, Vector2(r.position.x + pad.x, r.position.y + pad.y + s.y * 0.78), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, col)
 		if locked:
 			var lc := Vector2(r.end.x - pad.x - 6, r.position.y + r.size.y / 2.0 + 2)
 			draw_arc(lc + Vector2(0, -5), 4, PI, TAU, 10, Color("#2e2318"), 1.8, true)

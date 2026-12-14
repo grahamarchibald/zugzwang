@@ -1,26 +1,39 @@
 class_name WorldHud
 extends Control
-## Overworld HUD: character plate (top left), objective tracker (top right), map-name banner, interaction prompt,
-## toasts, and the Journal / Menu buttons. Lives on a CanvasLayer above the map.
+## Exploration HUD: a bar along the bottom of the screen (portrait, name and level, health and mana, the current
+## objective, and round buttons for Character / Journal / Map / Menu), plus the screen-name banner and toasts.
+## Lives on a CanvasLayer above the screen.
 
 signal journal_pressed
 signal menu_pressed
 signal character_pressed
 signal map_pressed
 
+const BAR_H := 104.0
+const IRON := Color("#15100c")
+const GILT := Color("#b8904a")
+const LIGHT := Color("#efe3cc")
+const DIM := Color("#a89a86")
+const HP_GREEN := Color("#4f8f2e")
+const MANA_BLUE := Color("#3a6fb0")
+
 var c: CharacterData
-var _medallion: Control
+## "Abbey Yard · Saint Ivo's Abbey", shown in the bar.
+var screen_name := ""
+var _portrait: Control
+var _figure: ArtFigure
 var _name_l: Label
-var _class_l: Label
+var _level_badge: Control
+var _hp: ProgressBar
+var _mana: ProgressBar
 var _xp: ProgressBar
-var _points: Label
-var _tracker_box: VBoxContainer
-var _tracker: PanelContainer
+var _place_l: Label
+var _obj_l: RichTextLabel
+var _purse_l: Label
+var _char_btn: RoundButton
 var _banner: VBoxContainer
 var _banner_title: Label
 var _banner_sub: Label
-var _prompt: PanelContainer
-var _prompt_l: Label
 var _toast: PanelContainer
 var _toast_l: Label
 var _toast_tw: Tween
@@ -33,42 +46,96 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	c = Game.character
 
-	# Character plate.
-	var plate := UiKit.framed_panel(10)
-	plate.position = Vector2(14, 14)
-	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(plate)
-	var row := UiKit.hbox(10)
-	plate.add_child(row)
-	_medallion = Control.new()
-	_medallion.custom_minimum_size = Vector2(62, 62)
-	_medallion.draw.connect(_draw_medallion)
-	row.add_child(_medallion)
-	var v := UiKit.vbox(2)
-	row.add_child(v)
-	_name_l = UiKit.label("", 22)
-	v.add_child(_name_l)
-	_class_l = UiKit.label("", 14, UiKit.MUTED)
-	v.add_child(_class_l)
-	_xp = UiKit.bar(Color("#6b4f9a"), 14)
-	_xp.custom_minimum_size.x = 210
-	v.add_child(_xp)
-	_points = UiKit.label("", 13, UiKit.GOOD)
-	v.add_child(_points)
+	var bar := PanelContainer.new()
+	var sb := UiKit._box(Color(IRON, 0.94), GILT, 0, 8, 0)
+	sb.border_width_top = 3
+	sb.shadow_color = Color(0, 0, 0, 0.5)
+	sb.shadow_size = 10
+	bar.add_theme_stylebox_override("panel", sb)
+	bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	bar.offset_top = -BAR_H
+	bar.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(bar)
+	var row := UiKit.hbox(14)
+	bar.add_child(row)
 
-	# Objective tracker.
-	_tracker = UiKit.panel(Color(UiKit.PANEL, 0.93), 12)
-	_tracker.custom_minimum_size.x = 330
-	_tracker.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tracker.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 14)
-	_tracker.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	add_child(_tracker)
-	_tracker_box = UiKit.vbox(4)
-	_tracker.add_child(_tracker_box)
+	# Portrait: the character's own figure, cropped to head and shoulders.
+	var frame := PanelContainer.new()
+	frame.add_theme_stylebox_override("panel", UiKit._box(Color("#2a2018"), GILT, 6, 0, 2))
+	row.add_child(frame)
+	_portrait = Control.new()
+	_portrait.custom_minimum_size = Vector2(84, 84)
+	_portrait.clip_contents = true
+	frame.add_child(_portrait)
+	_figure = ArtFigure.humanoid(c.doll_appearance())
+	_figure.scale = Vector2(1.5, 1.5)
+	_figure.position = Vector2(36, 214)
+	_portrait.add_child(_figure)
 
-	# Map banner.
+	# Name, level, health, mana, experience.
+	var vit := UiKit.vbox(3)
+	vit.custom_minimum_size.x = 300
+	vit.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(vit)
+	var name_row := UiKit.hbox(8)
+	vit.add_child(name_row)
+	_level_badge = Control.new()
+	_level_badge.custom_minimum_size = Vector2(28, 28)
+	_level_badge.draw.connect(_draw_level_badge)
+	name_row.add_child(_level_badge)
+	_name_l = UiKit.label("", 20, UiKit.GOLD)
+	_name_l.add_theme_font_override("font", UiKit.font("title"))
+	name_row.add_child(_name_l)
+	_hp = UiKit.bar(HP_GREEN, 18)
+	vit.add_child(_hp)
+	_mana = UiKit.bar(MANA_BLUE, 16)
+	vit.add_child(_mana)
+	_xp = UiKit.bar(Color("#6b4f9a"), 8)
+	(_xp.get_child(0) as Label).visible = false
+	_xp.tooltip_text = "Experience"
+	vit.add_child(_xp)
+
+	# The message strip: where you are, what to do next, purse.
+	var mid := PanelContainer.new()
+	mid.add_theme_stylebox_override("panel", UiKit._box(Color("#241a12"), Color("#4a3a2a"), 4, 8, 1))
+	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(mid)
+	var mv := UiKit.vbox(2)
+	mid.add_child(mv)
+	var top_row := UiKit.hbox(10)
+	mv.add_child(top_row)
+	_place_l = UiKit.label("", 15, UiKit.GOLD)
+	_place_l.add_theme_font_override("font", UiKit.font("bold"))
+	_place_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_row.add_child(_place_l)
+	_purse_l = UiKit.label("", 14, DIM)
+	top_row.add_child(_purse_l)
+	_obj_l = RichTextLabel.new()
+	_obj_l.bbcode_enabled = true
+	_obj_l.fit_content = true
+	_obj_l.scroll_active = false
+	_obj_l.custom_minimum_size = Vector2(200, 44)
+	_obj_l.add_theme_font_override("normal_font", UiKit.font("body"))
+	_obj_l.add_theme_font_override("bold_font", UiKit.font("bold"))
+	_obj_l.add_theme_font_size_override("normal_font_size", 14)
+	_obj_l.add_theme_font_size_override("bold_font_size", 14)
+	_obj_l.add_theme_color_override("default_color", LIGHT)
+	_obj_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mv.add_child(_obj_l)
+
+	# Round buttons.
+	var btns := UiKit.hbox(6)
+	btns.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(btns)
+	_char_btn = RoundButton.new("helm", "T", "Character & talents (T)", func(): character_pressed.emit())
+	btns.add_child(_char_btn)
+	btns.add_child(RoundButton.new("book", "J", "Journal (J)", func(): journal_pressed.emit()))
+	btns.add_child(RoundButton.new("map", "M", "Map (M)", func(): map_pressed.emit()))
+	btns.add_child(RoundButton.new("cog", "Esc", "Menu (Esc)", func(): menu_pressed.emit()))
+
+	# Screen-name banner.
 	_banner = UiKit.vbox(0)
-	_banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 110)
+	_banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 70)
 	_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_banner.modulate.a = 0.0
@@ -84,31 +151,9 @@ func _ready() -> void:
 	_banner_sub.add_theme_constant_override("outline_size", 6)
 	_banner.add_child(_banner_sub)
 
-	# Buttons, bottom right.
-	var btns := UiKit.hbox(8)
-	btns.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 14)
-	btns.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	btns.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	add_child(btns)
-	btns.add_child(UiKit.button("Character (T)", func(): character_pressed.emit(), 160))
-	btns.add_child(UiKit.button("Map (M)", func(): map_pressed.emit(), 110))
-	btns.add_child(UiKit.button("Journal (J)", func(): journal_pressed.emit(), 140))
-	btns.add_child(UiKit.button("Menu (Esc)", func(): menu_pressed.emit(), 140))
-
-	# Interaction prompt, bottom centre.
-	_prompt = UiKit.panel(Color(UiKit.PANEL, 0.95), 8)
-	_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 22)
-	_prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_prompt.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_prompt.visible = false
-	add_child(_prompt)
-	_prompt_l = UiKit.label("", 17)
-	_prompt.add_child(_prompt_l)
-
-	# Toast.
+	# Toast, just above the bar.
 	_toast = UiKit.framed_panel(12)
-	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 92)
+	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, BAR_H + 16)
 	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_toast.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -123,48 +168,51 @@ func _ready() -> void:
 
 
 func refresh() -> void:
-	var cd := c.class_def()
 	_name_l.text = c.char_name
-	_name_l.add_theme_color_override("font_color", UiKit.ink_tone(Color(cd["color"])))
-	_class_l.text = "Level %d %s  ·  %d credits  ·  %d potions" % [c.level, cd["name"], c.credits, int(c.inventory.get("health_potion", 0))]
+	_level_badge.queue_redraw()
+	_figure.set_appearance(c.doll_appearance())
+	_place_l.text = screen_name
+	_purse_l.text = "%d credits  ·  %d potions" % [c.credits, int(c.inventory.get("health_potion", 0))]
 	if c.level >= CharacterData.MAX_LEVEL:
-		UiKit.set_bar(_xp, 1, 1, "Max level")
+		UiKit.set_bar(_xp, 1, 1, "")
 	else:
-		UiKit.set_bar(_xp, c.xp, c.xp_to_next(), "XP %d / %d" % [c.xp, c.xp_to_next()])
-	var pts: Array = []
-	if c.stat_points_unspent() > 0:
-		pts.append("%d attribute" % c.stat_points_unspent())
-	if c.talent_points_unspent() > 0:
-		pts.append("%d talent" % c.talent_points_unspent())
-	_points.text = ("Points to spend: %s  (J)" % ", ".join(pts)) if not pts.is_empty() else ""
-	_points.visible = not pts.is_empty()
-	_medallion.queue_redraw()
-	_fill_tracker()
-
-
-func _fill_tracker() -> void:
-	for ch in _tracker_box.get_children():
-		ch.queue_free()
-	var title := UiKit.label("Objectives", 22, UiKit.ACCENT)
-	_tracker_box.add_child(title)
+		UiKit.set_bar(_xp, c.xp, c.xp_to_next(), "")
+	_xp.tooltip_text = "Experience %d / %d" % [c.xp, c.xp_to_next()]
+	var points := c.stat_points_unspent() + c.talent_points_unspent()
+	_char_btn.badge = points > 0
+	_char_btn.tooltip_text = "Character & talents (T)" + ("  ·  points to spend" if points > 0 else "")
 	var objs := c.objectives()
 	if objs.is_empty():
-		_tracker_box.add_child(UiKit.wrap_label("The chapter is complete. More to come.", 14))
-	for i in mini(objs.size(), 3):
-		var o: Dictionary = objs[i]
-		var n := UiKit.label(("◆ " if o["status"] == "in_progress" else "◇ ") + o["name"], 15, UiKit.TEXT)
-		n.add_theme_font_override("font", UiKit.font("bold"))
-		_tracker_box.add_child(n)
-		var t := UiKit.wrap_label(o["text"], 14, UiKit.MUTED)
-		t.custom_minimum_size.x = 300
-		_tracker_box.add_child(t)
-	if objs.size() > 3:
-		_tracker_box.add_child(UiKit.label("+%d more in your Journal" % (objs.size() - 3), 13, UiKit.MUTED))
+		_obj_l.text = "[i]The chapter is complete. More to come.[/i]"
+	else:
+		var o: Dictionary = objs[0]
+		var more := ("   [color=#a89a86](+%d more in your Journal)[/color]" % (objs.size() - 1)) if objs.size() > 1 else ""
+		_obj_l.text = "[b][color=#e7c56f]◆ %s[/color][/b]  %s%s" % [o["name"], o["text"], more]
+	refresh_vitals()
 
 
-func _draw_medallion() -> void:
-	var cd := c.class_def()
-	UiKit.draw_medallion(_medallion, _medallion.size / 2.0, 30, String(cd["name"]).substr(0, 1), Color(cd["color"]))
+## Health and mana (cheap; called several times a second while they recover).
+func refresh_vitals() -> void:
+	var s := c.final_stats()
+	var max_hp := int(s["max_hp"])
+	var hp := roundi(max_hp * c.hp_frac)
+	UiKit.set_bar(_hp, hp, max_hp, "%d / %d HP" % [hp, max_hp])
+	if c.uses_mana():
+		var mx := int(s["resource_max"])
+		UiKit.set_bar(_mana, roundi(mx * c.mana_frac), mx, "%d / %d Mana" % [roundi(mx * c.mana_frac), mx])
+	else:
+		UiKit.set_bar(_mana, 0, 1, "Rage builds in battle")
+
+
+func _draw_level_badge() -> void:
+	var ctr := _level_badge.size / 2.0
+	_level_badge.draw_circle(ctr, 14, Color("#2a1f15"))
+	_level_badge.draw_circle(ctr, 12, Color("#d9a441"))
+	_level_badge.draw_circle(ctr + Vector2(-3, -4), 5, Color(1, 1, 1, 0.25))
+	var f := UiKit.font("title")
+	var t := str(c.level)
+	var sz := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 16)
+	_level_badge.draw_string(f, ctr + Vector2(-sz.x / 2.0, 6), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#2a1f15"))
 
 
 func show_banner(title: String, sub: String) -> void:
@@ -174,15 +222,8 @@ func show_banner(title: String, sub: String) -> void:
 		_banner_tw.kill()
 	_banner_tw = create_tween()
 	_banner_tw.tween_property(_banner, "modulate:a", 1.0, 0.5)
-	_banner_tw.tween_interval(2.2)
+	_banner_tw.tween_interval(2.0)
 	_banner_tw.tween_property(_banner, "modulate:a", 0.0, 0.9)
-
-
-func set_prompt(text: String) -> void:
-	_prompt.visible = text != ""
-	if text != "" and _prompt_l.text != text:
-		_prompt_l.text = text
-		_prompt.reset_size()
 
 
 func toast(text: String, seconds := 2.8) -> void:
@@ -194,3 +235,71 @@ func toast(text: String, seconds := 2.8) -> void:
 	_toast_tw = create_tween()
 	_toast_tw.tween_interval(seconds)
 	_toast_tw.tween_property(_toast, "modulate:a", 0.0, 0.6)
+
+
+## A round gilt button with a small drawn glyph (helm, book, map, cog) and its key under it.
+class RoundButton:
+	extends Button
+	const R := 25.0
+	var glyph := ""
+	var key_text := ""
+	## A gold dot: something to look at (unspent points).
+	var badge := false:
+		set(v):
+			badge = v
+			queue_redraw()
+
+	func _init(p_glyph: String, p_key: String, tip: String, on_press: Callable) -> void:
+		glyph = p_glyph
+		key_text = p_key
+		tooltip_text = tip
+		flat = true
+		focus_mode = Control.FOCUS_NONE
+		custom_minimum_size = Vector2(62, 76)
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		pressed.connect(on_press)
+		pressed.connect(func(): Sfx.play("click"))
+		mouse_entered.connect(queue_redraw)
+		mouse_exited.connect(queue_redraw)
+
+	func _draw() -> void:
+		var ctr := Vector2(size.x / 2.0, R + 4)
+		var hot := is_hovered()
+		draw_circle(ctr + Vector2(0, 3), R, Color(0, 0, 0, 0.4))
+		draw_circle(ctr, R, Color("#2a1f15"))
+		draw_circle(ctr, R - 2, Color("#c9a24f") if hot else Color("#8a6a3a"))
+		draw_circle(ctr, R - 5, Color("#3a2a1c") if not hot else Color("#4a3624"))
+		draw_circle(ctr + Vector2(-7, -8), 8, Color(1, 1, 1, 0.07))
+		var ink := Color("#f0dcae") if hot else Color("#d8c08a")
+		match glyph:
+			"helm":
+				draw_arc(ctr + Vector2(0, 2), 11, PI, TAU, 16, ink, 3.0, true)
+				draw_line(ctr + Vector2(-11, 2), ctr + Vector2(-11, 11), ink, 3.0)
+				draw_line(ctr + Vector2(11, 2), ctr + Vector2(11, 11), ink, 3.0)
+				draw_line(ctr + Vector2(-6, 4), ctr + Vector2(6, 4), ink, 2.5)
+				draw_line(ctr + Vector2(0, 4), ctr + Vector2(0, 12), ink, 2.5)
+			"book":
+				draw_rect(Rect2(ctr + Vector2(-12, -9), Vector2(11, 18)), ink, false, 2.5)
+				draw_rect(Rect2(ctr + Vector2(1, -9), Vector2(11, 18)), ink, false, 2.5)
+				draw_line(ctr + Vector2(-9, -3), ctr + Vector2(-4, -3), ink, 1.5)
+				draw_line(ctr + Vector2(4, -3), ctr + Vector2(9, -3), ink, 1.5)
+				draw_line(ctr + Vector2(-9, 2), ctr + Vector2(-4, 2), ink, 1.5)
+				draw_line(ctr + Vector2(4, 2), ctr + Vector2(9, 2), ink, 1.5)
+			"map":
+				var pts := PackedVector2Array([ctr + Vector2(-13, -8), ctr + Vector2(-4, -11), ctr + Vector2(4, -8), ctr + Vector2(13, -11),
+					ctr + Vector2(13, 9), ctr + Vector2(4, 12), ctr + Vector2(-4, 9), ctr + Vector2(-13, 12), ctr + Vector2(-13, -8)])
+				draw_polyline(pts, ink, 2.5, true)
+				draw_line(ctr + Vector2(-4, -11), ctr + Vector2(-4, 9), ink, 1.5)
+				draw_line(ctr + Vector2(4, -8), ctr + Vector2(4, 12), ink, 1.5)
+			_:
+				for i in 8:
+					var a := TAU * i / 8.0
+					draw_line(ctr + Vector2(cos(a), sin(a)) * 8, ctr + Vector2(cos(a), sin(a)) * 13, ink, 4.0)
+				draw_circle(ctr, 9, ink)
+				draw_circle(ctr, 4, Color("#3a2a1c"))
+		if badge:
+			draw_circle(ctr + Vector2(R * 0.72, -R * 0.72), 6, Color("#2a1f15"))
+			draw_circle(ctr + Vector2(R * 0.72, -R * 0.72), 4.5, UiKit.GOLD)
+		var f := UiKit.font("bold")
+		var sz := f.get_string_size(key_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
+		draw_string(f, Vector2((size.x - sz.x) / 2.0, R * 2 + 20), key_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#a89a86"))

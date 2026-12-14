@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+"""Builds data/maps.json: the side-on exploration screens (exits, doors, NPCs, roaming foes).
+
+    python3 tools/build_world.py
+
+Every screen is one painting (art/scenes/<id>.svg, painted by tools/make_scenes.py, which reads the door rectangles
+below so the painted doorways line up). Positions are in canvas pixels on the 1280 x 900 painting: x runs left to
+right, y down; characters stand on the floor band (y ~640..790 by default) and walk anywhere inside `floor`.
+
+Exits: "left" / "right" are the screen edges; "door" is a clickable rectangle [x, y, w, h] (a doorway, a stair, a
+track). Where you arrive is worked out from the way back: through the other screen's matching door, or at its edge.
+"requires" lists quests that must be done before the exit opens; "locked" is what the game says until then.
+
+Story battles live in data/story.json ("map" = screen id, "at" = [x, y] on that screen). Unit tests check that every
+NPC, foe, battle spot and door stands on (or reaches) the floor and that every screen can be reached.
+"""
+import collections
+import json
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "..", "data", "maps.json")
+CANVAS = [1280, 900]
+FLOOR = [40, 640, 1240, 790]      # x0, y0, x1, y1: where characters may stand
+
+
+def look(**kw):
+    return kw
+
+
+HALE = look(armor="plate", body="#7d8790", trim="#3d6b9a", helm="helm", main="sword", main_color="#c8ccd0", off="shield",
+            off_color="#3d6b9a", skin="#d9b08c", hair="#4a3020")
+BENET = look(armor="cloth", body="#e4dccb", trim="#c9a24f", helm="bald", skin="#e8c39e", hair="#9a9a9a")
+WENNA = look(armor="cloth", body="#6a7a52", trim="#e4dccb", helm="scarf", skin="#f1d2b6", hair="#a0622c")
+ALDO = look(armor="cloth", body="#8a7a62", trim="#c9a24f", helm="bald", skin="#e0b892", hair="#5a3a22")
+MAREN = look(armor="cloth", body="#5a6e8a", trim="#d0c080", skin="#e8c39e", hair="#8a8a8a")
+PELL = look(armor="leather", body="#3e5a6a", trim="#c0b080", helm="none", skin="#c99872", hair="#d0d0d0")
+DOBBS = look(armor="cloth", body="#8a5a3a", trim="#e0d0a0", helm="bald", skin="#e8c39e", hair="#5a3a22")
+TULL = look(armor="leather", body="#7a5a3a", trim="#a08050", helm="straw", skin="#c99872", hair="#5a3a22")
+HESTER = look(armor="cloth", body="#7a4a5a", trim="#d0b090", helm="scarf", skin="#e8c39e", hair="#bcbcbc")
+TAMSIN = look(armor="cloth", body="#b07a8a", trim="#f0e0c0", skin="#f1d2b6", hair="#c08040")
+ROB = look(armor="leather", body="#5a6a8a", trim="#c0a070", skin="#d9b08c", hair="#2a1d14")
+EDDA = look(armor="cloth", body="#9a6a4a", trim="#a04a3a", helm="scarf", skin="#e8c39e", hair="#5a3a22")
+CORRIE = look(armor="cloth", body="#4a5a7a", trim="#f0d890", helm="hood", skin="#e0b48c", hair="#e0e0e0")
+GUARD = look(armor="plate", body="#8a9098", trim="#3d6b9a", helm="helm", main="sword", off="shield", off_color="#3d6b9a",
+             skin="#c99872", hair="#2a1d14")
+SAILOR = look(armor="leather", body="#3a4a6a", trim="#d0c8b0", helm="scarf", skin="#9a6a46", hair="#2a1d14")
+TRADER = look(armor="cloth", body="#7a6a8a", trim="#c0a070", skin="#f1d2b6", hair="#a0622c")
+FARMER = look(armor="leather", body="#5a6a4a", trim="#a08050", helm="straw", skin="#9a6a46", hair="#2a1d14")
+MINER = look(armor="leather", body="#5a4a3a", trim="#a08050", helm="hood", main="club", skin="#d9b08c", hair="#2a1d14")
+
+
+def npc(who, x, y, face="left", lk=None, chatter=(), **kw):
+    """`who` is a story speaker id (data/story.json) or, for a bystander, a display name with a capital letter."""
+    d = {"speaker": who} if who[0].islower() else {"name": who}
+    d.update({"at": [x, y], "facing": face, "look": lk or TRADER, "chatter": list(chatter)})
+    d.update(kw)
+    return d
+
+
+def foe(enemy, level, x, y, wander=70, respawn=90):
+    return {"enemy": enemy, "level": level, "at": [x, y], "wander": wander, "respawn": respawn}
+
+
+def door(to, rect, label, **kw):
+    d = {"side": "door", "to": to, "rect": rect, "label": label}
+    d.update(kw)
+    return d
+
+
+def edge(side, to, label, **kw):
+    d = {"side": side, "to": to, "label": label}
+    d.update(kw)
+    return d
+
+
+S = collections.OrderedDict()
+
+
+def screen(sid, name, area, zone, grid, exits, npcs=(), foes=(), floor=None, dark=False):
+    S[sid] = {"name": name, "area": area, "zone": zone, "grid": grid, "floor": floor or FLOOR, "exits": exits,
+              "npcs": list(npcs), "foes": list(foes), "dark": dark}
+
+
+# ------------------------------------------------------------------ Saint Ivo's Abbey
+screen("abbey_garden", "Abbey Garden", "Saint Ivo's Abbey", "abbey_shore", [0, 1],
+       [edge("right", "abbey_yard", "Abbey yard")],
+       [npc("wenna", 860, 700, "left", WENNA, ["Mind the sage.", "Bees don't sting if you don't panic. Mostly."], heals=True)])
+screen("abbey_yard", "Saint Ivo's Abbey", "Saint Ivo's Abbey", "abbey_shore", [1, 1],
+       [edge("left", "abbey_garden", "Garden"), door("abbey_cellar", [318, 528, 96, 116], "Cellar"),
+        edge("right", "mb_road", "Millbrook")],
+       [npc("benet", 720, 690, "left", BENET, ["The Abbey has stood on this cliff for four hundred years, {name}. It will stand a while longer.",
+                                               "Sister Wenna in the garden will patch you up if you need it."]),
+        npc("Brother Aldo", 1040, 712, "left", ALDO, ["I'm fine. They'll grow back.", "Have you ever smelled burnt eyebrow? Don't."])])
+screen("abbey_cellar", "Abbey Cellar", "Saint Ivo's Abbey", "abbey_shore", [1, 2],
+       [door("abbey_yard", [96, 470, 140, 172], "Up to the yard")], floor=[150, 650, 1180, 790], dark=True)
+
+# ------------------------------------------------------------------ Millbrook
+screen("mb_road", "Millbrook Gate", "Millbrook", "abbey_shore", [2, 1],
+       [edge("left", "abbey_yard", "Saint Ivo's"), door("mine_mouth", [400, 520, 120, 124], "Copperhollow track"),
+        edge("right", "mb_square", "Market square")],
+       [npc("hale", 700, 700, "left", HALE, ["Keep your blade clean and your boots cleaner, recruit.",
+                                             "The track up to Copperhollow leaves the road just here."]),
+        npc("Gate Guard", 1060, 690, "left", GUARD, ["Move along.", "Lovely day for standing still. Every day is."])])
+screen("mb_square", "Market Square", "Millbrook", "abbey_shore", [3, 1],
+       [edge("left", "mb_road", "Town gate"), door("tf_lane", [556, 500, 150, 144], "North road to Thornfield"),
+        edge("right", "mb_quay", "The quay")],
+       [npc("maren", 880, 700, "left", MAREN, ["Millbrook runs on fish, salt and gossip, {name}. Mostly gossip.",
+                                               "If you see Pell, tell him the harbour dues are late. Again."]),
+        npc("Fishwife Nan", 260, 716, "right", TRADER, ["Herring! Fresh herring! Well. Fresh-ish.", "Mind the gulls, love. They steal."]),
+        npc("tamsin", 1010, 720, "left", TAMSIN, ["We did it, Warden! Married at the harbour chapel!"], if_flag="feud_eloped"),
+        npc("rob", 1080, 712, "left", ROB, ["Hester's furious. Worth it."], if_flag="feud_eloped")])
+screen("mb_quay", "Millbrook Quay", "Millbrook", "abbey_shore", [4, 1],
+       [edge("left", "mb_square", "Market square"), door("mb_inn", [236, 520, 110, 124], "The Crooked Kettle"),
+        edge("right", "gp_cliffs", "Gull Point")],
+       [npc("pell", 760, 700, "left", PELL, ["Every ship that sinks off the Point is a ship that doesn't pay harbour dues.",
+                                             "The tide turns at noon. It always does."]),
+        npc("edda", 1050, 720, "left", EDDA, ["The sea gives, the sea takes. Lately it mostly takes."], requires=["q_scarecrows"]),
+        npc("Old Sailor", 470, 728, "right", SAILOR, ["Red light at night, sailor's fright. That's not how it goes. It is now."])])
+screen("mb_inn", "The Crooked Kettle", "Millbrook", "abbey_shore", [4, 2],
+       [door("mb_quay", [92, 486, 120, 156], "Out to the quay")],
+       [npc("dobbs", 780, 690, "left", DOBBS, ["Sit by the fire, Warden. Rest your feet - it's on the house.",
+                                               "Best fish stew on the coast. Only fish stew on the coast, but still."], heals=True),
+        npc("Card Player", 1040, 720, "left", SAILOR, ["Deal you in? No? Wise."])],
+       floor=[150, 650, 1180, 790])
+
+# ------------------------------------------------------------------ Copperhollow
+screen("mine_mouth", "Copperhollow", "Copperhollow", "abbey_shore", [2, 2],
+       [edge("left", "mb_road", "Millbrook"), door("mine_gallery", [830, 470, 170, 172], "Into the mine")],
+       [npc("Miner Gruff", 300, 712, "right", MINER, ["I'm not going back in there. Not for double pay.",
+                                                      "The little devils took my lunch. Every day. For a month."])],
+       [foe("grey_wolf", 2, 560, 720), foe("burrowkin_digger", 2, 1120, 740)])
+screen("mine_gallery", "Copperhollow Gallery", "Copperhollow", "abbey_shore", [2, 3],
+       [door("mine_mouth", [70, 470, 150, 172], "Out of the mine"), edge("right", "mine_vein", "The Deep Vein")],
+       [], [foe("burrowkin_digger", 3, 560, 710), foe("burrowkin_digger", 3, 930, 750)], dark=True)
+screen("mine_vein", "The Deep Vein", "Copperhollow", "abbey_shore", [3, 3],
+       [edge("left", "mine_gallery", "Gallery")], [], [foe("burrowkin_digger", 3, 420, 740)], dark=True)
+
+# ------------------------------------------------------------------ Thornfield
+screen("tf_lane", "Thornfield Lane", "Thornfield", "thornfield", [3, 0],
+       [edge("left", "mb_square", "Millbrook"), edge("right", "tf_tull", "Tull Farm")],
+       [], [foe("dust_jackal", 4, 1000, 740)])
+screen("tf_tull", "Tull Farm", "Thornfield", "thornfield", [4, 0],
+       [edge("left", "tf_lane", "Thornfield Lane"), edge("right", "tf_orchard", "Ashby Orchard")],
+       [npc("tull", 560, 700, "right", TULL, ["The Ashbys? Don't talk to me about the Ashbys.", "Grain's grain. Can't eat a grudge."]),
+        npc("Farmhand", 300, 730, "right", FARMER, ["Morning.", "Lovely weather for mud."])])
+screen("tf_orchard", "Ashby Orchard", "Thornfield", "thornfield", [5, 0],
+       [edge("left", "tf_tull", "Tull Farm"), edge("right", "lw_path", "Lantern Wood")],
+       [npc("hester", 260, 700, "right", HESTER, ["Three feet of fence, Warden. Three feet. Sixty years of sulking."]),
+        npc("tamsin", 1010, 716, "left", TAMSIN, ["Please don't tell Father you saw me here."], unless=["q_feud"]),
+        npc("rob", 1090, 706, "left", ROB, ["Hello. I'm just... picking apples. With Tamsin. Separately."], unless=["q_feud"])],
+       [foe("dust_jackal", 5, 700, 760)])
+
+# ------------------------------------------------------------------ Lantern Wood
+screen("lw_path", "Lantern Wood", "Lantern Wood", "thornfield", [6, 0],
+       [edge("left", "tf_orchard", "Ashby Orchard"), edge("right", "lw_camp", "Deeper in")],
+       [], [foe("grey_wolf", 5, 820, 760, 90)])
+screen("lw_camp", "The Wreckers' Camp", "Lantern Wood", "wild_coast", [7, 0],
+       [edge("left", "lw_path", "The wood road"), edge("right", "lw_den", "The old den")],
+       [], [foe("bandit_thug", 6, 300, 740)])
+screen("lw_den", "Old Scar's Den", "Lantern Wood", "wild_coast", [8, 0],
+       [edge("left", "lw_camp", "The camp")], [], [foe("grey_wolf", 7, 380, 740)])
+
+# ------------------------------------------------------------------ Gull Point
+screen("gp_cliffs", "Gull Point", "Gull Point", "wild_coast", [5, 1],
+       [edge("left", "mb_quay", "Millbrook Quay"),
+        door("gp_cave", [1060, 520, 150, 124], "Down to the sea cave", requires=["q_camp"],
+             locked="The tide is in. Find out where the Hold is first.")],
+       [npc("corrie", 520, 700, "right", CORRIE, ["She's burning bright, Warden. Bright as a new penny.",
+                                                  "Every night I light her, I think of you."], requires=["q_lamp"])],
+       [foe("bandit_thug", 4, 660, 750)])
+screen("gp_cave", "The Sea Cave", "Gull Point", "wild_coast", [5, 2],
+       [door("gp_cliffs", [70, 450, 150, 192], "Up to the Point"),
+        edge("right", "gp_hold", "The Hold", requires=["q_lamp"], locked="The Red Lanterns guard the way. Free the keeper first.")],
+       [], [foe("cult_acolyte", 7, 560, 750)], dark=True)
+screen("gp_hold", "The Wreckers' Hold", "Gull Point", "wild_coast", [6, 2],
+       [edge("left", "gp_cave", "The sea cave")], [], [], dark=True)
+
+
+# ------------------------------------------------------------------ arrivals
+
+def door_foot(d, floor):
+    x, y, w, h = d["rect"]
+    return [x + w // 2, max(floor[1] + 10, min(floor[3] - 10, y + h + 14))]
+
+
+def arrival(src_id, dst_id):
+    """Where you appear on dst when you come from src: through dst's way back to src, else its middle."""
+    dst = S[dst_id]
+    fl = dst["floor"]
+    mid_y = (fl[1] + fl[3]) // 2
+    for e in dst["exits"]:
+        if e["to"] != src_id:
+            continue
+        if e["side"] == "left":
+            return [fl[0] + 70, mid_y]
+        if e["side"] == "right":
+            return [fl[2] - 70, mid_y]
+        return door_foot(e, fl)
+    return [(fl[0] + fl[2]) // 2, mid_y]
+
+
+def build():
+    for sid, s in S.items():
+        for e in s["exits"]:
+            assert e["to"] in S, "%s: exit to unknown screen %s" % (sid, e["to"])
+            e["arrive"] = arrival(sid, e["to"])
+    out = collections.OrderedDict([
+        ("canvas", CANVAS),
+        ("start", {"map": "abbey_yard", "at": [560, 720]}),
+        ("areas", {"Saint Ivo's Abbey": "#c9a24f", "Millbrook": "#5a8aa8", "Copperhollow": "#b0703a", "Thornfield": "#8aa04a",
+                   "Lantern Wood": "#4a7a4a", "Gull Point": "#7a8ab8"}),
+        ("maps", S),
+    ])
+    with open(OUT, "w") as fh:
+        json.dump(out, fh, indent=1)
+        fh.write("\n")
+    print("wrote %s: %d screens" % (os.path.relpath(OUT), len(S)))
+
+
+if __name__ == "__main__":
+    build()

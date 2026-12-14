@@ -86,8 +86,22 @@ One entry per update, oldest first. Pictures are from the build at that update (
 
 <img src="devnotes/13_icons.jpg" width="360"> <img src="devnotes/13_battle.jpg" width="360">
 
-## 0.14 · The story starts in the harbour
+## 0.14 · The story starts in the harbour (8a344d5)
 - A new game starts on Millbrook's quay, off the morning boat. Hale recruits you there and sends you up the west road
   to Ashford Priory for the first Burrowkin fight.
 - Hale waits at the Priory after that first quest and returns to Millbrook after *Report to Millbrook*. The road between
   the two is open from the start.
+
+## 0.15 · Side-on screens and a new Chapter 1
+- Exploring moves from the 3/4 tile maps to side-on painted screens with click-to-walk: 19 screens in six areas
+  (Saint Ivo's Abbey, Millbrook, Copperhollow, Thornfield, Lantern Wood, Gull Point), two to four screens each. Walk off
+  an edge or click a labelled door to move on. Figures walk with a stride.
+- Click people to talk, click roaming foes to fight; foes wander and come back after a while.
+- A HUD bar along the bottom: portrait, level, health, mana, experience, place, objective, credits, and buttons for
+  Character, Journal, Map and Menu. The map shows every screen as a card.
+- Health and mana now carry over between fights and refill over about a minute; Sister Wenna and Dobbs at the inn
+  refill them at once. Losing leaves you at a quarter of your health.
+- New original Chapter 1, *Lights on the Rocks*: 14 quests about wreckers luring ships onto the rocks off Gull Point,
+  with the same branches and choices as before. Old saves restart at the Abbey.
+
+<img src="devnotes/15_world.jpg" width="360"> <img src="devnotes/15_map.jpg" width="360">

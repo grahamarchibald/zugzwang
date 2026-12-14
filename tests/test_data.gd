@@ -174,24 +174,13 @@ func test_humanoid_enemies_have_appearance() -> void:
 
 # --------------------------------------------------------------------------- overworld maps
 
-func _rows_size(m: Dictionary) -> Vector2i:
-	var rows: Array = m["rows"]
-	return Vector2i(String(rows[0]).length(), rows.size())
+func _floor(m: Dictionary) -> Rect2:
+	var fl: Array = m.get("floor", [40, 640, 1240, 790])
+	return Rect2(float(fl[0]), float(fl[1]), float(fl[2]) - float(fl[0]), float(fl[3]) - float(fl[1]))
 
 
-func _walkable(m: Dictionary, grid: PackedByteArray, t: Variant) -> bool:
-	var s := _rows_size(m)
-	var v := Vector2i(int(t[0]), int(t[1])) if t is Array else t as Vector2i
-	return v.x >= 0 and v.y >= 0 and v.x < s.x and v.y < s.y and grid[v.y * s.x + v.x] == 0
-
-
-func _exit_tiles(m: Dictionary) -> Array:
-	var out: Array = []
-	for e in m.get("exits", []):
-		for y in range(int(e["at"][1]), int(e["at"][1]) + int(e.get("h", 1))):
-			for x in range(int(e["at"][0]), int(e["at"][0]) + int(e.get("w", 1))):
-				out.append(Vector2i(x, y))
-	return out
+func _on_floor(m: Dictionary, at: Variant) -> bool:
+	return at is Array and (at as Array).size() == 2 and _floor(m).grow(0.5).has_point(Vector2(float(at[0]), float(at[1])))
 
 
 func _battle_steps() -> Array:
@@ -204,35 +193,47 @@ func _battle_steps() -> Array:
 
 
 func test_maps_well_formed() -> void:
-	check(not db.maps.is_empty(), "no maps loaded")
-	check(db.maps.has("millbrook"), "the starting map 'millbrook' is missing")
+	check(not db.maps.is_empty(), "no screens loaded")
+	check(db.maps.has(String(db.world_start.get("map", ""))), "the starting screen is missing")
+	check(_on_floor(db.get_map(db.world_start["map"]), db.world_start["at"]), "the start is off the floor")
+	var cells := {}
 	for mid in db.maps.keys():
 		var m: Dictionary = db.maps[mid]
-		var rows: Array = m["rows"]
-		var s := _rows_size(m)
-		for y in rows.size():
-			check(String(rows[y]).length() == s.x, "map %s row %d has a different width" % [mid, y])
-		var grid := MapGround.static_solid(m)
-		check(_walkable(m, grid, m["spawn"]), "map %s spawn is blocked" % mid)
+		check(Scenery.has_screen_painting(mid), "screen %s has no painting (tools/make_scenes.py)" % mid)
+		check(db.areas.has(m.get("area", "")), "screen %s: area %s has no colour" % [mid, m.get("area", "")])
+		var cell := Vector2i(int(m["grid"][0]), int(m["grid"][1]))
+		check(not cells.has(cell), "screens %s and %s share a map cell" % [mid, cells.get(cell, "")])
+		cells[cell] = mid
+		var fl := _floor(m)
+		check(fl.position.y >= 600 and fl.end.y <= 800, "screen %s: floor must stay between y 600 and 800 (above the HUD)" % mid)
 		for n in m.get("npcs", []):
-			check(_walkable(m, grid, n["at"]), "map %s: NPC %s stands on a blocked tile" % [mid, n.get("speaker", n.get("name", "?"))])
+			check(_on_floor(m, n["at"]), "screen %s: NPC %s stands off the floor" % [mid, n.get("speaker", n.get("name", "?"))])
 			if n.has("speaker"):
-				check(not db.get_speaker(n["speaker"]).is_empty(), "map %s: unknown speaker %s" % [mid, n["speaker"]])
+				check(not db.get_speaker(n["speaker"]).is_empty(), "screen %s: unknown speaker %s" % [mid, n["speaker"]])
 			for q in n.get("requires", []) + n.get("unless", []):
-				check(not db.get_quest(q).is_empty(), "map %s: NPC references unknown quest %s" % [mid, q])
-		for r in m.get("roamers", []):
-			check(db.enemies.has(r["enemy"]), "map %s: unknown roamer enemy %s" % [mid, r["enemy"]])
-			check(_walkable(m, grid, r["at"]), "map %s: roamer %s starts on a blocked tile" % [mid, r["enemy"]])
+				check(not db.get_quest(q).is_empty(), "screen %s: NPC references unknown quest %s" % [mid, q])
+		for f in m.get("foes", []):
+			check(db.enemies.has(f["enemy"]), "screen %s: unknown foe %s" % [mid, f["enemy"]])
+			check(_on_floor(m, f["at"]), "screen %s: foe %s stands off the floor" % [mid, f["enemy"]])
+		var sides := {}
 		for e in m.get("exits", []):
-			check(db.maps.has(e["to"]), "map %s: exit to unknown map %s" % [mid, e["to"]])
+			check(db.maps.has(e["to"]), "screen %s: exit to unknown screen %s" % [mid, e["to"]])
+			check(e["side"] in ["left", "right", "door"], "screen %s: exit side %s" % [mid, e["side"]])
+			if e["side"] != "door":
+				check(not sides.has(e["side"]), "screen %s has two %s exits" % [mid, e["side"]])
+				sides[e["side"]] = true
+			else:
+				var r: Array = e["rect"]
+				var foot := Vector2(float(r[0]) + float(r[2]) / 2.0, float(r[1]) + float(r[3]))
+				check(foot.y >= fl.position.y - 40 and foot.y <= fl.end.y and foot.x >= fl.position.x - 40 and foot.x <= fl.end.x + 40,
+					"screen %s: door to %s cannot be reached from the floor" % [mid, e["to"]])
 			for q in e.get("requires", []):
-				check(not db.get_quest(q).is_empty(), "map %s: exit requires unknown quest %s" % [mid, q])
+				check(not db.get_quest(q).is_empty(), "screen %s: exit requires unknown quest %s" % [mid, q])
 			if db.maps.has(e["to"]):
 				var to: Dictionary = db.maps[e["to"]]
-				var arrive: Array = e.get("arrive", to["spawn"])
-				check(_walkable(to, MapGround.static_solid(to), arrive), "exit %s -> %s arrives on a blocked tile" % [mid, e["to"]])
-				check(not _exit_tiles(to).has(Vector2i(int(arrive[0]), int(arrive[1]))),
-					"exit %s -> %s arrives on an exit tile (would bounce back)" % [mid, e["to"]])
+				check(_on_floor(to, e.get("arrive", [])), "exit %s -> %s arrives off the floor" % [mid, e["to"]])
+				var back: Array = to.get("exits", []).filter(func(x): return x["to"] == mid)
+				check(not back.is_empty(), "exit %s -> %s has no way back" % [mid, e["to"]])
 
 
 func test_battle_steps_placed_on_maps() -> void:
@@ -241,51 +242,28 @@ func test_battle_steps_placed_on_maps() -> void:
 		var where := "%s step %d" % [b["quest"], b["i"]]
 		check(st.has("map") and st.has("at"), "%s has no map/at" % where)
 		if not st.has("map") or not db.maps.has(st["map"]):
-			check(false, "%s is on unknown map %s" % [where, st.get("map", "")])
+			check(false, "%s is on unknown screen %s" % [where, st.get("map", "")])
 			continue
 		var m: Dictionary = db.maps[st["map"]]
-		check(_walkable(m, MapGround.static_solid(m), st["at"]), "%s spot is on a blocked tile" % where)
-		var t := Vector2i(int(st["at"][0]), int(st["at"][1]))
-		check(not _exit_tiles(m).has(t), "%s spot is on an exit" % where)
+		check(_on_floor(m, st["at"]), "%s spot is off the floor" % where)
+		check(st.get("scene", "") == st["map"], "%s: fight it on its own screen's painting (scene = map)" % where)
+		var at := Vector2(float(st["at"][0]), float(st["at"][1]))
 		for n in m.get("npcs", []):
-			check(Vector2i(int(n["at"][0]), int(n["at"][1])) != t, "%s spot is on an NPC" % where)
+			check(at.distance_to(Vector2(float(n["at"][0]), float(n["at"][1]))) > 90, "%s spot stands on an NPC" % where)
 
 
-## Every NPC, battle spot and exit can be walked to from the map's spawn, even with every NPC and spot standing.
+## Every screen can be reached from the start by walking through exits (ignoring quest gates).
 func test_maps_reachable() -> void:
+	var seen := {String(db.world_start["map"]): true}
+	var queue: Array = seen.keys()
+	while not queue.is_empty():
+		var mid: String = queue.pop_back()
+		for e in db.maps[mid].get("exits", []):
+			if not seen.has(e["to"]):
+				seen[e["to"]] = true
+				queue.append(e["to"])
 	for mid in db.maps.keys():
-		var m: Dictionary = db.maps[mid]
-		var s := _rows_size(m)
-		var grid := MapGround.static_solid(m)
-		var targets: Array = []
-		for n in m.get("npcs", []):
-			targets.append([Vector2i(int(n["at"][0]), int(n["at"][1])), "NPC " + n.get("speaker", n.get("name", "?"))])
-		for b in _battle_steps():
-			if b["step"].get("map", "") == mid:
-				targets.append([Vector2i(int(b["step"]["at"][0]), int(b["step"]["at"][1])), "spot %s/%d" % [b["quest"], b["i"]]])
-		for tg in targets:
-			grid[tg[0].y * s.x + tg[0].x] = 1
-		var seen := {}
-		var spawn := Vector2i(int(m["spawn"][0]), int(m["spawn"][1]))
-		var queue: Array = [spawn]
-		seen[spawn] = true
-		while not queue.is_empty():
-			var p: Vector2i = queue.pop_back()
-			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-				var n: Vector2i = p + d
-				if not seen.has(n) and _walkable(m, grid, n):
-					seen[n] = true
-					queue.append(n)
-		for tg in targets:
-			var ok := false
-			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-				if seen.has(tg[0] + d):
-					ok = true
-			check(ok, "map %s: %s cannot be reached from the spawn" % [mid, tg[1]])
-		for t in _exit_tiles(m):
-			check(seen.has(t), "map %s: exit tile %s cannot be reached from the spawn" % [mid, str(t)])
-		for r in m.get("roamers", []):
-			check(seen.has(Vector2i(int(r["at"][0]), int(r["at"][1]))), "map %s: roamer %s is walled off" % [mid, r["enemy"]])
+		check(seen.has(mid), "screen %s cannot be reached from the start" % mid)
 
 
 ## Plays the whole chapter through the data API and checks that, at every step, the world offers a way to do it:

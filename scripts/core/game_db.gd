@@ -17,9 +17,11 @@ var story: Dictionary = {}
 ## Flattened quest list in story order: each quest dict gets "zone_id", "zone_name", "chapter_id".
 var quests: Array = []
 var _quest_index: Dictionary = {}
-## Overworld maps (data/maps.json): map_id -> map dict. Tile size in pixels.
+## Exploration screens (data/maps.json, written by tools/build_world.py): screen id -> screen dict.
 var maps: Dictionary = {}
-var tile_size: int = 48
+## Where a new game starts ({map, at}) and each area's colour for the map view.
+var world_start: Dictionary = {"map": "abbey_yard", "at": [560, 720]}
+var areas: Dictionary = {}
 
 
 static func get_db() -> GameDB:
@@ -56,8 +58,9 @@ func load_all(dir: String) -> void:
 				quests.append(q)
 	var mp: Variant = _load_json(dir + "/maps.json")
 	if mp is Dictionary:
-		tile_size = int(mp.get("tile", 48))
 		maps = mp.get("maps", {})
+		world_start = mp.get("start", world_start)
+		areas = mp.get("areas", {})
 		for key in maps.keys():
 			maps[key]["id"] = key
 

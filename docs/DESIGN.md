@@ -210,23 +210,30 @@ All story content is in `data/story.json`: speakers (name, color) and chapters �
   a battle at its spot on the map, and the dialogue, choice and reward after a battle as soon as you are back on the map.
   The Journal's Quests tab is the quest log (status, giver, level, and what to do next).
 
-### Chapter 1: Ash and Harvest (levels 1–10)
-An original story in a classic "first zone" shape: a quiet farm valley, small vermin, bandits, then something darker underneath.
+### Chapter 1: Lights on the Rocks (levels 1–10)
+An original story in a classic "first zone" shape: a quiet abbey and a harbour town, small vermin, bandits, then
+something darker underneath. The villains are the Red Lanterns, wreckers who hang red lanterns on the rocks off Gull
+Point so ships steer onto them, and behind them the Ashen Choir (the teaser for Chapter 2).
 
-**Thornvale (L1–5).** Ashford Priory and the harbour town of Millbrook, kept by the Vale Wardens.
-1. *Trouble at the Priory*: Burrowkin (small tunnel critters) are stealing lamp oil. 2. *The Dig Site*. 3. *Into the
-Hollowdeep*: the Tunnel-boss says grey-robes are singing under the old stones, driving the Burrowkin up toward the light.
-4. *Report to Millbrook*: Reeve Maren Ashby has her own trouble: the Red Lantern gang is robbing the east road.
-5. **Branch A**: *Seed for the Spring*: get farmer Oswin Tull's seed grain back from a Red Lantern Captain (reward: the
-Captain's mace). **Branch B**: *Bounty: Two-Knife Jory*: hunt down the gang's lieutenant, then **choose**: bring him in alive
-or collect the bounty. 6. *The Road to the Dustreach*: the grain shipments have stopped; the dialogue changes with which
-branches you did.
+**Saint Ivo's and Millbrook (L1–4).** You start at Saint Ivo's Abbey on the cliffs above Millbrook.
+1. *Something in the Cellar* (Prior Benet): a burrowkin drinking the lamp oil, wearing red glass beads. 2. *Wolves at the
+Wall* (Sister Wenna): wolves through a burrowkin tunnel under the garden wall. 3. *A Letter for the Reeve*: Reeve Maren
+Holt in the market square; three ships wrecked off Gull Point. 4. *Copperhollow*: the burrowkin Tunnel-boss in the mine,
+hoarding oil and red lantern panes. 5. *Lights on the Rocks* (Harbourmaster Pell): the lighthouse is dark and its keeper
+missing; a Red Lantern lookout below it.
 
-**The Dustreach (L5–10).** Dry farmland to the east, where the harvest failed.
-7. *Greyfield*: help Edda Marsh against dust jackals. 8. *Things in the Wheat*: blighted scarecrows walking at night (weak to
-holy). 9. *Hungry Men*: the "raiders" are a starving family; **choose** to let Cael Callow go with grain or hand him to the
-Wardens. 10. *The Sunken Hollow*: a stone golem and the Ashen Choir (the grey-robes). 11. *The Maddened Beast* (optional:
-a dire bear, rewards a trinket) and *The Cinder Magus*. 12. *The Choir Crypt*: the Grave Warden, the end of Chapter 1.
+**Thornfield and Lantern Wood (L4–6).** 6. **Branch A**: *The Stolen Grain* (Oswin Tull): a Red Lantern and their
+captain robbing Tull Farm (reward: the captain's mace). **Branch B**: *Bounty: Two-Knife Jory* (Sergeant Hale): **choose**
+to bring him in alive or collect the bounty. 7. *Two Farms, One Fence* (Hester Ashby, needs either branch): jackals in the
+pumpkins, then **choose**: talk Oswin round, or help Tamsin and Rob elope to Millbrook (they then live in the market
+square). 8. *Things in the Straw*: walking scarecrows with grey ash inside (weak to holy). 9. *Hungry Men* (Edda Marsh):
+a starving gleaner turned robber; **choose** to let him go or hand him to the Reeve.
+
+**The Wild Coast (L7–9).** 10. *The Wreckers' Camp*: break up the Red Lantern camp; a chart of the false lights and the
+Hold under Gull Point. 11. *Old Scar* (optional: a maddened bear, rewards a trinket). 12. *The Keeper in the Cave*: a
+sea-worn stone guardian and a Choir initiate; free Keeper Corrie, who relights the lamp. 13. *The Lamplighter*: Captain
+Sable Venn's Hold; the Lamplighter (the Cinder Magus), then the Grave Warden the Choir woke from a wreck; **choose** to
+hand Venn to the Reeve or let her sail away. End of Chapter 1.
 
 ## 11. Data model
 ```
@@ -249,48 +256,51 @@ Fighter      runtime battle copy: hp, resource, charges, momentum, statuses[], c
 ```
 
 ## 12. The world and the look
-**Look.** A storybook ink-and-watercolour style: parchment panels, wooden buttons, terracotta and gold ink, Cinzel for
-titles and Alegreya for text, and a paper-grain overlay on every screen. Everything is drawn in code (`scripts/ui/ink.gd`,
-`map_ground.gd`, `prop.gd`), with wobbly ink outlines over flat washes, so it can be swapped for painted art later
-without changing the game logic.
+**Look.** Style B, Oil Painting (docs/ART.md): painted SVG scenes and figures, parchment panels, iron-and-gilt bars,
+Cinzel for titles and Alegreya for text, and a paper-grain overlay on every screen.
 
-**Overworld.** A 3/4 top-down view, 48-pixel tiles. Eight maps in `data/maps.json`:
+**Exploring.** Side-on painted screens, like the towns of classic browser duel games: each screen is one painting
+(1280 x 900, `art/scenes/`, painted by `tools/make_scenes.py`) with a floor band the characters walk on, nearer ones
+drawn a little bigger. Click to walk; click someone to walk over and talk; click a foe to walk over and fight; walk off a
+side edge or click a labelled door, track or stair to change screens. Nineteen screens in six areas, laid out in
+`tools/build_world.py` (which writes `data/maps.json`):
 
-| Map | Zone | What happens there |
+| Area | Screens | What happens there |
 |---|---|---|
-| Ashford Priory | Thornvale | Up the west road from Millbrook. Brother Benet, the first Burrowkin thief; Hale waits here after the first quest |
-| The Old Quarry | Thornvale | The Burrowkin dig site |
-| The Hollowdeep | Thornvale | Dark tunnels lit by candles; the Tunnel-boss |
-| Millbrook | Thornvale | The harbour town on three terraces: Reeve Maren's hall, the chapel and farmer Tull's barley above; the market in the middle; the quay, piers, the Crooked Kettle and the tidal mill below. The game starts on the quay, where Hale recruits you; he goes up to the Priory after the first quest and comes back after *Report to Millbrook* |
-| Lantern Wood | Thornvale | The Red Lantern camp across the river |
-| Greyfield Steading | The Dustreach | Edda Marsh's farm, the windmill, the wheat where things walk at night |
-| Sunken Hollow | The Dustreach | Ruins; the stairs down to the crypt |
-| The Choir Crypt | The Dustreach | Dark crypt; the Cinder Magus and the Grave Warden |
+| Saint Ivo's Abbey | Abbey Garden, Saint Ivo's Abbey (the yard, where you start), Abbey Cellar | Prior Benet, Sister Wenna (heals), the first burrowkin |
+| Millbrook | Millbrook Gate, Market Square, Millbrook Quay, The Crooked Kettle (inn) | Sergeant Hale, Reeve Maren, Harbourmaster Pell, Dobbs the innkeeper (rest) |
+| Copperhollow | Copperhollow (the mine mouth), the Gallery, the Deep Vein | Roaming wolves and burrowkin; the Tunnel-boss |
+| Thornfield | Thornfield Lane, Tull Farm, Ashby Orchard | Oswin Tull, Hester Ashby, Tamsin and Rob; jackals and scarecrows |
+| Lantern Wood | Lantern Wood, The Wreckers' Camp, Old Scar's Den | Jory, the gleaner, the camp, the bear |
+| Gull Point | Gull Point (the lighthouse), The Sea Cave, The Wreckers' Hold | The lookout, Keeper Corrie, Captain Venn |
 
-- **Ground** is ASCII rows (legend in the file): grass, flowers, bracken, path, cobbles, sand, wheat, dry grass, water,
-  bridges, cliffs, trees, cypresses, bushes, cave and crypt floors and walls, and for the harbour: sea, quay, piers,
-  terrace walls and stairs. Trees, buildings and other objects are
-  y-sorted props, so you walk behind a house and in front of it.
-- **People** (`npcs`) can depend on the story: `requires` / `unless` (quests) and `if_flag`, so Hale moves from the Priory to
-  Millbrook, and Cael only appears at the steading if you spared him.
-- **Exits** link maps and can be gated by quests, with a line that explains why the way is closed.
+- **A screen** (`data/maps.json`): `name`, `area`, story `zone`, `grid` (its cell on the map), `floor` [x0, y0, x1, y1],
+  `exits` (`left` / `right` edges, or a `door` rectangle; `requires` quests and a `locked` line; `arrive` is filled in by
+  the builder from the way back), `npcs` (`speaker` or a bystander `name`, `at`, `facing`, `look`, `chatter`, `heals`,
+  `requires` / `unless` / `if_flag`), and roaming `foes` (`enemy`, `level`, `at`, `wander`, `respawn` seconds).
+- **People** can depend on the story: Keeper Corrie is back at his lighthouse once freed; Tamsin and Rob live in the
+  market square if they eloped.
 - **Story routing:** each quest step has an owner. Dialogue step 0 belongs to the quest giver; a step can name another
-  `npc`, or `"@spot"` (it plays when you confront the next battle's foe at its spot). Battle steps have `map`, `at` (the
-  tile) and `where` (for the objective text). Steps after a battle play on their own when you return to the map.
-- **Markers and objectives:** gold **!** for a new quest, silver **?** to continue one, a red ring with crossed swords for the
-  next story battle. The tracker on the HUD lists up to three objectives ("Talk to Reeve Maren Ashby in Millbrook.",
-  "Face Two-Knife Jory at the camp's edge (Lantern Wood).").
-- **Dark maps** (the Hollowdeep, the Choir Crypt) are tinted down and lit by candles, lanterns and the player's own light.
-- **Battles** use a painted backdrop chosen by the quest step or the map (meadow, town (the Millbrook harbour), forest,
-  cave, fields, ruins, crypt; see docs/ART.md). After a battle, **Continue** takes you back to where you stood; after a loss you can **Retry**, and roaming foes
-  leave you alone for a few seconds.
+  `npc`, or `"@spot"` (it plays when you confront the next battle's foe). Battle steps have `map` (the screen), `at`
+  (where the foe stands) and `where` (for the objective text), and are fought on that screen's own painting. Steps after
+  a battle play on their own when you are back.
+- **Markers:** gold **!** for a new quest, silver **?** to continue one, crossed swords over the foe of a story battle.
+  Everyone has a name label under their feet; roaming foes show theirs in red with their level.
+- **Health and mana** carry over between fights and come back from empty to full in about a minute out of combat; the
+  healer and the inn refill them at once. Losing leaves you at a quarter of your health; Retry restarts the fight from
+  where it began. Rage always starts empty. Beaten roaming foes come back after their `respawn` time.
+- **The bar** along the bottom: your portrait (your own figure), level badge, name, health, mana and experience, the
+  screen's name, the current objective, credits and potions, and round buttons for Character (`T`, with a gold dot when
+  there are points to spend), Journal (`J`), Map (`M`) and Menu (`Esc`).
+- **Battles** use the painting of the screen the fight is on (or, for older content, one of the seven battle backdrops,
+  see docs/ART.md). After a battle, **Continue** takes you back to where you stood.
 - **The Journal** (`J`) replaces the old camp screen: Quests, Character, Talents, Equipment and Abilities. In battle the
   **Spellbook** (`K`) shows your abilities and talents read-only.
 - **Character & talents** (`T`): stats on the left (with gear bonuses in green and + buttons for attribute points), the
   character large in the centre, the talent tree on the right as icon nodes in tiers with connecting lines and rank
   badges ("2/3", "MAX"). Editable on the map, view only in battle (the battle waits while it is open).
-- **Map** (`M`): the Area tab draws the current map with you, people with quests, story battles, roaming foes and the
-  exits (greyed while closed); the Region tab lays out every map from the directions of its exits.
+- **Map** (`M`): every screen as a card on a grid, coloured by area and joined where you can walk between them, with
+  where you are, quest markers, story fights, roaming foes and the paths still closed.
 - **Battle screen:** nameplates in the top corners (level badge, health, resource, statuses; the enemy's next move),
   the round number and whose turn it is between them, fighters at about twice the paper doll's size, then a description
   strip and the action bar: the chronicle (combat log) on the left, the basic attack as one big button, the other actions
