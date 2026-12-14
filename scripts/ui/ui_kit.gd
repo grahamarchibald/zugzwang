@@ -30,9 +30,9 @@ const STAT_INFO := {
 const PAPER_SHADER := """
 shader_type canvas_item;
 render_mode blend_mul;
-uniform float grain = 0.10;
-uniform float wash = 0.07;
-uniform float vignette = 0.42;
+uniform float grain = 0.035;
+uniform float wash = 0.025;
+uniform float vignette = 0.3;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
 	vec2 i = floor(p);

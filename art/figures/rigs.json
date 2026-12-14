@@ -1408,6 +1408,19 @@
     ]
    ]
   ],
+  "#cdbf9e": [
+   "body",
+   []
+  ],
+  "#b8ac8e": [
+   "body",
+   [
+    [
+     "#000000",
+     0.1
+    ]
+   ]
+  ],
   "#553b26": [
    "body",
    [
@@ -1765,6 +1778,103 @@
     [
      "#000000",
      0.45
+    ]
+   ]
+  ],
+  "#59575a": [
+   "body",
+   [
+    [
+     "#121830",
+     0.62
+    ]
+   ]
+  ],
+  "#dcc79f": [
+   "body",
+   [
+    [
+     "#ffd9a0",
+     0.3
+    ]
+   ]
+  ],
+  "#c2c2bb": [
+   "body",
+   [
+    [
+     "#a9c8ff",
+     0.3
+    ]
+   ]
+  ],
+  "#48433d": [
+   "body",
+   [
+    [
+     "#0a0810",
+     0.68
+    ]
+   ]
+  ],
+  "#716957": [
+   "body",
+   [
+    [
+     "#000000",
+     0.45
+    ]
+   ]
+  ],
+  "#515054": [
+   "body",
+   [
+    [
+     "#000000",
+     0.1
+    ],
+    [
+     "#121830",
+     0.62
+    ]
+   ]
+  ],
+  "#cdba93": [
+   "body",
+   [
+    [
+     "#000000",
+     0.1
+    ],
+    [
+     "#ffd9a0",
+     0.3
+    ]
+   ]
+  ],
+  "#b3b4b0": [
+   "body",
+   [
+    [
+     "#000000",
+     0.1
+    ],
+    [
+     "#a9c8ff",
+     0.3
+    ]
+   ]
+  ],
+  "#423c38": [
+   "body",
+   [
+    [
+     "#000000",
+     0.1
+    ],
+    [
+     "#0a0810",
+     0.68
     ]
    ]
   ],
@@ -2660,6 +2770,54 @@
     -25
    ]
   },
+  "humanoid/torso_homespun": {
+   "origin": [
+    -31,
+    -107
+   ]
+  },
+  "humanoid/tabard_homespun": {
+   "origin": [
+    -23,
+    -3
+   ]
+  },
+  "humanoid/thigh_homespun": {
+   "origin": [
+    -17,
+    -12
+   ]
+  },
+  "humanoid/shin_homespun": {
+   "origin": [
+    -15,
+    -3
+   ]
+  },
+  "humanoid/boot_homespun": {
+   "origin": [
+    -15,
+    -7
+   ]
+  },
+  "humanoid/upper_homespun": {
+   "origin": [
+    -16,
+    -9
+   ]
+  },
+  "humanoid/fore_homespun": {
+   "origin": [
+    -13,
+    -5
+   ]
+  },
+  "humanoid/hand_homespun": {
+   "origin": [
+    -13,
+    -4
+   ]
+  },
   "humanoid/head": {
    "origin": [
     -21,
@@ -2730,6 +2888,18 @@
    "origin": [
     -13,
     -77
+   ]
+  },
+  "humanoid/weapon_training_sword": {
+   "origin": [
+    -17,
+    -121
+   ]
+  },
+  "humanoid/weapon_branch": {
+   "origin": [
+    -7,
+    -89
    ]
   },
   "humanoid/weapon_dagger": {

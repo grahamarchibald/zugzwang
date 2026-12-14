@@ -4,7 +4,14 @@ extends TestCase
 
 func test_create_has_starting_kit() -> void:
 	var c := CharacterData.create("Ana", "warrior")
-	check_eq(c.equipped["main_hand"], "worn_longsword", "starting weapon")
+	check_eq(c.equipped["main_hand"], "training_sword", "starting weapon: a wooden practice sword")
+	check_eq(c.equipped["armor"], "homespun_clothes", "starting clothes")
+	check_eq(c.equipped["off_hand"], "", "no shield yet")
+	check_eq(CharacterData.create("Ana", "paladin").equipped["main_hand"], "knotted_club", "paladin starts with a club")
+	var m := CharacterData.create("Ana", "mage")
+	check_eq(m.equipped["main_hand"], "crooked_branch", "mage starts with a branch")
+	check_eq(m.doll_appearance()["main"], "branch", "the branch shows on the figure")
+	check_eq(m.doll_appearance()["armor"], "homespun", "homespun clothes show on the figure")
 	check_eq(int(c.inventory.get("health_potion", 0)), 3, "starting potions")
 	check(c.known_skills().has("charge") and c.known_skills().has("heavy_blow"), "level 1 kit")
 	check(not c.known_skills().has("rend"), "rend unlocks at 2")
@@ -72,8 +79,28 @@ func test_equipment_rules() -> void:
 	c.level = 6
 	check(c.equip("magus_staff"), "equip after level")
 	check_eq(c.equipped["main_hand"], "magus_staff", "equipped")
-	check_eq(int(c.inventory.get("apprentice_staff", 0)), 1, "old weapon returned to bag")
+	check_eq(int(c.inventory.get("crooked_branch", 0)), 1, "old weapon returned to bag")
 	check(c.unequip("trinket") == false, "nothing to unequip")
+
+
+func test_class_rewards_from_early_quests() -> void:
+	for cid in ["warrior", "paladin", "mage"]:
+		var c := CharacterData.create("Ana", cid)
+		var got: Array = []
+		for qid in ["q_wolves", "q_letter", "q_copper"]:
+			var q: Dictionary = c.db().get_quest(qid)
+			c.quest_steps[qid] = q["steps"].size() - 1
+			got.append_array(c.claim_reward(qid)["loot"])
+		check_eq(got.size(), 3, "%s gets an off-hand, armour and a weapon from the first quests" % cid)
+		for item_id in got:
+			check(c.equipped.values().has(item_id), "%s wears %s straight away" % [cid, item_id])
+		check(int(c.inventory.get("homespun_clothes", 0)) == 1, "%s keeps the old clothes in the bag" % cid)
+		var shown := 0
+		for z in c.db().story.get("chapters", [{}])[0].get("zones", []):
+			for q in z["quests"]:
+				if q["id"] == "q_copper":
+					shown = c.visible_lines(q["steps"][-2]["lines"]).size()
+		check_eq(shown, 3, "%s sees only their own line about the hoard" % cid)
 
 
 func test_battle_rewards() -> void:

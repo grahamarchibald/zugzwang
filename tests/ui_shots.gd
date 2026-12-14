@@ -43,6 +43,12 @@ func _run() -> void:
 	var c := CharacterData.create("Aldric", cid)
 	c.level = 6
 	c.auto_allocate()
+	# Mid-chapter kit rather than the homespun starting clothes.
+	var kit: Dictionary = {"warrior": ["golemstone_plate", "ironbark_blade", "iron_shield"],
+		"paladin": ["golemstone_plate", "captains_mace", "iron_shield"], "mage": ["acolyte_robe", "magus_staff", "bog_orb"]}
+	for item_id: String in kit.get(cid, []):
+		c.add_item(item_id)
+		c.equip(item_id)
 	c.appearance = {"skin": "#c99872", "hair": "#a0622c"}
 	# Spend a few talent points so the tree shows learned, partial and open nodes.
 	for i in 3:

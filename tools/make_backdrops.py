@@ -138,8 +138,16 @@ def sky(c, stops, y1):
     c.lin(rect(-10, -10, W + 20, y1 + 10), [(o, col, 1) for o, col in stops])
 
 
+# How much loose brushwork texture to lay down (0.15: a cleaner, smoother finish). Strokes at alpha >= 0.3 draw
+# things (wheat, moss, bark, scree) rather than texture and are left alone.
+CLEAN = {"count": 0.45, "alpha": 0.5}
+
+
 def brush(c, rng, clip_d, box, cols, n, width=(6, 18), length=(60, 200), alpha=0.08, angle=0.0, bend=0.15):
     """Oil-paint texture: translucent brush strokes in nearby colours, optionally clipped to a shape."""
+    if alpha < 0.3:
+        n = max(1, int(n * CLEAN["count"]))
+        alpha *= CLEAN["alpha"]
     x0, y0, x1, y1 = box
     per = {}
     widths = [width[0], (width[0] + width[1]) / 2, width[1]]

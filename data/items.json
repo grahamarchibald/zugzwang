@@ -8,6 +8,57 @@
     "classes": [],
     "desc": "Restores 35% of max HP in battle."
   },
+  "training_sword": {
+    "name": "Wooden Training Sword",
+    "slot": "main_hand",
+    "type": "training_sword",
+    "rarity": "common",
+    "level": 1,
+    "classes": [
+      "warrior",
+      "paladin"
+    ],
+    "damage": 6,
+    "scaling": "might",
+    "stats": {},
+    "color": "#a27a4c",
+    "desc": "Splintered practice wood from the Abbey's yard."
+  },
+  "knotted_club": {
+    "name": "Knotted Club",
+    "slot": "main_hand",
+    "type": "club",
+    "rarity": "common",
+    "level": 1,
+    "classes": [
+      "warrior",
+      "paladin"
+    ],
+    "damage": 6,
+    "scaling": "might",
+    "stats": {
+      "focus": 1
+    },
+    "color": "#5a3b24",
+    "desc": "A length of blackthorn, still with its knots."
+  },
+  "crooked_branch": {
+    "name": "Crooked Branch",
+    "slot": "main_hand",
+    "type": "branch",
+    "rarity": "common",
+    "level": 1,
+    "classes": [
+      "mage"
+    ],
+    "damage": 4,
+    "scaling": "arcana",
+    "stats": {
+      "arcana": 1
+    },
+    "color": "#5b4029",
+    "desc": "A fallen branch from the Abbey garden. It will do, for now."
+  },
   "worn_longsword": {
     "name": "Worn Longsword",
     "slot": "main_hand",
@@ -254,6 +305,23 @@
       "resource_regen": 2
     },
     "color": "#60c0a0"
+  },
+  "homespun_clothes": {
+    "name": "Homespun Shirt and Britches",
+    "slot": "armor",
+    "type": "homespun",
+    "rarity": "common",
+    "level": 1,
+    "classes": [
+      "warrior",
+      "paladin",
+      "mage"
+    ],
+    "armor": 8,
+    "ward": 6,
+    "stats": {},
+    "color": "#cdbf9e",
+    "desc": "A linen shirt, leather britches and boots that have walked a long way."
   },
   "squires_plate": {
     "name": "Squire's Plate",

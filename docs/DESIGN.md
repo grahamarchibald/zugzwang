@@ -159,11 +159,16 @@ tome = Arcana/Mana), **Armor** (plate: Warrior/Paladin; cloth: Mage; some drops 
 Items have a level requirement, allowed classes, base numbers (damage + scaling stat, armor, ward), stat bonuses and a rarity
 (common / rare / epic). V1 has fixed stats; random bonus stats come later.
 
+**Humble beginnings.** Every hero starts in homespun clothes (a linen shirt, leather britches and boots) with a Wooden
+Training Sword (Warrior), a Knotted Club (Paladin) or a Crooked Branch (Mage), and no off-hand. The first quests fit
+them out: *Wolves at the Wall* gives a wooden shield or a novice's tome, *A Letter for the Reeve* a squire's harness or
+apprentice robes, and *Copperhollow* a real weapon (longsword, mace or staff) from the Tunnel-boss's hoard.
+
 **Figures:** characters are cutout rigs of SVG parts (`scripts/ui/art_figure.gd`, parts from `tools/make_art.py`, see
 docs/ART.md): thighs, shins, boots, torso, tabard, cape, head, hair, headgear, upper arms, forearms, hands, pauldron, a
 weapon and an off-hand, each with its own joint, so attacks swing the arm and gear is visible. The look comes from
 gear (`CharacterData.doll_appearance()`): armor type and color, a helm chosen by armor type, the weapon shape (sword, mace, club,
-dagger, scythe, staff, wand), the off-hand (shield, tome, dagger), plus skin and hair picked at character creation.
+dagger, scythe, staff, wand, and the wooden training sword and branch), the off-hand (shield, tome, dagger), plus skin and hair picked at character creation.
 Parts are recoloured per character (skin, hair, armour, trim, weapon and off-hand colours). Humanoid enemies give an
 `appearance` block in `enemies.json` and use the same rig; creatures name a `rig` (wolf, jackal, bear, golem, warden,
 burrowkin, scarecrow) and are recoloured from their `color`. The overworld shows creatures with the same figures.
@@ -201,7 +206,8 @@ plays every enemy against every class to check that intents are honest.
 ## 10. Story
 All story content is in `data/story.json`: speakers (name, color) and chapters → zones → quests → steps.
 - **Step types:** `dialogue` (lines from speakers), `battle` (enemy + level), `choice` (options that set flags, give credits and
-  have follow-up lines), `reward` (XP, credits, items, optional flag).
+  have follow-up lines), `reward` (XP, credits, items, `class_items` per class, optional flag). A dialogue line can carry `if_class` (a list of
+  classes) or `if_flag` / `unless_flag`.
 - **Unlocking:** `requires` (all of these quests done) or `requires_any` (at least one). Branches are two quests that share
   a prerequisite and both unlock the next quest; you can do either or both.
 - **Flags:** choices and rewards set flags; any line can have `if_flag` / `unless_flag`, so later dialogue remembers what you did.
@@ -249,7 +255,7 @@ EnemyDef     { name, level, shape, color, appearance?{}, weak_to?{}, hp, stats�
                phases[], xp, credits, loot[] }
 QuestDef     { id, name, giver, level, summary, requires[], requires_any[], branch?, steps[] }
 StepDef      dialogue{lines[{speaker,text,if_flag?,unless_flag?}]} | battle{enemy,level,intro} |
-             choice{prompt,options[{text,set_flag?,credits?,lines[]}]} | reward{xp,credits,items[],set_flag?}
+             choice{prompt,options[{text,set_flag?,credits?,lines[]}]} | reward{xp,credits,items[],class_items{class:[]}?,set_flag?}
 Character    { name, class_id, level, xp, credits, stat_alloc{}, talents{}, equipped{}, inventory{}, victories{},
                quest_steps{}, quests_done[], flags{}, appearance{skin,hair} }
 Fighter      runtime battle copy: hp, resource, charges, momentum, statuses[], cooldowns{}, casting{}

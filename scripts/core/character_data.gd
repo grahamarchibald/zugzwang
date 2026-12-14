@@ -383,7 +383,7 @@ func to_fighter(p_team: int = 0, fighter_id: String = "p1") -> Fighter:
 ## Paper-doll description built from class, customisation and equipped gear (see ArtFigure).
 func doll_appearance() -> Dictionary:
 	var look := {"skin": appearance.get("skin", "#e8c39e"), "hair": appearance.get("hair", "#5a3a22"),
-		"armor": "cloth", "body": class_def().get("color", "#888888"), "trim": "#d0c080",
+		"armor": "homespun", "body": "#cdbf9e", "trim": "#d0c080",
 		"helm": "none", "main": "none", "main_color": "#c0c0c0", "off": "none", "off_color": "#7a5530"}
 	var armor := db().get_item(equipped.get("armor", ""))
 	if not armor.is_empty():
@@ -478,6 +478,8 @@ func visible_lines(lines: Array) -> Array:
 			continue
 		if line.has("unless_flag") and has_flag(line["unless_flag"]):
 			continue
+		if line.has("if_class") and not class_id in line["if_class"]:
+			continue
 		var l: Dictionary = line.duplicate()
 		l["text"] = String(line.get("text", "")).replace("{name}", char_name).replace("{class}", class_def().get("name", ""))
 		out.append(l)
@@ -506,6 +508,12 @@ func claim_reward(quest_id: String) -> Dictionary:
 	for item_id in step.get("items", []):
 		add_item(item_id)
 		result["loot"].append(item_id)
+	# Kit handed to you for your class is put on straight away (what it replaces goes to the bag).
+	for item_id in step.get("class_items", {}).get(class_id, []):
+		add_item(item_id)
+		result["loot"].append(item_id)
+		if can_equip(item_id)["ok"]:
+			equip(item_id)
 	if step.has("set_flag"):
 		flags[step["set_flag"]] = true
 	result["levels_gained"] = add_xp(result["xp"])

@@ -199,7 +199,7 @@ class Svg:
         else:
             stops = [(0, m.mix(HI, 0.3)), (0.35, m), (0.82, deep), (0.95, m.mix(RIM, 0.3)), (1, deep)]
         out = ['<g><path d="%s" fill="url(#%s)"/>' % (d, self.grad([(o, c, 1) for o, c in stops], axis))]
-        over = self.grad([(0, HI, 0.14), (0.5, HI, 0.0), (1, SH, 0.38)], "h")
+        over = self.grad([(0, HI, 0.12), (0.5, HI, 0.0), (1, SH, 0.28)], "h")
         out.append('<path d="%s" fill="url(#%s)"/>' % (d, over))
         if kind == "fur":
             out.append(self._strokes(d, m.mix(HI, 0.35)))
@@ -217,7 +217,7 @@ class Svg:
             x, y = self.rng.uniform(x0, x1), self.rng.uniform(y0, y1)
             ln = self.rng.uniform(4, 9)
             strokes.append("M %.1f %.1f Q %.1f %.1f %.1f %.1f" % (x, y, x - ln * 0.5, y + ln * 0.2, x - ln, y + ln * 0.6))
-        return ('<g clip-path="url(#%s)"><path d="%s" stroke="%s" stroke-width="1.1" stroke-opacity="0.45" fill="none" '
+        return ('<g clip-path="url(#%s)"><path d="%s" stroke="%s" stroke-width="1.1" stroke-opacity="0.3" fill="none" '
                 'stroke-linecap="round"/></g>' % (cid, " ".join(strokes), m.hex))
 
     def line(self, d, m, width, alpha=1.0):
@@ -361,6 +361,37 @@ PARTS["humanoid/fore_cloth"] = [("s", "M -10 0 C -11 16 -13 30 -17 46 L 17 46 C 
 PARTS["humanoid/hand_cloth"] = PARTS["humanoid/hand_leather"]
 PARTS["humanoid/pauldron_cloth"] = [("s", "M -16 -6 C -16 -18 -4 -22 8 -20 C 18 -18 22 -10 20 2 L 14 10 L -12 8 C -16 4 -17 0 -16 -6 Z", TRIM, "v")]
 
+# Homespun (the starting outfit): a loose linen shirt with rolled sleeves, a rope belt, leather britches and boots
+SHIRT = slot("body", "#cdbf9e")
+BRITCHES = fixed("#6e4c30")
+BOOT_HIDE = fixed("#4a3122")
+ROPE = fixed("#a08a5c")
+PARTS["humanoid/torso_homespun"] = [
+    ("s", "M -21 -98 C -28 -84 -28 -56 -24 -34 C -22 -20 -21 -8 -20 0 L 21 0 C 22 -8 25 -20 28 -36 C 32 -60 30 -86 23 -98 "
+          "C 10 -104 -8 -104 -21 -98 Z", SHIRT, "v"),
+    ("s", "M 8 -102 L 20 -100 L 13 -80 Z", SKIN, "v"),
+    ("l", "M 10 -98 L 17 -96 M 11 -92 L 16 -90", ROPE, 1.2),
+    ("l", "M -6 -90 C -8 -70 -6 -50 -4 -30", SHIRT, 1.3),
+    ("s", "M -21 -8 C -4 -5 10 -5 22 -9 L 22 -3 C 10 1 -4 1 -21 -2 Z", ROPE, "h"),
+    ("l", "M 16 -5 C 18 2 17 10 15 16 M 18 -5 C 21 2 21 8 20 14", ROPE, 1.6),
+]
+PARTS["humanoid/tabard_homespun"] = [
+    ("s", "M -19 0 L 21 0 C 22 6 23 11 22 16 C 14 19 8 17 2 14 C -4 17 -12 18 -19 15 C -20 10 -20 5 -19 0 Z",
+     SHIRT.mix("#000000", 0.1), "v"),
+]
+PARTS["humanoid/thigh_homespun"] = [("s", THIGH, BRITCHES, "v"), ("l", "M 6 4 C 8 24 7 44 5 60", BRITCHES, 1.2)]
+PARTS["humanoid/shin_homespun"] = [
+    ("s", SHIN, BRITCHES, "v"),
+    ("s", "M -10 26 C -10 40 -8 50 -7 60 L 7 60 C 8 50 10 40 10 26 Z", BOOT_HIDE, "v"),
+    ("s", "M -12 22 L 12 22 L 12 30 L -12 30 Z", BOOT_HIDE.mix("#ffffff", 0.12), "h"),
+]
+PARTS["humanoid/boot_homespun"] = [("s", "M -9 -4 L 8 -4 C 14 0 23 4 28 10 C 30 14 29 18 26 18 L -10 18 C -12 12 -11 2 -9 -4 Z", BOOT_HIDE, "h"),
+                                   ("s", SOLE, INK, "h")]
+PARTS["humanoid/upper_homespun"] = [("s", "M -11 -2 C -13 18 -12 36 -10 50 L 10 50 C 12 36 13 18 11 -2 C 4 -6 -4 -6 -11 -2 Z", SHIRT, "v")]
+PARTS["humanoid/fore_homespun"] = [("s", "M -7 0 C -7 16 -7 30 -8 46 L 8 46 C 7 30 7 16 7 0 Z", SKIN, "v"),
+                                   ("s", "M -10 -2 C -10 4 -9 8 -9 12 L 9 12 C 9 8 10 4 10 -2 Z", SHIRT, "h")]
+PARTS["humanoid/hand_homespun"] = PARTS["humanoid/hand_leather"]
+
 # Head, hair and headgear
 PARTS["humanoid/head"] = [
     ("s", "M -8 6 L 8 6 L 9 -14 L -7 -14 Z", SKIN, "v"),
@@ -424,9 +455,30 @@ PARTS["humanoid/weapon_mace"] = [
     ("s", "M -20 -82 L -8 -86 L -8 -72 Z", MAIN, "v", "metal"), ("s", "M 20 -82 L 8 -86 L 8 -72 Z", MAIN, "v", "metal"),
     ("e", 0, 17, 4, 4, GOLD, "metal"),
 ]
+PALE_WOOD = fixed("#a27a4c")
+CORD = fixed("#8a6a3a")
+BARK = fixed("#7a5636")
+LEAF = fixed("#6f8a3a")
 PARTS["humanoid/weapon_club"] = [
     ("s", "M -4 14 L 4 14 L 8 -58 C 10 -74 -10 -74 -8 -58 Z", WOOD, "v"),
+    ("e", 7, -44, 3.5, 3, WOOD), ("e", -7, -56, 3, 3.5, WOOD),
     ("l", "M -2 -40 L 3 -36 M 1 -56 L 5 -52", WOOD, 1.4),
+    ("s", "M -4 0 L 4 0 L 4 12 L -4 12 Z", CORD, "v"),
+]
+PARTS["humanoid/weapon_training_sword"] = [
+    ("s", "M -5 -12 L -5 -108 C -5 -118 5 -118 5 -108 L 5 -12 Z", PALE_WOOD, "v"),
+    ("l", "M 1 -18 L 1 -104", PALE_WOOD, 1.2),
+    ("s", "M -14 -14 L 14 -14 L 14 -8 L -14 -8 Z", PALE_WOOD.mix("#000000", 0.25), "h"),
+    ("s", "M -3 -8 L 3 -8 L 3 12 L -3 12 Z", CORD, "v"),
+    ("l", "M -3 -4 L 3 -2 M -3 1 L 3 3 M -3 6 L 3 8", CORD, 1.0),
+    ("e", 0, 15, 4, 4, PALE_WOOD.mix("#000000", 0.25)),
+]
+PARTS["humanoid/weapon_branch"] = [
+    ("s", "M -4 14 L 4 14 C 5 -4 3 -20 6 -34 C 8 -46 5 -58 7 -70 L 2 -70 C 0 -58 2 -46 0 -34 C -3 -20 -4 -4 -4 14 Z", BARK, "v"),
+    ("s", "M 3 -38 C 10 -42 15 -48 19 -58 L 16 -59 C 12 -50 7 -45 1 -42 Z", BARK, "v"),
+    ("s", "M 18 -58 C 24 -67 31 -67 31 -62 C 29 -57 23 -55 18 -58 Z", LEAF, "h"),
+    ("s", "M 5 -69 C 2 -79 7 -86 11 -85 C 13 -79 11 -72 5 -69 Z", LEAF, "v"),
+    ("l", "M -1 -10 L 1 -12 M 0 -22 L 2 -23", BARK, 1.0),
 ]
 PARTS["humanoid/weapon_dagger"] = [
     ("s", "M -3 -8 L -3 -46 L 0 -56 L 3 -46 L 3 -8 Z", MAIN, "v", "metal"),

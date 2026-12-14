@@ -66,6 +66,7 @@ func _make_character(cid: String, lvl: int, battles: Array, battle_index: int, w
 		for q in db.quests:
 			if quests_before.has(q["id"]):
 				loot.append_array(q["steps"][-1].get("items", []))
+				loot.append_array(q["steps"][-1].get("class_items", {}).get(cid, []))
 		for item_id in loot:
 			if db.get_item(item_id).get("slot", "") == "consumable":
 				continue

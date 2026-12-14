@@ -18,9 +18,10 @@ follow a coastal-harbour mood: cliff terraces, slate-blue and terracotta roofs, 
 
 `tools/make_art.py` writes every figure part in style B:
 
-- `art/figures/humanoid/`: the shared humanoid rig's parts in three armour types (`*_plate`, `*_leather`, `*_cloth`),
+- `art/figures/humanoid/`: the shared humanoid rig's parts in four outfits (`*_plate`, `*_leather`, `*_cloth`, and
+  `*_homespun`: the starting linen shirt, leather britches and boots),
   the head, hair, headgear (`gear_helm`, `gear_crown_helm`, `gear_hood`, `gear_hat`, `gear_straw`, `gear_scarf`),
-  weapons (`weapon_sword`, `_mace`, `_club`, `_dagger`, `_scythe`, `_staff`, `_wand`) and off-hands (`off_shield`,
+  weapons (`weapon_sword`, `_training_sword`, `_mace`, `_club`, `_dagger`, `_scythe`, `_staff`, `_wand`, `_branch`) and off-hands (`off_shield`,
   `off_tome`, `off_dagger`).
 - `art/figures/<creature>/`: wolf, jackal, bear, golem, warden, burrowkin, scarecrow.
 - `art/figures/rigs.json`: the rigs (joints, rest angles, draw order, which joint swings in an attack) and the recolour
@@ -94,6 +95,10 @@ and the wreckers' Hold.
   a little bigger nearer the front. The world view keeps the bottom of the painting on screen and crops the sky on
   wide or short windows.
 - Battles on a screen use that screen's painting as their backdrop.
+- **Finish.** `CLEAN` in `tools/make_backdrops.py` sets how much loose brushwork the scenes and battle backdrops get
+  (`count` and `alpha` multipliers; strokes at alpha 0.3 or more draw things like wheat and moss and are left alone).
+  Lower it for a smoother, cleaner look; raise it toward 1 for the older, rougher oil texture. The paper grain over
+  every screen is in `UiKit.PAPER_SHADER`.
 
 ## Skill icons
 

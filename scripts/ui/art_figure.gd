@@ -12,8 +12,8 @@ extends Node2D
 ##
 ## Origin = feet. Drawn facing right; set scale.x = -1 to face left. Native height ~125 px for a humanoid.
 ##
-## Humanoid appearance keys: skin, hair, armor (plate|leather|cloth), body, trim,
-##   helm (helm|crown_helm|hood|hat|straw|scarf|bald|none), main (sword|mace|club|dagger|scythe|staff|wand|none),
+## Humanoid appearance keys: skin, hair, armor (plate|leather|cloth|homespun), body, trim,
+##   helm (helm|crown_helm|hood|hat|straw|scarf|bald|none), main (sword|training_sword|mace|club|dagger|scythe|staff|wand|branch|none),
 ##   main_color, main_rarity, off (shield|tome|dagger|none), off_color.
 
 const DATA_PATH := "res://assets/art/figures.json"
@@ -34,7 +34,7 @@ const RIG_INFO := {
 	"scarecrow": {"scale": 0.95, "shadow": 38.0},
 }
 ## Weapon and off-hand angles in the hand (degrees), per item.
-const HOLD_MAIN := {"sword": 109.0, "mace": 105.0, "club": 105.0, "dagger": 150.0, "scythe": 100.0, "staff": 95.0, "wand": 120.0}
+const HOLD_MAIN := {"sword": 109.0, "training_sword": 109.0, "branch": 118.0, "mace": 105.0, "club": 105.0, "dagger": 150.0, "scythe": 100.0, "staff": 95.0, "wand": 120.0}
 const HOLD_OFF := {"shield": 80.0, "tome": 85.0, "dagger": 230.0}
 ## Legacy enemy shapes (data/enemies.json "shape") to rigs, for enemies without a "rig".
 const SHAPE_RIGS := {"beast": "wolf", "golem": "golem", "burrowkin": "burrowkin", "scarecrow": "scarecrow"}
@@ -192,7 +192,7 @@ func _build() -> void:
 ## Which part a humanoid joint shows for this appearance ("" = nothing).
 func _humanoid_part(joint: String) -> String:
 	var armor: String = appearance.get("armor", "cloth")
-	if not armor in ["plate", "leather", "cloth"]:
+	if not armor in ["plate", "leather", "cloth", "homespun"]:
 		armor = "cloth"
 	var helm: String = appearance.get("helm", "none")
 	match joint:

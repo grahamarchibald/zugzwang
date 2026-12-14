@@ -92,7 +92,7 @@ One entry per update, oldest first. Pictures are from the build at that update (
 - Hale waits at the Priory after that first quest and returns to Millbrook after *Report to Millbrook*. The road between
   the two is open from the start.
 
-## 0.15 · Side-on screens and a new Chapter 1
+## 0.15 · Side-on screens and a new Chapter 1 (88b8b0b)
 - Exploring moves from the 3/4 tile maps to side-on painted screens with click-to-walk: 19 screens in six areas
   (Saint Ivo's Abbey, Millbrook, Copperhollow, Thornfield, Lantern Wood, Gull Point), two to four screens each. Walk off
   an edge or click a labelled door to move on. Figures walk with a stride.
@@ -105,3 +105,13 @@ One entry per update, oldest first. Pictures are from the build at that update (
   with the same branches and choices as before. Old saves restart at the Abbey.
 
 <img src="devnotes/15_world.jpg" width="360"> <img src="devnotes/15_map.jpg" width="360">
+
+## 0.16 · Humble beginnings and a cleaner finish
+- Every hero starts in a linen shirt, leather britches and boots, with a wooden training sword (Warrior), a knotted
+  club (Paladin) or a crooked branch (Mage), and no shield or tome.
+- The first quests fit you out, and the kit goes straight on: Sister Wenna gives a shield or a tome, Reeve Maren a
+  squire's harness or robes, and the Tunnel-boss's hoard a real longsword, mace or staff. Each class gets its own lines.
+- Cleaner art: about half the loose brushwork in the scenes and battle backdrops, much less paper grain over the
+  screen, and softer shading on the figures.
+
+<img src="devnotes/16_start.jpg" width="360"> <img src="devnotes/16_heroes.jpg" width="360">

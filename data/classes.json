@@ -86,9 +86,8 @@
     ],
     "finisher": "bladestorm",
     "starting_gear": {
-      "main_hand": "worn_longsword",
-      "off_hand": "wooden_shield",
-      "armor": "squires_plate"
+      "main_hand": "training_sword",
+      "armor": "homespun_clothes"
     },
     "stat_priority": [
       "might",
@@ -184,9 +183,8 @@
     ],
     "finisher": "divine_shield",
     "starting_gear": {
-      "main_hand": "squires_mace",
-      "off_hand": "wooden_shield",
-      "armor": "squires_plate"
+      "main_hand": "knotted_club",
+      "armor": "homespun_clothes"
     },
     "stat_priority": [
       "might",
@@ -292,9 +290,8 @@
     ],
     "finisher": "arcane_surge",
     "starting_gear": {
-      "main_hand": "apprentice_staff",
-      "off_hand": "novice_tome",
-      "armor": "apprentice_robes"
+      "main_hand": "crooked_branch",
+      "armor": "homespun_clothes"
     },
     "stat_priority": [
       "arcana",

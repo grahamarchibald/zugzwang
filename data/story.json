@@ -208,13 +208,39 @@
           {
            "speaker": "wenna",
            "text": "If you're ever hurt, come and see me. Nothing's ever so bad that a cup of nettle tea won't help."
+          },
+          {
+           "speaker": "wenna",
+           "text": "One more thing. A pilgrim left this shield in the infirmary last spring and never came back for it. Better on your arm than on my wall.",
+           "if_class": [
+            "warrior",
+            "paladin"
+           ]
+          },
+          {
+           "speaker": "wenna",
+           "text": "One more thing. Brother Aldo's old primer - he learned his first cantrips from it, and set fire to the hay loft. Try to do better.",
+           "if_class": [
+            "mage"
+           ]
           }
          ]
         },
         {
          "type": "reward",
          "xp": 90,
-         "credits": 12
+         "credits": 12,
+         "class_items": {
+          "warrior": [
+           "wooden_shield"
+          ],
+          "paladin": [
+           "wooden_shield"
+          ],
+          "mage": [
+           "novice_tome"
+          ]
+         }
         }
        ]
       },
@@ -255,6 +281,21 @@
           {
            "speaker": "maren",
            "text": "Three ships have gone onto the rocks off Gull Point since midsummer. The crews swore they saw a light where no light should be."
+          },
+          {
+           "speaker": "maren",
+           "text": "And you're going to fight wreckers in a shirt and britches? No. Here - a squire's harness from the watch armoury. It was made for somebody bigger, but it'll turn a blade.",
+           "if_class": [
+            "warrior",
+            "paladin"
+           ]
+          },
+          {
+           "speaker": "maren",
+           "text": "And you're going to fight wreckers in a shirt and britches? No. Here - robes from the last scholar who came through. She didn't need them any more. Don't ask.",
+           "if_class": [
+            "mage"
+           ]
           }
          ],
          "npc": "maren"
@@ -262,7 +303,18 @@
         {
          "type": "reward",
          "xp": 90,
-         "credits": 10
+         "credits": 10,
+         "class_items": {
+          "warrior": [
+           "squires_plate"
+          ],
+          "paladin": [
+           "squires_plate"
+          ],
+          "mage": [
+           "apprentice_robes"
+          ]
+         }
         }
        ]
       },
@@ -316,13 +368,45 @@
           {
            "speaker": "narrator",
            "text": "Wrapped round the chest is a scrap of sailcloth, painted with a red lantern."
+          },
+          {
+           "speaker": "narrator",
+           "text": "Leaning against the chest is a soldier's longsword, notched but sound. You leave the practice sword where it fell.",
+           "if_class": [
+            "warrior"
+           ]
+          },
+          {
+           "speaker": "narrator",
+           "text": "Leaning against the chest is a squire's mace with a good iron head. You leave the old club where it fell.",
+           "if_class": [
+            "paladin"
+           ]
+          },
+          {
+           "speaker": "narrator",
+           "text": "Leaning against the chest is an apprentice's staff, its crystal still humming faintly. The branch goes back to being a branch.",
+           "if_class": [
+            "mage"
+           ]
           }
          ]
         },
         {
          "type": "reward",
          "xp": 120,
-         "credits": 15
+         "credits": 15,
+         "class_items": {
+          "warrior": [
+           "worn_longsword"
+          ],
+          "paladin": [
+           "squires_mace"
+          ],
+          "mage": [
+           "apprentice_staff"
+          ]
+         }
         }
        ]
       },
