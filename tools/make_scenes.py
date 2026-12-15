@@ -369,7 +369,7 @@ def abbey_garden(c, rng):
     c.obj(rect(1230, 210, 60, 360), "#9a8c7a", "v")
     c.obj(poly([(1222, 210), (1260, 140), (1298, 210)]), "#4e5a74", "v")
     grass_floor(c, rng, 596, "#7a8a46", "#5a6a32", "#1c2412")
-    # The garden wall, with the burrowkin's hole at its foot.
+    # The garden wall, with the kobold's hole at its foot.
     mossy_wall(c, rng, -10, 1290, 520, 612)
     c.fill(ellipse(180, 606, 44, 22), "#0c0a08")
     c.fill(ellipse(180, 614, 70, 12), "#3a2a1a", 0.8)
@@ -460,7 +460,7 @@ def mb_road(c, rng):
     hills(c, rng, 560, 120, "#6a7a46", "#8a90a8", 140)
     grass_floor(c, rng, 600, "#7a8a46", "#5a6a32", "#1a2010")
     dirt_path(c, rng, 712, 56, "#9a7c56")
-    # The Copperhollow track climbing away up the hill, with its signpost.
+    # The Kupferberg track climbing away up the hill, with its signpost.
     x, y, w, h = door_rect("mb_road", "mine_mouth")
     c.fill("M %s %s L %s %s L %s %s L %s %s Z" % (x, y + h, x + w, y + h, x + w * 0.62, y + 20, x + w * 0.44, y + 20), "#8a6c4a", 0.9)
     hedge(c, rng, x - 140, x - 10, y + h, 60)
@@ -511,7 +511,7 @@ def mb_square(c, rng):
 def mb_quay(c, rng):
     heaven(c, rng, "dusk", (700, 480), 520, 4)
     gulls(c, rng, 7, 420, 900, 250, 360)
-    # Gull Point far off to the right, its lighthouse dark.
+    # Möwenspitz far off to the right, its lighthouse dark.
     head = smooth([(900, 520), (980, 470), (1100, 440), (1200, 436), (1320, 450), (1320, 520)])
     c.lin(head, [(0, "#4e4a6a", 1), (1, "#6e5e78", 1)])
     c.fill(rect(1150, 370, 14, 70) + " " + rect(1146, 362, 22, 10), "#3c3854")
@@ -523,7 +523,7 @@ def mb_quay(c, rng):
     c.obj(poly([(sx - 4, sy - 320), (sx + 110, sy - 300), (sx + 104, sy - 120), (sx - 4, sy - 100)]), "#d0c0a8", "v", "cloth")
     for i in range(5):
         c.stroke("M %s %s L %s %s" % (sx, sy - 320 + i * 4, sx + 150 - i * 30, sy - 56), "#2e2418", 1.2, 0.6)
-    # The Crooked Kettle on the left.
+    # The Tatzelwurm on the left.
     x, y, w, h = door_rect("mb_quay", "mb_inn")
     facade(c, rng, 40, 470, 644, 290, 90, "#d3c09c", "#4e5a74", timber=True,
            windows=[(90, 440, 34, 44, True), (380, 440, 34, 44, True), (380, 560, 34, 40, True)], chimney=110)
@@ -585,7 +585,7 @@ def mb_inn(c, rng):
 
 def mine_mouth(c, rng):
     heaven(c, rng, "grey", (300, 420), 560, 3)
-    # Millbrook's roofs and the sea far below, to the left.
+    # Mühlbach's roofs and the sea far below, to the left.
     sea(c, rng, 520, 600, 260, "#a8a8a0", "#2e3a50", "#f0f0e0")
     hills(c, rng, 540, 220, "#5a5a46", "#7a7a88", 160)
     # The hillside with the mine.
@@ -696,7 +696,7 @@ def tf_orchard(c, rng):
     heaven(c, rng, "gold", (900, 440), 560, 3)
     hills(c, rng, 556, 50, "#7a8a46", "#9a98a8")
     grass_floor(c, rng, 604, "#7a8a46", "#5a6a32", "#1a2010", flowers=False)
-    # The Ashby cottage, half hidden at the left.
+    # The Eschbach cottage, half hidden at the left.
     facade(c, rng, -20, 200, 630, 170, 90, "#c8b49a", "#4e5a74", windows=[(60, 520, 30, 36, True)], chimney=140)
     # Rows of apple trees.
     for x0 in (330, 560, 1180):

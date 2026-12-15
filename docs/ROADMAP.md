@@ -40,7 +40,7 @@ Throughout: sound and game feel (hit sounds, spell cues, screen shake, hit-stop,
 | **1 ✓** | Procs and button glow; enemy intent display; an interrupt and a defensive cooldown per class; telegraphed boss moves; first sound effects and hit feedback | Every boss has at least one telegraphed move with a real counter. **Done**: see below |
 | 2 | Ranged slot and weapon skills; talent choice rows; stat thresholds; saved builds | Two players of the same class can play noticeably differently |
 | 3 | Loot: item level, bonus stats, effect epics, sets, shop | Bosses are worth re-fighting |
-| 4 | Duel Hall ladder; the Hollowdeep as the first dungeon (1-vs-several battles) | Replayable after the story ends |
+| 4 | Duel Hall ladder; the Kupferberg mine as the first dungeon (1-vs-several battles) | Replayable after the story ends |
 | 5 | Specializations at level 10, level cap raised, Chapter 2 | |
 | 6 | Local co-op: 2 players vs bosses with adds; tank, healer and damage roles | |
 
@@ -49,7 +49,7 @@ Throughout: sound and game feel (hit sounds, spell cues, screen shake, hit-stop,
 - Enemy intent under the nameplate ("Next: Pick Slam ~42 dmg", HEAVY flag), honoured on the enemy's turn.
 - Pummel / Rebuke / Counterspell at level 2 and Shield Wall / Divine Protection / Ice Block at level 3. The action bar
   now fits 12 buttons (hotkeys 1–0, -, =).
-- New telegraphs: Cave-In (Tunnel-boss), Knife Flurry (Jory); Dark Mend became an interruptible wind-up heal. While an
+- New telegraphs: Cave-In (Tunnel-boss), Knife Flurry (Jörg); Dark Mend became an interruptible wind-up heal. While an
   enemy winds up, a warning banner names your counters and the interrupt button glows red.
 - 22 original sound effects (`tools/make_sounds.py`), screen shake and hit-stop on crits.
 - Tests: proc, intent, interrupt, silence, cleanse and defensive rules; "every boss telegraphs"; "intents are honest".

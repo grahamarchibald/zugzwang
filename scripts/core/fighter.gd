@@ -51,6 +51,8 @@ var used_once: Dictionary = {}
 var turns_taken: int = 0
 var consumables: Dictionary = {}
 var consumable_uses: int = 0
+## How many consumables this fighter may use in one fight (more with a pocketed cloak).
+var consumable_max: int = BattleEngine.MAX_CONSUMABLE_USES
 ## Pending wind-up: { skill, target, ctx } or empty.
 var casting: Dictionary = {}
 

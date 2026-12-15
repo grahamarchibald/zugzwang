@@ -1,6 +1,6 @@
 extends SceneTree
 ## Renders screenshots of each screen (needs a display; e.g. xvfb-run). Output dir: SHOT_DIR env or user://shots.
-## SHOT_ENEMY / SHOT_LEVEL pick the battle opponent (default: Two-Knife Jory, a paper-doll boss).
+## SHOT_ENEMY / SHOT_LEVEL pick the battle opponent (default: Two-Knife Jörg, a paper-doll boss).
 
 const WORLD := "res://scenes/world.tscn"
 const BATTLE := "res://scenes/battle.tscn"
@@ -72,7 +72,7 @@ func _run() -> void:
 	menu.queue_free()
 	await _frames(2)
 
-	# A fresh start in the Abbey yard: the screen banner, and Prior Benet waiting with a new quest.
+	# A fresh start in the Abbey yard: the screen banner, and Prior Benedikt waiting with a new quest.
 	var c := CharacterData.create("Aldric", CharacterData.WANDERER)
 	c.appearance = {"skin": "#c99872", "hair": "#a0622c"}
 	game.character = c
@@ -83,7 +83,7 @@ func _run() -> void:
 	await _frames(100)
 	await _shot("04_world_dialogue")
 
-	# The old armoury: after the Tunnel-boss, Benet lets the Wanderer choose a path.
+	# The old armoury: after the Tunnel-boss, Benedikt lets the Wanderer choose a path.
 	for qid in ["q_cellar", "q_wolves", "q_letter", "q_copper"]:
 		_complete(c, qid)
 	c.advance_quest("q_path")
@@ -92,7 +92,7 @@ func _run() -> void:
 	await _shot("03b_world_armoury")
 	_complete(c, "q_path", 1)   # the shield: a Paladin
 
-	# Further along: Millbrook quay, a little hurt after a fight, and the Journal.
+	# Further along: Mühlbach quay, a little hurt after a fight, and the Journal.
 	c.add_item("iron_shield")
 	c.equip("iron_shield")
 	c.auto_allocate()
@@ -110,9 +110,9 @@ func _run() -> void:
 		await _shot(names[i])
 	world._toggle_journal()
 
-	# Gull Point: the lookout waits below the dark lighthouse; confronting him plays the scene, then the fight intro.
+	# Möwenspitz: the lookout waits below the dark lighthouse; confronting him plays the scene, then the fight intro.
 	c.restore()
-	c.advance_quest("q_keeper")  # Pell's briefing
+	c.advance_quest("q_keeper")  # Ubbo's briefing
 	world = await _world(c, "gp_cliffs", Vector2(560, 730))
 	await _shot("11_world_spot")
 	world._interact(_actor(world, func(a): return a.kind == "spot"))
@@ -123,7 +123,7 @@ func _run() -> void:
 	await _frames(10)
 	await _shot("12_world_battle_intro")
 
-	# Lantern Wood: after beating Jory, the choice plays on its own when you come back to the screen.
+	# Eichwald: after beating Jörg, the choice plays on its own when you come back to the screen.
 	_complete(c, "q_keeper")
 	while c.current_step("q_jory").get("type", "") != "choice":
 		c.advance_quest("q_jory")

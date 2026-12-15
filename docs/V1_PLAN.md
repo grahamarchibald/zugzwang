@@ -47,13 +47,13 @@ talent points, equip loot, beat the level-9 boss at the end of the chapter. Runs
 - Unit tests: 61 passing (including procs, intent, interrupts, silence, cleanse and defensives; quest flow, branches/flags, level scaling, data validation of the story, and map checks:
   every NPC, battle spot and exit is on walkable ground and reachable, and the whole chapter can be played from the world).
   UI smoke test passes: for each class it walks the world with click-to-move and plays the first 5 quests (dialogue,
-  6 battles, the Jory choice, rewards) through the real scenes; it also fights a roaming foe and opens every Journal tab.
+  6 battles, the Jörg choice, rewards) through the real scenes; it also fights a roaming foe and opens every Journal tab.
 - Balance simulation over every story battle (AutoPilot, player level = battle level, starting gear): Warrior and Paladin win
   100%. The Mage wins 98–100%, except the optional Dire Bear (about 80%, a physical heavy-hitter against cloth, so a gear
-  check) and the Grave Warden (about 92%). With typical drops, every class wins 98–100%. Fights last 5–19 rounds. The
+  check) and the Draugr (about 92%). With typical drops, every class wins 98–100%. Fights last 5–19 rounds. The
   AutoPilot interrupts every telegraph it can and spends procs at once. The AutoPilot plays near-optimally, so expect real fights to be harder. Tune after playtesting.
 
 ## Definition of done
 - `godot --headless -s res://tests/run_tests.gd` passes.
 - The balance simulation shows each class can clear each story battle at the recommended level.
-- A full run of Chapter 1 from level 1 to the Grave Warden can be played without errors on macOS.
+- A full run of Chapter 1 from level 1 to the Draugr can be played without errors on macOS.

@@ -11,17 +11,17 @@
   ]
  },
  "areas": {
-  "Saint Ivo's Abbey": "#c9a24f",
-  "Millbrook": "#5a8aa8",
-  "Copperhollow": "#b0703a",
-  "Thornfield": "#8aa04a",
-  "Lantern Wood": "#4a7a4a",
-  "Gull Point": "#7a8ab8"
+  "Saint Wendel's Abbey": "#c9a24f",
+  "M\u00fchlbach": "#5a8aa8",
+  "Kupferberg": "#b0703a",
+  "Dornfeld": "#8aa04a",
+  "Eichwald": "#4a7a4a",
+  "M\u00f6wenspitz": "#7a8ab8"
  },
  "maps": {
   "abbey_garden": {
    "name": "Abbey Garden",
-   "area": "Saint Ivo's Abbey",
+   "area": "Saint Wendel's Abbey",
    "zone": "abbey_shore",
    "grid": [
     0,
@@ -71,8 +71,8 @@
    "dark": false
   },
   "abbey_yard": {
-   "name": "Saint Ivo's Abbey",
-   "area": "Saint Ivo's Abbey",
+   "name": "Saint Wendel's Abbey",
+   "area": "Saint Wendel's Abbey",
    "zone": "abbey_shore",
    "grid": [
     1,
@@ -112,7 +112,7 @@
     {
      "side": "right",
      "to": "mb_road",
-     "label": "Millbrook",
+     "label": "M\u00fchlbach",
      "arrive": [
       110,
       715
@@ -137,11 +137,11 @@
      },
      "chatter": [
       "The Abbey has stood on this cliff for four hundred years, {name}. It will stand a while longer.",
-      "Sister Wenna in the garden will patch you up if you need it."
+      "Sister Walburga in the garden will patch you up if you need it."
      ]
     },
     {
-     "name": "Brother Aldo",
+     "name": "Brother Anselm",
      "at": [
       1040,
       712
@@ -166,7 +166,7 @@
   },
   "abbey_cellar": {
    "name": "Abbey Cellar",
-   "area": "Saint Ivo's Abbey",
+   "area": "Saint Wendel's Abbey",
    "zone": "abbey_shore",
    "grid": [
     1,
@@ -200,8 +200,8 @@
    "dark": true
   },
   "mb_road": {
-   "name": "Millbrook Gate",
-   "area": "Millbrook",
+   "name": "M\u00fchlbach Gate",
+   "area": "M\u00fchlbach",
    "zone": "abbey_shore",
    "grid": [
     2,
@@ -217,7 +217,7 @@
     {
      "side": "left",
      "to": "abbey_yard",
-     "label": "Saint Ivo's",
+     "label": "Saint Wendel's",
      "arrive": [
       1170,
       715
@@ -232,7 +232,7 @@
       120,
       124
      ],
-     "label": "Copperhollow track",
+     "label": "Kupferberg track",
      "arrive": [
       110,
       715
@@ -270,7 +270,7 @@
      },
      "chatter": [
       "Keep your blade clean and your boots cleaner, recruit.",
-      "The track up to Copperhollow leaves the road just here."
+      "The track up to Kupferberg leaves the road just here."
      ]
     },
     {
@@ -302,7 +302,7 @@
   },
   "mb_square": {
    "name": "Market Square",
-   "area": "Millbrook",
+   "area": "M\u00fchlbach",
    "zone": "abbey_shore",
    "grid": [
     3,
@@ -333,7 +333,7 @@
       150,
       144
      ],
-     "label": "North road to Thornfield",
+     "label": "North road to Dornfeld",
      "arrive": [
       110,
       715
@@ -365,12 +365,12 @@
       "hair": "#8a8a8a"
      },
      "chatter": [
-      "Millbrook runs on fish, salt and gossip, {name}. Mostly gossip.",
-      "If you see Pell, tell him the harbour dues are late. Again."
+      "M\u00fchlbach runs on fish, salt and gossip, {name}. Mostly gossip.",
+      "If you see Ubbo, tell him the harbour dues are late. Again."
      ]
     },
     {
-     "name": "Fishwife Nan",
+     "name": "Fishwife Grete",
      "at": [
       260,
       716
@@ -422,7 +422,7 @@
       "hair": "#2a1d14"
      },
      "chatter": [
-      "Hester's furious. Worth it."
+      "Hedwig's furious. Worth it."
      ],
      "if_flag": "feud_eloped"
     }
@@ -431,8 +431,8 @@
    "dark": false
   },
   "mb_quay": {
-   "name": "Millbrook Quay",
-   "area": "Millbrook",
+   "name": "M\u00fchlbach Quay",
+   "area": "M\u00fchlbach",
    "zone": "abbey_shore",
    "grid": [
     4,
@@ -463,7 +463,7 @@
       110,
       124
      ],
-     "label": "The Crooked Kettle",
+     "label": "The Tatzelwurm",
      "arrive": [
       152,
       660
@@ -472,7 +472,7 @@
     {
      "side": "right",
      "to": "gp_cliffs",
-     "label": "Gull Point",
+     "label": "M\u00f6wenspitz",
      "arrive": [
       110,
       715
@@ -546,8 +546,8 @@
    "dark": false
   },
   "mb_inn": {
-   "name": "The Crooked Kettle",
-   "area": "Millbrook",
+   "name": "The Tatzelwurm",
+   "area": "M\u00fchlbach",
    "zone": "abbey_shore",
    "grid": [
     4,
@@ -622,8 +622,8 @@
    "dark": false
   },
   "mine_mouth": {
-   "name": "Copperhollow",
-   "area": "Copperhollow",
+   "name": "Kupferberg",
+   "area": "Kupferberg",
    "zone": "abbey_shore",
    "grid": [
     2,
@@ -639,7 +639,7 @@
     {
      "side": "left",
      "to": "mb_road",
-     "label": "Millbrook",
+     "label": "M\u00fchlbach",
      "arrive": [
       460,
       658
@@ -709,8 +709,8 @@
    "dark": false
   },
   "mine_gallery": {
-   "name": "Copperhollow Gallery",
-   "area": "Copperhollow",
+   "name": "Kupferberg Gallery",
+   "area": "Kupferberg",
    "zone": "abbey_shore",
    "grid": [
     2,
@@ -775,7 +775,7 @@
   },
   "mine_vein": {
    "name": "The Deep Vein",
-   "area": "Copperhollow",
+   "area": "Kupferberg",
    "zone": "abbey_shore",
    "grid": [
     3,
@@ -814,8 +814,8 @@
    "dark": true
   },
   "tf_lane": {
-   "name": "Thornfield Lane",
-   "area": "Thornfield",
+   "name": "Dornfeld Lane",
+   "area": "Dornfeld",
    "zone": "thornfield",
    "grid": [
     3,
@@ -831,7 +831,7 @@
     {
      "side": "left",
      "to": "mb_square",
-     "label": "Millbrook",
+     "label": "M\u00fchlbach",
      "arrive": [
       631,
       658
@@ -840,7 +840,7 @@
     {
      "side": "right",
      "to": "tf_tull",
-     "label": "Tull Farm",
+     "label": "Acker Farm",
      "arrive": [
       110,
       715
@@ -863,8 +863,8 @@
    "dark": false
   },
   "tf_tull": {
-   "name": "Tull Farm",
-   "area": "Thornfield",
+   "name": "Acker Farm",
+   "area": "Dornfeld",
    "zone": "thornfield",
    "grid": [
     4,
@@ -880,7 +880,7 @@
     {
      "side": "left",
      "to": "tf_lane",
-     "label": "Thornfield Lane",
+     "label": "Dornfeld Lane",
      "arrive": [
       1170,
       715
@@ -889,7 +889,7 @@
     {
      "side": "right",
      "to": "tf_orchard",
-     "label": "Ashby Orchard",
+     "label": "Eschbach Orchard",
      "arrive": [
       110,
       715
@@ -913,7 +913,7 @@
       "hair": "#5a3a22"
      },
      "chatter": [
-      "The Ashbys? Don't talk to me about the Ashbys.",
+      "The Eschbachs? Don't talk to me about the Eschbachs.",
       "Grain's grain. Can't eat a grudge."
      ]
     },
@@ -942,8 +942,8 @@
    "dark": false
   },
   "tf_orchard": {
-   "name": "Ashby Orchard",
-   "area": "Thornfield",
+   "name": "Eschbach Orchard",
+   "area": "Dornfeld",
    "zone": "thornfield",
    "grid": [
     5,
@@ -959,7 +959,7 @@
     {
      "side": "left",
      "to": "tf_tull",
-     "label": "Tull Farm",
+     "label": "Acker Farm",
      "arrive": [
       1170,
       715
@@ -968,7 +968,7 @@
     {
      "side": "right",
      "to": "lw_path",
-     "label": "Lantern Wood",
+     "label": "Eichwald",
      "arrive": [
       110,
       715
@@ -1031,7 +1031,7 @@
       "hair": "#2a1d14"
      },
      "chatter": [
-      "Hello. I'm just... picking apples. With Tamsin. Separately."
+      "Hello. I'm just... picking apples. With Liesl. Separately."
      ],
      "unless": [
       "q_feud"
@@ -1053,8 +1053,8 @@
    "dark": false
   },
   "lw_path": {
-   "name": "Lantern Wood",
-   "area": "Lantern Wood",
+   "name": "Eichwald",
+   "area": "Eichwald",
    "zone": "thornfield",
    "grid": [
     6,
@@ -1070,7 +1070,7 @@
     {
      "side": "left",
      "to": "tf_orchard",
-     "label": "Ashby Orchard",
+     "label": "Eschbach Orchard",
      "arrive": [
       1170,
       715
@@ -1103,7 +1103,7 @@
   },
   "lw_camp": {
    "name": "The Wreckers' Camp",
-   "area": "Lantern Wood",
+   "area": "Eichwald",
    "zone": "wild_coast",
    "grid": [
     7,
@@ -1151,8 +1151,8 @@
    "dark": false
   },
   "lw_den": {
-   "name": "Old Scar's Den",
-   "area": "Lantern Wood",
+   "name": "Old Bruin's Den",
+   "area": "Eichwald",
    "zone": "wild_coast",
    "grid": [
     8,
@@ -1191,8 +1191,8 @@
    "dark": false
   },
   "gp_cliffs": {
-   "name": "Gull Point",
-   "area": "Gull Point",
+   "name": "M\u00f6wenspitz",
+   "area": "M\u00f6wenspitz",
    "zone": "wild_coast",
    "grid": [
     5,
@@ -1208,7 +1208,7 @@
     {
      "side": "left",
      "to": "mb_quay",
-     "label": "Millbrook Quay",
+     "label": "M\u00fchlbach Quay",
      "arrive": [
       1170,
       715
@@ -1275,7 +1275,7 @@
   },
   "gp_cave": {
    "name": "The Sea Cave",
-   "area": "Gull Point",
+   "area": "M\u00f6wenspitz",
    "zone": "wild_coast",
    "grid": [
     5,
@@ -1334,7 +1334,7 @@
   },
   "gp_hold": {
    "name": "The Wreckers' Hold",
-   "area": "Gull Point",
+   "area": "M\u00f6wenspitz",
    "zone": "wild_coast",
    "grid": [
     6,

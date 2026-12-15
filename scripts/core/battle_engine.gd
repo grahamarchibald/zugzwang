@@ -178,8 +178,8 @@ func can_use(actor: Fighter, skill_id: String) -> Dictionary:
 	if skill.has("consumable"):
 		if int(actor.consumables.get(skill["consumable"], 0)) <= 0:
 			return _no("None left")
-		if actor.consumable_uses >= MAX_CONSUMABLE_USES:
-			return _no("Max %d items per fight" % MAX_CONSUMABLE_USES)
+		if actor.consumable_uses >= actor.consumable_max:
+			return _no("Max %d items per fight" % actor.consumable_max)
 	var req: Dictionary = skill.get("requires", {})
 	if req.has("target_hp_below") and not proc.get("ignore_requires", false):
 		var t := first_opponent(actor)

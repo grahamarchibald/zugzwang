@@ -60,7 +60,7 @@ There is **no turn timer** in PvE.
 |---|---|---|
 | **Strike** | free | Weapon hit, scales with the weapon's stat. |
 | **Defend** | free | 40% less damage and +25% block until your next turn; regain some resource. |
-| **Health Potion** | consumable | Heal 35% max HP. At most 2 items per fight. |
+| **Health Potion** | consumable | Heal 35% max HP. At most 2 items per fight (3 with a pocketed cloak). |
 | **Finisher** | 100 Momentum | Class ultimate, unlocked at level 5. |
 
 ## 4. Status effects
@@ -91,9 +91,9 @@ This is the core of PvE tactics: bosses warn you before big attacks, and you get
 
 | Enemy | Telegraphed move | What it does |
 |---|---|---|
-| Burrowkin Tunnel-boss (boss) | **Cave-In** | 280% weapon hit, 50% stun |
-| Two-Knife Jory (boss) | **Knife Flurry** | 4 cuts + Bleeding |
-| Grave Warden (boss, phase 2) | **Doom** | Huge magic hit |
+| Kobold Tunnel-boss (boss) | **Cave-In** | 280% weapon hit, 50% stun |
+| Two-Knife Jörg (boss) | **Knife Flurry** | 4 cuts + Bleeding |
+| Draugr (boss, phase 2) | **Doom** | Huge magic hit |
 | Stone Golem | Stone Slam | 260% weapon hit |
 | Cinder Magus | Pyre | Huge fire hit |
 | Cult Acolyte, Cinder Magus | Dark Mend | A self-heal that lands next turn: interrupt it |
@@ -165,10 +165,11 @@ Items have a level requirement, allowed classes, base numbers (damage + scaling 
 **Humble beginnings.** A new game starts as a classless **Wanderer** in homespun clothes (a linen shirt, leather
 britches and boots) with a Knotted Club: Strike, Defend, **Bash** (150% weapon damage, interrupts, 25% stun), **Catch
 Your Breath** (a small heal, level 2) and **Hold Fast** (40% less damage for 2 turns, level 3), paid for with **Grit**,
-which builds as you trade blows. The Wanderer clears the Abbey cellar and garden, takes Benet's letter to Reeve Maren
-(who hands over a watchman's gambeson) and beats the Tunnel-boss of Copperhollow. Then *A Path of Your Own* (Prior
-Benet) opens the Abbey's old armoury: the **Warrior's sword**, the **Paladin's shield** (kept beside the club) or the
-**Wizard's staff** (Mage), together with plate or robes. The class's skills for your level unlock, talents open with
+which builds as you trade blows. The Wanderer clears the Abbey cellar and garden, takes Benedikt's letter to Reeve Gerlinde
+(who hands over a watchman's gambeson) and beats the Tunnel-boss of Kupferberg. Then *A Path of Your Own* (Prior
+Benedikt) opens the Abbey's old armoury: the **Warrior's sword**, the **Paladin's shield** (kept beside the club) or the
+**Mage's staff** (Mage), together with an **Adventurer's Cloak** (no plate yet: its pockets allow one more
+potion per fight). The class's skills for your level unlock, talents open with
 every point banked so far, and all attribute points come back to spend again. Below the lighthouse in *Lights on the
 Rocks*, the lookout's stolen goods give the second piece (a shield, a squire's mace or a tome). Kit handed to you goes
 straight on. A class made directly (tests, the simulator) starts as if it had just chosen.
@@ -227,28 +228,34 @@ All story content is in `data/story.json`: speakers (name, color) and chapters �
 
 ### Chapter 1: Lights on the Rocks (levels 1–10)
 An original story in a classic "first zone" shape: a quiet abbey and a harbour town, small vermin, bandits, then
-something darker underneath. The villains are the Red Lanterns, wreckers who hang red lanterns on the rocks off Gull
-Point so ships steer onto them, and behind them the Ashen Choir (the teaser for Chapter 2).
+something darker underneath. The villains are the Red Lanterns, wreckers who hang red lanterns on the rocks off
+Möwenspitz so ships steer onto them, and behind them the Ashen Choir (the teaser for Chapter 2).
 
-**Saint Ivo's and Millbrook (L1–4).** You start at Saint Ivo's Abbey on the cliffs above Millbrook.
-1. *Something in the Cellar* (Prior Benet): a burrowkin drinking the lamp oil, wearing red glass beads. 2. *Wolves at the
-Wall* (Sister Wenna): wolves through a burrowkin tunnel under the garden wall. 3. *A Letter for the Reeve*: Reeve Maren
-Holt in the market square; three ships wrecked off Gull Point. 4. *Copperhollow*: the burrowkin Tunnel-boss in the mine,
-hoarding oil and red lantern panes. 4b. *A Path of Your Own* (Prior Benet): back at the Abbey, the Wanderer chooses a
-class in the old armoury. 5. *Lights on the Rocks* (Harbourmaster Pell): the lighthouse is dark and its keeper
+**Names.** The cast and places take their names from German and Norse folklore: Saint Wendel's Abbey, the harbour
+town of Mühlbach, the Kupferberg copper mine and its kobolds (the mine spirits of German folklore), the farms of
+Dornfeld, the oaks of the Eichwald, the Möwenspitz lighthouse, the Tatzelwurm inn, the Irrlicht (a will-o'-the-wisp,
+who lights the false lamps), a draugr in the Hold, and the bear Old Bruin. Only names in text change; ids in the data
+stay as they were (`benet`, `q_copper`, `burrowkin_digger`, ...).
+
+**Saint Wendel's and Mühlbach (L1–4).** You start at Saint Wendel's Abbey on the cliffs above Mühlbach.
+1. *Something in the Cellar* (Prior Benedikt): a kobold drinking the lamp oil, wearing red glass beads. 2. *Wolves at the
+Wall* (Sister Walburga): wolves through a kobold tunnel under the garden wall. 3. *A Letter for the Reeve*: Reeve Gerlinde
+Brandt in the market square; three ships wrecked off Möwenspitz. 4. *Kupferberg*: the kobold Tunnel-boss in the mine,
+hoarding oil and red lantern panes. 4b. *A Path of Your Own* (Prior Benedikt): back at the Abbey, the Wanderer chooses a
+class in the old armoury. 5. *Lights on the Rocks* (Harbourmaster Ubbo): the lighthouse is dark and its keeper
 missing; a Red Lantern lookout below it.
 
-**Thornfield and Lantern Wood (L4–6).** 6. **Branch A**: *The Stolen Grain* (Oswin Tull): a Red Lantern and their
-captain robbing Tull Farm (reward: the captain's mace). **Branch B**: *Bounty: Two-Knife Jory* (Sergeant Hale): **choose**
-to bring him in alive or collect the bounty. 7. *Two Farms, One Fence* (Hester Ashby, needs either branch): jackals in the
-pumpkins, then **choose**: talk Oswin round, or help Tamsin and Rob elope to Millbrook (they then live in the market
-square). 8. *Things in the Straw*: walking scarecrows with grey ash inside (weak to holy). 9. *Hungry Men* (Edda Marsh):
+**Dornfeld and Eichwald (L4–6).** 6. **Branch A**: *The Stolen Grain* (Ortwin Acker): a Red Lantern and their
+captain robbing Acker Farm (reward: the captain's mace). **Branch B**: *Bounty: Two-Knife Jörg* (Sergeant Hagen): **choose**
+to bring him in alive or collect the bounty. 7. *Two Farms, One Fence* (Hedwig Eschbach, needs either branch): jackals in the
+pumpkins, then **choose**: talk Ortwin round, or help Liesl and Ruprecht elope to Mühlbach (they then live in the market
+square). 8. *Things in the Straw*: walking scarecrows with grey ash inside (weak to holy). 9. *Hungry Men* (Edda Moor):
 a starving gleaner turned robber; **choose** to let him go or hand him to the Reeve.
 
 **The Wild Coast (L7–9).** 10. *The Wreckers' Camp*: break up the Red Lantern camp; a chart of the false lights and the
-Hold under Gull Point. 11. *Old Scar* (optional: a maddened bear, rewards a trinket). 12. *The Keeper in the Cave*: a
-sea-worn stone guardian and a Choir initiate; free Keeper Corrie, who relights the lamp. 13. *The Lamplighter*: Captain
-Sable Venn's Hold; the Lamplighter (the Cinder Magus), then the Grave Warden the Choir woke from a wreck; **choose** to
+Hold under Möwenspitz. 11. *Old Bruin* (optional: a maddened bear, rewards a trinket). 12. *The Keeper in the Cave*: a
+sea-worn stone guardian and a Choir initiate; free Keeper Knut, who relights the lamp. 13. *The Irrlicht*: Captain
+Ranna Venn's Hold; the Irrlicht (the Cinder Magus), then the Draugr the Choir woke from a wreck; **choose** to
 hand Venn to the Reeve or let her sail away. End of Chapter 1.
 
 ## 11. Data model
@@ -283,18 +290,18 @@ side edge or click a labelled door, track or stair to change screens. Nineteen s
 
 | Area | Screens | What happens there |
 |---|---|---|
-| Saint Ivo's Abbey | Abbey Garden, Saint Ivo's Abbey (the yard, where you start), Abbey Cellar | Prior Benet, Sister Wenna (heals), the first burrowkin |
-| Millbrook | Millbrook Gate, Market Square, Millbrook Quay, The Crooked Kettle (inn) | Sergeant Hale, Reeve Maren, Harbourmaster Pell, Dobbs the innkeeper (rest) |
-| Copperhollow | Copperhollow (the mine mouth), the Gallery, the Deep Vein | Roaming wolves and burrowkin; the Tunnel-boss |
-| Thornfield | Thornfield Lane, Tull Farm, Ashby Orchard | Oswin Tull, Hester Ashby, Tamsin and Rob; jackals and scarecrows |
-| Lantern Wood | Lantern Wood, The Wreckers' Camp, Old Scar's Den | Jory, the gleaner, the camp, the bear |
-| Gull Point | Gull Point (the lighthouse), The Sea Cave, The Wreckers' Hold | The lookout, Keeper Corrie, Captain Venn |
+| Saint Wendel's Abbey | Abbey Garden, Saint Wendel's Abbey (the yard, where you start), Abbey Cellar | Prior Benedikt, Sister Walburga (heals), the first kobold |
+| Mühlbach | Mühlbach Gate, Market Square, Mühlbach Quay, The Tatzelwurm (inn) | Sergeant Hagen, Reeve Gerlinde, Harbourmaster Ubbo, Kuno the innkeeper (rest) |
+| Kupferberg | Kupferberg (the mine mouth), the Gallery, the Deep Vein | Roaming wolves and kobolds; the Tunnel-boss |
+| Dornfeld | Dornfeld Lane, Acker Farm, Eschbach Orchard | Ortwin Acker, Hedwig Eschbach, Liesl and Ruprecht; jackals and scarecrows |
+| Eichwald | Eichwald, The Wreckers' Camp, Old Bruin's Den | Jörg, the gleaner, the camp, the bear |
+| Möwenspitz | Möwenspitz (the lighthouse), The Sea Cave, The Wreckers' Hold | The lookout, Keeper Knut, Captain Venn |
 
 - **A screen** (`data/maps.json`): `name`, `area`, story `zone`, `grid` (its cell on the map), `floor` [x0, y0, x1, y1],
   `exits` (`left` / `right` edges, or a `door` rectangle; `requires` quests and a `locked` line; `arrive` is filled in by
   the builder from the way back), `npcs` (`speaker` or a bystander `name`, `at`, `facing`, `look`, `chatter`, `heals`,
   `requires` / `unless` / `if_flag`), and roaming `foes` (`enemy`, `level`, `at`, `wander`, `respawn` seconds).
-- **People** can depend on the story: Keeper Corrie is back at his lighthouse once freed; Tamsin and Rob live in the
+- **People** can depend on the story: Keeper Knut is back at his lighthouse once freed; Liesl and Ruprecht live in the
   market square if they eloped.
 - **Story routing:** each quest step has an owner. Dialogue step 0 belongs to the quest giver; a step can name another
   `npc`, or `"@spot"` (it plays when you confront the next battle's foe). Battle steps have `map` (the screen), `at`

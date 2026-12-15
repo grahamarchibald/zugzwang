@@ -12,7 +12,7 @@ extends Node2D
 ##
 ## Origin = feet. Drawn facing right; set scale.x = -1 to face left. Native height ~125 px for a humanoid.
 ##
-## Humanoid appearance keys: skin, hair, armor (plate|leather|cloth|homespun), body, trim,
+## Humanoid appearance keys: skin, hair, armor (plate|leather|cloth|homespun|cloak), body, trim,
 ##   helm (helm|crown_helm|hood|hat|straw|scarf|bald|none), main (sword|training_sword|mace|club|dagger|scythe|staff|wand|branch|none),
 ##   main_color, main_rarity, off (shield|tome|dagger|none), off_color.
 
@@ -192,7 +192,7 @@ func _build() -> void:
 ## Which part a humanoid joint shows for this appearance ("" = nothing).
 func _humanoid_part(joint: String) -> String:
 	var armor: String = appearance.get("armor", "cloth")
-	if not armor in ["plate", "leather", "cloth", "homespun"]:
+	if not armor in ["plate", "leather", "cloth", "homespun", "cloak"]:
 		armor = "cloth"
 	var helm: String = appearance.get("helm", "none")
 	match joint:
@@ -201,7 +201,7 @@ func _humanoid_part(joint: String) -> String:
 		"torso", "tabard", "pauldron":
 			return "humanoid/%s_%s" % [joint, armor]
 		"cape":
-			return "humanoid/cape_plate" if armor == "plate" else ""
+			return {"plate": "humanoid/cape_plate", "cloak": "humanoid/cape_cloak"}.get(armor, "")
 		"head":
 			return "humanoid/head"
 		"hair":

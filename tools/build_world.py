@@ -82,98 +82,98 @@ def screen(sid, name, area, zone, grid, exits, npcs=(), foes=(), floor=None, dar
               "npcs": list(npcs), "foes": list(foes), "dark": dark}
 
 
-# ------------------------------------------------------------------ Saint Ivo's Abbey
-screen("abbey_garden", "Abbey Garden", "Saint Ivo's Abbey", "abbey_shore", [0, 1],
+# ------------------------------------------------------------------ Saint Wendel's Abbey
+screen("abbey_garden", "Abbey Garden", "Saint Wendel's Abbey", "abbey_shore", [0, 1],
        [edge("right", "abbey_yard", "Abbey yard")],
        [npc("wenna", 860, 700, "left", WENNA, ["Mind the sage.", "Bees don't sting if you don't panic. Mostly."], heals=True)])
-screen("abbey_yard", "Saint Ivo's Abbey", "Saint Ivo's Abbey", "abbey_shore", [1, 1],
+screen("abbey_yard", "Saint Wendel's Abbey", "Saint Wendel's Abbey", "abbey_shore", [1, 1],
        [edge("left", "abbey_garden", "Garden"), door("abbey_cellar", [318, 528, 96, 116], "Cellar"),
-        edge("right", "mb_road", "Millbrook")],
+        edge("right", "mb_road", "Mühlbach")],
        [npc("benet", 720, 690, "left", BENET, ["The Abbey has stood on this cliff for four hundred years, {name}. It will stand a while longer.",
-                                               "Sister Wenna in the garden will patch you up if you need it."]),
-        npc("Brother Aldo", 1040, 712, "left", ALDO, ["I'm fine. They'll grow back.", "Have you ever smelled burnt eyebrow? Don't."])])
-screen("abbey_cellar", "Abbey Cellar", "Saint Ivo's Abbey", "abbey_shore", [1, 2],
+                                               "Sister Walburga in the garden will patch you up if you need it."]),
+        npc("Brother Anselm", 1040, 712, "left", ALDO, ["I'm fine. They'll grow back.", "Have you ever smelled burnt eyebrow? Don't."])])
+screen("abbey_cellar", "Abbey Cellar", "Saint Wendel's Abbey", "abbey_shore", [1, 2],
        [door("abbey_yard", [96, 470, 140, 172], "Up to the yard")], floor=[150, 650, 1180, 790], dark=True)
 
-# ------------------------------------------------------------------ Millbrook
-screen("mb_road", "Millbrook Gate", "Millbrook", "abbey_shore", [2, 1],
-       [edge("left", "abbey_yard", "Saint Ivo's"), door("mine_mouth", [400, 520, 120, 124], "Copperhollow track"),
+# ------------------------------------------------------------------ Mühlbach
+screen("mb_road", "Mühlbach Gate", "Mühlbach", "abbey_shore", [2, 1],
+       [edge("left", "abbey_yard", "Saint Wendel's"), door("mine_mouth", [400, 520, 120, 124], "Kupferberg track"),
         edge("right", "mb_square", "Market square")],
        [npc("hale", 700, 700, "left", HALE, ["Keep your blade clean and your boots cleaner, recruit.",
-                                             "The track up to Copperhollow leaves the road just here."]),
+                                             "The track up to Kupferberg leaves the road just here."]),
         npc("Gate Guard", 1060, 690, "left", GUARD, ["Move along.", "Lovely day for standing still. Every day is."])])
-screen("mb_square", "Market Square", "Millbrook", "abbey_shore", [3, 1],
-       [edge("left", "mb_road", "Town gate"), door("tf_lane", [556, 500, 150, 144], "North road to Thornfield"),
+screen("mb_square", "Market Square", "Mühlbach", "abbey_shore", [3, 1],
+       [edge("left", "mb_road", "Town gate"), door("tf_lane", [556, 500, 150, 144], "North road to Dornfeld"),
         edge("right", "mb_quay", "The quay")],
-       [npc("maren", 880, 700, "left", MAREN, ["Millbrook runs on fish, salt and gossip, {name}. Mostly gossip.",
-                                               "If you see Pell, tell him the harbour dues are late. Again."]),
-        npc("Fishwife Nan", 260, 716, "right", TRADER, ["Herring! Fresh herring! Well. Fresh-ish.", "Mind the gulls, love. They steal."]),
+       [npc("maren", 880, 700, "left", MAREN, ["Mühlbach runs on fish, salt and gossip, {name}. Mostly gossip.",
+                                               "If you see Ubbo, tell him the harbour dues are late. Again."]),
+        npc("Fishwife Grete", 260, 716, "right", TRADER, ["Herring! Fresh herring! Well. Fresh-ish.", "Mind the gulls, love. They steal."]),
         npc("tamsin", 1010, 720, "left", TAMSIN, ["We did it, Warden! Married at the harbour chapel!"], if_flag="feud_eloped"),
-        npc("rob", 1080, 712, "left", ROB, ["Hester's furious. Worth it."], if_flag="feud_eloped")])
-screen("mb_quay", "Millbrook Quay", "Millbrook", "abbey_shore", [4, 1],
-       [edge("left", "mb_square", "Market square"), door("mb_inn", [236, 520, 110, 124], "The Crooked Kettle"),
-        edge("right", "gp_cliffs", "Gull Point")],
+        npc("rob", 1080, 712, "left", ROB, ["Hedwig's furious. Worth it."], if_flag="feud_eloped")])
+screen("mb_quay", "Mühlbach Quay", "Mühlbach", "abbey_shore", [4, 1],
+       [edge("left", "mb_square", "Market square"), door("mb_inn", [236, 520, 110, 124], "The Tatzelwurm"),
+        edge("right", "gp_cliffs", "Möwenspitz")],
        [npc("pell", 760, 700, "left", PELL, ["Every ship that sinks off the Point is a ship that doesn't pay harbour dues.",
                                              "The tide turns at noon. It always does."]),
         npc("edda", 1050, 720, "left", EDDA, ["The sea gives, the sea takes. Lately it mostly takes."], requires=["q_scarecrows"]),
         npc("Old Sailor", 470, 728, "right", SAILOR, ["Red light at night, sailor's fright. That's not how it goes. It is now."])])
-screen("mb_inn", "The Crooked Kettle", "Millbrook", "abbey_shore", [4, 2],
+screen("mb_inn", "The Tatzelwurm", "Mühlbach", "abbey_shore", [4, 2],
        [door("mb_quay", [92, 486, 120, 156], "Out to the quay")],
        [npc("dobbs", 780, 690, "left", DOBBS, ["Sit by the fire, Warden. Rest your feet - it's on the house.",
                                                "Best fish stew on the coast. Only fish stew on the coast, but still."], heals=True),
         npc("Card Player", 1040, 720, "left", SAILOR, ["Deal you in? No? Wise."])],
        floor=[150, 650, 1180, 790])
 
-# ------------------------------------------------------------------ Copperhollow
-screen("mine_mouth", "Copperhollow", "Copperhollow", "abbey_shore", [2, 2],
-       [edge("left", "mb_road", "Millbrook"), door("mine_gallery", [830, 470, 170, 172], "Into the mine")],
+# ------------------------------------------------------------------ Kupferberg
+screen("mine_mouth", "Kupferberg", "Kupferberg", "abbey_shore", [2, 2],
+       [edge("left", "mb_road", "Mühlbach"), door("mine_gallery", [830, 470, 170, 172], "Into the mine")],
        [npc("Miner Gruff", 300, 712, "right", MINER, ["I'm not going back in there. Not for double pay.",
                                                       "The little devils took my lunch. Every day. For a month."])],
        [foe("grey_wolf", 2, 560, 720), foe("burrowkin_digger", 2, 1120, 740)])
-screen("mine_gallery", "Copperhollow Gallery", "Copperhollow", "abbey_shore", [2, 3],
+screen("mine_gallery", "Kupferberg Gallery", "Kupferberg", "abbey_shore", [2, 3],
        [door("mine_mouth", [70, 470, 150, 172], "Out of the mine"), edge("right", "mine_vein", "The Deep Vein")],
        [], [foe("burrowkin_digger", 3, 560, 710), foe("burrowkin_digger", 3, 930, 750)], dark=True)
-screen("mine_vein", "The Deep Vein", "Copperhollow", "abbey_shore", [3, 3],
+screen("mine_vein", "The Deep Vein", "Kupferberg", "abbey_shore", [3, 3],
        [edge("left", "mine_gallery", "Gallery")], [], [foe("burrowkin_digger", 3, 420, 740)], dark=True)
 
-# ------------------------------------------------------------------ Thornfield
-screen("tf_lane", "Thornfield Lane", "Thornfield", "thornfield", [3, 0],
-       [edge("left", "mb_square", "Millbrook"), edge("right", "tf_tull", "Tull Farm")],
+# ------------------------------------------------------------------ Dornfeld
+screen("tf_lane", "Dornfeld Lane", "Dornfeld", "thornfield", [3, 0],
+       [edge("left", "mb_square", "Mühlbach"), edge("right", "tf_tull", "Acker Farm")],
        [], [foe("dust_jackal", 4, 1000, 740)])
-screen("tf_tull", "Tull Farm", "Thornfield", "thornfield", [4, 0],
-       [edge("left", "tf_lane", "Thornfield Lane"), edge("right", "tf_orchard", "Ashby Orchard")],
-       [npc("tull", 560, 700, "right", TULL, ["The Ashbys? Don't talk to me about the Ashbys.", "Grain's grain. Can't eat a grudge."]),
+screen("tf_tull", "Acker Farm", "Dornfeld", "thornfield", [4, 0],
+       [edge("left", "tf_lane", "Dornfeld Lane"), edge("right", "tf_orchard", "Eschbach Orchard")],
+       [npc("tull", 560, 700, "right", TULL, ["The Eschbachs? Don't talk to me about the Eschbachs.", "Grain's grain. Can't eat a grudge."]),
         npc("Farmhand", 300, 730, "right", FARMER, ["Morning.", "Lovely weather for mud."])])
-screen("tf_orchard", "Ashby Orchard", "Thornfield", "thornfield", [5, 0],
-       [edge("left", "tf_tull", "Tull Farm"), edge("right", "lw_path", "Lantern Wood")],
+screen("tf_orchard", "Eschbach Orchard", "Dornfeld", "thornfield", [5, 0],
+       [edge("left", "tf_tull", "Acker Farm"), edge("right", "lw_path", "Eichwald")],
        [npc("hester", 260, 700, "right", HESTER, ["Three feet of fence, Warden. Three feet. Sixty years of sulking."]),
         npc("tamsin", 1010, 716, "left", TAMSIN, ["Please don't tell Father you saw me here."], unless=["q_feud"]),
-        npc("rob", 1090, 706, "left", ROB, ["Hello. I'm just... picking apples. With Tamsin. Separately."], unless=["q_feud"])],
+        npc("rob", 1090, 706, "left", ROB, ["Hello. I'm just... picking apples. With Liesl. Separately."], unless=["q_feud"])],
        [foe("dust_jackal", 5, 700, 760)])
 
-# ------------------------------------------------------------------ Lantern Wood
-screen("lw_path", "Lantern Wood", "Lantern Wood", "thornfield", [6, 0],
-       [edge("left", "tf_orchard", "Ashby Orchard"), edge("right", "lw_camp", "Deeper in")],
+# ------------------------------------------------------------------ Eichwald
+screen("lw_path", "Eichwald", "Eichwald", "thornfield", [6, 0],
+       [edge("left", "tf_orchard", "Eschbach Orchard"), edge("right", "lw_camp", "Deeper in")],
        [], [foe("grey_wolf", 5, 820, 760, 90)])
-screen("lw_camp", "The Wreckers' Camp", "Lantern Wood", "wild_coast", [7, 0],
+screen("lw_camp", "The Wreckers' Camp", "Eichwald", "wild_coast", [7, 0],
        [edge("left", "lw_path", "The wood road"), edge("right", "lw_den", "The old den")],
        [], [foe("bandit_thug", 6, 300, 740)])
-screen("lw_den", "Old Scar's Den", "Lantern Wood", "wild_coast", [8, 0],
+screen("lw_den", "Old Bruin's Den", "Eichwald", "wild_coast", [8, 0],
        [edge("left", "lw_camp", "The camp")], [], [foe("grey_wolf", 7, 380, 740)])
 
-# ------------------------------------------------------------------ Gull Point
-screen("gp_cliffs", "Gull Point", "Gull Point", "wild_coast", [5, 1],
-       [edge("left", "mb_quay", "Millbrook Quay"),
+# ------------------------------------------------------------------ Möwenspitz
+screen("gp_cliffs", "Möwenspitz", "Möwenspitz", "wild_coast", [5, 1],
+       [edge("left", "mb_quay", "Mühlbach Quay"),
         door("gp_cave", [1060, 520, 150, 124], "Down to the sea cave", requires=["q_camp"],
              locked="The tide is in. Find out where the Hold is first.")],
        [npc("corrie", 520, 700, "right", CORRIE, ["She's burning bright, Warden. Bright as a new penny.",
                                                   "Every night I light her, I think of you."], requires=["q_lamp"])],
        [foe("bandit_thug", 4, 660, 750)])
-screen("gp_cave", "The Sea Cave", "Gull Point", "wild_coast", [5, 2],
+screen("gp_cave", "The Sea Cave", "Möwenspitz", "wild_coast", [5, 2],
        [door("gp_cliffs", [70, 450, 150, 192], "Up to the Point"),
         edge("right", "gp_hold", "The Hold", requires=["q_lamp"], locked="The Red Lanterns guard the way. Free the keeper first.")],
        [], [foe("cult_acolyte", 7, 560, 750)], dark=True)
-screen("gp_hold", "The Wreckers' Hold", "Gull Point", "wild_coast", [6, 2],
+screen("gp_hold", "The Wreckers' Hold", "Möwenspitz", "wild_coast", [6, 2],
        [edge("left", "gp_cave", "The sea cave")], [], [], dark=True)
 
 
@@ -208,8 +208,8 @@ def build():
     out = collections.OrderedDict([
         ("canvas", CANVAS),
         ("start", {"map": "abbey_yard", "at": [560, 720]}),
-        ("areas", {"Saint Ivo's Abbey": "#c9a24f", "Millbrook": "#5a8aa8", "Copperhollow": "#b0703a", "Thornfield": "#8aa04a",
-                   "Lantern Wood": "#4a7a4a", "Gull Point": "#7a8ab8"}),
+        ("areas", {"Saint Wendel's Abbey": "#c9a24f", "Mühlbach": "#5a8aa8", "Kupferberg": "#b0703a", "Dornfeld": "#8aa04a",
+                   "Eichwald": "#4a7a4a", "Möwenspitz": "#7a8ab8"}),
         ("maps", S),
     ])
     with open(OUT, "w") as fh:

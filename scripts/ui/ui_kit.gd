@@ -322,6 +322,8 @@ static func item_summary(item: Dictionary) -> String:
 		var nice: String = {"max_hp": "Max HP", "crit": "% Crit", "block": "% Block", "deflect": "% Deflect",
 			"resource_max": "Max Mana", "resource_regen": "Mana/turn"}.get(k, String(k).capitalize())
 		parts.append("+%s %s" % [num(float(stats[k])), nice])
+	if int(item.get("pockets", 0)) > 0:
+		parts.append("+%d potion per fight" % int(item["pockets"]))
 	return " · ".join(parts)
 
 

@@ -522,7 +522,7 @@
     ]
   },
   "grave_warden": {
-    "name": "The Grave Warden",
+    "name": "The Draugr",
     "level": 9,
     "shape": "golem",
     "rig": "warden",
@@ -569,7 +569,7 @@
     "phases": [
       {
         "below": 0.5,
-        "message": "The Grave Warden's armor cracks apart - cold fire pours out! It begins chanting in a dead tongue...",
+        "message": "The Draugr's armor cracks apart - cold fire pours out! It begins chanting in a dead tongue...",
         "add_skills": [
           "doom",
           "bone_ward"
@@ -641,7 +641,7 @@
     }
   },
   "burrowkin_digger": {
-    "name": "Burrowkin Digger",
+    "name": "Kobold Digger",
     "level": 1,
     "shape": "burrowkin",
     "rig": "burrowkin",
@@ -707,13 +707,13 @@
     ]
   },
   "burrowkin_tunnelboss": {
-    "name": "Burrowkin Tunnel-boss",
+    "name": "Kobold Tunnel-boss",
     "level": 3,
     "shape": "burrowkin",
     "rig": "burrowkin",
     "color": "#a0763a",
     "boss": true,
-    "description": "MINI-BOSS. The biggest digger in the Hollowdeep, armored in scavenged pots and pans.",
+    "description": "MINI-BOSS. The biggest digger in the Kupferberg mine, armored in scavenged pots and pans.",
     "hp": 155,
     "iron": 16,
     "tide": 9,
@@ -789,7 +789,7 @@
     ]
   },
   "two_knife_jory": {
-    "name": "\"Two-Knife\" Jory",
+    "name": "\"Two-Knife\" Jörg",
     "level": 4,
     "shape": "humanoid",
     "color": "#4a2a2a",

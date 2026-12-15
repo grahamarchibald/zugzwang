@@ -63,13 +63,13 @@ func _ready() -> void:
 func _build_new_game(root: Control) -> void:
 	_new_game_box = UiKit.vbox(12)
 	root.add_child(_new_game_box)
-	_new_game_box.add_child(UiKit.label("A new arrival at Saint Ivo's", 26, UiKit.ACCENT))
+	_new_game_box.add_child(UiKit.label("A new arrival at Saint Wendel's", 26, UiKit.ACCENT))
 	var intro := UiKit.panel()
 	intro.custom_minimum_size = Vector2(920, 0)
 	var iv := UiKit.vbox(6)
 	intro.add_child(iv)
-	iv.add_child(UiKit.wrap_label("You come up the cliff path to Saint Ivo's Abbey with homespun clothes on your back and a knotted club you found by the gate. You have no training to speak of - yet.", 16, UiKit.TEXT))
-	iv.add_child(UiKit.wrap_label("Help the Abbey with its first troubles, and Prior Benet will let you choose your path from the old armoury: the sword (Warrior), the shield (Paladin) or the staff (Mage).", 15, UiKit.MUTED))
+	iv.add_child(UiKit.wrap_label("You come up the cliff path to Saint Wendel's Abbey with homespun clothes on your back and a knotted club you found by the gate. You have no training to speak of - yet.", 16, UiKit.TEXT))
+	iv.add_child(UiKit.wrap_label("Help the Abbey with its first troubles, and Prior Benedikt will let you choose your path from the old armoury: the sword (Warrior), the shield (Paladin) or the staff (Mage).", 15, UiKit.MUTED))
 	_new_game_box.add_child(intro)
 
 	var look_row := UiKit.hbox(10)

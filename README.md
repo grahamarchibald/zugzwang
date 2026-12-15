@@ -3,7 +3,7 @@
 A 2D turn-based PvE duel RPG: you start as a Wanderer with a club and choose Warrior, Paladin or Mage at the Abbey; talent
 trees, four stats (Iron, Salt, Flame, Tide), gear and loot, drawn in a storybook
 oil-painting style. **V1** is **Chapter 1: Lights on the Rocks**: you click your way around 19 painted side-on screens
-(an abbey on the cliffs, the harbour town of Millbrook, farms, a copper mine, a wood and a lighthouse), talk to the
+(an abbey on the cliffs, the harbour town of Mühlbach, farms, a copper mine, a wood and a lighthouse), talk to the
 people there, and fight 1v1 battles across 15 quests, with branching quests, choices that change later dialogue, and a
 boss at the end. Your gear shows on your character in the world and in battle. Health and mana carry over between
 fights and come back slowly (or at once, at the inn or with a healer). No premium currency, ever.
@@ -14,7 +14,7 @@ fights and come back slowly (or at once, at the inn or with a healer). No premiu
 - Art direction, the style test and how to contribute art: [docs/ART.md](docs/ART.md)
 - What changed in each update, with pictures: [docs/DEVNOTES.md](docs/DEVNOTES.md)
 
-![Millbrook quay](docs/screenshots/05_world_quay.jpg)
+![Mühlbach quay](docs/screenshots/05_world_quay.jpg)
 ![Choosing a path in the Abbey armoury](docs/screenshots/03b_world_armoury.jpg)
 ![Dialogue](docs/screenshots/04_world_dialogue.jpg)
 ![Battle](docs/screenshots/15_battle.jpg)
@@ -36,7 +36,7 @@ Works on Apple Silicon and Intel Macs. It uses the GL Compatibility renderer, th
   mana, the current objective and four buttons: `T` your character and talent tree (spend points here), `J` the
   Journal (quests, equipment, abilities), `M` the map of every screen, `Esc` the menu.
 - **Health:** what a fight leaves you with stays with you. Out of combat health and mana come back from empty to full
-  in about a minute. Sister Wenna in the Abbey garden and Dobbs at the Crooked Kettle inn refill them at once. Lose a
+  in about a minute. Sister Walburga in the Abbey garden and Kuno at the Tatzelwurm inn refill them at once. Lose a
   fight and you limp away with a quarter of your health; Retry starts the fight again as it was.
 - **Window:** opens maximized; `F11` (or `Ctrl`+`Cmd`+`F` on a Mac) toggles fullscreen.
 - **Markers:** a gold **!** is a new quest, a silver **?** is a quest to continue, crossed swords mark the foe of the next

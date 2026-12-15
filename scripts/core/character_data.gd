@@ -363,6 +363,14 @@ func final_stats() -> Dictionary:
 	return s
 
 
+## Extra potion uses per fight from gear with pockets (the adventurer's cloak).
+func pockets() -> int:
+	var n := 0
+	for slot in equipped:
+		n += int(db().get_item(equipped[slot]).get("pockets", 0))
+	return n
+
+
 func to_fighter(p_team: int = 0, fighter_id: String = "p1") -> Fighter:
 	var cd := class_def()
 	var s := final_stats()
@@ -403,6 +411,7 @@ func to_fighter(p_team: int = 0, fighter_id: String = "p1") -> Fighter:
 	f.mods = talent_mods()
 	f.procs = known_procs()
 	f.consumables = {"health_potion": int(inventory.get("health_potion", 0))}
+	f.consumable_max = BattleEngine.MAX_CONSUMABLE_USES + pockets()
 	f.appearance = doll_appearance()
 	return f
 
@@ -415,7 +424,10 @@ func doll_appearance() -> Dictionary:
 	var armor := db().get_item(equipped.get("armor", ""))
 	if not armor.is_empty():
 		look["armor"] = armor.get("type", "cloth")
-		look["body"] = armor.get("color", look["body"])
+		if look["armor"] == "cloak":
+			look["trim"] = armor.get("color", look["trim"])   # the cloak takes the trim slot; homespun shows beneath
+		else:
+			look["body"] = armor.get("color", look["body"])
 		look["helm"] = {"plate": "helm", "cloth": "hat" if class_id == "mage" else "none", "leather": "hood"}.get(look["armor"], "none")
 		if class_id == "paladin" and look["armor"] == "plate":
 			look["helm"] = "crown_helm"

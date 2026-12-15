@@ -18,7 +18,7 @@ const HP_GREEN := Color("#4f8f2e")
 const MANA_BLUE := Color("#3a6fb0")
 
 var c: CharacterData
-## "Abbey Yard · Saint Ivo's Abbey", shown in the bar.
+## "Abbey Yard · Saint Wendel's Abbey", shown in the bar.
 var screen_name := ""
 var _portrait: Control
 var _figure: ArtFigure

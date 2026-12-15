@@ -302,7 +302,7 @@
   },
   "wanderer": {
     "name": "Wanderer",
-    "description": "A newcomer with a borrowed club and no training to speak of. Builds Grit by trading blows. Choose your path - sword, shield or staff - at Saint Ivo's Abbey.",
+    "description": "A newcomer with a borrowed club and no training to speak of. Builds Grit by trading blows. Choose your path - sword, shield or staff - at Saint Wendel's Abbey.",
     "color": "#8a7a5a",
     "base": {
       "hp": 134,

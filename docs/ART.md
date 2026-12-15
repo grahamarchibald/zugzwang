@@ -58,7 +58,7 @@ Run `python3 tools/make_art.py --bundle` to pack your edits into `assets/art/fig
 ![Battle backdrops](art/backdrops.jpg)
 
 `tools/make_backdrops.py` paints the seven battle scenes in style B: `meadow` (Thornvale at golden hour), `town` (the
-Millbrook harbour at dusk, also behind the main menu), `forest` (Lantern Wood), `cave` (the Burrowkin galleries),
+Mühlbach harbour at dusk, also behind the main menu), `forest` (Eichwald), `cave` (the Kobolds galleries),
 `fields` (Greyfield and the Dustreach), `ruins` (the old chapel) and `crypt` (the Choir Crypt). It writes
 `art/backdrops/<scene>.svg` (the editable source) and bundles them into `assets/art/backdrops.json`.
 
@@ -77,8 +77,8 @@ Millbrook harbour at dusk, also behind the main menu), `forest` (Lantern Wood), 
 
 ![Eight of the nineteen screens](art/scenes.jpg)
 
-Exploring happens on side-on painted screens (1280 x 900), one painting per screen: Saint Ivo's Abbey, Millbrook's gate,
-market square, quay and inn, the Copperhollow mine, Thornfield's farms, Lantern Wood and Gull Point with its sea cave
+Exploring happens on side-on painted screens (1280 x 900), one painting per screen: Saint Wendel's Abbey, Mühlbach's gate,
+market square, quay and inn, the Kupferberg mine, Dornfeld's farms, Eichwald and Möwenspitz with its sea cave
 and the wreckers' Hold.
 
 - The layout (floor band, doors, edges, people, foes) lives in `tools/build_world.py`; run it to write

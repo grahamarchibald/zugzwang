@@ -26,7 +26,6 @@ func test_wanderer_start() -> void:
 
 func test_choosing_a_path() -> void:
 	var picks := {"warrior": ["worn_longsword", "main_hand"], "paladin": ["wooden_shield", "off_hand"], "mage": ["apprentice_staff", "main_hand"]}
-	var armour := {"warrior": "squires_plate", "paladin": "squires_plate", "mage": "apprentice_robes"}
 	var options := ["warrior", "paladin", "mage"]
 	for i in options.size():
 		var cid: String = options[i]
@@ -37,7 +36,7 @@ func test_choosing_a_path() -> void:
 		c.quests_done.append("q_copper")
 		c.level = 3
 		c.auto_allocate()
-		check_eq(c.quest_status("q_path"), "available", "the armoury opens after Copperhollow")
+		check_eq(c.quest_status("q_path"), "available", "the armoury opens after Kupferberg")
 		c.advance_quest("q_path")
 		c.choose_option("q_path", i)
 		check_eq(c.class_id, cid, "option %d makes a %s" % [i, cid])
@@ -46,8 +45,10 @@ func test_choosing_a_path() -> void:
 		var res := c.claim_reward("q_path")
 		check(res["loot"].has(picks[cid][0]), "%s takes up the %s" % [cid, picks[cid][0]])
 		check_eq(c.equipped[picks[cid][1]], picks[cid][0], "%s wears it at once" % cid)
-		check_eq(c.equipped["armor"], armour[cid], "%s: the armoury fits out the armour too" % cid)
-		check_eq(c.quest_status("q_keeper"), "available", "%s: the story goes on to Gull Point" % cid)
+		check_eq(c.equipped["armor"], "adventurers_cloak", "%s: the pocketed cloak goes on, no plate" % cid)
+		check_eq(c.doll_appearance()["armor"], "cloak", "%s: the cloak shows on the figure" % cid)
+		check_eq(c.to_fighter().consumable_max, BattleEngine.MAX_CONSUMABLE_USES + 1, "%s: the cloak's pockets hold one more potion" % cid)
+		check_eq(c.quest_status("q_keeper"), "available", "%s: the story goes on to Möwenspitz" % cid)
 		if cid == "paladin":
 			check_eq(c.equipped["main_hand"], "knotted_club", "the paladin keeps the club")
 
@@ -129,7 +130,7 @@ func test_kit_on_the_way() -> void:
 		var q: Dictionary = c.db().get_quest("q_keeper")
 		c.quest_steps["q_keeper"] = q["steps"].size() - 1
 		var got: Array = c.claim_reward("q_keeper")["loot"]
-		check_eq(got.size(), 1, "%s finds a second piece of kit at Gull Point" % cid)
+		check_eq(got.size(), 1, "%s finds a second piece of kit at Möwenspitz" % cid)
 		check(c.equipped.values().has(got[0]), "%s wears %s straight away" % [cid, got[0]])
 		check_eq(c.visible_lines(q["steps"][-2]["lines"]).size(), 3, "%s sees only their own line about the stolen goods" % cid)
 
@@ -181,7 +182,7 @@ func test_branches_and_flags() -> void:
 	check_eq(c.quest_status("q_grain"), "available", "branch A open")
 	check_eq(c.quest_status("q_jory"), "available", "branch B open")
 	check_eq(c.quest_status("q_feud"), "locked", "the feud needs a branch")
-	# Play Jory's quest up to its choice.
+	# Play Jörg's quest up to its choice.
 	while c.current_step("q_jory")["type"] != "choice":
 		c.advance_quest("q_jory")
 	var lines := c.choose_option("q_jory", 0)
@@ -192,11 +193,11 @@ func test_branches_and_flags() -> void:
 	var shown := c.visible_lines(c.current_step("q_feud")["lines"])
 	var texts: String = "".join(shown.map(func(l): return l["text"]))
 	check(not texts.contains("{name}"), "name substituted")
-	# The eloping lovers turn up in Millbrook only if you helped them run.
-	check_eq(c.find_npc("tamsin").get("map", ""), "tf_orchard", "Tamsin waits in the orchard during the feud")
+	# The eloping lovers turn up in Mühlbach only if you helped them run.
+	check_eq(c.find_npc("tamsin").get("map", ""), "tf_orchard", "Liesl waits in the orchard during the feud")
 	c.flags["feud_eloped"] = true
 	c.quests_done.append("q_feud")
-	check_eq(c.find_npc("tamsin").get("map", ""), "mb_square", "after eloping she lives in Millbrook")
+	check_eq(c.find_npc("tamsin").get("map", ""), "mb_square", "after eloping she lives in Mühlbach")
 
 
 func test_health_carries_between_fights() -> void:
@@ -257,17 +258,17 @@ func test_overworld_routing() -> void:
 	check_eq(CharacterData.step_npc(cellar, 0), "benet", "first step belongs to the giver")
 	check_eq(CharacterData.step_npc(cellar, 1), "", "battles belong to their spot")
 	check_eq(CharacterData.step_npc(cellar, 2), "auto", "the dialogue after a battle plays on its own")
-	check_eq(c.npc_quest("benet").get("marker", ""), "!", "Benet offers a new quest")
-	check(c.active_spots("abbey_cellar").is_empty(), "no battle spot before talking to Benet")
+	check_eq(c.npc_quest("benet").get("marker", ""), "!", "Benedikt offers a new quest")
+	check(c.active_spots("abbey_cellar").is_empty(), "no battle spot before talking to Benedikt")
 	c.advance_quest("q_cellar")
-	check_eq(c.npc_quest("benet"), {}, "Benet has nothing more to say until the fight")
+	check_eq(c.npc_quest("benet"), {}, "Benedikt has nothing more to say until the fight")
 	var spots := c.active_spots("abbey_cellar")
 	check_eq(spots.size(), 1, "the thief waits at its spot")
 	check_eq(spots[0]["enemy"], "burrowkin_digger", "spot enemy")
 	check(c.objective_text("q_cellar").begins_with("Face "), "objective points to the fight")
 	c.advance_quest("q_cellar")
 	check_eq(c.pending_auto_quest(), "q_cellar", "the follow-up plays automatically")
-	check_eq(c.find_npc("maren").get("map", ""), "mb_square", "Maren is in the market square")
+	check_eq(c.find_npc("maren").get("map", ""), "mb_square", "Gerlinde is in the market square")
 	check_eq(c.find_npc("corrie"), {}, "the keeper is missing until you free him")
 	c.quests_done.append("q_lamp")
-	check_eq(c.find_npc("corrie").get("map", ""), "gp_cliffs", "Corrie is back at his lighthouse")
+	check_eq(c.find_npc("corrie").get("map", ""), "gp_cliffs", "Knut is back at his lighthouse")

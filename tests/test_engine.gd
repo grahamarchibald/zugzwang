@@ -247,6 +247,8 @@ func test_potion_limit() -> void:
 	check(p.hp > 10, "potion heals")
 	p.consumable_uses = BattleEngine.MAX_CONSUMABLE_USES
 	check(not eng.can_use(p, "use_potion")["ok"], "potion limit per fight")
+	p.consumable_max = BattleEngine.MAX_CONSUMABLE_USES + 1
+	check(eng.can_use(p, "use_potion")["ok"], "a pocketed cloak allows one more")
 
 
 func test_boss_phase_triggers() -> void:

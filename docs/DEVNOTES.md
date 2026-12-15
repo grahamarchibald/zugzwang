@@ -134,3 +134,17 @@ One entry per update, oldest first. Pictures are from the build at that update (
 - The choices read "Warrior's sword", "Paladin's shield" and "Wizard's staff"; Wanderer talents just say "Locked".
 
 <img src="devnotes/18_choice.jpg" width="360">
+
+## 0.19 · Folklore names and the adventurer's cloak
+- The cast and places now have names from German and Norse folklore. Saint Ivo's → **Saint Wendel's Abbey**,
+  Millbrook → **Mühlbach**, Copperhollow → **Kupferberg**, Thornfield → **Dornfeld**, Lantern Wood → **Eichwald**,
+  Gull Point → **Möwenspitz**, the Crooked Kettle → **the Tatzelwurm**, burrowkin → **kobolds**.
+- People: Prior **Benedikt**, Sister **Walburga**, Brother **Anselm**, Reeve **Gerlinde Brandt**, Sergeant **Hagen**,
+  Harbourmaster **Ubbo**, **Kuno** the innkeeper, **Ortwin** and **Liesl Acker**, **Hedwig** and **Ruprecht
+  Eschbach**, **Edda Moor**, **Gerrit**, Keeper **Knut**, Captain **Ranna Venn**, Two-Knife **Jörg**, the **Irrlicht**
+  (the Lamplighter), the **Draugr** (the Grave Warden) and the bear **Old Bruin**. Only text changed; ids did not.
+- The armoury now gives your weapon and an **Adventurer's Cloak**, with no plate. Its pockets hold one more potion per
+  fight (3 instead of 2). The cloak takes your class colour and has a hood down on the back.
+- The staff choice reads "Mage's staff".
+
+<img src="devnotes/19_names.jpg" width="360"> <img src="devnotes/19_cloak.jpg" width="360">

@@ -47,7 +47,7 @@ func _run() -> void:
 		if c.class_id != cid:
 			_errors.append("chose %s in the armoury but became %s" % [cid, c.class_id])
 		if not (c.has_flag("jory_captured") or c.has_flag("jory_bounty")):
-			_errors.append("%s: Jory choice flag not set" % cid)
+			_errors.append("%s: Jörg choice flag not set" % cid)
 		print("%s: level %d, map %s, quests done %s" % [cid, c.level, c.map_id, str(c.quests_done)])
 		if cid == "warrior":
 			await _walk_off_edge()
@@ -167,7 +167,7 @@ func _walk_to(world: Node, target: Node2D) -> void:
 		world._interact(target)
 
 
-## Clicks the right edge of the Abbey yard and checks that the player walks over to Millbrook's gate.
+## Clicks the right edge of the Abbey yard and checks that the player walks over to Mühlbach's gate.
 func _walk_off_edge() -> void:
 	game.travel("abbey_yard")
 	await _frames(4)
@@ -184,7 +184,7 @@ func _walk_off_edge() -> void:
 		_errors.append("arrived at mb_road away from its left edge (%s)" % str(current_scene.player.position))
 
 
-## Hurt, then talk to Sister Wenna: health comes back at once.
+## Hurt, then talk to Sister Walburga: health comes back at once.
 func _rest_with_healer() -> void:
 	var c: CharacterData = game.character
 	game.travel("abbey_garden")
@@ -196,7 +196,7 @@ func _rest_with_healer() -> void:
 		if a.speaker == "wenna":
 			wenna = a
 	if wenna == null:
-		_errors.append("Sister Wenna is not in the garden")
+		_errors.append("Sister Walburga is not in the garden")
 		return
 	await _walk_to(world, wenna)
 	await _frames(2)
@@ -252,7 +252,7 @@ func _drive_battle(battle: Node) -> void:
 	await _frames(4)
 
 
-## Clicks a roaming foe at the Copperhollow mine mouth: the player walks over and the fight starts.
+## Clicks a roaming foe at the Kupferberg mine mouth: the player walks over and the fight starts.
 func _fight_roamer() -> void:
 	game.character.restore()
 	game.travel("mine_mouth")

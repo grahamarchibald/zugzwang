@@ -310,7 +310,28 @@
       "salt": 1
     },
     "color": "#7a6a4a",
-    "desc": "A padded jacket from the Millbrook watch. Horsehair inside, somebody else's sweat on the outside."
+    "desc": "A padded jacket from the Mühlbach watch. Horsehair inside, somebody else's sweat on the outside."
+  },
+  "adventurers_cloak": {
+    "name": "Adventurer's Cloak",
+    "slot": "armor",
+    "type": "cloak",
+    "rarity": "uncommon",
+    "level": 1,
+    "classes": [
+      "warrior",
+      "paladin",
+      "mage"
+    ],
+    "armor": 18,
+    "ward": 14,
+    "stats": {
+      "salt": 1,
+      "tide": 1
+    },
+    "pockets": 1,
+    "color": "#5a6b4a",
+    "desc": "A long travelling cloak lined with pockets. Room for one more potion in every fight."
   },
   "squires_plate": {
     "name": "Squire's Plate",
@@ -443,7 +464,7 @@
     }
   },
   "jorys_cloak": {
-    "name": "Jory's Cloak",
+    "name": "Jörg's Cloak",
     "slot": "armor",
     "type": "leather",
     "rarity": "rare",

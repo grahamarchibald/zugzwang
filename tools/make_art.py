@@ -392,6 +392,28 @@ PARTS["humanoid/fore_homespun"] = [("s", "M -7 0 C -7 16 -7 30 -8 46 L 8 46 C 7 
                                    ("s", "M -10 -2 C -10 4 -9 8 -9 12 L 9 12 C 9 8 10 4 10 -2 Z", SHIRT, "h")]
 PARTS["humanoid/hand_homespun"] = PARTS["humanoid/hand_leather"]
 
+# Adventurer's cloak: homespun underneath, a long pocketed travelling cloak (trim colour) and a hood mantle on top
+CLOAK = TRIM.mix("#000000", 0.25)
+CLOAK_DARK = TRIM.mix("#000000", 0.5)
+for _j in ["torso", "tabard", "thigh", "shin", "boot", "upper", "fore", "hand"]:
+    PARTS["humanoid/%s_cloak" % _j] = PARTS["humanoid/%s_homespun" % _j]
+PARTS["humanoid/cape_cloak"] = [
+    ("s", "M 8 -6 C -6 40 -30 110 -50 196 C -40 206 -16 210 6 208 C 16 206 24 202 30 198 C 30 140 28 60 26 2 "
+          "C 22 -8 12 -10 8 -6 Z", CLOAK_DARK, "v"),
+    ("l", "M 6 26 C -6 80 -20 140 -34 200", CLOAK_DARK, 1.5),
+    ("l", "M 18 30 C 16 90 14 150 12 204", CLOAK_DARK, 1.3),
+    ("s", "M -30 120 L -12 122 L -14 144 L -32 142 Z", CLOAK, "h"),
+    ("l", "M -30 125 L -12 127", ROPE, 1.1),
+    ("s", "M -8 150 L 8 151 L 7 170 L -9 169 Z", CLOAK, "h"),
+    # the hood, down on the back of the neck
+    ("s", "M 2 -2 C -6 -14 -4 -30 8 -34 C 18 -36 26 -26 24 -12 C 22 -2 14 4 2 -2 Z", CLOAK, "v"),
+]
+PARTS["humanoid/pauldron_cloak"] = [
+    ("s", "M -20 -4 C -22 -18 -8 -26 6 -24 C 20 -22 26 -12 24 2 C 20 12 8 16 -4 14 C -14 12 -20 6 -20 -4 Z", CLOAK, "v"),
+    ("l", "M -14 6 C -4 10 10 10 20 2", CLOAK_DARK, 1.4),
+    ("e", 14, 8, 3.5, 3.5, ROPE),
+]
+
 # Head, hair and headgear
 PARTS["humanoid/head"] = [
     ("s", "M -8 6 L 8 6 L 9 -14 L -7 -14 Z", SKIN, "v"),

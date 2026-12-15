@@ -406,7 +406,7 @@ def meadow(c, rng):
 
 
 def harbour(c, rng):
-    """Millbrook harbour at dusk: the quay, the bay, and the town climbing the cliff terraces."""
+    """Mühlbach harbour at dusk: the quay, the bay, and the town climbing the cliff terraces."""
     sky(c, [(0, "#18213c"), (0.4, "#39446c"), (0.8, "#a46d86"), (1, "#f4ae78")], 520)
     sky_brush(c, rng, 500, ["#f4b48a", "#5a5a8a", "#22284a"])
     c.glow(230, 492, 660, 320, "#ffb27a", 0.6)
@@ -512,7 +512,7 @@ def harbour(c, rng):
 
 
 def forest(c, rng):
-    """Lantern Wood at dusk: a road under old trees, lanterns hung by the wardens."""
+    """Eichwald at dusk: a road under old trees, lanterns hung by the wardens."""
     sky(c, [(0, "#0f1626"), (0.6, "#2a3352"), (1, "#8a6658")], 540)
     sky_brush(c, rng, 520, ["#3a4466", "#8a6a66", "#101828"], 80)
     c.glow(900, 330, 520, 380, "#ffb070", 0.42)
@@ -568,7 +568,7 @@ def forest(c, rng):
 
 
 def cave(c, rng):
-    """The Burrowkin tunnels: timbered galleries, lanterns, a cold glow from the deep."""
+    """The kobold tunnels: timbered galleries, lanterns, a cold glow from the deep."""
     back = rect(-10, -10, W + 20, H + 20)
     c.lin(back, [(0, "#120f0d", 1), (0.45, "#2c251e", 1), (0.7, "#241e18", 1), (1, "#0e0c0a", 1)])
     for _ in range(40):   # the rock of the back wall

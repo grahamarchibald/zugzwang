@@ -5,71 +5,71 @@
    "color": "#9a9cb0"
   },
   "benet": {
-   "name": "Prior Benet",
+   "name": "Prior Benedikt",
    "color": "#e3d08a"
   },
   "wenna": {
-   "name": "Sister Wenna",
+   "name": "Sister Walburga",
    "color": "#a9c98a"
   },
   "maren": {
-   "name": "Reeve Maren Holt",
+   "name": "Reeve Gerlinde Brandt",
    "color": "#c9a46e"
   },
   "hale": {
-   "name": "Warden-Sergeant Hale",
+   "name": "Warden-Sergeant Hagen",
    "color": "#7fa6c9"
   },
   "pell": {
-   "name": "Harbourmaster Pell",
+   "name": "Harbourmaster Ubbo",
    "color": "#8ab8c0"
   },
   "dobbs": {
-   "name": "Dobbs of the Crooked Kettle",
+   "name": "Kuno of the Tatzelwurm",
    "color": "#d8a26a"
   },
   "tull": {
-   "name": "Oswin Tull",
+   "name": "Ortwin Acker",
    "color": "#93b56f"
   },
   "hester": {
-   "name": "Hester Ashby",
+   "name": "Hedwig Eschbach",
    "color": "#c99a8a"
   },
   "tamsin": {
-   "name": "Tamsin Tull",
+   "name": "Liesl Acker",
    "color": "#e0b0c0"
   },
   "rob": {
-   "name": "Rob Ashby",
+   "name": "Ruprecht Eschbach",
    "color": "#b0c0e0"
   },
   "edda": {
-   "name": "Edda Marsh",
+   "name": "Edda Moor",
    "color": "#b8a888"
   },
   "corrie": {
-   "name": "Keeper Corrie",
+   "name": "Keeper Knut",
    "color": "#f0d890"
   },
   "venn": {
-   "name": "Captain Sable Venn",
+   "name": "Captain Ranna Venn",
    "color": "#d05a4a"
   },
   "tunnelboss": {
-   "name": "Burrowkin Tunnel-boss",
+   "name": "Kobold Tunnel-boss",
    "color": "#c08a46"
   },
   "jory": {
-   "name": "\"Two-Knife\" Jory",
+   "name": "\"Two-Knife\" Jörg",
    "color": "#d05a4a"
   },
   "magus": {
-   "name": "The Lamplighter",
+   "name": "The Irrlicht",
    "color": "#ff9a50"
   },
   "warden": {
-   "name": "The Grave Warden",
+   "name": "The Draugr",
    "color": "#8fe6ff"
   }
  },
@@ -80,9 +80,9 @@
    "zones": [
     {
      "id": "abbey_shore",
-     "name": "Saint Ivo's and Millbrook",
+     "name": "Saint Wendel's and Mühlbach",
      "levels": "1-4",
-     "description": "Saint Ivo's Abbey stands on the cliffs above Millbrook, a harbour town of fishermen and traders. Behind it rise the copper hills, where the burrowkin dig.",
+     "description": "Saint Wendel's Abbey stands on the cliffs above Mühlbach, a harbour town of fishermen and traders. Behind it rise the copper hills, where the kobolds dig.",
      "quests": [
       {
        "id": "q_cellar",
@@ -97,11 +97,11 @@
          "lines": [
           {
            "speaker": "narrator",
-           "text": "Saint Ivo's Abbey, on the cliffs above Millbrook. You came here to train with the Vale Wardens. Your first morning starts with a scream from the kitchens."
+           "text": "Saint Wendel's Abbey, on the cliffs above Mühlbach. You came here to train with the Vale Wardens. Your first morning starts with a scream from the kitchens."
           },
           {
            "speaker": "benet",
-           "text": "{name}! Good, you're up. Brother Aldo went down for oil and came back up without his eyebrows."
+           "text": "{name}! Good, you're up. Brother Anselm went down for oil and came back up without his eyebrows."
           },
           {
            "speaker": "benet",
@@ -127,11 +127,11 @@
          "lines": [
           {
            "speaker": "benet",
-           "text": "A burrowkin? They live in the copper hills. They never come this far down."
+           "text": "A kobold? They live in the copper hills. They never come this far down."
           },
           {
            "speaker": "benet",
-           "text": "And look at this - it had a string of red glass beads round its neck. Burrowkin don't make glass. Somebody gave it those."
+           "text": "And look at this - it had a string of red glass beads round its neck. Kobolds don't make glass. Somebody gave it those."
           }
          ]
         },
@@ -183,13 +183,13 @@
           470,
           700
          ],
-         "where": "in Sister Wenna's herb beds"
+         "where": "in Sister Walburga's herb beds"
         },
         {
          "type": "battle",
          "enemy": "burrowkin_digger",
          "level": 2,
-         "intro": "As the wolf falls, a burrowkin pops out of the tunnel, sees you, and grabs its pick.",
+         "intro": "As the wolf falls, a kobold pops out of the tunnel, sees you, and grabs its pick.",
          "scene": "abbey_garden",
          "map": "abbey_garden",
          "at": [
@@ -203,7 +203,7 @@
          "lines": [
           {
            "speaker": "wenna",
-           "text": "So that's who dug it. They're coming from the hills - from Copperhollow, I'd wager."
+           "text": "So that's who dug it. They're coming from the hills - from Kupferberg, I'd wager."
           },
           {
            "speaker": "wenna",
@@ -226,18 +226,18 @@
         "q_wolves"
        ],
        "giver": "benet",
-       "summary": "Take Prior Benet's letter down to Reeve Maren Holt in Millbrook's market square.",
+       "summary": "Take Prior Benedikt's letter down to Reeve Gerlinde Brandt in Mühlbach's market square.",
        "steps": [
         {
          "type": "dialogue",
          "lines": [
           {
            "speaker": "benet",
-           "text": "Burrowkin in my cellar, wolves in my garden, and red glass that nobody can explain. This is a job for the Reeve."
+           "text": "Kobolds in my cellar, wolves in my garden, and red glass that nobody can explain. This is a job for the Reeve."
           },
           {
            "speaker": "benet",
-           "text": "Take this letter down to Millbrook. Maren Holt keeps the peace there. You'll find her in the market square, shouting at somebody."
+           "text": "Take this letter down to Mühlbach. Gerlinde Brandt keeps the peace there. You'll find her in the market square, shouting at somebody."
           }
          ]
         },
@@ -246,7 +246,7 @@
          "lines": [
           {
            "speaker": "maren",
-           "text": "A letter from Benet? He only writes when something's wrong."
+           "text": "A letter from Benedikt? He only writes when something's wrong."
           },
           {
            "speaker": "maren",
@@ -254,11 +254,11 @@
           },
           {
            "speaker": "maren",
-           "text": "Three ships have gone onto the rocks off Gull Point since midsummer. The crews swore they saw a light where no light should be."
+           "text": "Three ships have gone onto the rocks off Möwenspitz since midsummer. The crews swore they saw a light where no light should be."
           },
           {
            "speaker": "maren",
-           "text": "And you mean to go poking at burrowkin in a linen shirt? No. Here - a watchman's gambeson. It's padded with horsehair and it smells of the last man who wore it, but it'll stop a claw."
+           "text": "And you mean to go poking at kobolds in a linen shirt? No. Here - a watchman's gambeson. It's padded with horsehair and it smells of the last man who wore it, but it'll stop a claw."
           }
          ],
          "npc": "maren"
@@ -286,20 +286,20 @@
       },
       {
        "id": "q_copper",
-       "name": "Copperhollow",
+       "name": "Kupferberg",
        "level": 3,
        "requires": [
         "q_letter"
        ],
        "giver": "maren",
-       "summary": "The miners have fled Copperhollow. Find out why the burrowkin are trading oil for red glass.",
+       "summary": "The miners have fled Kupferberg. Find out why the kobolds are trading oil for red glass.",
        "steps": [
         {
          "type": "dialogue",
          "lines": [
           {
            "speaker": "maren",
-           "text": "The burrowkin came out of Copperhollow mine a month ago and the miners ran. Now the tunnels belong to them."
+           "text": "The kobolds came out of Kupferberg mine a month ago and the miners ran. Now the tunnels belong to them."
           },
           {
            "speaker": "maren",
@@ -307,7 +307,7 @@
           },
           {
            "speaker": "maren",
-           "text": "The track to the mine leaves the coast road at the town gate. Sergeant Hale is there - tell him I sent you."
+           "text": "The track to the mine leaves the coast road at the town gate. Sergeant Hagen is there - tell him I sent you."
           }
          ]
         },
@@ -322,7 +322,7 @@
           820,
           715
          ],
-         "where": "in the Deep Vein of Copperhollow"
+         "where": "in the Deep Vein of Kupferberg"
         },
         {
          "type": "dialogue",
@@ -337,7 +337,7 @@
           },
           {
            "speaker": "narrator",
-           "text": "You beat the Tunnel-boss with a club you found by a gate. By the time you are back in the daylight, a boy from the Abbey is waiting for you: Prior Benet wants to see you."
+           "text": "You beat the Tunnel-boss with a club you found by a gate. By the time you are back in the daylight, a boy from the Abbey is waiting for you: Prior Benedikt wants to see you."
           }
          ]
         },
@@ -356,14 +356,14 @@
         "q_copper"
        ],
        "giver": "benet",
-       "summary": "Word of the Tunnel-boss has reached the Abbey. Prior Benet wants to see you.",
+       "summary": "Word of the Tunnel-boss has reached the Abbey. Prior Benedikt wants to see you.",
        "steps": [
         {
          "type": "dialogue",
          "lines": [
           {
            "speaker": "benet",
-           "text": "Maren's runner beat you up the hill. A burrowkin in my cellar, wolves in Wenna's beds, and now the Tunnel-boss of Copperhollow - with a club you found by my gate. You're no farmhand, {name}."
+           "text": "Gerlinde's runner beat you up the hill. A kobold in my cellar, wolves in Walburga's beds, and now the Tunnel-boss of Kupferberg - with a club you found by my gate. You're no farmhand, {name}."
           },
           {
            "speaker": "benet",
@@ -371,11 +371,11 @@
           },
           {
            "speaker": "narrator",
-           "text": "Benet unlocks a low door. Inside, on a table under the window, lie three things: a soldier's sword, a plain round shield with a sun painted on it, and a staff of grey ash wood with a crystal bound into its head."
+           "text": "Benedikt unlocks a low door. Inside, on a table under the window, lie three things: a soldier's sword, a plain round shield with a sun painted on it, and a staff of grey ash wood with a crystal bound into its head."
           },
           {
            "speaker": "benet",
-           "text": "Whatever you choose, the armoury will fit you out for it. The watch's gambeson was a kindness, but it won't stop a cutlass."
+           "text": "Whatever you choose, take this as well: a traveller's cloak a pilgrim left on the hook. More pockets than a pedlar - room for one more potion when a fight goes badly."
           },
           {
            "speaker": "benet",
@@ -416,7 +416,7 @@
            ]
           },
           {
-           "text": "Wizard's staff",
+           "text": "Mage's staff",
            "set_class": "mage",
            "lines": [
             {
@@ -425,7 +425,7 @@
             },
             {
              "speaker": "benet",
-             "text": "A Mage. Brother Aldo will be delighted, and the hay loft will be terrified."
+             "text": "A Mage. Brother Anselm will be delighted, and the hay loft will be terrified."
             }
            ]
           }
@@ -438,15 +438,15 @@
          "class_items": {
           "warrior": [
            "worn_longsword",
-           "squires_plate"
+           "adventurers_cloak"
           ],
           "paladin": [
            "wooden_shield",
-           "squires_plate"
+           "adventurers_cloak"
           ],
           "mage": [
            "apprentice_staff",
-           "apprentice_robes"
+           "adventurers_cloak"
           ]
          }
         }
@@ -460,7 +460,7 @@
         "q_path"
        ],
        "giver": "pell",
-       "summary": "The Gull Point lighthouse has gone dark and its keeper is missing. Go and look.",
+       "summary": "The Möwenspitz lighthouse has gone dark and its keeper is missing. Go and look.",
        "steps": [
         {
          "type": "dialogue",
@@ -475,7 +475,7 @@
           },
           {
            "speaker": "pell",
-           "text": "And now the lighthouse itself is dark. Old Corrie hasn't come down for his bread in three days. Gull Point is past the end of the quay. Please hurry."
+           "text": "And now the lighthouse itself is dark. Old Knut hasn't come down for his bread in three days. Möwenspitz is past the end of the quay. Please hurry."
           }
          ]
         },
@@ -515,7 +515,7 @@
           },
           {
            "speaker": "narrator",
-           "text": "The Red Lanterns are real, and they have Corrie. Take this to Harbourmaster Pell."
+           "text": "The Red Lanterns are real, and they have Knut. Take this to Harbourmaster Ubbo."
           },
           {
            "speaker": "narrator",
@@ -562,9 +562,9 @@
     },
     {
      "id": "thornfield",
-     "name": "Thornfield and Lantern Wood",
+     "name": "Dornfeld and Eichwald",
      "levels": "4-6",
-     "description": "Farms and orchards climb inland from Millbrook to the edge of Lantern Wood, where the road east runs under old oaks.",
+     "description": "Farms and orchards climb inland from Mühlbach to the edge of Eichwald, where the road east runs under old oaks.",
      "quests": [
       {
        "id": "q_grain",
@@ -574,7 +574,7 @@
         "q_keeper"
        ],
        "giver": "tull",
-       "summary": "Red Lanterns are robbing Tull Farm. Drive them off.",
+       "summary": "Red Lanterns are robbing Acker Farm. Drive them off.",
        "steps": [
         {
          "type": "dialogue",
@@ -604,7 +604,7 @@
           700,
           720
          ],
-         "where": "in Thornfield Lane"
+         "where": "in Dornfeld Lane"
         },
         {
          "type": "battle",
@@ -617,7 +617,7 @@
           990,
           725
          ],
-         "where": "by Tull's barn"
+         "where": "by Acker's barn"
         },
         {
          "type": "dialogue",
@@ -632,7 +632,7 @@
           },
           {
            "speaker": "tull",
-           "text": "Take his mace, Warden. I've no use for it, and he won't need it where Hale's sending him."
+           "text": "Take his mace, Warden. I've no use for it, and he won't need it where Hagen's sending him."
           }
          ]
         },
@@ -650,28 +650,28 @@
       },
       {
        "id": "q_jory",
-       "name": "Bounty: Two-Knife Jory",
+       "name": "Bounty: Two-Knife Jörg",
        "level": 4,
        "requires": [
         "q_keeper"
        ],
        "giver": "hale",
-       "summary": "Sergeant Hale has a bounty on Two-Knife Jory, a Red Lantern who robs the Lantern Wood road.",
+       "summary": "Sergeant Hagen has a bounty on Two-Knife Jörg, a Red Lantern who robs the Eichwald road.",
        "steps": [
         {
          "type": "dialogue",
          "lines": [
           {
            "speaker": "hale",
-           "text": "Pell told me about the Point. If it's Red Lanterns, I've got a name for you: Two-Knife Jory."
+           "text": "Ubbo told me about the Point. If it's Red Lanterns, I've got a name for you: Two-Knife Jörg."
           },
           {
            "speaker": "hale",
-           "text": "He robs carts on the Lantern Wood road and he's quick with those knives. Forty silver for him, and I'd rather have him alive."
+           "text": "He robs carts on the Eichwald road and he's quick with those knives. Forty silver for him, and I'd rather have him alive."
           },
           {
            "speaker": "hale",
-           "text": "Go east through Thornfield and into the wood. Watch your back."
+           "text": "Go east through Dornfeld and into the wood. Watch your back."
           }
          ]
         },
@@ -686,13 +686,13 @@
           620,
           720
          ],
-         "where": "on the Lantern Wood road"
+         "where": "on the Eichwald road"
         },
         {
          "type": "battle",
          "enemy": "two_knife_jory",
          "level": 4,
-         "intro": "Jory drops from a branch, one knife in each hand. \"Wardens. Always wardens.\"",
+         "intro": "Jörg drops from a branch, one knife in each hand. \"Wardens. Always wardens.\"",
          "scene": "lw_path",
          "map": "lw_path",
          "at": [
@@ -703,15 +703,15 @@
         },
         {
          "type": "choice",
-         "prompt": "Jory is on his knees, knives in the dirt.",
+         "prompt": "Jörg is on his knees, knives in the dirt.",
          "options": [
           {
-           "text": "Take him back to Hale alive.",
+           "text": "Take him back to Hagen alive.",
            "set_flag": "jory_captured",
            "lines": [
             {
              "speaker": "jory",
-             "text": "Alive, eh? Fine. Fine! I'll talk. The Captain's got a hold in the sea caves under Gull Point. And she's not doing it for the cargo - someone's paying her."
+             "text": "Alive, eh? Fine. Fine! I'll talk. The Captain's got a hold in the sea caves under Möwenspitz. And she's not doing it for the cargo - someone's paying her."
             }
            ]
           },
@@ -722,7 +722,7 @@
            "lines": [
             {
              "speaker": "hale",
-             "text": "Forty silver, as promised. Jory can tell his story to the Reeve."
+             "text": "Forty silver, as promised. Jörg can tell his story to the Reeve."
             }
            ]
           }
@@ -742,18 +742,18 @@
        "level": 5,
        "requires": [],
        "giver": "hester",
-       "summary": "The Tulls and the Ashbys have been feuding for years. Now their children want to marry.",
+       "summary": "The Ackers and the Eschbachs have been feuding for years. Now their children want to marry.",
        "steps": [
         {
          "type": "dialogue",
          "lines": [
           {
            "speaker": "hester",
-           "text": "You're the Warden who saved Oswin Tull's grain? Then perhaps he'll listen to you. He won't listen to me."
+           "text": "You're the Warden who saved Ortwin Acker's grain? Then perhaps he'll listen to you. He won't listen to me."
           },
           {
            "speaker": "hester",
-           "text": "My Rob wants to marry his Tamsin. Oswin says no Tull will ever marry an Ashby, because my grandfather moved a fence in the year of the long winter."
+           "text": "My Ruprecht wants to marry his Liesl. Ortwin says no Acker will ever marry an Eschbach, because my grandfather moved a fence in the year of the long winter."
           },
           {
            "speaker": "hester",
@@ -772,18 +772,18 @@
           860,
           730
          ],
-         "where": "in the Ashby pumpkin field"
+         "where": "in the Eschbach pumpkin field"
         },
         {
          "type": "dialogue",
          "lines": [
           {
            "speaker": "tamsin",
-           "text": "Warden! You're the one Hester sent? Please, help us. Rob and I have a plan."
+           "text": "Warden! You're the one Hedwig sent? Please, help us. Ruprecht and I have a plan."
           },
           {
            "speaker": "rob",
-           "text": "We'll run off to Millbrook and get married at the harbour chapel. Then they'll have to make peace."
+           "text": "We'll run off to Mühlbach and get married at the harbour chapel. Then they'll have to make peace."
           },
           {
            "speaker": "tamsin",
@@ -794,10 +794,10 @@
         },
         {
          "type": "choice",
-         "prompt": "Tamsin and Rob look at you hopefully.",
+         "prompt": "Liesl and Ruprecht look at you hopefully.",
          "options": [
           {
-           "text": "Talk Oswin round. Make peace properly.",
+           "text": "Talk Ortwin round. Make peace properly.",
            "set_flag": "feud_peace",
            "lines": [
             {
@@ -806,12 +806,12 @@
             },
             {
              "speaker": "tull",
-             "text": "Fine. They can marry. But the Ashbys are paying for the beer."
+             "text": "Fine. They can marry. But the Eschbachs are paying for the beer."
             }
            ]
           },
           {
-           "text": "Help them run away to Millbrook.",
+           "text": "Help them run away to Mühlbach.",
            "set_flag": "feud_eloped",
            "credits": 15,
            "lines": [
@@ -821,7 +821,7 @@
             },
             {
              "speaker": "narrator",
-             "text": "By the time Oswin finds the note, they're halfway to the harbour."
+             "text": "By the time Ortwin finds the note, they're halfway to the harbour."
             }
            ]
           }
@@ -846,7 +846,7 @@
         "q_feud"
        ],
        "giver": "hester",
-       "summary": "The Ashby scarecrows are walking. Put them down.",
+       "summary": "The Eschbach scarecrows are walking. Put them down.",
        "steps": [
         {
          "type": "dialogue",
@@ -872,7 +872,7 @@
           520,
           700
          ],
-         "where": "among Hester's apple trees"
+         "where": "among Hedwig's apple trees"
         },
         {
          "type": "dialogue",
@@ -887,7 +887,7 @@
           },
           {
            "speaker": "hester",
-           "text": "Take it to Benet up at the Abbey. He'll know what it is. And thank you, Warden. I'll sleep tonight."
+           "text": "Take it to Benedikt up at the Abbey. He'll know what it is. And thank you, Warden. I'll sleep tonight."
           }
          ]
         },
@@ -921,7 +921,7 @@
           },
           {
            "speaker": "edda",
-           "text": "But one of us - Garrick - has gone too far. He's robbing travellers on the wood road now, with a scythe. Stop him before he kills someone. Please. Don't kill him."
+           "text": "But one of us - Gerrit - has gone too far. He's robbing travellers on the wood road now, with a scythe. Stop him before he kills someone. Please. Don't kill him."
           }
          ]
         },
@@ -936,11 +936,11 @@
           330,
           725
          ],
-         "where": "at the edge of Lantern Wood"
+         "where": "at the edge of Eichwald"
         },
         {
          "type": "choice",
-         "prompt": "Garrick sits in the leaves, the scythe out of reach.",
+         "prompt": "Gerrit sits in the leaves, the scythe out of reach.",
          "options": [
           {
            "text": "Let him go home to his family.",
@@ -978,7 +978,7 @@
      "id": "wild_coast",
      "name": "The Wild Coast",
      "levels": "7-9",
-     "description": "Past the end of Millbrook quay the cliffs run out to Gull Point and its lighthouse. Below it the sea has carved caves into the rock.",
+     "description": "Past the end of Mühlbach quay the cliffs run out to Möwenspitz and its lighthouse. Below it the sea has carved caves into the rock.",
      "quests": [
       {
        "id": "q_camp",
@@ -988,18 +988,18 @@
         "q_gleaners"
        ],
        "giver": "maren",
-       "summary": "The Red Lanterns have a camp in Lantern Wood. Break it up and find out where Captain Venn is hiding.",
+       "summary": "The Red Lanterns have a camp in Eichwald. Break it up and find out where Captain Venn is hiding.",
        "steps": [
         {
          "type": "dialogue",
          "lines": [
           {
            "speaker": "maren",
-           "text": "We know who they are now, {name}. Captain Sable Venn and her Red Lanterns."
+           "text": "We know who they are now, {name}. Captain Ranna Venn and her Red Lanterns."
           },
           {
            "speaker": "maren",
-           "text": "Edda's people say there's a camp deep in Lantern Wood, past the road. That's where they keep the lanterns and the grain."
+           "text": "Edda's people say there's a camp deep in Eichwald, past the road. That's where they keep the lanterns and the grain."
           },
           {
            "speaker": "maren",
@@ -1038,7 +1038,7 @@
          "lines": [
           {
            "speaker": "narrator",
-           "text": "In the quartermaster's tent you find a sea chart. Six rocks off Gull Point are marked with little red lanterns."
+           "text": "In the quartermaster's tent you find a sea chart. Six rocks off Möwenspitz are marked with little red lanterns."
           },
           {
            "speaker": "narrator",
@@ -1046,7 +1046,7 @@
           },
           {
            "speaker": "maren",
-           "text": "The Choir? I don't know any choir. But I know where that cave is. Take the chart to Pell."
+           "text": "The Choir? I don't know any choir. But I know where that cave is. Take the chart to Ubbo."
           }
          ]
         },
@@ -1059,20 +1059,20 @@
       },
       {
        "id": "q_bear",
-       "name": "Old Scar",
+       "name": "Old Bruin",
        "level": 8,
        "requires": [
         "q_camp"
        ],
        "giver": "hale",
-       "summary": "A huge bear called Old Scar has gone mad in Lantern Wood. Hale wants it stopped.",
+       "summary": "A huge bear called Old Bruin has gone mad in Eichwald. Hagen wants it stopped.",
        "steps": [
         {
          "type": "dialogue",
          "lines": [
           {
            "speaker": "hale",
-           "text": "One more job before you go cave-diving. There's a bear in the east of the wood - Old Scar, the foresters call it."
+           "text": "One more job before you go cave-diving. There's a bear in the east of the wood - Old Bruin, the foresters call it."
           },
           {
            "speaker": "hale",
@@ -1088,7 +1088,7 @@
          "type": "battle",
          "enemy": "dire_bear",
          "level": 8,
-         "intro": "Old Scar rises on its hind legs. Its eyes are grey and empty, like the ash in the scarecrow.",
+         "intro": "Old Bruin rises on its hind legs. Its eyes are grey and empty, like the ash in the scarecrow.",
          "scene": "lw_den",
          "map": "lw_den",
          "at": [
@@ -1115,18 +1115,18 @@
         "q_camp"
        ],
        "giver": "pell",
-       "summary": "Corrie the lighthouse keeper is held in the sea cave under Gull Point. Get him out.",
+       "summary": "Knut the lighthouse keeper is held in the sea cave under Möwenspitz. Get him out.",
        "steps": [
         {
          "type": "dialogue",
          "lines": [
           {
            "speaker": "pell",
-           "text": "So that's the Hold. Under the Point the whole time, right under Corrie's feet."
+           "text": "So that's the Hold. Under the Point the whole time, right under Knut's feet."
           },
           {
            "speaker": "pell",
-           "text": "The path down to the cave is round the back of the lighthouse. At low tide you can walk in. Bring Corrie home, {name}."
+           "text": "The path down to the cave is round the back of the lighthouse. At low tide you can walk in. Bring Knut home, {name}."
           }
          ]
         },
@@ -1182,7 +1182,7 @@
       },
       {
        "id": "q_venn",
-       "name": "The Lamplighter",
+       "name": "The Irrlicht",
        "level": 9,
        "requires": [
         "q_lamp"
@@ -1199,7 +1199,7 @@
           },
           {
            "speaker": "corrie",
-           "text": "Venn will know what it means. She'll be in the Hold, through the back of the sea cave. And she'll have the Lamplighter with her - the one who lights their false lamps with a snap of his fingers."
+           "text": "Venn will know what it means. She'll be in the Hold, through the back of the sea cave. And she'll have the Irrlicht with her - the one who lights their false lamps with a snap of his fingers."
           },
           {
            "speaker": "corrie",
@@ -1220,7 +1220,7 @@
           },
           {
            "speaker": "venn",
-           "text": "Lamplighter! Put this one out."
+           "text": "Irrlicht! Put this one out."
           }
          ],
          "npc": "@spot"
@@ -1229,7 +1229,7 @@
          "type": "battle",
          "enemy": "cinder_magus",
          "level": 8,
-         "intro": "The Lamplighter raises his hands. Little red flames dance on every finger.",
+         "intro": "The Irrlicht raises his hands. Little red flames dance on every finger.",
          "scene": "gp_hold",
          "map": "gp_hold",
          "at": [
@@ -1259,7 +1259,7 @@
          "type": "battle",
          "enemy": "grave_warden",
          "level": 9,
-         "intro": "The thing from the box draws a sword that is older than Millbrook. It does not breathe.",
+         "intro": "The thing from the box draws a sword that is older than Mühlbach. It does not breathe.",
          "scene": "gp_hold",
          "map": "gp_hold",
          "at": [
@@ -1270,7 +1270,7 @@
         },
         {
          "type": "choice",
-         "prompt": "The Warden-thing is dust. Sable Venn sits on a crate, her sword at her feet.",
+         "prompt": "The draugr is dust. Ranna Venn sits on a crate, her sword at her feet.",
          "options": [
           {
            "text": "Take Venn to the Reeve to stand trial.",
@@ -1304,11 +1304,11 @@
          "lines": [
           {
            "speaker": "maren",
-           "text": "The light burns on Gull Point, the Red Lanterns are finished, and Millbrook's boats can sail again. Well done, {name}."
+           "text": "The light burns on Möwenspitz, the Red Lanterns are finished, and Mühlbach's boats can sail again. Well done, {name}."
           },
           {
            "speaker": "maren",
-           "text": "But I've had a letter from the Abbey. Benet says the grey ash from the scarecrow is spreading. And there's talk of grey hoods on the east road."
+           "text": "But I've had a letter from the Abbey. Benedikt says the grey ash from the scarecrow is spreading. And there's talk of grey hoods on the east road."
           },
           {
            "speaker": "narrator",
