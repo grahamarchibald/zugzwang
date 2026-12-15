@@ -17,6 +17,7 @@
   "enraged": { "name": "Enraged", "kind": "damage_dealt_mod", "pct": 0.25, "debuff": false, "stacking": "refresh" },
   "hardened": { "name": "Hardened", "kind": "damage_taken_mod", "pct": -0.35, "debuff": false, "stacking": "refresh" },
   "shield_wall": { "name": "Shield Wall", "kind": "damage_taken_mod", "pct": -0.5, "debuff": false, "stacking": "refresh" },
+  "hold_fast": { "name": "Hold Fast", "kind": "damage_taken_mod", "pct": -0.4, "debuff": false, "stacking": "refresh" },
   "divine_protection": { "name": "Divine Protection", "kind": "damage_taken_mod", "pct": -0.4, "debuff": false, "stacking": "refresh" },
   "ice_block": { "name": "Ice Block", "kind": "immune", "debuff": false, "stacking": "refresh" },
   "silenced": { "name": "Silenced", "kind": "silence", "debuff": true, "stacking": "refresh" },

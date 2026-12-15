@@ -83,8 +83,8 @@ func _run() -> void:
 	await _frames(100)
 	await _shot("04_world_dialogue")
 
-	# The old armoury: after the cellar and the wolves, Benet lets the Wanderer choose a path.
-	for qid in ["q_cellar", "q_wolves"]:
+	# The old armoury: after the Tunnel-boss, Benet lets the Wanderer choose a path.
+	for qid in ["q_cellar", "q_wolves", "q_letter", "q_copper"]:
 		_complete(c, qid)
 	c.advance_quest("q_path")
 	world = await _world(c, "abbey_yard", Vector2(560, 720))
@@ -93,8 +93,6 @@ func _run() -> void:
 	_complete(c, "q_path", 1)   # the shield: a Paladin
 
 	# Further along: Millbrook quay, a little hurt after a fight, and the Journal.
-	for qid in ["q_letter", "q_copper"]:
-		_complete(c, qid)
 	c.add_item("iron_shield")
 	c.equip("iron_shield")
 	c.auto_allocate()

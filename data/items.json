@@ -292,6 +292,26 @@
     "color": "#cdbf9e",
     "desc": "A linen shirt, leather britches and boots that have walked a long way."
   },
+  "watch_gambeson": {
+    "name": "Watchman's Gambeson",
+    "slot": "armor",
+    "type": "leather",
+    "rarity": "common",
+    "level": 1,
+    "classes": [
+      "wanderer",
+      "warrior",
+      "paladin",
+      "mage"
+    ],
+    "armor": 16,
+    "ward": 10,
+    "stats": {
+      "salt": 1
+    },
+    "color": "#7a6a4a",
+    "desc": "A padded jacket from the Millbrook watch. Horsehair inside, somebody else's sweat on the outside."
+  },
   "squires_plate": {
     "name": "Squire's Plate",
     "slot": "armor",

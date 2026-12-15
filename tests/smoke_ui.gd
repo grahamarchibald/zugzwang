@@ -5,7 +5,7 @@ extends SceneTree
 ## and opens the Journal (every tab), the map and the menu.
 ##   godot --headless --path . -s res://tests/smoke_ui.gd
 
-const QUESTS := ["q_cellar", "q_wolves", "q_path", "q_letter", "q_copper", "q_keeper", "q_jory"]
+const QUESTS := ["q_cellar", "q_wolves", "q_letter", "q_copper", "q_path", "q_keeper", "q_jory"]
 const PICK := {"warrior": "sword", "paladin": "shield", "mage": "staff"}
 var _want_class := ""
 

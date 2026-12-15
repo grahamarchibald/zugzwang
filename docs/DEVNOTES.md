@@ -116,7 +116,7 @@ One entry per update, oldest first. Pictures are from the build at that update (
 
 <img src="devnotes/16_start.jpg" width="360"> <img src="devnotes/16_heroes.jpg" width="360">
 
-## 0.17 · Iron, Salt, Flame and Tide; choose your path
+## 0.17 · Iron, Salt, Flame and Tide; choose your path (4b28c11)
 - Four new stats from the coast replace Might, Finesse, Arcana and Focus. **Iron**: weapon damage and a little armour.
   **Salt**: health, healing, resisting crits, poison and bleeding, faster recovery. **Flame**: spells, ward and crits.
   **Tide**: turn order, block and Momentum. Old saves keep their points.
@@ -125,3 +125,12 @@ One entry per update, oldest first. Pictures are from the build at that update (
   talents for your level open, and your attribute points come back to spend again. The road to Millbrook opens after.
 
 <img src="devnotes/17_choice.jpg" width="360"> <img src="devnotes/17_sheet.jpg" width="360">
+
+## 0.18 · A choice you earn
+- The armoury now opens after you beat the Tunnel-boss of Copperhollow as a Wanderer (about 5-10 minutes later than
+  before). Reeve Maren gives you a padded gambeson for the mine; the Tunnel-boss is tuned for a Wanderer.
+- The Wanderer gains an interrupt on Bash and **Hold Fast** at level 3. The armoury fits out armour with the weapon;
+  the second piece of kit comes from the lookout's stolen goods at Gull Point.
+- The choices read "Warrior's sword", "Paladin's shield" and "Wizard's staff"; Wanderer talents just say "Locked".
+
+<img src="devnotes/18_choice.jpg" width="360">

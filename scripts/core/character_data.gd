@@ -145,7 +145,7 @@ func choose_class(cid: String) -> bool:
 
 func talent_tree() -> Dictionary:
 	if not db().talents.has(class_id):
-		return {"name": "Talents open when you choose a path", "nodes": [], "tier_requirements": [0]}
+		return {"name": "Locked", "nodes": [], "tier_requirements": []}
 	return db().get_talent_tree(class_id)
 
 
@@ -419,6 +419,8 @@ func doll_appearance() -> Dictionary:
 		look["helm"] = {"plate": "helm", "cloth": "hat" if class_id == "mage" else "none", "leather": "hood"}.get(look["armor"], "none")
 		if class_id == "paladin" and look["armor"] == "plate":
 			look["helm"] = "crown_helm"
+		if class_id == WANDERER:
+			look["helm"] = "none"   # a borrowed jacket, no hood
 	var main := db().get_item(equipped.get("main_hand", ""))
 	if not main.is_empty():
 		look["main"] = main.get("type", "sword")

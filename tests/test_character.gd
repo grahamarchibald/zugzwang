@@ -26,15 +26,18 @@ func test_wanderer_start() -> void:
 
 func test_choosing_a_path() -> void:
 	var picks := {"warrior": ["worn_longsword", "main_hand"], "paladin": ["wooden_shield", "off_hand"], "mage": ["apprentice_staff", "main_hand"]}
+	var armour := {"warrior": "squires_plate", "paladin": "squires_plate", "mage": "apprentice_robes"}
 	var options := ["warrior", "paladin", "mage"]
 	for i in options.size():
 		var cid: String = options[i]
 		var c := CharacterData.create("Ana", CharacterData.WANDERER)
-		for qid in ["q_cellar", "q_wolves"]:
+		for qid in ["q_cellar", "q_wolves", "q_letter"]:
 			c.quests_done.append(qid)
+		check_eq(c.quest_status("q_path"), "locked", "the armoury waits until the Tunnel-boss is beaten")
+		c.quests_done.append("q_copper")
 		c.level = 3
 		c.auto_allocate()
-		check_eq(c.quest_status("q_path"), "available", "the armoury opens after the cellar and the wolves")
+		check_eq(c.quest_status("q_path"), "available", "the armoury opens after Copperhollow")
 		c.advance_quest("q_path")
 		c.choose_option("q_path", i)
 		check_eq(c.class_id, cid, "option %d makes a %s" % [i, cid])
@@ -43,7 +46,8 @@ func test_choosing_a_path() -> void:
 		var res := c.claim_reward("q_path")
 		check(res["loot"].has(picks[cid][0]), "%s takes up the %s" % [cid, picks[cid][0]])
 		check_eq(c.equipped[picks[cid][1]], picks[cid][0], "%s wears it at once" % cid)
-		check_eq(c.quest_status("q_letter"), "available", "%s: the road to Millbrook story opens" % cid)
+		check_eq(c.equipped["armor"], armour[cid], "%s: the armoury fits out the armour too" % cid)
+		check_eq(c.quest_status("q_keeper"), "available", "%s: the story goes on to Gull Point" % cid)
 		if cid == "paladin":
 			check_eq(c.equipped["main_hand"], "knotted_club", "the paladin keeps the club")
 
@@ -114,24 +118,20 @@ func test_equipment_rules() -> void:
 	check(c.unequip("trinket") == false, "nothing to unequip")
 
 
-func test_class_rewards_from_early_quests() -> void:
+func test_kit_on_the_way() -> void:
+	var w := CharacterData.create("Ana", CharacterData.WANDERER)
+	w.quest_steps["q_letter"] = w.db().get_quest("q_letter")["steps"].size() - 1
+	w.claim_reward("q_letter")
+	check_eq(w.equipped["armor"], "watch_gambeson", "the Reeve's gambeson goes straight on")
+	check_eq(w.doll_appearance()["helm"], "none", "no hood on the Wanderer")
 	for cid in ["warrior", "paladin", "mage"]:
 		var c := CharacterData.create("Ana", cid)
-		var got: Array = []
-		for qid in ["q_letter", "q_copper"]:
-			var q: Dictionary = c.db().get_quest(qid)
-			c.quest_steps[qid] = q["steps"].size() - 1
-			got.append_array(c.claim_reward(qid)["loot"])
-		check_eq(got.size(), 2, "%s gets armour and a second piece of kit on the way to Copperhollow" % cid)
-		for item_id in got:
-			check(c.equipped.values().has(item_id), "%s wears %s straight away" % [cid, item_id])
-		check(int(c.inventory.get("homespun_clothes", 0)) == 1, "%s keeps the old clothes in the bag" % cid)
-		var shown := 0
-		for z in c.db().story.get("chapters", [{}])[0].get("zones", []):
-			for q in z["quests"]:
-				if q["id"] == "q_copper":
-					shown = c.visible_lines(q["steps"][-2]["lines"]).size()
-		check_eq(shown, 3, "%s sees only their own line about the hoard" % cid)
+		var q: Dictionary = c.db().get_quest("q_keeper")
+		c.quest_steps["q_keeper"] = q["steps"].size() - 1
+		var got: Array = c.claim_reward("q_keeper")["loot"]
+		check_eq(got.size(), 1, "%s finds a second piece of kit at Gull Point" % cid)
+		check(c.equipped.values().has(got[0]), "%s wears %s straight away" % [cid, got[0]])
+		check_eq(c.visible_lines(q["steps"][-2]["lines"]).size(), 3, "%s sees only their own line about the stolen goods" % cid)
 
 
 func test_battle_rewards() -> void:

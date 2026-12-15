@@ -1318,15 +1318,16 @@
   },
   "wanderer_bash": {
     "name": "Bash",
-    "desc": "Swing with everything you have: 150% weapon damage and a 25% chance to stun for 1 turn.",
+    "desc": "Swing with everything you have: 150% weapon damage, interrupts a wound-up move, and a 25% chance to stun for 1 turn.",
     "target": "enemy",
     "tags": [
-      "attack"
+      "attack",
+      "interrupt"
     ],
     "cost": {
       "resource": 25
     },
-    "cooldown": 2,
+    "cooldown": 3,
     "effects": [
       {
         "type": "damage",
@@ -1334,6 +1335,10 @@
         "weapon": 1.5,
         "stat": "iron",
         "scale": 0.8
+      },
+      {
+        "type": "interrupt",
+        "lockout": 1
       },
       {
         "type": "apply_status",
@@ -1360,6 +1365,23 @@
         "base": 14,
         "stat": "salt",
         "scale": 1.2
+      }
+    ]
+  },
+  "hold_fast": {
+    "name": "Hold Fast",
+    "desc": "Plant your feet and take the blows: 40% less damage for 2 enemy turns. Costs no Grit.",
+    "target": "self",
+    "tags": [
+      "defensive"
+    ],
+    "cost": {},
+    "cooldown": 5,
+    "effects": [
+      {
+        "type": "apply_status",
+        "status": "hold_fast",
+        "duration": 2
       }
     ]
   }

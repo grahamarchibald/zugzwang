@@ -714,7 +714,7 @@
     "color": "#a0763a",
     "boss": true,
     "description": "MINI-BOSS. The biggest digger in the Hollowdeep, armored in scavenged pots and pans.",
-    "hp": 230,
+    "hp": 155,
     "iron": 16,
     "tide": 9,
     "flame": 3,
@@ -722,7 +722,7 @@
     "armor": 20,
     "ward": 8,
     "weapon": {
-      "damage": 13,
+      "damage": 10,
       "stat": "iron"
     },
     "resource": {

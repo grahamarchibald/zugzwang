@@ -16,7 +16,7 @@ const GLYPHS := {
 	"frost_barrier": "barrier", "fire_blast": "burst", "evocation": "mana", "arcane_missiles": "missiles",
 	"arcane_surge": "star", "defend": "shield", "use_potion": "flask",
 	"pummel": "fist", "shield_wall": "tower", "rebuke": "holy_bolt", "divine_protection": "aegis",
-	"counterspell": "counter", "ice_block": "ice", "wanderer_bash": "fist", "catch_breath": "heal",
+	"counterspell": "counter", "ice_block": "ice", "wanderer_bash": "fist", "catch_breath": "heal", "hold_fast": "tower",
 	# Enemy moves (shown in the intent row).
 	"cave_in": "rocks", "rock_toss": "rocks", "pick_slam": "pick", "twin_slash": "daggers", "knife_flurry": "daggers",
 	"envenom": "daggers", "savage_bite": "claw", "maul": "claw", "stone_slam": "rocks", "crushing_blow": "hammer",

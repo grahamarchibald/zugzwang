@@ -163,14 +163,15 @@ Items have a level requirement, allowed classes, base numbers (damage + scaling 
 (common / rare / epic). V1 has fixed stats; random bonus stats come later.
 
 **Humble beginnings.** A new game starts as a classless **Wanderer** in homespun clothes (a linen shirt, leather
-britches and boots) with a Knotted Club: Strike, Defend, **Bash** (150% weapon damage, 25% stun) and, from level 2,
-**Catch Your Breath** (a small heal), paid for with **Grit**, which builds as you trade blows. After *Something in the
-Cellar* and *Wolves at the Wall*, *A Path of Your Own* (Prior Benet) opens the Abbey's old armoury: take the **sword**
-(Warrior), the **shield** (Paladin, keeping the club) or the **staff** (Mage). The class's skills for your level unlock,
-talents open with every point banked so far, and all attribute points come back to spend again. The road to Millbrook
-opens after the choice. Then *A Letter for the Reeve* gives a squire's harness or apprentice robes, and the
-Tunnel-boss's hoard in *Copperhollow* the second piece of kit (a shield, a squire's mace or a tome). Kit handed to you
-for your class goes straight on. A class made directly (tests, the simulator) starts as if it had just chosen.
+britches and boots) with a Knotted Club: Strike, Defend, **Bash** (150% weapon damage, interrupts, 25% stun), **Catch
+Your Breath** (a small heal, level 2) and **Hold Fast** (40% less damage for 2 turns, level 3), paid for with **Grit**,
+which builds as you trade blows. The Wanderer clears the Abbey cellar and garden, takes Benet's letter to Reeve Maren
+(who hands over a watchman's gambeson) and beats the Tunnel-boss of Copperhollow. Then *A Path of Your Own* (Prior
+Benet) opens the Abbey's old armoury: the **Warrior's sword**, the **Paladin's shield** (kept beside the club) or the
+**Wizard's staff** (Mage), together with plate or robes. The class's skills for your level unlock, talents open with
+every point banked so far, and all attribute points come back to spend again. Below the lighthouse in *Lights on the
+Rocks*, the lookout's stolen goods give the second piece (a shield, a squire's mace or a tome). Kit handed to you goes
+straight on. A class made directly (tests, the simulator) starts as if it had just chosen.
 
 **Figures:** characters are cutout rigs of SVG parts (`scripts/ui/art_figure.gd`, parts from `tools/make_art.py`, see
 docs/ART.md): thighs, shins, boots, torso, tabard, cape, head, hair, headgear, upper arms, forearms, hands, pauldron, a
@@ -231,10 +232,10 @@ Point so ships steer onto them, and behind them the Ashen Choir (the teaser for 
 
 **Saint Ivo's and Millbrook (L1–4).** You start at Saint Ivo's Abbey on the cliffs above Millbrook.
 1. *Something in the Cellar* (Prior Benet): a burrowkin drinking the lamp oil, wearing red glass beads. 2. *Wolves at the
-Wall* (Sister Wenna): wolves through a burrowkin tunnel under the garden wall. 2b. *A Path of Your Own* (Prior Benet):
-the old armoury, where the Wanderer chooses the sword, the shield or the staff. 3. *A Letter for the Reeve*: Reeve Maren
+Wall* (Sister Wenna): wolves through a burrowkin tunnel under the garden wall. 3. *A Letter for the Reeve*: Reeve Maren
 Holt in the market square; three ships wrecked off Gull Point. 4. *Copperhollow*: the burrowkin Tunnel-boss in the mine,
-hoarding oil and red lantern panes. 5. *Lights on the Rocks* (Harbourmaster Pell): the lighthouse is dark and its keeper
+hoarding oil and red lantern panes. 4b. *A Path of Your Own* (Prior Benet): back at the Abbey, the Wanderer chooses a
+class in the old armoury. 5. *Lights on the Rocks* (Harbourmaster Pell): the lighthouse is dark and its keeper
 missing; a Red Lantern lookout below it.
 
 **Thornfield and Lantern Wood (L4–6).** 6. **Branch A**: *The Stolen Grain* (Oswin Tull): a Red Lantern and their

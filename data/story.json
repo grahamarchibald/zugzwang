@@ -219,109 +219,11 @@
        ]
       },
       {
-       "id": "q_path",
-       "name": "A Path of Your Own",
-       "level": 2,
-       "requires": [
-        "q_cellar",
-        "q_wolves"
-       ],
-       "giver": "benet",
-       "summary": "Prior Benet has something to show you in the Abbey's old armoury.",
-       "steps": [
-        {
-         "type": "dialogue",
-         "lines": [
-          {
-           "speaker": "benet",
-           "text": "A burrowkin in my cellar and wolves in Wenna's beds, and you saw them both off with a club you found by the gate. You're no farmhand, {name}."
-          },
-          {
-           "speaker": "benet",
-           "text": "The Abbey keeps an old armoury. Pilgrims leave things behind - some of them never came back for what they left."
-          },
-          {
-           "speaker": "narrator",
-           "text": "Benet unlocks a low door. Inside, on a table under the window, lie three things: a soldier's sword, a plain round shield with a sun painted on it, and a staff of grey ash wood with a crystal bound into its head."
-          },
-          {
-           "speaker": "benet",
-           "text": "Take one. Whichever one you pick up, it will teach you the rest. That's how it was with me."
-          }
-         ]
-        },
-        {
-         "type": "choice",
-         "prompt": "Which do you take up? The sword makes a Warrior: steel, Iron and Rage. The shield makes a Paladin: holy light, healing and Salt. The staff makes a Mage: fire, frost and Flame.",
-         "options": [
-          {
-           "text": "The sword: Warrior",
-           "set_class": "warrior",
-           "lines": [
-            {
-             "speaker": "narrator",
-             "text": "The sword is heavier than it looks, and it settles into your hand as if it had been waiting."
-            },
-            {
-             "speaker": "benet",
-             "text": "A Warrior, then. Hit hard, take the blows, and let them make you angrier. Try not to enjoy it too much."
-            }
-           ]
-          },
-          {
-           "text": "The shield: Paladin",
-           "set_class": "paladin",
-           "lines": [
-            {
-             "speaker": "narrator",
-             "text": "You lift the shield onto your arm beside the old club. The painted sun is warm under your fingers."
-            },
-            {
-             "speaker": "benet",
-             "text": "A Paladin. You'll stand in front of people, and you'll mend them when they fall. Keep the club - it's grown on you."
-            }
-           ]
-          },
-          {
-           "text": "The staff: Mage",
-           "set_class": "mage",
-           "lines": [
-            {
-             "speaker": "narrator",
-             "text": "The crystal wakes when you touch it, and a small flame curls up from your palm without burning."
-            },
-            {
-             "speaker": "benet",
-             "text": "A Mage. Brother Aldo will be delighted, and the hay loft will be terrified."
-            }
-           ]
-          }
-         ]
-        },
-        {
-         "type": "reward",
-         "xp": 60,
-         "credits": 5,
-         "class_items": {
-          "warrior": [
-           "worn_longsword"
-          ],
-          "paladin": [
-           "wooden_shield"
-          ],
-          "mage": [
-           "apprentice_staff"
-          ]
-         }
-        }
-       ]
-      },
-      {
        "id": "q_letter",
        "name": "A Letter for the Reeve",
        "level": 2,
        "requires": [
-        "q_path"
+        "q_wolves"
        ],
        "giver": "benet",
        "summary": "Take Prior Benet's letter down to Reeve Maren Holt in Millbrook's market square.",
@@ -356,18 +258,7 @@
           },
           {
            "speaker": "maren",
-           "text": "And you're going to fight wreckers in a shirt and britches? No. Here - a squire's harness from the watch armoury. It was made for somebody bigger, but it'll turn a blade.",
-           "if_class": [
-            "warrior",
-            "paladin"
-           ]
-          },
-          {
-           "speaker": "maren",
-           "text": "And you're going to fight wreckers in a shirt and britches? No. Here - robes from the last scholar who came through. She didn't need them any more. Don't ask.",
-           "if_class": [
-            "mage"
-           ]
+           "text": "And you mean to go poking at burrowkin in a linen shirt? No. Here - a watchman's gambeson. It's padded with horsehair and it smells of the last man who wore it, but it'll stop a claw."
           }
          ],
          "npc": "maren"
@@ -377,14 +268,17 @@
          "xp": 90,
          "credits": 10,
          "class_items": {
+          "wanderer": [
+           "watch_gambeson"
+          ],
           "warrior": [
-           "squires_plate"
+           "watch_gambeson"
           ],
           "paladin": [
-           "squires_plate"
+           "watch_gambeson"
           ],
           "mage": [
-           "apprentice_robes"
+           "watch_gambeson"
           ]
          }
         }
@@ -443,40 +337,116 @@
           },
           {
            "speaker": "narrator",
-           "text": "Leaning against the chest is a round wooden shield, bound in iron. A sword wants a shield beside it.",
-           "if_class": [
-            "warrior"
-           ]
-          },
-          {
-           "speaker": "narrator",
-           "text": "Leaning against the chest is a squire's mace with a good iron head. The old club can finally rest.",
-           "if_class": [
-            "paladin"
-           ]
-          },
-          {
-           "speaker": "narrator",
-           "text": "Inside the chest, under the glass, is a small book of cantrips in a careful hand. Someone was learning here.",
-           "if_class": [
-            "mage"
-           ]
+           "text": "You beat the Tunnel-boss with a club you found by a gate. By the time you are back in the daylight, a boy from the Abbey is waiting for you: Prior Benet wants to see you."
           }
          ]
         },
         {
          "type": "reward",
          "xp": 120,
-         "credits": 15,
+         "credits": 15
+        }
+       ]
+      },
+      {
+       "id": "q_path",
+       "name": "A Path of Your Own",
+       "level": 3,
+       "requires": [
+        "q_copper"
+       ],
+       "giver": "benet",
+       "summary": "Word of the Tunnel-boss has reached the Abbey. Prior Benet wants to see you.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "benet",
+           "text": "Maren's runner beat you up the hill. A burrowkin in my cellar, wolves in Wenna's beds, and now the Tunnel-boss of Copperhollow - with a club you found by my gate. You're no farmhand, {name}."
+          },
+          {
+           "speaker": "benet",
+           "text": "The Abbey keeps an old armoury. Pilgrims leave things behind - some of them never came back for what they left."
+          },
+          {
+           "speaker": "narrator",
+           "text": "Benet unlocks a low door. Inside, on a table under the window, lie three things: a soldier's sword, a plain round shield with a sun painted on it, and a staff of grey ash wood with a crystal bound into its head."
+          },
+          {
+           "speaker": "benet",
+           "text": "Whatever you choose, the armoury will fit you out for it. The watch's gambeson was a kindness, but it won't stop a cutlass."
+          },
+          {
+           "speaker": "benet",
+           "text": "Take one. Whichever one you pick up, it will teach you the rest. That's how it was with me."
+          }
+         ]
+        },
+        {
+         "type": "choice",
+         "prompt": "Which do you take up? The sword makes a Warrior: steel, Iron and Rage. The shield makes a Paladin: holy light, healing and Salt. The staff makes a Mage: fire, frost and Flame.",
+         "options": [
+          {
+           "text": "Warrior's sword",
+           "set_class": "warrior",
+           "lines": [
+            {
+             "speaker": "narrator",
+             "text": "The sword is heavier than it looks, and it settles into your hand as if it had been waiting."
+            },
+            {
+             "speaker": "benet",
+             "text": "A Warrior, then. Hit hard, take the blows, and let them make you angrier. Try not to enjoy it too much."
+            }
+           ]
+          },
+          {
+           "text": "Paladin's shield",
+           "set_class": "paladin",
+           "lines": [
+            {
+             "speaker": "narrator",
+             "text": "You lift the shield onto your arm beside the old club. The painted sun is warm under your fingers."
+            },
+            {
+             "speaker": "benet",
+             "text": "A Paladin. You'll stand in front of people, and you'll mend them when they fall. Keep the club - it's grown on you."
+            }
+           ]
+          },
+          {
+           "text": "Wizard's staff",
+           "set_class": "mage",
+           "lines": [
+            {
+             "speaker": "narrator",
+             "text": "The crystal wakes when you touch it, and a small flame curls up from your palm without burning."
+            },
+            {
+             "speaker": "benet",
+             "text": "A Mage. Brother Aldo will be delighted, and the hay loft will be terrified."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 90,
+         "credits": 5,
          "class_items": {
           "warrior": [
-           "wooden_shield"
+           "worn_longsword",
+           "squires_plate"
           ],
           "paladin": [
-           "squires_mace"
+           "wooden_shield",
+           "squires_plate"
           ],
           "mage": [
-           "novice_tome"
+           "apprentice_staff",
+           "apprentice_robes"
           ]
          }
         }
@@ -487,7 +457,7 @@
        "name": "Lights on the Rocks",
        "level": 4,
        "requires": [
-        "q_copper"
+        "q_path"
        ],
        "giver": "pell",
        "summary": "The Gull Point lighthouse has gone dark and its keeper is missing. Go and look.",
@@ -546,13 +516,45 @@
           {
            "speaker": "narrator",
            "text": "The Red Lanterns are real, and they have Corrie. Take this to Harbourmaster Pell."
+          },
+          {
+           "speaker": "narrator",
+           "text": "Stacked behind the lookout's barrel are goods taken off a wreck. A round shield, bound in iron, still has a ship's mark on it - it's yours now.",
+           "if_class": [
+            "warrior"
+           ]
+          },
+          {
+           "speaker": "narrator",
+           "text": "Stacked behind the lookout's barrel are goods taken off a wreck, among them a squire's mace with a good iron head. The old club can finally rest.",
+           "if_class": [
+            "paladin"
+           ]
+          },
+          {
+           "speaker": "narrator",
+           "text": "Stacked behind the lookout's barrel are goods taken off a wreck, among them a small book of cantrips in a careful hand.",
+           "if_class": [
+            "mage"
+           ]
           }
          ]
         },
         {
          "type": "reward",
          "xp": 150,
-         "credits": 20
+         "credits": 20,
+         "class_items": {
+          "warrior": [
+           "wooden_shield"
+          ],
+          "paladin": [
+           "squires_mace"
+          ],
+          "mage": [
+           "novice_tome"
+          ]
+         }
         }
        ]
       }

@@ -337,6 +337,10 @@
       {
         "id": "catch_breath",
         "level": 2
+      },
+      {
+        "id": "hold_fast",
+        "level": 3
       }
     ],
     "procs": [],
