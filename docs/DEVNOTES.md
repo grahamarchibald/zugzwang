@@ -167,3 +167,16 @@ One entry per update, oldest first. Pictures are from the build at that update (
   **Root-witch** (roots, poisons, thorns), Hearthfire, **Holle's Frost** (the Frost Mage).
 
 <img src="devnotes/20_german.jpg" width="360"> <img src="devnotes/20_words.jpg" width="360"> <img src="devnotes/20_new_game.jpg" width="360">
+
+## 0.21 · Known, learning, new: words coloured like a subtitle reader
+- Every German word is now coloured by how well you know it: **known green, learning orange, new purple**. Words at
+  your starting level begin known; new words are purple (with the English after them) for their first sightings,
+  then orange, then green once you've met them often.
+- **Click any German word** for its card: the word with der/die/das, the English, its level and how often you've met
+  it, with buttons to mark it Known, Learning or New. Your marks always win and are saved.
+- Whole German lines are coloured **word by word** too: about 300 more words from the lines (with their forms, so
+  *bin, ist, sind, war* all count as *sein*) each have their colour and card. Names stay plain.
+- The Journal's Words tab counts known / learning / new, filters by status and opens the same card. The new
+  **Colours** setting switches back to the gender colours (der blue, die red, das green).
+
+<img src="devnotes/21_line.jpg" width="360"> <img src="devnotes/21_card.jpg" width="360"> <img src="devnotes/21_words.jpg" width="360">
