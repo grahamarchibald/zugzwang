@@ -55,6 +55,7 @@ func _run() -> void:
 			await _walk_off_edge()
 			await _rest_with_healer()
 			await _fight_roamer()
+			await _visit_shop()
 		await _journal_and_menu(cid)
 
 	Engine.time_scale = 1.0
@@ -207,6 +208,44 @@ func _rest_with_healer() -> void:
 	while world._busy and _panel(world) != null:
 		_press_last_button(_panel(world))
 		await _frames(2)
+
+
+## Walk to Hiltrud by the gate, buy a potion and a special, wear it if possible, sell something, leave.
+func _visit_shop() -> void:
+	var c: CharacterData = game.character
+	game.travel("mb_road")
+	await _frames(4)
+	var world := current_scene
+	var smith: Node2D = null
+	for a in world._actors:
+		if a.data.get("shop", "") == "smith":
+			smith = a
+	if smith == null:
+		_errors.append("Hiltrud is not at the gate")
+		return
+	await _walk_to(world, smith)
+	await _frames(3)
+	var shop: ShopPanel = null
+	for ch in world._ui.get_children():
+		if ch is ShopPanel:
+			shop = ch
+	if shop == null:
+		_errors.append("talking to the smith did not open her shop")
+		return
+	c.credits += 500
+	var special: Dictionary = Loot.stock(c, "smith").filter(func(o): return o["special"])[0]
+	shop._buy(special)
+	if not c.inventory.has(special["id"]):
+		_errors.append("buying a special failed")
+	shop._tab = "sell"
+	shop.refresh()
+	var before := c.credits
+	if Loot.sell(c, special["id"]) <= 0 or c.credits <= before:
+		_errors.append("selling failed")
+	shop.closed.emit()
+	await _frames(3)
+	if world._busy:
+		_errors.append("leaving the shop left the world busy")
 
 
 ## Presses the button whose text mentions `word` (the armoury choice); false if there is none.

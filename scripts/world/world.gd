@@ -452,6 +452,9 @@ func _interact(a: ScreenActor) -> void:
 				if not q.is_empty():
 					_open_story(String(q["quest"]), a.speaker)
 					return
+			if a.data.has("shop"):
+				_open_shop(String(a.data["shop"]))
+				return
 			var lines: Array = a.data.get("chatter", [])
 			var text: String = String(lines[randi() % lines.size()]) if not lines.is_empty() else "..."
 			text = text.replace("{name}", c.char_name)
@@ -579,6 +582,22 @@ func _toggle_journal() -> void:
 	_journal = Journal.new()
 	_journal.closed.connect(_toggle_journal)
 	_ui.add_child(_journal)
+
+
+## A Mühlbach shop (talk to Hiltrud or Udo).
+func _open_shop(which: String) -> void:
+	if _busy:
+		return
+	_busy = true
+	player.goal = null
+	_set_hover(null)
+	var sp := ShopPanel.open(_ui, which)
+	sp.closed.connect(func():
+		sp.queue_free()
+		_busy = false
+		Game.save()
+		player.figure.set_appearance(c.doll_appearance())
+		hud.refresh())
 
 
 ## Character & Talents (T).

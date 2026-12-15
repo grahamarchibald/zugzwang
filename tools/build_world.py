@@ -53,6 +53,9 @@ TRADER = look(armor="cloth", body="#7a6a8a", trim="#c0a070", skin="#f1d2b6", hai
 FARMER = look(armor="leather", body="#5a6a4a", trim="#a08050", helm="straw", skin="#9a6a46", hair="#2a1d14")
 MINER = look(armor="leather", body="#5a4a3a", trim="#a08050", helm="hood", main="club", skin="#d9b08c", hair="#2a1d14",
              beard="stubble")
+SMITH = look(armor="leather", body="#4a3a2e", trim="#a0622c", main="warhammer", main_color="#8a8f96", skin="#d9b08c",
+             hair="#7a2e1a", build="f", hair_style="bun")
+PEDDLER = look(armor="cloth", body="#6a4a7a", trim="#d0b060", helm="hood", skin="#e8c39e", hair="#5a3a22", beard="short")
 
 
 def npc(who, x, y, face="left", lk=None, chatter=(), **kw):
@@ -106,12 +109,14 @@ screen("mb_road", "Mühlbach Gate", "Mühlbach", "abbey_shore", [2, 1],
         edge("right", "mb_square", "Market square")],
        [npc("hale", 700, 700, "left", HALE, ["Keep your blade clean and your boots cleaner, recruit.",
                                              "The track up to Kupferberg leaves the road just here."]),
-        npc("Gate Guard", 1060, 690, "left", GUARD, ["Move along.", "Lovely day for standing still. Every day is."])])
+        npc("Gate Guard", 1060, 690, "left", GUARD, ["Move along.", "Lovely day for standing still. Every day is."]),
+        npc("Hiltrud the Smith", 250, 712, "right", SMITH, ["Steel for the road?"], shop="smith")])
 screen("mb_square", "Market Square", "Mühlbach", "abbey_shore", [3, 1],
        [edge("left", "mb_road", "Town gate"), door("tf_lane", [556, 500, 150, 144], "North road to Dornfeld"),
         edge("right", "mb_quay", "The quay")],
        [npc("maren", 880, 700, "left", MAREN, ["Mühlbach runs on fish, salt and gossip, {name}. Mostly gossip.",
                                                "If you see Ubbo, tell him the harbour dues are late. Again."]),
+        npc("Udo the Peddler", 420, 724, "right", PEDDLER, ["Charms, potions, sticks that go bang."], shop="market"),
         npc("Fishwife Grete", 260, 716, "right", TRADER, ["Herring! Fresh herring! Well. Fresh-ish.", "Mind the gulls, love. They steal."]),
         npc("tamsin", 1010, 720, "left", TAMSIN, ["We did it, Warden! Married at the harbour chapel!"], if_flag="feud_eloped"),
         npc("rob", 1080, 712, "left", ROB, ["Hedwig's furious. Worth it."], if_flag="feud_eloped")])

@@ -181,7 +181,20 @@ skill_damage_pct, skill_heal_pct, skill_cost, skill_cooldown, skill_status_chanc
 Slots: **Main Hand** (powers Strike and weapon skills), **Off Hand** (shield = armor/block and enables shield skills;
 tome = Flame/Mana), **Armor** (plate: Warrior/Paladin; cloth: Mage; some drops wearable by all), **Trinket**.
 Items have a level requirement, allowed classes, base numbers (damage + scaling stat, armor, ward), stat bonuses and a rarity
-(common / rare / epic). V1 has fixed stats; random bonus stats come later.
+(common / rare / epic).
+
+**Loot with bonus stats** (`scripts/core/loot.gd`, 0.24): a rare or epic that drops in battle (or sits among a shop's
+specials) comes with **bonus stats**: one (30% of the time two) on a rare, two on an epic, each with a name suffix
+(*of the Anvil* Iron, *of the Shore* Salt, *of the Hearth* Flame, *of the Tide* Tide, *of the Falcon* crit, *of the
+Oak* health, *of the Wall* block on shields, *of the Spring* mana regeneration). Amounts grow with item level (core
+stats 1 at level 1 to 3 at level 7; health 6 + 3 per level). Each rolled item is an instance `<base>#<hex>` saved on
+the character (`rolled`) and registered in the item table under that id; quest rewards stay fixed.
+
+**Effect epics**: epics carry `mods` (the talent modifier types) and an `effect` line. The Warden's three weapons
+(Heartseeker +30% crit damage; Lightwell lifesteal and stronger heals when hurt; Gravefire stronger, longer damage over
+time), the **Gull Feather** trinket (act first, +40% on your first hit; Udo, 360 credits), the **Lindworm Scale**
+shield (blocked hits softened a further 15%; Hiltrud), **Nixie's Mirror** (mage off-hand; Cinder Magus) and the
+**Wrecker-King's Coat** (up to +30% damage as your health falls; Dire Bear).
 
 **Humble beginnings.** A new game starts as a classless **Wanderer** in homespun clothes (a linen shirt, leather
 britches and boots) with a Knotted Club: Strike, Defend, **Bash** (150% weapon damage, interrupts, 25% stun), **Catch
@@ -231,7 +244,15 @@ plays every enemy against every class to check that intents are honest.
   level under for the last fights of each zone.
 - **Roaming foes:** each map has visible enemies that wander near home and chase you when you come close. Beaten ones stay
   gone until you leave the map and come back, so they are the way to pick up extra XP, credits and loot.
-- **Credits:** saved in V1; the shop arrives in V2. **No premium currency, ever.**
+- **Credits and shops** (0.24): credits buy gear and potions in Mühlbach. **Hiltrud's Forge** (by the town gate:
+  weapons, shields, plate) and **Udo's Wares** (market square: potions at 12, staves, tomes, robes, charms, the Gull
+  Feather). Stock: the shop's items (`"shop"` in `items.json`) your class can use, up to two levels ahead, plus **two
+  specials** with bonus stats, new after every finished quest. **Prices**: rarity value (common 6, rare 14, epic 45) ×
+  (level + 3), +30% per bonus stat; shops buy at 30%. Each row compares the item with what you wear.
+- **Haggling in German**: once per item per restock, *Zu teuer!* The keeper offers 15% off, saying the price in
+  German words (*Für dich: dreiundachtzig*), and you pick the number you heard from four: the right one, its digits
+  swapped (German says units first, so *dreiundachtzig* is 83, not 38), and ten either way. Right: the lower price
+  holds until the next restock. Wrong: no more haggling over it until then. **No premium currency, ever.**
 - V1 level cap is **10**; the final cap is **30**.
 
 ## 10. Story

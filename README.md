@@ -9,7 +9,7 @@ boss at the end. Your gear shows on your character in the world and in battle. H
 fights and come back slowly (or at once, at the inn or with a healer). At level 5 a **second piece of kit** makes
 you a specialist: nine specialisations (three per class, from a shield-wall Warrior to Donar's thunder-hammer Paladin
 and Frau Holle's frost Mage), each with a signature ability, a mastery, a capstone and three pick-one-of-three rows.
-Every area has its own generated music and ambience (surf and gulls on the quay, birds in the fields). No premium
+Rares and epics drop with bonus stats, a few epics have effects, and credits buy gear in Mühlbach's forge and market (haggle in German numbers). Every area has its own generated music and ambience (surf and gulls on the quay, birds in the fields). No premium
 currency, ever.
 
 **Learn German as you play:** a reader mode weaves German into the story a little at a time, starting from the level
@@ -30,6 +30,8 @@ build, hairstyle, hair colour, beard and skin.
 ![Dialogue, with German woven in](docs/screenshots/04_world_dialogue.jpg)
 ![The Journal's word list](docs/screenshots/06b_journal_words.jpg)
 ![Übung: a practice quiz](docs/screenshots/06d_uebung.jpg)
+![Hiltrud's forge](docs/screenshots/22_shop.jpg)
+![Haggling in German](docs/screenshots/22b_haggle.jpg)
 ![Making a hero](docs/screenshots/02_new_game.jpg)
 ![Battle](docs/screenshots/15_battle.jpg)
 ![A telegraphed boss move](docs/screenshots/b2_windup.jpg)
@@ -80,8 +82,8 @@ exit has a way back and that every screen can be reached.
 
 | Folder | What |
 |---|---|
-| `scripts/core/` | Pure logic, no nodes: `GameDB` (data), `Fighter`, `BattleEngine`, `EnemyAI`, `AutoPilot`, `CharacterData`, `SaveSystem` |
-| `scripts/world/` | Exploring: `world` (one side-on screen: click-to-move, exits and doors, talking, roaming foes, health regen), `screen_actor` (a figure with its name label and quest marker), `world_hud` (the bottom bar), `story_panel` (dialogue), `world_map_view` (M: every screen) |
+| `scripts/core/` | Pure logic, no nodes: `GameDB` (data), `Fighter`, `BattleEngine`, `EnemyAI`, `AutoPilot`, `CharacterData`, `SaveSystem`, `Deutsch` (German reader), `Loot` (bonus stats, prices, shops, haggling) |
+| `scripts/world/` | Exploring: `world` (one side-on screen: click-to-move, exits and doors, talking, roaming foes, health regen), `screen_actor` (a figure with its name label and quest marker), `world_hud` (the bottom bar), `story_panel` (dialogue), `world_map_view` (M: every screen), `shop_panel` (the Mühlbach shops) |
 | `scripts/ui/` | Screens built in code: `main_menu`, `journal` (quest log, character, talents and spec, equipment, abilities, words, sound), `battle`, `uebung` (the practice quiz), `word_card` (German word look-up), `music` (music and ambience) and `sound_settings`, `character_sheet` (T: stats, character, `talent_tree_view`), plus `ui_kit` (theme, fonts, widgets), `ink` (the ink-drawing kit), `scenery` (backdrops and screen paintings from `assets/art/backdrops.json` and `scenes.json`), `art_figure` (battle figures rigged from the SVG parts in `assets/art/figures.json`) and `skill_icon` |
 | `assets/fonts/` | Cinzel and Alegreya (SIL Open Font License, licences included) |
 | `tools/german_lookup.json` | German word frequency ranks (from FrequencyWords by Hermit Dave, CC BY-SA 4.0) and espeak-ng pronunciations for the reader's words |
@@ -103,6 +105,7 @@ SIM_RUNS=200 $GODOT --headless --path . -s res://tests/sim_balance.gd   # win ra
 $GODOT --path . -s res://tests/screenshots.gd             # PNGs of every screen in user://shots
 $GODOT --path . -s res://tests/battle_shots.gd            # combat feedback: intent, wind-up warning, proc glow (SHOT_SPEC=frost, SHOT_GERMAN=2)
 $GODOT --path . -s res://tests/ui_shots.gd                # T (character & talents) and M (the map)
+$GODOT --path . -s res://tests/shop_shots.gd              # the smith, her stock, haggling, selling
 python3 tools/make_art.py && $GODOT --path . -s res://tests/render_figures.gd   # every battle figure, plus attack/hit/death poses
 python3 tools/make_backdrops.py && $GODOT --path . -s res://tests/backdrop_shots.gd   # a battle on each backdrop
 python3 tools/make_icons.py && $GODOT --path . -s res://tests/render_icons.gd   # every skill icon: large, action-bar size, dimmed, on cooldown

@@ -28,6 +28,10 @@ var spec_picks: Dictionary = {}
 var equipped: Dictionary = {"main_hand": "", "off_hand": "", "armor": "", "trinket": ""}
 ## Unequipped items and consumables: item_id -> count.
 var inventory: Dictionary = {}
+## Rolled items (Loot): instance id "<base>#<hex>" -> {"base", "bonus": {stat: amount}, "suffix"}.
+var rolled: Dictionary = {}
+## Mühlbach shops: {"restock": quests done when stocked, "sold": [special ids bought], "haggled": {offer id: "won"/"lost"}}.
+var shop_state: Dictionary = {}
 ## enemy_id -> number of wins.
 var victories: Dictionary = {}
 ## Story progress: quest_id -> index of the next step to play; finished quest ids; story flags.
@@ -238,6 +242,9 @@ func talent_mods() -> Dictionary:
 	for o in spec_picked_options():
 		for m in o.get("mods", []):
 			_add_mod(mods, m, float(m.get("value", 0)))
+	for slot in SLOTS:   # effect epics
+		for m in db().get_item(equipped.get(slot, "")).get("mods", []):
+			_add_mod(mods, m, float(m.get("value", 0)))
 	return mods
 
 
@@ -444,6 +451,20 @@ func unequip(slot: String) -> bool:
 	add_item(equipped[slot])
 	equipped[slot] = ""
 	return true
+
+
+## Loot: rares and epics come with bonus stats (a new rolled instance); anything else is added as it is.
+## Returns the id that went into the bag.
+func gain_item(base_id: String, rng: RandomNumberGenerator) -> String:
+	if not Loot.is_rollable(db().get_item(base_id)):
+		add_item(base_id)
+		return base_id
+	var inst := Loot.roll(base_id, rng)
+	var id := Loot.new_id(base_id, rng)
+	rolled[id] = inst
+	Loot.register({id: inst})
+	add_item(id)
+	return id
 
 
 func add_item(item_id: String, count: int = 1) -> void:
@@ -869,8 +890,7 @@ func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: Ran
 		if entry.has("class") and entry["class"] != class_id:
 			continue
 		if rng.randf() < float(entry.get("chance", 0)):
-			add_item(entry["item"])
-			result["loot"].append(entry["item"])
+			result["loot"].append(gain_item(entry["item"], rng))
 	result["levels_gained"] = add_xp(result["xp"])
 	result["new_level"] = level
 	return result
@@ -880,7 +900,7 @@ func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: Ran
 
 func to_dict() -> Dictionary:
 	return {
-		"version": 8,
+		"version": 9,
 		"name": char_name, "class_id": class_id, "spec_id": spec_id, "spec_picks": spec_picks.duplicate(), "level": level, "xp": xp, "credits": credits,
 		"stat_alloc": stat_alloc.duplicate(), "talents": talents.duplicate(),
 		"equipped": equipped.duplicate(), "inventory": inventory.duplicate(), "victories": victories.duplicate(),
@@ -888,6 +908,7 @@ func to_dict() -> Dictionary:
 		"appearance": appearance.duplicate(), "german": german.duplicate(), "de_seen": de_seen.duplicate(),
 		"de_status": de_status.duplicate(),
 		"map_id": map_id, "map_pos": [map_pos.x, map_pos.y], "hp_frac": hp_frac, "mana_frac": mana_frac,
+		"rolled": rolled.duplicate(true), "shop_state": shop_state.duplicate(true),
 	}
 
 
@@ -909,10 +930,27 @@ static func from_dict(d: Dictionary) -> CharacterData:
 		c.spec_id = ""
 	for k in d.get("spec_picks", {}).keys():
 		c.spec_picks[String(k)] = String(d["spec_picks"][k])
+	for id in d.get("rolled", {}).keys():   # before the gear, so rolled ids can be looked up
+		var r: Dictionary = d["rolled"][id]
+		if c.db().items.has(String(r.get("base", ""))):
+			var bonus := {}
+			for k in r.get("bonus", {}):
+				bonus[String(k)] = int(r["bonus"][k])
+			c.rolled[String(id)] = {"base": String(r["base"]), "bonus": bonus, "suffix": String(r.get("suffix", ""))}
+	Loot.register(c.rolled)
+	var st: Dictionary = d.get("shop_state", {})
+	if not st.is_empty():
+		c.shop_state = {"restock": int(st.get("restock", -1)), "sold": Array(st.get("sold", [])).map(func(x): return String(x)),
+			"haggled": {}}
+		for k in st.get("haggled", {}):
+			c.shop_state["haggled"][String(k)] = String(st["haggled"][k])
 	for slot in SLOTS:
 		c.equipped[slot] = d.get("equipped", {}).get(slot, "")
+		if not c.db().items.has(c.equipped[slot]):
+			c.equipped[slot] = ""   # a rolled item whose base no longer exists
 	for k in d.get("inventory", {}).keys():
-		c.inventory[k] = int(d["inventory"][k])
+		if c.db().items.has(k):
+			c.inventory[k] = int(d["inventory"][k])
 	for k in d.get("victories", {}).keys():
 		c.victories[k] = int(d["victories"][k])
 	for k in d.get("quest_steps", {}).keys():

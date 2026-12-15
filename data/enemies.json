@@ -443,6 +443,11 @@
       {
         "item": "health_potion",
         "chance": 0.7
+      },
+      {
+        "item": "nixes_mirror",
+        "chance": 0.25,
+        "class": "mage"
       }
     ]
   },
@@ -518,6 +523,10 @@
       {
         "item": "health_potion",
         "chance": 0.7
+      },
+      {
+        "item": "wreckers_coat",
+        "chance": 0.2
       }
     ]
   },

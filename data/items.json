@@ -6,7 +6,9 @@
     "rarity": "common",
     "level": 1,
     "classes": [],
-    "desc": "Restores 35% of max HP in battle."
+    "desc": "Restores 35% of max HP in battle.",
+    "shop": "market",
+    "price": 12
   },
   "knotted_club": {
     "name": "Knotted Club",
@@ -39,7 +41,8 @@
     "damage": 10,
     "scaling": "iron",
     "stats": {},
-    "color": "#c9ced6"
+    "color": "#c9ced6",
+    "shop": "smith"
   },
   "squires_mace": {
     "name": "Squire's Mace",
@@ -55,7 +58,8 @@
     "stats": {
       "salt": 1
     },
-    "color": "#b0b4ba"
+    "color": "#b0b4ba",
+    "shop": "smith"
   },
   "apprentice_staff": {
     "name": "Apprentice Staff",
@@ -71,7 +75,8 @@
     "stats": {
       "flame": 3
     },
-    "color": "#8fd0ff"
+    "color": "#8fd0ff",
+    "shop": "market"
   },
   "bandit_cutlass": {
     "name": "Red Lantern Cutlass",
@@ -88,7 +93,8 @@
     "stats": {
       "tide": 2
     },
-    "color": "#d8c890"
+    "color": "#d8c890",
+    "shop": "smith"
   },
   "acolyte_wand": {
     "name": "Choir Initiate's Wand",
@@ -105,7 +111,8 @@
       "flame": 6,
       "salt": 1
     },
-    "color": "#c080ff"
+    "color": "#c080ff",
+    "shop": "market"
   },
   "captains_mace": {
     "name": "Captain's Flanged Mace",
@@ -122,7 +129,8 @@
     "stats": {
       "salt": 3
     },
-    "color": "#c8cdd4"
+    "color": "#c8cdd4",
+    "shop": "smith"
   },
   "magus_staff": {
     "name": "Staff of the Cinder Magus",
@@ -139,7 +147,8 @@
       "flame": 11,
       "salt": 2
     },
-    "color": "#ff9040"
+    "color": "#ff9040",
+    "shop": "market"
   },
   "ironbark_blade": {
     "name": "Ironbark Blade",
@@ -157,7 +166,8 @@
       "iron": 3,
       "tide": 2
     },
-    "color": "#a8b9a0"
+    "color": "#a8b9a0",
+    "shop": "smith"
   },
   "wardens_greatblade": {
     "name": "Warden's Greatblade",
@@ -174,7 +184,14 @@
       "iron": 6,
       "crit": 5
     },
-    "color": "#9fb4d8"
+    "color": "#9fb4d8",
+    "mods": [
+      {
+        "type": "crit_damage",
+        "value": 0.3
+      }
+    ],
+    "effect": "Heartseeker: critical hits deal +30% damage."
   },
   "wardens_lightbringer": {
     "name": "Lightbringer",
@@ -191,7 +208,18 @@
       "iron": 4,
       "salt": 6
     },
-    "color": "#f0d070"
+    "color": "#f0d070",
+    "mods": [
+      {
+        "type": "lifesteal",
+        "value": 0.06
+      },
+      {
+        "type": "low_hp_heal",
+        "value": 0.3
+      }
+    ],
+    "effect": "Lightwell: heal for 6% of the damage you deal; heals grow up to +30% as your health falls."
   },
   "wardens_staff": {
     "name": "Gravewhisper Staff",
@@ -208,7 +236,18 @@
       "flame": 16,
       "crit": 5
     },
-    "color": "#9ff0d0"
+    "color": "#9ff0d0",
+    "mods": [
+      {
+        "type": "dot_pct",
+        "value": 0.25
+      },
+      {
+        "type": "dot_turns",
+        "value": 1
+      }
+    ],
+    "effect": "Gravefire: burns, bleeds and poisons deal +25% and last a turn longer."
   },
   "wooden_shield": {
     "name": "Wooden Shield",
@@ -224,7 +263,8 @@
     "stats": {
       "block": 3
     },
-    "color": "#7a5530"
+    "color": "#7a5530",
+    "shop": "smith"
   },
   "novice_tome": {
     "name": "Novice's Tome",
@@ -239,7 +279,8 @@
       "flame": 2,
       "resource_max": 20
     },
-    "color": "#6a3d8a"
+    "color": "#6a3d8a",
+    "shop": "market"
   },
   "iron_shield": {
     "name": "Banded Iron Shield",
@@ -256,7 +297,8 @@
       "block": 5,
       "max_hp": 15
     },
-    "color": "#8a929c"
+    "color": "#8a929c",
+    "shop": "smith"
   },
   "bog_orb": {
     "name": "Ashglass Orb",
@@ -272,7 +314,8 @@
       "flame": 5,
       "resource_regen": 2
     },
-    "color": "#60c0a0"
+    "color": "#60c0a0",
+    "shop": "market"
   },
   "homespun_clothes": {
     "name": "Homespun Shirt and Britches",
@@ -346,7 +389,8 @@
     "armor": 25,
     "ward": 8,
     "stats": {},
-    "color": "#9aa3ad"
+    "color": "#9aa3ad",
+    "shop": "smith"
   },
   "apprentice_robes": {
     "name": "Apprentice Robes",
@@ -360,7 +404,8 @@
     "armor": 6,
     "ward": 18,
     "stats": {},
-    "color": "#3e5aa8"
+    "color": "#3e5aa8",
+    "shop": "market"
   },
   "acolyte_robe": {
     "name": "Choir Initiate's Robe",
@@ -376,7 +421,8 @@
     "stats": {
       "flame": 3
     },
-    "color": "#5b3f6e"
+    "color": "#5b3f6e",
+    "shop": "market"
   },
   "lurkerhide_vest": {
     "name": "Harvestman's Vest",
@@ -395,7 +441,8 @@
       "tide": 3,
       "max_hp": 20
     },
-    "color": "#6b5a3a"
+    "color": "#6b5a3a",
+    "shop": "smith"
   },
   "golemstone_plate": {
     "name": "Golemstone Plate",
@@ -412,7 +459,8 @@
     "stats": {
       "max_hp": 30
     },
-    "color": "#7f7a6e"
+    "color": "#7f7a6e",
+    "shop": "smith"
   },
   "wolf_fang_charm": {
     "name": "Wolf-Fang Charm",
@@ -424,7 +472,8 @@
     "stats": {
       "crit": 3,
       "tide": 2
-    }
+    },
+    "shop": "market"
   },
   "golem_core": {
     "name": "Humming Golem Core",
@@ -461,7 +510,8 @@
     "stats": {
       "salt": 2,
       "max_hp": 15
-    }
+    },
+    "shop": "market"
   },
   "jorys_cloak": {
     "name": "Jörg's Cloak",
@@ -481,5 +531,110 @@
       "crit": 2
     },
     "color": "#4a2a2a"
+  },
+  "moewenfeder": {
+    "name": "Gull Feather",
+    "slot": "trinket",
+    "type": "trinket",
+    "rarity": "epic",
+    "level": 5,
+    "classes": [],
+    "stats": {
+      "tide": 3
+    },
+    "mods": [
+      {
+        "type": "initiative",
+        "value": 10
+      },
+      {
+        "type": "opening_damage_pct",
+        "value": 0.4
+      }
+    ],
+    "effect": "First Wind: you act first, and your first hit of a fight deals +40% damage.",
+    "shop": "market",
+    "desc": "A white feather from the Möwenspitz gulls, bound in silver wire. Sailors swear by them."
+  },
+  "lindwurm_scale": {
+    "name": "Lindworm Scale",
+    "slot": "off_hand",
+    "type": "shield",
+    "rarity": "epic",
+    "level": 7,
+    "classes": [
+      "warrior",
+      "paladin"
+    ],
+    "armor": 26,
+    "stats": {
+      "block": 7,
+      "max_hp": 20
+    },
+    "mods": [
+      {
+        "type": "block_strength",
+        "value": 0.15
+      }
+    ],
+    "effect": "Wyrm-hide: blocked hits are softened by a further 15%.",
+    "shop": "smith",
+    "color": "#4f7a5a",
+    "desc": "A single scale the size of a cart wheel, rimmed in iron. Hiltrud will not say where she got it."
+  },
+  "nixes_mirror": {
+    "name": "Nixie's Mirror",
+    "slot": "off_hand",
+    "type": "tome",
+    "rarity": "epic",
+    "level": 7,
+    "classes": [
+      "mage"
+    ],
+    "ward": 14,
+    "stats": {
+      "flame": 6,
+      "resource_regen": 2
+    },
+    "mods": [
+      {
+        "type": "crit_damage",
+        "value": 0.25
+      },
+      {
+        "type": "lifesteal",
+        "value": 0.04
+      }
+    ],
+    "effect": "Mere-glass: critical hits deal +25% damage, and you heal for 4% of the damage you deal.",
+    "color": "#7ab0c8",
+    "desc": "A hand mirror of green river-glass. Look too long and something looks back."
+  },
+  "wreckers_coat": {
+    "name": "Wrecker-King's Coat",
+    "slot": "armor",
+    "type": "leather",
+    "rarity": "epic",
+    "level": 8,
+    "classes": [
+      "warrior",
+      "paladin",
+      "mage"
+    ],
+    "armor": 30,
+    "ward": 24,
+    "stats": {
+      "max_hp": 30,
+      "tide": 2
+    },
+    "mods": [
+      {
+        "type": "low_hp_damage",
+        "value": 0.3
+      }
+    ],
+    "effect": "Last Light: you deal up to +30% damage as your health falls.",
+    "color": "#3a2a3a",
+    "desc": "Tarred oilcloth over mail, salt-stiff. It has been in a lot of fights and lost none of them."
   }
 }

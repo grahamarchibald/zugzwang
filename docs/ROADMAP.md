@@ -4,7 +4,7 @@
 | Version | Scope |
 |---|---|
 | **V1** | 1v1 PvE battles. Warrior / Paladin / Mage with core kits (levels 1–9), class talent trees, stats, equipment, loot, Chapter 1 story (3 zones, 15 quests, 2 branches, choices with flags), a side-on click-to-walk world (19 painted screens, NPCs, roaming foes, health that recovers over time), painted look, paper-doll characters, save/load. Level cap 10. |
-| **V2** | Specialisations (built early, in 0.23: from level 5, after Two-Knife Jörg), level cap raised toward 30, shop (credits), random bonus stats on rares, Chapter 2 story, real sprite art for the paper doll, action-bar loadout (pick 8 actives). |
+| **V2** | Specialisations (built early, in 0.23: from level 5, after Two-Knife Jörg), level cap raised toward 30, shop and random bonus stats on rares (built early, 0.24), Chapter 2 story, real sprite art for the paper doll, action-bar loadout (pick 8 actives). |
 | **V3** | Local co-op on one screen: 2 players vs 1–3 enemies, targeting UI, ally-target skills (heals, Blessings), taunt. Chapter 2. |
 | **V4** | Online co-op (Godot high-level multiplayer; the host runs the seeded engine and clients send actions). Chapter 3, levels 20–30. |
 | Later | Painted art and animation to replace the code-drawn shapes, recorded music and sound (generated loops are in, 0.23), more classes (e.g. Rogue, Priest, Hunter, Warlock archetypes), dual-spec, crafting. |
@@ -19,7 +19,7 @@ Chosen after a look over the whole game (0.22):
 | **S** ✅ | **Specialisations after Two-Knife Jörg**: the nine specs below, each with a pick-1-of-3 spec talent tree | **Built in 0.23** |
 | **S** ✅ | **German in combat**: skill names, enemy moves and the battle log join the reader; consistent German names on screen; an *Übung* (practice) quiz that recycles words you're learning | **Built in 0.23** |
 | S (alongside) ✅ | **Music and ambience**: a generated loop per area, battle and boss, plus surf and gulls | **Built in 0.23** |
-| A | **Shop and loot**: smith and market in Mühlbach (German prices and haggling), rares with bonus stats, a few effect epics | Credits pile up with nothing to buy |
+| A ✅ | **Shop and loot**: smith and market in Mühlbach (German prices and haggling), rares with bonus stats, a few effect epics | **Built in 0.24** |
 | A | **Difficulty**: Story / Normal / Hard, smarter enemy AI, tune Normal to about 75–90% wins | Fights win about 100% of the time in the simulation |
 
 ## Gameplay plan: WoW meets EpicDuel

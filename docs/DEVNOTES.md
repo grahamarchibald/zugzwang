@@ -210,3 +210,19 @@ One entry per update, oldest first. Pictures are from the build at that update (
 
 <img src="devnotes/23_specs.jpg" width="360"> <img src="devnotes/23_spec_sheet.jpg" width="360"> <img src="devnotes/23_battle_de.jpg" width="360">
 <img src="devnotes/23_victory.jpg" width="360"> <img src="devnotes/23_uebung.jpg" width="360"> <img src="devnotes/23_sound.jpg" width="360">
+
+## 0.24 · Shops and better loot
+- **Two shops in Mühlbach.** **Hiltrud the Smith** stands by the town gate (weapons, shields, plate); **Udo the
+  Peddler** is in the market square (potions, staves, tomes, robes, charms). Each shows what your class can use, up to
+  two levels ahead, with how it compares to what you wear, and buys your spare gear at 30%.
+- **Specials**: each shop has two items with bonus stats, new after every quest you finish.
+- **Haggle in German.** Say *Zu teuer!* and the keeper offers a lower price in German words: *Für dich:
+  dreiundachtzig.* Pick the number you heard (watch out: German says the units first, so that's 83, not 38). Get it
+  right and the price drops 15%; get it wrong and they won't haggle over it again until the next quest.
+- **Loot with bonus stats.** Rares and epics that drop now roll one or two bonus stats and a name to match:
+  *Banded Iron Shield of the Oak* (+health), *Red Lantern Cutlass of the Tide*...
+- **Effect epics.** The Warden's weapons gained effects, and there are four new epics: the **Gull Feather** (act first,
+  big first hit; Udo sells it), the **Lindworm Scale** shield (Hiltrud), **Nixie's Mirror** for mages and the
+  **Wrecker-King's Coat** (stronger as you're hurt) from the wilds.
+
+<img src="devnotes/24_smith.jpg" width="360"> <img src="devnotes/24_shop.jpg" width="360"> <img src="devnotes/24_haggle.jpg" width="360"> <img src="devnotes/24_sell.jpg" width="360">

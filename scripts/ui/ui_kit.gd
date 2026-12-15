@@ -318,13 +318,24 @@ static func item_summary(item: Dictionary) -> String:
 	if int(item.get("ward", 0)) > 0:
 		parts.append("Ward %d" % int(item["ward"]))
 	var stats: Dictionary = item.get("stats", {})
+	var bonus: Dictionary = item.get("bonus", {})
 	for k in stats.keys():
-		var nice: String = {"max_hp": "Max HP", "crit": "% Crit", "block": "% Block", "deflect": "% Deflect",
-			"resource_max": "Max Mana", "resource_regen": "Mana/turn"}.get(k, String(k).capitalize())
-		parts.append("+%s %s" % [num(float(stats[k])), nice])
+		var base := float(stats[k]) - float(bonus.get(k, 0))
+		if base > 0.001:
+			parts.append("+%s %s" % [num(base), stat_nice(k)])
 	if int(item.get("pockets", 0)) > 0:
 		parts.append("+%d potion per fight" % int(item["pockets"]))
-	return " · ".join(parts)
+	var out := " · ".join(parts)
+	if not bonus.is_empty():
+		out += "\nBonus: " + ", ".join(bonus.keys().map(func(k): return "+%s %s" % [num(float(bonus[k])), stat_nice(k)]))
+	if item.has("effect"):
+		out += "\n" + String(item["effect"])
+	return out
+
+
+static func stat_nice(k: String) -> String:
+	return {"max_hp": "Max HP", "crit": "% Crit", "block": "% Block", "deflect": "% Deflect",
+		"resource_max": "Max Mana", "resource_regen": "Mana/turn"}.get(k, String(k).capitalize())
 
 
 static func num(v: float) -> String:

@@ -452,3 +452,30 @@ static func practice_answer(c: CharacterData, e: Dictionary, right: bool) -> voi
 		c.de_seen[k] = clampi(seen, NEW_SIGHTINGS, KNOWN_SIGHTINGS - PRACTICE_RIGHT)
 		if start_status(c, e) == "known":
 			c.de_status[k] = "learning"
+
+
+# --- numbers, for haggling ---
+
+const _ONES := ["null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf",
+	"dreizehn", "vierzehn", "fünfzehn", "sechzehn", "siebzehn", "achtzehn", "neunzehn"]
+const _TENS := ["", "", "zwanzig", "dreißig", "vierzig", "fünfzig", "sechzig", "siebzig", "achtzig", "neunzig"]
+
+
+## A number in German words, as one word the way it is written: 42 "zweiundvierzig", 112 "hundertzwölf",
+## 1350 "tausenddreihundertfünfzig".
+static func number_word(n: int) -> String:
+	if n < 0:
+		return "minus " + number_word(-n)
+	if n < 20:
+		return _ONES[n]
+	if n < 100:
+		var u := n % 10
+		var t: String = _TENS[n / 10]
+		return t if u == 0 else ("ein" if u == 1 else _ONES[u]) + "und" + t
+	if n < 1000:
+		var h := n / 100
+		var rest := n % 100
+		return ("" if h == 1 else _ONES[h]) + "hundert" + ("" if rest == 0 else number_word(rest))
+	var th := n / 1000
+	var r := n % 1000
+	return ("" if th == 1 else number_word(th)) + "tausend" + ("" if r == 0 else number_word(r))

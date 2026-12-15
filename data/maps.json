@@ -298,6 +298,29 @@
       "Move along.",
       "Lovely day for standing still. Every day is."
      ]
+    },
+    {
+     "name": "Hiltrud the Smith",
+     "at": [
+      250,
+      712
+     ],
+     "facing": "right",
+     "look": {
+      "armor": "leather",
+      "body": "#4a3a2e",
+      "trim": "#a0622c",
+      "main": "warhammer",
+      "main_color": "#8a8f96",
+      "skin": "#d9b08c",
+      "hair": "#7a2e1a",
+      "build": "f",
+      "hair_style": "bun"
+     },
+     "chatter": [
+      "Steel for the road?"
+     ],
+     "shop": "smith"
     }
    ],
    "foes": [],
@@ -373,6 +396,27 @@
       "M\u00fchlbach runs on fish, salt and gossip, {name}. Mostly gossip.",
       "If you see Ubbo, tell him the harbour dues are late. Again."
      ]
+    },
+    {
+     "name": "Udo the Peddler",
+     "at": [
+      420,
+      724
+     ],
+     "facing": "right",
+     "look": {
+      "armor": "cloth",
+      "body": "#6a4a7a",
+      "trim": "#d0b060",
+      "helm": "hood",
+      "skin": "#e8c39e",
+      "hair": "#5a3a22",
+      "beard": "short"
+     },
+     "chatter": [
+      "Charms, potions, sticks that go bang."
+     ],
+     "shop": "market"
     },
     {
      "name": "Fishwife Grete",
