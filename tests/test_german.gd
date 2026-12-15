@@ -57,13 +57,62 @@ func test_gendered_for_the_hero() -> void:
 
 
 func test_rich_text_hints_and_glosses() -> void:
-	var c := _c(1)
+	var c := _c(0)
 	var out := Deutsch.weave(c, "the cellar", true, true)
-	check(out.contains("[hint=") and out.contains("Keller") and out.contains("(cellar)"), "hint and first-time gloss")
+	check(out.contains("[hint=") and out.contains("[url=w") and out.contains("Keller") and out.contains("(cellar)"), "hint, link and first-time gloss")
+	check(out.contains(Deutsch.STATUS_COLORS["new"]), "a word you haven't met is new (purple)")
 	Deutsch.weave(c, "the cellar", true, true)
 	Deutsch.weave(c, "the cellar", true, true)
-	check(not Deutsch.weave(c, "the cellar", true, true).contains("(cellar)"), "gloss goes after three sightings")
+	out = Deutsch.weave(c, "the cellar", true, true)
+	check(not out.contains("(cellar)"), "gloss goes after three sightings")
+	check(out.contains(Deutsch.STATUS_COLORS["learning"]), "then it's learning (orange)")
 	check_eq(int(c.de_seen.get("Keller|cellar", 0)), 4, "sightings are counted")
+	check(Deutsch.weave(_c(1), "the cellar", true).contains(Deutsch.STATUS_COLORS["known"]), "A1 words start known for an A1 reader")
+
+
+func test_word_status() -> void:
+	var c := _c(0)
+	var keller: Dictionary = Deutsch.word_index()["Keller|cellar"]
+	check_eq(Deutsch.status(c, keller), "new", "new before any sighting")
+	c.de_seen["Keller|cellar"] = Deutsch.NEW_SIGHTINGS
+	check_eq(Deutsch.status(c, keller), "learning", "learning after a few")
+	check_eq(Deutsch.status(c, keller, true), "new", "a redraw doesn't count this sighting twice")
+	c.de_seen["Keller|cellar"] = Deutsch.KNOWN_SIGHTINGS
+	check_eq(Deutsch.status(c, keller), "known", "known after many")
+	Deutsch.set_status(c, keller, "learning")
+	check_eq(Deutsch.status(c, keller), "learning", "marking by hand wins")
+	check_eq(Deutsch.counts(c)["learning"], 1, "counts by status")
+	c.german["colors"] = 1
+	check(Deutsch.weave(c, "the cellar", true).contains(Deutsch.GENDER_COLORS["m"]), "gender colours on request")
+	var back := CharacterData.from_dict(c.to_dict())
+	check_eq(String(back.de_status.get("Keller|cellar", "")), "learning", "marks are saved")
+	check_eq(int(back.german["colors"]), 1, "colour setting saved")
+
+
+func test_german_lines_word_by_word() -> void:
+	var c := _c(1)
+	var out := Deutsch.colour_line(c, "Hast du den Keller freigemacht? Dann komm und sieh dir meine Mauer an.", true)
+	check(out.contains("[url=w") and out.contains("Keller[/color]"), "words in a German line are links")
+	check(out.contains("[color=%s]freigemacht" % Deutsch.STATUS_COLORS["new"]), "a B1 word is new for an A1 reader")
+	check(out.contains("[color=%s]du" % Deutsch.STATUS_COLORS["known"]), "an A1 word is known")
+	check(int(c.de_seen.get("freimachen|to clear", 0)) == 1, "line words are counted under their dictionary form")
+	var named := Deutsch.colour_line(c, "Bring es zu Benedikt ins Kloster.")
+	check(named.contains(" Benedikt ") and not named.contains("]Benedikt"), "names stay plain")
+	check(Deutsch.colour_line(c, "Sei vorsichtig, {name}.").contains("{name}"), "the hero's name is left for later")
+	check(Deutsch.colour_line(c, "...Rotes Glas. Wunderbar.").contains("Rotes Glas[/color]"), "phrases stay together")
+	var db := GameDB.get_db()
+	var re := RegEx.create_from_string("[A-Za-zÄÖÜäöüß]+")
+	var names := {}
+	for n in db.german.get("names", []):
+		names[n] = true
+	var links := RegEx.create_from_string("\\[url=[^\\]]*\\].*?\\[/url\\]")
+	for l: Dictionary in db.german.get("lines", []):
+		var left := links.sub(Deutsch.colour_line(c, Deutsch.gendered(c, l["de"])).replace("{name}", ""), "", true)
+		var loose: Array = []
+		for m in re.search_all(left):
+			if not names.has(m.get_string().to_lower()):
+				loose.append(m.get_string())
+		check(loose.is_empty(), "every word of a German line is a link: %s %s" % [l["de"].substr(0, 30), loose])
 
 
 func test_lines_match_the_story() -> void:

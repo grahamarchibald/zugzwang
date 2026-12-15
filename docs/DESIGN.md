@@ -342,12 +342,21 @@ The game can work like a graded reader: German words, then whole lines, come int
   quests done × pace reaches `at`, plus two quests per extra level. So an A1 player sees A1 words at once, A2 words as
   the story reaches them and B1 words a little later; whole lines follow the same rule.
 - **How it reads**: the English sentence keeps its grammar and the German noun drops in with its capital ("the
-  Keller"), with phrases taking priority ("lamp oil" is "Lampenöl", "on the wood road" "on the Waldweg"). Nouns are
-  coloured by gender (der blue, die red, das green, plural brown); hovering a word shows "der Keller = cellar" and,
-  for plurals, the singular. Words for the hero follow the hero's build: Wächter or Wächterin, Krieger or Kriegerin,
+  Keller"), with phrases taking priority ("lamp oil" is "Lampenöl", "on the wood road" "on the Waldweg"). Hovering
+  a word shows "der Keller = cellar" and, for plurals, the singular. Words for the hero follow the hero's build: Wächter or Wächterin, Krieger or Kriegerin,
   and German lines can carry `{male|female}` choices. Possessives ("wolf's"), names and the stat names stay English.
+- **Word status, like a subtitle reader** (inspired by language-learning browser extensions): every German word is
+  coloured by how well the player knows it: **known green, learning orange, new purple**. Words at or below the
+  starting level begin known. Others are new for their first 3 sightings (when the English follows them), then
+  learning, then known after 12. **Click any German word** to open its card (the word with its article, the English,
+  the level and how often it was met) and mark it Known, Learning or New by hand; a hand mark always wins and is
+  saved. The **Colours** setting switches back to gender colours (der blue, die red, das green, plural brown).
+- **Whole German lines, word by word**: `german.json`'s *lexicon* holds every other word that appears in the lines
+  (about 300, with their forms: "bin, bist, ist, sind, sei, war" all count as *sein*, to be), so each word of a line
+  has its colour, hint and card. Names stay plain ink. The builder checks that every word of every line is covered.
 - **Where**: dialogue, battle intros, choices, quest names and summaries, the objective in the HUD, screen names and
-  exit signs. The Journal's **Words** tab lists every word met, with its article, meaning and how often it was seen.
+  exit signs. The Journal's **Words** tab lists every word met, with its article, meaning and how often it was seen,
+  counts known / learning / new, filters by status, and opens the same card on click.
 
 ## 14. Character creation
 Name, build (masculine or feminine face), hairstyle (short, cropped, long, ponytail, braid, two braids, bun, curly),

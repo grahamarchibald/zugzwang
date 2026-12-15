@@ -14,6 +14,7 @@ Run: python3 tools/build_german.py
 """
 import json
 import os
+import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -321,6 +322,345 @@ LINES = [
     ("End of Chapter 1. The Ashen Choir will return.", "Ende von Kapitel 1. Der Aschene Chor wird zurückkehren.", "A1", 14),
 ]
 
+# Every other word in the German lines, so each word of a line can be coloured and looked up like the woven words.
+# One row per word: German ; English ; CEFR ; gender (m/f/n/pl for nouns) ; the forms that appear in the lines.
+# A row whose German is also a WORDS entry just adds its forms to that word ("Korns" to "Korn").
+LEXICON_ROWS = """
+der, die, das ; the (also: that, which) ; A1 ; ; der die das den dem des
+ein ; a, an ; A1 ; ; ein eine einem einen einer
+eins ; one ; A1 ; ; eins
+kein ; no, not a ; A1 ; ; kein keine keinen
+mir, mich ; me ; A1 ; ; mir mich
+mein ; my ; A1 ; ; mein meine meinem meiner meines
+du ; you ; A1 ; ; du
+dich, dir ; you (object) ; A1 ; ; dich dir
+dein ; your ; A1 ; ; deine
+er ; he, it ; A1 ; ; er
+ihn, ihm ; him, it ; A1 ; ; ihn ihm
+sie ; she, they ; A1 ; ; sie
+ihr ; her, their ; A1 ; ; ihr ihre
+ihnen ; them ; A2 ; ; ihnen
+es ; it ; A1 ; ; es s
+wir ; we ; A1 ; ; wir
+uns ; us ; A1 ; ; uns
+sein ; his, its ; A1 ; ; sein seine seiner
+sich ; oneself, himself, herself ; A2 ; ; sich
+man ; one, you, people ; A2 ; ; man
+jemand ; someone ; A2 ; ; jemand jemanden
+niemand ; no one ; A2 ; ; niemand
+etwas ; something ; A1 ; ; etwas
+nichts ; nothing ; A1 ; ; nichts
+alles ; everything, all ; A1 ; ; alles allem
+was ; what ; A1 ; ; was
+wer ; who ; A1 ; ; wer
+wie ; how, like, as ; A1 ; ; wie
+wo ; where ; A1 ; ; wo
+woher ; where from ; A2 ; ; woher
+wofür ; what for ; B1 ; ; wofür
+worauf ; on what ; B1 ; ; worauf
+welche ; which, what ; A2 ; ; welche
+dass ; that ; A2 ; ; dass
+wenn ; if, when ; A2 ; ; wenn
+weil ; because ; A2 ; ; weil
+bevor ; before ; B1 ; ; bevor
+damit ; so that ; B1 ; ; damit
+also ; so, then ; A2 ; ; also
+dann ; then ; A1 ; ; dann
+da ; there, then ; A1 ; ; da
+so ; so, as ; A1 ; ; so
+auch ; also, too ; A1 ; ; auch
+noch ; still, yet, another ; A1 ; ; noch
+schon ; already ; A1 ; ; schon
+mal ; once, ever, just ; A2 ; ; mal
+einmal ; once (nicht einmal: not even) ; A2 ; ; einmal
+mehr ; more ; A1 ; ; mehr
+viel ; much, a lot ; A1 ; ; viel
+fast ; almost ; A2 ; ; fast
+sogar ; even ; B1 ; ; sogar
+trotzdem ; anyway, all the same ; B1 ; ; trotzdem
+einfach ; simply, just ; A2 ; ; einfach
+genau ; exactly, right ; A2 ; ; genau
+gerade ; just now, right now ; A2 ; ; gerade
+direkt ; right, directly ; A2 ; ; direkt
+meistens ; mostly ; A2 ; ; meistens
+hintereinander ; in a row ; B1 ; ; hintereinander
+ja ; yes, well ; A1 ; ; ja
+oh ; oh ; A1 ; ; oh
+ha ; ha ; A1 ; ; ha
+nicht ; not ; A1 ; ; nicht
+zu ; to, too ; A1 ; ; zu
+zum, zur ; to the ; A1 ; ; zum zur
+im ; in the ; A1 ; ; im
+ins ; into the ; A1 ; ; ins
+am, ans ; at the, to the ; A1 ; ; am ans
+aufs ; on the, onto the ; A2 ; ; aufs
+durchs ; through the ; A2 ; ; durchs
+vom ; from the, of the ; A1 ; ; vom
+in ; in, into ; A1 ; ; in
+an ; at, on ; A1 ; ; an
+auf ; on, up ; A1 ; ; auf
+aus ; out, out of, from ; A1 ; ; aus
+bei ; at, with, by ; A1 ; ; bei
+bis ; until, by ; A1 ; ; bis
+durch ; through ; A2 ; ; durch
+für ; for ; A1 ; ; für
+hinter ; behind ; A2 ; ; hinter
+nach ; to, after ; A1 ; ; nach
+seit ; since, for ; A2 ; ; seit
+unter ; under ; A2 ; ; unter
+über ; about, over ; A2 ; ; über
+von ; from, of ; A1 ; ; von
+vor ; in front of, before, ago ; A2 ; ; vor
+wegen ; because of ; B1 ; ; wegen
+ab ; off, down (auf und ab: up and down) ; A2 ; ; ab
+herum ; around ; B1 ; ; herum
+herunter ; down ; B1 ; ; herunter
+hinunter ; down ; B1 ; ; hinunter
+hoch ; up ; A2 ; ; hoch
+rein ; in, inside ; A2 ; ; rein
+daran ; about it, in it ; B1 ; ; daran
+davon ; from it, of it ; B1 ; ; davon
+dafür ; for it ; B1 ; ; dafür
+diese ; this, these ; A2 ; ; diese dieser
+jede ; each, every ; A2 ; ; jede jeden jeder jedes
+ganze ; whole ; A2 ; ; ganze
+einzige ; only ; B1 ; ; einzige
+letzte ; last (in letzter Zeit: lately) ; B1 ; ; letzter
+anderes ; other, else ; A2 ; ; anderes
+weit ; far ; A2 ; ; weit
+spät ; late ; A1 ; ; spät
+lang ; long, for ; A1 ; ; lang
+hart ; hard ; A2 ; ; hart
+hell ; bright ; A2 ; ; hell
+dunkel ; dark ; A1 ; ; dunkel
+sauber ; clean ; A2 ; ; sauber sauberer
+frisch ; fresh ; A2 ; ; frisch frischer
+schön ; beautiful, nice ; A1 ; ; schön schöner schönes
+rot ; red ; A1 ; ; rote roten rotes
+heute ; today ; A1 ; ; heute
+na ; well ; A2 ; ; na
+alt ; old ; A1 ; ; alte alten alter
+neu ; new ; A1 ; ; neuer
+groß ; big ; A1 ; ; großer
+klein ; small, little ; A1 ; ; kleinen
+grau ; grey ; A2 ; ; graue grauen
+seltsam ; strange ; B1 ; ; seltsame seltsamer
+wütend ; angry ; B1 ; ; wütend wütender
+verrückt ; mad, crazy ; B1 ; ; verrückt
+klug ; clever, wise ; A2 ; ; klug
+schlimm ; bad ; A2 ; ; schlimm
+beste ; best ; A1 ; ; beste
+ernst ; serious ; B1 ; ; ernst
+vorsichtig ; careful ; A2 ; ; vorsichtig
+grummelig ; grumpy ; B1 ; ; grummeliger
+aschen ; ashen ; B1 ; ; aschene
+doppelt ; double ; B1 ; ; doppelten
+beeindruckt ; impressed ; B1 ; ; beeindruckt
+verheiratet ; married ; A2 ; ; verheiratet
+verletzt ; hurt ; A2 ; ; verletzt
+wert ; worth ; B1 ; ; wert
+erledigt ; done, finished ; B1 ; ; erledigt
+mittags ; at noon ; A2 ; ; mittags
+sein ; to be ; A1 ; ; bin bist ist sind sei war
+haben ; to have ; A1 ; ; hab habe haben hast hat
+werden ; will, to become ; A2 ; ; werde wird wirst
+können ; can ; A1 ; ; kann können
+müssen ; must, have to ; A1 ; ; müssen
+dürfen ; may, to be allowed ; A2 ; ; dürfen
+wollen ; to want ; A1 ; ; willst
+wissen ; to know ; A2 ; ; weiß weißt wissen
+kennen ; to know (a person, a place) ; A2 ; ; kenne
+gehen ; to go ; A1 ; ; geh gehe geht
+kommen ; to come ; A1 ; ; komm kommen kommt kamen gekommen
+sehen ; to see ; A1 ; ; sieh siehst gesehen
+geben ; to give (es gibt: there is) ; A1 ; ; gibt
+nehmen ; to take ; A1 ; ; nimm nimmst nimmt genommen
+machen ; to make, to do ; A1 ; ; machen gemacht
+sagen ; to say ; A1 ; ; sag sagen sagt
+tun ; to do ; A2 ; ; tut getan
+lassen ; to let, to leave ; A2 ; ; lass
+bringen ; to bring ; A1 ; ; bring
+brauchen ; to need ; A1 ; ; brauchen brauchst
+stehen ; to stand ; A1 ; ; stehen steht stand
+liegen ; to lie, to be (somewhere) ; A2 ; ; liegt
+leben ; to live (am Leben: alive) ; A1 ; ; leben lebt
+laufen ; to run, to walk ; A1 ; ; laufen
+fahren ; to go, to sail ; A1 ; ; fahren
+essen ; to eat ; A1 ; ; essen
+schlafen ; to sleep ; A1 ; ; schlafen
+hören ; to hear, to listen ; A1 ; ; hör hören
+sprechen ; to speak ; A1 ; ; sprich
+reden ; to talk ; A2 ; ; redet
+erzählen ; to tell ; A2 ; ; erzählen
+erklären ; to explain ; A2 ; ; erklären
+spielen ; to play ; A1 ; ; spielst
+helfen ; to help ; A1 ; ; hilf hilft
+heilen ; to heal ; B1 ; ; heilen
+heiraten ; to marry ; A2 ; ; heiraten
+bezahlen ; to pay ; A2 ; ; bezahlen bezahlt
+zahlen ; to pay ; A2 ; ; zahlt
+verkaufen ; to sell ; A2 ; ; verkaufen
+bekommen ; to get ; A2 ; ; bekommen bekommt
+schicken ; to send ; A2 ; ; schicken geschickt
+schreiben ; to write ; A1 ; ; schreibt
+denken ; to think ; A2 ; ; denke
+passen ; to fit (aufpassen: to watch out) ; A2 ; ; pass passe passt
+passieren ; to happen ; A2 ; ; passiert
+stimmen ; to be right ; B1 ; ; stimmt
+klingen ; to sound ; B1 ; ; klingt
+halten ; to hold, to keep ; A2 ; ; halte
+aufhalten ; to stop, to hold up ; B1 ; ; aufgehalten
+behalten ; to keep ; B1 ; ; behalt
+setzen ; to sit (sich setzen) ; A2 ; ; setz
+ausruhen ; to rest ; B1 ; ; ruh
+schließen ; to close, to make (peace) ; B1 ; ; schließen
+wachsen ; to grow ; A2 ; ; wachsen
+brennen ; to burn ; A2 ; ; brennt
+anzünden ; to light ; B1 ; ; anzünde
+löschen ; to put out ; B1 ; ; lösch
+fallen ; to fall ; A2 ; ; fallen
+gehören ; to belong ; A2 ; ; gehören
+jagen ; to hunt, to chase ; B1 ; ; jagt
+klauen ; to pinch, to steal ; B1 ; ; klauen geklaut
+plündern ; to loot ; B1 ; ; plündern
+stechen ; to sting ; B1 ; ; stechen
+zittern ; to shake ; B1 ; ; zittern
+schmollen ; to sulk ; B1 ; ; schmollen
+stillstehen ; to stand still ; B1 ; ; stillstehen
+weitergehen ; to move along ; A1 ; ; weitergehen
+wegbleiben ; to stay away ; B1 ; ; wegbleiben
+weglaufen ; to run away ; B1 ; ; weggelaufen
+zurückkehren ; to return ; B1 ; ; zurückkehren
+zurückkommen ; to come back ; B1 ; ; zurückkommt
+hineingehen ; to go in ; B1 ; ; hineingehen
+herunterkommen ; to come down ; B1 ; ; heruntergekommen
+freimachen ; to clear ; B1 ; ; freigemacht
+sich beeilen ; to hurry ; A2 ; ; beeil
+sich freuen ; to be glad ; A2 ; ; freuen
+sorgen ; to make sure, to look after ; B1 ; ; sorge
+verbinden ; to bandage ; B1 ; ; verbindet
+urteilen ; to judge ; B1 ; ; urteilst
+verwechseln ; to mistake for ; B1 ; ; verwechseln
+zertreten ; to trample ; B1 ; ; zertritt
+zerschlagen ; to smash ; B1 ; ; zerschlag
+schlagen ; to hit, to strike ; A2 ; ; schlag
+stecken ; to put (einstecken: to take) ; B1 ; ; steck
+tauchen ; to dive ; B1 ; ; tauchst
+gewinnen ; to win ; A2 ; ; gewinnst
+töten ; to kill ; B1 ; ; getötet
+sinken ; to sink ; B1 ; ; sinkt gesunken
+trennen ; to separate ; B1 ; ; getrennt
+riechen ; to smell ; B1 ; ; gerochen
+schaffen ; to manage, to make it ; A2 ; ; geschafft
+geraten ; to get into ; B1 ; ; gerätst
+versprechen ; to promise ; B1 ; ; versprochen
+verbrennen ; to burn ; B1 ; ; verbrannte
+lehren ; to teach ; B1 ; ; lehrt
+pflücken ; to pick ; B1 ; ; pflücke
+nennen ; to call, to name ; B1 ; ; nennen
+sich ausbreiten ; to spread ; B1 ; ; breitet
+Anführer ; leader ; B1 ; m ; anführer
+Aufgabe ; task, job ; A2 ; f ; aufgabe
+Augenbrauen ; eyebrows ; B1 ; pl ; augenbrauen
+Beete ; flower beds ; B1 ; pl ; beeten
+Befehle ; orders ; B1 ; pl ; befehle
+Boot ; boat ; A2 ; n ; boot
+Boote ; boats ; A2 ; pl ; boote
+Bruder ; brother ; A1 ; m ; bruders
+Chor ; choir ; B1 ; m ; chor
+Dank ; thanks ; A2 ; m ; dank
+Dämmerung ; dusk ; B1 ; f ; dämmerung
+Ende ; end ; A2 ; n ; ende
+Flut ; high tide ; B1 ; f ; flut
+Frieden ; peace ; B1 ; m ; frieden
+Förster ; foresters ; B1 ; pl ; förster
+Füße ; feet ; A1 ; pl ; füßen
+Fuß ; foot ; A1 ; m ; fuß
+Geschichte ; story ; A2 ; f ; geschichte
+Gezeiten ; tides ; B1 ; pl ; gezeiten
+Groll ; grudge ; B1 ; m ; groll
+Hafengebühren ; harbour dues ; B1 ; pl ; hafengebühren
+Hafenkapelle ; harbour chapel ; B1 ; f ; hafenkapelle
+Haus ; house (nach Hause: home) ; A1 ; n ; haus hause
+Heuboden ; hayloft ; B1 ; m ; heuboden
+Jahre ; years ; A1 ; pl ; jahren
+Kai ; quay ; B1 ; m ; kais
+Kapitel ; chapter ; A2 ; n ; kapitel
+Kapuzen ; hoods ; B1 ; pl ; kapuzen
+Kerl ; fellow ; B1 ; m ; kerl
+Keule ; club ; A2 ; f ; keule
+Klatsch ; gossip ; B1 ; m ; klatsch
+Klinge ; blade ; B1 ; f ; klinge
+Kloster ; abbey ; A2 ; n ; kloster
+Korn ; grain ; A2 ; n ; korns
+Kupferhügel ; copper hills ; B1 ; pl ; kupferhügeln
+Küste ; coast ; A2 ; f ; küste
+Laternenscheiben ; lantern panes ; B1 ; pl ; laternenscheiben
+Lohn ; pay ; B1 ; m ; lohn
+Mann ; man ; A1 ; m ; mannes
+Menschen ; people ; A2 ; pl ; menschen
+Mittagessen ; lunch ; A1 ; n ; mittagessen
+Name ; name ; A1 ; m ; name
+Osten ; east ; A2 ; m ; osten
+Panik ; panic ; B1 ; f ; panik
+Pfennig ; penny ; B1 ; m ; pfennig
+Plan ; plan ; A2 ; m ; plan
+Rekrut ; recruit ; B1 ; m ; rekrut rekrutin
+Reihen ; rows ; B1 ; pl ; reihen
+Rest ; rest ; A2 ; m ; rest
+Rohling ; brute ; B1 ; m ; rohling
+Salbei ; sage ; B1 ; m ; salbei
+Sammler ; gatherers ; B1 ; pl ; sammler
+Schals ; scarves ; B1 ; pl ; schals
+Schatz ; treasure, dear ; B1 ; m ; schatz
+Schläge ; blows ; B1 ; pl ; schläge
+Schuld ; fault ; B1 ; f ; schuld
+Spaß ; fun ; A2 ; m ; spaß
+Spitze ; point ; B1 ; f ; spitze
+Stiefel ; boots ; A2 ; pl ; stiefel
+Stück ; piece ; A2 ; n ; stück
+Tag ; day ; A1 ; m ; tagen
+Tal ; valley ; A2 ; n ; tal
+Tasse ; cup ; A1 ; f ; tasse
+Teufel ; devils ; B1 ; pl ; teufel
+Versteck ; hideout ; B1 ; n ; versteck
+Wald ; wood, forest ; A1 ; m ; waldes
+Weile ; while ; B1 ; f ; weile
+Wracks ; wrecks ; B1 ; pl ; wracks
+Zeit ; time ; A1 ; f ; zeit
+Paladin ; paladin ; A2 ; m ; paladin paladinin
+Tunnelboss ; Tunnel-boss ; A2 ; m ; tunnelboss
+Irrlicht ; will-o'-the-wisp ; B1 ; n ; irrlicht
+"""
+
+# People and places in the German lines: left in plain ink, never coloured.
+NAMES = set("anselm benedikt bruin dornfeld eschbachs hedwig jörg knut knuts kupferberg liesl möwenspitz mühlbach "
+            "ranna ruprecht ubbo venn venns walburga".split())
+
+
+def build_lexicon():
+    """Rows to entries; rows naming a WORDS entry add their forms to it instead."""
+    by_de = {}
+    for e in WORDS:
+        by_de.setdefault(e["de"], e)
+    out = []
+    for row in LEXICON_ROWS.strip().splitlines():
+        de, gloss, cefr, g, forms = [x.strip() for x in row.split(";")]
+        forms = forms.split()
+        if de in by_de:
+            word = by_de[de]
+            word["forms"] = sorted(set(word.get("forms", [])) | set(forms))
+            continue
+        out.append({"de": de, "gloss": gloss, "cefr": cefr, "g": g, "forms": forms})
+    return out
+
+
+def line_tokens(de):
+    """The words of a German line, lower case, with {a|b} choices opened up and {name} left out."""
+    de = re.sub(r"\{([^{}|]*)\|([^{}|]*)\}", r"\1 \2", de).replace("{name}", " ")
+    return [t.lower() for t in re.findall(r"[A-Za-zÄÖÜäöüß]+", de)]
+
+
 UI = {
     "Continue ▸": "Weiter ▸", "Continue": "Weiter", "Fight!": "Kämpfen!", "Not yet": "Noch nicht",
     "Your choice": "Deine Wahl", "Quest complete": "Aufgabe erledigt",
@@ -329,8 +669,23 @@ UI = {
 if __name__ == "__main__":
     for e in WORDS:
         assert e["gloss"] and not any(ch in e["gloss"] for ch in "\\[]?<>|"), "bad gloss for %s" % e["en"]
+    lexicon = build_lexicon()
+    for e in lexicon:
+        assert e["gloss"] and not any(ch in e["gloss"] for ch in "\\[]?<>|"), "bad gloss for %s" % e["de"]
+    known = set(NAMES)
+    for e in WORDS:
+        known.add(e["de"].lower())
+        if "de_f" in e:
+            known.add(e["de_f"].lower())
+        known.update(e.get("forms", []))
+    for e in lexicon:
+        known.update(e["forms"])
+    missing = sorted({t for _, de, _, _ in LINES for t in line_tokens(de)} - known)
+    assert not missing, "words in the German lines with no entry: %s" % " ".join(missing)
     out = {
         "words": WORDS,
+        "lexicon": lexicon,
+        "names": sorted(NAMES),
         "lines": [{"en": en, "de": de, "cefr": cefr, "at": at} for en, de, cefr, at in LINES],
         "ui": UI,
     }
@@ -338,4 +693,4 @@ if __name__ == "__main__":
     with open(path, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1, ensure_ascii=False)
         f.write("\n")
-    print("wrote %s: %d words, %d lines" % (path, len(WORDS), len(LINES)))
+    print("wrote %s: %d words, %d more from the lines, %d lines" % (path, len(WORDS), len(lexicon), len(LINES)))

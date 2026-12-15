@@ -291,7 +291,10 @@
    "g": "m",
    "cefr": "A1",
    "at": 2,
-   "gloss": "day"
+   "gloss": "day",
+   "forms": [
+    "tagen"
+   ]
   },
   {
    "en": "days",
@@ -317,7 +320,10 @@
    "cefr": "A1",
    "at": 3,
    "gloss": "years",
-   "sg": "das Jahr"
+   "sg": "das Jahr",
+   "forms": [
+    "jahren"
+   ]
   },
   {
    "en": "month",
@@ -357,7 +363,10 @@
    "g": "m",
    "cefr": "A1",
    "at": 0,
-   "gloss": "brother"
+   "gloss": "brother",
+   "forms": [
+    "bruders"
+   ]
   },
   {
    "en": "sister",
@@ -406,7 +415,10 @@
    "g": "m",
    "cefr": "A1",
    "at": 2,
-   "gloss": "man"
+   "gloss": "man",
+   "forms": [
+    "mannes"
+   ]
   },
   {
    "en": "men",
@@ -882,7 +894,10 @@
    "g": "m",
    "cefr": "B1",
    "at": 2,
-   "gloss": "quay"
+   "gloss": "quay",
+   "forms": [
+    "kais"
+   ]
   },
   {
    "en": "fish stew",
@@ -1086,7 +1101,10 @@
    "g": "n",
    "cefr": "A2",
    "at": 6,
-   "gloss": "grain"
+   "gloss": "grain",
+   "forms": [
+    "korns"
+   ]
   },
   {
    "en": "cart(?!['’])",
@@ -1159,7 +1177,10 @@
    "g": "m",
    "cefr": "A1",
    "at": 7,
-   "gloss": "wood, forest"
+   "gloss": "wood, forest",
+   "forms": [
+    "waldes"
+   ]
   },
   {
    "en": "tree(?!['’])",
@@ -1218,7 +1239,10 @@
    "cefr": "A1",
    "at": 8,
    "gloss": "feet",
-   "sg": "der Fuß"
+   "sg": "der Fuß",
+   "forms": [
+    "füßen"
+   ]
   },
   {
    "en": "fence",
@@ -1536,6 +1560,2788 @@
    "at": 3,
    "gloss": "gallery (mine tunnel)"
   }
+ ],
+ "lexicon": [
+  {
+   "de": "der, die, das",
+   "gloss": "the (also: that, which)",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "der",
+    "die",
+    "das",
+    "den",
+    "dem",
+    "des"
+   ]
+  },
+  {
+   "de": "ein",
+   "gloss": "a, an",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "ein",
+    "eine",
+    "einem",
+    "einen",
+    "einer"
+   ]
+  },
+  {
+   "de": "eins",
+   "gloss": "one",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "eins"
+   ]
+  },
+  {
+   "de": "kein",
+   "gloss": "no, not a",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "kein",
+    "keine",
+    "keinen"
+   ]
+  },
+  {
+   "de": "mir, mich",
+   "gloss": "me",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "mir",
+    "mich"
+   ]
+  },
+  {
+   "de": "mein",
+   "gloss": "my",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "mein",
+    "meine",
+    "meinem",
+    "meiner",
+    "meines"
+   ]
+  },
+  {
+   "de": "du",
+   "gloss": "you",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "du"
+   ]
+  },
+  {
+   "de": "dich, dir",
+   "gloss": "you (object)",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "dich",
+    "dir"
+   ]
+  },
+  {
+   "de": "dein",
+   "gloss": "your",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "deine"
+   ]
+  },
+  {
+   "de": "er",
+   "gloss": "he, it",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "er"
+   ]
+  },
+  {
+   "de": "ihn, ihm",
+   "gloss": "him, it",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "ihn",
+    "ihm"
+   ]
+  },
+  {
+   "de": "sie",
+   "gloss": "she, they",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "sie"
+   ]
+  },
+  {
+   "de": "ihr",
+   "gloss": "her, their",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "ihr",
+    "ihre"
+   ]
+  },
+  {
+   "de": "ihnen",
+   "gloss": "them",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "ihnen"
+   ]
+  },
+  {
+   "de": "es",
+   "gloss": "it",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "es",
+    "s"
+   ]
+  },
+  {
+   "de": "wir",
+   "gloss": "we",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "wir"
+   ]
+  },
+  {
+   "de": "uns",
+   "gloss": "us",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "uns"
+   ]
+  },
+  {
+   "de": "sein",
+   "gloss": "his, its",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "sein",
+    "seine",
+    "seiner"
+   ]
+  },
+  {
+   "de": "sich",
+   "gloss": "oneself, himself, herself",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "sich"
+   ]
+  },
+  {
+   "de": "man",
+   "gloss": "one, you, people",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "man"
+   ]
+  },
+  {
+   "de": "jemand",
+   "gloss": "someone",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "jemand",
+    "jemanden"
+   ]
+  },
+  {
+   "de": "niemand",
+   "gloss": "no one",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "niemand"
+   ]
+  },
+  {
+   "de": "etwas",
+   "gloss": "something",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "etwas"
+   ]
+  },
+  {
+   "de": "nichts",
+   "gloss": "nothing",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "nichts"
+   ]
+  },
+  {
+   "de": "alles",
+   "gloss": "everything, all",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "alles",
+    "allem"
+   ]
+  },
+  {
+   "de": "was",
+   "gloss": "what",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "was"
+   ]
+  },
+  {
+   "de": "wer",
+   "gloss": "who",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "wer"
+   ]
+  },
+  {
+   "de": "wie",
+   "gloss": "how, like, as",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "wie"
+   ]
+  },
+  {
+   "de": "wo",
+   "gloss": "where",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "wo"
+   ]
+  },
+  {
+   "de": "woher",
+   "gloss": "where from",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "woher"
+   ]
+  },
+  {
+   "de": "wofür",
+   "gloss": "what for",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "wofür"
+   ]
+  },
+  {
+   "de": "worauf",
+   "gloss": "on what",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "worauf"
+   ]
+  },
+  {
+   "de": "welche",
+   "gloss": "which, what",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "welche"
+   ]
+  },
+  {
+   "de": "dass",
+   "gloss": "that",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "dass"
+   ]
+  },
+  {
+   "de": "wenn",
+   "gloss": "if, when",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "wenn"
+   ]
+  },
+  {
+   "de": "weil",
+   "gloss": "because",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "weil"
+   ]
+  },
+  {
+   "de": "bevor",
+   "gloss": "before",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "bevor"
+   ]
+  },
+  {
+   "de": "damit",
+   "gloss": "so that",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "damit"
+   ]
+  },
+  {
+   "de": "also",
+   "gloss": "so, then",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "also"
+   ]
+  },
+  {
+   "de": "dann",
+   "gloss": "then",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "dann"
+   ]
+  },
+  {
+   "de": "da",
+   "gloss": "there, then",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "da"
+   ]
+  },
+  {
+   "de": "so",
+   "gloss": "so, as",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "so"
+   ]
+  },
+  {
+   "de": "auch",
+   "gloss": "also, too",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "auch"
+   ]
+  },
+  {
+   "de": "noch",
+   "gloss": "still, yet, another",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "noch"
+   ]
+  },
+  {
+   "de": "schon",
+   "gloss": "already",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "schon"
+   ]
+  },
+  {
+   "de": "mal",
+   "gloss": "once, ever, just",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "mal"
+   ]
+  },
+  {
+   "de": "einmal",
+   "gloss": "once (nicht einmal: not even)",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "einmal"
+   ]
+  },
+  {
+   "de": "mehr",
+   "gloss": "more",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "mehr"
+   ]
+  },
+  {
+   "de": "viel",
+   "gloss": "much, a lot",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "viel"
+   ]
+  },
+  {
+   "de": "fast",
+   "gloss": "almost",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "fast"
+   ]
+  },
+  {
+   "de": "sogar",
+   "gloss": "even",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "sogar"
+   ]
+  },
+  {
+   "de": "trotzdem",
+   "gloss": "anyway, all the same",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "trotzdem"
+   ]
+  },
+  {
+   "de": "einfach",
+   "gloss": "simply, just",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "einfach"
+   ]
+  },
+  {
+   "de": "genau",
+   "gloss": "exactly, right",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "genau"
+   ]
+  },
+  {
+   "de": "gerade",
+   "gloss": "just now, right now",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "gerade"
+   ]
+  },
+  {
+   "de": "direkt",
+   "gloss": "right, directly",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "direkt"
+   ]
+  },
+  {
+   "de": "meistens",
+   "gloss": "mostly",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "meistens"
+   ]
+  },
+  {
+   "de": "hintereinander",
+   "gloss": "in a row",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "hintereinander"
+   ]
+  },
+  {
+   "de": "ja",
+   "gloss": "yes, well",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "ja"
+   ]
+  },
+  {
+   "de": "oh",
+   "gloss": "oh",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "oh"
+   ]
+  },
+  {
+   "de": "ha",
+   "gloss": "ha",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "ha"
+   ]
+  },
+  {
+   "de": "nicht",
+   "gloss": "not",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "nicht"
+   ]
+  },
+  {
+   "de": "zu",
+   "gloss": "to, too",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "zu"
+   ]
+  },
+  {
+   "de": "zum, zur",
+   "gloss": "to the",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "zum",
+    "zur"
+   ]
+  },
+  {
+   "de": "im",
+   "gloss": "in the",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "im"
+   ]
+  },
+  {
+   "de": "ins",
+   "gloss": "into the",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "ins"
+   ]
+  },
+  {
+   "de": "am, ans",
+   "gloss": "at the, to the",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "am",
+    "ans"
+   ]
+  },
+  {
+   "de": "aufs",
+   "gloss": "on the, onto the",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "aufs"
+   ]
+  },
+  {
+   "de": "durchs",
+   "gloss": "through the",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "durchs"
+   ]
+  },
+  {
+   "de": "vom",
+   "gloss": "from the, of the",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "vom"
+   ]
+  },
+  {
+   "de": "in",
+   "gloss": "in, into",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "in"
+   ]
+  },
+  {
+   "de": "an",
+   "gloss": "at, on",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "an"
+   ]
+  },
+  {
+   "de": "auf",
+   "gloss": "on, up",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "auf"
+   ]
+  },
+  {
+   "de": "aus",
+   "gloss": "out, out of, from",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "aus"
+   ]
+  },
+  {
+   "de": "bei",
+   "gloss": "at, with, by",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "bei"
+   ]
+  },
+  {
+   "de": "bis",
+   "gloss": "until, by",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "bis"
+   ]
+  },
+  {
+   "de": "durch",
+   "gloss": "through",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "durch"
+   ]
+  },
+  {
+   "de": "für",
+   "gloss": "for",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "für"
+   ]
+  },
+  {
+   "de": "hinter",
+   "gloss": "behind",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "hinter"
+   ]
+  },
+  {
+   "de": "nach",
+   "gloss": "to, after",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "nach"
+   ]
+  },
+  {
+   "de": "seit",
+   "gloss": "since, for",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "seit"
+   ]
+  },
+  {
+   "de": "unter",
+   "gloss": "under",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "unter"
+   ]
+  },
+  {
+   "de": "über",
+   "gloss": "about, over",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "über"
+   ]
+  },
+  {
+   "de": "von",
+   "gloss": "from, of",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "von"
+   ]
+  },
+  {
+   "de": "vor",
+   "gloss": "in front of, before, ago",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "vor"
+   ]
+  },
+  {
+   "de": "wegen",
+   "gloss": "because of",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "wegen"
+   ]
+  },
+  {
+   "de": "ab",
+   "gloss": "off, down (auf und ab: up and down)",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "ab"
+   ]
+  },
+  {
+   "de": "herum",
+   "gloss": "around",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "herum"
+   ]
+  },
+  {
+   "de": "herunter",
+   "gloss": "down",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "herunter"
+   ]
+  },
+  {
+   "de": "hinunter",
+   "gloss": "down",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "hinunter"
+   ]
+  },
+  {
+   "de": "hoch",
+   "gloss": "up",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "hoch"
+   ]
+  },
+  {
+   "de": "rein",
+   "gloss": "in, inside",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "rein"
+   ]
+  },
+  {
+   "de": "daran",
+   "gloss": "about it, in it",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "daran"
+   ]
+  },
+  {
+   "de": "davon",
+   "gloss": "from it, of it",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "davon"
+   ]
+  },
+  {
+   "de": "dafür",
+   "gloss": "for it",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "dafür"
+   ]
+  },
+  {
+   "de": "diese",
+   "gloss": "this, these",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "diese",
+    "dieser"
+   ]
+  },
+  {
+   "de": "jede",
+   "gloss": "each, every",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "jede",
+    "jeden",
+    "jeder",
+    "jedes"
+   ]
+  },
+  {
+   "de": "ganze",
+   "gloss": "whole",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "ganze"
+   ]
+  },
+  {
+   "de": "einzige",
+   "gloss": "only",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "einzige"
+   ]
+  },
+  {
+   "de": "letzte",
+   "gloss": "last (in letzter Zeit: lately)",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "letzter"
+   ]
+  },
+  {
+   "de": "anderes",
+   "gloss": "other, else",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "anderes"
+   ]
+  },
+  {
+   "de": "weit",
+   "gloss": "far",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "weit"
+   ]
+  },
+  {
+   "de": "spät",
+   "gloss": "late",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "spät"
+   ]
+  },
+  {
+   "de": "lang",
+   "gloss": "long, for",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "lang"
+   ]
+  },
+  {
+   "de": "hart",
+   "gloss": "hard",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "hart"
+   ]
+  },
+  {
+   "de": "hell",
+   "gloss": "bright",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "hell"
+   ]
+  },
+  {
+   "de": "dunkel",
+   "gloss": "dark",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "dunkel"
+   ]
+  },
+  {
+   "de": "sauber",
+   "gloss": "clean",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "sauber",
+    "sauberer"
+   ]
+  },
+  {
+   "de": "frisch",
+   "gloss": "fresh",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "frisch",
+    "frischer"
+   ]
+  },
+  {
+   "de": "schön",
+   "gloss": "beautiful, nice",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "schön",
+    "schöner",
+    "schönes"
+   ]
+  },
+  {
+   "de": "rot",
+   "gloss": "red",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "rote",
+    "roten",
+    "rotes"
+   ]
+  },
+  {
+   "de": "heute",
+   "gloss": "today",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "heute"
+   ]
+  },
+  {
+   "de": "na",
+   "gloss": "well",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "na"
+   ]
+  },
+  {
+   "de": "alt",
+   "gloss": "old",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "alte",
+    "alten",
+    "alter"
+   ]
+  },
+  {
+   "de": "neu",
+   "gloss": "new",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "neuer"
+   ]
+  },
+  {
+   "de": "groß",
+   "gloss": "big",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "großer"
+   ]
+  },
+  {
+   "de": "klein",
+   "gloss": "small, little",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "kleinen"
+   ]
+  },
+  {
+   "de": "grau",
+   "gloss": "grey",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "graue",
+    "grauen"
+   ]
+  },
+  {
+   "de": "seltsam",
+   "gloss": "strange",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "seltsame",
+    "seltsamer"
+   ]
+  },
+  {
+   "de": "wütend",
+   "gloss": "angry",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "wütend",
+    "wütender"
+   ]
+  },
+  {
+   "de": "verrückt",
+   "gloss": "mad, crazy",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "verrückt"
+   ]
+  },
+  {
+   "de": "klug",
+   "gloss": "clever, wise",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "klug"
+   ]
+  },
+  {
+   "de": "schlimm",
+   "gloss": "bad",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "schlimm"
+   ]
+  },
+  {
+   "de": "beste",
+   "gloss": "best",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "beste"
+   ]
+  },
+  {
+   "de": "ernst",
+   "gloss": "serious",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "ernst"
+   ]
+  },
+  {
+   "de": "vorsichtig",
+   "gloss": "careful",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "vorsichtig"
+   ]
+  },
+  {
+   "de": "grummelig",
+   "gloss": "grumpy",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "grummeliger"
+   ]
+  },
+  {
+   "de": "aschen",
+   "gloss": "ashen",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "aschene"
+   ]
+  },
+  {
+   "de": "doppelt",
+   "gloss": "double",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "doppelten"
+   ]
+  },
+  {
+   "de": "beeindruckt",
+   "gloss": "impressed",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "beeindruckt"
+   ]
+  },
+  {
+   "de": "verheiratet",
+   "gloss": "married",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "verheiratet"
+   ]
+  },
+  {
+   "de": "verletzt",
+   "gloss": "hurt",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "verletzt"
+   ]
+  },
+  {
+   "de": "wert",
+   "gloss": "worth",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "wert"
+   ]
+  },
+  {
+   "de": "erledigt",
+   "gloss": "done, finished",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "erledigt"
+   ]
+  },
+  {
+   "de": "mittags",
+   "gloss": "at noon",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "mittags"
+   ]
+  },
+  {
+   "de": "sein",
+   "gloss": "to be",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "bin",
+    "bist",
+    "ist",
+    "sind",
+    "sei",
+    "war"
+   ]
+  },
+  {
+   "de": "haben",
+   "gloss": "to have",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "hab",
+    "habe",
+    "haben",
+    "hast",
+    "hat"
+   ]
+  },
+  {
+   "de": "werden",
+   "gloss": "will, to become",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "werde",
+    "wird",
+    "wirst"
+   ]
+  },
+  {
+   "de": "können",
+   "gloss": "can",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "kann",
+    "können"
+   ]
+  },
+  {
+   "de": "müssen",
+   "gloss": "must, have to",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "müssen"
+   ]
+  },
+  {
+   "de": "dürfen",
+   "gloss": "may, to be allowed",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "dürfen"
+   ]
+  },
+  {
+   "de": "wollen",
+   "gloss": "to want",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "willst"
+   ]
+  },
+  {
+   "de": "wissen",
+   "gloss": "to know",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "weiß",
+    "weißt",
+    "wissen"
+   ]
+  },
+  {
+   "de": "kennen",
+   "gloss": "to know (a person, a place)",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "kenne"
+   ]
+  },
+  {
+   "de": "gehen",
+   "gloss": "to go",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "geh",
+    "gehe",
+    "geht"
+   ]
+  },
+  {
+   "de": "kommen",
+   "gloss": "to come",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "komm",
+    "kommen",
+    "kommt",
+    "kamen",
+    "gekommen"
+   ]
+  },
+  {
+   "de": "sehen",
+   "gloss": "to see",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "sieh",
+    "siehst",
+    "gesehen"
+   ]
+  },
+  {
+   "de": "geben",
+   "gloss": "to give (es gibt: there is)",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "gibt"
+   ]
+  },
+  {
+   "de": "nehmen",
+   "gloss": "to take",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "nimm",
+    "nimmst",
+    "nimmt",
+    "genommen"
+   ]
+  },
+  {
+   "de": "machen",
+   "gloss": "to make, to do",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "machen",
+    "gemacht"
+   ]
+  },
+  {
+   "de": "sagen",
+   "gloss": "to say",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "sag",
+    "sagen",
+    "sagt"
+   ]
+  },
+  {
+   "de": "tun",
+   "gloss": "to do",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "tut",
+    "getan"
+   ]
+  },
+  {
+   "de": "lassen",
+   "gloss": "to let, to leave",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "lass"
+   ]
+  },
+  {
+   "de": "bringen",
+   "gloss": "to bring",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "bring"
+   ]
+  },
+  {
+   "de": "brauchen",
+   "gloss": "to need",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "brauchen",
+    "brauchst"
+   ]
+  },
+  {
+   "de": "stehen",
+   "gloss": "to stand",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "stehen",
+    "steht",
+    "stand"
+   ]
+  },
+  {
+   "de": "liegen",
+   "gloss": "to lie, to be (somewhere)",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "liegt"
+   ]
+  },
+  {
+   "de": "leben",
+   "gloss": "to live (am Leben: alive)",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "leben",
+    "lebt"
+   ]
+  },
+  {
+   "de": "laufen",
+   "gloss": "to run, to walk",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "laufen"
+   ]
+  },
+  {
+   "de": "fahren",
+   "gloss": "to go, to sail",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "fahren"
+   ]
+  },
+  {
+   "de": "essen",
+   "gloss": "to eat",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "essen"
+   ]
+  },
+  {
+   "de": "schlafen",
+   "gloss": "to sleep",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "schlafen"
+   ]
+  },
+  {
+   "de": "hören",
+   "gloss": "to hear, to listen",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "hör",
+    "hören"
+   ]
+  },
+  {
+   "de": "sprechen",
+   "gloss": "to speak",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "sprich"
+   ]
+  },
+  {
+   "de": "reden",
+   "gloss": "to talk",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "redet"
+   ]
+  },
+  {
+   "de": "erzählen",
+   "gloss": "to tell",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "erzählen"
+   ]
+  },
+  {
+   "de": "erklären",
+   "gloss": "to explain",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "erklären"
+   ]
+  },
+  {
+   "de": "spielen",
+   "gloss": "to play",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "spielst"
+   ]
+  },
+  {
+   "de": "helfen",
+   "gloss": "to help",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "hilf",
+    "hilft"
+   ]
+  },
+  {
+   "de": "heilen",
+   "gloss": "to heal",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "heilen"
+   ]
+  },
+  {
+   "de": "heiraten",
+   "gloss": "to marry",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "heiraten"
+   ]
+  },
+  {
+   "de": "bezahlen",
+   "gloss": "to pay",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "bezahlen",
+    "bezahlt"
+   ]
+  },
+  {
+   "de": "zahlen",
+   "gloss": "to pay",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "zahlt"
+   ]
+  },
+  {
+   "de": "verkaufen",
+   "gloss": "to sell",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "verkaufen"
+   ]
+  },
+  {
+   "de": "bekommen",
+   "gloss": "to get",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "bekommen",
+    "bekommt"
+   ]
+  },
+  {
+   "de": "schicken",
+   "gloss": "to send",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "schicken",
+    "geschickt"
+   ]
+  },
+  {
+   "de": "schreiben",
+   "gloss": "to write",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "schreibt"
+   ]
+  },
+  {
+   "de": "denken",
+   "gloss": "to think",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "denke"
+   ]
+  },
+  {
+   "de": "passen",
+   "gloss": "to fit (aufpassen: to watch out)",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "pass",
+    "passe",
+    "passt"
+   ]
+  },
+  {
+   "de": "passieren",
+   "gloss": "to happen",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "passiert"
+   ]
+  },
+  {
+   "de": "stimmen",
+   "gloss": "to be right",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "stimmt"
+   ]
+  },
+  {
+   "de": "klingen",
+   "gloss": "to sound",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "klingt"
+   ]
+  },
+  {
+   "de": "halten",
+   "gloss": "to hold, to keep",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "halte"
+   ]
+  },
+  {
+   "de": "aufhalten",
+   "gloss": "to stop, to hold up",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "aufgehalten"
+   ]
+  },
+  {
+   "de": "behalten",
+   "gloss": "to keep",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "behalt"
+   ]
+  },
+  {
+   "de": "setzen",
+   "gloss": "to sit (sich setzen)",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "setz"
+   ]
+  },
+  {
+   "de": "ausruhen",
+   "gloss": "to rest",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "ruh"
+   ]
+  },
+  {
+   "de": "schließen",
+   "gloss": "to close, to make (peace)",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "schließen"
+   ]
+  },
+  {
+   "de": "wachsen",
+   "gloss": "to grow",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "wachsen"
+   ]
+  },
+  {
+   "de": "brennen",
+   "gloss": "to burn",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "brennt"
+   ]
+  },
+  {
+   "de": "anzünden",
+   "gloss": "to light",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "anzünde"
+   ]
+  },
+  {
+   "de": "löschen",
+   "gloss": "to put out",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "lösch"
+   ]
+  },
+  {
+   "de": "fallen",
+   "gloss": "to fall",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "fallen"
+   ]
+  },
+  {
+   "de": "gehören",
+   "gloss": "to belong",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "gehören"
+   ]
+  },
+  {
+   "de": "jagen",
+   "gloss": "to hunt, to chase",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "jagt"
+   ]
+  },
+  {
+   "de": "klauen",
+   "gloss": "to pinch, to steal",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "klauen",
+    "geklaut"
+   ]
+  },
+  {
+   "de": "plündern",
+   "gloss": "to loot",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "plündern"
+   ]
+  },
+  {
+   "de": "stechen",
+   "gloss": "to sting",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "stechen"
+   ]
+  },
+  {
+   "de": "zittern",
+   "gloss": "to shake",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "zittern"
+   ]
+  },
+  {
+   "de": "schmollen",
+   "gloss": "to sulk",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "schmollen"
+   ]
+  },
+  {
+   "de": "stillstehen",
+   "gloss": "to stand still",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "stillstehen"
+   ]
+  },
+  {
+   "de": "weitergehen",
+   "gloss": "to move along",
+   "cefr": "A1",
+   "g": "",
+   "forms": [
+    "weitergehen"
+   ]
+  },
+  {
+   "de": "wegbleiben",
+   "gloss": "to stay away",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "wegbleiben"
+   ]
+  },
+  {
+   "de": "weglaufen",
+   "gloss": "to run away",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "weggelaufen"
+   ]
+  },
+  {
+   "de": "zurückkehren",
+   "gloss": "to return",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "zurückkehren"
+   ]
+  },
+  {
+   "de": "zurückkommen",
+   "gloss": "to come back",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "zurückkommt"
+   ]
+  },
+  {
+   "de": "hineingehen",
+   "gloss": "to go in",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "hineingehen"
+   ]
+  },
+  {
+   "de": "herunterkommen",
+   "gloss": "to come down",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "heruntergekommen"
+   ]
+  },
+  {
+   "de": "freimachen",
+   "gloss": "to clear",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "freigemacht"
+   ]
+  },
+  {
+   "de": "sich beeilen",
+   "gloss": "to hurry",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "beeil"
+   ]
+  },
+  {
+   "de": "sich freuen",
+   "gloss": "to be glad",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "freuen"
+   ]
+  },
+  {
+   "de": "sorgen",
+   "gloss": "to make sure, to look after",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "sorge"
+   ]
+  },
+  {
+   "de": "verbinden",
+   "gloss": "to bandage",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "verbindet"
+   ]
+  },
+  {
+   "de": "urteilen",
+   "gloss": "to judge",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "urteilst"
+   ]
+  },
+  {
+   "de": "verwechseln",
+   "gloss": "to mistake for",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "verwechseln"
+   ]
+  },
+  {
+   "de": "zertreten",
+   "gloss": "to trample",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "zertritt"
+   ]
+  },
+  {
+   "de": "zerschlagen",
+   "gloss": "to smash",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "zerschlag"
+   ]
+  },
+  {
+   "de": "schlagen",
+   "gloss": "to hit, to strike",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "schlag"
+   ]
+  },
+  {
+   "de": "stecken",
+   "gloss": "to put (einstecken: to take)",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "steck"
+   ]
+  },
+  {
+   "de": "tauchen",
+   "gloss": "to dive",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "tauchst"
+   ]
+  },
+  {
+   "de": "gewinnen",
+   "gloss": "to win",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "gewinnst"
+   ]
+  },
+  {
+   "de": "töten",
+   "gloss": "to kill",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "getötet"
+   ]
+  },
+  {
+   "de": "sinken",
+   "gloss": "to sink",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "sinkt",
+    "gesunken"
+   ]
+  },
+  {
+   "de": "trennen",
+   "gloss": "to separate",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "getrennt"
+   ]
+  },
+  {
+   "de": "riechen",
+   "gloss": "to smell",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "gerochen"
+   ]
+  },
+  {
+   "de": "schaffen",
+   "gloss": "to manage, to make it",
+   "cefr": "A2",
+   "g": "",
+   "forms": [
+    "geschafft"
+   ]
+  },
+  {
+   "de": "geraten",
+   "gloss": "to get into",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "gerätst"
+   ]
+  },
+  {
+   "de": "versprechen",
+   "gloss": "to promise",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "versprochen"
+   ]
+  },
+  {
+   "de": "verbrennen",
+   "gloss": "to burn",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "verbrannte"
+   ]
+  },
+  {
+   "de": "lehren",
+   "gloss": "to teach",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "lehrt"
+   ]
+  },
+  {
+   "de": "pflücken",
+   "gloss": "to pick",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "pflücke"
+   ]
+  },
+  {
+   "de": "nennen",
+   "gloss": "to call, to name",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "nennen"
+   ]
+  },
+  {
+   "de": "sich ausbreiten",
+   "gloss": "to spread",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "breitet"
+   ]
+  },
+  {
+   "de": "Anführer",
+   "gloss": "leader",
+   "cefr": "B1",
+   "g": "m",
+   "forms": [
+    "anführer"
+   ]
+  },
+  {
+   "de": "Aufgabe",
+   "gloss": "task, job",
+   "cefr": "A2",
+   "g": "f",
+   "forms": [
+    "aufgabe"
+   ]
+  },
+  {
+   "de": "Augenbrauen",
+   "gloss": "eyebrows",
+   "cefr": "B1",
+   "g": "pl",
+   "forms": [
+    "augenbrauen"
+   ]
+  },
+  {
+   "de": "Beete",
+   "gloss": "flower beds",
+   "cefr": "B1",
+   "g": "pl",
+   "forms": [
+    "beeten"
+   ]
+  },
+  {
+   "de": "Befehle",
+   "gloss": "orders",
+   "cefr": "B1",
+   "g": "pl",
+   "forms": [
+    "befehle"
+   ]
+  },
+  {
+   "de": "Boot",
+   "gloss": "boat",
+   "cefr": "A2",
+   "g": "n",
+   "forms": [
+    "boot"
+   ]
+  },
+  {
+   "de": "Boote",
+   "gloss": "boats",
+   "cefr": "A2",
+   "g": "pl",
+   "forms": [
+    "boote"
+   ]
+  },
+  {
+   "de": "Chor",
+   "gloss": "choir",
+   "cefr": "B1",
+   "g": "m",
+   "forms": [
+    "chor"
+   ]
+  },
+  {
+   "de": "Dank",
+   "gloss": "thanks",
+   "cefr": "A2",
+   "g": "m",
+   "forms": [
+    "dank"
+   ]
+  },
+  {
+   "de": "Dämmerung",
+   "gloss": "dusk",
+   "cefr": "B1",
+   "g": "f",
+   "forms": [
+    "dämmerung"
+   ]
+  },
+  {
+   "de": "Ende",
+   "gloss": "end",
+   "cefr": "A2",
+   "g": "n",
+   "forms": [
+    "ende"
+   ]
+  },
+  {
+   "de": "Flut",
+   "gloss": "high tide",
+   "cefr": "B1",
+   "g": "f",
+   "forms": [
+    "flut"
+   ]
+  },
+  {
+   "de": "Frieden",
+   "gloss": "peace",
+   "cefr": "B1",
+   "g": "m",
+   "forms": [
+    "frieden"
+   ]
+  },
+  {
+   "de": "Förster",
+   "gloss": "foresters",
+   "cefr": "B1",
+   "g": "pl",
+   "forms": [
+    "förster"
+   ]
+  },
+  {
+   "de": "Fuß",
+   "gloss": "foot",
+   "cefr": "A1",
+   "g": "m",
+   "forms": [
+    "fuß"
+   ]
+  },
+  {
+   "de": "Geschichte",
+   "gloss": "story",
+   "cefr": "A2",
+   "g": "f",
+   "forms": [
+    "geschichte"
+   ]
+  },
+  {
+   "de": "Gezeiten",
+   "gloss": "tides",
+   "cefr": "B1",
+   "g": "pl",
+   "forms": [
+    "gezeiten"
+   ]
+  },
+  {
+   "de": "Groll",
+   "gloss": "grudge",
+   "cefr": "B1",
+   "g": "m",
+   "forms": [
+    "groll"
+   ]
+  },
+  {
+   "de": "Hafengebühren",
+   "gloss": "harbour dues",
+   "cefr": "B1",
+   "g": "pl",
+   "forms": [
+    "hafengebühren"
+   ]
+  },
+  {
+   "de": "Hafenkapelle",
+   "gloss": "harbour chapel",
+   "cefr": "B1",
+   "g": "f",
+   "forms": [
+    "hafenkapelle"
+   ]
+  },
+  {
+   "de": "Haus",
+   "gloss": "house (nach Hause: home)",
+   "cefr": "A1",
+   "g": "n",
+   "forms": [
+    "haus",
+    "hause"
+   ]
+  },
+  {
+   "de": "Heuboden",
+   "gloss": "hayloft",
+   "cefr": "B1",
+   "g": "m",
+   "forms": [
+    "heuboden"
+   ]
+  },
+  {
+   "de": "Kapitel",
+   "gloss": "chapter",
+   "cefr": "A2",
+   "g": "n",
+   "forms": [
+    "kapitel"
+   ]
+  },
+  {
+   "de": "Kapuzen",
+   "gloss": "hoods",
+   "cefr": "B1",
+   "g": "pl",
+   "forms": [
+    "kapuzen"
+   ]
+  },
+  {
+   "de": "Kerl",
+   "gloss": "fellow",
+   "cefr": "B1",
+   "g": "m",
+   "forms": [
+    "kerl"
+   ]
+  },
+  {
+   "de": "Keule",
+   "gloss": "club",
+   "cefr": "A2",
+   "g": "f",
+   "forms": [
+    "keule"
+   ]
+  },
+  {
+   "de": "Klatsch",
+   "gloss": "gossip",
+   "cefr": "B1",
+   "g": "m",
+   "forms": [
+    "klatsch"
+   ]
+  },
+  {
+   "de": "Klinge",
+   "gloss": "blade",
+   "cefr": "B1",
+   "g": "f",
+   "forms": [
+    "klinge"
+   ]
+  },
+  {
+   "de": "Kloster",
+   "gloss": "abbey",
+   "cefr": "A2",
+   "g": "n",
+   "forms": [
+    "kloster"
+   ]
+  },
+  {
+   "de": "Kupferhügel",
+   "gloss": "copper hills",
+   "cefr": "B1",
+   "g": "pl",
+   "forms": [
+    "kupferhügeln"
+   ]
+  },
+  {
+   "de": "Küste",
+   "gloss": "coast",
+   "cefr": "A2",
+   "g": "f",
+   "forms": [
+    "küste"
+   ]
+  },
+  {
+   "de": "Laternenscheiben",
+   "gloss": "lantern panes",
+   "cefr": "B1",
+   "g": "pl",
+   "forms": [
+    "laternenscheiben"
+   ]
+  },
+  {
+   "de": "Lohn",
+   "gloss": "pay",
+   "cefr": "B1",
+   "g": "m",
+   "forms": [
+    "lohn"
+   ]
+  },
+  {
+   "de": "Menschen",
+   "gloss": "people",
+   "cefr": "A2",
+   "g": "pl",
+   "forms": [
+    "menschen"
+   ]
+  },
+  {
+   "de": "Mittagessen",
+   "gloss": "lunch",
+   "cefr": "A1",
+   "g": "n",
+   "forms": [
+    "mittagessen"
+   ]
+  },
+  {
+   "de": "Name",
+   "gloss": "name",
+   "cefr": "A1",
+   "g": "m",
+   "forms": [
+    "name"
+   ]
+  },
+  {
+   "de": "Osten",
+   "gloss": "east",
+   "cefr": "A2",
+   "g": "m",
+   "forms": [
+    "osten"
+   ]
+  },
+  {
+   "de": "Panik",
+   "gloss": "panic",
+   "cefr": "B1",
+   "g": "f",
+   "forms": [
+    "panik"
+   ]
+  },
+  {
+   "de": "Pfennig",
+   "gloss": "penny",
+   "cefr": "B1",
+   "g": "m",
+   "forms": [
+    "pfennig"
+   ]
+  },
+  {
+   "de": "Plan",
+   "gloss": "plan",
+   "cefr": "A2",
+   "g": "m",
+   "forms": [
+    "plan"
+   ]
+  },
+  {
+   "de": "Rekrut",
+   "gloss": "recruit",
+   "cefr": "B1",
+   "g": "m",
+   "forms": [
+    "rekrut",
+    "rekrutin"
+   ]
+  },
+  {
+   "de": "Reihen",
+   "gloss": "rows",
+   "cefr": "B1",
+   "g": "pl",
+   "forms": [
+    "reihen"
+   ]
+  },
+  {
+   "de": "Rest",
+   "gloss": "rest",
+   "cefr": "A2",
+   "g": "m",
+   "forms": [
+    "rest"
+   ]
+  },
+  {
+   "de": "Rohling",
+   "gloss": "brute",
+   "cefr": "B1",
+   "g": "m",
+   "forms": [
+    "rohling"
+   ]
+  },
+  {
+   "de": "Salbei",
+   "gloss": "sage",
+   "cefr": "B1",
+   "g": "m",
+   "forms": [
+    "salbei"
+   ]
+  },
+  {
+   "de": "Sammler",
+   "gloss": "gatherers",
+   "cefr": "B1",
+   "g": "pl",
+   "forms": [
+    "sammler"
+   ]
+  },
+  {
+   "de": "Schals",
+   "gloss": "scarves",
+   "cefr": "B1",
+   "g": "pl",
+   "forms": [
+    "schals"
+   ]
+  },
+  {
+   "de": "Schatz",
+   "gloss": "treasure, dear",
+   "cefr": "B1",
+   "g": "m",
+   "forms": [
+    "schatz"
+   ]
+  },
+  {
+   "de": "Schläge",
+   "gloss": "blows",
+   "cefr": "B1",
+   "g": "pl",
+   "forms": [
+    "schläge"
+   ]
+  },
+  {
+   "de": "Schuld",
+   "gloss": "fault",
+   "cefr": "B1",
+   "g": "f",
+   "forms": [
+    "schuld"
+   ]
+  },
+  {
+   "de": "Spaß",
+   "gloss": "fun",
+   "cefr": "A2",
+   "g": "m",
+   "forms": [
+    "spaß"
+   ]
+  },
+  {
+   "de": "Spitze",
+   "gloss": "point",
+   "cefr": "B1",
+   "g": "f",
+   "forms": [
+    "spitze"
+   ]
+  },
+  {
+   "de": "Stiefel",
+   "gloss": "boots",
+   "cefr": "A2",
+   "g": "pl",
+   "forms": [
+    "stiefel"
+   ]
+  },
+  {
+   "de": "Stück",
+   "gloss": "piece",
+   "cefr": "A2",
+   "g": "n",
+   "forms": [
+    "stück"
+   ]
+  },
+  {
+   "de": "Tal",
+   "gloss": "valley",
+   "cefr": "A2",
+   "g": "n",
+   "forms": [
+    "tal"
+   ]
+  },
+  {
+   "de": "Tasse",
+   "gloss": "cup",
+   "cefr": "A1",
+   "g": "f",
+   "forms": [
+    "tasse"
+   ]
+  },
+  {
+   "de": "Teufel",
+   "gloss": "devils",
+   "cefr": "B1",
+   "g": "pl",
+   "forms": [
+    "teufel"
+   ]
+  },
+  {
+   "de": "Versteck",
+   "gloss": "hideout",
+   "cefr": "B1",
+   "g": "n",
+   "forms": [
+    "versteck"
+   ]
+  },
+  {
+   "de": "Weile",
+   "gloss": "while",
+   "cefr": "B1",
+   "g": "f",
+   "forms": [
+    "weile"
+   ]
+  },
+  {
+   "de": "Wracks",
+   "gloss": "wrecks",
+   "cefr": "B1",
+   "g": "pl",
+   "forms": [
+    "wracks"
+   ]
+  },
+  {
+   "de": "Zeit",
+   "gloss": "time",
+   "cefr": "A1",
+   "g": "f",
+   "forms": [
+    "zeit"
+   ]
+  },
+  {
+   "de": "Paladin",
+   "gloss": "paladin",
+   "cefr": "A2",
+   "g": "m",
+   "forms": [
+    "paladin",
+    "paladinin"
+   ]
+  },
+  {
+   "de": "Tunnelboss",
+   "gloss": "Tunnel-boss",
+   "cefr": "A2",
+   "g": "m",
+   "forms": [
+    "tunnelboss"
+   ]
+  },
+  {
+   "de": "Irrlicht",
+   "gloss": "will-o'-the-wisp",
+   "cefr": "B1",
+   "g": "n",
+   "forms": [
+    "irrlicht"
+   ]
+  }
+ ],
+ "names": [
+  "anselm",
+  "benedikt",
+  "bruin",
+  "dornfeld",
+  "eschbachs",
+  "hedwig",
+  "jörg",
+  "knut",
+  "knuts",
+  "kupferberg",
+  "liesl",
+  "möwenspitz",
+  "mühlbach",
+  "ranna",
+  "ruprecht",
+  "ubbo",
+  "venn",
+  "venns",
+  "walburga"
  ],
  "lines": [
   {

@@ -358,38 +358,61 @@ func _build_abilities() -> Control:
 
 # --------------------------------------------------------------------------- Words (German reader)
 
+var _word_filter := ""   # "" all, or a Deutsch status
+
+
 func _build_words() -> Control:
 	var v := UiKit.vbox(10)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var top := UiKit.hbox(30)
 	v.add_child(top)
-	top.add_child(GermanSettings.new(c.german, func(): Game.save()))
+	top.add_child(GermanSettings.new(c.german, func():
+		Game.save()
+		refresh.call_deferred()))
 	var index := Deutsch.word_index()
 	var met: Array = c.de_seen.keys().filter(func(k): return index.has(k))
 	var info := UiKit.vbox(6)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(info)
-	info.add_child(UiKit.label("Words met: %d of %d" % [met.size(), index.size()], 18, UiKit.ACCENT))
+	info.add_child(UiKit.label("Words met: %d" % met.size(), 18, UiKit.ACCENT))
+	var counts := Deutsch.counts(c)
 	var legend := RichTextLabel.new()
 	legend.bbcode_enabled = true
 	legend.fit_content = true
-	legend.add_theme_font_size_override("normal_font_size", 15)
-	legend.text = "[color=%s]der[/color] masculine · [color=%s]die[/color] feminine · [color=%s]das[/color] neuter · [color=%s]die[/color] plural · [color=%s]little words[/color]" % [
-		Deutsch.GENDER_COLORS["m"], Deutsch.GENDER_COLORS["f"], Deutsch.GENDER_COLORS["n"], Deutsch.GENDER_COLORS["pl"], Deutsch.GENDER_COLORS[""]]
+	legend.add_theme_font_size_override("normal_font_size", 16)
+	var parts: Array = []
+	for s: String in Deutsch.STATUSES:
+		parts.append("[color=%s]● %s %d[/color]" % [Deutsch.STATUS_COLORS[s], Deutsch.STATUS_NAMES[s], counts[s]])
+	legend.text = "     ".join(parts)
+	if Deutsch.by_gender(c):
+		legend.text += "\n[font_size=14][color=%s]der[/color] masculine · [color=%s]die[/color] feminine · [color=%s]das[/color] neuter · [color=%s]die[/color] plural · [color=%s]little words[/color][/font_size]" % [
+			Deutsch.GENDER_COLORS["m"], Deutsch.GENDER_COLORS["f"], Deutsch.GENDER_COLORS["n"], Deutsch.GENDER_COLORS["pl"], Deutsch.GENDER_COLORS[""]]
 	info.add_child(legend)
-	info.add_child(UiKit.wrap_label("New words arrive as the story goes on. Learn each noun with its der, die or das: the colour is a reminder.", 13, UiKit.MUTED))
+	var filters := UiKit.hbox(6)
+	info.add_child(filters)
+	for f: Array in [["", "All"], ["known", "Known"], ["learning", "Learning"], ["new", "New"]]:
+		var b := UiKit.button(("✓ " if _word_filter == f[0] else "") + f[1], func():
+			_word_filter = f[0]
+			refresh(), 96)
+		if f[0] != "":
+			b.add_theme_color_override("font_color", Color(Deutsch.STATUS_COLORS[f[0]]).lightened(0.45))
+		filters.add_child(b)
+	info.add_child(UiKit.wrap_label("Click a word to mark it known, learning or new. Words you've met often turn known by themselves; marking one by hand always wins. Learn each noun with its der, die or das.", 13, UiKit.MUTED))
 	if met.is_empty():
 		v.add_child(UiKit.wrap_label("No German words yet. Turn the reader on above, then talk to someone." if not Deutsch.is_on(c) else "No German words yet: talk to someone.", 15))
 		return v
+	if _word_filter != "":
+		met = met.filter(func(k): return Deutsch.status(c, index[k]) == _word_filter)
 	met.sort_custom(func(a, b): return String(index[a]["de"]).to_lower() < String(index[b]["de"]).to_lower())
 	var lines: Array = []
 	for k in met:
 		var e: Dictionary = index[k]
-		var g := String(e.get("g", ""))
-		var col: String = Deutsch.GENDER_COLORS.get(g, Deutsch.GENDER_COLORS[""])
 		var extra := ("  (one: %s)" % e["sg"]) if e.has("sg") else ""
-		lines.append("[color=%s]%s[/color]  —  %s%s  [color=%s]×%d[/color]" % [col, Deutsch.with_article(c, e), e["gloss"], extra,
+		lines.append("%s  —  %s%s  [color=%s]×%d[/color]" % [Deutsch.word_bb(c, e, Deutsch.with_article(c, e)), e["gloss"], extra,
 			Deutsch.GLOSS_COLOR, int(c.de_seen[k])])
+	if lines.is_empty():
+		v.add_child(UiKit.wrap_label("No words here yet.", 15))
+		return v
 	var cols := UiKit.hbox(24)
 	v.add_child(cols)
 	var per := ceili(lines.size() / 3.0)
@@ -400,6 +423,7 @@ func _build_words() -> Control:
 		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		list.add_theme_font_size_override("normal_font_size", 15)
 		list.text = "\n".join(lines.slice(i * per, (i + 1) * per))
+		WordCard.attach(list, c, func(): refresh.call_deferred())
 		cols.add_child(list)
 	return v
 

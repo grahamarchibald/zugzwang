@@ -9,8 +9,9 @@ boss at the end. Your gear shows on your character in the world and in battle. H
 fights and come back slowly (or at once, at the inn or with a healer). No premium currency, ever.
 
 **Learn German as you play:** a reader mode weaves German into the story a little at a time, starting from the level
-you choose (A1 by default), with words coloured by gender, hover hints and a word list in the Journal. Make your hero
-with a choice of build, hairstyle, hair colour, beard and skin.
+you choose (A1 by default). Every German word is coloured by how well you know it (known green, learning orange, new
+purple); click one to look it up and mark it, and the Journal keeps a word list. Make your hero with a choice of
+build, hairstyle, hair colour, beard and skin.
 
 - Design: [docs/DESIGN.md](docs/DESIGN.md)
 - Future plans (specializations from a second piece of kit, co-op): [docs/ROADMAP.md](docs/ROADMAP.md)

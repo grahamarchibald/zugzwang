@@ -9,6 +9,12 @@ extends RefCounted
 ## - help: 1 more (English after a new word for its first 3 sightings, English under German lines), 0 less (once,
 ##   and English under German lines only on hover).
 ## A word or line above the starting level shows once progress reaches its `at`, two quests later per extra level.
+##
+## Like a language-learning subtitle reader, every German word has a status, shown by its colour:
+## known (green), learning (orange) or new (purple). Words at or below the starting level begin known; others are
+## new for their first sightings, then learning, then known. Clicking a word (WordCard) sets its status by hand,
+## which always wins. Whole German lines are coloured word by word too, using data/german.json's "lexicon" (every
+## other word in the lines, with its forms). The "colors" setting switches to colouring nouns by gender instead.
 
 const LEVELS := ["Beginner (A0)", "A1", "A2", "B1"]
 const PACES := ["Gentle", "Normal", "Quick"]
@@ -17,8 +23,18 @@ const RANK := {"A1": 1, "A2": 2, "B1": 3}
 const GENDER_COLORS := {"m": "#245a9c", "f": "#a8322e", "n": "#2e7a2a", "pl": "#8a5512", "": "#1f6a6a"}
 const ARTICLES := {"m": "der", "f": "die", "n": "das", "pl": "die"}
 const GLOSS_COLOR := "#8a7a62"
+const STATUSES := ["known", "learning", "new"]
+const STATUS_COLORS := {"known": "#2f7a34", "learning": "#c25a00", "new": "#7c3ab3"}
+const STATUS_NAMES := {"known": "Known", "learning": "Learning", "new": "New"}
+const NEW_SIGHTINGS := 3     # a word is new for this many sightings...
+const KNOWN_SIGHTINGS := 12  # ...then learning until this many
 
 static var _re_cache: Dictionary = {}
+static var _entries: Array = []        # every word: WORDS, then the lexicon
+static var _ids: Dictionary = {}       # key -> index in _entries
+static var _forms: Dictionary = {}     # lower-case single-word form -> index
+static var _phrases: Array = []        # [lower-case tokens, index], longest first
+static var _token_re: RegEx
 
 
 static func data() -> Dictionary:
@@ -139,9 +155,10 @@ static func _inside_braces(text: String, at: int) -> bool:
 	return open >= 0 and text.find("}", open) >= at
 
 
-## Weaves German words into `text`. Rich: BBCode colours by gender, a hover hint, and the English after the word
-## for its first sightings (counted in c.de_seen when `track`). Plain: just the words, for buttons and labels.
-static func weave(c: CharacterData, text: String, rich: bool = true, track: bool = false) -> String:
+## Weaves German words into `text`. Rich: BBCode colours (status or gender), a hover hint, a link to the word card,
+## and the English after a new word (counted in c.de_seen when `track`; `again` when redrawing a counted text).
+## Plain: just the words, for buttons and labels.
+static func weave(c: CharacterData, text: String, rich: bool = true, track: bool = false, again: bool = false) -> String:
 	if not is_on(c) or text == "":
 		return text
 	var found: Array = []
@@ -166,7 +183,7 @@ static func weave(c: CharacterData, text: String, rich: bool = true, track: bool
 		if not clash:
 			taken.append(f)
 	taken.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
-	var gloss_times := 3 if int(c.german.get("help", 1)) == 1 else 1
+	var more_help := int(c.german.get("help", 1)) == 1
 	var out := ""
 	var pos := 0
 	var counted: Dictionary = {}
@@ -178,12 +195,9 @@ static func weave(c: CharacterData, text: String, rich: bool = true, track: bool
 			de = (de.substr(0, 1).to_upper() if _sentence_start(text, t[0]) else de.substr(0, 1).to_lower()) + de.substr(1)
 		if rich:
 			var k := key(e)
-			var seen := int(c.de_seen.get(k, 0))
-			var col: String = GENDER_COLORS.get(String(e.get("g", "")), GENDER_COLORS[""])
-			if female(c) and e.has("de_f"):
-				col = GENDER_COLORS["f"]
-			out += "[hint=\"%s\"][color=%s]%s[/color][/hint]" % [hint(c, e).replace("\"", "'"), col, de]
-			if seen < gloss_times:
+			var seen := int(c.de_seen.get(k, 0)) - (1 if again else 0)
+			out += word_bb(c, e, de, again)
+			if status(c, e, again) == "new" and (more_help or seen <= 0 or c.de_status.get(k, "") == "new"):
 				out += " [color=%s][font_size=15](%s)[/font_size][/color]" % [GLOSS_COLOR, e["gloss"]]
 			if track and not counted.has(k):
 				counted[k] = true
@@ -195,9 +209,144 @@ static func weave(c: CharacterData, text: String, rich: bool = true, track: bool
 	return out
 
 
-## Every word with a key, for the Journal list: key -> entry.
+## Every word with a key (woven words and the words of the German lines), for the Journal list: key -> entry.
 static func word_index() -> Dictionary:
+	_index()
 	var out := {}
-	for e: Dictionary in data().get("words", []):
+	for e: Dictionary in _entries:
 		out[key(e)] = e
 	return out
+
+
+static func _index() -> void:
+	if not _entries.is_empty():
+		return
+	_token_re = RegEx.create_from_string("[A-Za-zÄÖÜäöüß]+")
+	for e: Dictionary in data().get("words", []) + data().get("lexicon", []):
+		var k := key(e)
+		if _ids.has(k):
+			continue
+		var id := _entries.size()
+		_entries.append(e)
+		_ids[k] = id
+		var forms: Array = e.get("forms", []).duplicate()
+		for f in [e["de"], e.get("de_f", "")]:
+			if f == "":
+				continue
+			var toks := String(f).to_lower().split(" ", false)
+			if toks.size() > 1:
+				_phrases.append([toks, id])
+			else:
+				forms.append(toks[0])
+		for f in forms:
+			if not _forms.has(f) or not _entries[_forms[f]].has("en"):
+				_forms[f] = id   # a woven word wins over the lexicon
+	_phrases.sort_custom(func(a: Array, b: Array) -> bool: return a[0].size() > b[0].size())
+
+
+static func entry(id: int) -> Dictionary:
+	_index()
+	return _entries[id] if id >= 0 and id < _entries.size() else {}
+
+
+static func id_of(e: Dictionary) -> int:
+	_index()
+	return int(_ids.get(key(e), -1))
+
+
+## "known", "learning" or "new". `again`: the word was already counted in this text (redrawing it).
+static func status(c: CharacterData, e: Dictionary, again: bool = false) -> String:
+	var k := key(e)
+	var manual := String(c.de_status.get(k, ""))
+	if manual in STATUSES:
+		return manual
+	if int(RANK.get(e.get("cefr", "A1"), 1)) <= int(c.german.get("level", 1)):
+		return "known"
+	var seen := int(c.de_seen.get(k, 0)) - (1 if again else 0)
+	if seen < NEW_SIGHTINGS:
+		return "new"
+	return "learning" if seen < KNOWN_SIGHTINGS else "known"
+
+
+static func set_status(c: CharacterData, e: Dictionary, s: String) -> void:
+	if s in STATUSES:
+		c.de_status[key(e)] = s
+	else:
+		c.de_status.erase(key(e))
+
+
+static func by_gender(c: CharacterData) -> bool:
+	return int(c.german.get("colors", 0)) == 1
+
+
+static func color(c: CharacterData, e: Dictionary, again: bool = false) -> String:
+	if not by_gender(c):
+		return STATUS_COLORS[status(c, e, again)]
+	if female(c) and e.has("de_f"):
+		return GENDER_COLORS["f"]
+	return GENDER_COLORS.get(String(e.get("g", "")), GENDER_COLORS[""])
+
+
+## A German word as rich text: its colour, a hover hint, and a link that opens its WordCard.
+static func word_bb(c: CharacterData, e: Dictionary, shown: String, again: bool = false) -> String:
+	return "[url=w%d][hint=\"%s\"][color=%s]%s[/color][/hint][/url]" % [id_of(e), hint(c, e).replace("\"", "'"),
+		color(c, e, again), shown]
+
+
+## Status counts over the words met so far.
+static func counts(c: CharacterData) -> Dictionary:
+	var out := {"known": 0, "learning": 0, "new": 0}
+	var index := word_index()
+	for k in c.de_seen:
+		if index.has(k):
+			out[status(c, index[k])] += 1
+	return out
+
+
+## A whole German line as rich text, every word we know coloured and clickable. Names stay plain ink.
+static func colour_line(c: CharacterData, de: String, track: bool = false, again: bool = false) -> String:
+	_index()
+	var toks: Array = _token_re.search_all(de)
+	var out := ""
+	var pos := 0
+	var i := 0
+	var counted := {}
+	while i < toks.size():
+		var m: RegExMatch = toks[i]
+		if _inside_braces(de, m.get_start()):
+			i += 1
+			continue
+		var id := -1
+		var span := 1
+		for ph: Array in _phrases:
+			if _phrase_at(de, toks, i, ph[0]):
+				id = ph[1]
+				span = ph[0].size()
+				break
+		if id < 0:
+			id = int(_forms.get(m.get_string().to_lower(), -1))
+		if id < 0:
+			i += 1
+			continue
+		var last: RegExMatch = toks[i + span - 1]
+		var e: Dictionary = _entries[id]
+		out += de.substr(pos, m.get_start() - pos) + word_bb(c, e, de.substr(m.get_start(), last.get_end() - m.get_start()), again)
+		var k := key(e)
+		if track and not counted.has(k):
+			counted[k] = true
+			c.de_seen[k] = int(c.de_seen.get(k, 0)) + 1
+		pos = last.get_end()
+		i += span
+	return out + de.substr(pos)
+
+
+static func _phrase_at(text: String, toks: Array, i: int, words: Array) -> bool:
+	if i + words.size() > toks.size():
+		return false
+	for j in words.size():
+		var m: RegExMatch = toks[i + j]
+		if m.get_string().to_lower() != words[j]:
+			return false
+		if j > 0 and text.substr((toks[i + j - 1] as RegExMatch).get_end(), m.get_start() - (toks[i + j - 1] as RegExMatch).get_end()).strip_edges() != "":
+			return false
+	return true

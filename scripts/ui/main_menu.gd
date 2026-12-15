@@ -19,7 +19,7 @@ const LOOK_ROWS := [["Build", "build", BUILDS], ["Hairstyle", "hair_style", STYL
 	["Beard", "beard", BEARDS], ["Skin", "skin", SKINS]]
 var _pick := {"build": 0, "hair_style": 0, "hair": 1, "beard": 0, "skin": 1}
 var _value_labels := {}
-var _german := {"level": 1, "pace": 1, "help": 1}
+var _german := {"level": 1, "pace": 1, "help": 1, "colors": 0}
 
 
 func _ready() -> void:

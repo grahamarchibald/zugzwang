@@ -31,9 +31,11 @@ var flags: Dictionary = {}
 ## Paper-doll customisation (skin / hair colour hex strings).
 var appearance: Dictionary = {"skin": "#e8c39e", "hair": "#5a3a22"}
 ## German reader mode (see Deutsch): level -1 off, 0 A0, 1 A1, 2 A2, 3 B1; pace 0-2; help 0-1.
-var german: Dictionary = {"level": -1, "pace": 1, "help": 1}
+var german: Dictionary = {"level": -1, "pace": 1, "help": 1, "colors": 0}
 ## German words met so far: Deutsch.key -> times seen.
 var de_seen: Dictionary = {}
+## Word status set by hand in a WordCard: Deutsch.key -> "known" / "learning" / "new".
+var de_status: Dictionary = {}
 ## Where the character stands in the overworld ("" = the starting map's spawn point).
 var map_id: String = ""
 ## Where the character stands on that screen, in canvas pixels (see tools/build_world.py).
@@ -731,12 +733,13 @@ func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: Ran
 
 func to_dict() -> Dictionary:
 	return {
-		"version": 6,
+		"version": 7,
 		"name": char_name, "class_id": class_id, "level": level, "xp": xp, "credits": credits,
 		"stat_alloc": stat_alloc.duplicate(), "talents": talents.duplicate(),
 		"equipped": equipped.duplicate(), "inventory": inventory.duplicate(), "victories": victories.duplicate(),
 		"quest_steps": quest_steps.duplicate(), "quests_done": quests_done.duplicate(), "flags": flags.duplicate(),
 		"appearance": appearance.duplicate(), "german": german.duplicate(), "de_seen": de_seen.duplicate(),
+		"de_status": de_status.duplicate(),
 		"map_id": map_id, "map_pos": [map_pos.x, map_pos.y], "hp_frac": hp_frac, "mana_frac": mana_frac,
 	}
 
@@ -770,12 +773,14 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	for k in look.keys():
 		c.appearance[k] = String(look[k])
 	if d.has("german"):
-		for k in ["level", "pace", "help"]:
+		for k in ["level", "pace", "help", "colors"]:
 			c.german[k] = int(d["german"].get(k, c.german[k]))
 	else:
 		c.german["level"] = 1   # saves from before the German reader: start at A1 (change it in the pause menu)
 	for k in d.get("de_seen", {}).keys():
 		c.de_seen[k] = int(d["de_seen"][k])
+	for k in d.get("de_status", {}).keys():
+		c.de_status[k] = String(d["de_status"][k])
 	c.map_id = String(d.get("map_id", ""))
 	var mp: Array = d.get("map_pos", [0, 0])
 	if mp.size() == 2:

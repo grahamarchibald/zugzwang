@@ -15,6 +15,8 @@ var source := ""
 var _box: PanelContainer
 var _box_name: Label
 var _box_text: RichTextLabel
+var _fmt := ""   # the current reader text, for redrawing it (see _set_reader)
+var _raw := ""
 var _portrait: Control
 var _buttons: HBoxContainer
 var _lines: Array = []
@@ -66,6 +68,7 @@ func _ready() -> void:
 	for k in ["normal_font_size", "italics_font_size", "bold_font_size"]:
 		_box_text.add_theme_font_size_override(k, 19)
 	v.add_child(_box_text)
+	WordCard.attach(_box_text, c, _redraw_reader)
 	_buttons = UiKit.hbox(10)
 	_buttons.alignment = BoxContainer.ALIGNMENT_END
 	v.add_child(_buttons)
@@ -185,9 +188,7 @@ func _show_line() -> void:
 	else:
 		_set_portrait(sp)
 	var raw: String = line.get("text", "")
-	var who := c.char_name if c != null else ""
-	var text := _reader_text(raw).replace("{name}", who)
-	_box_text.text = "[i]%s[/i]" % text if sp == "narrator" else text
+	_set_reader("[i]%s[/i]" if sp == "narrator" else "%s", raw)
 	_box_text.visible_ratio = 0.0
 	var tw := create_tween()
 	tw.tween_property(_box_text, "visible_ratio", 1.0, clampf(raw.length() / 90.0, 0.2, 1.2))
@@ -197,15 +198,32 @@ func _show_line() -> void:
 
 ## A line for the German reader: the whole line in German (with the English under it while help is on), or the
 ## English with German words woven in. Unchanged when the reader is off.
-func _reader_text(raw: String) -> String:
+## Words are counted the first time a text is shown; `again` redraws it (after marking a word) without counting.
+func _reader_text(raw: String, again: bool = false) -> String:
 	if c == null or not Deutsch.is_on(c):
 		return raw
 	var de := Deutsch.line_for(c, raw)
 	if de == "":
-		return Deutsch.weave(c, raw, true, true)
+		return Deutsch.weave(c, raw, true, not again, again)
+	de = Deutsch.colour_line(c, de, not again, again)
 	if int(c.german.get("help", 1)) == 1:
 		return "%s\n[color=%s][font_size=15]%s[/font_size][/color]" % [de, Deutsch.GLOSS_COLOR, raw]
 	return "[hint=\"%s\"]%s[/hint]" % [raw.replace("\"", "'"), de]
+
+
+## Shows `raw` through the reader inside `fmt` (a "%s" format), remembering both so the text can be redrawn.
+func _set_reader(fmt: String, raw: String) -> void:
+	_fmt = fmt
+	_raw = raw
+	_box_text.text = fmt.replace("%s", _reader_text(raw).replace("{name}", c.char_name if c != null else ""))
+
+
+## Redraws the current text after a word's status changed in the word card.
+func _redraw_reader() -> void:
+	if _fmt == "":
+		return
+	_box_text.text = _fmt.replace("%s", _reader_text(_raw, true).replace("{name}", c.char_name if c != null else ""))
+	_box_text.visible_ratio = 1.0
 
 
 func _next_line() -> void:
@@ -240,7 +258,7 @@ func _show_battle_intro(step: Dictionary) -> void:
 	var warn := ""
 	if lvl > c.level:
 		warn = "\n[color=#a5621a]This foe is above your level. Roaming foes in the area can help you catch up.[/color]"
-	_box_text.text = "[i]%s[/i]%s" % [_reader_text(step.get("intro", "")), warn]
+	_set_reader("[i]%s[/i]" + warn, step.get("intro", ""))
 	_box_text.visible_ratio = 1.0
 	_clear_buttons()
 	_buttons.add_child(UiKit.button(Deutsch.ui(c, "Not yet"), _close, 120))
@@ -257,7 +275,7 @@ func _show_choice(step: Dictionary) -> void:
 	_set_portrait("narrator")
 	_box_name.text = Deutsch.ui(c, "Your choice")
 	_box_name.add_theme_color_override("font_color", UiKit.ACCENT)
-	_box_text.text = "[i]%s[/i]" % _reader_text(step.get("prompt", ""))
+	_set_reader("[i]%s[/i]", step.get("prompt", ""))
 	_box_text.visible_ratio = 1.0
 	_clear_buttons()
 	var opts: Array = step.get("options", [])
@@ -296,6 +314,7 @@ func _show_reward() -> void:
 			unlocked.append(q["name"])
 	if not unlocked.is_empty():
 		text += "\n[color=#6e5a42]New quests: %s[/color]" % ", ".join(unlocked)
+	_fmt = ""
 	_box_text.text = text
 	_box_text.visible_ratio = 1.0
 	_clear_buttons()

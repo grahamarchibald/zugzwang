@@ -104,6 +104,23 @@ func _run() -> void:
 	c.mana_frac = 0.45
 	world = await _world(c, "mb_quay", Vector2(560, 740))
 	await _shot("05_world_quay")
+	# A whole line in German, coloured word by word (known green, learning orange, new purple), and a word's card.
+	var sp: StoryPanel = world._new_panel()
+	var idx := Deutsch.word_index()
+	Deutsch.set_status(c, idx["Mauer|wall"], "learning")
+	Deutsch.set_status(c, idx["kommen|to come"], "learning")
+	sp._show_lines([{"speaker": "hedwig", "text": "You're the one who cleared the cellar? Then come and look at my wall."}], func(): pass)
+	await _frames(90)
+	await _shot("05b_world_german_line")
+	var card: WordCard = sp._box_text.get_child(0) if sp._box_text.get_child_count() > 0 else null
+	for ch in sp._box_text.get_children(true):
+		if ch is WordCard:
+			card = ch
+	card.show_word(idx["freimachen|to clear"], Vector2i(520, 470))
+	await _shot("05c_word_card")
+	card.hide()
+	sp._close()
+	await _frames(3)
 	# Words met along the way, as if each line had been read.
 	for qid in c.quests_done:
 		for st: Dictionary in GameDB.get_db().get_quest(qid).get("steps", []):
