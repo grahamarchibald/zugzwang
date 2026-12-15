@@ -11,6 +11,17 @@
 
 ---
 
+## Priorities (December 2026)
+Chosen after a look over the whole game (0.22):
+
+| Tier | Work | Why |
+|---|---|---|
+| **S** | **Specialisations after Two-Knife Jörg**: the nine specs below, each with a pick-1-of-3 spec talent tree | The biggest gameplay step; the Ret Paladin and Frost Mage fantasies arrive here |
+| **S** | **German in combat**: skill names, enemy moves and the battle log join the reader; consistent German names on screen; an *Übung* (practice) quiz that recycles words you're learning | Battles are most of the playtime and were English-only |
+| S (alongside) | **Music and ambience**: a generated loop per area, battle and boss, plus surf and gulls | Cheap, and the game is silent between sound effects |
+| A | **Shop and loot**: smith and market in Mühlbach (German prices and haggling), rares with bonus stats, a few effect epics | Credits pile up with nothing to buy |
+| A | **Difficulty**: Story / Normal / Hard, smarter enemy AI, tune Normal to about 75–90% wins | Fights win about 100% of the time in the simulation |
+
 ## Gameplay plan: WoW meets EpicDuel
 The aim is combat that feels like WoW (class fantasy, procs, telegraphed boss mechanics, loot chase) inside EpicDuel's
 quick 1v1 duels (build variety, gear that changes your action bar, duelling rivals). We build depth first, then content.
