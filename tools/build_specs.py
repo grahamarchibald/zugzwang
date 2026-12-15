@@ -65,9 +65,16 @@ ITEMS = {}
 SPECS = {}
 
 
+# Sounds (tools/make_sounds.py) by icon, for spells; melee skills swing.
+SOUNDS = {"snow": "frost", "ice": "frost", "barrier": "frost", "flame": "fire", "burst": "fire", "sun": "holy",
+          "holy_bolt": "holy", "halo": "holy", "scales": "holy", "aegis": "holy", "mana": "buff"}
+
+
 def skill(sid, name, desc, effects, icon, target="enemy", tags=("attack",), cost=None, cooldown=0, ai=None, **kw):
     s = {"name": name, "desc": desc, "target": target, "tags": list(tags), "cost": cost or {}, "cooldown": cooldown,
          "effects": effects, "icon": icon}
+    if icon in SOUNDS and "attack" not in tags:
+        s["sound"] = SOUNDS[icon]
     if ai:
         s["ai"] = ai
     s.update(kw)
@@ -182,14 +189,14 @@ spec("berserker", "warrior", "Berserker", "Berserker", "flame", "bearded_axe",
 
 item("hunting_bow", "Yew Hunting Bow", "main_hand", "bow", "warrior", "hunter", "#7a5530",
      "A forester's yew bow and a quiver of grey-goose arrows. Draws Tide: quick hands and a steady eye.",
-     damage=16, scaling="tide", two_handed=True, stats={"tide": 5, "crit": 2})
+     damage=18, scaling="tide", two_handed=True, stats={"tide": 6, "crit": 3})
 spec("hunter", "warrior", "Hunter", "Jäger", "tide", "hunting_bow",
      "Strike first from range: aimed shots, snares and a hound at your heel.",
      {"name": "First Strike", "desc": "+{0} Tide, you act first each round, and your opening turn deals +{1} damage.",
       "mods": [mod("stat_flat", 6, "tide", per_level=1), mod("initiative", 100),
                mod("opening_damage_pct", 0.5, per_level=0.05, fmt="pct")]},
      [skill("aimed_shot", "Aimed Shot", "Take careful aim (wind-up), then loose a heavy arrow with +30% crit chance.",
-            [dmg(weapon=2.4, stat="weapon", scale=1.1, crit_bonus=30)], "missiles", cost={"resource": 20}, cooldown=2,
+            [dmg(weapon=2.6, stat="weapon", scale=1.2, crit_bonus=30)], "missiles", cost={"resource": 20}, cooldown=2,
             wind_up=True),
       skill("snare_trap", "Snare Trap", "Throw down a snare: the enemy is Snared (-40% damage) for 2 turns and the hound "
             "gets its teeth in (bites each turn for 3 turns).",
@@ -259,7 +266,7 @@ spec("hospitaller", "paladin", "Hospitaller", "Hospitaliter", "salt", "wendels_r
       "mods": [mod("low_hp_heal", 0.5, per_level=0.08, fmt="pct")]},
      [skill("holy_shock", "Holy Shock", "A burst of holy light: below 60% HP it heals you, otherwise it strikes the enemy. "
             "Grants 1 Holy Power.",
-            [dmg("holy", base=12, stat="salt", scale=1.0, when={"self_hp_at_least": 0.6}),
+            [dmg("holy", base=16, stat="salt", scale=1.3, when={"self_hp_at_least": 0.6}),
              {"type": "heal", "base": 10, "stat": "salt", "scale": 1.2, "target": "self", "when": {"self_hp_below": 0.6}},
              {"type": "charges", "amount": 1}], "holy_bolt", tags=["spell"], cost={"resource": 15}, cooldown=1),
       skill("lay_on_hands", "Lay on Hands", "Restore 60% of your max HP. Once per fight.",
@@ -404,7 +411,7 @@ item("holle_snowglass", "Frau Holle's Snow-glass", "off_hand", "snowglass", "mag
 spec("frost", "mage", "Holle's Frost", "Frau Holles Frost", "tide", "holle_snowglass",
      "Frau Holle shakes her pillows: Chill, Freeze, then Shatter what is frozen.",
      {"name": "Shatter", "desc": "+{0} damage to Chilled targets, twice that to Frozen ones. +{1} Tide.",
-      "mods": [mod("shatter_pct", 0.2, per_level=0.04, fmt="pct"), mod("stat_flat", 3, "tide", per_level=1)]},
+      "mods": [mod("shatter_pct", 0.3, per_level=0.05, fmt="pct"), mod("stat_flat", 3, "tide", per_level=1)]},
      [skill("frost_nova", "Frost Nova", "A ring of frost: the enemy is Frozen and loses its next turn.",
             [dmg("magic", base=6, stat="flame", scale=0.4), status("frozen", 1)], "snow", tags=["spell"],
             cost={"resource": 20}, cooldown=4, ai={"target_missing": "frozen"}),

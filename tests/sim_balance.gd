@@ -2,7 +2,8 @@ extends SceneTree
 ## Balance simulator: every class vs every story battle, at the battle's level.
 ##   godot --headless --path . -s res://tests/sim_balance.gd
 ## Env: SIM_RUNS (default 200), SIM_GEAR=start|drops (default both), SIM_ONLY=enemy_id,enemy_id (subset),
-##   SIM_CLASSES=wanderer,warrior (default warrior,paladin,mage)
+##   SIM_CLASSES=wanderer,warrior (default warrior,paladin,mage),
+##   SIM_SPECS=all (or frost,donar,...: one column per specialisation, from The Second Piece on), SIM_PICK=0|1|2 (row option)
 ##
 ## Simulated players use AutoPilot, auto-spend stat points by class priority, greedily spend talents,
 ## and (in "drops" mode) equip the best usable drops from earlier story battles.
@@ -17,11 +18,17 @@ func _initialize() -> void:
 	var classes: Array = ["warrior", "paladin", "mage"]
 	if OS.get_environment("SIM_CLASSES") != "":
 		classes = Array(OS.get_environment("SIM_CLASSES").split(",", false))
+	if OS.get_environment("SIM_SPECS") != "":
+		var want := OS.get_environment("SIM_SPECS")
+		classes = []
+		for sid in db.specs.keys():
+			if want == "all" or sid in want.split(","):
+				classes.append("%s:%s" % [db.specs[sid]["class"], sid])
 	for mode in modes:
 		print("\n=== gear: %s, %d runs each (win%% | avg rounds | avg HP left | avg potions) ===" % [mode, runs])
 		var header := "%-18s" % "enemy (lvl)"
 		for cid in classes:
-			header += " | %-26s" % cid
+			header += " | %-26s" % cid.get_slice(":", cid.get_slice_count(":") - 1)
 		print(header)
 		var battles := story_battles()
 		var only := OS.get_environment("SIM_ONLY").split(",", false)
@@ -47,7 +54,9 @@ static func story_battles() -> Array:
 	return out
 
 
-func _make_character(cid: String, lvl: int, battles: Array, battle_index: int, with_drops: bool) -> CharacterData:
+func _make_character(cls: String, lvl: int, battles: Array, battle_index: int, with_drops: bool) -> CharacterData:
+	var cid := cls.get_slice(":", 0)
+	var sid := cls.get_slice(":", 1) if ":" in cls else ""
 	var c := CharacterData.create("Sim", cid)
 	c.level = lvl
 	c.auto_allocate()
@@ -82,7 +91,21 @@ func _make_character(cid: String, lvl: int, battles: Array, battle_index: int, w
 			c.add_item(item_id)
 			if c.can_equip(item_id)["ok"]:
 				c.equip(item_id)  # later drops are better, so last one wins
+	# A specialisation from The Second Piece on (its kit goes on last, as in the story; rows by SIM_PICK).
+	if sid != "" and _after_kit_quest(battles, battle_index):
+		c.choose_spec(sid)
+		var kit: String = c.spec_def()["kit"]
+		c.add_item(kit)
+		c.equip(kit)
+		var pick := int(OS.get_environment("SIM_PICK")) if OS.get_environment("SIM_PICK") != "" else 0
+		for r in c.spec_rows():
+			c.pick_spec_option(r["level"], r["options"][pick]["id"])
 	return c
+
+
+static func _after_kit_quest(battles: Array, battle_index: int) -> bool:
+	var order: Array = GameDB.get_db().quests.map(func(q): return q["id"])
+	return order.find(battles[battle_index]["quest"]) > order.find("q_kit")
 
 
 func _run(c: CharacterData, enemy_id: String, enemy_level: int, runs: int) -> String:

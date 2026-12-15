@@ -1,7 +1,7 @@
 extends SceneTree
 ## Screenshots of the combat feedback states (needs a display; e.g. xvfb-run):
 ## enemy intent, a telegraphed wind-up with the interrupt glowing, and a proc lighting up a button.
-## Output dir: SHOT_DIR env or user://shots. SHOT_CLASS (default warrior), SHOT_LEVEL (default 10).
+## Output dir: SHOT_DIR env or user://shots. SHOT_CLASS (default warrior), SHOT_LEVEL (default 10), SHOT_SPEC (optional).
 
 const BATTLE := "res://scenes/battle.tscn"
 
@@ -43,6 +43,12 @@ func _run() -> void:
 	var c := CharacterData.create("Aldric", cid)
 	c.level = lvl
 	c.auto_allocate()
+	var spec_id := OS.get_environment("SHOT_SPEC")   # e.g. frost: that spec, its kit and every row's first option
+	if spec_id != "" and c.choose_spec(spec_id):
+		c.add_item(c.spec_def()["kit"])
+		c.equip(c.spec_def()["kit"])
+		for r in c.spec_rows():
+			c.pick_spec_option(r["level"], r["options"][0]["id"])
 	game.character = c
 	game.current_enemy_id = "burrowkin_tunnelboss"
 	game.current_enemy_level = lvl

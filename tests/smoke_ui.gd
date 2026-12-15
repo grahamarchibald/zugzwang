@@ -5,7 +5,7 @@ extends SceneTree
 ## and opens the Journal (every tab), the map and the menu.
 ##   godot --headless --path . -s res://tests/smoke_ui.gd
 
-const QUESTS := ["q_cellar", "q_wolves", "q_letter", "q_copper", "q_path", "q_keeper", "q_jory"]
+const QUESTS := ["q_cellar", "q_wolves", "q_letter", "q_copper", "q_path", "q_keeper", "q_jory", "q_kit"]
 const PICK := {"warrior": "sword", "paladin": "shield", "mage": "staff"}
 var _want_class := ""
 
@@ -48,7 +48,9 @@ func _run() -> void:
 			_errors.append("chose %s in the armoury but became %s" % [cid, c.class_id])
 		if not (c.has_flag("jory_captured") or c.has_flag("jory_bounty")):
 			_errors.append("%s: Jörg choice flag not set" % cid)
-		print("%s: level %d, map %s, quests done %s" % [cid, c.level, c.map_id, str(c.quests_done)])
+		if c.spec_id == "" or not c.equipped.values().has(c.spec_def().get("kit", "?")):
+			_errors.append("%s: no specialisation (or its kit) after The Second Piece" % cid)
+		print("%s: level %d, spec %s, map %s, quests done %s" % [cid, c.level, c.spec_id, c.map_id, str(c.quests_done)])
 		if cid == "warrior":
 			await _walk_off_edge()
 			await _rest_with_healer()

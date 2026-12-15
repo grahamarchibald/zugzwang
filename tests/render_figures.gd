@@ -86,6 +86,22 @@ func _run() -> void:
 		_place(stage, ArtFigure.humanoid(look), at, "%s / %s / %s" % [look["armor"], look["helm"], look["main"]], 1.6)
 	await _shot("fig_heroes")
 
+	# 1b. Each specialisation with its kit piece on (level 6, some armour on).
+	stage = _stage()
+	var n := 0
+	for sid: String in GameDB.get_db().specs:
+		var sp: Dictionary = GameDB.get_db().get_spec(sid)
+		var c := CharacterData.create("Test", sp["class"])
+		c.level = 6
+		c.add_item("lurkerhide_vest")
+		c.equip("lurkerhide_vest")
+		c.choose_spec(sid)
+		c.add_item(sp["kit"])
+		c.equip(sp["kit"])
+		_place(stage, ArtFigure.humanoid(c.doll_appearance()), Vector2(90 + (n % 5) * 270, 300 + (n / 5) * 340), sp["name"], 1.5)
+		n += 1
+	await _shot("fig_specs")
+
 	# 2. Enemies, at battle-like size, bosses as in battle.
 	stage = _stage()
 	var defs: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/enemies.json"))

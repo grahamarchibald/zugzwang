@@ -1313,8 +1313,8 @@
     "mods": [
      {
       "type": "shatter_pct",
-      "value": 0.2,
-      "per_level": 0.04,
+      "value": 0.3,
+      "per_level": 0.05,
       "fmt": "pct"
      },
      {
@@ -1642,9 +1642,9 @@
     {
      "type": "damage",
      "kind": "physical",
-     "weapon": 2.4,
+     "weapon": 2.6,
      "stat": "weapon",
-     "scale": 1.1,
+     "scale": 1.2,
      "crit_bonus": 30
     }
    ],
@@ -1777,6 +1777,7 @@
     }
    ],
    "icon": "halo",
+   "sound": "holy",
    "ai": {
     "self_missing": "wings_of_thunder"
    }
@@ -1882,9 +1883,9 @@
     {
      "type": "damage",
      "kind": "holy",
-     "base": 12,
+     "base": 16,
      "stat": "salt",
-     "scale": 1.0,
+     "scale": 1.3,
      "when": {
       "self_hp_at_least": 0.6
      }
@@ -1904,7 +1905,8 @@
      "amount": 1
     }
    ],
-   "icon": "holy_bolt"
+   "icon": "holy_bolt",
+   "sound": "holy"
   },
   "lay_on_hands": {
    "name": "Lay on Hands",
@@ -1955,6 +1957,7 @@
     }
    ],
    "icon": "sun",
+   "sound": "holy",
    "ai": {
     "hp_below": 0.5
    },
@@ -1984,6 +1987,7 @@
     }
    ],
    "icon": "aegis",
+   "sound": "holy",
    "ai": {
     "self_debuffed": true
    }
@@ -2010,6 +2014,7 @@
     }
    ],
    "icon": "barrier",
+   "sound": "frost",
    "ai": {
     "self_missing": "blessed_ward"
    }
@@ -2038,7 +2043,8 @@
      "amount": 1
     }
    ],
-   "icon": "sun"
+   "icon": "sun",
+   "sound": "holy"
   },
   "searing_light": {
    "name": "Searing Light",
@@ -2069,6 +2075,7 @@
     }
    ],
    "icon": "flame",
+   "sound": "fire",
    "ai": {
     "target_missing": "sun_burn"
    }
@@ -2107,6 +2114,7 @@
     }
    ],
    "icon": "burst",
+   "sound": "fire",
    "wind_up": true,
    "once_per_fight": true
   },
@@ -2163,6 +2171,7 @@
     }
    ],
    "icon": "sun",
+   "sound": "holy",
    "wind_up": true
   },
   "binding_roots": {
@@ -2375,6 +2384,7 @@
     }
    ],
    "icon": "flame",
+   "sound": "fire",
    "wind_up": true
   },
   "combustion": {
@@ -2399,6 +2409,7 @@
     }
    ],
    "icon": "burst",
+   "sound": "fire",
    "ai": {
     "self_missing": "combustion"
    }
@@ -2438,6 +2449,7 @@
     }
    ],
    "icon": "flame",
+   "sound": "fire",
    "once_per_fight": true
   },
   "living_ember": {
@@ -2462,6 +2474,7 @@
     }
    ],
    "icon": "burst",
+   "sound": "fire",
    "ai": {
     "target_missing": "burn"
    }
@@ -2492,6 +2505,7 @@
     }
    ],
    "icon": "snow",
+   "sound": "frost",
    "ai": {
     "target_missing": "frozen"
    }
@@ -2522,7 +2536,8 @@
      }
     }
    ],
-   "icon": "ice"
+   "icon": "ice",
+   "sound": "frost"
   },
   "absolute_zero": {
    "name": "Absolute Zero",
@@ -2550,6 +2565,7 @@
     }
    ],
    "icon": "snow",
+   "sound": "frost",
    "once_per_fight": true
   },
   "frozen_orb": {
@@ -2579,7 +2595,8 @@
      "stacks": 2
     }
    ],
-   "icon": "barrier"
+   "icon": "barrier",
+   "sound": "frost"
   },
   "glacial_spike": {
    "name": "Glacial Spike",
@@ -2606,6 +2623,7 @@
     }
    ],
    "icon": "ice",
+   "sound": "frost",
    "wind_up": true
   },
   "icy_veins": {
@@ -2629,6 +2647,7 @@
     }
    ],
    "icon": "mana",
+   "sound": "buff",
    "ai": {
     "self_missing": "icy_veins"
    }
@@ -2830,12 +2849,12 @@
    "spec": "hunter",
    "color": "#7a5530",
    "desc": "A forester's yew bow and a quiver of grey-goose arrows. Draws Tide: quick hands and a steady eye.",
-   "damage": 16,
+   "damage": 18,
    "scaling": "tide",
    "two_handed": true,
    "stats": {
-    "tide": 5,
-    "crit": 2
+    "tide": 6,
+    "crit": 3
    }
   },
   "donars_hammer": {

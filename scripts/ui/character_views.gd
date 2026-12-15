@@ -16,6 +16,8 @@ static func abilities(c: CharacterData, fighter: Fighter = null) -> Control:
 		var known := int(entry["level"]) <= c.level
 		if entry["id"] == cd.get("finisher", "") and not c.finisher_unlocked():
 			known = false
+		if entry.get("spec", false):
+			known = c.known_skills().has(entry["id"])   # the signature comes with the kit, whatever your level
 		var p := UiKit.panel(UiKit.PANEL_LIGHT if known else UiKit.PANEL, 8)
 		var row := UiKit.hbox(12)
 		p.add_child(row)
@@ -33,6 +35,8 @@ static func abilities(c: CharacterData, fighter: Fighter = null) -> Control:
 		var title := UiKit.hbox(10)
 		title.add_child(UiKit.label(skill.get("name", entry["id"]), 18, UiKit.TEXT if known else UiKit.MUTED))
 		title.add_child(UiKit.label(UiKit.skill_cost_text(skill, res_name, ch_name), 14, UiKit.MUTED))
+		if entry.get("spec", false):
+			title.add_child(UiKit.label(c.spec_def().get("name", ""), 14, UiKit.GOOD))
 		if not known:
 			title.add_child(UiKit.label("(unlocks at level %d)" % int(entry["level"]), 14, UiKit.WARN))
 		v.add_child(title)

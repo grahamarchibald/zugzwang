@@ -610,6 +610,68 @@ PARTS["humanoid/off_tome"] = [
 ]
 PARTS["humanoid/off_dagger"] = PARTS["humanoid/weapon_dagger"]
 
+# Specialisation kit (data/specs.json): two-handed weapons and off-hand foci.
+PARTS["humanoid/weapon_axe"] = [
+    ("s", "M -3 -112 L 3 -112 L 4 22 L -4 22 Z", WOOD, "v"),
+    ("s", "M -3 4 L 3 4 L 3 18 L -3 18 Z", LEATHER, "v"),
+    ("l", "M -3 7 L 3 9 M -3 12 L 3 14", CORD, 1.0),
+    ("s", "M 2 -108 C 14 -110 24 -118 30 -128 C 34 -112 34 -86 28 -70 C 22 -78 12 -84 2 -84 Z", MAIN, "h", "metal"),
+    ("s", "M 2 -84 C 8 -80 12 -74 13 -66 C 8 -70 5 -74 2 -76 Z", MAIN, "h", "metal"),
+    ("l", "M 29 -124 C 33 -108 33 -88 28 -73", fixed("#eef2f6"), 1.4),
+    ("s", "M -5 -114 L 5 -114 L 5 -104 L -5 -104 Z", BRASS, "h", "metal"),
+]
+PARTS["humanoid/weapon_bow"] = [
+    ("s", "M -2 -96 C 14 -70 16 -24 4 -6 L 4 6 C 16 24 14 70 -2 96 L -6 94 C 8 68 10 26 -1 8 L -1 -8 C 10 -26 8 -68 -6 -94 Z", WOOD, "h"),
+    ("s", "M -4 -8 L 6 -8 L 6 8 L -4 8 Z", LEATHER, "v"),
+    ("l", "M -4 -95 L -4 95", fixed("#e8e0c8"), 1.0),
+    ("s", "M -2 -98 L 2 -98 L 1 -92 L -3 -92 Z", BRASS, "v", "metal"),
+    ("s", "M -2 98 L 2 98 L 1 92 L -3 92 Z", BRASS, "v", "metal"),
+]
+PARTS["humanoid/weapon_warhammer"] = [
+    ("s", "M -3 -100 L 3 -100 L 4 24 L -4 24 Z", WOOD, "v"),
+    ("s", "M -3 6 L 3 6 L 3 20 L -3 20 Z", LEATHER, "v"),
+    ("s", "M -22 -124 L 22 -124 C 25 -124 26 -122 26 -119 L 26 -98 C 26 -95 25 -94 22 -94 L -22 -94 C -25 -94 -26 -95 -26 -98 "
+          "L -26 -119 C -26 -122 -25 -124 -22 -124 Z", MAIN, "h", "metal"),
+    ("e", 0, -109, 9, 9, GOLD, "metal"),
+    ("l", "M -6 -109 L 6 -109 M 0 -115 L 0 -103 M -4 -113 L 4 -105 M 4 -113 L -4 -105", fixed("#fff2c0"), 1.2),
+    ("s", "M -6 -94 L 6 -94 L 5 -86 L -5 -86 Z", GOLD, "v", "metal"),
+    ("e", 0, 26, 4.5, 4.5, GOLD, "metal"),
+]
+PARTS["humanoid/off_censer"] = [
+    ("l", "M 0 -30 L 0 -8", BRASS, 1.6),
+    ("s", "M -12 -8 C -14 6 -8 16 0 17 C 8 16 14 6 12 -8 Z", OFF, "v", "metal"),
+    ("s", "M -12 -8 C -6 -16 6 -16 12 -8 Z", OFF.mix("#ffffff", 0.2), "v", "metal"),
+    ("e", -5, 4, 2, 2, fixed("#ffe9a0")), ("e", 5, 4, 2, 2, fixed("#ffe9a0")), ("e", 0, 9, 2, 2, fixed("#ffe9a0")),
+    ("g", 0, 4, 14, 12, fixed("#ffd060")),
+    ("f", "M -2 -14 C -10 -24 0 -30 -6 -40 C 4 -32 -2 -24 4 -16 Z", "#d8d0c0", 0.45),
+]
+PARTS["humanoid/off_root"] = [
+    ("s", "M -9 -14 C -12 -24 -4 -30 2 -28 C 8 -26 10 -18 7 -12 C 10 -4 10 8 6 14 L 10 26 L 6 27 L 2 16 L -2 16 L -6 27 "
+          "L -10 26 L -6 14 C -10 8 -11 -4 -9 -14 Z", fixed("#a07a52"), "v"),
+    ("s", "M -11 -6 C -8 -10 8 -10 11 -6 L 10 6 C 6 8 -6 8 -10 6 Z", OFF, "v"),
+    ("s", "M -3 -30 C -8 -40 -14 -42 -16 -38 C -12 -36 -8 -34 -4 -28 Z", MOSS, "v"),
+    ("s", "M 2 -30 C 6 -42 12 -44 14 -40 C 10 -38 6 -34 3 -28 Z", MOSS, "v"),
+    ("dot", -3, -20, 1.6, 1.8, "#1a1210"), ("dot", 3, -20, 1.6, 1.8, "#1a1210"),
+    ("l", "M -3 -14 C -1 -12 1 -12 3 -14", INK, 1.0),
+]
+PARTS["humanoid/off_brazier"] = [
+    ("l", "M -10 -24 L 0 -36 L 10 -24", STEEL, 1.4),
+    ("s", "M -14 -24 L 14 -24 L 10 4 L -10 4 Z", fixed("#3a3430"), "v", "metal"),
+    ("l", "M -12 -16 L 12 -16 M -11 -6 L 11 -6", RUST, 1.4),
+    ("g", 0, -26, 16, 12, fixed("#ff8a3a")),
+    ("s", "M -9 -24 C -10 -32 -4 -34 -2 -40 C 0 -34 4 -36 4 -42 C 10 -34 10 -28 9 -24 Z", OFF, "v"),
+    ("s", "M -4 -24 C -4 -30 0 -30 1 -34 C 3 -30 5 -28 4 -24 Z", FLAME, "v"),
+    ("s", "M -6 4 L -3 4 L -5 14 L -8 14 Z M 3 4 L 6 4 L 8 14 L 5 14 Z", STEEL, "v", "metal"),
+]
+PARTS["humanoid/off_snowglass"] = [
+    ("s", "M -9 10 L 9 10 L 11 18 L -11 18 Z", fixed("#8a96a8"), "h", "metal"),
+    ("g", 0, -6, 9, 9, fixed("#d0f0ff")),
+    ("e", 0, -6, 15, 15, OFF, "metal"),
+    ("f", "M -9 -14 C -6 -20 0 -21 4 -19 C -1 -16 -5 -13 -7 -8 Z", "#ffffff", 0.7),
+    ("e", -4, 0, 1.4, 1.4, fixed("#ffffff")), ("e", 5, -9, 1.2, 1.2, fixed("#ffffff")),
+    ("e", 3, 3, 1.0, 1.0, fixed("#ffffff")), ("e", -6, -10, 0.9, 0.9, fixed("#ffffff")),
+]
+
 # Rig: name, parent, joint position on the parent, rest rotation (degrees), draw order, far side?
 HUMANOID_JOINTS = [
     ("pelvis", "", [0, -139], 0, 0, False),
