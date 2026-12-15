@@ -121,6 +121,17 @@ func statuses_of_kind(kind: String) -> Array:
 	return out
 
 
+## Sum of a numeric field over this fighter's statuses of `kind` (e.g. crit from "crit_mod" buffs).
+func status_sum(kind: String, field: String) -> float:
+	var db := GameDB.get_db()
+	var total := 0.0
+	for s in statuses:
+		var def: Dictionary = db.get_status(s["id"])
+		if kind == "" or def.get("kind", "") == kind:
+			total += float(def.get(field, 0.0))
+	return total
+
+
 func remove_status(status_id: String) -> void:
 	statuses = statuses.filter(func(s): return s["id"] != status_id)
 

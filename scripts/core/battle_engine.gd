@@ -222,8 +222,10 @@ func estimate_damage(actor: Fighter, target: Fighter, skill_id: String) -> float
 		return 0.0
 	var total := 0.0
 	for eff in skill.get("effects", []):
+		if not effect_applies(actor, eff):
+			continue
 		if eff.get("type", "") == "damage":
-			var raw := _raw_damage(actor, eff, skill, {"charges_spent": maxi(actor.charges, 1)})
+			var raw := _raw_damage(actor, eff, skill, {"charges_spent": maxi(actor.charges, 1)}, target)
 			total += _mitigate(raw, eff.get("kind", "physical"), target) * int(eff.get("hits", 1))
 		elif eff.get("type", "") == "apply_status":
 			var sdef := db.get_status(eff.get("status", ""))
@@ -240,8 +242,8 @@ func _new_round() -> void:
 	round_num += 1
 	var alive := fighters.filter(func(f): return f.is_alive())
 	alive.sort_custom(func(a, b):
-		var fa: float = a.get_stat("tide")
-		var fb: float = b.get_stat("tide")
+		var fa: float = a.get_stat("tide") + a.mod("initiative")
+		var fb: float = b.get_stat("tide") + b.mod("initiative")
 		if is_equal_approx(fa, fb):
 			return a.team < b.team
 		return fa > fb)
@@ -410,6 +412,8 @@ func _execute(actor: Fighter, skill: Dictionary, target: Fighter, ctx: Dictionar
 	for eff in skill.get("effects", []):
 		if over:
 			break
+		if not effect_applies(actor, eff):
+			continue
 		var eff_target := actor if (skill.get("target", "enemy") == "self" or eff.get("target", "") == "self") else target
 		match eff.get("type", ""):
 			"damage":
@@ -430,6 +434,8 @@ func _execute(actor: Fighter, skill: Dictionary, target: Fighter, ctx: Dictionar
 				_effect_interrupt(actor, eff_target, eff)
 			"cleanse":
 				_effect_cleanse(eff_target, eff.get("what", "debuff"))
+			"self_damage":
+				_effect_self_damage(actor, skill, float(eff.get("pct", 0.1)))
 			_:
 				push_warning("Unknown effect type: %s" % eff.get("type", ""))
 	_check_end()
@@ -437,7 +443,25 @@ func _execute(actor: Fighter, skill: Dictionary, target: Fighter, ctx: Dictionar
 		_trigger_procs(actor, "hit", skill, ctx.get("crit", false))
 
 
-func _raw_damage(src: Fighter, eff: Dictionary, skill: Dictionary, ctx: Dictionary) -> float:
+## An effect's "when" condition (Holy Shock heals below 60% HP and strikes above it): true if it applies now.
+func effect_applies(actor: Fighter, eff: Dictionary) -> bool:
+	var w: Dictionary = eff.get("when", {})
+	if w.has("self_hp_below") and actor.hp_frac() >= float(w["self_hp_below"]):
+		return false
+	if w.has("self_hp_at_least") and actor.hp_frac() < float(w["self_hp_at_least"]):
+		return false
+	return true
+
+
+## True if any of the status ids (a String or an Array) is on `f`.
+static func _has_any(f: Fighter, ids: Variant) -> bool:
+	for sid in (ids if ids is Array else [ids]):
+		if f.has_status(sid):
+			return true
+	return false
+
+
+func _raw_damage(src: Fighter, eff: Dictionary, skill: Dictionary, ctx: Dictionary, tgt: Fighter = null) -> float:
 	var stat_name: String = eff.get("stat", "")
 	if stat_name == "weapon":
 		stat_name = src.weapon_stat
@@ -447,6 +471,18 @@ func _raw_damage(src: Fighter, eff: Dictionary, skill: Dictionary, ctx: Dictiona
 	var mult := 1.0 + src.mod("skill_damage_pct", skill.get("id", "")) + src.mod("damage_kind_pct", eff.get("kind", "physical"))
 	for s in src.statuses_of_kind("damage_dealt_mod"):
 		mult += float(db.get_status(s["id"]).get("pct", 0.0))
+	# Spec masteries: Frenzy (more damage as you are hurt), First Strike (the opening turn), Shatter (frozen targets).
+	mult += src.mod("low_hp_damage") * (1.0 - src.hp_frac())
+	if src.turns_taken == 0:
+		mult += src.mod("opening_damage_pct")
+	if tgt != null:
+		if tgt.has_status("frozen"):
+			mult += src.mod("shatter_pct") * 2.0
+		elif tgt.has_status("chill"):
+			mult += src.mod("shatter_pct")
+		var bonus: Dictionary = eff.get("bonus_vs", {})
+		if not bonus.is_empty() and _has_any(tgt, bonus.get("statuses", [])):
+			mult += float(bonus.get("pct", 0.0))
 	raw *= maxf(mult, 0.1) * float(ctx.get("empower", 1.0))
 	if eff.get("per_charge", false):
 		raw *= int(ctx.get("charges_spent", 1))
@@ -463,23 +499,26 @@ func _effect_damage(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictiona
 	for i in int(eff.get("hits", 1)):
 		if not tgt.is_alive() or over:
 			return
-		var amount := _raw_damage(src, eff, skill, ctx) * rng.randf_range(0.9, 1.1)
+		var amount := _raw_damage(src, eff, skill, ctx, tgt) * rng.randf_range(0.9, 1.1)
 		var info := {"source_name": skill.get("name", "")}
 		# Critical hit.
-		var crit_chance := clampf(5.0 + (src.get_stat("flame") - tgt.get_stat("salt")) / 4.0 + src.get_stat("crit") + src.mod("crit"), 0.0, CRIT_CAP)
-		var forced := eff.has("crit_if_target_status") and tgt.has_status(eff["crit_if_target_status"])
+		var crit_chance := clampf(5.0 + (src.get_stat("flame") - tgt.get_stat("salt")) / 4.0 + src.get_stat("crit") + src.mod("crit")
+			+ src.status_sum("crit_mod", "crit") + float(eff.get("crit_bonus", 0)), 0.0, CRIT_CAP + float(eff.get("crit_bonus", 0)))
+		var forced: bool = eff.get("always_crit", false) or (eff.has("crit_if_target_status") and _has_any(tgt, eff["crit_if_target_status"]))
 		if forced or rng.randf() * 100.0 < crit_chance:
-			amount *= CRIT_MULT
+			amount *= CRIT_MULT + src.mod("crit_damage")
 			info["crit"] = true
-		# Block (physical) / deflect (holy, magic).
+		# Block (physical) / deflect (holy, magic). Some shots cannot be stopped.
 		var defending := tgt.has_status_kind("defend")
-		if kind == "physical":
+		if eff.get("unblockable", false):
+			pass
+		elif kind == "physical":
 			var block := 5.0 + (tgt.get_stat("tide") - src.get_stat("iron")) / 3.0 + tgt.get_stat("block") + tgt.mod("block")
 			if defending:
 				block += DEFEND_BLOCK_BONUS
 			block = clampf(block, 0.0, DEFEND_CHANCE_CAP if defending else CHANCE_CAP)
 			if tgt.has_status_kind("guaranteed_block") or rng.randf() * 100.0 < block:
-				amount *= BLOCK_MULT
+				amount *= maxf(0.15, BLOCK_MULT - tgt.mod("block_strength"))
 				info["blocked"] = true
 		else:
 			var deflect := clampf(5.0 + (tgt.get_stat("flame") - src.get_stat("flame")) / 3.0 + tgt.get_stat("deflect") + tgt.mod("deflect"), 0.0, CHANCE_CAP)
@@ -497,8 +536,9 @@ func _effect_damage(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictiona
 			_trigger_procs(tgt, "block", {}, false)
 		elif info.get("deflected", false):
 			_trigger_procs(tgt, "deflect", {}, false)
-		if eff.has("lifesteal") and dealt > 0 and src.is_alive():
-			_heal(src, src, int(round(dealt * float(eff["lifesteal"]))), {"source_name": skill.get("name", "")})
+		var steal := float(eff.get("lifesteal", 0.0)) + src.mod("lifesteal") + src.status_sum("", "lifesteal")
+		if steal > 0.0 and dealt > 0 and src.is_alive():
+			_heal(src, src, int(round(dealt * steal)), {"source_name": skill.get("name", "")})
 
 
 ## Applies final damage (after mitigation). Handles immunity, shields, vulnerability, resources,
@@ -548,6 +588,13 @@ func _apply_damage(src: Fighter, tgt: Fighter, amount: int, kind: String, info: 
 		"hp_loss": hp_loss, "absorbed": absorbed, "kind": kind, "crit": info.get("crit", false),
 		"blocked": info.get("blocked", false), "deflected": info.get("deflected", false), "dot": is_dot, "text": text})
 
+	# Thorns and spiked shields throw part of a direct hit back (never a reflection of a reflection).
+	if not is_dot and src != null and src != tgt and src.is_alive() and total_dmg > 0:
+		for s in tgt.statuses_of_kind("reflect"):
+			var back := int(round(total_dmg * float(db.get_status(s["id"]).get("pct", 0.0))))
+			if back > 0:
+				_apply_damage(tgt, src, back, kind, {"source_name": db.get_status(s["id"]).get("name", ""), "dot": true})
+
 	# Resources and momentum.
 	if not is_dot and src != null:
 		if src.resource_type == "rage":
@@ -575,13 +622,14 @@ func _effect_heal(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictionary
 		amount += src.get_stat(eff["stat"]) * float(eff.get("scale", 0))
 	if eff.get("per_charge", false):
 		amount *= int(ctx.get("charges_spent", 1))
-	var mult := 1.0 + src.mod("skill_heal_pct", skill.get("id", ""))
+	var mult := 1.0 + src.mod("skill_heal_pct", skill.get("id", "")) + src.mod("low_hp_heal") * (1.0 - tgt.hp_frac())
 	if skill.has("consumable"):
 		mult += src.mod("potion_pct")
 	amount *= mult
 	var info := {"source_name": skill.get("name", "")}
 	if not skill.has("consumable"):
-		var crit_chance := clampf(5.0 + src.get_stat("flame") / 4.0 + src.get_stat("crit") + src.mod("crit"), 0.0, CRIT_CAP)
+		var crit_chance := clampf(5.0 + src.get_stat("flame") / 4.0 + src.get_stat("crit") + src.mod("crit")
+			+ src.status_sum("crit_mod", "crit"), 0.0, CRIT_CAP)
 		if rng.randf() * 100.0 < crit_chance:
 			amount *= CRIT_MULT
 			info["crit"] = true
@@ -602,7 +650,8 @@ func _status_magnitude(src: Fighter, eff: Dictionary, skill: Dictionary) -> floa
 		magnitude += src.get_stat(eff["stat"]) * float(eff.get("scale", 0))
 	var def := db.get_status(eff.get("status", ""))
 	if def.get("kind", "") == "dot":
-		magnitude *= 1.0 + src.mod("skill_damage_pct", skill.get("id", "")) + src.mod("damage_kind_pct", def.get("damage_kind", ""))
+		magnitude *= 1.0 + src.mod("skill_damage_pct", skill.get("id", "")) + src.mod("damage_kind_pct", def.get("damage_kind", "")) \
+			+ src.mod("dot_pct")
 	return magnitude
 
 
@@ -616,7 +665,10 @@ func _effect_status(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictiona
 	if def.get("debuff", false) and tgt != src and tgt.has_status_kind("immune"):
 		_emit({"type": "immune", "target": tgt.id, "text": "%s is immune to %s." % [tgt.display_name, def.get("name", "")]})
 		return
-	add_status(tgt, eff["status"], int(eff.get("duration", 1)), _status_magnitude(src, eff, skill), src, int(eff.get("stacks", 1)))
+	var turns := int(eff.get("duration", 1))
+	if def.get("kind", "") == "dot" and tgt != src:
+		turns += int(src.mod("dot_turns"))
+	add_status(tgt, eff["status"], turns, _status_magnitude(src, eff, skill), src, int(eff.get("stacks", 1)))
 
 
 func add_status(tgt: Fighter, status_id: String, duration: int, magnitude: float, src: Fighter, stacks: int = 1, announce: bool = true) -> void:
@@ -672,6 +724,17 @@ func _effect_interrupt(src: Fighter, tgt: Fighter, eff: Dictionary) -> void:
 	if eff.has("silence"):
 		add_status(tgt, "silenced", int(eff["silence"]), 0.0, src)
 	_plan_intent(tgt)
+
+
+## Bloodrage and the like: the actor pays a share of its max HP (never the last point).
+func _effect_self_damage(actor: Fighter, skill: Dictionary, pct: float) -> void:
+	var loss := mini(int(round(actor.max_hp * pct)), actor.hp - 1)
+	if loss <= 0:
+		return
+	actor.hp -= loss
+	_emit({"type": "damage", "source": actor.id, "target": actor.id, "amount": loss, "hp_loss": loss, "absorbed": 0,
+		"kind": "physical", "crit": false, "blocked": false, "deflected": false, "dot": true,
+		"text": "%s pays %d HP for %s." % [actor.display_name, loss, skill.get("name", "")]})
 
 
 ## Removes debuffs from `tgt`: what = "dot" (damage over time only) or "debuff" (every debuff).

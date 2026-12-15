@@ -234,6 +234,9 @@ func _talent_column() -> Control:
 	view.hovered.connect(_show_talent)
 	view.learned.connect(_learn)
 	v.add_child(view)
+	if not c.spec_def().is_empty():
+		view.custom_minimum_size.y = 290
+		v.add_child(_spec_strip())
 	_detail = RichTextLabel.new()
 	_detail.bbcode_enabled = true
 	_detail.fit_content = true
@@ -251,6 +254,58 @@ func _talent_column() -> Control:
 		row.add_child(UiKit.button("Reset talents", _reset_talents, 130))
 		v.add_child(row)
 	return p
+
+
+## The spec in brief: its name and mastery, then each pick-one-of-three row as three small icons (click to pick).
+func _spec_strip() -> Control:
+	var sp := c.spec_def()
+	var v := UiKit.vbox(4)
+	var head := UiKit.hbox(8)
+	var t := UiKit.label(sp["name"], 17, GOLD)
+	t.add_theme_font_override("font", UiKit.font("title"))
+	head.add_child(t)
+	head.add_child(UiKit.label(sp.get("mastery", {}).get("name", ""), 13, MUTED))
+	head.mouse_filter = Control.MOUSE_FILTER_PASS
+	v.add_child(head)
+	var rows := UiKit.hbox(14)
+	for r in c.spec_rows():
+		var cell := UiKit.hbox(3)
+		cell.add_child(UiKit.label("%d" % int(r["level"]), 13, TEXT if r["open"] else MUTED))
+		for o in r["options"]:
+			var b := Button.new()
+			b.flat = true
+			b.focus_mode = Control.FOCUS_NONE
+			b.custom_minimum_size = Vector2(36, 36)
+			var icon := SkillIcon.new(o.get("skill", ""), 34)
+			if o.get("skill", "") == "":
+				icon.glyph_override = TalentTreeView.glyph_for(o)
+			icon.dim = r["picked"] != o["id"]
+			icon.position = Vector2(1, 1)
+			b.add_child(icon)
+			if r["picked"] == o["id"]:
+				var ring := TalentTreeView.Ring.new()
+				ring.state = "max"
+				ring.size = Vector2(36, 36)
+				b.add_child(ring)
+			b.mouse_entered.connect(_show_spec_option.bind(r, o))
+			b.pressed.connect(_pick_spec.bind(int(r["level"]), o["id"]))
+			cell.add_child(b)
+		rows.add_child(cell)
+	v.add_child(rows)
+	head.mouse_entered.connect(func(): _detail.text = "[b][color=#e7c56f]%s[/color][/b]  [color=#a89a86]Mastery: %s[/color]\n%s" % [
+		sp["name"], sp.get("mastery", {}).get("name", ""), c.mastery_text()])
+	return v
+
+
+func _show_spec_option(r: Dictionary, o: Dictionary) -> void:
+	var state := "chosen" if r["picked"] == o["id"] else ("level %d row" % int(r["level"]) if r["open"] else "opens at level %d" % int(r["level"]))
+	_detail.text = "[b][color=#e7c56f]%s[/color][/b]  [color=#a89a86]%s[/color]\n%s" % [o["name"], state, o.get("desc", "")]
+
+
+func _pick_spec(row_level: int, option_id: String) -> void:
+	if editable and c.pick_spec_option(row_level, option_id):
+		Sfx.play("level_up", -8.0)
+		_changed()
 
 
 func _show_talent(node_id: String) -> void:

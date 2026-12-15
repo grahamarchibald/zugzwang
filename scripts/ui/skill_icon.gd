@@ -63,6 +63,8 @@ static func glyph_for(sid: String) -> String:
 	if GLYPHS.has(sid):
 		return GLYPHS[sid]
 	var skill := GameDB.get_db().get_skill(sid)
+	if skill.has("icon"):
+		return skill["icon"]   # spec skills name their glyph in data/specs.json
 	for e in skill.get("effects", []):
 		if e.get("type", "") == "heal":
 			return "heal"

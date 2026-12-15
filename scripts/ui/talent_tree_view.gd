@@ -143,6 +143,22 @@ static func glyph_for(node: Dictionary) -> String:
 			return "whirl"
 		"potion_pct":
 			return "flask"
+		"block_strength", "deflect":
+			return "aegis"
+		"crit_damage":
+			return "burst"
+		"dot_pct", "dot_turns":
+			return "flame"
+		"lifesteal", "low_hp_damage":
+			return "bleed"
+		"low_hp_heal":
+			return "heal"
+		"opening_damage_pct", "initiative":
+			return "charge"
+		"shatter_pct":
+			return "ice"
+		"proc_chance":
+			return "star"
 	return "star"
 
 

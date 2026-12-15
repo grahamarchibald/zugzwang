@@ -6,6 +6,8 @@ extends RefCounted
 const MAX_LEVEL := 10  # V1 cap (final cap 30, see docs/ROADMAP.md)
 const STAT_POINTS_PER_LEVEL := 3
 const FINISHER_LEVEL := 5
+## Specialisations are chosen around this level; masteries grow from here (see tools/build_specs.py).
+const SPEC_LEVEL := 5
 const CORE_STATS := ["iron", "salt", "flame", "tide"]
 const SLOTS := ["main_hand", "off_hand", "armor", "trinket"]
 const SLOT_NAMES := {"main_hand": "Main Hand", "off_hand": "Off Hand", "armor": "Armor", "trinket": "Trinket"}
@@ -19,6 +21,10 @@ var xp: int = 0
 var credits: int = 0
 var stat_alloc: Dictionary = {"iron": 0, "salt": 0, "flame": 0, "tide": 0}
 var talents: Dictionary = {}
+## Specialisation (data/specs.json), chosen in "The Second Piece"; "" until then.
+var spec_id: String = ""
+## The spec's pick-one-of-three rows: row level (as a String) -> chosen option id.
+var spec_picks: Dictionary = {}
 var equipped: Dictionary = {"main_hand": "", "off_hand": "", "armor": "", "trinket": ""}
 ## Unequipped items and consumables: item_id -> count.
 var inventory: Dictionary = {}
@@ -143,6 +149,8 @@ func choose_class(cid: String) -> bool:
 	class_id = cid
 	reset_stats()
 	talents.clear()
+	spec_id = ""
+	spec_picks.clear()
 	restore()
 	return true
 
@@ -216,7 +224,7 @@ func reset_talents() -> void:
 	talents.clear()
 
 
-## Aggregates all talent modifiers into the dictionary format Fighter.mod() reads.
+## Aggregates all talent and spec modifiers into the dictionary format Fighter.mod() reads.
 func talent_mods() -> Dictionary:
 	var mods := {}
 	for node in talent_tree().get("nodes", []):
@@ -224,25 +232,136 @@ func talent_mods() -> Dictionary:
 		if rank <= 0:
 			continue
 		for m in node.get("mods", []):
-			var t: String = m.get("type", "")
-			var v: float = float(m.get("value", 0)) * rank
-			var key := ""
-			match t:
-				"stat_flat", "stat_pct":
-					key = m.get("stat", "")
-				"skill_damage_pct", "skill_heal_pct", "skill_cost", "skill_cooldown", "skill_status_chance":
-					key = m.get("skill", "")
-				"damage_kind_pct":
-					key = m.get("kind", "")
-				"proc_chance":
-					key = m.get("proc", "")
-			if key == "":
-				mods[t] = float(mods.get(t, 0.0)) + v
-			else:
-				if not mods.has(t):
-					mods[t] = {}
-				mods[t][key] = float(mods[t].get(key, 0.0)) + v
+			_add_mod(mods, m, float(m.get("value", 0)) * rank)
+	for m in spec_mastery_mods():
+		_add_mod(mods, m, mastery_value(m))
+	for o in spec_picked_options():
+		for m in o.get("mods", []):
+			_add_mod(mods, m, float(m.get("value", 0)))
 	return mods
+
+
+static func _add_mod(mods: Dictionary, m: Dictionary, v: float) -> void:
+	var t: String = m.get("type", "")
+	var key := ""
+	match t:
+		"stat_flat", "stat_pct":
+			key = m.get("stat", "")
+		"skill_damage_pct", "skill_heal_pct", "skill_cost", "skill_cooldown", "skill_status_chance":
+			key = m.get("skill", "")
+		"damage_kind_pct":
+			key = m.get("kind", "")
+		"proc_chance":
+			key = m.get("proc", "")
+	if key == "":
+		mods[t] = float(mods.get(t, 0.0)) + v
+	else:
+		if not mods.has(t):
+			mods[t] = {}
+		mods[t][key] = float(mods[t].get(key, 0.0)) + v
+
+
+# --------------------------------------------------------------------------- specialisation
+
+func spec_def() -> Dictionary:
+	return db().get_spec(spec_id) if spec_id != "" else {}
+
+
+## Takes up a specialisation of your class. Its row picks start empty.
+func choose_spec(sid: String) -> bool:
+	var sp := db().get_spec(sid)
+	if sp.is_empty() or sp.get("class", "") != class_id:
+		return false
+	spec_id = sid
+	spec_picks.clear()
+	return true
+
+
+## The spec's mastery modifiers (each grows by its per_level from the signature level on).
+func spec_mastery_mods() -> Array:
+	return spec_def().get("mastery", {}).get("mods", [])
+
+
+func mastery_value(m: Dictionary) -> float:
+	return mastery_value_at(m, level)
+
+
+static func mastery_value_at(m: Dictionary, lvl: int) -> float:
+	return float(m.get("value", 0)) + float(m.get("per_level", 0)) * maxi(0, lvl - SPEC_LEVEL)
+
+
+## The mastery's description with today's numbers filled in.
+func mastery_text() -> String:
+	return format_mastery(spec_def(), maxi(level, SPEC_LEVEL))
+
+
+## A spec's mastery description with its numbers at level `lvl` filled in.
+static func format_mastery(sp: Dictionary, lvl: int) -> String:
+	var ms: Dictionary = sp.get("mastery", {})
+	var text: String = ms.get("desc", "")
+	var mods: Array = ms.get("mods", [])
+	for i in mods.size():
+		var v := mastery_value_at(mods[i], lvl)
+		var shown := ("%d%%" % roundi(v * 100.0)) if mods[i].get("fmt", "") == "pct" else str(roundi(v))
+		text = text.replace("{%d}" % i, shown)
+	return text
+
+
+## The spec's rows: [{level, options, picked (option id or ""), open (level reached)}].
+func spec_rows() -> Array:
+	var out: Array = []
+	for r in spec_def().get("rows", []):
+		var lv := int(r.get("level", 1))
+		out.append({"level": lv, "options": r.get("options", []), "picked": String(spec_picks.get(str(lv), "")),
+			"open": level >= lv})
+	return out
+
+
+func can_pick_spec_option(row_level: int, option_id: String) -> Dictionary:
+	for r in spec_rows():
+		if int(r["level"]) != row_level:
+			continue
+		if not r["open"]:
+			return {"ok": false, "reason": "Opens at level %d" % row_level}
+		for o in r["options"]:
+			if o["id"] == option_id:
+				return {"ok": true, "reason": ""}
+		return {"ok": false, "reason": "Unknown choice"}
+	return {"ok": false, "reason": "No such row"}
+
+
+## Picks (or changes) one option in a row. Free, and can be changed any time out of combat.
+func pick_spec_option(row_level: int, option_id: String) -> bool:
+	if not can_pick_spec_option(row_level, option_id)["ok"]:
+		return false
+	spec_picks[str(row_level)] = option_id
+	return true
+
+
+func spec_picked_options() -> Array:
+	var out: Array = []
+	for r in spec_rows():
+		if not r["open"]:
+			continue
+		for o in r["options"]:
+			if o["id"] == r["picked"]:
+				out.append(o)
+	return out
+
+
+## Spec skills with their levels: the three of the spec, then any granted by row picks (at the row's level).
+func spec_skill_schedule() -> Array:
+	var out: Array = []
+	var sp := spec_def()
+	if sp.is_empty():
+		return out
+	for e in sp.get("skills", []):
+		out.append({"id": e["id"], "level": int(e.get("level", 1))})
+	for r in spec_rows():
+		for o in r["options"]:
+			if o["id"] == r["picked"] and o.get("skill", "") != "":
+				out.append({"id": o["skill"], "level": int(r["level"])})
+	return out
 
 
 # --------------------------------------------------------------------------- skills
@@ -252,6 +371,12 @@ func known_skills() -> Array:
 	for entry in class_def().get("skills", []):
 		if int(entry.get("level", 1)) <= level:
 			out.append(entry["id"])
+	var first := true
+	for entry in spec_skill_schedule():
+		# The signature comes with the kit, whatever your level; the rest as you grow.
+		if (first or int(entry["level"]) <= level) and not out.has(entry["id"]):
+			out.append(entry["id"])
+		first = false
 	return out
 
 
@@ -277,6 +402,8 @@ func skill_schedule() -> Array:
 		out.append({"id": entry["id"], "level": int(entry.get("level", 1))})
 	if class_def().get("finisher", "") != "":
 		out.append({"id": class_def()["finisher"], "level": FINISHER_LEVEL})
+	for entry in spec_skill_schedule():
+		out.append({"id": entry["id"], "level": entry["level"], "spec": true})
 	return out
 
 
@@ -289,8 +416,12 @@ func can_equip(item_id: String) -> Dictionary:
 	var classes: Array = item.get("classes", [])
 	if not classes.is_empty() and not classes.has(class_id):
 		return {"ok": false, "reason": "%s cannot use this" % class_def().get("name", class_id)}
+	if item.has("spec") and item["spec"] != spec_id:
+		return {"ok": false, "reason": "Only for %s" % db().get_spec(item["spec"]).get("name", item["spec"])}
 	if int(item.get("level", 1)) > level:
 		return {"ok": false, "reason": "Requires level %d" % int(item["level"])}
+	if item["slot"] == "off_hand" and bool(db().get_item(equipped.get("main_hand", "")).get("two_handed", false)):
+		return {"ok": false, "reason": "Your weapon needs both hands"}
 	return {"ok": true, "reason": ""}
 
 
@@ -302,6 +433,8 @@ func equip(item_id: String) -> bool:
 	if equipped.get(slot, "") != "":
 		add_item(equipped[slot])
 	equipped[slot] = item_id
+	if bool(db().get_item(item_id).get("two_handed", false)):
+		unequip("off_hand")   # a two-handed weapon takes both hands
 	return true
 
 
@@ -537,10 +670,15 @@ func visible_lines(lines: Array) -> Array:
 	return out
 
 
-## Resolves a choice step. Returns the option's follow-up lines (already filtered).
+## A choice step's options that apply to you (an option with "if_class" shows only for those classes).
+func visible_options(step: Dictionary) -> Array:
+	return step.get("options", []).filter(func(o): return not o.has("if_class") or class_id in o["if_class"])
+
+
+## Resolves a choice step; `option_index` counts the visible options. Returns the option's follow-up lines (filtered).
 func choose_option(quest_id: String, option_index: int) -> Array:
 	var step := current_step(quest_id)
-	var options: Array = step.get("options", [])
+	var options: Array = visible_options(step)
 	if step.get("type", "") != "choice" or option_index < 0 or option_index >= options.size():
 		return []
 	var opt: Dictionary = options[option_index]
@@ -548,6 +686,8 @@ func choose_option(quest_id: String, option_index: int) -> Array:
 		flags[opt["set_flag"]] = true
 	if opt.has("set_class"):
 		choose_class(opt["set_class"])
+	if opt.has("set_spec"):
+		choose_spec(opt["set_spec"])
 	credits += int(opt.get("credits", 0))
 	advance_quest(quest_id)
 	return visible_lines(opt.get("lines", []))
@@ -567,6 +707,13 @@ func claim_reward(quest_id: String) -> Dictionary:
 		result["loot"].append(item_id)
 		if can_equip(item_id)["ok"]:
 			equip(item_id)
+	# The kit piece of the spec you just chose.
+	if step.get("spec_kit", false) and not spec_def().is_empty():
+		var kit: String = spec_def().get("kit", "")
+		add_item(kit)
+		result["loot"].append(kit)
+		if can_equip(kit)["ok"]:
+			equip(kit)
 	if step.has("set_flag"):
 		flags[step["set_flag"]] = true
 	result["levels_gained"] = add_xp(result["xp"])
@@ -733,8 +880,8 @@ func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: Ran
 
 func to_dict() -> Dictionary:
 	return {
-		"version": 7,
-		"name": char_name, "class_id": class_id, "level": level, "xp": xp, "credits": credits,
+		"version": 8,
+		"name": char_name, "class_id": class_id, "spec_id": spec_id, "spec_picks": spec_picks.duplicate(), "level": level, "xp": xp, "credits": credits,
 		"stat_alloc": stat_alloc.duplicate(), "talents": talents.duplicate(),
 		"equipped": equipped.duplicate(), "inventory": inventory.duplicate(), "victories": victories.duplicate(),
 		"quest_steps": quest_steps.duplicate(), "quests_done": quests_done.duplicate(), "flags": flags.duplicate(),
@@ -757,6 +904,11 @@ static func from_dict(d: Dictionary) -> CharacterData:
 		c.stat_alloc[s] = int(alloc.get(s, alloc.get(old_names[s], 0)))
 	for k in d.get("talents", {}).keys():
 		c.talents[k] = int(d["talents"][k])
+	c.spec_id = String(d.get("spec_id", ""))
+	if c.spec_id != "" and c.db().specs.get(c.spec_id, {}).get("class", "") != c.class_id:
+		c.spec_id = ""
+	for k in d.get("spec_picks", {}).keys():
+		c.spec_picks[String(k)] = String(d["spec_picks"][k])
 	for slot in SLOTS:
 		c.equipped[slot] = d.get("equipped", {}).get(slot, "")
 	for k in d.get("inventory", {}).keys():

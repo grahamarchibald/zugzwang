@@ -1,0 +1,2951 @@
+{
+ "_about": "Written by tools/build_specs.py - edit that, not this.",
+ "signature_level": 5,
+ "specs": {
+  "shieldwall": {
+   "class": "warrior",
+   "name": "Shieldwall",
+   "de": "Schildwall",
+   "trait": "salt",
+   "kit": "linden_shield",
+   "desc": "Plant your feet and let them break on you: blocks, bashes and outlasting the enemy.",
+   "mastery": {
+    "name": "Bulwark",
+    "desc": "+{0} block chance; blocked hits lose {1} more of their damage.",
+    "mods": [
+     {
+      "type": "block",
+      "value": 4,
+      "per_level": 1
+     },
+     {
+      "type": "block_strength",
+      "value": 0.1,
+      "per_level": 0.02,
+      "fmt": "pct"
+     }
+    ]
+   },
+   "skills": [
+    {
+     "id": "shield_bash",
+     "level": 5
+    },
+    {
+     "id": "last_stand",
+     "level": 7
+    },
+    {
+     "id": "unbroken",
+     "level": 9
+    }
+   ],
+   "rows": [
+    {
+     "level": 6,
+     "options": [
+      {
+       "id": "sw_iron_rim",
+       "name": "Iron Rim",
+       "desc": "Shield Bash deals +40% damage.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.4,
+         "skill": "shield_bash"
+        }
+       ]
+      },
+      {
+       "id": "sw_quick_bash",
+       "name": "Quick Bash",
+       "desc": "Shield Bash cooldown -1.",
+       "mods": [
+        {
+         "type": "skill_cooldown",
+         "value": -1,
+         "skill": "shield_bash"
+        }
+       ]
+      },
+      {
+       "id": "sw_stout",
+       "name": "Stout Heart",
+       "desc": "+10% max HP.",
+       "mods": [
+        {
+         "type": "stat_pct",
+         "value": 0.1,
+         "stat": "max_hp"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 8,
+     "options": [
+      {
+       "id": "sw_vengeance",
+       "name": "Vengeance",
+       "desc": "Heavy Blow deals +25% damage (Revenge makes it hit harder still).",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.25,
+         "skill": "heavy_blow"
+        }
+       ]
+      },
+      {
+       "id": "sw_hold_line",
+       "name": "Hold the Line",
+       "desc": "Shield Wall cooldown -2.",
+       "mods": [
+        {
+         "type": "skill_cooldown",
+         "value": -2,
+         "skill": "shield_wall"
+        }
+       ]
+      },
+      {
+       "id": "sw_bracing",
+       "name": "Bracing",
+       "desc": "+4 block and +3 deflect.",
+       "mods": [
+        {
+         "type": "block",
+         "value": 4
+        },
+        {
+         "type": "deflect",
+         "value": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 10,
+     "options": [
+      {
+       "id": "sw_last_bastion",
+       "name": "Last Bastion",
+       "desc": "Last Stand heals 50% more.",
+       "mods": [
+        {
+         "type": "skill_heal_pct",
+         "value": 0.5,
+         "skill": "last_stand"
+        }
+       ]
+      },
+      {
+       "id": "sw_iron_wall",
+       "name": "Wall of Iron",
+       "desc": "+5 Salt and +3 Iron.",
+       "mods": [
+        {
+         "type": "stat_flat",
+         "value": 5,
+         "stat": "salt"
+        },
+        {
+         "type": "stat_flat",
+         "value": 3,
+         "stat": "iron"
+        }
+       ]
+      },
+      {
+       "id": "sw_angry_wall",
+       "name": "Grudge",
+       "desc": "+4 Rage for every hit you deal.",
+       "mods": [
+        {
+         "type": "rage_on_hit",
+         "value": 4
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "pick": "The linden shield: Shieldwall (Salt). Block, bash, outlast."
+  },
+  "berserker": {
+   "class": "warrior",
+   "name": "Berserker",
+   "de": "Berserker",
+   "trait": "flame",
+   "kit": "bearded_axe",
+   "desc": "The more they hurt you, the harder you hit: Bloodrage, crits and a frenzy at the end.",
+   "mastery": {
+    "name": "Frenzy",
+    "desc": "Up to +{0} damage as your HP falls (the full bonus near death).",
+    "mods": [
+     {
+      "type": "low_hp_damage",
+      "value": 0.4,
+      "per_level": 0.06,
+      "fmt": "pct"
+     }
+    ]
+   },
+   "skills": [
+    {
+     "id": "bloodrage",
+     "level": 5
+    },
+    {
+     "id": "rampage",
+     "level": 7
+    },
+    {
+     "id": "berserkergang",
+     "level": 9
+    }
+   ],
+   "rows": [
+    {
+     "level": 6,
+     "options": [
+      {
+       "id": "bz_deep_cut",
+       "name": "Deep Cuts",
+       "desc": "Rend and its Bleed deal +40% damage.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.4,
+         "skill": "rend"
+        }
+       ]
+      },
+      {
+       "id": "bz_hot_blood",
+       "name": "Hot Blood",
+       "desc": "Bloodrage cooldown -2.",
+       "mods": [
+        {
+         "type": "skill_cooldown",
+         "value": -2,
+         "skill": "bloodrage"
+        }
+       ]
+      },
+      {
+       "id": "bz_keen",
+       "name": "Keen Edge",
+       "desc": "+6% crit chance.",
+       "mods": [
+        {
+         "type": "crit",
+         "value": 6
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 8,
+     "options": [
+      {
+       "id": "bz_rampage",
+       "name": "Endless Rampage",
+       "desc": "Rampage costs 10 less Rage.",
+       "mods": [
+        {
+         "type": "skill_cost",
+         "value": -10,
+         "skill": "rampage"
+        }
+       ]
+      },
+      {
+       "id": "bz_savage",
+       "name": "Savagery",
+       "desc": "Critical hits deal +30% more damage.",
+       "mods": [
+        {
+         "type": "crit_damage",
+         "value": 0.3
+        }
+       ]
+      },
+      {
+       "id": "bz_wolfcoat",
+       "name": "Wolf-coat",
+       "desc": "+3 Rage for every hit you deal, and Bloodrage cooldown -1.",
+       "mods": [
+        {
+         "type": "rage_on_hit",
+         "value": 3
+        },
+        {
+         "type": "skill_cooldown",
+         "value": -1,
+         "skill": "bloodrage"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 10,
+     "options": [
+      {
+       "id": "bz_executioner",
+       "name": "Executioner",
+       "desc": "Execute deals +40% damage.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.4,
+         "skill": "execute"
+        }
+       ]
+      },
+      {
+       "id": "bz_thirst",
+       "name": "Bloodthirst",
+       "desc": "Every hit you land heals you for 10% of the damage.",
+       "mods": [
+        {
+         "type": "lifesteal",
+         "value": 0.1
+        }
+       ]
+      },
+      {
+       "id": "bz_red_mist",
+       "name": "Red Mist",
+       "desc": "Frenzy grows faster: +20% more damage at low HP.",
+       "mods": [
+        {
+         "type": "low_hp_damage",
+         "value": 0.2,
+         "fmt": "pct"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "pick": "The bearded axe: Berserker (Flame). Pain into power."
+  },
+  "hunter": {
+   "class": "warrior",
+   "name": "Hunter",
+   "de": "Jäger",
+   "trait": "tide",
+   "kit": "hunting_bow",
+   "desc": "Strike first from range: aimed shots, snares and a hound at your heel.",
+   "mastery": {
+    "name": "First Strike",
+    "desc": "+{0} Tide, you act first each round, and your opening turn deals +{1} damage.",
+    "mods": [
+     {
+      "type": "stat_flat",
+      "value": 6,
+      "stat": "tide",
+      "per_level": 1
+     },
+     {
+      "type": "initiative",
+      "value": 100
+     },
+     {
+      "type": "opening_damage_pct",
+      "value": 0.5,
+      "per_level": 0.05,
+      "fmt": "pct"
+     }
+    ]
+   },
+   "skills": [
+    {
+     "id": "aimed_shot",
+     "level": 5
+    },
+    {
+     "id": "snare_trap",
+     "level": 7
+    },
+    {
+     "id": "freischutz",
+     "level": 9
+    }
+   ],
+   "rows": [
+    {
+     "level": 6,
+     "options": [
+      {
+       "id": "hu_volley",
+       "name": "Volley",
+       "desc": "Learn Volley: three quick arrows at 60% weapon damage each.",
+       "mods": [],
+       "skill": "volley"
+      },
+      {
+       "id": "hu_steady",
+       "name": "Steady Aim",
+       "desc": "Aimed Shot deals +30% damage.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.3,
+         "skill": "aimed_shot"
+        }
+       ]
+      },
+      {
+       "id": "hu_fletcher",
+       "name": "Fletcher",
+       "desc": "+3 crit chance and +3 Tide.",
+       "mods": [
+        {
+         "type": "crit",
+         "value": 3
+        },
+        {
+         "type": "stat_flat",
+         "value": 3,
+         "stat": "tide"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 8,
+     "options": [
+      {
+       "id": "hu_good_dog",
+       "name": "Good Dog",
+       "desc": "The hound bites 50% harder.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.5,
+         "skill": "snare_trap"
+        }
+       ]
+      },
+      {
+       "id": "hu_ambush",
+       "name": "Ambush",
+       "desc": "Your opening turn deals +40% more damage.",
+       "mods": [
+        {
+         "type": "opening_damage_pct",
+         "value": 0.4,
+         "fmt": "pct"
+        }
+       ]
+      },
+      {
+       "id": "hu_quick_draw",
+       "name": "Quick Draw",
+       "desc": "Aimed Shot cooldown -1 and costs 10 less Rage.",
+       "mods": [
+        {
+         "type": "skill_cooldown",
+         "value": -1,
+         "skill": "aimed_shot"
+        },
+        {
+         "type": "skill_cost",
+         "value": -10,
+         "skill": "aimed_shot"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 10,
+     "options": [
+      {
+       "id": "hu_silver",
+       "name": "Silver Bolt",
+       "desc": "Freischütz deals +40% damage.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.4,
+         "skill": "freischutz"
+        }
+       ]
+      },
+      {
+       "id": "hu_hunters_eye",
+       "name": "Hunter's Eye",
+       "desc": "Critical hits deal +25% more damage.",
+       "mods": [
+        {
+         "type": "crit_damage",
+         "value": 0.25
+        }
+       ]
+      },
+      {
+       "id": "hu_trapper",
+       "name": "Trapper",
+       "desc": "Snare Trap cooldown -2.",
+       "mods": [
+        {
+         "type": "skill_cooldown",
+         "value": -2,
+         "skill": "snare_trap"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "pick": "The yew bow: Hunter (Tide). Strike first, from range."
+  },
+  "donar": {
+   "class": "paladin",
+   "name": "Donar's Hammer",
+   "de": "Donars Hammer",
+   "trait": "iron",
+   "kit": "donars_hammer",
+   "desc": "Holy thunder in both hands: build Holy Power, then bring the verdict down.",
+   "mastery": {
+    "name": "Stormcaller",
+    "desc": "+{0} holy damage and Judgment deals +{1} damage.",
+    "mods": [
+     {
+      "type": "damage_kind_pct",
+      "value": 0.15,
+      "kind": "holy",
+      "per_level": 0.03,
+      "fmt": "pct"
+     },
+     {
+      "type": "skill_damage_pct",
+      "value": 0.2,
+      "skill": "judgment",
+      "per_level": 0.04,
+      "fmt": "pct"
+     }
+    ]
+   },
+   "skills": [
+    {
+     "id": "thunder_verdict",
+     "level": 5
+    },
+    {
+     "id": "wings_of_thunder",
+     "level": 7
+    },
+    {
+     "id": "donnerkeil",
+     "level": 9
+    }
+   ],
+   "rows": [
+    {
+     "level": 6,
+     "options": [
+      {
+       "id": "dh_storm_strike",
+       "name": "Storm Strike",
+       "desc": "Learn Storm Strike: two quick hammer blows and 1 Holy Power.",
+       "mods": [],
+       "skill": "storm_strike"
+      },
+      {
+       "id": "dh_verdict",
+       "name": "Heavy Verdict",
+       "desc": "Thunder Verdict deals +25% damage.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.25,
+         "skill": "thunder_verdict"
+        }
+       ]
+      },
+      {
+       "id": "dh_zeal",
+       "name": "Zeal",
+       "desc": "Righteous Strike deals +25% damage.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.25,
+         "skill": "righteous_strike"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 8,
+     "options": [
+      {
+       "id": "dh_reckoning",
+       "name": "Final Reckoning",
+       "desc": "Learn Final Reckoning: wind up, then a holy blast that leaves the enemy Judged.",
+       "mods": [],
+       "skill": "final_reckoning"
+      },
+      {
+       "id": "dh_long_wings",
+       "name": "Long Wings",
+       "desc": "Wings of Thunder cooldown -2.",
+       "mods": [
+        {
+         "type": "skill_cooldown",
+         "value": -2,
+         "skill": "wings_of_thunder"
+        }
+       ]
+      },
+      {
+       "id": "dh_purpose",
+       "name": "Divine Purpose",
+       "desc": "Divine Purpose procs 15% more often.",
+       "mods": [
+        {
+         "type": "proc_chance",
+         "value": 0.15,
+         "proc": "divine_purpose"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 10,
+     "options": [
+      {
+       "id": "dh_thunderhead",
+       "name": "Thunderhead",
+       "desc": "Donnerkeil deals +40% damage.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.4,
+         "skill": "donnerkeil"
+        }
+       ]
+      },
+      {
+       "id": "dh_might",
+       "name": "Hammer-arm",
+       "desc": "+6 Iron.",
+       "mods": [
+        {
+         "type": "stat_flat",
+         "value": 6,
+         "stat": "iron"
+        }
+       ]
+      },
+      {
+       "id": "dh_storm_crit",
+       "name": "Eye of the Storm",
+       "desc": "+5% crit chance and critical hits deal +20% more damage.",
+       "mods": [
+        {
+         "type": "crit",
+         "value": 5
+        },
+        {
+         "type": "crit_damage",
+         "value": 0.2
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "pick": "Donar's hammer: Donar's Hammer (Iron). Holy thunder, two-handed."
+  },
+  "hospitaller": {
+   "class": "paladin",
+   "name": "Hospitaller",
+   "de": "Hospitaliter",
+   "trait": "salt",
+   "kit": "wendels_reliquary",
+   "desc": "Mend, shield and outlast: Holy Shock strikes the enemy or heals you, whichever is needed.",
+   "mastery": {
+    "name": "Mercy",
+    "desc": "Heals are up to +{0} stronger the lower your HP.",
+    "mods": [
+     {
+      "type": "low_hp_heal",
+      "value": 0.5,
+      "per_level": 0.08,
+      "fmt": "pct"
+     }
+    ]
+   },
+   "skills": [
+    {
+     "id": "holy_shock",
+     "level": 5
+    },
+    {
+     "id": "lay_on_hands",
+     "level": 7
+    },
+    {
+     "id": "dawnlight",
+     "level": 9
+    }
+   ],
+   "rows": [
+    {
+     "level": 6,
+     "options": [
+      {
+       "id": "ho_cleanse",
+       "name": "Cleanse",
+       "desc": "Learn Cleanse: remove every debuff from yourself and heal a little.",
+       "mods": [],
+       "skill": "cleanse"
+      },
+      {
+       "id": "ho_shock",
+       "name": "Bright Shock",
+       "desc": "Holy Shock heals and hurts 30% more.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.3,
+         "skill": "holy_shock"
+        },
+        {
+         "type": "skill_heal_pct",
+         "value": 0.3,
+         "skill": "holy_shock"
+        }
+       ]
+      },
+      {
+       "id": "ho_devout",
+       "name": "Devout",
+       "desc": "+6 Salt.",
+       "mods": [
+        {
+         "type": "stat_flat",
+         "value": 6,
+         "stat": "salt"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 8,
+     "options": [
+      {
+       "id": "ho_ward",
+       "name": "Blessed Ward",
+       "desc": "Learn Blessed Ward: a shield of light that absorbs damage for 4 turns.",
+       "mods": [],
+       "skill": "blessed_ward"
+      },
+      {
+       "id": "ho_mending",
+       "name": "Deep Mending",
+       "desc": "Mending Light heals 25% more.",
+       "mods": [
+        {
+         "type": "skill_heal_pct",
+         "value": 0.25,
+         "skill": "mending_light"
+        }
+       ]
+      },
+      {
+       "id": "ho_plate",
+       "name": "Shield-bearer",
+       "desc": "+12% max HP and +3 block.",
+       "mods": [
+        {
+         "type": "stat_pct",
+         "value": 0.12,
+         "stat": "max_hp"
+        },
+        {
+         "type": "block",
+         "value": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 10,
+     "options": [
+      {
+       "id": "ho_dawn",
+       "name": "First Light",
+       "desc": "Dawnlight heals 50% more.",
+       "mods": [
+        {
+         "type": "skill_heal_pct",
+         "value": 0.5,
+         "skill": "dawnlight"
+        }
+       ]
+      },
+      {
+       "id": "ho_spring",
+       "name": "Spring of Grace",
+       "desc": "+3 Mana each turn.",
+       "mods": [
+        {
+         "type": "resource_regen",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "id": "ho_martyr",
+       "name": "Martyr",
+       "desc": "Mercy grows: up to +30% more healing at low HP.",
+       "mods": [
+        {
+         "type": "low_hp_heal",
+         "value": 0.3,
+         "fmt": "pct"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "pick": "The reliquary: Hospitaller (Salt). Mend, shield, outlast."
+  },
+  "sunpriest": {
+   "class": "paladin",
+   "name": "Sun-priest",
+   "de": "Sonnenpriester",
+   "trait": "flame",
+   "kit": "sunna_censer",
+   "desc": "Sunna's voice: holy bolts from range and burning light that will not go out.",
+   "mastery": {
+    "name": "Midsummer",
+    "desc": "+{0} Flame, holy fire burns {1} harder, and +{2} holy damage.",
+    "mods": [
+     {
+      "type": "stat_flat",
+      "value": 4,
+      "stat": "flame",
+      "per_level": 1
+     },
+     {
+      "type": "dot_pct",
+      "value": 0.2,
+      "per_level": 0.04,
+      "fmt": "pct"
+     },
+     {
+      "type": "damage_kind_pct",
+      "value": 0.1,
+      "kind": "holy",
+      "per_level": 0.02,
+      "fmt": "pct"
+     }
+    ]
+   },
+   "skills": [
+    {
+     "id": "smite",
+     "level": 5
+    },
+    {
+     "id": "searing_light",
+     "level": 7
+    },
+    {
+     "id": "sunnas_wrath",
+     "level": 9
+    }
+   ],
+   "rows": [
+    {
+     "level": 6,
+     "options": [
+      {
+       "id": "sp_penance",
+       "name": "Penance",
+       "desc": "Learn Penance: three bolts of light.",
+       "mods": [],
+       "skill": "penance"
+      },
+      {
+       "id": "sp_smite",
+       "name": "Hallowed Smite",
+       "desc": "Smite deals +25% damage.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.25,
+         "skill": "smite"
+        }
+       ]
+      },
+      {
+       "id": "sp_choir",
+       "name": "Choir",
+       "desc": "+20 max Mana and +2 Mana each turn.",
+       "mods": [
+        {
+         "type": "resource_max",
+         "value": 20
+        },
+        {
+         "type": "resource_regen",
+         "value": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 8,
+     "options": [
+      {
+       "id": "sp_sunbeam",
+       "name": "Sunbeam",
+       "desc": "Learn Sunbeam: a long beam (wind-up) that stuns.",
+       "mods": [],
+       "skill": "sunbeam"
+      },
+      {
+       "id": "sp_long_summer",
+       "name": "Long Summer",
+       "desc": "Sunburn lasts 2 turns longer.",
+       "mods": [
+        {
+         "type": "dot_turns",
+         "value": 2
+        }
+       ]
+      },
+      {
+       "id": "sp_bright",
+       "name": "Brightness",
+       "desc": "+6% crit chance.",
+       "mods": [
+        {
+         "type": "crit",
+         "value": 6
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 10,
+     "options": [
+      {
+       "id": "sp_wrath",
+       "name": "Sunna's Fury",
+       "desc": "Sunna's Wrath deals +40% damage.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.4,
+         "skill": "sunnas_wrath"
+        }
+       ]
+      },
+      {
+       "id": "sp_purge",
+       "name": "Purging Fire",
+       "desc": "Searing Light and Sunburn deal +40% damage.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.4,
+         "skill": "searing_light"
+        }
+       ]
+      },
+      {
+       "id": "sp_halo",
+       "name": "Halo",
+       "desc": "Mending Light heals 30% more.",
+       "mods": [
+        {
+         "type": "skill_heal_pct",
+         "value": 0.3,
+         "skill": "mending_light"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "pick": "The censer: Sun-priest (Flame). Holy fire from range."
+  },
+  "rootwitch": {
+   "class": "mage",
+   "name": "Root-witch",
+   "de": "Moosweib",
+   "trait": "salt",
+   "kit": "mandrake_root",
+   "desc": "The forest's patience: roots that hold, nettles that burn, bark that turns a blade.",
+   "mastery": {
+    "name": "Wild Growth",
+    "desc": "Poisons and other damage over time deal +{0} damage. +{1} Salt.",
+    "mods": [
+     {
+      "type": "dot_pct",
+      "value": 0.3,
+      "per_level": 0.06,
+      "fmt": "pct"
+     },
+     {
+      "type": "stat_flat",
+      "value": 3,
+      "stat": "salt",
+      "per_level": 1
+     }
+    ]
+   },
+   "skills": [
+    {
+     "id": "binding_roots",
+     "level": 5
+    },
+    {
+     "id": "nettle_sting",
+     "level": 7
+    },
+    {
+     "id": "wildwood",
+     "level": 9
+    }
+   ],
+   "rows": [
+    {
+     "level": 6,
+     "options": [
+      {
+       "id": "rw_thornskin",
+       "name": "Thornskin",
+       "desc": "Learn Thornskin: for 3 turns, 40% of the damage you take is thrown back.",
+       "mods": [],
+       "skill": "thornskin"
+      },
+      {
+       "id": "rw_deep_roots",
+       "name": "Deep Roots",
+       "desc": "Binding Roots cooldown -1.",
+       "mods": [
+        {
+         "type": "skill_cooldown",
+         "value": -1,
+         "skill": "binding_roots"
+        }
+       ]
+      },
+      {
+       "id": "rw_sting",
+       "name": "Sharper Sting",
+       "desc": "Nettle Sting deals +30% damage.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.3,
+         "skill": "nettle_sting"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 8,
+     "options": [
+      {
+       "id": "rw_bark",
+       "name": "Bark Skin",
+       "desc": "Learn Bark Skin: take 35% less damage for 3 turns.",
+       "mods": [],
+       "skill": "bark_skin"
+      },
+      {
+       "id": "rw_scream",
+       "name": "Mandrake Scream",
+       "desc": "Learn Mandrake Scream: the root shrieks and the enemy is Stunned.",
+       "mods": [],
+       "skill": "mandrake_scream"
+      },
+      {
+       "id": "rw_moss",
+       "name": "Moss-bed",
+       "desc": "+15% max HP.",
+       "mods": [
+        {
+         "type": "stat_pct",
+         "value": 0.15,
+         "stat": "max_hp"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 10,
+     "options": [
+      {
+       "id": "rw_old_growth",
+       "name": "Old Growth",
+       "desc": "Wild Growth: damage over time +30% more.",
+       "mods": [
+        {
+         "type": "dot_pct",
+         "value": 0.3,
+         "fmt": "pct"
+        }
+       ]
+      },
+      {
+       "id": "rw_sap",
+       "name": "Sap",
+       "desc": "+3 Mana each turn.",
+       "mods": [
+        {
+         "type": "resource_regen",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "id": "rw_oak",
+       "name": "Heart of Oak",
+       "desc": "Wildwood heals twice as much.",
+       "mods": [
+        {
+         "type": "skill_heal_pct",
+         "value": 1.0,
+         "skill": "wildwood"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "pick": "The mandrake root: Root-witch (Salt). Roots, nettles, bark."
+  },
+  "hearthfire": {
+   "class": "mage",
+   "name": "Hearthfire",
+   "de": "Herdfeuer",
+   "trait": "flame",
+   "kit": "ember_brazier",
+   "desc": "Burst fire: long wind-ups, huge crits and burns that spread.",
+   "mastery": {
+    "name": "Kindling",
+    "desc": "Burns deal +{0} damage and critical hits +{1} more.",
+    "mods": [
+     {
+      "type": "dot_pct",
+      "value": 0.25,
+      "per_level": 0.05,
+      "fmt": "pct"
+     },
+     {
+      "type": "crit_damage",
+      "value": 0.15,
+      "per_level": 0.03,
+      "fmt": "pct"
+     }
+    ]
+   },
+   "skills": [
+    {
+     "id": "pyroblast",
+     "level": 5
+    },
+    {
+     "id": "combustion",
+     "level": 7
+    },
+    {
+     "id": "phoenix_flame",
+     "level": 9
+    }
+   ],
+   "rows": [
+    {
+     "level": 6,
+     "options": [
+      {
+       "id": "hf_ignite",
+       "name": "Ignite",
+       "desc": "Fireball sets the target Burning 50% more often.",
+       "mods": [
+        {
+         "type": "skill_status_chance",
+         "value": 0.5,
+         "skill": "fireball"
+        }
+       ]
+      },
+      {
+       "id": "hf_hot_hands",
+       "name": "Hot Hands",
+       "desc": "Pyroblast costs 10 less Mana.",
+       "mods": [
+        {
+         "type": "skill_cost",
+         "value": -10,
+         "skill": "pyroblast"
+        }
+       ]
+      },
+      {
+       "id": "hf_blast",
+       "name": "Scorch",
+       "desc": "Fire Blast deals +30% damage.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.3,
+         "skill": "fire_blast"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 8,
+     "options": [
+      {
+       "id": "hf_living_ember",
+       "name": "Living Ember",
+       "desc": "Learn Living Ember: a small spirit of fire that burns the enemy for 4 turns.",
+       "mods": [],
+       "skill": "living_ember"
+      },
+      {
+       "id": "hf_long_burn",
+       "name": "Long Burn",
+       "desc": "Combustion cooldown -2.",
+       "mods": [
+        {
+         "type": "skill_cooldown",
+         "value": -2,
+         "skill": "combustion"
+        }
+       ]
+      },
+      {
+       "id": "hf_pyro",
+       "name": "Greater Pyroblast",
+       "desc": "Pyroblast deals +25% damage.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.25,
+         "skill": "pyroblast"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 10,
+     "options": [
+      {
+       "id": "hf_phoenix",
+       "name": "Rebirth",
+       "desc": "Phoenix Flame deals +40% damage.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.4,
+         "skill": "phoenix_flame"
+        }
+       ]
+      },
+      {
+       "id": "hf_inferno",
+       "name": "Inferno",
+       "desc": "Critical hits deal +30% more damage.",
+       "mods": [
+        {
+         "type": "crit_damage",
+         "value": 0.3
+        }
+       ]
+      },
+      {
+       "id": "hf_heat",
+       "name": "Heat Shimmer",
+       "desc": "+6% crit chance.",
+       "mods": [
+        {
+         "type": "crit",
+         "value": 6
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "pick": "The ember brazier: Hearthfire (Flame). Burst fire."
+  },
+  "frost": {
+   "class": "mage",
+   "name": "Holle's Frost",
+   "de": "Frau Holles Frost",
+   "trait": "tide",
+   "kit": "holle_snowglass",
+   "desc": "Frau Holle shakes her pillows: Chill, Freeze, then Shatter what is frozen.",
+   "mastery": {
+    "name": "Shatter",
+    "desc": "+{0} damage to Chilled targets, twice that to Frozen ones. +{1} Tide.",
+    "mods": [
+     {
+      "type": "shatter_pct",
+      "value": 0.2,
+      "per_level": 0.04,
+      "fmt": "pct"
+     },
+     {
+      "type": "stat_flat",
+      "value": 3,
+      "stat": "tide",
+      "per_level": 1
+     }
+    ]
+   },
+   "skills": [
+    {
+     "id": "frost_nova",
+     "level": 5
+    },
+    {
+     "id": "ice_lance",
+     "level": 7
+    },
+    {
+     "id": "absolute_zero",
+     "level": 9
+    }
+   ],
+   "rows": [
+    {
+     "level": 6,
+     "options": [
+      {
+       "id": "fr_frozen_orb",
+       "name": "Frozen Orb",
+       "desc": "Learn Frozen Orb: a rolling orb that hits 3 times and Chills.",
+       "mods": [],
+       "skill": "frozen_orb"
+      },
+      {
+       "id": "fr_winter",
+       "name": "Long Winter",
+       "desc": "Frost Nova cooldown -1.",
+       "mods": [
+        {
+         "type": "skill_cooldown",
+         "value": -1,
+         "skill": "frost_nova"
+        }
+       ]
+      },
+      {
+       "id": "fr_bitter",
+       "name": "Bitter Cold",
+       "desc": "Frostbolt deals +30% damage.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.3,
+         "skill": "frostbolt"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 8,
+     "options": [
+      {
+       "id": "fr_glacial",
+       "name": "Glacial Spike",
+       "desc": "Learn Glacial Spike: a great spike of ice (wind-up), crit against Chilled targets.",
+       "mods": [],
+       "skill": "glacial_spike"
+      },
+      {
+       "id": "fr_icy_veins",
+       "name": "Icy Veins",
+       "desc": "Learn Icy Veins: +25% damage for 3 turns and 30 Mana back.",
+       "mods": [],
+       "skill": "icy_veins"
+      },
+      {
+       "id": "fr_lance",
+       "name": "Splintering Lance",
+       "desc": "Ice Lance deals +40% damage.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.4,
+         "skill": "ice_lance"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 10,
+     "options": [
+      {
+       "id": "fr_zero",
+       "name": "Deep Freeze",
+       "desc": "Absolute Zero deals +40% damage.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.4,
+         "skill": "absolute_zero"
+        }
+       ]
+      },
+      {
+       "id": "fr_shatter",
+       "name": "Shatterpoint",
+       "desc": "Shatter bonus +25%.",
+       "mods": [
+        {
+         "type": "shatter_pct",
+         "value": 0.25,
+         "fmt": "pct"
+        }
+       ]
+      },
+      {
+       "id": "fr_snowfall",
+       "name": "Snowfall",
+       "desc": "+3 Mana each turn and +4 Tide.",
+       "mods": [
+        {
+         "type": "resource_regen",
+         "value": 3
+        },
+        {
+         "type": "stat_flat",
+         "value": 4,
+         "stat": "tide"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "pick": "The snow-glass: Holle's Frost (Tide). Chill, Freeze, Shatter."
+  }
+ },
+ "skills": {
+  "shield_bash": {
+   "name": "Shield Bash",
+   "desc": "Slam your shield into the enemy: interrupts a wind-up, and your shield is set: every physical hit against you is blocked for 2 turns.",
+   "target": "enemy",
+   "tags": [
+    "attack"
+   ],
+   "cost": {
+    "resource": 15
+   },
+   "cooldown": 3,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "physical",
+     "weapon": 0.8,
+     "stat": "iron",
+     "scale": 0.6
+    },
+    {
+     "type": "interrupt",
+     "lockout": 1
+    },
+    {
+     "type": "apply_status",
+     "status": "shield_set",
+     "duration": 2,
+     "target": "self"
+    }
+   ],
+   "icon": "shield",
+   "ai": {
+    "self_missing": "shield_set"
+   },
+   "requires": {
+    "offhand": "shield"
+   }
+  },
+  "last_stand": {
+   "name": "Last Stand",
+   "desc": "Dig in: restore 25% of your max HP. Costs no Rage.",
+   "target": "self",
+   "tags": [
+    "defensive"
+   ],
+   "cost": {},
+   "cooldown": 7,
+   "effects": [
+    {
+     "type": "heal",
+     "pct_max_hp": 0.25
+    }
+   ],
+   "icon": "heal",
+   "ai": {
+    "hp_below": 0.4
+   }
+  },
+  "unbroken": {
+   "name": "Unbroken",
+   "desc": "Capstone. For 3 turns every physical hit against you is blocked and 30% of the damage you take is thrown back. Once per fight.",
+   "target": "self",
+   "tags": [
+    "defensive"
+   ],
+   "cost": {},
+   "cooldown": 0,
+   "effects": [
+    {
+     "type": "apply_status",
+     "status": "shield_set",
+     "duration": 3
+    },
+    {
+     "type": "apply_status",
+     "status": "spiked",
+     "duration": 3
+    },
+    {
+     "type": "resource",
+     "amount": 30
+    }
+   ],
+   "icon": "tower",
+   "ai": {
+    "hp_below": 0.7
+   },
+   "once_per_fight": true
+  },
+  "bloodrage": {
+   "name": "Bloodrage",
+   "desc": "Cut your own arm: lose 10% of your max HP, gain 30 Rage and +20% crit chance for 3 turns.",
+   "target": "self",
+   "tags": [
+    "buff"
+   ],
+   "cost": {},
+   "cooldown": 5,
+   "effects": [
+    {
+     "type": "self_damage",
+     "pct": 0.1
+    },
+    {
+     "type": "resource",
+     "amount": 30
+    },
+    {
+     "type": "apply_status",
+     "status": "bloodrage",
+     "duration": 3,
+     "target": "self"
+    }
+   ],
+   "icon": "bleed",
+   "ai": {
+    "self_missing": "bloodrage",
+    "hp_above": 0.35
+   }
+  },
+  "rampage": {
+   "name": "Rampage",
+   "desc": "Four furious axe blows, each at 55% weapon damage.",
+   "target": "enemy",
+   "tags": [
+    "attack"
+   ],
+   "cost": {
+    "resource": 40
+   },
+   "cooldown": 2,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "physical",
+     "weapon": 0.55,
+     "stat": "iron",
+     "scale": 0.3,
+     "hits": 4
+    }
+   ],
+   "icon": "whirl"
+  },
+  "berserkergang": {
+   "name": "Berserkergang",
+   "desc": "Capstone. Go berserk: +40% damage for 3 turns, and every hit you land heals you for 15% of the damage. Once per fight.",
+   "target": "self",
+   "tags": [
+    "buff"
+   ],
+   "cost": {},
+   "cooldown": 0,
+   "effects": [
+    {
+     "type": "apply_status",
+     "status": "berserkergang",
+     "duration": 3,
+     "target": "self"
+    },
+    {
+     "type": "resource",
+     "amount": 40
+    }
+   ],
+   "icon": "skull",
+   "ai": {
+    "self_missing": "berserkergang"
+   },
+   "once_per_fight": true
+  },
+  "aimed_shot": {
+   "name": "Aimed Shot",
+   "desc": "Take careful aim (wind-up), then loose a heavy arrow with +30% crit chance.",
+   "target": "enemy",
+   "tags": [
+    "attack"
+   ],
+   "cost": {
+    "resource": 20
+   },
+   "cooldown": 2,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "physical",
+     "weapon": 2.4,
+     "stat": "weapon",
+     "scale": 1.1,
+     "crit_bonus": 30
+    }
+   ],
+   "icon": "missiles",
+   "wind_up": true
+  },
+  "snare_trap": {
+   "name": "Snare Trap",
+   "desc": "Throw down a snare: the enemy is Snared (-40% damage) for 2 turns and the hound gets its teeth in (bites each turn for 3 turns).",
+   "target": "enemy",
+   "tags": [
+    "attack"
+   ],
+   "cost": {
+    "resource": 15
+   },
+   "cooldown": 4,
+   "effects": [
+    {
+     "type": "apply_status",
+     "status": "snared",
+     "duration": 2
+    },
+    {
+     "type": "apply_status",
+     "status": "hounded",
+     "duration": 3,
+     "base": 4,
+     "stat": "weapon",
+     "scale": 0.45
+    }
+   ],
+   "icon": "claw",
+   "ai": {
+    "target_missing": "snared"
+   }
+  },
+  "freischutz": {
+   "name": "Freischütz",
+   "desc": "Capstone. The marksman's magic bolt: it cannot be blocked and always strikes true (critical). Once per fight.",
+   "target": "enemy",
+   "tags": [
+    "attack"
+   ],
+   "cost": {
+    "resource": 30
+   },
+   "cooldown": 0,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "physical",
+     "weapon": 2.6,
+     "stat": "weapon",
+     "scale": 1.3,
+     "always_crit": true,
+     "unblockable": true
+    }
+   ],
+   "icon": "charge",
+   "once_per_fight": true
+  },
+  "volley": {
+   "name": "Volley",
+   "desc": "Three quick arrows, each at 60% weapon damage.",
+   "target": "enemy",
+   "tags": [
+    "attack"
+   ],
+   "cost": {
+    "resource": 25
+   },
+   "cooldown": 1,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "physical",
+     "weapon": 0.6,
+     "stat": "weapon",
+     "scale": 0.35,
+     "hits": 3
+    }
+   ],
+   "icon": "missiles"
+  },
+  "thunder_verdict": {
+   "name": "Thunder Verdict",
+   "desc": "Spend 3 Holy Power: a thunderclap of holy power on the enemy.",
+   "target": "enemy",
+   "tags": [
+    "attack"
+   ],
+   "cost": {
+    "charges": 3
+   },
+   "cooldown": 0,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "holy",
+     "base": 20,
+     "weapon": 1.8,
+     "stat": "iron",
+     "scale": 1.2
+    }
+   ],
+   "icon": "hammer"
+  },
+  "wings_of_thunder": {
+   "name": "Wings of Thunder",
+   "desc": "Storm-wings of light: +30% damage for 3 turns and 2 Holy Power.",
+   "target": "self",
+   "tags": [
+    "buff"
+   ],
+   "cost": {
+    "resource": 20
+   },
+   "cooldown": 6,
+   "effects": [
+    {
+     "type": "apply_status",
+     "status": "wings_of_thunder",
+     "duration": 3,
+     "target": "self"
+    },
+    {
+     "type": "charges",
+     "amount": 2
+    }
+   ],
+   "icon": "halo",
+   "ai": {
+    "self_missing": "wings_of_thunder"
+   }
+  },
+  "donnerkeil": {
+   "name": "Donnerkeil",
+   "desc": "Capstone. Call down Donar's thunderbolt (wind-up): huge holy damage, and the enemy is Thunderstruck and loses its next turn. Once per fight.",
+   "target": "enemy",
+   "tags": [
+    "attack"
+   ],
+   "cost": {
+    "resource": 30
+   },
+   "cooldown": 0,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "holy",
+     "base": 30,
+     "weapon": 2.2,
+     "stat": "iron",
+     "scale": 1.4
+    },
+    {
+     "type": "apply_status",
+     "status": "thunderstruck",
+     "duration": 1
+    }
+   ],
+   "icon": "holy_bolt",
+   "wind_up": true,
+   "once_per_fight": true
+  },
+  "storm_strike": {
+   "name": "Storm Strike",
+   "desc": "Two quick hammer blows (70% weapon damage each). Grants 1 Holy Power.",
+   "target": "enemy",
+   "tags": [
+    "attack"
+   ],
+   "cost": {
+    "resource": 15
+   },
+   "cooldown": 2,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "physical",
+     "weapon": 0.7,
+     "stat": "iron",
+     "scale": 0.4,
+     "hits": 2
+    },
+    {
+     "type": "charges",
+     "amount": 1
+    }
+   ],
+   "icon": "hammer"
+  },
+  "final_reckoning": {
+   "name": "Final Reckoning",
+   "desc": "Wind up, then a holy blast that leaves the enemy Judged.",
+   "target": "enemy",
+   "tags": [
+    "attack"
+   ],
+   "cost": {
+    "resource": 25
+   },
+   "cooldown": 4,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "holy",
+     "base": 16,
+     "weapon": 1.4,
+     "stat": "iron",
+     "scale": 1.0
+    },
+    {
+     "type": "apply_status",
+     "status": "judged",
+     "duration": 2
+    }
+   ],
+   "icon": "scales",
+   "wind_up": true
+  },
+  "holy_shock": {
+   "name": "Holy Shock",
+   "desc": "A burst of holy light: below 60% HP it heals you, otherwise it strikes the enemy. Grants 1 Holy Power.",
+   "target": "enemy",
+   "tags": [
+    "spell"
+   ],
+   "cost": {
+    "resource": 15
+   },
+   "cooldown": 1,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "holy",
+     "base": 12,
+     "stat": "salt",
+     "scale": 1.0,
+     "when": {
+      "self_hp_at_least": 0.6
+     }
+    },
+    {
+     "type": "heal",
+     "base": 10,
+     "stat": "salt",
+     "scale": 1.2,
+     "target": "self",
+     "when": {
+      "self_hp_below": 0.6
+     }
+    },
+    {
+     "type": "charges",
+     "amount": 1
+    }
+   ],
+   "icon": "holy_bolt"
+  },
+  "lay_on_hands": {
+   "name": "Lay on Hands",
+   "desc": "Restore 60% of your max HP. Once per fight.",
+   "target": "self",
+   "tags": [
+    "heal"
+   ],
+   "cost": {},
+   "cooldown": 0,
+   "effects": [
+    {
+     "type": "heal",
+     "pct_max_hp": 0.6
+    }
+   ],
+   "icon": "heal",
+   "ai": {
+    "hp_below": 0.3
+   },
+   "once_per_fight": true
+  },
+  "dawnlight": {
+   "name": "Dawnlight",
+   "desc": "Capstone. Dawn breaks over you: heal 30% of your max HP, cleanse every debuff and raise a Blessed Ward that absorbs damage. Once per fight.",
+   "target": "self",
+   "tags": [
+    "heal"
+   ],
+   "cost": {},
+   "cooldown": 0,
+   "effects": [
+    {
+     "type": "heal",
+     "pct_max_hp": 0.3
+    },
+    {
+     "type": "cleanse",
+     "what": "debuff"
+    },
+    {
+     "type": "apply_status",
+     "status": "blessed_ward",
+     "duration": 4,
+     "base": 20,
+     "stat": "salt",
+     "scale": 1.5
+    }
+   ],
+   "icon": "sun",
+   "ai": {
+    "hp_below": 0.5
+   },
+   "once_per_fight": true
+  },
+  "cleanse": {
+   "name": "Cleanse",
+   "desc": "Remove every debuff from yourself and heal a little.",
+   "target": "self",
+   "tags": [
+    "heal"
+   ],
+   "cost": {
+    "resource": 15
+   },
+   "cooldown": 3,
+   "effects": [
+    {
+     "type": "cleanse",
+     "what": "debuff"
+    },
+    {
+     "type": "heal",
+     "base": 8,
+     "stat": "salt",
+     "scale": 0.5
+    }
+   ],
+   "icon": "aegis",
+   "ai": {
+    "self_debuffed": true
+   }
+  },
+  "blessed_ward": {
+   "name": "Blessed Ward",
+   "desc": "A shield of light that absorbs damage for 4 turns.",
+   "target": "self",
+   "tags": [
+    "defensive"
+   ],
+   "cost": {
+    "resource": 20
+   },
+   "cooldown": 4,
+   "effects": [
+    {
+     "type": "apply_status",
+     "status": "blessed_ward",
+     "duration": 4,
+     "base": 15,
+     "stat": "salt",
+     "scale": 1.2
+    }
+   ],
+   "icon": "barrier",
+   "ai": {
+    "self_missing": "blessed_ward"
+   }
+  },
+  "smite": {
+   "name": "Smite",
+   "desc": "A bolt of sunlight. Grants 1 Holy Power.",
+   "target": "enemy",
+   "tags": [
+    "spell"
+   ],
+   "cost": {
+    "resource": 15
+   },
+   "cooldown": 0,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "holy",
+     "base": 18,
+     "stat": "flame",
+     "scale": 1.2
+    },
+    {
+     "type": "charges",
+     "amount": 1
+    }
+   ],
+   "icon": "sun"
+  },
+  "searing_light": {
+   "name": "Searing Light",
+   "desc": "Holy light that sears: damage now and Sunburn for 4 turns.",
+   "target": "enemy",
+   "tags": [
+    "spell"
+   ],
+   "cost": {
+    "resource": 20
+   },
+   "cooldown": 2,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "holy",
+     "base": 8,
+     "stat": "flame",
+     "scale": 0.6
+    },
+    {
+     "type": "apply_status",
+     "status": "sun_burn",
+     "duration": 4,
+     "base": 5,
+     "stat": "flame",
+     "scale": 0.45
+    }
+   ],
+   "icon": "flame",
+   "ai": {
+    "target_missing": "sun_burn"
+   }
+  },
+  "sunnas_wrath": {
+   "name": "Sunna's Wrath",
+   "desc": "Capstone. Open the sky (wind-up): a pillar of sunfire that Dazzles the enemy (-25% damage) and leaves it burning. Once per fight.",
+   "target": "enemy",
+   "tags": [
+    "spell"
+   ],
+   "cost": {
+    "resource": 35
+   },
+   "cooldown": 0,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "holy",
+     "base": 30,
+     "stat": "flame",
+     "scale": 1.8
+    },
+    {
+     "type": "apply_status",
+     "status": "dazzled",
+     "duration": 3
+    },
+    {
+     "type": "apply_status",
+     "status": "sun_burn",
+     "duration": 4,
+     "base": 6,
+     "stat": "flame",
+     "scale": 0.5
+    }
+   ],
+   "icon": "burst",
+   "wind_up": true,
+   "once_per_fight": true
+  },
+  "penance": {
+   "name": "Penance",
+   "desc": "Three bolts of light, each at 45% of a Smite. Grants 1 Holy Power.",
+   "target": "enemy",
+   "tags": [
+    "spell"
+   ],
+   "cost": {
+    "resource": 25
+   },
+   "cooldown": 2,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "holy",
+     "base": 7,
+     "stat": "flame",
+     "scale": 0.5,
+     "hits": 3
+    },
+    {
+     "type": "charges",
+     "amount": 1
+    }
+   ],
+   "icon": "missiles"
+  },
+  "sunbeam": {
+   "name": "Sunbeam",
+   "desc": "Wind up a beam of sunlight that deals holy damage and Stuns the enemy.",
+   "target": "enemy",
+   "tags": [
+    "spell"
+   ],
+   "cost": {
+    "resource": 25
+   },
+   "cooldown": 5,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "holy",
+     "base": 14,
+     "stat": "flame",
+     "scale": 1.0
+    },
+    {
+     "type": "apply_status",
+     "status": "stun",
+     "duration": 1
+    }
+   ],
+   "icon": "sun",
+   "wind_up": true
+  },
+  "binding_roots": {
+   "name": "Binding Roots",
+   "desc": "Roots burst from the ground: the enemy is Rooted (loses its next turn) and poisoned by nettles.",
+   "target": "enemy",
+   "tags": [
+    "spell"
+   ],
+   "cost": {
+    "resource": 20
+   },
+   "cooldown": 4,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "magic",
+     "base": 6,
+     "stat": "flame",
+     "scale": 0.4
+    },
+    {
+     "type": "apply_status",
+     "status": "rooted",
+     "duration": 1
+    },
+    {
+     "type": "apply_status",
+     "status": "nettles",
+     "duration": 3,
+     "base": 3,
+     "stat": "flame",
+     "scale": 0.25
+    }
+   ],
+   "icon": "claw",
+   "ai": {
+    "target_missing": "rooted"
+   }
+  },
+  "nettle_sting": {
+   "name": "Nettle Sting",
+   "desc": "A lash of stinging nettles: adds a stack of Nettles (up to 5) and refreshes them.",
+   "target": "enemy",
+   "tags": [
+    "spell"
+   ],
+   "cost": {
+    "resource": 12
+   },
+   "cooldown": 0,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "magic",
+     "base": 5,
+     "stat": "flame",
+     "scale": 0.35
+    },
+    {
+     "type": "apply_status",
+     "status": "nettles",
+     "duration": 4,
+     "base": 3,
+     "stat": "flame",
+     "scale": 0.25
+    }
+   ],
+   "icon": "bleed"
+  },
+  "wildwood": {
+   "name": "Wildwood",
+   "desc": "Capstone. The Wildwood rises: you take 30% less damage for 4 turns, heal 20% of your max HP, and the enemy is drowned in nettles (+3 stacks). Once per fight.",
+   "target": "enemy",
+   "tags": [
+    "spell"
+   ],
+   "cost": {
+    "resource": 30
+   },
+   "cooldown": 0,
+   "effects": [
+    {
+     "type": "apply_status",
+     "status": "wildwood",
+     "duration": 4,
+     "target": "self"
+    },
+    {
+     "type": "heal",
+     "pct_max_hp": 0.2,
+     "target": "self"
+    },
+    {
+     "type": "apply_status",
+     "status": "nettles",
+     "duration": 4,
+     "base": 3,
+     "stat": "flame",
+     "scale": 0.25,
+     "stacks": 3
+    }
+   ],
+   "icon": "heal",
+   "once_per_fight": true
+  },
+  "thornskin": {
+   "name": "Thornskin",
+   "desc": "Grow thorns: for 3 turns, 40% of the direct damage you take is thrown back.",
+   "target": "self",
+   "tags": [
+    "defensive"
+   ],
+   "cost": {
+    "resource": 20
+   },
+   "cooldown": 5,
+   "effects": [
+    {
+     "type": "apply_status",
+     "status": "thornskin",
+     "duration": 3
+    }
+   ],
+   "icon": "claw",
+   "ai": {
+    "self_missing": "thornskin"
+   }
+  },
+  "bark_skin": {
+   "name": "Bark Skin",
+   "desc": "Your skin turns to oak bark: take 35% less damage for 3 turns.",
+   "target": "self",
+   "tags": [
+    "defensive"
+   ],
+   "cost": {
+    "resource": 20
+   },
+   "cooldown": 6,
+   "effects": [
+    {
+     "type": "apply_status",
+     "status": "bark_skin",
+     "duration": 3
+    }
+   ],
+   "icon": "tower",
+   "ai": {
+    "hp_below": 0.6,
+    "self_missing": "bark_skin"
+   }
+  },
+  "mandrake_scream": {
+   "name": "Mandrake Scream",
+   "desc": "Unwrap the root: its scream Stuns the enemy for a turn.",
+   "target": "enemy",
+   "tags": [
+    "spell"
+   ],
+   "cost": {
+    "resource": 25
+   },
+   "cooldown": 5,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "magic",
+     "base": 6,
+     "stat": "flame",
+     "scale": 0.4
+    },
+    {
+     "type": "apply_status",
+     "status": "stun",
+     "duration": 1
+    }
+   ],
+   "icon": "horn",
+   "ai": {
+    "target_missing": "stun"
+   }
+  },
+  "pyroblast": {
+   "name": "Pyroblast",
+   "desc": "Gather a ball of fire the size of a cart-wheel (wind-up), then hurl it: huge fire damage and Burning.",
+   "target": "enemy",
+   "tags": [
+    "spell"
+   ],
+   "cost": {
+    "resource": 35
+   },
+   "cooldown": 2,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "magic",
+     "base": 26,
+     "stat": "flame",
+     "scale": 1.8
+    },
+    {
+     "type": "apply_status",
+     "status": "burn",
+     "duration": 3,
+     "base": 5,
+     "stat": "flame",
+     "scale": 0.35
+    }
+   ],
+   "icon": "flame",
+   "wind_up": true
+  },
+  "combustion": {
+   "name": "Combustion",
+   "desc": "Your blood runs hot: +35% crit chance for 3 turns and 30 Mana back.",
+   "target": "self",
+   "tags": [
+    "buff"
+   ],
+   "cost": {},
+   "cooldown": 6,
+   "effects": [
+    {
+     "type": "apply_status",
+     "status": "combustion",
+     "duration": 3,
+     "target": "self"
+    },
+    {
+     "type": "resource",
+     "amount": 30
+    }
+   ],
+   "icon": "burst",
+   "ai": {
+    "self_missing": "combustion"
+   }
+  },
+  "phoenix_flame": {
+   "name": "Phoenix Flame",
+   "desc": "Capstone. A phoenix of fire tears through the enemy, setting it Burning, and you heal 20% of your max HP. Once per fight.",
+   "target": "enemy",
+   "tags": [
+    "spell"
+   ],
+   "cost": {
+    "resource": 30
+   },
+   "cooldown": 0,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "magic",
+     "base": 28,
+     "stat": "flame",
+     "scale": 1.8,
+     "crit_bonus": 20
+    },
+    {
+     "type": "apply_status",
+     "status": "burn",
+     "duration": 4,
+     "base": 6,
+     "stat": "flame",
+     "scale": 0.4
+    },
+    {
+     "type": "heal",
+     "pct_max_hp": 0.2,
+     "target": "self"
+    }
+   ],
+   "icon": "flame",
+   "once_per_fight": true
+  },
+  "living_ember": {
+   "name": "Living Ember",
+   "desc": "Release a living ember: the enemy Burns for 4 turns.",
+   "target": "enemy",
+   "tags": [
+    "spell"
+   ],
+   "cost": {
+    "resource": 15
+   },
+   "cooldown": 3,
+   "effects": [
+    {
+     "type": "apply_status",
+     "status": "burn",
+     "duration": 4,
+     "base": 7,
+     "stat": "flame",
+     "scale": 0.45
+    }
+   ],
+   "icon": "burst",
+   "ai": {
+    "target_missing": "burn"
+   }
+  },
+  "frost_nova": {
+   "name": "Frost Nova",
+   "desc": "A ring of frost: the enemy is Frozen and loses its next turn.",
+   "target": "enemy",
+   "tags": [
+    "spell"
+   ],
+   "cost": {
+    "resource": 20
+   },
+   "cooldown": 4,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "magic",
+     "base": 6,
+     "stat": "flame",
+     "scale": 0.4
+    },
+    {
+     "type": "apply_status",
+     "status": "frozen",
+     "duration": 1
+    }
+   ],
+   "icon": "snow",
+   "ai": {
+    "target_missing": "frozen"
+   }
+  },
+  "ice_lance": {
+   "name": "Ice Lance",
+   "desc": "A quick lance of ice: cheap, and it deals triple damage to Frozen targets.",
+   "target": "enemy",
+   "tags": [
+    "spell"
+   ],
+   "cost": {
+    "resource": 10
+   },
+   "cooldown": 0,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "magic",
+     "base": 7,
+     "stat": "flame",
+     "scale": 0.5,
+     "bonus_vs": {
+      "statuses": [
+       "frozen"
+      ],
+      "pct": 2.0
+     }
+    }
+   ],
+   "icon": "ice"
+  },
+  "absolute_zero": {
+   "name": "Absolute Zero",
+   "desc": "Capstone. The air itself freezes: heavy frost damage, and the enemy is Frozen for 2 turns. Once per fight.",
+   "target": "enemy",
+   "tags": [
+    "spell"
+   ],
+   "cost": {
+    "resource": 35
+   },
+   "cooldown": 0,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "magic",
+     "base": 24,
+     "stat": "flame",
+     "scale": 1.6
+    },
+    {
+     "type": "apply_status",
+     "status": "frozen",
+     "duration": 2
+    }
+   ],
+   "icon": "snow",
+   "once_per_fight": true
+  },
+  "frozen_orb": {
+   "name": "Frozen Orb",
+   "desc": "A rolling orb of frost: three hits that Chill the enemy.",
+   "target": "enemy",
+   "tags": [
+    "spell"
+   ],
+   "cost": {
+    "resource": 30
+   },
+   "cooldown": 3,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "magic",
+     "base": 5,
+     "stat": "flame",
+     "scale": 0.35,
+     "hits": 3
+    },
+    {
+     "type": "apply_status",
+     "status": "chill",
+     "duration": 3,
+     "stacks": 2
+    }
+   ],
+   "icon": "barrier"
+  },
+  "glacial_spike": {
+   "name": "Glacial Spike",
+   "desc": "Wind up a great spike of ice: heavy damage, always critical against Chilled or Frozen targets.",
+   "target": "enemy",
+   "tags": [
+    "spell"
+   ],
+   "cost": {
+    "resource": 30
+   },
+   "cooldown": 3,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "magic",
+     "base": 22,
+     "stat": "flame",
+     "scale": 1.4,
+     "crit_if_target_status": [
+      "chill",
+      "frozen"
+     ]
+    }
+   ],
+   "icon": "ice",
+   "wind_up": true
+  },
+  "icy_veins": {
+   "name": "Icy Veins",
+   "desc": "Ice in your veins: +25% damage for 3 turns and 30 Mana back.",
+   "target": "self",
+   "tags": [
+    "buff"
+   ],
+   "cost": {},
+   "cooldown": 6,
+   "effects": [
+    {
+     "type": "apply_status",
+     "status": "icy_veins",
+     "duration": 3
+    },
+    {
+     "type": "resource",
+     "amount": 30
+    }
+   ],
+   "icon": "mana",
+   "ai": {
+    "self_missing": "icy_veins"
+   }
+  }
+ },
+ "statuses": {
+  "shield_set": {
+   "name": "Shield Set",
+   "kind": "guaranteed_block",
+   "debuff": false,
+   "stacking": "refresh",
+   "desc": "Every physical hit is blocked."
+  },
+  "spiked": {
+   "name": "Spiked Rim",
+   "kind": "reflect",
+   "debuff": false,
+   "stacking": "refresh",
+   "pct": 0.3,
+   "desc": "Reflects 30% of direct damage taken."
+  },
+  "thornskin": {
+   "name": "Thornskin",
+   "kind": "reflect",
+   "debuff": false,
+   "stacking": "refresh",
+   "pct": 0.4,
+   "desc": "Reflects 40% of direct damage taken."
+  },
+  "bloodrage": {
+   "name": "Bloodrage",
+   "kind": "crit_mod",
+   "debuff": false,
+   "stacking": "refresh",
+   "crit": 20,
+   "desc": "+20% critical strike chance."
+  },
+  "berserkergang": {
+   "name": "Berserkergang",
+   "kind": "damage_dealt_mod",
+   "debuff": false,
+   "stacking": "refresh",
+   "pct": 0.4,
+   "lifesteal": 0.15,
+   "desc": "+40% damage dealt; hits heal you for 15% of the damage."
+  },
+  "snared": {
+   "name": "Snared",
+   "kind": "damage_dealt_mod",
+   "debuff": true,
+   "stacking": "refresh",
+   "pct": -0.4,
+   "desc": "Deals 40% less damage."
+  },
+  "hounded": {
+   "name": "Hound",
+   "kind": "dot",
+   "debuff": true,
+   "stacking": "refresh",
+   "damage_kind": "physical",
+   "desc": "A hunting hound bites each turn."
+  },
+  "wings_of_thunder": {
+   "name": "Wings of Thunder",
+   "kind": "damage_dealt_mod",
+   "debuff": false,
+   "stacking": "refresh",
+   "pct": 0.3,
+   "desc": "+30% damage dealt."
+  },
+  "thunderstruck": {
+   "name": "Thunderstruck",
+   "kind": "skip",
+   "debuff": true,
+   "stacking": "refresh",
+   "desc": "Loses the turn."
+  },
+  "blessed_ward": {
+   "name": "Blessed Ward",
+   "kind": "absorb",
+   "debuff": false,
+   "stacking": "refresh",
+   "desc": "Absorbs damage."
+  },
+  "sun_burn": {
+   "name": "Sunburn",
+   "kind": "dot",
+   "debuff": true,
+   "stacking": "refresh",
+   "damage_kind": "holy",
+   "desc": "Holy fire burns each turn."
+  },
+  "dazzled": {
+   "name": "Dazzled",
+   "kind": "damage_dealt_mod",
+   "debuff": true,
+   "stacking": "refresh",
+   "pct": -0.25,
+   "desc": "Deals 25% less damage."
+  },
+  "rooted": {
+   "name": "Rooted",
+   "kind": "skip",
+   "debuff": true,
+   "stacking": "refresh",
+   "desc": "Held fast by roots: loses the turn."
+  },
+  "nettles": {
+   "name": "Nettles",
+   "kind": "dot",
+   "debuff": true,
+   "stacking": "stack",
+   "damage_kind": "magic",
+   "max_stacks": 5,
+   "desc": "Stinging nettle poison, stacks up to 5 times."
+  },
+  "bark_skin": {
+   "name": "Bark Skin",
+   "kind": "damage_taken_mod",
+   "debuff": false,
+   "stacking": "refresh",
+   "pct": -0.35,
+   "desc": "Takes 35% less damage."
+  },
+  "combustion": {
+   "name": "Combustion",
+   "kind": "crit_mod",
+   "debuff": false,
+   "stacking": "refresh",
+   "crit": 35,
+   "desc": "+35% critical strike chance."
+  },
+  "icy_veins": {
+   "name": "Icy Veins",
+   "kind": "damage_dealt_mod",
+   "debuff": false,
+   "stacking": "refresh",
+   "pct": 0.25,
+   "desc": "+25% damage dealt."
+  },
+  "wildwood": {
+   "name": "Wildwood",
+   "kind": "damage_taken_mod",
+   "debuff": false,
+   "stacking": "refresh",
+   "pct": -0.3,
+   "desc": "Takes 30% less damage."
+  }
+ },
+ "items": {
+  "linden_shield": {
+   "name": "Linden Round Shield",
+   "slot": "off_hand",
+   "type": "shield",
+   "rarity": "rare",
+   "level": 4,
+   "classes": [
+    "warrior"
+   ],
+   "spec": "shieldwall",
+   "color": "#9a6a3a",
+   "desc": "Lime-wood boards under a rawhide face, the kind a shield-wall locks together. Light, and it bites back.",
+   "armor": 26,
+   "stats": {
+    "block": 7,
+    "salt": 3,
+    "max_hp": 20
+   }
+  },
+  "bearded_axe": {
+   "name": "Bearded Axe",
+   "slot": "main_hand",
+   "type": "axe",
+   "rarity": "rare",
+   "level": 4,
+   "classes": [
+    "warrior"
+   ],
+   "spec": "berserker",
+   "color": "#b8bec6",
+   "desc": "A long-hafted axe with a hooked beard. Swung two-handed, it is all edge.",
+   "damage": 19,
+   "scaling": "iron",
+   "two_handed": true,
+   "stats": {
+    "flame": 3,
+    "crit": 4
+   }
+  },
+  "hunting_bow": {
+   "name": "Yew Hunting Bow",
+   "slot": "main_hand",
+   "type": "bow",
+   "rarity": "rare",
+   "level": 4,
+   "classes": [
+    "warrior"
+   ],
+   "spec": "hunter",
+   "color": "#7a5530",
+   "desc": "A forester's yew bow and a quiver of grey-goose arrows. Draws Tide: quick hands and a steady eye.",
+   "damage": 16,
+   "scaling": "tide",
+   "two_handed": true,
+   "stats": {
+    "tide": 5,
+    "crit": 2
+   }
+  },
+  "donars_hammer": {
+   "name": "Donar's Hammer",
+   "slot": "main_hand",
+   "type": "warhammer",
+   "rarity": "rare",
+   "level": 4,
+   "classes": [
+    "paladin"
+   ],
+   "spec": "donar",
+   "color": "#c8a24a",
+   "desc": "A two-handed warhammer with a thunder-wheel on the head, from the shrine of the old storm god at the Abbey wall.",
+   "damage": 22,
+   "scaling": "iron",
+   "two_handed": true,
+   "stats": {
+    "iron": 4,
+    "crit": 2
+   }
+  },
+  "wendels_reliquary": {
+   "name": "Saint Wendel's Reliquary",
+   "slot": "trinket",
+   "type": "trinket",
+   "rarity": "rare",
+   "level": 4,
+   "classes": [
+    "paladin"
+   ],
+   "spec": "hospitaller",
+   "color": "#e0c080",
+   "desc": "A silver box no bigger than a fist, holding a splinter of the Saint's crook. It is warm on cold nights.",
+   "stats": {
+    "salt": 5,
+    "max_hp": 30,
+    "resource_regen": 2
+   }
+  },
+  "sunna_censer": {
+   "name": "Sunna's Censer",
+   "slot": "off_hand",
+   "type": "censer",
+   "rarity": "rare",
+   "level": 4,
+   "classes": [
+    "paladin"
+   ],
+   "spec": "sunpriest",
+   "color": "#d8a040",
+   "desc": "A brass censer on a chain, pierced with suns. The smoke smells of resin and summer, and it glows when you pray.",
+   "ward": 10,
+   "stats": {
+    "flame": 8,
+    "resource_max": 20
+   }
+  },
+  "mandrake_root": {
+   "name": "Mandrake Root",
+   "slot": "off_hand",
+   "type": "root",
+   "rarity": "rare",
+   "level": 4,
+   "classes": [
+    "mage"
+   ],
+   "spec": "rootwitch",
+   "color": "#8a6a4a",
+   "desc": "An Alraune, dug at midnight under a gallows-oak, swaddled in red cloth. It is shaped like a little man, and it mutters.",
+   "stats": {
+    "salt": 4,
+    "flame": 4,
+    "max_hp": 20
+   }
+  },
+  "ember_brazier": {
+   "name": "Ember Brazier",
+   "slot": "off_hand",
+   "type": "brazier",
+   "rarity": "rare",
+   "level": 4,
+   "classes": [
+    "mage"
+   ],
+   "spec": "hearthfire",
+   "color": "#e06a2a",
+   "desc": "A little iron brazier on a chain, its coals lit from the Abbey's Easter fire. They have not gone out since.",
+   "stats": {
+    "flame": 7,
+    "crit": 4
+   }
+  },
+  "holle_snowglass": {
+   "name": "Frau Holle's Snow-glass",
+   "slot": "off_hand",
+   "type": "snowglass",
+   "rarity": "rare",
+   "level": 4,
+   "classes": [
+    "mage"
+   ],
+   "spec": "frost",
+   "color": "#bfe6f5",
+   "desc": "A ball of clear ice that never melts. Shake it and snow falls inside - and, some say, outside as well.",
+   "stats": {
+    "flame": 5,
+    "tide": 4,
+    "resource_regen": 2
+   }
+  }
+ }
+}

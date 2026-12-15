@@ -115,6 +115,11 @@ func _on_reset_talents() -> void:
 	refresh()
 
 
+func _on_pick_spec(row_level: int, option_id: String) -> void:
+	c.pick_spec_option(row_level, option_id)
+	refresh()
+
+
 func _on_learn(node_id: String) -> void:
 	c.learn_talent(node_id)
 	refresh()
@@ -276,7 +281,7 @@ func _build_character() -> Control:
 # --------------------------------------------------------------------------- Talents
 
 func _build_talents() -> Control:
-	return CharacterViews.talents(c, _on_learn, _on_reset_talents)
+	return CharacterViews.talents(c, _on_learn, _on_reset_talents, _on_pick_spec)
 
 
 # --------------------------------------------------------------------------- Equipment

@@ -278,9 +278,22 @@ func _show_choice(step: Dictionary) -> void:
 	_set_reader("[i]%s[/i]", step.get("prompt", ""))
 	_box_text.visible_ratio = 1.0
 	_clear_buttons()
-	var opts: Array = step.get("options", [])
+	var opts: Array = c.visible_options(step)
 	for i in opts.size():
-		_buttons.add_child(UiKit.button(Deutsch.weave(c, opts[i]["text"], false), _choose.bind(i)))
+		var btn := UiKit.button(Deutsch.weave(c, opts[i]["text"], false), _choose.bind(i))
+		if opts[i].has("set_spec"):
+			btn.tooltip_text = _spec_tip(opts[i]["set_spec"])
+		_buttons.add_child(btn)
+
+
+## Hover text for a specialisation option: what it is, its signature skill and its mastery.
+func _spec_tip(sid: String) -> String:
+	var db := GameDB.get_db()
+	var sp := db.get_spec(sid)
+	var sig := db.get_skill(sp.get("skills", [{}])[0].get("id", ""))
+	var ms: Dictionary = sp.get("mastery", {})
+	return "%s\n\nSignature, at once: %s - %s\nMastery: %s - %s" % [sp.get("desc", ""), sig.get("name", ""), sig.get("desc", ""),
+		ms.get("name", ""), CharacterData.format_mastery(sp, maxi(c.level, CharacterData.SPEC_LEVEL))]
 
 
 func _choose(i: int) -> void:

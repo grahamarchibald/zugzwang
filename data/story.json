@@ -737,6 +737,221 @@
        "branch": "B"
       },
       {
+       "id": "q_kit",
+       "name": "The Second Piece",
+       "level": 5,
+       "requires": [
+        "q_jory"
+       ],
+       "giver": "benet",
+       "summary": "Prior Benedikt has heard about Two-Knife Jörg, and he has something else for you in the armoury.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "benet",
+           "text": "Two-Knife Jörg! Hagen's men were singing about it in the yard. Badly, but with feeling."
+          },
+          {
+           "speaker": "benet",
+           "text": "You've carried that {class}'s kit long enough to know what it is. Now it is time to choose what you will be with it."
+          },
+          {
+           "speaker": "narrator",
+           "text": "Behind the armoury is a second room, colder, smelling of oil and old incense. Three things wait on the table: a round shield of linden wood, a bearded axe and a hunting bow of yew.",
+           "if_class": [
+            "warrior"
+           ]
+          },
+          {
+           "speaker": "narrator",
+           "text": "Behind the armoury is a second room, colder, smelling of oil and old incense. Three things wait on the table: a warhammer with a thunder-wheel on its head, a small silver reliquary and a brass censer pierced with suns.",
+           "if_class": [
+            "paladin"
+           ]
+          },
+          {
+           "speaker": "narrator",
+           "text": "Behind the armoury is a second room, colder, smelling of oil and old incense. Three things wait on the table: a mandrake root wrapped in red cloth, a little iron brazier of glowing coals and a ball of ice that never melts.",
+           "if_class": [
+            "mage"
+           ]
+          },
+          {
+           "speaker": "benet",
+           "text": "The first piece taught you how to fight. The second will decide how you win. Take your time - but only one."
+          }
+         ]
+        },
+        {
+         "type": "choice",
+         "prompt": "Which piece do you take? It brings a new skill at once, more as you grow, and a talent row to choose from at levels 6, 8 and 10.",
+         "options": [
+          {
+           "text": "The linden shield: Shieldwall (Salt). Block, bash, outlast.",
+           "if_class": [
+            "warrior"
+           ],
+           "set_spec": "shieldwall",
+           "lines": [
+            {
+             "speaker": "narrator",
+             "text": "You set the linden shield on your arm. It is lighter than the old one, and the rawhide face is scarred from someone else's war."
+            },
+            {
+             "speaker": "benet",
+             "text": "A shield-wall of one. Let them come to you, {name}, and let them break."
+            }
+           ]
+          },
+          {
+           "text": "The bearded axe: Berserker (Flame). Pain into power.",
+           "if_class": [
+            "warrior"
+           ],
+           "set_spec": "berserker",
+           "lines": [
+            {
+             "speaker": "narrator",
+             "text": "The axe's beard hooks the light. When you lift it in both hands, something hot climbs up your neck."
+            },
+            {
+             "speaker": "benet",
+             "text": "The old berserkers wore wolf-coats and bit their shields. Keep your teeth to yourself, please."
+            }
+           ]
+          },
+          {
+           "text": "The yew bow: Hunter (Tide). Strike first, from range.",
+           "if_class": [
+            "warrior"
+           ],
+           "set_spec": "hunter",
+           "lines": [
+            {
+             "speaker": "narrator",
+             "text": "The yew bow bends easily for you. Somewhere outside, a hound barks as if it knows."
+            },
+            {
+             "speaker": "benet",
+             "text": "A Jäger. Brother Anselm's dog has already decided it is yours. Feed it, and it will follow you anywhere."
+            }
+           ]
+          },
+          {
+           "text": "Donar's hammer: Donar's Hammer (Iron). Holy thunder, two-handed.",
+           "if_class": [
+            "paladin"
+           ],
+           "set_spec": "donar",
+           "lines": [
+            {
+             "speaker": "narrator",
+             "text": "You lift the warhammer in both hands. Far out over the sea, thunder answers."
+            },
+            {
+             "speaker": "benet",
+             "text": "Donar's hammer, carried for the Saint. The old god and the new have worked side by side on this cliff for a long time."
+            }
+           ]
+          },
+          {
+           "text": "The reliquary: Hospitaller (Salt). Mend, shield, outlast.",
+           "if_class": [
+            "paladin"
+           ],
+           "set_spec": "hospitaller",
+           "lines": [
+            {
+             "speaker": "narrator",
+             "text": "The reliquary is warm in your palm. Your bruises from the wood stop aching."
+            },
+            {
+             "speaker": "benet",
+             "text": "Saint Wendel's own. He was a shepherd before he was a saint - mind your flock, {name}, and that includes yourself."
+            }
+           ]
+          },
+          {
+           "text": "The censer: Sun-priest (Flame). Holy fire from range.",
+           "if_class": [
+            "paladin"
+           ],
+           "set_spec": "sunpriest",
+           "lines": [
+            {
+             "speaker": "narrator",
+             "text": "You swing the censer once. The smoke catches the light and glows like a summer morning."
+            },
+            {
+             "speaker": "benet",
+             "text": "Sunna's voice. The farmers will ask you to bless their fields. Say yes - it costs you nothing."
+            }
+           ]
+          },
+          {
+           "text": "The mandrake root: Root-witch (Salt). Roots, nettles, bark.",
+           "if_class": [
+            "mage"
+           ],
+           "set_spec": "rootwitch",
+           "lines": [
+            {
+             "speaker": "narrator",
+             "text": "You unwrap a corner of the red cloth. The little root-man opens one eye, mutters, and goes back to sleep."
+            },
+            {
+             "speaker": "benet",
+             "text": "A Moosweib - a moss-wife. Sister Walburga will want to talk herbs with you. Don't let the root scream indoors."
+            }
+           ]
+          },
+          {
+           "text": "The ember brazier: Hearthfire (Flame). Burst fire.",
+           "if_class": [
+            "mage"
+           ],
+           "set_spec": "hearthfire",
+           "lines": [
+            {
+             "speaker": "narrator",
+             "text": "The brazier's coals brighten as you take the chain, and the room is suddenly very warm."
+            },
+            {
+             "speaker": "benet",
+             "text": "The Easter fire, still burning. Please keep it away from the library."
+            }
+           ]
+          },
+          {
+           "text": "The snow-glass: Holle's Frost (Tide). Chill, Freeze, Shatter.",
+           "if_class": [
+            "mage"
+           ],
+           "set_spec": "frost",
+           "lines": [
+            {
+             "speaker": "narrator",
+             "text": "You shake the snow-glass. Snow whirls inside it - and a few flakes drift down from the ceiling."
+            },
+            {
+             "speaker": "benet",
+             "text": "Frau Holle's glass. When she shakes out her pillows, it snows on the world. Now you can, too."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 120,
+         "credits": 10,
+         "spec_kit": true
+        }
+       ]
+      },
+      {
        "id": "q_feud",
        "name": "Two Farms, One Fence",
        "level": 5,

@@ -24,6 +24,9 @@ var world_start: Dictionary = {"map": "abbey_yard", "at": [560, 720]}
 var areas: Dictionary = {}
 ## German reader mode: words, lines and buttons (data/german.json, written by tools/build_german.py).
 var german: Dictionary = {}
+## Specialisations (data/specs.json, written by tools/build_specs.py): spec id -> spec dict. Their skills, statuses
+## and kit items are merged into the tables above.
+var specs: Dictionary = {}
 
 
 static func get_db() -> GameDB:
@@ -58,6 +61,16 @@ func load_all(dir: String) -> void:
 				q["chapter_id"] = chapter["id"]
 				_quest_index[q["id"]] = q
 				quests.append(q)
+	var sp: Variant = _load_json(dir + "/specs.json")
+	if sp is Dictionary:
+		for pair: Array in [["skills", skills], ["statuses", statuses], ["items", items], ["specs", specs]]:
+			var src: Dictionary = (sp as Dictionary).get(pair[0], {})
+			var into: Dictionary = pair[1]
+			for key in src.keys():
+				if into.has(key):
+					push_error("specs.json %s '%s' clashes with an existing one" % [pair[0], key])
+				into[key] = src[key]
+				into[key]["id"] = key
 	var de: Variant = _load_json(dir + "/german.json")
 	german = de if de is Dictionary else {}
 	var mp: Variant = _load_json(dir + "/maps.json")
@@ -87,6 +100,19 @@ func get_enemy(id: String) -> Dictionary:
 
 func get_class_def(id: String) -> Dictionary:
 	return _lookup(classes, id, "class")
+
+
+func get_spec(id: String) -> Dictionary:
+	return _lookup(specs, id, "spec")
+
+
+## The three specs of a class, in data order.
+func specs_for(class_id: String) -> Array:
+	var out: Array = []
+	for sid in specs.keys():
+		if specs[sid].get("class", "") == class_id:
+			out.append(specs[sid])
+	return out
 
 
 func get_quest(id: String) -> Dictionary:

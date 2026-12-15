@@ -3,7 +3,7 @@ extends RefCounted
 ## A reasonable "average player" policy for the balance simulator (and a future auto-battle option).
 
 
-const INTERRUPTS := ["pummel", "rebuke", "counterspell", "hammer_of_justice"]
+const INTERRUPTS := ["pummel", "rebuke", "counterspell", "hammer_of_justice", "shield_bash"]
 const DEFENSIVES := ["shield_wall", "divine_protection", "ice_block", "frost_barrier"]
 
 
@@ -46,6 +46,12 @@ static func choose(engine: BattleEngine, actor: Fighter) -> String:
 				return sid
 	if actor.class_id == "mage" and hp < 0.75 and usable.call("frost_barrier") and not actor.has_status("frost_barrier"):
 		return "frost_barrier"
+
+	# 3a. Spec skills say when they are worth it (skills.json "ai": hp_below, hp_above, self_missing, target_missing,
+	# self_debuffed); heals with a "when" (Holy Shock) are used once they would heal and we are hurt.
+	var hinted := _hinted(engine, actor, target, usable)
+	if hinted != "":
+		return hinted
 
 	# 3b. A proc is up: spend it (Divine Purpose only when a heal is useful).
 	for sid in actor.action_ids():
@@ -101,3 +107,29 @@ static func _defensive(actor: Fighter, usable: Callable) -> String:
 			return sid
 	return ""
 
+
+
+static func _hinted(engine: BattleEngine, actor: Fighter, target: Fighter, usable: Callable) -> String:
+	var db := GameDB.get_db()
+	for sid in actor.action_ids():
+		var sk := db.get_skill(sid)
+		if not usable.call(sid):
+			continue
+		var ai: Dictionary = sk.get("ai", {})
+		if ai.is_empty():
+			if actor.hp_frac() < 0.5 and sk.get("effects", []).any(func(e): return e.get("type", "") == "heal" \
+					and e.has("when") and engine.effect_applies(actor, e)):
+				return sid
+			continue
+		if ai.has("hp_below") and actor.hp_frac() >= float(ai["hp_below"]):
+			continue
+		if ai.has("hp_above") and actor.hp_frac() <= float(ai["hp_above"]):
+			continue
+		if ai.has("self_missing") and actor.has_status(ai["self_missing"]):
+			continue
+		if ai.has("target_missing") and (target == null or target.has_status(ai["target_missing"])):
+			continue
+		if ai.get("self_debuffed", false) and not actor.statuses.any(func(st): return db.get_status(st["id"]).get("debuff", false)):
+			continue
+		return sid
+	return ""
