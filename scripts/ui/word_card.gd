@@ -11,6 +11,7 @@ var c: CharacterData
 var on_change: Callable
 var _box: VBoxContainer
 var _hover := ""   # the word link under the mouse, for right-clicks
+static var _voice: Variant = null   # the German voice, looked up once
 
 
 static func attach(rtl: RichTextLabel, p_c: CharacterData, p_on_change: Callable = Callable()) -> WordCard:
@@ -30,10 +31,13 @@ static func attach(rtl: RichTextLabel, p_c: CharacterData, p_on_change: Callable
 
 ## A German voice for "Hear it", or "" when the computer has none.
 static func german_voice() -> String:
-	if not ProjectSettings.get_setting("audio/general/text_to_speech", false):
-		return ""
-	var voices := DisplayServer.tts_get_voices_for_language("de")
-	return voices[0] if voices.size() > 0 else ""
+	if _voice == null:
+		_voice = ""
+		if ProjectSettings.get_setting("audio/general/text_to_speech", false) and DisplayServer.get_name() != "headless":
+			var voices := DisplayServer.tts_get_voices_for_language("de")
+			if voices.size() > 0:
+				_voice = voices[0]
+	return _voice
 
 
 func _init() -> void:
