@@ -171,3 +171,64 @@ func test_settings_saved() -> void:
 	var old := c.to_dict()
 	old.erase("german")
 	check_eq(CharacterData.from_dict(old).german["level"], 1, "older saves start at A1")
+
+
+func test_battle_log_counts_once_per_fight() -> void:
+	var c := _c(1)
+	var once := {}
+	Deutsch.weave(c, "Round 1. You use Strike: 9 damage.", true, true, false, once)
+	Deutsch.weave(c, "Round 2. You use Strike: 7 damage.", true, true, false, once)
+	var strike: Dictionary = Deutsch.word_index().values().filter(func(e): return e["de"] == "Schlag")[0]
+	check_eq(int(c.de_seen.get(Deutsch.key(strike), 0)), 1, "Strike counted once in a fight")
+	check(once.has(Deutsch.key(strike)), "the fight remembers the word")
+
+
+func test_combat_names_are_one_name() -> void:
+	var c := _c(1, 4)
+	check_eq(Deutsch.weave(c, "Strike", false), "Schlag", "a skill name is woven whole")
+	check_eq(Deutsch.weave(c, "You use Health Potion.", false).contains("Heiltrank"), true, "potion name")
+	check(not Deutsch.weave(c, "a strike of luck", false).contains("Schlag"), "names match only with their capitals")
+
+
+func test_practice_round() -> void:
+	var c := _c(1, 9)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	check(Deutsch.practice_round(c, 5, rng).is_empty(), "nothing to practise before meeting words")
+	Deutsch.weave(c, "Something is in the cellar, and it bites. You use Strike.", true, true)
+	var strike_key := ""
+	for k in c.de_seen:
+		if String(k).begins_with("Schlag|"):
+			strike_key = k
+	var round := Deutsch.practice_round(c, 5, rng, [strike_key])
+	check(round.size() >= 2, "met words make a round")
+	check_eq(round[0]["key"], strike_key, "words from the fight come first")
+	for q: Dictionary in round:
+		check_eq(q["options"].size(), 4, "four meanings")
+		check_eq(q["options"][q["answer"]], q["entry"]["gloss"], "the answer is the word's meaning")
+		var uniq := {}
+		for o in q["options"]:
+			uniq[o] = true
+		check_eq(uniq.size(), 4, "no repeated meanings")
+
+
+func test_practice_answers_move_words() -> void:
+	var c := _c(0, 9)
+	var index := Deutsch.word_index()
+	var keller: Dictionary = index.values().filter(func(e): return e["de"] == "Keller")[0]
+	var k := Deutsch.key(keller)
+	c.de_seen[k] = 1
+	Deutsch.practice_answer(c, keller, true)
+	check_eq(int(c.de_seen[k]), 1 + Deutsch.PRACTICE_RIGHT, "right answer: extra sightings")
+	c.de_seen[k] = Deutsch.KNOWN_SIGHTINGS + 5
+	check_eq(Deutsch.status(c, keller), "known", "known by sightings")
+	Deutsch.practice_answer(c, keller, false)
+	check_eq(Deutsch.status(c, keller), "learning", "wrong answer: back to learning")
+	var und: Dictionary = index.values().filter(func(e): return e["de"] == "und")[0]
+	c.german["level"] = 1
+	check_eq(Deutsch.status(c, und), "known", "common word starts known")
+	Deutsch.practice_answer(c, und, false)
+	check_eq(Deutsch.status(c, und), "learning", "missing a common word marks it learning")
+	Deutsch.set_status(c, keller, "known")
+	Deutsch.practice_answer(c, keller, false)
+	check_eq(Deutsch.status(c, keller), "known", "the player's own mark wins")

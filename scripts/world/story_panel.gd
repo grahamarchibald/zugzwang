@@ -253,7 +253,7 @@ func _show_battle_intro(step: Dictionary) -> void:
 	var enemy := GameDB.get_db().get_enemy(step["enemy"])
 	_set_portrait("narrator")
 	var lvl := int(step.get("level", enemy.get("level", 1)))
-	_box_name.text = "%s  ·  Level %d%s" % [enemy.get("name", "?"), lvl, "  ·  Boss" if enemy.get("boss", false) else ""]
+	_box_name.text = "%s  ·  Level %d%s" % [Deutsch.weave(c, String(enemy.get("name", "?")), false), lvl, "  ·  Boss" if enemy.get("boss", false) else ""]
 	_box_name.add_theme_color_override("font_color", UiKit.BAD)
 	var warn := ""
 	if lvl > c.level:

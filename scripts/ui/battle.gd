@@ -145,7 +145,7 @@ func _build_ui() -> void:
 	mid_v.add_child(banner)
 	var bv := UiKit.vbox(-6)
 	banner.add_child(bv)
-	var round_word := UiKit.label("ROUND", 13, DIM)
+	var round_word := UiKit.label(Deutsch.ui(Game.character, "Round").to_upper(), 13, DIM)
 	round_word.add_theme_font_override("font", UiKit.font("title"))
 	round_word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bv.add_child(round_word)
@@ -221,6 +221,8 @@ func _build_ui() -> void:
 	_log = RichTextLabel.new()
 	_log.bbcode_enabled = true
 	_log.scroll_following = true
+	if Game.character != null:
+		WordCard.attach(_log, Game.character)
 	_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_log.add_theme_color_override("default_color", LIGHT)
 	for k in ["normal_font_size", "bold_font_size", "italics_font_size"]:
@@ -238,7 +240,7 @@ func _build_ui() -> void:
 	side.custom_minimum_size.x = 132
 	bar_row.add_child(side)
 	for pair in [["Spellbook (K)", _toggle_spellbook], ["Character (T)", _toggle_sheet], ["Speed: 1x", _cycle_speed], ["Flee", _flee]]:
-		var b := UiKit.button(pair[0], pair[1], 132)
+		var b := UiKit.button(Deutsch.ui(Game.character, pair[0]), pair[1], 132)
 		b.custom_minimum_size.y = 37
 		b.add_theme_font_size_override("font_size", 15)
 		side.add_child(b)
@@ -290,7 +292,7 @@ func _make_panel(f: Fighter) -> Control:
 	var head := UiKit.hbox(8)
 	v.add_child(head)
 	var name_col := f.color.lightened(0.45) if f.is_player else (Color(DEBUFF_COL) if f.is_boss else LIGHT)
-	var name_l := UiKit.label(f.display_name, 19, name_col)
+	var name_l := UiKit.label(_de(f.display_name), 19, name_col)
 	name_l.add_theme_font_override("font", UiKit.font("title"))
 	name_l.clip_text = true
 	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -436,7 +438,7 @@ func _make_action_button(sid: String, i: int, big: bool) -> Button:
 	icon.position = Vector2((side - icon_px) / 2.0, 22.0 if big else 15.0)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(icon)
-	var skill_name: String = GameDB.get_db().get_skill(sid).get("name", sid)
+	var skill_name: String = _de(GameDB.get_db().get_skill(sid).get("name", sid))
 	# One line under the icon, shrunk until it fits the square.
 	var fsz := 20 if big else 12
 	while fsz > 8 and UiKit.font("body").get_string_size(skill_name, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x > side - 8:
@@ -491,10 +493,10 @@ func _update_turn() -> void:
 	if engine.over or engine.awaiting == null:
 		_turn_label.text = ""
 	elif engine.awaiting == player:
-		_turn_label.text = "Your turn"
+		_turn_label.text = Deutsch.ui(Game.character, "Your turn")
 		_turn_label.add_theme_color_override("font_color", UiKit.GOLD)
 	else:
-		_turn_label.text = "%s's turn" % engine.awaiting.display_name
+		_turn_label.text = "%s's turn" % _de(engine.awaiting.display_name)
 		_turn_label.add_theme_color_override("font_color", Color(DEBUFF_COL))
 
 
@@ -515,7 +517,7 @@ func _update_panel(f: Fighter) -> void:
 	for s in f.statuses:
 		var def := db.get_status(s["id"])
 		var col := DEBUFF_COL if def.get("debuff", false) else BUFF_COL
-		var txt: String = def.get("name", s["id"])
+		var txt: String = _de(def.get("name", s["id"]))
 		if int(s["stacks"]) > 1:
 			txt += " x%d" % int(s["stacks"])
 		if def.get("kind", "") == "absorb":
@@ -543,7 +545,7 @@ func _update_intent(f: Fighter, p: Dictionary) -> void:
 		var cast := db.get_skill(f.casting["skill"])
 		icon.skill_id = f.casting["skill"]
 		var what := "heal" if cast.get("target", "enemy") == "self" else "hit"
-		label.text = "[color=#f0a050][b]Winding up: %s![/b][/color] The %s lands on its next turn." % [cast.get("name", ""), what]
+		label.text = "[color=#f0a050][b]Winding up: %s![/b][/color] The %s lands on its next turn." % [_de(cast.get("name", "")), what]
 		return
 	if f.intent == "":
 		icon.visible = false
@@ -551,7 +553,7 @@ func _update_intent(f: Fighter, p: Dictionary) -> void:
 		return
 	var skill := db.get_skill(f.intent)
 	icon.skill_id = f.intent
-	var txt := "[color=#a89a86]Next:[/color] [b]%s[/b]" % skill.get("name", f.intent)
+	var txt := "[color=#a89a86]%s[/color] [b]%s[/b]" % [Deutsch.ui(Game.character, "Next:"), _de(skill.get("name", f.intent))]
 	if skill.get("wind_up", false):
 		txt += "  [color=#f0a050](winds up first)[/color]"
 	elif skill.get("target", "enemy") == "self":
@@ -583,10 +585,10 @@ func _update_warning() -> void:
 			return e.get("type", "") == "interrupt" or (e.get("type", "") == "apply_status" \
 				and db.get_status(e.get("status", "")).get("kind", "") == "skip" and float(e.get("chance", 1.0)) >= 1.0))
 		if stops:
-			counters.append(sk.get("name", sid))
+			counters.append(_de(sk.get("name", sid)))
 		elif "defensive" in sk.get("tags", []) or sid == "frost_barrier":
-			braces.append(sk.get("name", sid))
-	var txt := "[center][b]%s is winding up %s![/b]\n" % [enemy.display_name, cast.get("name", "")]
+			braces.append(_de(sk.get("name", sid)))
+	var txt := "[center][b]%s is winding up %s![/b]\n" % [_de(enemy.display_name), _de(cast.get("name", ""))]
 	if cast.get("target", "enemy") == "self":
 		txt += "Interrupt it before the heal lands"
 		txt += (": [color=#ffd65a]%s[/color]" % " / ".join(counters)) if not counters.is_empty() else "!"
@@ -594,7 +596,7 @@ func _update_warning() -> void:
 		var opts: Array = []
 		if not counters.is_empty():
 			opts.append("interrupt it with [color=#ffd65a]%s[/color]" % " / ".join(counters))
-		braces.append("Defend")
+		braces.append(_de("Defend"))
 		opts.append("brace with [color=#9fd3e8]%s[/color]" % " / ".join(braces))
 		var line := " or ".join(opts)
 		txt += line.substr(0, 1).to_upper() + line.substr(1) + "."
@@ -649,7 +651,9 @@ func _update_buttons() -> void:
 func _show_skill_info(sid: String) -> void:
 	var skill := GameDB.get_db().get_skill(sid)
 	var check := engine.can_use(player, sid)
-	var txt := "[b]%s[/b]  [color=#a89a86]%s[/color]   %s" % [skill.get("name", sid),
+	var shown := _de(skill.get("name", sid))
+	var title := "[b]%s[/b]" % shown if shown == skill.get("name", sid) else "[b]%s[/b] [color=#a89a86](%s)[/color]" % [shown, skill.get("name", sid)]
+	var txt := "%s  [color=#a89a86]%s[/color]   %s" % [title,
 		UiKit.skill_cost_text(skill, player.resource_name, player.charges_name), skill.get("desc", "")]
 	var proc := engine.proc_for(player, sid)
 	if not proc.is_empty():
@@ -659,10 +663,20 @@ func _show_skill_info(sid: String) -> void:
 	_info.text = txt
 
 
+## German words already counted this fight (each counts once per battle towards "learning" and "known").
+var _de_counted: Dictionary = {}
+
+
+## German reader: a name or label with its German words woven in (plain text).
+func _de(text: String) -> String:
+	return Deutsch.weave(Game.character, text, false) if Game.character != null else text
+
+
 func _log_line(text: String, color: String = "", bold: bool = false) -> void:
 	if text == "":
 		return
-	var t := text
+	# The battle log joins the reader: German words in their status colours, clickable for the word card.
+	var t := Deutsch.weave(Game.character, text, true, true, false, _de_counted) if Game.character != null else text
 	if bold:
 		t = "[b]%s[/b]" % t
 	if color != "":
@@ -834,7 +848,7 @@ func _play_event(ev: Dictionary) -> void:
 		"proc":
 			_log_line(ev["text"], LOG_COLORS["gold"], true)
 			Sfx.play("proc")
-			_float_text(ev["target"], GameDB.get_db().get_status(ev["status"]).get("name", "") + "!", Color("#ffd65a"), 26)
+			_float_text(ev["target"], _de(GameDB.get_db().get_status(ev["status"]).get("name", "")) + "!", Color("#ffd65a"), 26)
 		"intent":
 			pass
 		"cleanse":
@@ -869,7 +883,7 @@ func _play_event(ev: Dictionary) -> void:
 			_float_text(ev["target"], "+%d" % int(ev["amount"]), Color("#9be08a"), 26)
 		"status_applied":
 			_log_line(ev["text"], LOG_COLORS["debuff"] if ev.get("debuff", false) else LOG_COLORS["buff"])
-			_float_text(ev["target"], GameDB.get_db().get_status(ev["status"]).get("name", ""),
+			_float_text(ev["target"], _de(GameDB.get_db().get_status(ev["status"]).get("name", "")),
 				Color("#ffb0a0") if ev.get("debuff", false) else Color("#b8f0b0"), 17)
 			if ev.get("debuff", false):
 				Sfx.play("debuff", -5.0)
@@ -949,6 +963,9 @@ func _hit_flash(sp) -> void:
 func _skill_sound(sid: String, melee: bool, self_target: bool) -> String:
 	if SKILL_SOUNDS.has(sid):
 		return SKILL_SOUNDS[sid]
+	var snd: String = GameDB.get_db().get_skill(sid).get("sound", "")
+	if snd != "":
+		return snd   # spec skills name their sound in data/specs.json
 	if melee:
 		return "swing"
 	var skill := GameDB.get_db().get_skill(sid)
@@ -1034,7 +1051,7 @@ func _show_results(won: bool) -> void:
 	center.add_child(p)
 	var v := UiKit.vbox(10)
 	p.add_child(v)
-	var title := UiKit.label("Victory" if won else "Defeat", 44, UiKit.GOOD if won else UiKit.BAD)
+	var title := UiKit.label(Deutsch.ui(Game.character, "Victory" if won else "Defeat"), 44, UiKit.GOOD if won else UiKit.BAD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
 	if won:
@@ -1057,8 +1074,11 @@ func _show_results(won: bool) -> void:
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(buttons)
 	if not won:
-		buttons.add_child(UiKit.button("Retry", Game.retry_battle, 140))
-	buttons.add_child(UiKit.button("Continue", Game.goto_world, 180))
+		buttons.add_child(UiKit.button(Deutsch.ui(Game.character, "Retry"), Game.retry_battle, 140))
+	elif Deutsch.is_on(Game.character) and not _de_counted.is_empty():
+		buttons.add_child(UiKit.button("Übung: words from this fight", func():
+			Uebung.open(self, Game.character, _de_counted.keys(), Game.save), 260))
+	buttons.add_child(UiKit.button(Deutsch.ui(Game.character, "Continue"), Game.goto_world, 180))
 
 
 class Projectile:

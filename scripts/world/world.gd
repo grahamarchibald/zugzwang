@@ -133,7 +133,7 @@ func _rebuild_actors() -> void:
 	for s: Dictionary in c.active_spots(map_id):
 		var enemy := db.get_enemy(s["enemy"])
 		var at: Array = s["at"]
-		var a := ScreenActor.create("spot", String(enemy.get("name", s["enemy"])), _foe_figure(s["enemy"], int(s["level"])),
+		var a := ScreenActor.create("spot", Deutsch.weave(c, String(enemy.get("name", s["enemy"])), false), _foe_figure(s["enemy"], int(s["level"])),
 			Vector2(float(at[0]), float(at[1])))
 		a.data = s
 		a.name_color = Color("#ffb070")
@@ -171,7 +171,7 @@ func _sync_foes() -> void:
 		elif not beaten and not _foes.has(key):
 			var enemy := GameDB.get_db().get_enemy(f["enemy"])
 			var at: Array = f["at"]
-			var a := ScreenActor.create("foe", String(enemy.get("name", f["enemy"])), _foe_figure(f["enemy"], int(f["level"])),
+			var a := ScreenActor.create("foe", Deutsch.weave(c, String(enemy.get("name", f["enemy"])), false), _foe_figure(f["enemy"], int(f["level"])),
 				Vector2(float(at[0]), float(at[1])))
 			a.data = f.duplicate()
 			a.data["key"] = key

@@ -33,7 +33,10 @@ static func abilities(c: CharacterData, fighter: Fighter = null) -> Control:
 		var v := UiKit.vbox(1)
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var title := UiKit.hbox(10)
-		title.add_child(UiKit.label(skill.get("name", entry["id"]), 18, UiKit.TEXT if known else UiKit.MUTED))
+		var shown := Deutsch.weave(c, skill.get("name", entry["id"]), false)
+		title.add_child(UiKit.label(shown, 18, UiKit.TEXT if known else UiKit.MUTED))
+		if shown != skill.get("name", entry["id"]):
+			title.add_child(UiKit.label("(%s)" % skill.get("name", entry["id"]), 14, UiKit.MUTED))
 		title.add_child(UiKit.label(UiKit.skill_cost_text(skill, res_name, ch_name), 14, UiKit.MUTED))
 		if entry.get("spec", false):
 			title.add_child(UiKit.label(c.spec_def().get("name", ""), 14, UiKit.GOOD))
@@ -198,7 +201,7 @@ static func spec_panel(c: CharacterData, on_pick: Callable = Callable()) -> Cont
 		var icon := SkillIcon.new(e["id"], 36)
 		icon.dim = not known
 		cell.add_child(icon)
-		cell.add_child(UiKit.label("%s\n%s" % [db.get_skill(e["id"]).get("name", ""), "known" if known else "level %d" % int(e["level"])], 13,
+		cell.add_child(UiKit.label("%s\n%s" % [Deutsch.weave(c, db.get_skill(e["id"]).get("name", ""), false), "known" if known else "level %d" % int(e["level"])], 13,
 			UiKit.TEXT if known else UiKit.MUTED))
 		cell.tooltip_text = db.get_skill(e["id"]).get("desc", "")
 		skills.add_child(cell)

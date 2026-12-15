@@ -41,6 +41,78 @@ def wp(en, de, g, en_pl, de_pl, cefr="A1", at=0, **kw):
     return [w(en + NOT_POSS, de, g, cefr, at, gloss=en, **kw),
             w(en_pl + NOT_POSS, de_pl, "pl", cefr, at, gloss=en_pl, sg="%s %s" % (art, de))]
 
+# Names in combat: (English, German, gender, CEFR, quests done when it starts, gloss).
+COMBAT_NAMES = [
+    # Everyone
+    ("Strike", "Schlag", "m", "A1", 1, "strike, blow"), ("Defend", "Abwehr", "f", "A2", 2, "defend, guard"),
+    ("Health Potion", "Heiltrank", "m", "A2", 1, "health potion"), ("Bash", "Hieb", "m", "A2", 1, "bash, blow"),
+    ("Catch Your Breath", "Durchatmen", "n", "A2", 2, "catching your breath"), ("Hold Fast", "Standhalten", "n", "B1", 3, "holding fast"),
+    # Warrior
+    ("Charge", "Ansturm", "m", "B1", 5, "charge"), ("Heavy Blow", "Wuchtschlag", "m", "B1", 5, "heavy blow"),
+    ("Rend", "Reißen", "n", "B1", 5, "rending, tearing"), ("Pummel", "Knaufschlag", "m", "B1", 5, "pommel blow"),
+    ("Shield Wall", "Schildwall", "m", "A2", 5, "shield wall"), ("Battle Shout", "Schlachtruf", "m", "B1", 6, "battle shout"),
+    ("Execute", "Hinrichtung", "f", "B1", 7, "execution"), ("Intimidating Shout", "Drohschrei", "m", "B1", 9, "threatening shout"),
+    ("Bladestorm", "Klingensturm", "m", "B1", 7, "storm of blades"),
+    # Paladin
+    ("Righteous Strike", "Gerechter Schlag", "m", "A2", 5, "righteous strike"), ("Mending Light", "Heilendes Licht", "n", "A2", 5, "mending light"),
+    ("Rebuke", "Zurechtweisung", "f", "B1", 5, "rebuke"), ("Divine Protection", "Göttlicher Schutz", "m", "A2", 5, "divine protection"),
+    ("Judgment", "Urteil", "n", "A2", 5, "judgment"), ("Hammer of Justice", "Hammer der Gerechtigkeit", "m", "B1", 6, "hammer of justice"),
+    ("Consecration", "Weihe", "f", "B1", 7, "consecration"), ("Flash of Light", "Lichtblitz", "m", "A2", 9, "flash of light"),
+    ("Divine Shield", "Göttlicher Schild", "m", "A2", 7, "divine shield"),
+    # Mage
+    ("Fireball", "Feuerball", "m", "A1", 5, "fireball"), ("Frostbolt", "Frostblitz", "m", "A2", 5, "frost bolt"),
+    ("Frost Barrier", "Frostbarriere", "f", "A2", 5, "frost barrier"), ("Counterspell", "Gegenzauber", "m", "B1", 5, "counterspell"),
+    ("Ice Block", "Eisblock", "m", "A1", 5, "block of ice"), ("Fire Blast", "Feuerstoß", "m", "A2", 6, "blast of fire"),
+    ("Evocation", "Beschwörung", "f", "B1", 7, "evocation, summoning"), ("Arcane Missiles", "Arkane Geschosse", "pl", "B1", 9, "arcane missiles"),
+    ("Arcane Surge", "Arkane Woge", "f", "B1", 7, "arcane surge"),
+    # Specialisations
+    ("Shield Bash", "Schildstoß", "m", "A2", 8, "shield bash"), ("Last Stand", "Letztes Gefecht", "n", "B1", 9, "last stand"),
+    ("Unbroken", "Ungebrochen", "", "B1", 10, "unbroken"), ("Bloodrage", "Blutrausch", "m", "B1", 8, "blood rage"),
+    ("Rampage", "Raserei", "f", "B1", 9, "rampage, frenzy"), ("Aimed Shot", "Gezielter Schuss", "m", "A2", 8, "aimed shot"),
+    ("Snare Trap", "Schlingfalle", "f", "B1", 9, "snare trap"), ("Volley", "Salve", "f", "B1", 9, "volley"),
+    ("Thunder Verdict", "Donnerurteil", "n", "B1", 8, "thunder verdict"), ("Wings of Thunder", "Donnerschwingen", "pl", "B1", 9, "wings of thunder"),
+    ("Storm Strike", "Sturmschlag", "m", "A2", 9, "storm strike"), ("Final Reckoning", "Letzte Abrechnung", "f", "B1", 10, "final reckoning"),
+    ("Holy Shock", "Heiliger Schock", "m", "A2", 8, "holy shock"), ("Lay on Hands", "Handauflegen", "n", "B1", 9, "laying on of hands"),
+    ("Dawnlight", "Morgenlicht", "n", "A2", 10, "dawn light"), ("Cleanse", "Reinigung", "f", "A2", 9, "cleansing"),
+    ("Blessed Ward", "Gesegneter Schutz", "m", "B1", 10, "blessed ward"), ("Smite", "Niederstrecken", "n", "B1", 8, "smiting"),
+    ("Searing Light", "Sengendes Licht", "n", "B1", 9, "searing light"), ("Penance", "Buße", "f", "B1", 9, "penance"),
+    ("Sunbeam", "Sonnenstrahl", "m", "A2", 10, "sunbeam"), ("Sunna's Wrath", "Sunnas Zorn", "m", "B1", 10, "Sunna's wrath"),
+    ("Binding Roots", "Bindende Wurzeln", "pl", "B1", 8, "binding roots"), ("Nettle Sting", "Nesselstich", "m", "B1", 9, "nettle sting"),
+    ("Thornskin", "Dornenhaut", "f", "B1", 9, "skin of thorns"), ("Bark Skin", "Borkenhaut", "f", "B1", 10, "skin of bark"),
+    ("Mandrake Scream", "Alraunenschrei", "m", "B1", 10, "mandrake scream"), ("Wildwood", "Wildwald", "m", "A2", 10, "wild wood"),
+    ("Pyroblast", "Glutschlag", "m", "B1", 8, "blast of embers"), ("Combustion", "Entzündung", "f", "B1", 9, "combustion"),
+    ("Living Ember", "Lebende Glut", "f", "B1", 10, "living ember"), ("Phoenix Flame", "Phönixflamme", "f", "A2", 10, "phoenix flame"),
+    ("Frost Nova", "Frostring", "m", "A2", 8, "ring of frost"), ("Ice Lance", "Eislanze", "f", "A2", 9, "lance of ice"),
+    ("Frozen Orb", "Frostkugel", "f", "A2", 9, "orb of frost"), ("Glacial Spike", "Gletscherdorn", "m", "B1", 10, "glacier spike"),
+    ("Icy Veins", "Eisige Adern", "pl", "B1", 10, "icy veins"), ("Absolute Zero", "Absoluter Nullpunkt", "m", "B1", 10, "absolute zero"),
+    # Enemies and what they do
+    ("Kobold Digger", "Koboldgräber", "m", "B1", 1, "kobold digger"), ("Kobold Tunnel-boss", "Kobold-Stollenboss", "m", "B1", 3, "kobold tunnel boss"),
+    ("Grey Wolf", "Grauer Wolf", "m", "A1", 1, "grey wolf"), ("Red Lantern Thug", "Schläger der Roten Laterne", "m", "A2", 5, "Red Lantern thug"),
+    ("Red Lantern Captain", "Kapitänin der Roten Laterne", "f", "A2", 7, "Red Lantern captain"),
+    ("Dust Jackal", "Staubschakal", "m", "B1", 7, "dust jackal"), ("Blighted Hollowman", "Fauler Hohlmann", "m", "B1", 8, "blighted hollow man"),
+    ("Dustreach Raider", "Staubreich-Räuber", "m", "B1", 8, "Dustreach raider"), ("Choir Initiate", "Chornovize", "m", "B1", 10, "choir novice"),
+    ("Stone Golem", "Steingolem", "m", "A2", 10, "stone golem"), ("Cinder Magus", "Aschenmagier", "m", "B1", 10, "cinder mage"),
+    ("Dire Bear", "Schreckensbär", "m", "B1", 11, "dire bear"),
+    ("Rock Toss", "Steinwurf", "m", "A2", 1, "rock throw"), ("Pick Slam", "Hackenschlag", "m", "B1", 3, "pick slam"),
+    ("Rouse the Warren", "Weckruf im Bau", "m", "B1", 3, "rousing the warren"), ("Cave-In", "Einsturz", "m", "B1", 3, "cave-in"),
+    ("Savage Bite", "Wilder Biss", "m", "A2", 2, "savage bite"), ("Howl", "Heulen", "n", "A2", 2, "howl"),
+    ("Dirty Kick", "Gemeiner Tritt", "m", "A2", 6, "dirty kick"), ("Twin Slash", "Doppelschnitt", "m", "A2", 7, "twin slash"),
+    ("Envenom", "Vergiften", "n", "B1", 7, "poisoning"), ("Knife Flurry", "Messerwirbel", "m", "B1", 7, "flurry of knives"),
+    ("Crushing Blow", "Zermalmender Schlag", "m", "B1", 7, "crushing blow"), ("Rally", "Sammeln", "n", "B1", 8, "rallying"),
+    ("Blight Touch", "Fäulnisgriff", "m", "B1", 8, "touch of blight"), ("Scythe Sweep", "Sensenschwung", "m", "B1", 8, "sweep of a scythe"),
+    ("Shadow Bolt", "Schattenblitz", "m", "A2", 10, "shadow bolt"), ("Dark Mend", "Dunkle Heilung", "f", "B1", 10, "dark mending"),
+    ("Stone Slam", "Steinschlag", "m", "A2", 10, "stone slam"), ("Harden", "Verhärten", "n", "B1", 10, "hardening"),
+    ("Flame Lash", "Flammenpeitsche", "f", "B1", 10, "lash of flame"), ("Pyre", "Scheiterhaufen", "m", "B1", 10, "pyre"),
+    ("Maul", "Zerfleischen", "n", "B1", 11, "mauling"), ("Grave Cleave", "Grabhieb", "m", "B1", 14, "grave cleave"),
+    ("Soul Drain", "Seelenraub", "m", "B1", 14, "soul drain"),
+    # Conditions
+    ("Bleeding", "Blutung", "f", "A2", 5, "bleeding"), ("Burning", "brennend", "", "A2", 5, "burning"),
+    ("Chilled", "unterkühlt", "", "B1", 5, "chilled"), ("Frozen", "gefroren", "", "A2", 5, "frozen"),
+    ("Stunned", "betäubt", "", "B1", 6, "stunned"), ("Poisoned", "vergiftet", "", "A2", 7, "poisoned"),
+    ("Rooted", "verwurzelt", "", "B1", 9, "rooted"), ("Snared", "gefangen", "", "A2", 9, "snared, caught"),
+]
+
+
 WORDS = [
     # Little words and greetings
     w("and", "und"), w("but", "aber", at=2), w("or", "oder", at=2), w("with", "mit", at=4),
@@ -151,6 +223,21 @@ WORDS = [
     w("Abbey Garden", "Klostergarten", "m", cefr="A2", at=1), w("Abbey Cellar", "Klosterkeller", "m", cefr="A2"),
     w("Abbey yard", "Klosterhof", "m", cefr="A2", at=1),
     w("Gallery", "Stollen", "m", cefr="B1", at=3, gloss="gallery (mine tunnel)"),
+    # Combat: the battle log (see BattleEngine), then names of skills, enemies and conditions (case-sensitive, so a
+    # skill called "Strike" does not turn every "strike" in the story into German).
+    *[w(en, de, g, cefr, at, cs=True, gloss=gl) for en, de, g, cefr, at, gl in COMBAT_NAMES],
+    w(r"Round(?= \d)", "Runde", "f", cs=True, gloss="round (of a fight)"),
+    w(r"The battle begins", "Der Kampf beginnt", "", at=1, cs=True, gloss="the battle begins"),
+    w(r"damage(?!['’])", "Schaden", "m", at=1, gloss="damage"),
+    w(r"(?<= )hits(?= )", "trifft", "", at=2, gloss="hits"), w(r"(?<= )uses(?= )", "benutzt", "", at=2, gloss="uses"),
+    w(r"is defeated", "ist besiegt", "", at=3, gloss="is defeated"), w(r"critical", "kritisch", "", at=3),
+    w(r"blocked", "geblockt", "", cefr="A2", at=4), w(r"deflected", "abgewehrt", "", cefr="B1", at=6),
+    w(r"loses the turn", "verliert den Zug", "", cefr="A2", at=5), w(r"(?<= )fades(?=\.)", "vergeht", "", cefr="B1", at=6, gloss="fades"),
+    w(r"is immune", "ist immun", "", cefr="A2", at=6), w(r"is interrupted", "wird unterbrochen", "", cefr="B1", at=7),
+    w(r"(?<= )begins(?= )", "beginnt", "", cefr="A1", at=4, gloss="begins"),
+    w(r"(?<=\d )magic(?= )", "magischen", "", cefr="A2", at=4, gloss="magic (damage)"),
+    w(r"(?<=\d )holy(?= )", "heiligen", "", cefr="A2", at=5, gloss="holy (damage)"),
+    w(r"(?<=\d )physical(?= )", "körperlichen", "", cefr="B1", at=6, gloss="physical (damage)"),
 ]
 
 LINES = [
@@ -702,6 +789,20 @@ def tidy_ipa(ipa):
 
 # Where espeak-ng gets it wrong (mostly compounds, loanwords and long o in Kloster): dictionary pronunciations.
 IPA_FIX = {
+    # Combat names
+    "Durchatmen": "ˈdʊʁçˌʔaːtmən", "Ansturm": "ˈanˌʃtʊʁm", "Klingensturm": "ˈklɪŋənˌʃtʊʁm", "Urteil": "ˈʊʁtaɪl",
+    "Donnerurteil": "ˈdɔnɐˌʔʊʁtaɪl", "Sturmschlag": "ˈʃtʊʁmˌʃlaːk", "Bindende Wurzeln": "ˈbɪndəndə ˈvʊʁtsəln",
+    "Steinwurf": "ˈʃtaɪnˌvʊʁf", "Einsturz": "ˈaɪnˌʃtʊʁts", "verwurzelt": "fɛʁˈvʊʁtsəlt",
+    "Steingolem": "ˈʃtaɪnˌɡoːləm", "Gegenzauber": "ˈɡeːɡənˌtsaʊbɐ", "Drohschrei": "ˈdʁoːˌʃʁaɪ",
+    "Alraunenschrei": "ˈalʁaʊnənˌʃʁaɪ", "Schreckensbär": "ˈʃʁɛkənsˌbɛːʁ", "Staubschakal": "ˈʃtaʊpʃaˌkaːl",
+    "Aschenmagier": "ˈaʃənˌmaːɡi̯ɐ", "Kobold-Stollenboss": "ˈkoːbɔltˌʃtɔlənˌbɔs",
+    "Kapitänin der Roten Laterne": "kapiˈtɛːnɪn dɛʁ ˈʁoːtən laˈtɛʁnə",
+    "Schläger der Roten Laterne": "ˈʃlɛːɡɐ dɛʁ ˈʁoːtən laˈtɛʁnə", "Frostbarriere": "ˈfʁɔstbaˌʁi̯eːʁə",
+    "Handauflegen": "ˈhantʔaʊfˌleːɡən", "Raserei": "ʁaːzəˈʁaɪ", "Zurechtweisung": "tsuˈʁɛçtˌvaɪzʊŋ",
+    "Staubreich-Räuber": "ˈʃtaʊpʁaɪçˌʁɔʏbɐ", "Schildstoß": "ˈʃɪltˌʃtoːs", "Feuerstoß": "ˈfɔʏɐˌʃtoːs",
+    "Nesselstich": "ˈnɛsəlˌʃtɪç", "Sonnenstrahl": "ˈzɔnənˌʃtʁaːl", "Niederstrecken": "ˈniːdɐˌʃtʁɛkən",
+    "Frostring": "ˈfʁɔstˌʁɪŋ", "Chornovize": "ˈkoːɐ̯noˌviːtsə", "Glutschlag": "ˈɡluːtˌʃlaːk",
+    "Blutrausch": "ˈbluːtˌʁaʊʃ", "Grabhieb": "ˈɡʁaːpˌhiːp", "Hinrichtung": "ˈhɪnˌʁɪçtʊŋ",
     "Leuchtturm": "ˈlɔʏçtˌtʊʁm", "durch": "ˈdʊʁç", "durchs": "ˈdʊʁçs", "urteilen": "ˈʊʁtaɪlən",
     "Magier": "ˈmaːɡi̯ɐ", "Stadttor": "ˈʃtatˌtoːʁ", "Laterne": "laˈtɛʁnə", "Laternen": "laˈtɛʁnən",
     "Rote Laterne": "ˈʁoːtə laˈtɛʁnə", "Rote Laternen": "ˈʁoːtə laˈtɛʁnən", "die Roten Laternen": "diː ˈʁoːtən laˈtɛʁnən",
@@ -793,6 +894,9 @@ def line_tokens(de):
 UI = {
     "Continue ▸": "Weiter ▸", "Continue": "Weiter", "Fight!": "Kämpfen!", "Not yet": "Noch nicht",
     "Your choice": "Deine Wahl", "Quest complete": "Aufgabe erledigt",
+    "Your turn": "Du bist dran", "Next:": "Als Nächstes:", "Flee": "Fliehen", "Victory!": "Sieg!", "Victory": "Sieg", "Defeat": "Niederlage", "Retry": "Nochmal", "Round": "Runde",
+    "Übung": "Übung", "Check": "Prüfen", "Right!": "Richtig!", "Not quite.": "Nicht ganz.", "Next word": "Nächstes Wort",
+    "Done": "Fertig",
 }
 
 if __name__ == "__main__":

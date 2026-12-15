@@ -162,8 +162,10 @@ static func _inside_braces(text: String, at: int) -> bool:
 
 ## Weaves German words into `text`. Rich: BBCode colours (status or gender), a hover hint, a link to the word card,
 ## and the English after a new word (counted in c.de_seen when `track`; `again` when redrawing a counted text).
-## Plain: just the words, for buttons and labels.
-static func weave(c: CharacterData, text: String, rich: bool = true, track: bool = false, again: bool = false) -> String:
+## Plain: just the words, for buttons and labels. With `once` (a Dictionary kept by the caller), each word is counted
+## only the first time it is met (the battle log: once per fight).
+static func weave(c: CharacterData, text: String, rich: bool = true, track: bool = false, again: bool = false,
+		once: Variant = null) -> String:
 	if not is_on(c) or text == "":
 		return text
 	var found: Array = []
@@ -204,9 +206,11 @@ static func weave(c: CharacterData, text: String, rich: bool = true, track: bool
 			out += word_bb(c, e, de, again)
 			if status(c, e, again) == "new" and (more_help or seen <= 0 or c.de_status.get(k, "") == "new"):
 				out += " [color=%s][font_size=15](%s)[/font_size][/color]" % [GLOSS_COLOR, e["gloss"]]
-			if track and not counted.has(k):
+			if track and not counted.has(k) and not (once is Dictionary and (once as Dictionary).has(k)):
 				counted[k] = true
 				c.de_seen[k] = seen + 1
+				if once is Dictionary:
+					once[k] = true
 		else:
 			out += de
 		pos = t[1]
@@ -381,3 +385,70 @@ static func _phrase_at(text: String, toks: Array, i: int, words: Array) -> bool:
 		if j > 0 and text.substr((toks[i + j - 1] as RegExMatch).get_end(), m.get_start() - (toks[i + j - 1] as RegExMatch).get_end()).strip_edges() != "":
 			return false
 	return true
+
+
+# --- Übung: a short practice round over the words the hero has met ---
+
+const PRACTICE_RIGHT := 3   # sightings a right answer is worth
+
+
+## Met words to practise: `prefer` keys first (words from the last fight), then words still being learned
+## (fewest sightings first); known words only when nothing else is left.
+static func practice_pool(c: CharacterData, prefer: Array = []) -> Array:
+	var index := word_index()
+	var first: Array = []
+	var learning: Array = []
+	var known: Array = []
+	var seen_keys := {}
+	for k in prefer:
+		if index.has(k) and not seen_keys.has(k):
+			seen_keys[k] = true
+			first.append(index[k])
+	for k in c.de_seen:
+		if not index.has(k) or seen_keys.has(k):
+			continue
+		seen_keys[k] = true
+		(known if status(c, index[k]) == "known" else learning).append(index[k])
+	var by_seen := func(a: Dictionary, b: Dictionary) -> bool:
+		return int(c.de_seen.get(key(a), 0)) < int(c.de_seen.get(key(b), 0))
+	learning.sort_custom(by_seen)
+	known.sort_custom(by_seen)
+	return first + learning + known
+
+
+## Up to `n` questions: {key, entry, options: [4 English glosses], answer: index of the right one}.
+static func practice_round(c: CharacterData, n: int, rng: RandomNumberGenerator, prefer: Array = []) -> Array:
+	var pool := practice_pool(c, prefer)
+	var glosses: Array = []
+	for e: Dictionary in data().get("words", []):
+		var gl := String(e["gloss"])
+		if not gl in glosses:
+			glosses.append(gl)
+	var out: Array = []
+	for e: Dictionary in pool.slice(0, n):
+		var right := String(e["gloss"])
+		var others: Array = glosses.filter(func(g: String) -> bool: return g != right)
+		var opts: Array = [right]
+		while opts.size() < 4 and not others.is_empty():
+			opts.append(others.pop_at(rng.randi_range(0, others.size() - 1)))
+		for i in range(opts.size() - 1, 0, -1):   # shuffle with the given rng (tests stay repeatable)
+			var j := rng.randi_range(0, i)
+			var t: String = opts[i]
+			opts[i] = opts[j]
+			opts[j] = t
+		out.append({"key": key(e), "entry": e, "options": opts, "answer": opts.find(right)})
+	return out
+
+
+## A right answer counts as extra sightings; a wrong one pulls the word back to "learning".
+## Words the player marked by hand keep their mark.
+static func practice_answer(c: CharacterData, e: Dictionary, right: bool) -> void:
+	var k := key(e)
+	var manual := String(c.de_status.get(k, "")) in STATUSES
+	var seen := int(c.de_seen.get(k, 0))
+	if right:
+		c.de_seen[k] = seen + PRACTICE_RIGHT
+	elif not manual:
+		c.de_seen[k] = clampi(seen, NEW_SIGHTINGS, KNOWN_SIGHTINGS - PRACTICE_RIGHT)
+		if start_status(c, e) == "known":
+			c.de_status[k] = "learning"

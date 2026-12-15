@@ -397,6 +397,10 @@ func _build_words() -> Control:
 		if f[0] != "":
 			b.add_theme_color_override("font_color", Color(Deutsch.STATUS_COLORS[f[0]]).lightened(0.45))
 		filters.add_child(b)
+	if not met.is_empty():
+		filters.add_child(UiKit.button("Übung ▸", func(): Uebung.open(self, c, [], func():
+			Game.save()
+			refresh.call_deferred()), 110))
 	info.add_child(UiKit.wrap_label("Click a word for its meaning, gender and pronunciation; right-click to change its colour. Words start by how common they are, and turn known as you meet them; your own choice always wins.", 13, UiKit.MUTED))
 	_draw_word_legend()
 	if met.is_empty():

@@ -1,7 +1,8 @@
 extends SceneTree
 ## Screenshots of the combat feedback states (needs a display; e.g. xvfb-run):
 ## enemy intent, a telegraphed wind-up with the interrupt glowing, and a proc lighting up a button.
-## Output dir: SHOT_DIR env or user://shots. SHOT_CLASS (default warrior), SHOT_LEVEL (default 10), SHOT_SPEC (optional).
+## Output dir: SHOT_DIR env or user://shots. SHOT_CLASS (default warrior), SHOT_LEVEL (default 10), SHOT_SPEC (optional),
+## SHOT_GERMAN (optional reader level, e.g. 2: German reader on, then the results and an Übung round).
 
 const BATTLE := "res://scenes/battle.tscn"
 
@@ -49,6 +50,10 @@ func _run() -> void:
 		c.equip(c.spec_def()["kit"])
 		for r in c.spec_rows():
 			c.pick_spec_option(r["level"], r["options"][0]["id"])
+	if OS.get_environment("SHOT_GERMAN") != "":   # German reader on (A2, the whole chapter done): woven log and labels
+		c.german["level"] = int(OS.get_environment("SHOT_GERMAN"))
+		for q in GameDB.get_db().quests:
+			c.quests_done.append(q["id"])
 	game.character = c
 	game.current_enemy_id = "burrowkin_tunnelboss"
 	game.current_enemy_level = lvl
@@ -94,4 +99,11 @@ func _run() -> void:
 	battle._float_text(p.id, GameDB.get_db().get_status(proc_id).get("name", "") + "!", Color("#ffd65a"), 26)
 	await _frames(12)
 	await _shot("b3_proc")
+	if OS.get_environment("SHOT_GERMAN") != "":
+		battle._show_results(true)
+		await _frames(4)
+		await _shot("b4_results")
+		Uebung.open(battle, c, battle._de_counted.keys())
+		await _frames(6)
+		await _shot("b5_uebung")
 	quit(0)
