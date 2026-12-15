@@ -187,7 +187,7 @@ func refresh() -> void:
 	else:
 		var o: Dictionary = objs[0]
 		var more := ("   [color=#a89a86](+%d more in your Journal)[/color]" % (objs.size() - 1)) if objs.size() > 1 else ""
-		_obj_l.text = "[b][color=#e7c56f]◆ %s[/color][/b]  %s%s" % [o["name"], o["text"], more]
+		_obj_l.text = "[b][color=#e7c56f]◆ %s[/color][/b]  %s%s" % [Deutsch.weave(c, o["name"], false), Deutsch.weave(c, o["text"], false), more]
 	refresh_vitals()
 
 

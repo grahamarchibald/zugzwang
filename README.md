@@ -8,15 +8,21 @@ people there, and fight 1v1 battles across 15 quests, with branching quests, cho
 boss at the end. Your gear shows on your character in the world and in battle. Health and mana carry over between
 fights and come back slowly (or at once, at the inn or with a healer). No premium currency, ever.
 
+**Learn German as you play:** a reader mode weaves German into the story a little at a time, starting from the level
+you choose (A1 by default), with words coloured by gender, hover hints and a word list in the Journal. Make your hero
+with a choice of build, hairstyle, hair colour, beard and skin.
+
 - Design: [docs/DESIGN.md](docs/DESIGN.md)
-- Future plans (specializations at level 10, cap 30, co-op): [docs/ROADMAP.md](docs/ROADMAP.md)
+- Future plans (specializations from a second piece of kit, co-op): [docs/ROADMAP.md](docs/ROADMAP.md)
 - V1 build steps and status: [docs/V1_PLAN.md](docs/V1_PLAN.md)
 - Art direction, the style test and how to contribute art: [docs/ART.md](docs/ART.md)
 - What changed in each update, with pictures: [docs/DEVNOTES.md](docs/DEVNOTES.md)
 
 ![Mühlbach quay](docs/screenshots/05_world_quay.jpg)
 ![Choosing a path in the Abbey armoury](docs/screenshots/03b_world_armoury.jpg)
-![Dialogue](docs/screenshots/04_world_dialogue.jpg)
+![Dialogue, with German woven in](docs/screenshots/04_world_dialogue.jpg)
+![The Journal's word list](docs/screenshots/06b_journal_words.jpg)
+![Making a hero](docs/screenshots/02_new_game.jpg)
 ![Battle](docs/screenshots/15_battle.jpg)
 ![A telegraphed boss move](docs/screenshots/b2_windup.jpg)
 ![Character and talents (T)](docs/screenshots/20_character_sheet.jpg)

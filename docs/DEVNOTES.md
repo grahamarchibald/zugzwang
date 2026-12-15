@@ -148,3 +148,22 @@ One entry per update, oldest first. Pictures are from the build at that update (
 - The staff choice reads "Mage's staff".
 
 <img src="devnotes/19_names.jpg" width="360"> <img src="devnotes/19_cloak.jpg" width="360">
+
+## 0.20 · Learn German as you play; make your hero
+- **German reader mode.** German comes into the story a little at a time, like a graded reader. Choose how much you
+  already know (off, beginner, **A1** by default, A2, B1), the pace and how much English help you want, on the new
+  game screen, in the pause menu or in the Journal.
+  - 186 words and phrases and 84 whole lines of German. Words drop into the English ("the Keller", "Lampenöl"); whole
+    lines show in German with the English underneath.
+  - Nouns are coloured by gender (der blue, die red, das green, plural brown). Hover any word for "der Keller =
+    cellar"; new words show their English the first few times.
+  - Signs, the objective and buttons join in (Garten, Marktplatz, Weiter, Kämpfen!). Words for you follow your hero:
+    Wächter or Wächterin.
+  - The Journal's new **Words** tab lists every word you've met.
+- **Character creation.** Build (masculine or feminine face), 8 hairstyles, 10 hair colours, 5 beard options and 7
+  skin tones. The women of the coast now have their own faces and hair, and some of the men have beards.
+- **Specialisations, revised** (planned; see ROADMAP): Warrior: Shieldwall, Berserker, **Hunter** (bow or crossbow).
+  Paladin: **Donar's Hammer** (Retribution-style), Hospitaller, **Sun-priest** (a holy damage caster). Mage:
+  **Root-witch** (roots, poisons, thorns), Hearthfire, **Holle's Frost** (the Frost Mage).
+
+<img src="devnotes/20_german.jpg" width="360"> <img src="devnotes/20_words.jpg" width="360"> <img src="devnotes/20_new_game.jpg" width="360">

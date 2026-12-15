@@ -430,6 +430,78 @@ PARTS["humanoid/hair_short"] = [
 ]
 PARTS["humanoid/hair_bald"] = [("s", "M -16 -38 C -19 -32 -17 -26 -12 -24 L -9 -34 Z", HAIR, "v"),
                                ("l", "M 10 -46 C 14 -48 18 -48 22 -46", HAIR, 2.4)]
+# A softer face: rounder chin, smaller nose, lashes and a touch of colour on the lips
+LIPS = SKIN.mix("#b0464a", 0.35)
+PARTS["humanoid/head_f"] = [
+    ("s", "M -7 6 L 7 6 L 8 -14 L -6 -14 Z", SKIN, "v"),
+    ("s", "M -16 -36 C -18 -54 -6 -64 6 -62 C 18 -60 24 -50 23 -42 L 26 -37 C 27 -35 26 -33 24 -33 L 23 -28 "
+          "C 22 -21 17 -16 10 -15 C 2 -14 -10 -16 -15 -24 C -17 -28 -17 -32 -16 -36 Z", SKIN, "v"),
+    ("s", "M -4 -40 C -9 -42 -11 -35 -8 -31 C -6 -28 -3 -29 -2 -33 Z", SKIN, "v"),
+    ("dot", 15, -41, 2.4, 1.8, INK),
+    ("l", "M 12 -44 C 14 -45.5 17 -45.5 19 -43", INK, 1.1),
+    ("l", "M 16 -24 C 18 -23 20 -24 22 -25.5", LIPS, 1.8),
+]
+
+# Hairstyles: a front part (over the head) and, for longer hair, a back part (behind the body)
+CAP = ("s", "M -18 -38 C -21 -56 -8 -67 6 -65 C 17 -63 24 -56 23 -48 C 16 -52 6 -53 -1 -50 C -6 -47 -8 -42 -10 -36 "
+            "L -14 -30 C -17 -32 -18 -35 -18 -38 Z", HAIR, "v")
+FRINGE = ("l", "M 10 -46 C 14 -48 18 -48 22 -46", HAIR, 2.4)
+PARTS["humanoid/hair_cropped"] = [
+    ("s", "M -17 -40 C -19 -55 -8 -65 6 -63 C 16 -61 22 -55 22 -49 C 14 -52 4 -52 -2 -49 C -6 -46 -8 -42 -10 -38 "
+          "L -14 -33 C -16 -35 -17 -37 -17 -40 Z", HAIR, "v"),
+]
+PARTS["humanoid/hair_long"] = [
+    ("s", "M -19 -36 C -24 -58 -8 -70 8 -67 C 20 -65 27 -56 25 -45 C 18 -53 8 -55 0 -51 C -4 -46 -5 -38 -5 -30 "
+          "C -6 -22 -8 -14 -12 -8 C -16 -14 -19 -24 -19 -36 Z", HAIR, "v"),
+    ("l", "M -8 -48 C -10 -38 -10 -26 -12 -14", HAIR, 1.4),
+]
+PARTS["humanoid/hair_back_long"] = [
+    ("s", "M -6 -64 C -22 -60 -28 -40 -27 -20 C -26 0 -24 18 -18 30 C -10 34 -2 30 2 22 C -2 6 -4 -14 -2 -40 Z", HAIR, "v"),
+    ("l", "M -18 -40 C -20 -16 -18 8 -14 26", HAIR, 1.4),
+]
+PARTS["humanoid/hair_ponytail"] = [CAP, FRINGE, ("e", -18, -46, 4, 4.5, HAIR.mix("#000000", 0.3))]
+PARTS["humanoid/hair_back_ponytail"] = [
+    ("s", "M -18 -50 C -30 -46 -34 -30 -32 -12 C -31 0 -28 10 -24 16 C -22 6 -22 -8 -20 -22 C -18 -34 -14 -42 -14 -48 Z",
+     HAIR, "v"),
+]
+PARTS["humanoid/hair_braid"] = [CAP, FRINGE]
+PARTS["humanoid/hair_back_braid"] = (
+    [("e", -23, -40 + 11 * i, 7 - 0.4 * i, 7, HAIR) for i in range(6)]
+    + [("l", "M -26 %d L -18 %d" % (-37 + 11 * i, -43 + 11 * i), HAIR.mix("#000000", 0.3), 1.0) for i in range(6)]
+    + [("e", -20, 26, 3, 4, TRIM)]
+)
+PARTS["humanoid/hair_bun"] = [CAP, FRINGE, ("e", -14, -62, 9, 8, HAIR),
+                              ("l", "M -20 -64 C -15 -58 -9 -60 -7 -66", HAIR.mix("#000000", 0.3), 1.2)]
+PARTS["humanoid/hair_curly"] = [
+    ("e", x, y, r, r, HAIR) for x, y, r in
+    [(-16, -40, 8), (-14, -52, 9), (-4, -62, 9), (8, -64, 9), (18, -58, 8), (22, -49, 6), (-18, -30, 6)]
+]
+PARTS["humanoid/hair_braids"] = [CAP, FRINGE]
+PARTS["humanoid/hair_back_braids"] = (
+    [("e", -14 + dx, -36 + 10 * i, 5.5, 6, HAIR) for dx in (-10, 0) for i in range(5)]
+    + [("e", -24, 12, 2.5, 3, TRIM), ("e", -14, 12, 2.5, 3, TRIM)]
+)
+
+# Beards and moustaches (in hair colour)
+PARTS["humanoid/beard_stubble"] = [
+    ("s", "M -2 -30 C 2 -20 8 -15 12 -14 C 18 -15 22 -20 23 -27 L 20 -26 C 18 -20 14 -18 11 -18 C 6 -19 2 -24 0 -31 Z",
+     HAIR, "v"),
+]
+PARTS["humanoid/beard_short"] = [
+    ("s", "M -4 -32 C -2 -20 4 -12 12 -10 C 20 -10 25 -18 24 -28 L 20 -27 C 18 -24 15 -23 13 -24 C 8 -26 2 -28 -1 -34 Z",
+     HAIR, "v"),
+    ("s", "M 15 -31 C 18 -32 23 -32 26 -30 L 25 -27 C 22 -28 18 -28 15 -28 Z", HAIR, "h"),
+]
+PARTS["humanoid/beard_full"] = [
+    ("s", "M -6 -34 C -6 -18 0 -2 12 4 C 20 2 26 -8 26 -24 L 24 -29 C 20 -26 16 -25 13 -26 C 6 -28 0 -30 -3 -36 Z",
+     HAIR, "v"),
+    ("s", "M 14 -31 C 18 -33 24 -33 28 -30 L 27 -26 C 22 -28 18 -28 14 -27 Z", HAIR, "h"),
+    ("l", "M 8 -20 C 10 -10 12 -4 12 2", HAIR.mix("#000000", 0.25), 1.2),
+]
+PARTS["humanoid/beard_moustache"] = [
+    ("s", "M 14 -31 C 18 -33 24 -33 28 -30 C 29 -27 28 -24 26 -23 C 25 -26 22 -28 18 -28 C 16 -28 14 -27 13 -26 Z", HAIR, "h"),
+]
+
 PARTS["humanoid/gear_helm"] = [
     ("s", "M -21 -40 C -24 -60 -10 -74 5 -74 C 19 -74 29 -62 27 -43 C 18 -48 -8 -48 -21 -40 Z", PLATE, "v", "metal"),
     ("s", "M -23 -41 C -10 -48 16 -48 29 -44 L 29 -38 C 16 -42 -10 -42 -23 -35 Z", GOLD, "h", "metal"),
@@ -546,6 +618,8 @@ HUMANOID_JOINTS = [
     ("tabard", "torso", [0, 2], 0, 16, False),
     ("head", "torso", [2, -104], -3, 20, False),
     ("hair", "head", [0, 0], 0, 21, False),
+    ("hair_back", "head", [0, 0], 0, 9, False),
+    ("beard", "head", [0, 0], 0, 20, False),
     ("headgear", "head", [0, 0], 0, 22, False),
     ("back_thigh", "pelvis", [-8, -2], 14, 4, True),
     ("back_shin", "back_thigh", [0, 64], 6, 5, True),

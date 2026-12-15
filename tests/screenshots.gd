@@ -68,13 +68,15 @@ func _run() -> void:
 	await _shot("01_menu")
 	menu._show_new_game()
 	menu._cycle_look("hair", 2)
+	menu._cycle_look("beard", 2)
 	await _shot("02_new_game")
 	menu.queue_free()
 	await _frames(2)
 
 	# A fresh start in the Abbey yard: the screen banner, and Prior Benedikt waiting with a new quest.
 	var c := CharacterData.create("Aldric", CharacterData.WANDERER)
-	c.appearance = {"skin": "#c99872", "hair": "#a0622c"}
+	c.appearance = {"skin": "#c99872", "hair": "#a0622c", "beard": "short"}
+	c.german["level"] = 1   # the German reader at A1, as a new game starts
 	game.character = c
 	var world := await _world(c, "abbey_yard", Vector2(520, 720), true)
 	await create_timer(0.7).timeout  # let the banner fade in
@@ -102,8 +104,15 @@ func _run() -> void:
 	c.mana_frac = 0.45
 	world = await _world(c, "mb_quay", Vector2(560, 740))
 	await _shot("05_world_quay")
+	# Words met along the way, as if each line had been read.
+	for qid in c.quests_done:
+		for st: Dictionary in GameDB.get_db().get_quest(qid).get("steps", []):
+			for ln: Dictionary in st.get("lines", []):
+				Deutsch.weave(c, ln["text"], true, true)
 	world._toggle_journal()
 	await _frames(3)
+	world._journal._tabs.current_tab = 5
+	await _shot("06b_journal_words")
 	var names := ["06_journal_quests", "07_journal_character", "08_journal_talents", "09_journal_equipment", "10_journal_abilities"]
 	for i in names.size():
 		world._journal._tabs.current_tab = i

@@ -330,3 +330,28 @@ side edge or click a labelled door, track or stair to change screens. Nineteen s
   in two rows of squares (hotkey, cost or cooldown, name), menu buttons on the right and the Momentum bar along the
   bottom.
 
+## 13. Learning German as you play
+The game can work like a graded reader: German words, then whole lines, come into the English text a little at a time.
+- **Settings** (new game screen, the pause menu, and the Journal's Words tab): **German** off, Beginner (A0), **A1**
+  (the default), A2 or B1: the German the player already knows. **Pace**: gentle, normal or quick. **Help**: more
+  (English after a new word for its first three sightings, English under German lines) or less (once, then on hover).
+- **Data**: `data/german.json`, written by `tools/build_german.py`. *Words* are English words or phrases (regex) with
+  their German, gender, CEFR level and `at` (quests done when they start to appear). *Lines* are whole lines of
+  dialogue in German, matched by their exact English. *UI* translates a few buttons (Weiter, Kämpfen!).
+- **When something shows** (`scripts/core/deutsch.gd`): at or below your level, from the start. Above it, once
+  quests done × pace reaches `at`, plus two quests per extra level. So an A1 player sees A1 words at once, A2 words as
+  the story reaches them and B1 words a little later; whole lines follow the same rule.
+- **How it reads**: the English sentence keeps its grammar and the German noun drops in with its capital ("the
+  Keller"), with phrases taking priority ("lamp oil" is "Lampenöl", "on the wood road" "on the Waldweg"). Nouns are
+  coloured by gender (der blue, die red, das green, plural brown); hovering a word shows "der Keller = cellar" and,
+  for plurals, the singular. Words for the hero follow the hero's build: Wächter or Wächterin, Krieger or Kriegerin,
+  and German lines can carry `{male|female}` choices. Possessives ("wolf's"), names and the stat names stay English.
+- **Where**: dialogue, battle intros, choices, quest names and summaries, the objective in the HUD, screen names and
+  exit signs. The Journal's **Words** tab lists every word met, with its article, meaning and how often it was seen.
+
+## 14. Character creation
+Name, build (masculine or feminine face), hairstyle (short, cropped, long, ponytail, braid, two braids, bun, curly),
+hair colour (10), beard (none, stubble, short, full, moustache) and skin (7), with a live preview. The townsfolk use the
+same options (`look(...)` in `tools/build_world.py`). The figure parts are `head` / `head_f`, `hair_<style>` over the
+head, `hair_back_<style>` behind the body (a `hair_back` joint) and `beard_<style>` (a `beard` joint).
+

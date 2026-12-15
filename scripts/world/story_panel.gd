@@ -184,13 +184,28 @@ func _show_line() -> void:
 		_set_portrait(sp, line["name"], _portrait_color)
 	else:
 		_set_portrait(sp)
-	var text: String = line.get("text", "").replace("{name}", c.char_name if c != null else "")
+	var raw: String = line.get("text", "")
+	var who := c.char_name if c != null else ""
+	var text := _reader_text(raw).replace("{name}", who)
 	_box_text.text = "[i]%s[/i]" % text if sp == "narrator" else text
 	_box_text.visible_ratio = 0.0
 	var tw := create_tween()
-	tw.tween_property(_box_text, "visible_ratio", 1.0, clampf(text.length() / 90.0, 0.2, 1.2))
+	tw.tween_property(_box_text, "visible_ratio", 1.0, clampf(raw.length() / 90.0, 0.2, 1.2))
 	_clear_buttons()
-	_buttons.add_child(UiKit.button("Continue ▸", _next_line, 160))
+	_buttons.add_child(UiKit.button(Deutsch.ui(c, "Continue ▸"), _next_line, 160))
+
+
+## A line for the German reader: the whole line in German (with the English under it while help is on), or the
+## English with German words woven in. Unchanged when the reader is off.
+func _reader_text(raw: String) -> String:
+	if c == null or not Deutsch.is_on(c):
+		return raw
+	var de := Deutsch.line_for(c, raw)
+	if de == "":
+		return Deutsch.weave(c, raw, true, true)
+	if int(c.german.get("help", 1)) == 1:
+		return "%s\n[color=%s][font_size=15]%s[/font_size][/color]" % [de, Deutsch.GLOSS_COLOR, raw]
+	return "[hint=\"%s\"]%s[/hint]" % [raw.replace("\"", "'"), de]
 
 
 func _next_line() -> void:
@@ -225,11 +240,11 @@ func _show_battle_intro(step: Dictionary) -> void:
 	var warn := ""
 	if lvl > c.level:
 		warn = "\n[color=#a5621a]This foe is above your level. Roaming foes in the area can help you catch up.[/color]"
-	_box_text.text = "[i]%s[/i]%s" % [step.get("intro", ""), warn]
+	_box_text.text = "[i]%s[/i]%s" % [_reader_text(step.get("intro", "")), warn]
 	_box_text.visible_ratio = 1.0
 	_clear_buttons()
-	_buttons.add_child(UiKit.button("Not yet", _close, 120))
-	_buttons.add_child(UiKit.button("Fight!", _fight.bind(step, lvl), 160))
+	_buttons.add_child(UiKit.button(Deutsch.ui(c, "Not yet"), _close, 120))
+	_buttons.add_child(UiKit.button(Deutsch.ui(c, "Fight!"), _fight.bind(step, lvl), 160))
 
 
 func _fight(step: Dictionary, lvl: int) -> void:
@@ -240,14 +255,14 @@ func _show_choice(step: Dictionary) -> void:
 	_showed_anything = true
 	_lines = []
 	_set_portrait("narrator")
-	_box_name.text = "Your choice"
+	_box_name.text = Deutsch.ui(c, "Your choice")
 	_box_name.add_theme_color_override("font_color", UiKit.ACCENT)
-	_box_text.text = "[i]%s[/i]" % step.get("prompt", "")
+	_box_text.text = "[i]%s[/i]" % _reader_text(step.get("prompt", ""))
 	_box_text.visible_ratio = 1.0
 	_clear_buttons()
 	var opts: Array = step.get("options", [])
 	for i in opts.size():
-		_buttons.add_child(UiKit.button(opts[i]["text"], _choose.bind(i)))
+		_buttons.add_child(UiKit.button(Deutsch.weave(c, opts[i]["text"], false), _choose.bind(i)))
 
 
 func _choose(i: int) -> void:
@@ -263,7 +278,7 @@ func _show_reward() -> void:
 	var result := c.claim_reward(quest["id"])
 	Game.save()
 	_set_portrait("narrator")
-	_box_name.text = "Quest complete: %s" % quest["name"]
+	_box_name.text = "%s: %s" % [Deutsch.ui(c, "Quest complete"), Deutsch.weave(c, quest["name"], false)]
 	_box_name.add_theme_color_override("font_color", UiKit.GOOD)
 	var parts: Array = ["+%d XP" % int(result["xp"])]
 	if int(result["credits"]) > 0:
@@ -284,4 +299,4 @@ func _show_reward() -> void:
 	_box_text.text = text
 	_box_text.visible_ratio = 1.0
 	_clear_buttons()
-	_buttons.add_child(UiKit.button("Continue", _close, 160))
+	_buttons.add_child(UiKit.button(Deutsch.ui(c, "Continue"), _close, 160))

@@ -65,41 +65,41 @@ once classes have procs, defensives and specs).
 
 ---
 
-## Specializations (V2), unlocked at level 10, cap 30
+## Specializations (V2): the second piece of kit
 
 ### How they work
-- At **level 10** the player picks one of three specs from a trainer, and can switch for a small credit fee. Dual-spec comes later.
+- After the class choice in the armoury, a **second piece of kit** chooses the specialisation: three per class, each
+  leaning on one of the four traits (Iron, Salt, Flame, Tide). Proposed moment: after Two-Knife Jörg (about level 5),
+  so you have played your class for a while first. It could also open that spec's talent tree.
 - A spec gives you:
-  1. a **signature ability** immediately at level 10,
+  1. the kit piece and a **signature ability** at once,
   2. a **mastery**: a passive that grows with level,
-  3. a **spec talent tree** (about 10 nodes, 4 tiers, about 30 ranks),
-  4. further spec abilities at levels **14, 18, 22, 26** and a **capstone at 30**,
-  5. optionally, an upgraded finisher at level 20.
-- The class's core kit from levels 1–9 stays. Specs add to it and change some of it (e.g. Fury can dual-wield).
-- Talent points: 1 per level from level 2, **29 total at level 30**. From level 10 points can go into the class tree or the spec tree,
-  and there are not enough to finish both.
-- Level brackets map to story chapters: **Ch1 1–10, Ch2 10–20, Ch3 20–30.**
+  3. a **spec talent tree** (about 10 nodes, 4 tiers),
+  4. further spec abilities as you level, and a **capstone** at the level cap.
+- The class's core kit stays. Specs add to it and change some of it.
+- Two of them are made to suit a player who loves Retribution Paladins and Frost Mages: **Donar's Hammer** and
+  **Holle's Frost** (marked ★).
 
-### Warrior
-| Spec | Fantasy | Signature (L10) | Mastery | Later abilities (14–30) |
-|---|---|---|---|---|
-| **Arms** | Big single hits with a two-handed weapon, bleeds | **Mortal Wound**: heavy hit, target's healing −50% for 3 turns | Bleeds and Execute deal more | Overpower (bonus vs Defending), Sweeping Strikes (co-op cleave), Colossal Smash (armor break), capstone **Warbreaker** |
-| **Fury** | Dual-wield, speed, sustain | **Bloodlust Strike**: hit that heals 20% of damage dealt | **Enrage**: crits grant +15% damage for 2 turns | Raging Blow, Recklessness (+crit), Rampage (Rage dump), capstone **Unbound Fury** |
-| **Protection** | Shield tank, built for co-op | **Shield Slam**: hit + strip one enemy buff | Block chance and block strength | Shield Block (guaranteed block, so Revenge always procs), Last Stand, Taunt (co-op), capstone **Unbreakable** |
+### Warrior (sword)
+| Spec | Kit piece | Trait | Fantasy | Signature | Mastery | Later |
+|---|---|---|---|---|---|---|
+| **Shieldwall** | Round shield | Salt | Tank: blocks, counters, outlasting | **Shield Bash**: hit + interrupt, guaranteed block next turn | Block chance and block strength | Shield Wall upgrade, Revenge (counter after a block), Last Stand, capstone **Unbroken** |
+| **Berserker** | Bearded axe | Flame | Frenzy: more damage the more hurt you are | **Bloodrage**: costs 10% HP, +Rage and +crit for 2 turns | Damage grows as your HP falls | Rampage (Rage dump), bleeds on crits, Wolf-coat (heal on kill), capstone **Berserkergang** |
+| **Hunter (Jäger)** | Hunting bow or crossbow | Tide | Ranged: act first, snares and aimed shots | **Aimed Shot**: wind-up, then a big crit-heavy hit | First strike: you act first and your first shot hits harder | Snare Trap (enemy loses its next melee attack), Volley, Hound (a hunting dog bites each turn), capstone **Freischütz** (the marksman's magic bolt never misses) |
 
-### Paladin
-| Spec | Fantasy | Signature (L10) | Mastery | Later abilities |
-|---|---|---|---|---|
-| **Holy** | Healer and support (strongest in co-op) | **Holy Shock**: damage an enemy *or* heal an ally, +1 Holy Power | Heals are stronger on low-HP targets | Lay on Hands (full heal, 1/fight), Blessings (ally buffs), Beacon (co-op heal link), capstone **Dawnlight** |
-| **Protection** | Holy tank | **Avenger's Shield**: thrown shield, interrupts a wind-up | Damage reduction while above 50% Holy Power | Devotion Aura, Guardian's Oath (big damage reduction), Taunt (co-op), capstone **Bastion of Light** |
-| **Retribution** | Holy melee damage | **Verdict**: big hit, spends 3 Holy Power | Holy damage + Judgment strength | Wings of Wrath (+damage and +healing), Divine Storm, Final Reckoning (wind-up nuke), capstone **Crusade** |
+### Paladin (shield + club)
+| Spec | Kit piece | Trait | Fantasy | Signature | Mastery | Later |
+|---|---|---|---|---|---|---|
+| ★ **Donar's Hammer** | Two-handed warhammer | Iron | Holy melee, Retribution-style: build Holy Power, spend it on a thunderclap finisher | **Thunder Verdict**: big holy hit, spends 3 Holy Power | Holy damage and Judgment strength | Wings of Thunder (+damage, +healing), Storm Strike (hits twice), Final Reckoning (wind-up nuke), capstone **Donnerkeil** |
+| **Hospitaller** | Saint Wendel's reliquary | Salt | Healer and protector: mends, cleanses, shields | **Holy Shock**: damage an enemy or heal yourself, +1 Holy Power | Heals are stronger the lower your HP | Lay on Hands (1 per fight), Cleanse, Blessed Ward, capstone **Dawnlight** |
+| **Sun-priest (Sunna's Voice)** | Sun censer or prayer book | Flame | Holy caster: damage from range, burning light | **Smite**: holy bolt, +1 Holy Power | Holy fire burns longer and harder | Sunbeam (channel), Penance (three bolts), Searing Light (burn), capstone **Sunna's Wrath** |
 
-### Mage
-| Spec | Fantasy | Signature (L10) | Mastery | Later abilities |
-|---|---|---|---|---|
-| **Fire** | Burst damage, burning | **Pyroblast**: wind-up nuke | Burn damage and crit damage | Kindling (crits empower the next Pyroblast to be instant), Combustion (burns can crit), Living Bomb, capstone **Phoenix Flame** |
-| **Frost** | Control and safety | **Frost Nova**: Freeze | Bonus damage to Chilled and Frozen targets (Shatter) | Ice Block (immune 1 turn, can't act), Frozen Orb, Glacial Spike, capstone **Absolute Zero** |
-| **Arcane** | Mana as a weapon | **Arcane Charges**: each Arcane spell builds charges that boost the next | Damage grows with current Mana | Counterspell (interrupt + lock), Arcane Barrage, Arcane Power, capstone **Arcane Singularity** |
+### Mage (staff)
+| Spec | Kit piece | Trait | Fantasy | Signature | Mastery | Later |
+|---|---|---|---|---|---|---|
+| **Root-witch (Moosweib)** | Mandrake root (Alraune) | Salt | Nature and earth: roots that bind, poisons, thorns | **Binding Roots**: the enemy is Rooted (its next attack misses or it loses a turn) | Poison and nettle damage over time | Nettle Sting (stacking poison), Thornskin (reflect), Bark Skin, Mandrake Scream (stun), capstone **Wildwood** |
+| **Hearthfire** | Ember brazier | Flame | Burst fire and burning | **Pyroblast**: wind-up nuke | Burn damage and crit damage | Ignite (crits spread burns), Living Ember, Combustion, capstone **Phoenix Flame** |
+| ★ **Holle's Frost** | Frau Holle's snow-glass | Tide | Frost Mage: Chill, Freeze, Shatter, safety | **Frost Nova**: Freeze the enemy | Shatter: bonus damage to Chilled and Frozen targets | Ice Lance, Frozen Orb, Glacial Spike, Icy Veins (faster casts), capstone **Absolute Zero** |
 
 ### Engine work specs need
 - `spec_id` on `CharacterData`; `specs.json` (signature, mastery formula, unlock levels); spec trees in `talents.json`.

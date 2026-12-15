@@ -58,7 +58,9 @@
       "trim": "#e4dccb",
       "helm": "scarf",
       "skin": "#f1d2b6",
-      "hair": "#a0622c"
+      "hair": "#a0622c",
+      "build": "f",
+      "hair_style": "braid"
      },
      "chatter": [
       "Mind the sage.",
@@ -266,7 +268,8 @@
       "off": "shield",
       "off_color": "#3d6b9a",
       "skin": "#d9b08c",
-      "hair": "#4a3020"
+      "hair": "#4a3020",
+      "beard": "moustache"
      },
      "chatter": [
       "Keep your blade clean and your boots cleaner, recruit.",
@@ -362,7 +365,9 @@
       "body": "#5a6e8a",
       "trim": "#d0c080",
       "skin": "#e8c39e",
-      "hair": "#8a8a8a"
+      "hair": "#8a8a8a",
+      "build": "f",
+      "hair_style": "bun"
      },
      "chatter": [
       "M\u00fchlbach runs on fish, salt and gossip, {name}. Mostly gossip.",
@@ -381,7 +386,9 @@
       "body": "#7a6a8a",
       "trim": "#c0a070",
       "skin": "#f1d2b6",
-      "hair": "#a0622c"
+      "hair": "#a0622c",
+      "build": "f",
+      "hair_style": "ponytail"
      },
      "chatter": [
       "Herring! Fresh herring! Well. Fresh-ish.",
@@ -400,7 +407,9 @@
       "body": "#b07a8a",
       "trim": "#f0e0c0",
       "skin": "#f1d2b6",
-      "hair": "#c08040"
+      "hair": "#c08040",
+      "build": "f",
+      "hair_style": "braids"
      },
      "chatter": [
       "We did it, Warden! Married at the harbour chapel!"
@@ -419,7 +428,8 @@
       "body": "#5a6a8a",
       "trim": "#c0a070",
       "skin": "#d9b08c",
-      "hair": "#2a1d14"
+      "hair": "#2a1d14",
+      "hair_style": "curly"
      },
      "chatter": [
       "Hedwig's furious. Worth it."
@@ -493,7 +503,9 @@
       "trim": "#c0b080",
       "helm": "none",
       "skin": "#c99872",
-      "hair": "#d0d0d0"
+      "hair": "#d0d0d0",
+      "beard": "full",
+      "hair_style": "cropped"
      },
      "chatter": [
       "Every ship that sinks off the Point is a ship that doesn't pay harbour dues.",
@@ -513,7 +525,9 @@
       "trim": "#a04a3a",
       "helm": "scarf",
       "skin": "#e8c39e",
-      "hair": "#5a3a22"
+      "hair": "#5a3a22",
+      "build": "f",
+      "hair_style": "long"
      },
      "chatter": [
       "The sea gives, the sea takes. Lately it mostly takes."
@@ -535,7 +549,8 @@
       "trim": "#d0c8b0",
       "helm": "scarf",
       "skin": "#9a6a46",
-      "hair": "#2a1d14"
+      "hair": "#d0d0d0",
+      "beard": "full"
      },
      "chatter": [
       "Red light at night, sailor's fright. That's not how it goes. It is now."
@@ -590,7 +605,8 @@
       "trim": "#e0d0a0",
       "helm": "bald",
       "skin": "#e8c39e",
-      "hair": "#5a3a22"
+      "hair": "#5a3a22",
+      "beard": "short"
      },
      "chatter": [
       "Sit by the fire, Warden. Rest your feet - it's on the house.",
@@ -611,7 +627,8 @@
       "trim": "#d0c8b0",
       "helm": "scarf",
       "skin": "#9a6a46",
-      "hair": "#2a1d14"
+      "hair": "#d0d0d0",
+      "beard": "full"
      },
      "chatter": [
       "Deal you in? No? Wise."
@@ -676,7 +693,8 @@
       "helm": "hood",
       "main": "club",
       "skin": "#d9b08c",
-      "hair": "#2a1d14"
+      "hair": "#2a1d14",
+      "beard": "stubble"
      },
      "chatter": [
       "I'm not going back in there. Not for double pay.",
@@ -910,7 +928,8 @@
       "trim": "#a08050",
       "helm": "straw",
       "skin": "#c99872",
-      "hair": "#5a3a22"
+      "hair": "#5a3a22",
+      "beard": "short"
      },
      "chatter": [
       "The Eschbachs? Don't talk to me about the Eschbachs.",
@@ -989,7 +1008,9 @@
       "trim": "#d0b090",
       "helm": "scarf",
       "skin": "#e8c39e",
-      "hair": "#bcbcbc"
+      "hair": "#bcbcbc",
+      "build": "f",
+      "hair_style": "bun"
      },
      "chatter": [
       "Three feet of fence, Warden. Three feet. Sixty years of sulking."
@@ -1007,7 +1028,9 @@
       "body": "#b07a8a",
       "trim": "#f0e0c0",
       "skin": "#f1d2b6",
-      "hair": "#c08040"
+      "hair": "#c08040",
+      "build": "f",
+      "hair_style": "braids"
      },
      "chatter": [
       "Please don't tell Father you saw me here."
@@ -1028,7 +1051,8 @@
       "body": "#5a6a8a",
       "trim": "#c0a070",
       "skin": "#d9b08c",
-      "hair": "#2a1d14"
+      "hair": "#2a1d14",
+      "hair_style": "curly"
      },
      "chatter": [
       "Hello. I'm just... picking apples. With Liesl. Separately."
@@ -1248,7 +1272,8 @@
       "trim": "#f0d890",
       "helm": "hood",
       "skin": "#e0b48c",
-      "hair": "#e0e0e0"
+      "hair": "#e0e0e0",
+      "beard": "full"
      },
      "chatter": [
       "She's burning bright, Warden. Bright as a new penny.",

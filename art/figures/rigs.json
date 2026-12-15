@@ -69,6 +69,28 @@
      "back": false
     },
     {
+     "name": "hair_back",
+     "parent": "head",
+     "at": [
+      0,
+      0
+     ],
+     "rot": 0,
+     "z": 9,
+     "back": false
+    },
+    {
+     "name": "beard",
+     "parent": "head",
+     "at": [
+      0,
+      0
+     ],
+     "rot": 0,
+     "z": 20,
+     "back": false
+    },
+    {
      "name": "headgear",
      "parent": "head",
      "at": [
@@ -1439,6 +1461,33 @@
     ]
    ]
   ],
+  "#c27961": [
+   "skin",
+   [
+    [
+     "#b0464a",
+     0.35
+    ]
+   ]
+  ],
+  "#342013": [
+   "hair",
+   [
+    [
+     "#000000",
+     0.3
+    ]
+   ]
+  ],
+  "#382214": [
+   "hair",
+   [
+    [
+     "#000000",
+     0.25
+    ]
+   ]
+  ],
   "#553b26": [
    "body",
    [
@@ -2052,6 +2101,97 @@
   "#29190f": [
    "hair",
    [
+    [
+     "#000000",
+     0.45
+    ]
+   ]
+  ],
+  "#6b4335": [
+   "skin",
+   [
+    [
+     "#b0464a",
+     0.35
+    ],
+    [
+     "#000000",
+     0.45
+    ]
+   ]
+  ],
+  "#1f1b25": [
+   "hair",
+   [
+    [
+     "#000000",
+     0.3
+    ],
+    [
+     "#121830",
+     0.62
+    ]
+   ]
+  ],
+  "#71583d": [
+   "hair",
+   [
+    [
+     "#000000",
+     0.3
+    ],
+    [
+     "#ffd9a0",
+     0.3
+    ]
+   ]
+  ],
+  "#57525a": [
+   "hair",
+   [
+    [
+     "#000000",
+     0.3
+    ],
+    [
+     "#a9c8ff",
+     0.3
+    ]
+   ]
+  ],
+  "#171011": [
+   "hair",
+   [
+    [
+     "#000000",
+     0.3
+    ],
+    [
+     "#0a0810",
+     0.68
+    ]
+   ]
+  ],
+  "#1d120a": [
+   "hair",
+   [
+    [
+     "#000000",
+     0.3
+    ],
+    [
+     "#000000",
+     0.45
+    ]
+   ]
+  ],
+  "#1f130b": [
+   "hair",
+   [
+    [
+     "#000000",
+     0.25
+    ],
     [
      "#000000",
      0.45
@@ -3029,6 +3169,102 @@
    "origin": [
     -22,
     -51
+   ]
+  },
+  "humanoid/head_f": {
+   "origin": [
+    -21,
+    -67
+   ]
+  },
+  "humanoid/hair_cropped": {
+   "origin": [
+    -22,
+    -68
+   ]
+  },
+  "humanoid/hair_long": {
+   "origin": [
+    -27,
+    -73
+   ]
+  },
+  "humanoid/hair_back_long": {
+   "origin": [
+    -31,
+    -67
+   ]
+  },
+  "humanoid/hair_ponytail": {
+   "origin": [
+    -25,
+    -70
+   ]
+  },
+  "humanoid/hair_back_ponytail": {
+   "origin": [
+    -37,
+    -53
+   ]
+  },
+  "humanoid/hair_braid": {
+   "origin": [
+    -24,
+    -70
+   ]
+  },
+  "humanoid/hair_back_braid": {
+   "origin": [
+    -33,
+    -50
+   ]
+  },
+  "humanoid/hair_bun": {
+   "origin": [
+    -26,
+    -73
+   ]
+  },
+  "humanoid/hair_curly": {
+   "origin": [
+    -27,
+    -76
+   ]
+  },
+  "humanoid/hair_braids": {
+   "origin": [
+    -24,
+    -70
+   ]
+  },
+  "humanoid/hair_back_braids": {
+   "origin": [
+    -33,
+    -45
+   ]
+  },
+  "humanoid/beard_stubble": {
+   "origin": [
+    -5,
+    -34
+   ]
+  },
+  "humanoid/beard_short": {
+   "origin": [
+    -7,
+    -37
+   ]
+  },
+  "humanoid/beard_full": {
+   "origin": [
+    -9,
+    -39
+   ]
+  },
+  "humanoid/beard_moustache": {
+   "origin": [
+    10,
+    -36
    ]
   },
   "humanoid/gear_helm": {

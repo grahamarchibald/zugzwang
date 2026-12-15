@@ -8,10 +8,18 @@ var _title_box: VBoxContainer
 var _menu_panel: PanelContainer
 var _new_panel: PanelContainer
 var _preview: ArtFigure
-var _skin_i := 0
-var _hair_i := 0
-const SKINS := ["#f1d2b6", "#e8c39e", "#c99872", "#9a6a46", "#6e4a30"]
-const HAIRS := ["#2a1d14", "#5a3a22", "#a0622c", "#d8b468", "#e8e4dc", "#8a2a1e"]
+const SKINS := ["#f1d2b6", "#e8c39e", "#d9b08c", "#c99872", "#9a6a46", "#7a5236", "#5a3a26"]
+const HAIRS := ["#2a1d14", "#5a3a22", "#7a4a2a", "#a0622c", "#c0803a", "#d8b468", "#ecd9a0", "#8a2a1e", "#9a9a9a", "#e8e4dc"]
+const BUILDS := [["m", "Masculine"], ["f", "Feminine"]]
+const STYLES := [["short", "Short"], ["cropped", "Cropped"], ["long", "Long"], ["ponytail", "Ponytail"], ["braid", "Braid"],
+	["braids", "Two braids"], ["bun", "Bun"], ["curly", "Curly"]]
+const BEARDS := [["none", "None"], ["stubble", "Stubble"], ["short", "Short beard"], ["full", "Full beard"], ["moustache", "Moustache"]]
+## Option rows: label, appearance key, choices ([value, name] pairs or colours).
+const LOOK_ROWS := [["Build", "build", BUILDS], ["Hairstyle", "hair_style", STYLES], ["Hair colour", "hair", HAIRS],
+	["Beard", "beard", BEARDS], ["Skin", "skin", SKINS]]
+var _pick := {"build": 0, "hair_style": 0, "hair": 1, "beard": 0, "skin": 1}
+var _value_labels := {}
+var _german := {"level": 1, "pace": 1, "help": 1}
 
 
 func _ready() -> void:
@@ -65,72 +73,101 @@ func _build_new_game(root: Control) -> void:
 	root.add_child(_new_game_box)
 	_new_game_box.add_child(UiKit.label("A new arrival at Saint Wendel's", 26, UiKit.ACCENT))
 	var intro := UiKit.panel()
-	intro.custom_minimum_size = Vector2(920, 0)
+	intro.custom_minimum_size = Vector2(1000, 0)
 	var iv := UiKit.vbox(6)
 	intro.add_child(iv)
 	iv.add_child(UiKit.wrap_label("You come up the cliff path to Saint Wendel's Abbey with homespun clothes on your back and a knotted club you found by the gate. You have no training to speak of - yet.", 16, UiKit.TEXT))
 	iv.add_child(UiKit.wrap_label("Help the Abbey with its first troubles, and Prior Benedikt will let you choose your path from the old armoury: the sword (Warrior), the shield (Paladin) or the staff (Mage).", 15, UiKit.MUTED))
 	_new_game_box.add_child(intro)
 
-	var look_row := UiKit.hbox(10)
+	var look_row := UiKit.hbox(18)
 	_new_game_box.add_child(look_row)
 	var holder := UiKit.panel(Color("#cfdcd3"), 6)
-	holder.custom_minimum_size = Vector2(150, 170)
+	holder.custom_minimum_size = Vector2(170, 230)
 	var stage := Control.new()
-	stage.custom_minimum_size = Vector2(140, 160)
+	stage.custom_minimum_size = Vector2(160, 220)
 	holder.add_child(stage)
 	_preview = ArtFigure.humanoid({})
-	_preview.position = Vector2(70, 152)
+	_preview.position = Vector2(80, 206)
+	_preview.scale = Vector2(1.35, 1.35)
 	stage.add_child(_preview)
 	look_row.add_child(holder)
-	var look_opts := UiKit.vbox(8)
-	look_opts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var look_opts := UiKit.vbox(6)
 	look_row.add_child(look_opts)
 	look_opts.add_child(UiKit.label("Appearance", 18))
-	for spec in [["Skin", "skin"], ["Hair", "hair"]]:
+	for spec: Array in LOOK_ROWS:
 		var r := UiKit.hbox(8)
 		var l := UiKit.label(spec[0], 15, UiKit.MUTED)
-		l.custom_minimum_size.x = 50
+		l.custom_minimum_size.x = 92
 		r.add_child(l)
-		r.add_child(UiKit.button("<", _cycle_look.bind(spec[1], -1), 40))
-		r.add_child(UiKit.button(">", _cycle_look.bind(spec[1], 1), 40))
+		r.add_child(UiKit.button("<", _cycle_look.bind(spec[1], -1), 36))
+		var v := UiKit.label("", 15)
+		v.custom_minimum_size.x = 120
+		r.add_child(v)
+		_value_labels[spec[1]] = v
+		r.add_child(UiKit.button(">", _cycle_look.bind(spec[1], 1), 36))
 		look_opts.add_child(r)
-	look_opts.add_child(UiKit.wrap_label("Your gear shows on your character: equip a new weapon, shield or armor and your look changes.", 13))
+	look_opts.add_child(UiKit.wrap_label("Your gear shows on your character as you find it.", 13))
+	var de_box := UiKit.panel()
+	de_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	de_box.add_child(GermanSettings.new(_german, Callable(), 15))
+	look_row.add_child(de_box)
 
-	look_opts.add_child(UiKit.spacer())
 	var row := UiKit.hbox(10)
-	look_opts.add_child(row)
+	_new_game_box.add_child(row)
 	row.add_child(UiKit.label("Name:"))
 	_name_edit = LineEdit.new()
 	_name_edit.placeholder_text = "Hero"
 	_name_edit.max_length = 18
 	_name_edit.custom_minimum_size.x = 260
 	row.add_child(_name_edit)
-	row.add_child(UiKit.spacer())
 	if SaveSystem.has_save():
 		row.add_child(UiKit.label("Starting a new game replaces your save.", 13, UiKit.WARN))
-	var buttons := UiKit.hbox(10)
-	look_opts.add_child(buttons)
-	buttons.add_child(UiKit.button("Back", _show_menu, 160))
-	buttons.add_child(UiKit.button("Begin adventure", _start, 240))
+	row.add_child(UiKit.spacer())
+	row.add_child(UiKit.button("Back", _show_menu, 140))
+	row.add_child(UiKit.button("Begin adventure", _start, 220))
 	_update_preview()
 
 
 func _cycle_look(which: String, dir: int) -> void:
-	if which == "skin":
-		_skin_i = posmod(_skin_i + dir, SKINS.size())
-	else:
-		_hair_i = posmod(_hair_i + dir, HAIRS.size())
+	var choices: Array = []
+	for spec: Array in LOOK_ROWS:
+		if spec[1] == which:
+			choices = spec[2]
+	_pick[which] = posmod(int(_pick[which]) + dir, choices.size())
+	if which == "build":
+		# A sensible start for the new build; both can still pick any hairstyle or beard.
+		_pick["hair_style"] = 2 if _pick["build"] == 1 else 0
+		_pick["beard"] = 0
 	_update_preview()
 
 
+func _choice(which: String) -> Variant:
+	for spec: Array in LOOK_ROWS:
+		if spec[1] == which:
+			return spec[2][int(_pick[which])]
+	return null
+
+
 func _look() -> Dictionary:
-	return {"skin": SKINS[_skin_i], "hair": HAIRS[_hair_i]}
+	var out := {}
+	for spec: Array in LOOK_ROWS:
+		var ch: Variant = _choice(spec[1])
+		out[spec[1]] = ch[0] if ch is Array else ch
+	return out
 
 
 func _update_preview() -> void:
 	if _preview == null:
 		return
+	for spec: Array in LOOK_ROWS:
+		var ch: Variant = _choice(spec[1])
+		var l: Label = _value_labels[spec[1]]
+		if ch is Array:
+			l.text = ch[1]
+		else:
+			l.text = "■■■  %d / %d" % [int(_pick[spec[1]]) + 1, spec[2].size()]
+			l.add_theme_color_override("font_color", Color(ch).darkened(0.1))
 	var tmp := CharacterData.create("Preview", CharacterData.WANDERER)
 	tmp.appearance = _look()
 	_preview.set_appearance(tmp.doll_appearance())
@@ -151,4 +188,4 @@ func _show_new_game() -> void:
 
 func _start() -> void:
 	var n := _name_edit.text.strip_edges()
-	Game.new_game(n if n != "" else "Hero", CharacterData.WANDERER, _look())
+	Game.new_game(n if n != "" else "Hero", CharacterData.WANDERER, _look(), _german)

@@ -30,6 +30,10 @@ var quests_done: Array = []
 var flags: Dictionary = {}
 ## Paper-doll customisation (skin / hair colour hex strings).
 var appearance: Dictionary = {"skin": "#e8c39e", "hair": "#5a3a22"}
+## German reader mode (see Deutsch): level -1 off, 0 A0, 1 A1, 2 A2, 3 B1; pace 0-2; help 0-1.
+var german: Dictionary = {"level": -1, "pace": 1, "help": 1}
+## German words met so far: Deutsch.key -> times seen.
+var de_seen: Dictionary = {}
 ## Where the character stands in the overworld ("" = the starting map's spawn point).
 var map_id: String = ""
 ## Where the character stands on that screen, in canvas pixels (see tools/build_world.py).
@@ -419,6 +423,8 @@ func to_fighter(p_team: int = 0, fighter_id: String = "p1") -> Fighter:
 ## Paper-doll description built from class, customisation and equipped gear (see ArtFigure).
 func doll_appearance() -> Dictionary:
 	var look := {"skin": appearance.get("skin", "#e8c39e"), "hair": appearance.get("hair", "#5a3a22"),
+		"build": appearance.get("build", "m"), "hair_style": appearance.get("hair_style", "short"),
+		"beard": appearance.get("beard", "none"),
 		"armor": "homespun", "body": "#cdbf9e", "trim": "#d0c080",
 		"helm": "none", "main": "none", "main_color": "#c0c0c0", "off": "none", "off_color": "#7a5530"}
 	var armor := db().get_item(equipped.get("armor", ""))
@@ -725,12 +731,12 @@ func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: Ran
 
 func to_dict() -> Dictionary:
 	return {
-		"version": 5,
+		"version": 6,
 		"name": char_name, "class_id": class_id, "level": level, "xp": xp, "credits": credits,
 		"stat_alloc": stat_alloc.duplicate(), "talents": talents.duplicate(),
 		"equipped": equipped.duplicate(), "inventory": inventory.duplicate(), "victories": victories.duplicate(),
 		"quest_steps": quest_steps.duplicate(), "quests_done": quests_done.duplicate(), "flags": flags.duplicate(),
-		"appearance": appearance.duplicate(),
+		"appearance": appearance.duplicate(), "german": german.duplicate(), "de_seen": de_seen.duplicate(),
 		"map_id": map_id, "map_pos": [map_pos.x, map_pos.y], "hp_frac": hp_frac, "mana_frac": mana_frac,
 	}
 
@@ -763,6 +769,13 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	var look: Dictionary = d.get("appearance", {})
 	for k in look.keys():
 		c.appearance[k] = String(look[k])
+	if d.has("german"):
+		for k in ["level", "pace", "help"]:
+			c.german[k] = int(d["german"].get(k, c.german[k]))
+	else:
+		c.german["level"] = 1   # saves from before the German reader: start at A1 (change it in the pause menu)
+	for k in d.get("de_seen", {}).keys():
+		c.de_seen[k] = int(d["de_seen"][k])
 	c.map_id = String(d.get("map_id", ""))
 	var mp: Array = d.get("map_pos", [0, 0])
 	if mp.size() == 2:

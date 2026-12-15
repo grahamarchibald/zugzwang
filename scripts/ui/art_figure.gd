@@ -12,7 +12,8 @@ extends Node2D
 ##
 ## Origin = feet. Drawn facing right; set scale.x = -1 to face left. Native height ~125 px for a humanoid.
 ##
-## Humanoid appearance keys: skin, hair, armor (plate|leather|cloth|homespun|cloak), body, trim,
+## Humanoid appearance keys: skin, hair, build (m|f: the face), hair_style (short|cropped|long|ponytail|braid|braids|
+##   bun|curly), beard (none|stubble|short|full|moustache), armor (plate|leather|cloth|homespun|cloak), body, trim,
 ##   helm (helm|crown_helm|hood|hat|straw|scarf|bald|none), main (sword|training_sword|mace|club|dagger|scythe|staff|wand|branch|none),
 ##   main_color, main_rarity, off (shield|tome|dagger|none), off_color.
 
@@ -203,9 +204,14 @@ func _humanoid_part(joint: String) -> String:
 		"cape":
 			return {"plate": "humanoid/cape_plate", "cloak": "humanoid/cape_cloak"}.get(armor, "")
 		"head":
-			return "humanoid/head"
+			return "humanoid/head_f" if appearance.get("build", "m") == "f" else "humanoid/head"
 		"hair":
-			return "humanoid/hair_bald" if helm == "bald" else "humanoid/hair_short"
+			return "humanoid/hair_bald" if helm == "bald" else "humanoid/hair_" + String(appearance.get("hair_style", "short"))
+		"hair_back":
+			return "" if helm == "bald" else "humanoid/hair_back_" + String(appearance.get("hair_style", "short"))
+		"beard":
+			var beard := String(appearance.get("beard", "none"))
+			return "" if beard == "none" else "humanoid/beard_" + beard
 		"headgear":
 			return "humanoid/gear_" + helm
 		"back_thigh", "front_thigh":

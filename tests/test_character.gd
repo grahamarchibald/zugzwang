@@ -272,3 +272,21 @@ func test_overworld_routing() -> void:
 	check_eq(c.find_npc("corrie"), {}, "the keeper is missing until you free him")
 	c.quests_done.append("q_lamp")
 	check_eq(c.find_npc("corrie").get("map", ""), "gp_cliffs", "Knut is back at his lighthouse")
+
+
+func test_appearance_choices() -> void:
+	var c := CharacterData.create("Ana", CharacterData.WANDERER)
+	c.appearance["build"] = "f"
+	c.appearance["hair_style"] = "braid"
+	c.appearance["beard"] = "none"
+	var look := c.doll_appearance()
+	check_eq(look["build"], "f", "build shows on the figure")
+	check_eq(look["hair_style"], "braid", "hairstyle shows on the figure")
+	var back := CharacterData.from_dict(c.to_dict())
+	check_eq(back.appearance["hair_style"], "braid", "looks are saved")
+	var parts: Dictionary = ArtFigure.data()["parts"]
+	for style in ["short", "cropped", "long", "ponytail", "braid", "braids", "bun", "curly"]:
+		check(parts.has("humanoid/hair_" + style), "hairstyle %s has art" % style)
+	for beard in ["stubble", "short", "full", "moustache"]:
+		check(parts.has("humanoid/beard_" + beard), "beard %s has art" % beard)
+	check(parts.has("humanoid/head_f"), "the feminine face has art")

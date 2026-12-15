@@ -29,25 +29,30 @@ def look(**kw):
 
 
 HALE = look(armor="plate", body="#7d8790", trim="#3d6b9a", helm="helm", main="sword", main_color="#c8ccd0", off="shield",
-            off_color="#3d6b9a", skin="#d9b08c", hair="#4a3020")
+            off_color="#3d6b9a", skin="#d9b08c", hair="#4a3020", beard="moustache")
 BENET = look(armor="cloth", body="#e4dccb", trim="#c9a24f", helm="bald", skin="#e8c39e", hair="#9a9a9a")
-WENNA = look(armor="cloth", body="#6a7a52", trim="#e4dccb", helm="scarf", skin="#f1d2b6", hair="#a0622c")
+WENNA = look(armor="cloth", body="#6a7a52", trim="#e4dccb", helm="scarf", skin="#f1d2b6", hair="#a0622c", build="f",
+             hair_style="braid")
 ALDO = look(armor="cloth", body="#8a7a62", trim="#c9a24f", helm="bald", skin="#e0b892", hair="#5a3a22")
-MAREN = look(armor="cloth", body="#5a6e8a", trim="#d0c080", skin="#e8c39e", hair="#8a8a8a")
-PELL = look(armor="leather", body="#3e5a6a", trim="#c0b080", helm="none", skin="#c99872", hair="#d0d0d0")
-DOBBS = look(armor="cloth", body="#8a5a3a", trim="#e0d0a0", helm="bald", skin="#e8c39e", hair="#5a3a22")
-TULL = look(armor="leather", body="#7a5a3a", trim="#a08050", helm="straw", skin="#c99872", hair="#5a3a22")
-HESTER = look(armor="cloth", body="#7a4a5a", trim="#d0b090", helm="scarf", skin="#e8c39e", hair="#bcbcbc")
-TAMSIN = look(armor="cloth", body="#b07a8a", trim="#f0e0c0", skin="#f1d2b6", hair="#c08040")
-ROB = look(armor="leather", body="#5a6a8a", trim="#c0a070", skin="#d9b08c", hair="#2a1d14")
-EDDA = look(armor="cloth", body="#9a6a4a", trim="#a04a3a", helm="scarf", skin="#e8c39e", hair="#5a3a22")
-CORRIE = look(armor="cloth", body="#4a5a7a", trim="#f0d890", helm="hood", skin="#e0b48c", hair="#e0e0e0")
+MAREN = look(armor="cloth", body="#5a6e8a", trim="#d0c080", skin="#e8c39e", hair="#8a8a8a", build="f", hair_style="bun")
+PELL = look(armor="leather", body="#3e5a6a", trim="#c0b080", helm="none", skin="#c99872", hair="#d0d0d0", beard="full",
+            hair_style="cropped")
+DOBBS = look(armor="cloth", body="#8a5a3a", trim="#e0d0a0", helm="bald", skin="#e8c39e", hair="#5a3a22", beard="short")
+TULL = look(armor="leather", body="#7a5a3a", trim="#a08050", helm="straw", skin="#c99872", hair="#5a3a22", beard="short")
+HESTER = look(armor="cloth", body="#7a4a5a", trim="#d0b090", helm="scarf", skin="#e8c39e", hair="#bcbcbc", build="f",
+              hair_style="bun")
+TAMSIN = look(armor="cloth", body="#b07a8a", trim="#f0e0c0", skin="#f1d2b6", hair="#c08040", build="f", hair_style="braids")
+ROB = look(armor="leather", body="#5a6a8a", trim="#c0a070", skin="#d9b08c", hair="#2a1d14", hair_style="curly")
+EDDA = look(armor="cloth", body="#9a6a4a", trim="#a04a3a", helm="scarf", skin="#e8c39e", hair="#5a3a22", build="f",
+            hair_style="long")
+CORRIE = look(armor="cloth", body="#4a5a7a", trim="#f0d890", helm="hood", skin="#e0b48c", hair="#e0e0e0", beard="full")
 GUARD = look(armor="plate", body="#8a9098", trim="#3d6b9a", helm="helm", main="sword", off="shield", off_color="#3d6b9a",
              skin="#c99872", hair="#2a1d14")
-SAILOR = look(armor="leather", body="#3a4a6a", trim="#d0c8b0", helm="scarf", skin="#9a6a46", hair="#2a1d14")
-TRADER = look(armor="cloth", body="#7a6a8a", trim="#c0a070", skin="#f1d2b6", hair="#a0622c")
+SAILOR = look(armor="leather", body="#3a4a6a", trim="#d0c8b0", helm="scarf", skin="#9a6a46", hair="#d0d0d0", beard="full")
+TRADER = look(armor="cloth", body="#7a6a8a", trim="#c0a070", skin="#f1d2b6", hair="#a0622c", build="f", hair_style="ponytail")
 FARMER = look(armor="leather", body="#5a6a4a", trim="#a08050", helm="straw", skin="#9a6a46", hair="#2a1d14")
-MINER = look(armor="leather", body="#5a4a3a", trim="#a08050", helm="hood", main="club", skin="#d9b08c", hair="#2a1d14")
+MINER = look(armor="leather", body="#5a4a3a", trim="#a08050", helm="hood", main="club", skin="#d9b08c", hair="#2a1d14",
+             beard="stubble")
 
 
 def npc(who, x, y, face="left", lk=None, chatter=(), **kw):

@@ -22,6 +22,8 @@ var maps: Dictionary = {}
 ## Where a new game starts ({map, at}) and each area's colour for the map view.
 var world_start: Dictionary = {"map": "abbey_yard", "at": [560, 720]}
 var areas: Dictionary = {}
+## German reader mode: words, lines and buttons (data/german.json, written by tools/build_german.py).
+var german: Dictionary = {}
 
 
 static func get_db() -> GameDB:
@@ -56,6 +58,8 @@ func load_all(dir: String) -> void:
 				q["chapter_id"] = chapter["id"]
 				_quest_index[q["id"]] = q
 				quests.append(q)
+	var de: Variant = _load_json(dir + "/german.json")
+	german = de if de is Dictionary else {}
 	var mp: Variant = _load_json(dir + "/maps.json")
 	if mp is Dictionary:
 		maps = mp.get("maps", {})

@@ -34,7 +34,7 @@ func _ready() -> void:
 	_tabs = TabContainer.new()
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(_tabs)
-	for tab_name in ["Quests", "Character", "Talents", "Equipment", "Abilities"]:
+	for tab_name in ["Quests", "Character", "Talents", "Equipment", "Abilities", "Words"]:
 		var scroll := ScrollContainer.new()
 		scroll.name = tab_name
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -56,6 +56,7 @@ func refresh() -> void:
 	_fill_tab("Talents", _build_talents())
 	_fill_tab("Equipment", _build_equipment())
 	_fill_tab("Abilities", _build_abilities())
+	_fill_tab("Words", _build_words())
 	var stat_pts := c.stat_points_unspent()
 	var tal_pts := c.talent_points_unspent()
 	_tabs.set_tab_title(1, "Character (%d)" % stat_pts if stat_pts > 0 else "Character")
@@ -188,7 +189,7 @@ func _quest_row(q: Dictionary) -> Control:
 	row.add_child(tag_l)
 	var v := UiKit.vbox(2)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var title: String = q["name"]
+	var title: String = Deutsch.weave(c, q["name"], false)
 	if q.has("branch"):
 		title += "  (Branch %s)" % q["branch"]
 	if q.get("optional", false):
@@ -201,9 +202,9 @@ func _quest_row(q: Dictionary) -> Control:
 		meta += " · Requires: " + (" or " if q.has("requires_any") else ", ").join(reqs.map(func(r): return db.get_quest(r).get("name", r)))
 	v.add_child(UiKit.label(meta, 12, UiKit.MUTED))
 	if status != "locked":
-		v.add_child(UiKit.wrap_label(q.get("summary", ""), 13, UiKit.TEXT))
+		v.add_child(UiKit.wrap_label(Deutsch.weave(c, q.get("summary", ""), false), 13, UiKit.TEXT))
 	if status in ["available", "in_progress"]:
-		v.add_child(UiKit.label("Next: " + c.objective_text(q["id"]), 13, UiKit.WARN))
+		v.add_child(UiKit.label("Next: " + Deutsch.weave(c, c.objective_text(q["id"]), false), 13, UiKit.WARN))
 	row.add_child(v)
 	return row
 
@@ -353,3 +354,52 @@ func _build_equipment() -> Control:
 
 func _build_abilities() -> Control:
 	return CharacterViews.abilities(c)
+
+
+# --------------------------------------------------------------------------- Words (German reader)
+
+func _build_words() -> Control:
+	var v := UiKit.vbox(10)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var top := UiKit.hbox(30)
+	v.add_child(top)
+	top.add_child(GermanSettings.new(c.german, func(): Game.save()))
+	var index := Deutsch.word_index()
+	var met: Array = c.de_seen.keys().filter(func(k): return index.has(k))
+	var info := UiKit.vbox(6)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(info)
+	info.add_child(UiKit.label("Words met: %d of %d" % [met.size(), index.size()], 18, UiKit.ACCENT))
+	var legend := RichTextLabel.new()
+	legend.bbcode_enabled = true
+	legend.fit_content = true
+	legend.add_theme_font_size_override("normal_font_size", 15)
+	legend.text = "[color=%s]der[/color] masculine · [color=%s]die[/color] feminine · [color=%s]das[/color] neuter · [color=%s]die[/color] plural · [color=%s]little words[/color]" % [
+		Deutsch.GENDER_COLORS["m"], Deutsch.GENDER_COLORS["f"], Deutsch.GENDER_COLORS["n"], Deutsch.GENDER_COLORS["pl"], Deutsch.GENDER_COLORS[""]]
+	info.add_child(legend)
+	info.add_child(UiKit.wrap_label("New words arrive as the story goes on. Learn each noun with its der, die or das: the colour is a reminder.", 13, UiKit.MUTED))
+	if met.is_empty():
+		v.add_child(UiKit.wrap_label("No German words yet. Turn the reader on above, then talk to someone." if not Deutsch.is_on(c) else "No German words yet: talk to someone.", 15))
+		return v
+	met.sort_custom(func(a, b): return String(index[a]["de"]).to_lower() < String(index[b]["de"]).to_lower())
+	var lines: Array = []
+	for k in met:
+		var e: Dictionary = index[k]
+		var g := String(e.get("g", ""))
+		var col: String = Deutsch.GENDER_COLORS.get(g, Deutsch.GENDER_COLORS[""])
+		var extra := ("  (one: %s)" % e["sg"]) if e.has("sg") else ""
+		lines.append("[color=%s]%s[/color]  —  %s%s  [color=%s]×%d[/color]" % [col, Deutsch.with_article(c, e), e["gloss"], extra,
+			Deutsch.GLOSS_COLOR, int(c.de_seen[k])])
+	var cols := UiKit.hbox(24)
+	v.add_child(cols)
+	var per := ceili(lines.size() / 3.0)
+	for i in 3:
+		var list := RichTextLabel.new()
+		list.bbcode_enabled = true
+		list.fit_content = true
+		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		list.add_theme_font_size_override("normal_font_size", 15)
+		list.text = "\n".join(lines.slice(i * per, (i + 1) * per))
+		cols.add_child(list)
+	return v
+

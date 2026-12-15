@@ -1,0 +1,2054 @@
+{
+ "words": [
+  {
+   "en": "and",
+   "de": "und",
+   "g": "",
+   "cefr": "A1",
+   "at": 0,
+   "gloss": "and"
+  },
+  {
+   "en": "but",
+   "de": "aber",
+   "g": "",
+   "cefr": "A1",
+   "at": 2,
+   "gloss": "but"
+  },
+  {
+   "en": "or",
+   "de": "oder",
+   "g": "",
+   "cefr": "A1",
+   "at": 2,
+   "gloss": "or"
+  },
+  {
+   "en": "with",
+   "de": "mit",
+   "g": "",
+   "cefr": "A1",
+   "at": 4,
+   "gloss": "with"
+  },
+  {
+   "en": "without",
+   "de": "ohne",
+   "g": "",
+   "cefr": "A2",
+   "at": 6,
+   "gloss": "without"
+  },
+  {
+   "en": "I(?!['’])",
+   "de": "ich",
+   "g": "",
+   "cefr": "A1",
+   "at": 6,
+   "gloss": "I",
+   "cs": true
+  },
+  {
+   "en": "No(?=[.?!,])",
+   "de": "nein",
+   "g": "",
+   "cefr": "A1",
+   "at": 0,
+   "gloss": "no",
+   "cs": true
+  },
+  {
+   "en": "thank you",
+   "de": "danke",
+   "g": "",
+   "cefr": "A1",
+   "at": 0,
+   "gloss": "thank you"
+  },
+  {
+   "en": "please",
+   "de": "bitte",
+   "g": "",
+   "cefr": "A1",
+   "at": 0,
+   "gloss": "please"
+  },
+  {
+   "en": "hello",
+   "de": "hallo",
+   "g": "",
+   "cefr": "A1",
+   "at": 0,
+   "gloss": "hello"
+  },
+  {
+   "en": "Good(?=[,!.])",
+   "de": "gut",
+   "g": "",
+   "cefr": "A1",
+   "at": 0,
+   "gloss": "good",
+   "cs": true
+  },
+  {
+   "en": "Fine(?=[.!,])",
+   "de": "na gut",
+   "g": "",
+   "cefr": "A2",
+   "at": 4,
+   "gloss": "fine, all right",
+   "cs": true
+  },
+  {
+   "en": "well done",
+   "de": "gut gemacht",
+   "g": "",
+   "cefr": "A2",
+   "at": 8,
+   "gloss": "well done"
+  },
+  {
+   "en": "wonderful",
+   "de": "wunderbar",
+   "g": "",
+   "cefr": "A2",
+   "at": 2,
+   "gloss": "wonderful"
+  },
+  {
+   "en": "now",
+   "de": "jetzt",
+   "g": "",
+   "cefr": "A1",
+   "at": 3,
+   "gloss": "now"
+  },
+  {
+   "en": "here",
+   "de": "hier",
+   "g": "",
+   "cefr": "A1",
+   "at": 3,
+   "gloss": "here"
+  },
+  {
+   "en": "always",
+   "de": "immer",
+   "g": "",
+   "cefr": "A1",
+   "at": 5,
+   "gloss": "always"
+  },
+  {
+   "en": "never",
+   "de": "nie",
+   "g": "",
+   "cefr": "A1",
+   "at": 6,
+   "gloss": "never"
+  },
+  {
+   "en": "again",
+   "de": "wieder",
+   "g": "",
+   "cefr": "A1",
+   "at": 5,
+   "gloss": "again"
+  },
+  {
+   "en": "only",
+   "de": "nur",
+   "g": "",
+   "cefr": "A1",
+   "at": 7,
+   "gloss": "only"
+  },
+  {
+   "en": "tonight",
+   "de": "heute Nacht",
+   "g": "",
+   "cefr": "A1",
+   "at": 6,
+   "gloss": "tonight"
+  },
+  {
+   "en": "yesterday",
+   "de": "gestern",
+   "g": "",
+   "cefr": "A1",
+   "at": 9,
+   "gloss": "yesterday"
+  },
+  {
+   "en": "perhaps",
+   "de": "vielleicht",
+   "g": "",
+   "cefr": "A1",
+   "at": 8,
+   "gloss": "perhaps"
+  },
+  {
+   "en": "at last",
+   "de": "endlich",
+   "g": "",
+   "cefr": "A2",
+   "at": 6,
+   "gloss": "at last"
+  },
+  {
+   "en": "two(?!-)",
+   "de": "zwei",
+   "g": "",
+   "cefr": "A1",
+   "at": 5,
+   "gloss": "two"
+  },
+  {
+   "en": "three",
+   "de": "drei",
+   "g": "",
+   "cefr": "A1",
+   "at": 2,
+   "gloss": "three"
+  },
+  {
+   "en": "four hundred",
+   "de": "vierhundert",
+   "g": "",
+   "cefr": "A1",
+   "at": 0,
+   "gloss": "four hundred"
+  },
+  {
+   "en": "six",
+   "de": "sechs",
+   "g": "",
+   "cefr": "A1",
+   "at": 11,
+   "gloss": "six"
+  },
+  {
+   "en": "twenty",
+   "de": "zwanzig",
+   "g": "",
+   "cefr": "A1",
+   "at": 6,
+   "gloss": "twenty"
+  },
+  {
+   "en": "thirty",
+   "de": "dreißig",
+   "g": "",
+   "cefr": "A1",
+   "at": 10,
+   "gloss": "thirty"
+  },
+  {
+   "en": "forty",
+   "de": "vierzig",
+   "g": "",
+   "cefr": "A1",
+   "at": 7,
+   "gloss": "forty"
+  },
+  {
+   "en": "sixty",
+   "de": "sechzig",
+   "g": "",
+   "cefr": "A1",
+   "at": 8,
+   "gloss": "sixty"
+  },
+  {
+   "en": "morning(?!['’])",
+   "de": "Morgen",
+   "g": "m",
+   "cefr": "A1",
+   "at": 0,
+   "gloss": "morning"
+  },
+  {
+   "en": "night(?!['’])",
+   "de": "Nacht",
+   "g": "f",
+   "cefr": "A1",
+   "at": 1,
+   "gloss": "night"
+  },
+  {
+   "en": "nights",
+   "de": "Nächte",
+   "g": "pl",
+   "cefr": "A1",
+   "at": 1,
+   "gloss": "nights",
+   "sg": "die Nacht"
+  },
+  {
+   "en": "day(?!['’])",
+   "de": "Tag",
+   "g": "m",
+   "cefr": "A1",
+   "at": 2,
+   "gloss": "day"
+  },
+  {
+   "en": "days",
+   "de": "Tage",
+   "g": "pl",
+   "cefr": "A1",
+   "at": 2,
+   "gloss": "days",
+   "sg": "der Tag"
+  },
+  {
+   "en": "year",
+   "de": "Jahr",
+   "g": "n",
+   "cefr": "A1",
+   "at": 3,
+   "gloss": "year"
+  },
+  {
+   "en": "years",
+   "de": "Jahre",
+   "g": "pl",
+   "cefr": "A1",
+   "at": 3,
+   "gloss": "years",
+   "sg": "das Jahr"
+  },
+  {
+   "en": "month",
+   "de": "Monat",
+   "g": "m",
+   "cefr": "A1",
+   "at": 3,
+   "gloss": "month"
+  },
+  {
+   "en": "winter",
+   "de": "Winter",
+   "g": "m",
+   "cefr": "A1",
+   "at": 8,
+   "gloss": "winter"
+  },
+  {
+   "en": "noon",
+   "de": "Mittag",
+   "g": "m",
+   "cefr": "A2",
+   "at": 5,
+   "gloss": "noon"
+  },
+  {
+   "en": "midsummer",
+   "de": "Mittsommer",
+   "g": "m",
+   "cefr": "B1",
+   "at": 2,
+   "gloss": "midsummer"
+  },
+  {
+   "en": "brother(?!['’])",
+   "de": "Bruder",
+   "g": "m",
+   "cefr": "A1",
+   "at": 0,
+   "gloss": "brother"
+  },
+  {
+   "en": "sister",
+   "de": "Schwester",
+   "g": "f",
+   "cefr": "A1",
+   "at": 0,
+   "gloss": "sister"
+  },
+  {
+   "en": "father",
+   "de": "Vater",
+   "g": "m",
+   "cefr": "A1",
+   "at": 8,
+   "gloss": "father"
+  },
+  {
+   "en": "grandfather",
+   "de": "Großvater",
+   "g": "m",
+   "cefr": "A1",
+   "at": 8,
+   "gloss": "grandfather"
+  },
+  {
+   "en": "family",
+   "de": "Familie",
+   "g": "f",
+   "cefr": "A1",
+   "at": 10,
+   "gloss": "family"
+  },
+  {
+   "en": "children",
+   "de": "Kinder",
+   "g": "pl",
+   "cefr": "A1",
+   "at": 8,
+   "gloss": "children",
+   "sg": "das Kind"
+  },
+  {
+   "en": "man(?!['’])",
+   "de": "Mann",
+   "g": "m",
+   "cefr": "A1",
+   "at": 2,
+   "gloss": "man"
+  },
+  {
+   "en": "men",
+   "de": "Männer",
+   "g": "pl",
+   "cefr": "A1",
+   "at": 2,
+   "gloss": "men",
+   "sg": "der Mann"
+  },
+  {
+   "en": "friend",
+   "de": "Freund",
+   "g": "m",
+   "cefr": "A1",
+   "at": 5,
+   "gloss": "friend",
+   "de_f": "Freundin"
+  },
+  {
+   "en": "Warden(?!['’])",
+   "de": "Wächter",
+   "g": "m",
+   "cefr": "A2",
+   "at": 6,
+   "gloss": "warden",
+   "de_f": "Wächterin"
+  },
+  {
+   "en": "Wardens",
+   "de": "Wächter",
+   "g": "pl",
+   "cefr": "A2",
+   "at": 6,
+   "gloss": "Wardens",
+   "sg": "der Wächter"
+  },
+  {
+   "en": "Warrior",
+   "de": "Krieger",
+   "g": "m",
+   "cefr": "A2",
+   "at": 4,
+   "gloss": "Warrior",
+   "de_f": "Kriegerin"
+  },
+  {
+   "en": "Mage",
+   "de": "Magier",
+   "g": "m",
+   "cefr": "A2",
+   "at": 4,
+   "gloss": "Mage",
+   "de_f": "Magierin"
+  },
+  {
+   "en": "Captain",
+   "de": "Kapitänin",
+   "g": "f",
+   "cefr": "A2",
+   "at": 7,
+   "gloss": "captain (a woman)"
+  },
+  {
+   "en": "Reeve",
+   "de": "Vögtin",
+   "g": "f",
+   "cefr": "B1",
+   "at": 7,
+   "gloss": "reeve (a woman)"
+  },
+  {
+   "en": "crew",
+   "de": "Mannschaft",
+   "g": "f",
+   "cefr": "B1",
+   "at": 6,
+   "gloss": "crew"
+  },
+  {
+   "en": "miners",
+   "de": "Bergleute",
+   "g": "pl",
+   "cefr": "B1",
+   "at": 3,
+   "gloss": "miners",
+   "sg": "der Bergmann"
+  },
+  {
+   "en": "cellar",
+   "de": "Keller",
+   "g": "m",
+   "cefr": "A1",
+   "at": 0,
+   "gloss": "cellar"
+  },
+  {
+   "en": "door",
+   "de": "Tür",
+   "g": "f",
+   "cefr": "A1",
+   "at": 0,
+   "gloss": "door"
+  },
+  {
+   "en": "kitchen(?!['’])",
+   "de": "Küche",
+   "g": "f",
+   "cefr": "A1",
+   "at": 0,
+   "gloss": "kitchen"
+  },
+  {
+   "en": "kitchens(?!['’])",
+   "de": "Küchen",
+   "g": "pl",
+   "cefr": "A1",
+   "at": 0,
+   "gloss": "kitchens",
+   "sg": "die Küche"
+  },
+  {
+   "en": "chapel",
+   "de": "Kapelle",
+   "g": "f",
+   "cefr": "A2",
+   "at": 0,
+   "gloss": "chapel"
+  },
+  {
+   "en": "lamp oil",
+   "de": "Lampenöl",
+   "g": "n",
+   "cefr": "A2",
+   "at": 0,
+   "gloss": "lamp oil"
+  },
+  {
+   "en": "oil",
+   "de": "Öl",
+   "g": "n",
+   "cefr": "A2",
+   "at": 0,
+   "gloss": "oil"
+  },
+  {
+   "en": "lamp(?!['’])",
+   "de": "Lampe",
+   "g": "f",
+   "cefr": "A1",
+   "at": 1,
+   "gloss": "lamp"
+  },
+  {
+   "en": "lamps(?!['’])",
+   "de": "Lampen",
+   "g": "pl",
+   "cefr": "A1",
+   "at": 1,
+   "gloss": "lamps",
+   "sg": "die Lampe"
+  },
+  {
+   "en": "casks",
+   "de": "Fässer",
+   "g": "pl",
+   "cefr": "A2",
+   "at": 0,
+   "gloss": "casks",
+   "sg": "das Fass"
+  },
+  {
+   "en": "barrel(?!['’])",
+   "de": "Fass",
+   "g": "n",
+   "cefr": "A2",
+   "at": 5,
+   "gloss": "barrel"
+  },
+  {
+   "en": "barrels(?!['’])",
+   "de": "Fässer",
+   "g": "pl",
+   "cefr": "A2",
+   "at": 5,
+   "gloss": "barrels",
+   "sg": "das Fass"
+  },
+  {
+   "en": "jug(?!['’])",
+   "de": "Krug",
+   "g": "m",
+   "cefr": "B1",
+   "at": 0,
+   "gloss": "jug"
+  },
+  {
+   "en": "jugs(?!['’])",
+   "de": "Krüge",
+   "g": "pl",
+   "cefr": "B1",
+   "at": 0,
+   "gloss": "jugs",
+   "sg": "der Krug"
+  },
+  {
+   "en": "cliff(?!['’])",
+   "de": "Klippe",
+   "g": "f",
+   "cefr": "A2",
+   "at": 0,
+   "gloss": "cliff"
+  },
+  {
+   "en": "cliffs(?!['’])",
+   "de": "Klippen",
+   "g": "pl",
+   "cefr": "A2",
+   "at": 0,
+   "gloss": "cliffs",
+   "sg": "die Klippe"
+  },
+  {
+   "en": "garden",
+   "de": "Garten",
+   "g": "m",
+   "cefr": "A1",
+   "at": 1,
+   "gloss": "garden"
+  },
+  {
+   "en": "wall",
+   "de": "Mauer",
+   "g": "f",
+   "cefr": "A2",
+   "at": 1,
+   "gloss": "wall"
+  },
+  {
+   "en": "hole",
+   "de": "Loch",
+   "g": "n",
+   "cefr": "A2",
+   "at": 1,
+   "gloss": "hole"
+  },
+  {
+   "en": "hens",
+   "de": "Hühner",
+   "g": "pl",
+   "cefr": "A2",
+   "at": 1,
+   "gloss": "hens",
+   "sg": "das Huhn"
+  },
+  {
+   "en": "wolf",
+   "de": "Wolf",
+   "g": "m",
+   "cefr": "A2",
+   "at": 1,
+   "gloss": "wolf"
+  },
+  {
+   "en": "wolves",
+   "de": "Wölfe",
+   "g": "pl",
+   "cefr": "A2",
+   "at": 1,
+   "gloss": "wolves",
+   "sg": "der Wolf"
+  },
+  {
+   "en": "nettle tea",
+   "de": "Brennnesseltee",
+   "g": "m",
+   "cefr": "B1",
+   "at": 1,
+   "gloss": "nettle tea"
+  },
+  {
+   "en": "tea",
+   "de": "Tee",
+   "g": "m",
+   "cefr": "A1",
+   "at": 1,
+   "gloss": "tea"
+  },
+  {
+   "en": "bees",
+   "de": "Bienen",
+   "g": "pl",
+   "cefr": "A2",
+   "at": 1,
+   "gloss": "bees",
+   "sg": "die Biene"
+  },
+  {
+   "en": "head",
+   "de": "Kopf",
+   "g": "m",
+   "cefr": "A1",
+   "at": 1,
+   "gloss": "head"
+  },
+  {
+   "en": "kobold(?!['’])",
+   "de": "Kobold",
+   "g": "m",
+   "cefr": "A2",
+   "at": 0,
+   "gloss": "kobold"
+  },
+  {
+   "en": "kobolds(?!['’])",
+   "de": "Kobolde",
+   "g": "pl",
+   "cefr": "A2",
+   "at": 0,
+   "gloss": "kobolds",
+   "sg": "der Kobold"
+  },
+  {
+   "en": "copper",
+   "de": "Kupfer",
+   "g": "n",
+   "cefr": "B1",
+   "at": 0,
+   "gloss": "copper"
+  },
+  {
+   "en": "hill(?!['’])",
+   "de": "Hügel",
+   "g": "m",
+   "cefr": "A2",
+   "at": 0,
+   "gloss": "hill"
+  },
+  {
+   "en": "hills(?!['’])",
+   "de": "Hügel",
+   "g": "pl",
+   "cefr": "A2",
+   "at": 0,
+   "gloss": "hills",
+   "sg": "der Hügel"
+  },
+  {
+   "en": "letter",
+   "de": "Brief",
+   "g": "m",
+   "cefr": "A1",
+   "at": 2,
+   "gloss": "letter"
+  },
+  {
+   "en": "market square",
+   "de": "Marktplatz",
+   "g": "m",
+   "cefr": "A1",
+   "at": 2,
+   "gloss": "market square"
+  },
+  {
+   "en": "market",
+   "de": "Markt",
+   "g": "m",
+   "cefr": "A1",
+   "at": 2,
+   "gloss": "market"
+  },
+  {
+   "en": "town gate",
+   "de": "Stadttor",
+   "g": "n",
+   "cefr": "A2",
+   "at": 2,
+   "gloss": "town gate"
+  },
+  {
+   "en": "town",
+   "de": "Stadt",
+   "g": "f",
+   "cefr": "A1",
+   "at": 2,
+   "gloss": "town"
+  },
+  {
+   "en": "ship(?!['’])",
+   "de": "Schiff",
+   "g": "n",
+   "cefr": "A1",
+   "at": 2,
+   "gloss": "ship"
+  },
+  {
+   "en": "ships(?!['’])",
+   "de": "Schiffe",
+   "g": "pl",
+   "cefr": "A1",
+   "at": 2,
+   "gloss": "ships",
+   "sg": "das Schiff"
+  },
+  {
+   "en": "(?<!I )light(?!s)",
+   "de": "Licht",
+   "g": "n",
+   "cefr": "A1",
+   "at": 2,
+   "gloss": "light"
+  },
+  {
+   "en": "red glass",
+   "de": "rotes Glas",
+   "g": "n",
+   "cefr": "A2",
+   "at": 2,
+   "gloss": "red glass"
+  },
+  {
+   "en": "glass",
+   "de": "Glas",
+   "g": "n",
+   "cefr": "A1",
+   "at": 1,
+   "gloss": "glass"
+  },
+  {
+   "en": "rocks",
+   "de": "Felsen",
+   "g": "pl",
+   "cefr": "A2",
+   "at": 2,
+   "gloss": "rocks",
+   "sg": "der Felsen"
+  },
+  {
+   "en": "rock",
+   "de": "Felsen",
+   "g": "m",
+   "cefr": "A2",
+   "at": 2,
+   "gloss": "rock"
+  },
+  {
+   "en": "Mühlbach Quay",
+   "de": "Mühlbacher Kai",
+   "g": "m",
+   "cefr": "B1",
+   "at": 2,
+   "gloss": "Mühlbach Quay"
+  },
+  {
+   "en": "Mühlbach Gate",
+   "de": "Mühlbacher Tor",
+   "g": "n",
+   "cefr": "A2",
+   "at": 2,
+   "gloss": "Mühlbach Gate"
+  },
+  {
+   "en": "harbour",
+   "de": "Hafen",
+   "g": "m",
+   "cefr": "A2",
+   "at": 2,
+   "gloss": "harbour"
+  },
+  {
+   "en": "quay",
+   "de": "Kai",
+   "g": "m",
+   "cefr": "B1",
+   "at": 2,
+   "gloss": "quay"
+  },
+  {
+   "en": "fish stew",
+   "de": "Fischeintopf",
+   "g": "m",
+   "cefr": "B1",
+   "at": 2,
+   "gloss": "fish stew"
+  },
+  {
+   "en": "fish",
+   "de": "Fisch",
+   "g": "m",
+   "cefr": "A1",
+   "at": 2,
+   "gloss": "fish"
+  },
+  {
+   "en": "herring",
+   "de": "Hering",
+   "g": "m",
+   "cefr": "B1",
+   "at": 2,
+   "gloss": "herring"
+  },
+  {
+   "en": "gulls",
+   "de": "Möwen",
+   "g": "pl",
+   "cefr": "A2",
+   "at": 2,
+   "gloss": "gulls",
+   "sg": "die Möwe"
+  },
+  {
+   "en": "salt",
+   "de": "Salz",
+   "g": "n",
+   "cefr": "A1",
+   "at": 2,
+   "gloss": "salt",
+   "cs": true
+  },
+  {
+   "en": "window",
+   "de": "Fenster",
+   "g": "n",
+   "cefr": "A1",
+   "at": 3,
+   "gloss": "window"
+  },
+  {
+   "en": "fire",
+   "de": "Feuer",
+   "g": "n",
+   "cefr": "A1",
+   "at": 3,
+   "gloss": "fire"
+  },
+  {
+   "en": "coast road",
+   "de": "Küstenstraße",
+   "g": "f",
+   "cefr": "A2",
+   "at": 3,
+   "gloss": "coast road"
+  },
+  {
+   "en": "(?<=the )mine|(?<=Kupferberg )mine",
+   "de": "Bergwerk",
+   "g": "n",
+   "cefr": "B1",
+   "at": 3,
+   "gloss": "mine"
+  },
+  {
+   "en": "sword",
+   "de": "Schwert",
+   "g": "n",
+   "cefr": "A1",
+   "at": 4,
+   "gloss": "sword"
+  },
+  {
+   "en": "shield",
+   "de": "Schild",
+   "g": "m",
+   "cefr": "A2",
+   "at": 4,
+   "gloss": "shield"
+  },
+  {
+   "en": "staff",
+   "de": "Stab",
+   "g": "m",
+   "cefr": "A2",
+   "at": 4,
+   "gloss": "staff"
+  },
+  {
+   "en": "cloak",
+   "de": "Mantel",
+   "g": "m",
+   "cefr": "A1",
+   "at": 4,
+   "gloss": "cloak"
+  },
+  {
+   "en": "table",
+   "de": "Tisch",
+   "g": "m",
+   "cefr": "A1",
+   "at": 4,
+   "gloss": "table"
+  },
+  {
+   "en": "path",
+   "de": "Weg",
+   "g": "m",
+   "cefr": "A1",
+   "at": 4,
+   "gloss": "path"
+  },
+  {
+   "en": "hand(?!['’])",
+   "de": "Hand",
+   "g": "f",
+   "cefr": "A1",
+   "at": 4,
+   "gloss": "hand"
+  },
+  {
+   "en": "hands(?!['’])",
+   "de": "Hände",
+   "g": "pl",
+   "cefr": "A1",
+   "at": 4,
+   "gloss": "hands",
+   "sg": "die Hand"
+  },
+  {
+   "en": "lighthouse",
+   "de": "Leuchtturm",
+   "g": "m",
+   "cefr": "A2",
+   "at": 5,
+   "gloss": "lighthouse"
+  },
+  {
+   "en": "bread",
+   "de": "Brot",
+   "g": "n",
+   "cefr": "A1",
+   "at": 5,
+   "gloss": "bread"
+  },
+  {
+   "en": "sea(?![- ]cave| chart|-worn)",
+   "de": "Meer",
+   "g": "n",
+   "cefr": "A1",
+   "at": 5,
+   "gloss": "sea"
+  },
+  {
+   "en": "Acker Farm",
+   "de": "Ackerhof",
+   "g": "m",
+   "cefr": "A2",
+   "at": 6,
+   "gloss": "Acker Farm"
+  },
+  {
+   "en": "farms",
+   "de": "Bauernhöfe",
+   "g": "pl",
+   "cefr": "A2",
+   "at": 6,
+   "gloss": "farms",
+   "sg": "der Bauernhof"
+  },
+  {
+   "en": "farm",
+   "de": "Bauernhof",
+   "g": "m",
+   "cefr": "A2",
+   "at": 6,
+   "gloss": "farm"
+  },
+  {
+   "en": "barn",
+   "de": "Scheune",
+   "g": "f",
+   "cefr": "A2",
+   "at": 6,
+   "gloss": "barn"
+  },
+  {
+   "en": "grain(?!['’])",
+   "de": "Korn",
+   "g": "n",
+   "cefr": "A2",
+   "at": 6,
+   "gloss": "grain"
+  },
+  {
+   "en": "cart(?!['’])",
+   "de": "Karren",
+   "g": "m",
+   "cefr": "B1",
+   "at": 6,
+   "gloss": "cart"
+  },
+  {
+   "en": "carts(?!['’])",
+   "de": "Karren",
+   "g": "pl",
+   "cefr": "B1",
+   "at": 6,
+   "gloss": "carts",
+   "sg": "der Karren"
+  },
+  {
+   "en": "lane",
+   "de": "Weg",
+   "g": "m",
+   "cefr": "A1",
+   "at": 6,
+   "gloss": "lane"
+  },
+  {
+   "en": "road",
+   "de": "Straße",
+   "g": "f",
+   "cefr": "A1",
+   "at": 6,
+   "gloss": "road"
+  },
+  {
+   "en": "weather",
+   "de": "Wetter",
+   "g": "n",
+   "cefr": "A1",
+   "at": 6,
+   "gloss": "weather"
+  },
+  {
+   "en": "mud",
+   "de": "Schlamm",
+   "g": "m",
+   "cefr": "B1",
+   "at": 6,
+   "gloss": "mud"
+  },
+  {
+   "en": "sack",
+   "de": "Sack",
+   "g": "m",
+   "cefr": "A2",
+   "at": 6,
+   "gloss": "sack"
+  },
+  {
+   "en": "wood road",
+   "de": "Waldweg",
+   "g": "m",
+   "cefr": "A1",
+   "at": 7,
+   "gloss": "wood road"
+  },
+  {
+   "en": "(?<=the )wood",
+   "de": "Wald",
+   "g": "m",
+   "cefr": "A1",
+   "at": 7,
+   "gloss": "wood, forest"
+  },
+  {
+   "en": "tree(?!['’])",
+   "de": "Baum",
+   "g": "m",
+   "cefr": "A1",
+   "at": 7,
+   "gloss": "tree"
+  },
+  {
+   "en": "trees(?!['’])",
+   "de": "Bäume",
+   "g": "pl",
+   "cefr": "A1",
+   "at": 7,
+   "gloss": "trees",
+   "sg": "der Baum"
+  },
+  {
+   "en": "(?<!-)knives",
+   "de": "Messer",
+   "g": "pl",
+   "cefr": "A1",
+   "at": 7,
+   "gloss": "knives",
+   "sg": "das Messer"
+  },
+  {
+   "en": "(?<!-)knife",
+   "de": "Messer",
+   "g": "n",
+   "cefr": "A1",
+   "at": 7,
+   "gloss": "knife"
+  },
+  {
+   "en": "silver",
+   "de": "Silber",
+   "g": "n",
+   "cefr": "A2",
+   "at": 7,
+   "gloss": "silver"
+  },
+  {
+   "en": "three feet",
+   "de": "drei Fuß",
+   "g": "",
+   "cefr": "A2",
+   "at": 8,
+   "gloss": "three feet (Fuß stays singular in measurements)"
+  },
+  {
+   "en": "feet",
+   "de": "Füße",
+   "g": "pl",
+   "cefr": "A1",
+   "at": 8,
+   "gloss": "feet",
+   "sg": "der Fuß"
+  },
+  {
+   "en": "fence",
+   "de": "Zaun",
+   "g": "m",
+   "cefr": "A2",
+   "at": 8,
+   "gloss": "fence"
+  },
+  {
+   "en": "pumpkin field",
+   "de": "Kürbisfeld",
+   "g": "n",
+   "cefr": "B1",
+   "at": 8,
+   "gloss": "pumpkin field"
+  },
+  {
+   "en": "field",
+   "de": "Feld",
+   "g": "n",
+   "cefr": "A2",
+   "at": 8,
+   "gloss": "field"
+  },
+  {
+   "en": "beer",
+   "de": "Bier",
+   "g": "n",
+   "cefr": "A1",
+   "at": 8,
+   "gloss": "beer"
+  },
+  {
+   "en": "cake",
+   "de": "Kuchen",
+   "g": "m",
+   "cefr": "A1",
+   "at": 8,
+   "gloss": "cake"
+  },
+  {
+   "en": "scarecrows",
+   "de": "Vogelscheuchen",
+   "g": "pl",
+   "cefr": "B1",
+   "at": 9,
+   "gloss": "scarecrows",
+   "sg": "die Vogelscheuche"
+  },
+  {
+   "en": "scarecrow",
+   "de": "Vogelscheuche",
+   "g": "f",
+   "cefr": "B1",
+   "at": 9,
+   "gloss": "scarecrow"
+  },
+  {
+   "en": "straw",
+   "de": "Stroh",
+   "g": "n",
+   "cefr": "B1",
+   "at": 9,
+   "gloss": "straw"
+  },
+  {
+   "en": "apple trees",
+   "de": "Apfelbäume",
+   "g": "pl",
+   "cefr": "A2",
+   "at": 9,
+   "gloss": "apple trees",
+   "sg": "der Apfelbaum"
+  },
+  {
+   "en": "apples",
+   "de": "Äpfel",
+   "g": "pl",
+   "cefr": "A1",
+   "at": 9,
+   "gloss": "apples",
+   "sg": "der Apfel"
+  },
+  {
+   "en": "ash(?! wood)",
+   "de": "Asche",
+   "g": "f",
+   "cefr": "B1",
+   "at": 9,
+   "gloss": "ash"
+  },
+  {
+   "en": "eyes",
+   "de": "Augen",
+   "g": "pl",
+   "cefr": "A1",
+   "at": 9,
+   "gloss": "eyes",
+   "sg": "das Auge"
+  },
+  {
+   "en": "eye",
+   "de": "Auge",
+   "g": "n",
+   "cefr": "A1",
+   "at": 9,
+   "gloss": "eye"
+  },
+  {
+   "en": "tent(?!['’])",
+   "de": "Zelt",
+   "g": "n",
+   "cefr": "A2",
+   "at": 11,
+   "gloss": "tent"
+  },
+  {
+   "en": "tents(?!['’])",
+   "de": "Zelte",
+   "g": "pl",
+   "cefr": "A2",
+   "at": 11,
+   "gloss": "tents",
+   "sg": "das Zelt"
+  },
+  {
+   "en": "camp",
+   "de": "Lager",
+   "g": "n",
+   "cefr": "A2",
+   "at": 11,
+   "gloss": "camp"
+  },
+  {
+   "en": "sea chart",
+   "de": "Seekarte",
+   "g": "f",
+   "cefr": "B1",
+   "at": 11,
+   "gloss": "sea chart"
+  },
+  {
+   "en": "chart",
+   "de": "Karte",
+   "g": "f",
+   "cefr": "A1",
+   "at": 11,
+   "gloss": "chart"
+  },
+  {
+   "en": "sea cave",
+   "de": "Meereshöhle",
+   "g": "f",
+   "cefr": "B1",
+   "at": 11,
+   "gloss": "sea cave"
+  },
+  {
+   "en": "cave(?!['’])",
+   "de": "Höhle",
+   "g": "f",
+   "cefr": "A2",
+   "at": 11,
+   "gloss": "cave"
+  },
+  {
+   "en": "caves(?!['’])",
+   "de": "Höhlen",
+   "g": "pl",
+   "cefr": "A2",
+   "at": 11,
+   "gloss": "caves",
+   "sg": "die Höhle"
+  },
+  {
+   "en": "crate(?!['’])",
+   "de": "Kiste",
+   "g": "f",
+   "cefr": "A2",
+   "at": 11,
+   "gloss": "crate"
+  },
+  {
+   "en": "crates(?!['’])",
+   "de": "Kisten",
+   "g": "pl",
+   "cefr": "A2",
+   "at": 11,
+   "gloss": "crates",
+   "sg": "die Kiste"
+  },
+  {
+   "en": "boxes",
+   "de": "Kisten",
+   "g": "pl",
+   "cefr": "A2",
+   "at": 14,
+   "gloss": "boxes",
+   "sg": "die Kiste"
+  },
+  {
+   "en": "box",
+   "de": "Kiste",
+   "g": "f",
+   "cefr": "A2",
+   "at": 14,
+   "gloss": "box"
+  },
+  {
+   "en": "bear",
+   "de": "Bär",
+   "g": "m",
+   "cefr": "A1",
+   "at": 12,
+   "gloss": "bear"
+  },
+  {
+   "en": "chains",
+   "de": "Ketten",
+   "g": "pl",
+   "cefr": "A2",
+   "at": 13,
+   "gloss": "chains",
+   "sg": "die Kette"
+  },
+  {
+   "en": "low tide",
+   "de": "Ebbe",
+   "g": "f",
+   "cefr": "B1",
+   "at": 13,
+   "gloss": "low tide"
+  },
+  {
+   "en": "east road",
+   "de": "Oststraße",
+   "g": "f",
+   "cefr": "A2",
+   "at": 14,
+   "gloss": "east road"
+  },
+  {
+   "en": "the Red Lanterns",
+   "de": "die Roten Laternen",
+   "g": "pl",
+   "cefr": "A2",
+   "at": 5,
+   "gloss": "the Red Lanterns",
+   "sg": "die Laterne"
+  },
+  {
+   "en": "Red Lanterns",
+   "de": "Rote Laternen",
+   "g": "pl",
+   "cefr": "A2",
+   "at": 5,
+   "gloss": "Red Lanterns",
+   "sg": "die Laterne"
+  },
+  {
+   "en": "Red Lantern",
+   "de": "Rote Laterne",
+   "g": "f",
+   "cefr": "A2",
+   "at": 5,
+   "gloss": "Red Lantern"
+  },
+  {
+   "en": "lanterns",
+   "de": "Laternen",
+   "g": "pl",
+   "cefr": "A2",
+   "at": 5,
+   "gloss": "lanterns",
+   "sg": "die Laterne"
+  },
+  {
+   "en": "lantern",
+   "de": "Laterne",
+   "g": "f",
+   "cefr": "A2",
+   "at": 5,
+   "gloss": "lantern"
+  },
+  {
+   "en": "Abbey Garden",
+   "de": "Klostergarten",
+   "g": "m",
+   "cefr": "A2",
+   "at": 1,
+   "gloss": "Abbey Garden"
+  },
+  {
+   "en": "Abbey Cellar",
+   "de": "Klosterkeller",
+   "g": "m",
+   "cefr": "A2",
+   "at": 0,
+   "gloss": "Abbey Cellar"
+  },
+  {
+   "en": "Abbey yard",
+   "de": "Klosterhof",
+   "g": "m",
+   "cefr": "A2",
+   "at": 1,
+   "gloss": "Abbey yard"
+  },
+  {
+   "en": "Gallery",
+   "de": "Stollen",
+   "g": "m",
+   "cefr": "B1",
+   "at": 3,
+   "gloss": "gallery (mine tunnel)"
+  }
+ ],
+ "lines": [
+  {
+   "en": "Move along.",
+   "de": "Weitergehen!",
+   "cefr": "A1",
+   "at": 0
+  },
+  {
+   "en": "Morning.",
+   "de": "Morgen.",
+   "cefr": "A1",
+   "at": 0
+  },
+  {
+   "en": "Mind the sage.",
+   "de": "Pass auf den Salbei auf.",
+   "cefr": "A2",
+   "at": 1
+  },
+  {
+   "en": "I'm fine. They'll grow back.",
+   "de": "Mir geht's gut. Die wachsen nach.",
+   "cefr": "A2",
+   "at": 2
+  },
+  {
+   "en": "Herring! Fresh herring! Well. Fresh-ish.",
+   "de": "Hering! Frischer Hering! Na ja. Fast frisch.",
+   "cefr": "A2",
+   "at": 3
+  },
+  {
+   "en": "Mühlbach runs on fish, salt and gossip, {name}. Mostly gossip.",
+   "de": "Mühlbach lebt von Fisch, Salz und Klatsch, {name}. Vor allem von Klatsch.",
+   "cefr": "A2",
+   "at": 3
+  },
+  {
+   "en": "Sister Walburga in the garden will patch you up if you need it.",
+   "de": "Schwester Walburga im Garten verbindet dich, wenn du es brauchst.",
+   "cefr": "A2",
+   "at": 3
+  },
+  {
+   "en": "Mind the gulls, love. They steal.",
+   "de": "Pass auf die Möwen auf, Schatz. Die klauen.",
+   "cefr": "A2",
+   "at": 4
+  },
+  {
+   "en": "Deal you in? No? Wise.",
+   "de": "Spielst du mit? Nein? Klug.",
+   "cefr": "A2",
+   "at": 4
+  },
+  {
+   "en": "Lovely day for standing still. Every day is.",
+   "de": "Schöner Tag zum Stillstehen. Das ist jeder Tag.",
+   "cefr": "A2",
+   "at": 4
+  },
+  {
+   "en": "The Abbey has stood on this cliff for four hundred years, {name}. It will stand a while longer.",
+   "de": "Das Kloster steht seit vierhundert Jahren auf dieser Klippe, {name}. Es wird noch eine Weile stehen.",
+   "cefr": "B1",
+   "at": 4
+  },
+  {
+   "en": "I'm not going back in there. Not for double pay.",
+   "de": "Da gehe ich nicht mehr rein. Nicht für doppelten Lohn.",
+   "cefr": "B1",
+   "at": 4
+  },
+  {
+   "en": "The tide turns at noon. It always does.",
+   "de": "Mittags kommt die Flut. Wie immer.",
+   "cefr": "A2",
+   "at": 5
+  },
+  {
+   "en": "The track up to Kupferberg leaves the road just here.",
+   "de": "Der Weg nach Kupferberg geht genau hier von der Straße ab.",
+   "cefr": "B1",
+   "at": 5
+  },
+  {
+   "en": "The little devils took my lunch. Every day. For a month.",
+   "de": "Die kleinen Teufel haben mein Mittagessen geklaut. Jeden Tag. Einen Monat lang.",
+   "cefr": "B1",
+   "at": 5
+  },
+  {
+   "en": "Bees don't sting if you don't panic. Mostly.",
+   "de": "Bienen stechen nicht, wenn du nicht in Panik gerätst. Meistens.",
+   "cefr": "B1",
+   "at": 6
+  },
+  {
+   "en": "Lovely weather for mud.",
+   "de": "Schönes Wetter für Schlamm.",
+   "cefr": "A2",
+   "at": 6
+  },
+  {
+   "en": "Keep your blade clean and your boots cleaner, recruit.",
+   "de": "Halte deine Klinge sauber und deine Stiefel noch sauberer, {Rekrut|Rekrutin}.",
+   "cefr": "B1",
+   "at": 6
+  },
+  {
+   "en": "If you see Ubbo, tell him the harbour dues are late. Again.",
+   "de": "Wenn du Ubbo siehst, sag ihm, dass die Hafengebühren zu spät sind. Schon wieder.",
+   "cefr": "B1",
+   "at": 6
+  },
+  {
+   "en": "Sit by the fire, Warden. Rest your feet - it's on the house.",
+   "de": "Setz dich ans Feuer. Ruh deine Füße aus - das geht aufs Haus.",
+   "cefr": "B1",
+   "at": 7
+  },
+  {
+   "en": "Have you ever smelled burnt eyebrow? Don't.",
+   "de": "Hast du schon mal verbrannte Augenbrauen gerochen? Lass es.",
+   "cefr": "B1",
+   "at": 7
+  },
+  {
+   "en": "The Eschbachs? Don't talk to me about the Eschbachs.",
+   "de": "Die Eschbachs? Sprich mir nicht von den Eschbachs.",
+   "cefr": "A2",
+   "at": 8
+  },
+  {
+   "en": "Grain's grain. Can't eat a grudge.",
+   "de": "Korn ist Korn. Groll kann man nicht essen.",
+   "cefr": "B1",
+   "at": 8
+  },
+  {
+   "en": "Best fish stew on the coast. Only fish stew on the coast, but still.",
+   "de": "Der beste Fischeintopf an der Küste. Der einzige an der Küste, aber trotzdem.",
+   "cefr": "B1",
+   "at": 8
+  },
+  {
+   "en": "Hello. I'm just... picking apples. With Liesl. Separately.",
+   "de": "Hallo. Ich pflücke nur... Äpfel. Mit Liesl. Getrennt.",
+   "cefr": "A2",
+   "at": 9
+  },
+  {
+   "en": "We did it, Warden! Married at the harbour chapel!",
+   "de": "Wir haben es geschafft! Verheiratet, in der Hafenkapelle!",
+   "cefr": "A2",
+   "at": 9
+  },
+  {
+   "en": "Hedwig's furious. Worth it.",
+   "de": "Hedwig ist wütend. Das war es wert.",
+   "cefr": "A2",
+   "at": 9
+  },
+  {
+   "en": "Please don't tell Father you saw me here.",
+   "de": "Bitte sag Vater nicht, dass du mich hier gesehen hast.",
+   "cefr": "B1",
+   "at": 9
+  },
+  {
+   "en": "Three feet of fence, Warden. Three feet. Sixty years of sulking.",
+   "de": "Drei Fuß Zaun. Drei Fuß! Sechzig Jahre Schmollen.",
+   "cefr": "B1",
+   "at": 9
+  },
+  {
+   "en": "Every ship that sinks off the Point is a ship that doesn't pay harbour dues.",
+   "de": "Jedes Schiff, das vor der Spitze sinkt, zahlt keine Hafengebühren.",
+   "cefr": "B1",
+   "at": 9
+  },
+  {
+   "en": "The sea gives, the sea takes. Lately it mostly takes.",
+   "de": "Das Meer gibt, das Meer nimmt. In letzter Zeit nimmt es meistens.",
+   "cefr": "B1",
+   "at": 10
+  },
+  {
+   "en": "She's burning bright, Warden. Bright as a new penny.",
+   "de": "Sie brennt hell. Hell wie ein neuer Pfennig.",
+   "cefr": "A2",
+   "at": 14
+  },
+  {
+   "en": "Every night I light her, I think of you.",
+   "de": "Jede Nacht, wenn ich sie anzünde, denke ich an dich.",
+   "cefr": "B1",
+   "at": 14
+  },
+  {
+   "en": "A kobold? They live in the copper hills. They never come this far down.",
+   "de": "Ein Kobold? Die leben in den Kupferhügeln. So weit herunter kommen sie nie.",
+   "cefr": "A2",
+   "at": 0
+  },
+  {
+   "en": "You're the one who cleared the cellar? Then come and look at my wall.",
+   "de": "Hast du den Keller freigemacht? Dann komm und sieh dir meine Mauer an.",
+   "cefr": "A2",
+   "at": 1
+  },
+  {
+   "en": "There's one in the beds right now. Please don't trample the sage.",
+   "de": "Gerade ist einer in den Beeten. Bitte zertritt den Salbei nicht.",
+   "cefr": "A2",
+   "at": 1
+  },
+  {
+   "en": "If you're ever hurt, come and see me. Nothing's ever so bad that a cup of nettle tea won't help.",
+   "de": "Wenn du verletzt bist, komm zu mir. Nichts ist so schlimm, dass eine Tasse Brennnesseltee nicht hilft.",
+   "cefr": "B1",
+   "at": 1
+  },
+  {
+   "en": "Kobolds in my cellar, wolves in my garden, and red glass that nobody can explain. This is a job for the Reeve.",
+   "de": "Kobolde in meinem Keller, Wölfe in meinem Garten und rotes Glas, das niemand erklären kann. Das ist eine Aufgabe für die Vögtin.",
+   "cefr": "B1",
+   "at": 2
+  },
+  {
+   "en": "A letter from Benedikt? He only writes when something's wrong.",
+   "de": "Ein Brief von Benedikt? Er schreibt nur, wenn etwas nicht stimmt.",
+   "cefr": "A2",
+   "at": 2
+  },
+  {
+   "en": "...Red glass. Wonderful. Do you know what red glass is good for, {name}? Lanterns. Red lanterns.",
+   "de": "...Rotes Glas. Wunderbar. Weißt du, wofür rotes Glas gut ist, {name}? Für Laternen. Rote Laternen.",
+   "cefr": "A2",
+   "at": 2
+  },
+  {
+   "en": "The kobolds came out of Kupferberg mine a month ago and the miners ran. Now the tunnels belong to them.",
+   "de": "Vor einem Monat kamen die Kobolde aus dem Bergwerk von Kupferberg, und die Bergleute sind weggelaufen. Jetzt gehören die Stollen ihnen.",
+   "cefr": "B1",
+   "at": 3
+  },
+  {
+   "en": "Their leader is a big brute they call the Tunnel-boss. If anyone knows where that glass came from, it does.",
+   "de": "Ihr Anführer ist ein großer Rohling, den sie den Tunnelboss nennen. Wenn jemand weiß, woher das Glas kommt, dann er.",
+   "cefr": "B1",
+   "at": 3
+  },
+  {
+   "en": "Take one. Whichever one you pick up, it will teach you the rest. That's how it was with me.",
+   "de": "Nimm eins. Was du auch nimmst, es lehrt dich den Rest. So war es bei mir auch.",
+   "cefr": "A2",
+   "at": 4
+  },
+  {
+   "en": "A Warrior, then. Hit hard, take the blows, and let them make you angrier. Try not to enjoy it too much.",
+   "de": "{Ein Krieger|Eine Kriegerin} also. Schlag hart zu, steck die Schläge ein und lass dich davon wütender machen. Hab nicht zu viel Spaß daran.",
+   "cefr": "B1",
+   "at": 4
+  },
+  {
+   "en": "A Paladin. You'll stand in front of people, and you'll mend them when they fall. Keep the club - it's grown on you.",
+   "de": "{Ein Paladin|Eine Paladinin}. Du wirst vor den Menschen stehen und sie heilen, wenn sie fallen. Behalt die Keule - sie passt zu dir.",
+   "cefr": "B1",
+   "at": 4
+  },
+  {
+   "en": "A Mage. Brother Anselm will be delighted, and the hay loft will be terrified.",
+   "de": "{Ein Magier|Eine Magierin}. Bruder Anselm wird sich freuen, und der Heuboden wird zittern.",
+   "cefr": "B1",
+   "at": 4
+  },
+  {
+   "en": "Lantern panes? Red ones? Then I know what's been happening off the Point.",
+   "de": "Laternenscheiben? Rote? Dann weiß ich, was vor der Spitze passiert.",
+   "cefr": "A2",
+   "at": 5
+  },
+  {
+   "en": "And now the lighthouse itself is dark. Old Knut hasn't come down for his bread in three days. Möwenspitz is past the end of the quay. Please hurry.",
+   "de": "Und jetzt ist sogar der Leuchtturm dunkel. Der alte Knut ist seit drei Tagen nicht für sein Brot heruntergekommen. Möwenspitz liegt hinter dem Ende des Kais. Bitte beeil dich.",
+   "cefr": "A2",
+   "at": 5
+  },
+  {
+   "en": "Wardens! At last. Two nights running they've come for my grain - men in red scarves, with a cart.",
+   "de": "Wächter! Endlich. Zwei Nächte hintereinander sind sie wegen meines Korns gekommen - Männer mit roten Schals und einem Karren.",
+   "cefr": "A2",
+   "at": 6
+  },
+  {
+   "en": "They don't even take it to sell. They say they need it \"for the crew\". What crew? We're a farm!",
+   "de": "Sie verkaufen es nicht einmal. Sie sagen, sie brauchen es \"für die Mannschaft\". Welche Mannschaft? Wir sind ein Bauernhof!",
+   "cefr": "B1",
+   "at": 6
+  },
+  {
+   "en": "That's the one who's been giving the orders! Ha!",
+   "de": "Das ist der, der die Befehle gibt! Ha!",
+   "cefr": "A2",
+   "at": 6
+  },
+  {
+   "en": "Go east through Dornfeld and into the wood. Watch your back.",
+   "de": "Geh nach Osten durch Dornfeld und in den Wald. Pass auf dich auf.",
+   "cefr": "A2",
+   "at": 7
+  },
+  {
+   "en": "Forty silver, as promised. Jörg can tell his story to the Reeve.",
+   "de": "Vierzig Silber, wie versprochen. Jörg kann seine Geschichte der Vögtin erzählen.",
+   "cefr": "A2",
+   "at": 7
+  },
+  {
+   "en": "Warden! You're the one Hedwig sent? Please, help us. Ruprecht and I have a plan.",
+   "de": "{Wächter|Wächterin}! Hat Hedwig dich geschickt? Bitte hilf uns. Ruprecht und ich haben einen Plan.",
+   "cefr": "A2",
+   "at": 8
+  },
+  {
+   "en": "We'll run off to Mühlbach and get married at the harbour chapel. Then they'll have to make peace.",
+   "de": "Wir laufen nach Mühlbach und heiraten in der Hafenkapelle. Dann müssen sie Frieden schließen.",
+   "cefr": "A2",
+   "at": 8
+  },
+  {
+   "en": "Fine. They can marry. But the Eschbachs are paying for the beer.",
+   "de": "Na gut. Sie dürfen heiraten. Aber die Eschbachs bezahlen das Bier.",
+   "cefr": "A2",
+   "at": 8
+  },
+  {
+   "en": "Thank you! Here - it's not much, it's all we've got. We'll send you a slice of the cake.",
+   "de": "Danke! Hier - es ist nicht viel, aber alles, was wir haben. Wir schicken dir ein Stück vom Kuchen.",
+   "cefr": "A2",
+   "at": 8
+  },
+  {
+   "en": "Warden. I know how this sounds. The scarecrows are walking.",
+   "de": "{Wächter|Wächterin}. Ich weiß, wie das klingt. Die Vogelscheuchen laufen herum.",
+   "cefr": "A2",
+   "at": 9
+  },
+  {
+   "en": "They walk at dusk, up and down the rows. Yesterday one of them stood at my window. It didn't do anything. It just stood there.",
+   "de": "Sie laufen in der Dämmerung die Reihen auf und ab. Gestern stand eine an meinem Fenster. Sie hat nichts getan. Sie stand einfach nur da.",
+   "cefr": "B1",
+   "at": 9
+  },
+  {
+   "en": "Take it to Benedikt up at the Abbey. He'll know what it is. And thank you, Warden. I'll sleep tonight.",
+   "de": "Bring es zu Benedikt ins Kloster. Er weiß, was es ist. Und danke. Heute Nacht werde ich schlafen.",
+   "cefr": "A2",
+   "at": 9
+  },
+  {
+   "en": "You're a Warden? Then listen before you judge us.",
+   "de": "Du bist {ein Wächter|eine Wächterin}? Dann hör zu, bevor du über uns urteilst.",
+   "cefr": "B1",
+   "at": 10
+  },
+  {
+   "en": "My husband's boat went down off the Point. So did my brother's. We pick the wrecks because there's nothing else.",
+   "de": "Das Boot meines Mannes ist vor der Spitze gesunken. Das meines Bruders auch. Wir plündern die Wracks, weil es nichts anderes gibt.",
+   "cefr": "B1",
+   "at": 10
+  },
+  {
+   "en": "Thank you. I'll see he doesn't do it again. And Warden - the Red Lanterns have a camp in the wood. They pay gleaners to keep away from it.",
+   "de": "Danke. Ich passe auf, dass er das nicht wieder tut. Und - die Roten Laternen haben ein Lager im Wald. Sie bezahlen die Sammler, damit sie wegbleiben.",
+   "cefr": "B1",
+   "at": 10
+  },
+  {
+   "en": "Thirty silver from the town for stopping him. I'll see his family gets bread. It's not their fault the sea took their boats.",
+   "de": "Dreißig Silber von der Stadt, weil du ihn aufgehalten hast. Ich sorge dafür, dass seine Familie Brot bekommt. Es ist nicht ihre Schuld, dass das Meer ihre Boote genommen hat.",
+   "cefr": "B1",
+   "at": 10
+  },
+  {
+   "en": "We know who they are now, {name}. Captain Ranna Venn and her Red Lanterns.",
+   "de": "Jetzt wissen wir, wer sie sind, {name}. Kapitänin Ranna Venn und ihre Roten Laternen.",
+   "cefr": "A2",
+   "at": 11
+  },
+  {
+   "en": "Break it up. And bring me anything with Venn's name on it.",
+   "de": "Zerschlag es. Und bring mir alles, worauf Venns Name steht.",
+   "cefr": "B1",
+   "at": 11
+  },
+  {
+   "en": "The Choir? I don't know any choir. But I know where that cave is. Take the chart to Ubbo.",
+   "de": "Der Chor? Ich kenne keinen Chor. Aber ich weiß, wo diese Höhle ist. Bring die Karte zu Ubbo.",
+   "cefr": "A2",
+   "at": 11
+  },
+  {
+   "en": "One more job before you go cave-diving. There's a bear in the east of the wood - Old Bruin, the foresters call it.",
+   "de": "Noch eine Aufgabe, bevor du in Höhlen tauchst. Im Osten des Waldes lebt ein Bär - die Förster nennen ihn den alten Bruin.",
+   "cefr": "B1",
+   "at": 12
+  },
+  {
+   "en": "It's been a grumpy old thing for twenty years, but it never killed anyone. Now it's killed two. Something has driven it mad.",
+   "de": "Zwanzig Jahre lang war er ein grummeliger alter Kerl, aber er hat nie jemanden getötet. Jetzt hat er zwei getötet. Etwas hat ihn verrückt gemacht.",
+   "cefr": "B1",
+   "at": 12
+  },
+  {
+   "en": "Its den is past the Red Lantern camp. Be careful, {name}. I mean it.",
+   "de": "Seine Höhle liegt hinter dem Lager der Roten Laternen. Sei vorsichtig, {name}. Ich meine es ernst.",
+   "cefr": "A2",
+   "at": 12
+  },
+  {
+   "en": "So that's the Hold. Under the Point the whole time, right under Knut's feet.",
+   "de": "Das ist also ihr Versteck. Die ganze Zeit unter der Spitze, direkt unter Knuts Füßen.",
+   "cefr": "B1",
+   "at": 13
+  },
+  {
+   "en": "The path down to the cave is round the back of the lighthouse. At low tide you can walk in. Bring Knut home, {name}.",
+   "de": "Der Weg hinunter zur Höhle ist hinter dem Leuchtturm. Bei Ebbe kann man hineingehen. Bring Knut nach Hause, {name}.",
+   "cefr": "A2",
+   "at": 13
+  },
+  {
+   "en": "Warden? Oh, thank the tides. Get these chains off me.",
+   "de": "{Wächter|Wächterin}? Oh, den Gezeiten sei Dank. Nimm mir diese Ketten ab.",
+   "cefr": "B1",
+   "at": 13
+  },
+  {
+   "en": "Get me up to my lamp. I've got spare glass. I'll have it burning by dark.",
+   "de": "Bring mich hoch zu meiner Lampe. Ich habe noch Glas. Bis es dunkel ist, brennt sie wieder.",
+   "cefr": "A2",
+   "at": 13
+  },
+  {
+   "en": "There. Look at her burn. No ship will mistake that for a red lantern.",
+   "de": "Da. Sieh, wie sie brennt. Kein Schiff wird das mit einer roten Laterne verwechseln.",
+   "cefr": "A2",
+   "at": 14
+  },
+  {
+   "en": "Go carefully, Warden.",
+   "de": "Pass auf dich auf.",
+   "cefr": "A1",
+   "at": 14
+  },
+  {
+   "en": "So you're the Warden who's been kicking my crew around the vale. I'm almost impressed.",
+   "de": "Du bist also {der Wächter, der|die Wächterin, die} meine Mannschaft durchs Tal jagt. Ich bin fast beeindruckt.",
+   "cefr": "B1",
+   "at": 14
+  },
+  {
+   "en": "Irrlicht! Put this one out.",
+   "de": "Irrlicht! Lösch {den|die} hier aus.",
+   "cefr": "A2",
+   "at": 14
+  },
+  {
+   "en": "...Fine. Fine! You win. Do you know who's been paying me? The Ashen Choir. Grey hoods, grey ash, grey eyes.",
+   "de": "...Na gut. Na gut! Du gewinnst. Weißt du, wer mich bezahlt? Der Aschene Chor. Graue Kapuzen, graue Asche, graue Augen.",
+   "cefr": "B1",
+   "at": 14
+  },
+  {
+   "en": "Fair enough. But keep me alive, Warden. When the Choir comes back for their boxes, you'll want to hear what I know.",
+   "de": "Na schön. Aber lass mich am Leben. Wenn der Chor wegen seiner Kisten zurückkommt, willst du hören, was ich weiß.",
+   "cefr": "B1",
+   "at": 14
+  },
+  {
+   "en": "Here - sixty silver, all I've got. You're a strange sort of Warden.",
+   "de": "Hier - sechzig Silber, alles, was ich habe. Du bist {ein seltsamer Wächter|eine seltsame Wächterin}.",
+   "cefr": "B1",
+   "at": 14
+  },
+  {
+   "en": "The light burns on Möwenspitz, the Red Lanterns are finished, and Mühlbach's boats can sail again. Well done, {name}.",
+   "de": "Das Licht brennt auf Möwenspitz, die Roten Laternen sind erledigt, und die Boote von Mühlbach können wieder fahren. Gut gemacht, {name}.",
+   "cefr": "A2",
+   "at": 14
+  },
+  {
+   "en": "But I've had a letter from the Abbey. Benedikt says the grey ash from the scarecrow is spreading. And there's talk of grey hoods on the east road.",
+   "de": "Aber ich habe einen Brief vom Kloster bekommen. Benedikt sagt, die graue Asche aus der Vogelscheuche breitet sich aus. Und man redet von grauen Kapuzen auf der Oststraße.",
+   "cefr": "B1",
+   "at": 14
+  },
+  {
+   "en": "End of Chapter 1. The Ashen Choir will return.",
+   "de": "Ende von Kapitel 1. Der Aschene Chor wird zurückkehren.",
+   "cefr": "A1",
+   "at": 14
+  }
+ ],
+ "ui": {
+  "Continue ▸": "Weiter ▸",
+  "Continue": "Weiter",
+  "Fight!": "Kämpfen!",
+  "Not yet": "Noch nicht",
+  "Your choice": "Deine Wahl",
+  "Quest complete": "Aufgabe erledigt"
+ }
+}

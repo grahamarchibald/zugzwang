@@ -78,7 +78,7 @@ func _ready() -> void:
 	_layout()
 	if Game.arrived:
 		Game.arrived = false
-		hud.show_banner(String(map.get("name", "")), _place_sub())
+		hud.show_banner(Deutsch.weave(c, String(map.get("name", "")), false), _place_sub())
 	_check_auto_story.call_deferred()
 
 
@@ -230,14 +230,14 @@ func _build_exit_tags() -> void:
 		tag.locked = not _exit_open(e)
 		match String(e["side"]):
 			"left":
-				tag.text = "◀  " + String(e.get("label", ""))
+				tag.text = "◀  " + Deutsch.weave(c, String(e.get("label", "")), false)
 				tag.position = Vector2(floor_rect.position.x + 70, floor_rect.position.y - 22)
 			"right":
-				tag.text = String(e.get("label", "")) + "  ▶"
+				tag.text = Deutsch.weave(c, String(e.get("label", "")), false) + "  ▶"
 				tag.position = Vector2(floor_rect.end.x - 70, floor_rect.position.y - 22)
 			_:
 				var r: Array = e["rect"]
-				tag.text = String(e.get("label", ""))
+				tag.text = Deutsch.weave(c, String(e.get("label", "")), false)
 				tag.position = Vector2(float(r[0]) + float(r[2]) / 2.0, float(r[1]) - 18.0)
 		_tags_node.add_child(tag)
 
@@ -526,7 +526,7 @@ func _build_ui() -> void:
 	hud_layer.layer = 5
 	add_child(hud_layer)
 	hud = WorldHud.new()
-	hud.screen_name = String(map.get("name", "")) + "  ·  " + _place_sub()
+	hud.screen_name = Deutsch.weave(c, String(map.get("name", "")), false) + "  ·  " + _place_sub()
 	hud_layer.add_child(hud)
 	hud.journal_pressed.connect(_hud_button.bind("journal"))
 	hud.character_pressed.connect(_hud_button.bind("character"))
@@ -645,6 +645,7 @@ func _toggle_menu() -> void:
 	v.add_child(UiKit.button("Resume", _toggle_menu, 260))
 	v.add_child(UiKit.button("Journal", func(): _toggle_menu(); _toggle_journal(), 260))
 	v.add_child(UiKit.button("Save & Main Menu", _save_and_quit, 260))
+	v.add_child(GermanSettings.new(c.german, func(): Game.save(); hud.refresh(); _build_exit_tags(), 14))
 	v.add_child(UiKit.wrap_label("Click to walk, talk and fight · walk off an edge or click a door to travel\n"
 		+ "WASD / arrows walk · E talk · T character · J journal · M map", 13))
 
