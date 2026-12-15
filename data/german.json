@@ -6,7 +6,9 @@
    "g": "",
    "cefr": "A1",
    "at": 0,
-   "gloss": "and"
+   "gloss": "and",
+   "freq": 9,
+   "ipa": "ˈʊnt"
   },
   {
    "en": "but",
@@ -14,7 +16,9 @@
    "g": "",
    "cefr": "A1",
    "at": 2,
-   "gloss": "but"
+   "gloss": "but",
+   "freq": 25,
+   "ipa": "ˈaːbɐ"
   },
   {
    "en": "or",
@@ -22,7 +26,9 @@
    "g": "",
    "cefr": "A1",
    "at": 2,
-   "gloss": "or"
+   "gloss": "or",
+   "freq": 72,
+   "ipa": "ˈoːdɐ"
   },
   {
    "en": "with",
@@ -30,7 +36,9 @@
    "g": "",
    "cefr": "A1",
    "at": 4,
-   "gloss": "with"
+   "gloss": "with",
+   "freq": 19,
+   "ipa": "ˈmɪt"
   },
   {
    "en": "without",
@@ -38,7 +46,9 @@
    "g": "",
    "cefr": "A2",
    "at": 6,
-   "gloss": "without"
+   "gloss": "without",
+   "freq": 212,
+   "ipa": "ˈoːnə"
   },
   {
    "en": "I(?!['’])",
@@ -47,7 +57,9 @@
    "cefr": "A1",
    "at": 6,
    "gloss": "I",
-   "cs": true
+   "cs": true,
+   "freq": 1,
+   "ipa": "ˈɪç"
   },
   {
    "en": "No(?=[.?!,])",
@@ -56,7 +68,9 @@
    "cefr": "A1",
    "at": 0,
    "gloss": "no",
-   "cs": true
+   "cs": true,
+   "freq": 38,
+   "ipa": "ˈnaɪn"
   },
   {
    "en": "thank you",
@@ -64,7 +78,9 @@
    "g": "",
    "cefr": "A1",
    "at": 0,
-   "gloss": "thank you"
+   "gloss": "thank you",
+   "freq": 98,
+   "ipa": "ˈdaŋkə"
   },
   {
    "en": "please",
@@ -72,7 +88,9 @@
    "g": "",
    "cefr": "A1",
    "at": 0,
-   "gloss": "please"
+   "gloss": "please",
+   "freq": 88,
+   "ipa": "ˈbɪtə"
   },
   {
    "en": "hello",
@@ -80,7 +98,9 @@
    "g": "",
    "cefr": "A1",
    "at": 0,
-   "gloss": "hello"
+   "gloss": "hello",
+   "freq": 164,
+   "ipa": "haˈloː"
   },
   {
    "en": "Good(?=[,!.])",
@@ -89,7 +109,9 @@
    "cefr": "A1",
    "at": 0,
    "gloss": "good",
-   "cs": true
+   "cs": true,
+   "freq": 52,
+   "ipa": "ˈɡuːt"
   },
   {
    "en": "Fine(?=[.!,])",
@@ -98,7 +120,9 @@
    "cefr": "A2",
    "at": 4,
    "gloss": "fine, all right",
-   "cs": true
+   "cs": true,
+   "freq": 158,
+   "ipa": "ˈnaː ˈɡuːt"
   },
   {
    "en": "well done",
@@ -106,7 +130,9 @@
    "g": "",
    "cefr": "A2",
    "at": 8,
-   "gloss": "well done"
+   "gloss": "well done",
+   "freq": 199,
+   "ipa": "ˈɡuːt ɡəˈmaxt"
   },
   {
    "en": "wonderful",
@@ -114,7 +140,9 @@
    "g": "",
    "cefr": "A2",
    "at": 2,
-   "gloss": "wonderful"
+   "gloss": "wonderful",
+   "freq": 1047,
+   "ipa": "ˈvʊndɐˌbaːʁ"
   },
   {
    "en": "now",
@@ -122,7 +150,9 @@
    "g": "",
    "cefr": "A1",
    "at": 3,
-   "gloss": "now"
+   "gloss": "now",
+   "freq": 58,
+   "ipa": "ˈjɛtst"
   },
   {
    "en": "here",
@@ -130,7 +160,9 @@
    "g": "",
    "cefr": "A1",
    "at": 3,
-   "gloss": "here"
+   "gloss": "here",
+   "freq": 29,
+   "ipa": "ˈhiːʁ"
   },
   {
    "en": "always",
@@ -138,7 +170,9 @@
    "g": "",
    "cefr": "A1",
    "at": 5,
-   "gloss": "always"
+   "gloss": "always",
+   "freq": 89,
+   "ipa": "ˈɪmɐ"
   },
   {
    "en": "never",
@@ -146,7 +180,9 @@
    "g": "",
    "cefr": "A1",
    "at": 6,
-   "gloss": "never"
+   "gloss": "never",
+   "freq": 124,
+   "ipa": "ˈniː"
   },
   {
    "en": "again",
@@ -154,7 +190,9 @@
    "g": "",
    "cefr": "A1",
    "at": 5,
-   "gloss": "again"
+   "gloss": "again",
+   "freq": 95,
+   "ipa": "ˈviːdɐ"
   },
   {
    "en": "only",
@@ -162,7 +200,9 @@
    "g": "",
    "cefr": "A1",
    "at": 7,
-   "gloss": "only"
+   "gloss": "only",
+   "freq": 43,
+   "ipa": "ˈnuːʁ"
   },
   {
    "en": "tonight",
@@ -170,7 +210,9 @@
    "g": "",
    "cefr": "A1",
    "at": 6,
-   "gloss": "tonight"
+   "gloss": "tonight",
+   "freq": 219,
+   "ipa": "ˈhɔʏtə ˈnaxt"
   },
   {
    "en": "yesterday",
@@ -178,7 +220,9 @@
    "g": "",
    "cefr": "A1",
    "at": 9,
-   "gloss": "yesterday"
+   "gloss": "yesterday",
+   "freq": 475,
+   "ipa": "ˈɡɛstɐn"
   },
   {
    "en": "perhaps",
@@ -186,7 +230,9 @@
    "g": "",
    "cefr": "A1",
    "at": 8,
-   "gloss": "perhaps"
+   "gloss": "perhaps",
+   "freq": 108,
+   "ipa": "fɪˈlaɪçt"
   },
   {
    "en": "at last",
@@ -194,7 +240,9 @@
    "g": "",
    "cefr": "A2",
    "at": 6,
-   "gloss": "at last"
+   "gloss": "at last",
+   "freq": 480,
+   "ipa": "ˈɛntlɪç"
   },
   {
    "en": "two(?!-)",
@@ -202,7 +250,9 @@
    "g": "",
    "cefr": "A1",
    "at": 5,
-   "gloss": "two"
+   "gloss": "two",
+   "freq": 169,
+   "ipa": "ˈtsvaɪ"
   },
   {
    "en": "three",
@@ -210,7 +260,9 @@
    "g": "",
    "cefr": "A1",
    "at": 2,
-   "gloss": "three"
+   "gloss": "three",
+   "freq": 258,
+   "ipa": "ˈdʁaɪ"
   },
   {
    "en": "four hundred",
@@ -218,7 +270,9 @@
    "g": "",
    "cefr": "A1",
    "at": 0,
-   "gloss": "four hundred"
+   "gloss": "four hundred",
+   "freq": 42922,
+   "ipa": "ˈfiːʁˌhʊndɐt"
   },
   {
    "en": "six",
@@ -226,7 +280,9 @@
    "g": "",
    "cefr": "A1",
    "at": 11,
-   "gloss": "six"
+   "gloss": "six",
+   "freq": 657,
+   "ipa": "ˈzɛks"
   },
   {
    "en": "twenty",
@@ -234,7 +290,9 @@
    "g": "",
    "cefr": "A1",
    "at": 6,
-   "gloss": "twenty"
+   "gloss": "twenty",
+   "freq": 5321,
+   "ipa": "ˈtsvantsɪç"
   },
   {
    "en": "thirty",
@@ -242,7 +300,9 @@
    "g": "",
    "cefr": "A1",
    "at": 10,
-   "gloss": "thirty"
+   "gloss": "thirty",
+   "freq": 9991,
+   "ipa": "ˈdʁaɪsɪç"
   },
   {
    "en": "forty",
@@ -250,7 +310,9 @@
    "g": "",
    "cefr": "A1",
    "at": 7,
-   "gloss": "forty"
+   "gloss": "forty",
+   "freq": 12987,
+   "ipa": "ˈfɪʁtsɪç"
   },
   {
    "en": "sixty",
@@ -258,7 +320,9 @@
    "g": "",
    "cefr": "A1",
    "at": 8,
-   "gloss": "sixty"
+   "gloss": "sixty",
+   "freq": 23109,
+   "ipa": "ˈzɛçtsɪç"
   },
   {
    "en": "morning(?!['’])",
@@ -266,7 +330,9 @@
    "g": "m",
    "cefr": "A1",
    "at": 0,
-   "gloss": "morning"
+   "gloss": "morning",
+   "freq": 176,
+   "ipa": "ˈmɔʁɡən"
   },
   {
    "en": "night(?!['’])",
@@ -274,7 +340,9 @@
    "g": "f",
    "cefr": "A1",
    "at": 1,
-   "gloss": "night"
+   "gloss": "night",
+   "freq": 219,
+   "ipa": "ˈnaxt"
   },
   {
    "en": "nights",
@@ -283,7 +351,9 @@
    "cefr": "A1",
    "at": 1,
    "gloss": "nights",
-   "sg": "die Nacht"
+   "sg": "die Nacht",
+   "freq": 3875,
+   "ipa": "ˈnɛçtə"
   },
   {
    "en": "day(?!['’])",
@@ -294,7 +364,9 @@
    "gloss": "day",
    "forms": [
     "tagen"
-   ]
+   ],
+   "freq": 184,
+   "ipa": "ˈtaːk"
   },
   {
    "en": "days",
@@ -303,7 +375,9 @@
    "cefr": "A1",
    "at": 2,
    "gloss": "days",
-   "sg": "der Tag"
+   "sg": "der Tag",
+   "freq": 549,
+   "ipa": "ˈtaːɡə"
   },
   {
    "en": "year",
@@ -311,7 +385,9 @@
    "g": "n",
    "cefr": "A1",
    "at": 3,
-   "gloss": "year"
+   "gloss": "year",
+   "freq": 465,
+   "ipa": "ˈjaːʁ"
   },
   {
    "en": "years",
@@ -323,7 +399,9 @@
    "sg": "das Jahr",
    "forms": [
     "jahren"
-   ]
+   ],
+   "freq": 308,
+   "ipa": "ˈjaːʁə"
   },
   {
    "en": "month",
@@ -331,7 +409,9 @@
    "g": "m",
    "cefr": "A1",
    "at": 3,
-   "gloss": "month"
+   "gloss": "month",
+   "freq": 1027,
+   "ipa": "ˈmoːnat"
   },
   {
    "en": "winter",
@@ -339,7 +419,9 @@
    "g": "m",
    "cefr": "A1",
    "at": 8,
-   "gloss": "winter"
+   "gloss": "winter",
+   "freq": 2556,
+   "ipa": "ˈvɪntɐ"
   },
   {
    "en": "noon",
@@ -347,7 +429,9 @@
    "g": "m",
    "cefr": "A2",
    "at": 5,
-   "gloss": "noon"
+   "gloss": "noon",
+   "freq": 2697,
+   "ipa": "ˈmɪtaːk"
   },
   {
    "en": "midsummer",
@@ -355,7 +439,9 @@
    "g": "m",
    "cefr": "B1",
    "at": 2,
-   "gloss": "midsummer"
+   "gloss": "midsummer",
+   "freq": 0,
+   "ipa": "ˈmɪtˌzɔmɐ"
   },
   {
    "en": "brother(?!['’])",
@@ -366,7 +452,9 @@
    "gloss": "brother",
    "forms": [
     "bruders"
-   ]
+   ],
+   "freq": 341,
+   "ipa": "ˈbʁuːdɐ"
   },
   {
    "en": "sister",
@@ -374,7 +462,9 @@
    "g": "f",
    "cefr": "A1",
    "at": 0,
-   "gloss": "sister"
+   "gloss": "sister",
+   "freq": 432,
+   "ipa": "ˈʃvɛstɐ"
   },
   {
    "en": "father",
@@ -382,7 +472,9 @@
    "g": "m",
    "cefr": "A1",
    "at": 8,
-   "gloss": "father"
+   "gloss": "father",
+   "freq": 178,
+   "ipa": "ˈfaːtɐ"
   },
   {
    "en": "grandfather",
@@ -390,7 +482,9 @@
    "g": "m",
    "cefr": "A1",
    "at": 8,
-   "gloss": "grandfather"
+   "gloss": "grandfather",
+   "freq": 1780,
+   "ipa": "ˈɡʁoːsˌfaːtɐ"
   },
   {
    "en": "family",
@@ -398,7 +492,9 @@
    "g": "f",
    "cefr": "A1",
    "at": 10,
-   "gloss": "family"
+   "gloss": "family",
+   "freq": 303,
+   "ipa": "faˈmiːli̯ə"
   },
   {
    "en": "children",
@@ -407,7 +503,9 @@
    "cefr": "A1",
    "at": 8,
    "gloss": "children",
-   "sg": "das Kind"
+   "sg": "das Kind",
+   "freq": 282,
+   "ipa": "ˈkɪndɐ"
   },
   {
    "en": "man(?!['’])",
@@ -418,7 +516,9 @@
    "gloss": "man",
    "forms": [
     "mannes"
-   ]
+   ],
+   "freq": 102,
+   "ipa": "ˈman"
   },
   {
    "en": "men",
@@ -427,7 +527,9 @@
    "cefr": "A1",
    "at": 2,
    "gloss": "men",
-   "sg": "der Mann"
+   "sg": "der Mann",
+   "freq": 370,
+   "ipa": "ˈmɛnɐ"
   },
   {
    "en": "friend",
@@ -436,7 +538,10 @@
    "cefr": "A1",
    "at": 5,
    "gloss": "friend",
-   "de_f": "Freundin"
+   "de_f": "Freundin",
+   "freq": 260,
+   "ipa": "ˈfʁɔʏnt",
+   "ipa_f": "ˈfʁɔʏndɪn"
   },
   {
    "en": "Warden(?!['’])",
@@ -445,7 +550,10 @@
    "cefr": "A2",
    "at": 6,
    "gloss": "warden",
-   "de_f": "Wächterin"
+   "de_f": "Wächterin",
+   "freq": 4448,
+   "ipa": "ˈvɛçtɐ",
+   "ipa_f": "ˈvɛçtəʁɪn"
   },
   {
    "en": "Wardens",
@@ -454,7 +562,9 @@
    "cefr": "A2",
    "at": 6,
    "gloss": "Wardens",
-   "sg": "der Wächter"
+   "sg": "der Wächter",
+   "freq": 4448,
+   "ipa": "ˈvɛçtɐ"
   },
   {
    "en": "Warrior",
@@ -463,7 +573,10 @@
    "cefr": "A2",
    "at": 4,
    "gloss": "Warrior",
-   "de_f": "Kriegerin"
+   "de_f": "Kriegerin",
+   "freq": 2755,
+   "ipa": "ˈkʁiːɡɐ",
+   "ipa_f": "ˈkʁiːɡəʁɪn"
   },
   {
    "en": "Mage",
@@ -472,7 +585,10 @@
    "cefr": "A2",
    "at": 4,
    "gloss": "Mage",
-   "de_f": "Magierin"
+   "de_f": "Magierin",
+   "freq": 9541,
+   "ipa": "ˈmaːɡi̯ɐ",
+   "ipa_f": "ˈmaːɡi̯əʁɪn"
   },
   {
    "en": "Captain",
@@ -480,7 +596,9 @@
    "g": "f",
    "cefr": "A2",
    "at": 7,
-   "gloss": "captain (a woman)"
+   "gloss": "captain (a woman)",
+   "freq": 0,
+   "ipa": "kapiˈtɛːnɪn"
   },
   {
    "en": "Reeve",
@@ -488,7 +606,9 @@
    "g": "f",
    "cefr": "B1",
    "at": 7,
-   "gloss": "reeve (a woman)"
+   "gloss": "reeve (a woman)",
+   "freq": 0,
+   "ipa": "ˈføːktɪn"
   },
   {
    "en": "crew",
@@ -496,7 +616,9 @@
    "g": "f",
    "cefr": "B1",
    "at": 6,
-   "gloss": "crew"
+   "gloss": "crew",
+   "freq": 4541,
+   "ipa": "ˈmanʃaft"
   },
   {
    "en": "miners",
@@ -505,7 +627,9 @@
    "cefr": "B1",
    "at": 3,
    "gloss": "miners",
-   "sg": "der Bergmann"
+   "sg": "der Bergmann",
+   "freq": 32194,
+   "ipa": "ˈbɛʁɡlɔʏtə"
   },
   {
    "en": "cellar",
@@ -513,7 +637,9 @@
    "g": "m",
    "cefr": "A1",
    "at": 0,
-   "gloss": "cellar"
+   "gloss": "cellar",
+   "freq": 1673,
+   "ipa": "ˈkɛlɐ"
   },
   {
    "en": "door",
@@ -521,7 +647,9 @@
    "g": "f",
    "cefr": "A1",
    "at": 0,
-   "gloss": "door"
+   "gloss": "door",
+   "freq": 401,
+   "ipa": "ˈtyːʁ"
   },
   {
    "en": "kitchen(?!['’])",
@@ -529,7 +657,9 @@
    "g": "f",
    "cefr": "A1",
    "at": 0,
-   "gloss": "kitchen"
+   "gloss": "kitchen",
+   "freq": 1341,
+   "ipa": "ˈkʏçə"
   },
   {
    "en": "kitchens(?!['’])",
@@ -538,7 +668,9 @@
    "cefr": "A1",
    "at": 0,
    "gloss": "kitchens",
-   "sg": "die Küche"
+   "sg": "die Küche",
+   "freq": 34563,
+   "ipa": "ˈkʏçən"
   },
   {
    "en": "chapel",
@@ -546,7 +678,9 @@
    "g": "f",
    "cefr": "A2",
    "at": 0,
-   "gloss": "chapel"
+   "gloss": "chapel",
+   "freq": 7691,
+   "ipa": "kaˈpɛlə"
   },
   {
    "en": "lamp oil",
@@ -554,7 +688,9 @@
    "g": "n",
    "cefr": "A2",
    "at": 0,
-   "gloss": "lamp oil"
+   "gloss": "lamp oil",
+   "freq": 0,
+   "ipa": "ˈlampənˌʔøːl"
   },
   {
    "en": "oil",
@@ -562,7 +698,9 @@
    "g": "n",
    "cefr": "A2",
    "at": 0,
-   "gloss": "oil"
+   "gloss": "oil",
+   "freq": 3904,
+   "ipa": "ˈøːl"
   },
   {
    "en": "lamp(?!['’])",
@@ -570,7 +708,9 @@
    "g": "f",
    "cefr": "A1",
    "at": 1,
-   "gloss": "lamp"
+   "gloss": "lamp",
+   "freq": 4977,
+   "ipa": "ˈlampə"
   },
   {
    "en": "lamps(?!['’])",
@@ -579,7 +719,9 @@
    "cefr": "A1",
    "at": 1,
    "gloss": "lamps",
-   "sg": "die Lampe"
+   "sg": "die Lampe",
+   "freq": 10753,
+   "ipa": "ˈlampən"
   },
   {
    "en": "casks",
@@ -588,7 +730,9 @@
    "cefr": "A2",
    "at": 0,
    "gloss": "casks",
-   "sg": "das Fass"
+   "sg": "das Fass",
+   "freq": 13102,
+   "ipa": "ˈfɛsɐ"
   },
   {
    "en": "barrel(?!['’])",
@@ -596,7 +740,9 @@
    "g": "n",
    "cefr": "A2",
    "at": 5,
-   "gloss": "barrel"
+   "gloss": "barrel",
+   "freq": 1991,
+   "ipa": "ˈfas"
   },
   {
    "en": "barrels(?!['’])",
@@ -605,7 +751,9 @@
    "cefr": "A2",
    "at": 5,
    "gloss": "barrels",
-   "sg": "das Fass"
+   "sg": "das Fass",
+   "freq": 13102,
+   "ipa": "ˈfɛsɐ"
   },
   {
    "en": "jug(?!['’])",
@@ -613,7 +761,9 @@
    "g": "m",
    "cefr": "B1",
    "at": 0,
-   "gloss": "jug"
+   "gloss": "jug",
+   "freq": 10988,
+   "ipa": "ˈkʁuːk"
   },
   {
    "en": "jugs(?!['’])",
@@ -622,7 +772,9 @@
    "cefr": "B1",
    "at": 0,
    "gloss": "jugs",
-   "sg": "der Krug"
+   "sg": "der Krug",
+   "freq": 35931,
+   "ipa": "ˈkʁyːɡə"
   },
   {
    "en": "cliff(?!['’])",
@@ -630,7 +782,9 @@
    "g": "f",
    "cefr": "A2",
    "at": 0,
-   "gloss": "cliff"
+   "gloss": "cliff",
+   "freq": 10730,
+   "ipa": "ˈklɪpə"
   },
   {
    "en": "cliffs(?!['’])",
@@ -639,7 +793,9 @@
    "cefr": "A2",
    "at": 0,
    "gloss": "cliffs",
-   "sg": "die Klippe"
+   "sg": "die Klippe",
+   "freq": 15920,
+   "ipa": "ˈklɪpən"
   },
   {
    "en": "garden",
@@ -647,7 +803,9 @@
    "g": "m",
    "cefr": "A1",
    "at": 1,
-   "gloss": "garden"
+   "gloss": "garden",
+   "freq": 1878,
+   "ipa": "ˈɡaʁtən"
   },
   {
    "en": "wall",
@@ -655,7 +813,9 @@
    "g": "f",
    "cefr": "A2",
    "at": 1,
-   "gloss": "wall"
+   "gloss": "wall",
+   "freq": 3476,
+   "ipa": "ˈmaʊɐ"
   },
   {
    "en": "hole",
@@ -663,7 +823,9 @@
    "g": "n",
    "cefr": "A2",
    "at": 1,
-   "gloss": "hole"
+   "gloss": "hole",
+   "freq": 1609,
+   "ipa": "ˈlɔx"
   },
   {
    "en": "hens",
@@ -672,7 +834,9 @@
    "cefr": "A2",
    "at": 1,
    "gloss": "hens",
-   "sg": "das Huhn"
+   "sg": "das Huhn",
+   "freq": 5203,
+   "ipa": "ˈhyːnɐ"
   },
   {
    "en": "wolf",
@@ -680,7 +844,9 @@
    "g": "m",
    "cefr": "A2",
    "at": 1,
-   "gloss": "wolf"
+   "gloss": "wolf",
+   "freq": 2676,
+   "ipa": "ˈvɔlf"
   },
   {
    "en": "wolves",
@@ -689,7 +855,9 @@
    "cefr": "A2",
    "at": 1,
    "gloss": "wolves",
-   "sg": "der Wolf"
+   "sg": "der Wolf",
+   "freq": 5997,
+   "ipa": "ˈvœlfə"
   },
   {
    "en": "nettle tea",
@@ -697,7 +865,9 @@
    "g": "m",
    "cefr": "B1",
    "at": 1,
-   "gloss": "nettle tea"
+   "gloss": "nettle tea",
+   "freq": 0,
+   "ipa": "ˈbʁɛnnɛsəlˌteː"
   },
   {
    "en": "tea",
@@ -705,7 +875,9 @@
    "g": "m",
    "cefr": "A1",
    "at": 1,
-   "gloss": "tea"
+   "gloss": "tea",
+   "freq": 1306,
+   "ipa": "ˈteː"
   },
   {
    "en": "bees",
@@ -714,7 +886,9 @@
    "cefr": "A2",
    "at": 1,
    "gloss": "bees",
-   "sg": "die Biene"
+   "sg": "die Biene",
+   "freq": 6331,
+   "ipa": "ˈbiːnən"
   },
   {
    "en": "head",
@@ -722,7 +896,9 @@
    "g": "m",
    "cefr": "A1",
    "at": 1,
-   "gloss": "head"
+   "gloss": "head",
+   "freq": 375,
+   "ipa": "ˈkɔpf"
   },
   {
    "en": "kobold(?!['’])",
@@ -730,7 +906,9 @@
    "g": "m",
    "cefr": "A2",
    "at": 0,
-   "gloss": "kobold"
+   "gloss": "kobold",
+   "freq": 15813,
+   "ipa": "ˈkoːbɔlt"
   },
   {
    "en": "kobolds(?!['’])",
@@ -739,7 +917,9 @@
    "cefr": "A2",
    "at": 0,
    "gloss": "kobolds",
-   "sg": "der Kobold"
+   "sg": "der Kobold",
+   "freq": 19593,
+   "ipa": "ˈkoːbɔldə"
   },
   {
    "en": "copper",
@@ -747,7 +927,9 @@
    "g": "n",
    "cefr": "B1",
    "at": 0,
-   "gloss": "copper"
+   "gloss": "copper",
+   "freq": 14850,
+   "ipa": "ˈkʊpfɐ"
   },
   {
    "en": "hill(?!['’])",
@@ -755,7 +937,9 @@
    "g": "m",
    "cefr": "A2",
    "at": 0,
-   "gloss": "hill"
+   "gloss": "hill",
+   "freq": 4288,
+   "ipa": "ˈhyːɡəl"
   },
   {
    "en": "hills(?!['’])",
@@ -764,7 +948,9 @@
    "cefr": "A2",
    "at": 0,
    "gloss": "hills",
-   "sg": "der Hügel"
+   "sg": "der Hügel",
+   "freq": 4288,
+   "ipa": "ˈhyːɡəl"
   },
   {
    "en": "letter",
@@ -772,7 +958,9 @@
    "g": "m",
    "cefr": "A1",
    "at": 2,
-   "gloss": "letter"
+   "gloss": "letter",
+   "freq": 1087,
+   "ipa": "ˈbʁiːf"
   },
   {
    "en": "market square",
@@ -780,7 +968,9 @@
    "g": "m",
    "cefr": "A1",
    "at": 2,
-   "gloss": "market square"
+   "gloss": "market square",
+   "freq": 19002,
+   "ipa": "ˈmaʁktplats"
   },
   {
    "en": "market",
@@ -788,7 +978,9 @@
    "g": "m",
    "cefr": "A1",
    "at": 2,
-   "gloss": "market"
+   "gloss": "market",
+   "freq": 3073,
+   "ipa": "ˈmaʁkt"
   },
   {
    "en": "town gate",
@@ -796,7 +988,9 @@
    "g": "n",
    "cefr": "A2",
    "at": 2,
-   "gloss": "town gate"
+   "gloss": "town gate",
+   "freq": 0,
+   "ipa": "ˈʃtatˌtoːʁ"
   },
   {
    "en": "town",
@@ -804,7 +998,9 @@
    "g": "f",
    "cefr": "A1",
    "at": 2,
-   "gloss": "town"
+   "gloss": "town",
+   "freq": 369,
+   "ipa": "ˈʃtat"
   },
   {
    "en": "ship(?!['’])",
@@ -812,7 +1008,9 @@
    "g": "n",
    "cefr": "A1",
    "at": 2,
-   "gloss": "ship"
+   "gloss": "ship",
+   "freq": 682,
+   "ipa": "ˈʃɪf"
   },
   {
    "en": "ships(?!['’])",
@@ -821,7 +1019,9 @@
    "cefr": "A1",
    "at": 2,
    "gloss": "ships",
-   "sg": "das Schiff"
+   "sg": "das Schiff",
+   "freq": 2584,
+   "ipa": "ˈʃɪfə"
   },
   {
    "en": "(?<!I )light(?!s)",
@@ -829,7 +1029,9 @@
    "g": "n",
    "cefr": "A1",
    "at": 2,
-   "gloss": "light"
+   "gloss": "light",
+   "freq": 770,
+   "ipa": "ˈlɪçt"
   },
   {
    "en": "red glass",
@@ -837,7 +1039,9 @@
    "g": "n",
    "cefr": "A2",
    "at": 2,
-   "gloss": "red glass"
+   "gloss": "red glass",
+   "freq": 7682,
+   "ipa": "ˈʁoːtəs ˈɡlaːs"
   },
   {
    "en": "glass",
@@ -845,7 +1049,9 @@
    "g": "n",
    "cefr": "A1",
    "at": 1,
-   "gloss": "glass"
+   "gloss": "glass",
+   "freq": 1389,
+   "ipa": "ˈɡlaːs"
   },
   {
    "en": "rocks",
@@ -854,7 +1060,9 @@
    "cefr": "A2",
    "at": 2,
    "gloss": "rocks",
-   "sg": "der Felsen"
+   "sg": "der Felsen",
+   "freq": 4325,
+   "ipa": "ˈfɛlzən"
   },
   {
    "en": "rock",
@@ -862,7 +1070,9 @@
    "g": "m",
    "cefr": "A2",
    "at": 2,
-   "gloss": "rock"
+   "gloss": "rock",
+   "freq": 4325,
+   "ipa": "ˈfɛlzən"
   },
   {
    "en": "Mühlbach Quay",
@@ -870,7 +1080,9 @@
    "g": "m",
    "cefr": "B1",
    "at": 2,
-   "gloss": "Mühlbach Quay"
+   "gloss": "Mühlbach Quay",
+   "freq": 0,
+   "ipa": "ˈmyːlbaxɐ ˈkaɪ"
   },
   {
    "en": "Mühlbach Gate",
@@ -878,7 +1090,9 @@
    "g": "n",
    "cefr": "A2",
    "at": 2,
-   "gloss": "Mühlbach Gate"
+   "gloss": "Mühlbach Gate",
+   "freq": 0,
+   "ipa": "ˈmyːlbaxɐ ˈtoːʁ"
   },
   {
    "en": "harbour",
@@ -886,7 +1100,9 @@
    "g": "m",
    "cefr": "A2",
    "at": 2,
-   "gloss": "harbour"
+   "gloss": "harbour",
+   "freq": 3345,
+   "ipa": "ˈhaːfən"
   },
   {
    "en": "quay",
@@ -897,7 +1113,9 @@
    "gloss": "quay",
    "forms": [
     "kais"
-   ]
+   ],
+   "freq": 5983,
+   "ipa": "ˈkaɪ"
   },
   {
    "en": "fish stew",
@@ -905,7 +1123,9 @@
    "g": "m",
    "cefr": "B1",
    "at": 2,
-   "gloss": "fish stew"
+   "gloss": "fish stew",
+   "freq": 0,
+   "ipa": "ˈfɪʃʔaɪnˌtɔpf"
   },
   {
    "en": "fish",
@@ -913,7 +1133,9 @@
    "g": "m",
    "cefr": "A1",
    "at": 2,
-   "gloss": "fish"
+   "gloss": "fish",
+   "freq": 1863,
+   "ipa": "ˈfɪʃ"
   },
   {
    "en": "herring",
@@ -921,7 +1143,9 @@
    "g": "m",
    "cefr": "B1",
    "at": 2,
-   "gloss": "herring"
+   "gloss": "herring",
+   "freq": 23007,
+   "ipa": "ˈheːʁɪŋ"
   },
   {
    "en": "gulls",
@@ -930,7 +1154,9 @@
    "cefr": "A2",
    "at": 2,
    "gloss": "gulls",
-   "sg": "die Möwe"
+   "sg": "die Möwe",
+   "freq": 18897,
+   "ipa": "ˈmøːvən"
   },
   {
    "en": "salt",
@@ -939,7 +1165,9 @@
    "cefr": "A1",
    "at": 2,
    "gloss": "salt",
-   "cs": true
+   "cs": true,
+   "freq": 4452,
+   "ipa": "ˈzalts"
   },
   {
    "en": "window",
@@ -947,7 +1175,9 @@
    "g": "n",
    "cefr": "A1",
    "at": 3,
-   "gloss": "window"
+   "gloss": "window",
+   "freq": 980,
+   "ipa": "ˈfɛnstɐ"
   },
   {
    "en": "fire",
@@ -955,7 +1185,9 @@
    "g": "n",
    "cefr": "A1",
    "at": 3,
-   "gloss": "fire"
+   "gloss": "fire",
+   "freq": 694,
+   "ipa": "ˈfɔʏɐ"
   },
   {
    "en": "coast road",
@@ -963,7 +1195,9 @@
    "g": "f",
    "cefr": "A2",
    "at": 3,
-   "gloss": "coast road"
+   "gloss": "coast road",
+   "freq": 0,
+   "ipa": "ˈkʏstənˌʃtʁaːsə"
   },
   {
    "en": "(?<=the )mine|(?<=Kupferberg )mine",
@@ -971,7 +1205,9 @@
    "g": "n",
    "cefr": "B1",
    "at": 3,
-   "gloss": "mine"
+   "gloss": "mine",
+   "freq": 24602,
+   "ipa": "ˈbɛʁkˌvɛʁk"
   },
   {
    "en": "sword",
@@ -979,7 +1215,9 @@
    "g": "n",
    "cefr": "A1",
    "at": 4,
-   "gloss": "sword"
+   "gloss": "sword",
+   "freq": 1852,
+   "ipa": "ˈʃveːʁt"
   },
   {
    "en": "shield",
@@ -987,7 +1225,9 @@
    "g": "m",
    "cefr": "A2",
    "at": 4,
-   "gloss": "shield"
+   "gloss": "shield",
+   "freq": 3311,
+   "ipa": "ˈʃɪlt"
   },
   {
    "en": "staff",
@@ -995,7 +1235,9 @@
    "g": "m",
    "cefr": "A2",
    "at": 4,
-   "gloss": "staff"
+   "gloss": "staff",
+   "freq": 7166,
+   "ipa": "ˈʃtaːp"
   },
   {
    "en": "cloak",
@@ -1003,7 +1245,9 @@
    "g": "m",
    "cefr": "A1",
    "at": 4,
-   "gloss": "cloak"
+   "gloss": "cloak",
+   "freq": 2690,
+   "ipa": "ˈmantəl"
   },
   {
    "en": "table",
@@ -1011,7 +1255,9 @@
    "g": "m",
    "cefr": "A1",
    "at": 4,
-   "gloss": "table"
+   "gloss": "table",
+   "freq": 926,
+   "ipa": "ˈtɪʃ"
   },
   {
    "en": "path",
@@ -1019,7 +1265,9 @@
    "g": "m",
    "cefr": "A1",
    "at": 4,
-   "gloss": "path"
+   "gloss": "path",
+   "freq": 129,
+   "ipa": "ˈveːk"
   },
   {
    "en": "hand(?!['’])",
@@ -1027,7 +1275,9 @@
    "g": "f",
    "cefr": "A1",
    "at": 4,
-   "gloss": "hand"
+   "gloss": "hand",
+   "freq": 463,
+   "ipa": "ˈhant"
   },
   {
    "en": "hands(?!['’])",
@@ -1036,7 +1286,9 @@
    "cefr": "A1",
    "at": 4,
    "gloss": "hands",
-   "sg": "die Hand"
+   "sg": "die Hand",
+   "freq": 651,
+   "ipa": "ˈhɛndə"
   },
   {
    "en": "lighthouse",
@@ -1044,7 +1296,9 @@
    "g": "m",
    "cefr": "A2",
    "at": 5,
-   "gloss": "lighthouse"
+   "gloss": "lighthouse",
+   "freq": 14870,
+   "ipa": "ˈlɔʏçtˌtʊʁm"
   },
   {
    "en": "bread",
@@ -1052,7 +1306,9 @@
    "g": "n",
    "cefr": "A1",
    "at": 5,
-   "gloss": "bread"
+   "gloss": "bread",
+   "freq": 2535,
+   "ipa": "ˈbʁoːt"
   },
   {
    "en": "sea(?![- ]cave| chart|-worn)",
@@ -1060,7 +1316,9 @@
    "g": "n",
    "cefr": "A1",
    "at": 5,
-   "gloss": "sea"
+   "gloss": "sea",
+   "freq": 1622,
+   "ipa": "ˈmeːʁ"
   },
   {
    "en": "Acker Farm",
@@ -1068,7 +1326,9 @@
    "g": "m",
    "cefr": "A2",
    "at": 6,
-   "gloss": "Acker Farm"
+   "gloss": "Acker Farm",
+   "freq": 0,
+   "ipa": "ˈakɐˌhoːf"
   },
   {
    "en": "farms",
@@ -1077,7 +1337,9 @@
    "cefr": "A2",
    "at": 6,
    "gloss": "farms",
-   "sg": "der Bauernhof"
+   "sg": "der Bauernhof",
+   "freq": 0,
+   "ipa": "ˈbaʊɐnˌhøːfə"
   },
   {
    "en": "farm",
@@ -1085,7 +1347,9 @@
    "g": "m",
    "cefr": "A2",
    "at": 6,
-   "gloss": "farm"
+   "gloss": "farm",
+   "freq": 14585,
+   "ipa": "ˈbaʊɐnˌhoːf"
   },
   {
    "en": "barn",
@@ -1093,7 +1357,9 @@
    "g": "f",
    "cefr": "A2",
    "at": 6,
-   "gloss": "barn"
+   "gloss": "barn",
+   "freq": 4798,
+   "ipa": "ˈʃɔʏnə"
   },
   {
    "en": "grain(?!['’])",
@@ -1104,7 +1370,9 @@
    "gloss": "grain",
    "forms": [
     "korns"
-   ]
+   ],
+   "freq": 12241,
+   "ipa": "ˈkɔʁn"
   },
   {
    "en": "cart(?!['’])",
@@ -1112,7 +1380,9 @@
    "g": "m",
    "cefr": "B1",
    "at": 6,
-   "gloss": "cart"
+   "gloss": "cart",
+   "freq": 13288,
+   "ipa": "ˈkaʁən"
   },
   {
    "en": "carts(?!['’])",
@@ -1121,7 +1391,9 @@
    "cefr": "B1",
    "at": 6,
    "gloss": "carts",
-   "sg": "der Karren"
+   "sg": "der Karren",
+   "freq": 13288,
+   "ipa": "ˈkaʁən"
   },
   {
    "en": "lane",
@@ -1129,7 +1401,9 @@
    "g": "m",
    "cefr": "A1",
    "at": 6,
-   "gloss": "lane"
+   "gloss": "lane",
+   "freq": 129,
+   "ipa": "ˈveːk"
   },
   {
    "en": "road",
@@ -1137,7 +1411,9 @@
    "g": "f",
    "cefr": "A1",
    "at": 6,
-   "gloss": "road"
+   "gloss": "road",
+   "freq": 732,
+   "ipa": "ˈʃtʁaːsə"
   },
   {
    "en": "weather",
@@ -1145,7 +1421,9 @@
    "g": "n",
    "cefr": "A1",
    "at": 6,
-   "gloss": "weather"
+   "gloss": "weather",
+   "freq": 2508,
+   "ipa": "ˈvɛtɐ"
   },
   {
    "en": "mud",
@@ -1153,7 +1431,9 @@
    "g": "m",
    "cefr": "B1",
    "at": 6,
-   "gloss": "mud"
+   "gloss": "mud",
+   "freq": 8092,
+   "ipa": "ˈʃlam"
   },
   {
    "en": "sack",
@@ -1161,7 +1441,9 @@
    "g": "m",
    "cefr": "A2",
    "at": 6,
-   "gloss": "sack"
+   "gloss": "sack",
+   "freq": 2710,
+   "ipa": "ˈzak"
   },
   {
    "en": "wood road",
@@ -1169,7 +1451,9 @@
    "g": "m",
    "cefr": "A1",
    "at": 7,
-   "gloss": "wood road"
+   "gloss": "wood road",
+   "freq": 0,
+   "ipa": "ˈvaltˌveːk"
   },
   {
    "en": "(?<=the )wood",
@@ -1180,7 +1464,9 @@
    "gloss": "wood, forest",
    "forms": [
     "waldes"
-   ]
+   ],
+   "freq": 1383,
+   "ipa": "ˈvalt"
   },
   {
    "en": "tree(?!['’])",
@@ -1188,7 +1474,9 @@
    "g": "m",
    "cefr": "A1",
    "at": 7,
-   "gloss": "tree"
+   "gloss": "tree",
+   "freq": 1741,
+   "ipa": "ˈbaʊm"
   },
   {
    "en": "trees(?!['’])",
@@ -1197,7 +1485,9 @@
    "cefr": "A1",
    "at": 7,
    "gloss": "trees",
-   "sg": "der Baum"
+   "sg": "der Baum",
+   "freq": 3289,
+   "ipa": "ˈbɔʏmə"
   },
   {
    "en": "(?<!-)knives",
@@ -1206,7 +1496,9 @@
    "cefr": "A1",
    "at": 7,
    "gloss": "knives",
-   "sg": "das Messer"
+   "sg": "das Messer",
+   "freq": 1452,
+   "ipa": "ˈmɛsɐ"
   },
   {
    "en": "(?<!-)knife",
@@ -1214,7 +1506,9 @@
    "g": "n",
    "cefr": "A1",
    "at": 7,
-   "gloss": "knife"
+   "gloss": "knife",
+   "freq": 1452,
+   "ipa": "ˈmɛsɐ"
   },
   {
    "en": "silver",
@@ -1222,7 +1516,9 @@
    "g": "n",
    "cefr": "A2",
    "at": 7,
-   "gloss": "silver"
+   "gloss": "silver",
+   "freq": 5645,
+   "ipa": "ˈzɪlbɐ"
   },
   {
    "en": "three feet",
@@ -1230,7 +1526,9 @@
    "g": "",
    "cefr": "A2",
    "at": 8,
-   "gloss": "three feet (Fuß stays singular in measurements)"
+   "gloss": "three feet (Fuß stays singular in measurements)",
+   "freq": 1239,
+   "ipa": "ˈdʁaɪ ˈfuːs"
   },
   {
    "en": "feet",
@@ -1242,7 +1540,9 @@
    "sg": "der Fuß",
    "forms": [
     "füßen"
-   ]
+   ],
+   "freq": 1865,
+   "ipa": "ˈfyːsə"
   },
   {
    "en": "fence",
@@ -1250,7 +1550,9 @@
    "g": "m",
    "cefr": "A2",
    "at": 8,
-   "gloss": "fence"
+   "gloss": "fence",
+   "freq": 4438,
+   "ipa": "ˈtsaʊn"
   },
   {
    "en": "pumpkin field",
@@ -1258,7 +1560,9 @@
    "g": "n",
    "cefr": "B1",
    "at": 8,
-   "gloss": "pumpkin field"
+   "gloss": "pumpkin field",
+   "freq": 0,
+   "ipa": "ˈkʏʁbɪsˌfɛlt"
   },
   {
    "en": "field",
@@ -1266,7 +1570,9 @@
    "g": "n",
    "cefr": "A2",
    "at": 8,
-   "gloss": "field"
+   "gloss": "field",
+   "freq": 2767,
+   "ipa": "ˈfɛlt"
   },
   {
    "en": "beer",
@@ -1274,7 +1580,9 @@
    "g": "n",
    "cefr": "A1",
    "at": 8,
-   "gloss": "beer"
+   "gloss": "beer",
+   "freq": 1014,
+   "ipa": "ˈbiːʁ"
   },
   {
    "en": "cake",
@@ -1282,7 +1590,9 @@
    "g": "m",
    "cefr": "A1",
    "at": 8,
-   "gloss": "cake"
+   "gloss": "cake",
+   "freq": 1868,
+   "ipa": "ˈkʊxən"
   },
   {
    "en": "scarecrows",
@@ -1291,7 +1601,9 @@
    "cefr": "B1",
    "at": 9,
    "gloss": "scarecrows",
-   "sg": "die Vogelscheuche"
+   "sg": "die Vogelscheuche",
+   "freq": 0,
+   "ipa": "ˈfoːɡəlˌʃɔʏçən"
   },
   {
    "en": "scarecrow",
@@ -1299,7 +1611,9 @@
    "g": "f",
    "cefr": "B1",
    "at": 9,
-   "gloss": "scarecrow"
+   "gloss": "scarecrow",
+   "freq": 16901,
+   "ipa": "ˈfoːɡəlˌʃɔʏçə"
   },
   {
    "en": "straw",
@@ -1307,7 +1621,9 @@
    "g": "n",
    "cefr": "B1",
    "at": 9,
-   "gloss": "straw"
+   "gloss": "straw",
+   "freq": 13840,
+   "ipa": "ˈʃtʁoː"
   },
   {
    "en": "apple trees",
@@ -1316,7 +1632,9 @@
    "cefr": "A2",
    "at": 9,
    "gloss": "apple trees",
-   "sg": "der Apfelbaum"
+   "sg": "der Apfelbaum",
+   "freq": 0,
+   "ipa": "ˈapfəlˌbɔʏmə"
   },
   {
    "en": "apples",
@@ -1325,7 +1643,9 @@
    "cefr": "A1",
    "at": 9,
    "gloss": "apples",
-   "sg": "der Apfel"
+   "sg": "der Apfel",
+   "freq": 7478,
+   "ipa": "ˈɛpfəl"
   },
   {
    "en": "ash(?! wood)",
@@ -1333,7 +1653,9 @@
    "g": "f",
    "cefr": "B1",
    "at": 9,
-   "gloss": "ash"
+   "gloss": "ash",
+   "freq": 3795,
+   "ipa": "ˈaʃə"
   },
   {
    "en": "eyes",
@@ -1342,7 +1664,9 @@
    "cefr": "A1",
    "at": 9,
    "gloss": "eyes",
-   "sg": "das Auge"
+   "sg": "das Auge",
+   "freq": 405,
+   "ipa": "ˈaʊɡən"
   },
   {
    "en": "eye",
@@ -1350,7 +1674,9 @@
    "g": "n",
    "cefr": "A1",
    "at": 9,
-   "gloss": "eye"
+   "gloss": "eye",
+   "freq": 968,
+   "ipa": "ˈaʊɡə"
   },
   {
    "en": "tent(?!['’])",
@@ -1358,7 +1684,9 @@
    "g": "n",
    "cefr": "A2",
    "at": 11,
-   "gloss": "tent"
+   "gloss": "tent",
+   "freq": 4529,
+   "ipa": "ˈtsɛlt"
   },
   {
    "en": "tents(?!['’])",
@@ -1367,7 +1695,9 @@
    "cefr": "A2",
    "at": 11,
    "gloss": "tents",
-   "sg": "das Zelt"
+   "sg": "das Zelt",
+   "freq": 15541,
+   "ipa": "ˈtsɛltə"
   },
   {
    "en": "camp",
@@ -1375,7 +1705,9 @@
    "g": "n",
    "cefr": "A2",
    "at": 11,
-   "gloss": "camp"
+   "gloss": "camp",
+   "freq": 1904,
+   "ipa": "ˈlaːɡɐ"
   },
   {
    "en": "sea chart",
@@ -1383,7 +1715,9 @@
    "g": "f",
    "cefr": "B1",
    "at": 11,
-   "gloss": "sea chart"
+   "gloss": "sea chart",
+   "freq": 0,
+   "ipa": "ˈzeːˌkaʁtə"
   },
   {
    "en": "chart",
@@ -1391,7 +1725,9 @@
    "g": "f",
    "cefr": "A1",
    "at": 11,
-   "gloss": "chart"
+   "gloss": "chart",
+   "freq": 1208,
+   "ipa": "ˈkaʁtə"
   },
   {
    "en": "sea cave",
@@ -1399,7 +1735,9 @@
    "g": "f",
    "cefr": "B1",
    "at": 11,
-   "gloss": "sea cave"
+   "gloss": "sea cave",
+   "freq": 0,
+   "ipa": "ˈmeːʁɛsˌhøːlə"
   },
   {
    "en": "cave(?!['’])",
@@ -1407,7 +1745,9 @@
    "g": "f",
    "cefr": "A2",
    "at": 11,
-   "gloss": "cave"
+   "gloss": "cave",
+   "freq": 3429,
+   "ipa": "ˈhøːlə"
   },
   {
    "en": "caves(?!['’])",
@@ -1416,7 +1756,9 @@
    "cefr": "A2",
    "at": 11,
    "gloss": "caves",
-   "sg": "die Höhle"
+   "sg": "die Höhle",
+   "freq": 10209,
+   "ipa": "ˈhøːlən"
   },
   {
    "en": "crate(?!['’])",
@@ -1424,7 +1766,9 @@
    "g": "f",
    "cefr": "A2",
    "at": 11,
-   "gloss": "crate"
+   "gloss": "crate",
+   "freq": 2388,
+   "ipa": "ˈkɪstə"
   },
   {
    "en": "crates(?!['’])",
@@ -1433,7 +1777,9 @@
    "cefr": "A2",
    "at": 11,
    "gloss": "crates",
-   "sg": "die Kiste"
+   "sg": "die Kiste",
+   "freq": 4888,
+   "ipa": "ˈkɪstən"
   },
   {
    "en": "boxes",
@@ -1442,7 +1788,9 @@
    "cefr": "A2",
    "at": 14,
    "gloss": "boxes",
-   "sg": "die Kiste"
+   "sg": "die Kiste",
+   "freq": 4888,
+   "ipa": "ˈkɪstən"
   },
   {
    "en": "box",
@@ -1450,7 +1798,9 @@
    "g": "f",
    "cefr": "A2",
    "at": 14,
-   "gloss": "box"
+   "gloss": "box",
+   "freq": 2388,
+   "ipa": "ˈkɪstə"
   },
   {
    "en": "bear",
@@ -1458,7 +1808,9 @@
    "g": "m",
    "cefr": "A1",
    "at": 12,
-   "gloss": "bear"
+   "gloss": "bear",
+   "freq": 3525,
+   "ipa": "ˈbɛːʁ"
   },
   {
    "en": "chains",
@@ -1467,7 +1819,9 @@
    "cefr": "A2",
    "at": 13,
    "gloss": "chains",
-   "sg": "die Kette"
+   "sg": "die Kette",
+   "freq": 5706,
+   "ipa": "ˈkɛtən"
   },
   {
    "en": "low tide",
@@ -1475,7 +1829,9 @@
    "g": "f",
    "cefr": "B1",
    "at": 13,
-   "gloss": "low tide"
+   "gloss": "low tide",
+   "freq": 23074,
+   "ipa": "ˈɛbə"
   },
   {
    "en": "east road",
@@ -1483,7 +1839,9 @@
    "g": "f",
    "cefr": "A2",
    "at": 14,
-   "gloss": "east road"
+   "gloss": "east road",
+   "freq": 0,
+   "ipa": "ˈɔstˌʃtʁaːsə"
   },
   {
    "en": "the Red Lanterns",
@@ -1492,7 +1850,9 @@
    "cefr": "A2",
    "at": 5,
    "gloss": "the Red Lanterns",
-   "sg": "die Laterne"
+   "sg": "die Laterne",
+   "freq": 24809,
+   "ipa": "diː ˈʁoːtən laˈtɛʁnən"
   },
   {
    "en": "Red Lanterns",
@@ -1501,7 +1861,9 @@
    "cefr": "A2",
    "at": 5,
    "gloss": "Red Lanterns",
-   "sg": "die Laterne"
+   "sg": "die Laterne",
+   "freq": 24809,
+   "ipa": "ˈʁoːtə laˈtɛʁnən"
   },
   {
    "en": "Red Lantern",
@@ -1509,7 +1871,9 @@
    "g": "f",
    "cefr": "A2",
    "at": 5,
-   "gloss": "Red Lantern"
+   "gloss": "Red Lantern",
+   "freq": 14640,
+   "ipa": "ˈʁoːtə laˈtɛʁnə"
   },
   {
    "en": "lanterns",
@@ -1518,7 +1882,9 @@
    "cefr": "A2",
    "at": 5,
    "gloss": "lanterns",
-   "sg": "die Laterne"
+   "sg": "die Laterne",
+   "freq": 24809,
+   "ipa": "laˈtɛʁnən"
   },
   {
    "en": "lantern",
@@ -1526,7 +1892,9 @@
    "g": "f",
    "cefr": "A2",
    "at": 5,
-   "gloss": "lantern"
+   "gloss": "lantern",
+   "freq": 14640,
+   "ipa": "laˈtɛʁnə"
   },
   {
    "en": "Abbey Garden",
@@ -1534,7 +1902,9 @@
    "g": "m",
    "cefr": "A2",
    "at": 1,
-   "gloss": "Abbey Garden"
+   "gloss": "Abbey Garden",
+   "freq": 0,
+   "ipa": "ˈkloːstɐˌɡaʁtən"
   },
   {
    "en": "Abbey Cellar",
@@ -1542,7 +1912,9 @@
    "g": "m",
    "cefr": "A2",
    "at": 0,
-   "gloss": "Abbey Cellar"
+   "gloss": "Abbey Cellar",
+   "freq": 0,
+   "ipa": "ˈkloːstɐˌkɛlɐ"
   },
   {
    "en": "Abbey yard",
@@ -1550,7 +1922,9 @@
    "g": "m",
    "cefr": "A2",
    "at": 1,
-   "gloss": "Abbey yard"
+   "gloss": "Abbey yard",
+   "freq": 0,
+   "ipa": "ˈkloːstɐˌhoːf"
   },
   {
    "en": "Gallery",
@@ -1558,7 +1932,9 @@
    "g": "m",
    "cefr": "B1",
    "at": 3,
-   "gloss": "gallery (mine tunnel)"
+   "gloss": "gallery (mine tunnel)",
+   "freq": 26035,
+   "ipa": "ˈʃtɔlən"
   }
  ],
  "lexicon": [
@@ -1574,7 +1950,9 @@
     "den",
     "dem",
     "des"
-   ]
+   ],
+   "freq": 3,
+   "ipa": "deːʁ, diː, das"
   },
   {
    "de": "ein",
@@ -1587,7 +1965,9 @@
     "einem",
     "einen",
     "einer"
-   ]
+   ],
+   "freq": 15,
+   "ipa": "ˈaɪn"
   },
   {
    "de": "eins",
@@ -1596,7 +1976,9 @@
    "g": "",
    "forms": [
     "eins"
-   ]
+   ],
+   "freq": 393,
+   "ipa": "ˈaɪns"
   },
   {
    "de": "kein",
@@ -1607,7 +1989,9 @@
     "kein",
     "keine",
     "keinen"
-   ]
+   ],
+   "freq": 71,
+   "ipa": "ˈkaɪn"
   },
   {
    "de": "mir, mich",
@@ -1617,7 +2001,9 @@
    "forms": [
     "mir",
     "mich"
-   ]
+   ],
+   "freq": 18,
+   "ipa": "miːʁ, mɪç"
   },
   {
    "de": "mein",
@@ -1630,7 +2016,9 @@
     "meinem",
     "meiner",
     "meines"
-   ]
+   ],
+   "freq": 62,
+   "ipa": "ˈmaɪn"
   },
   {
    "de": "du",
@@ -1639,7 +2027,9 @@
    "g": "",
    "forms": [
     "du"
-   ]
+   ],
+   "freq": 5,
+   "ipa": "ˈduː"
   },
   {
    "de": "dich, dir",
@@ -1649,7 +2039,9 @@
    "forms": [
     "dich",
     "dir"
-   ]
+   ],
+   "freq": 36,
+   "ipa": "dɪç, diːʁ"
   },
   {
    "de": "dein",
@@ -1658,7 +2050,9 @@
    "g": "",
    "forms": [
     "deine"
-   ]
+   ],
+   "freq": 120,
+   "ipa": "ˈdaɪn"
   },
   {
    "de": "er",
@@ -1667,7 +2061,9 @@
    "g": "",
    "forms": [
     "er"
-   ]
+   ],
+   "freq": 14,
+   "ipa": "ˈeːʁ"
   },
   {
    "de": "ihn, ihm",
@@ -1677,7 +2073,9 @@
    "forms": [
     "ihn",
     "ihm"
-   ]
+   ],
+   "freq": 59,
+   "ipa": "iːn, iːm"
   },
   {
    "de": "sie",
@@ -1686,7 +2084,9 @@
    "g": "",
    "forms": [
     "sie"
-   ]
+   ],
+   "freq": 2,
+   "ipa": "ˈziː"
   },
   {
    "de": "ihr",
@@ -1696,7 +2096,9 @@
    "forms": [
     "ihr",
     "ihre"
-   ]
+   ],
+   "freq": 37,
+   "ipa": "ˈiːʁ"
   },
   {
    "de": "ihnen",
@@ -1705,7 +2107,9 @@
    "g": "",
    "forms": [
     "ihnen"
-   ]
+   ],
+   "freq": 80,
+   "ipa": "ˈiːnən"
   },
   {
    "de": "es",
@@ -1715,7 +2119,9 @@
    "forms": [
     "es",
     "s"
-   ]
+   ],
+   "freq": 8,
+   "ipa": "ˈɛs"
   },
   {
    "de": "wir",
@@ -1724,7 +2130,9 @@
    "g": "",
    "forms": [
     "wir"
-   ]
+   ],
+   "freq": 11,
+   "ipa": "ˈviːʁ"
   },
   {
    "de": "uns",
@@ -1733,7 +2141,9 @@
    "g": "",
    "forms": [
     "uns"
-   ]
+   ],
+   "freq": 48,
+   "ipa": "ˈʊns"
   },
   {
    "de": "sein",
@@ -1744,7 +2154,9 @@
     "sein",
     "seine",
     "seiner"
-   ]
+   ],
+   "freq": 56,
+   "ipa": "ˈzaɪn"
   },
   {
    "de": "sich",
@@ -1753,7 +2165,9 @@
    "g": "",
    "forms": [
     "sich"
-   ]
+   ],
+   "freq": 46,
+   "ipa": "ˈzɪç"
   },
   {
    "de": "man",
@@ -1762,7 +2176,9 @@
    "g": "",
    "forms": [
     "man"
-   ]
+   ],
+   "freq": 76,
+   "ipa": "ˈman"
   },
   {
    "de": "jemand",
@@ -1772,7 +2188,9 @@
    "forms": [
     "jemand",
     "jemanden"
-   ]
+   ],
+   "freq": 192,
+   "ipa": "ˈjeːmant"
   },
   {
    "de": "niemand",
@@ -1781,7 +2199,9 @@
    "g": "",
    "forms": [
     "niemand"
-   ]
+   ],
+   "freq": 305,
+   "ipa": "ˈniːmant"
   },
   {
    "de": "etwas",
@@ -1790,7 +2210,9 @@
    "g": "",
    "forms": [
     "etwas"
-   ]
+   ],
+   "freq": 83,
+   "ipa": "ˈɛtvas"
   },
   {
    "de": "nichts",
@@ -1799,7 +2221,9 @@
    "g": "",
    "forms": [
     "nichts"
-   ]
+   ],
+   "freq": 75,
+   "ipa": "ˈnɪçts"
   },
   {
    "de": "alles",
@@ -1809,7 +2233,9 @@
    "forms": [
     "alles",
     "allem"
-   ]
+   ],
+   "freq": 69,
+   "ipa": "ˈaləs"
   },
   {
    "de": "was",
@@ -1818,7 +2244,9 @@
    "g": "",
    "forms": [
     "was"
-   ]
+   ],
+   "freq": 12,
+   "ipa": "ˈvas"
   },
   {
    "de": "wer",
@@ -1827,7 +2255,9 @@
    "g": "",
    "forms": [
     "wer"
-   ]
+   ],
+   "freq": 110,
+   "ipa": "ˈveːʁ"
   },
   {
    "de": "wie",
@@ -1836,7 +2266,9 @@
    "g": "",
    "forms": [
     "wie"
-   ]
+   ],
+   "freq": 20,
+   "ipa": "ˈviː"
   },
   {
    "de": "wo",
@@ -1845,7 +2277,9 @@
    "g": "",
    "forms": [
     "wo"
-   ]
+   ],
+   "freq": 82,
+   "ipa": "ˈvoː"
   },
   {
    "de": "woher",
@@ -1854,7 +2288,9 @@
    "g": "",
    "forms": [
     "woher"
-   ]
+   ],
+   "freq": 449,
+   "ipa": "voˈheːʁ"
   },
   {
    "de": "wofür",
@@ -1863,7 +2299,9 @@
    "g": "",
    "forms": [
     "wofür"
-   ]
+   ],
+   "freq": 1074,
+   "ipa": "voˈfyːʁ"
   },
   {
    "de": "worauf",
@@ -1872,7 +2310,9 @@
    "g": "",
    "forms": [
     "worauf"
-   ]
+   ],
+   "freq": 1368,
+   "ipa": "voˈʁaʊf"
   },
   {
    "de": "welche",
@@ -1881,7 +2321,9 @@
    "g": "",
    "forms": [
     "welche"
-   ]
+   ],
+   "freq": 505,
+   "ipa": "ˈvɛlçə"
   },
   {
    "de": "dass",
@@ -1890,7 +2332,9 @@
    "g": "",
    "forms": [
     "dass"
-   ]
+   ],
+   "freq": 24,
+   "ipa": "ˈdas"
   },
   {
    "de": "wenn",
@@ -1899,7 +2343,9 @@
    "g": "",
    "forms": [
     "wenn"
-   ]
+   ],
+   "freq": 35,
+   "ipa": "ˈvɛn"
   },
   {
    "de": "weil",
@@ -1908,7 +2354,9 @@
    "g": "",
    "forms": [
     "weil"
-   ]
+   ],
+   "freq": 138,
+   "ipa": "ˈvaɪl"
   },
   {
    "de": "bevor",
@@ -1917,7 +2365,9 @@
    "g": "",
    "forms": [
     "bevor"
-   ]
+   ],
+   "freq": 307,
+   "ipa": "bəˈfoːʁ"
   },
   {
    "de": "damit",
@@ -1926,7 +2376,9 @@
    "g": "",
    "forms": [
     "damit"
-   ]
+   ],
+   "freq": 145,
+   "ipa": "daˈmɪt"
   },
   {
    "de": "also",
@@ -1935,7 +2387,9 @@
    "g": "",
    "forms": [
     "also"
-   ]
+   ],
+   "freq": 87,
+   "ipa": "ˈalzo"
   },
   {
    "de": "dann",
@@ -1944,7 +2398,9 @@
    "g": "",
    "forms": [
     "dann"
-   ]
+   ],
+   "freq": 60,
+   "ipa": "ˈdan"
   },
   {
    "de": "da",
@@ -1953,7 +2409,9 @@
    "g": "",
    "forms": [
     "da"
-   ]
+   ],
+   "freq": 44,
+   "ipa": "ˈdaː"
   },
   {
    "de": "so",
@@ -1962,7 +2420,9 @@
    "g": "",
    "forms": [
     "so"
-   ]
+   ],
+   "freq": 27,
+   "ipa": "ˈzoː"
   },
   {
    "de": "auch",
@@ -1971,7 +2431,9 @@
    "g": "",
    "forms": [
     "auch"
-   ]
+   ],
+   "freq": 53,
+   "ipa": "ˈaʊx"
   },
   {
    "de": "noch",
@@ -1980,7 +2442,9 @@
    "g": "",
    "forms": [
     "noch"
-   ]
+   ],
+   "freq": 42,
+   "ipa": "ˈnɔx"
   },
   {
    "de": "schon",
@@ -1989,7 +2453,9 @@
    "g": "",
    "forms": [
     "schon"
-   ]
+   ],
+   "freq": 54,
+   "ipa": "ˈʃoːn"
   },
   {
    "de": "mal",
@@ -1998,7 +2464,9 @@
    "g": "",
    "forms": [
     "mal"
-   ]
+   ],
+   "freq": 57,
+   "ipa": "ˈmaːl"
   },
   {
    "de": "einmal",
@@ -2007,7 +2475,9 @@
    "g": "",
    "forms": [
     "einmal"
-   ]
+   ],
+   "freq": 309,
+   "ipa": "ˈaɪnmaːl"
   },
   {
    "de": "mehr",
@@ -2016,7 +2486,9 @@
    "g": "",
    "forms": [
     "mehr"
-   ]
+   ],
+   "freq": 85,
+   "ipa": "ˈmeːʁ"
   },
   {
    "de": "viel",
@@ -2025,7 +2497,9 @@
    "g": "",
    "forms": [
     "viel"
-   ]
+   ],
+   "freq": 128,
+   "ipa": "ˈfiːl"
   },
   {
    "de": "fast",
@@ -2034,7 +2508,9 @@
    "g": "",
    "forms": [
     "fast"
-   ]
+   ],
+   "freq": 412,
+   "ipa": "ˈfast"
   },
   {
    "de": "sogar",
@@ -2043,7 +2519,9 @@
    "g": "",
    "forms": [
     "sogar"
-   ]
+   ],
+   "freq": 441,
+   "ipa": "zoˈɡaːʁ"
   },
   {
    "de": "trotzdem",
@@ -2052,7 +2530,9 @@
    "g": "",
    "forms": [
     "trotzdem"
-   ]
+   ],
+   "freq": 669,
+   "ipa": "ˈtʁɔtsdeːm"
   },
   {
    "de": "einfach",
@@ -2061,7 +2541,9 @@
    "g": "",
    "forms": [
     "einfach"
-   ]
+   ],
+   "freq": 134,
+   "ipa": "ˈaɪnfax"
   },
   {
    "de": "genau",
@@ -2070,7 +2552,9 @@
    "g": "",
    "forms": [
     "genau"
-   ]
+   ],
+   "freq": 171,
+   "ipa": "ɡəˈnaʊ"
   },
   {
    "de": "gerade",
@@ -2079,7 +2563,9 @@
    "g": "",
    "forms": [
     "gerade"
-   ]
+   ],
+   "freq": 183,
+   "ipa": "ɡəˈʁaːdə"
   },
   {
    "de": "direkt",
@@ -2088,7 +2574,9 @@
    "g": "",
    "forms": [
     "direkt"
-   ]
+   ],
+   "freq": 678,
+   "ipa": "diˈʁɛkt"
   },
   {
    "de": "meistens",
@@ -2097,7 +2585,9 @@
    "g": "",
    "forms": [
     "meistens"
-   ]
+   ],
+   "freq": 2904,
+   "ipa": "ˈmaɪstəns"
   },
   {
    "de": "hintereinander",
@@ -2106,7 +2596,9 @@
    "g": "",
    "forms": [
     "hintereinander"
-   ]
+   ],
+   "freq": 10564,
+   "ipa": "ˌhɪntɐʔaɪˈnandɐ"
   },
   {
    "de": "ja",
@@ -2115,7 +2607,9 @@
    "g": "",
    "forms": [
     "ja"
-   ]
+   ],
+   "freq": 17,
+   "ipa": "ˈjaː"
   },
   {
    "de": "oh",
@@ -2124,7 +2618,9 @@
    "g": "",
    "forms": [
     "oh"
-   ]
+   ],
+   "freq": 84,
+   "ipa": "ˈoː"
   },
   {
    "de": "ha",
@@ -2133,7 +2629,9 @@
    "g": "",
    "forms": [
     "ha"
-   ]
+   ],
+   "freq": 936,
+   "ipa": "ˈhaː"
   },
   {
    "de": "nicht",
@@ -2142,7 +2640,9 @@
    "g": "",
    "forms": [
     "nicht"
-   ]
+   ],
+   "freq": 6,
+   "ipa": "ˈnɪçt"
   },
   {
    "de": "zu",
@@ -2151,7 +2651,9 @@
    "g": "",
    "forms": [
     "zu"
-   ]
+   ],
+   "freq": 13,
+   "ipa": "ˈtsuː"
   },
   {
    "de": "zum, zur",
@@ -2161,7 +2663,9 @@
    "forms": [
     "zum",
     "zur"
-   ]
+   ],
+   "freq": 105,
+   "ipa": "tsʊm, tsuːʁ"
   },
   {
    "de": "im",
@@ -2170,7 +2674,9 @@
    "g": "",
    "forms": [
     "im"
-   ]
+   ],
+   "freq": 64,
+   "ipa": "ˈɪm"
   },
   {
    "de": "ins",
@@ -2179,7 +2685,9 @@
    "g": "",
    "forms": [
     "ins"
-   ]
+   ],
+   "freq": 229,
+   "ipa": "ˈɪns"
   },
   {
    "de": "am, ans",
@@ -2189,7 +2697,9 @@
    "forms": [
     "am",
     "ans"
-   ]
+   ],
+   "freq": 132,
+   "ipa": "am, ans"
   },
   {
    "de": "aufs",
@@ -2198,7 +2708,9 @@
    "g": "",
    "forms": [
     "aufs"
-   ]
+   ],
+   "freq": 886,
+   "ipa": "ˈaʊfs"
   },
   {
    "de": "durchs",
@@ -2207,7 +2719,9 @@
    "g": "",
    "forms": [
     "durchs"
-   ]
+   ],
+   "freq": 2893,
+   "ipa": "ˈdʊʁçs"
   },
   {
    "de": "vom",
@@ -2216,7 +2730,9 @@
    "g": "",
    "forms": [
     "vom"
-   ]
+   ],
+   "freq": 241,
+   "ipa": "ˈfɔm"
   },
   {
    "de": "in",
@@ -2225,7 +2741,9 @@
    "g": "",
    "forms": [
     "in"
-   ]
+   ],
+   "freq": 16,
+   "ipa": "ˈɪn"
   },
   {
    "de": "an",
@@ -2234,7 +2752,9 @@
    "g": "",
    "forms": [
     "an"
-   ]
+   ],
+   "freq": 40,
+   "ipa": "ˈan"
   },
   {
    "de": "auf",
@@ -2243,7 +2763,9 @@
    "g": "",
    "forms": [
     "auf"
-   ]
+   ],
+   "freq": 23,
+   "ipa": "ˈaʊf"
   },
   {
    "de": "aus",
@@ -2252,7 +2774,9 @@
    "g": "",
    "forms": [
     "aus"
-   ]
+   ],
+   "freq": 61,
+   "ipa": "ˈaʊs"
   },
   {
    "de": "bei",
@@ -2261,7 +2785,9 @@
    "g": "",
    "forms": [
     "bei"
-   ]
+   ],
+   "freq": 86,
+   "ipa": "ˈbaɪ"
   },
   {
    "de": "bis",
@@ -2270,7 +2796,9 @@
    "g": "",
    "forms": [
     "bis"
-   ]
+   ],
+   "freq": 155,
+   "ipa": "ˈbɪs"
   },
   {
    "de": "durch",
@@ -2279,7 +2807,9 @@
    "g": "",
    "forms": [
     "durch"
-   ]
+   ],
+   "freq": 194,
+   "ipa": "ˈdʊʁç"
   },
   {
    "de": "für",
@@ -2288,7 +2818,9 @@
    "g": "",
    "forms": [
     "für"
-   ]
+   ],
+   "freq": 31,
+   "ipa": "ˈfyːʁ"
   },
   {
    "de": "hinter",
@@ -2297,7 +2829,9 @@
    "g": "",
    "forms": [
     "hinter"
-   ]
+   ],
+   "freq": 424,
+   "ipa": "ˈhɪntɐ"
   },
   {
    "de": "nach",
@@ -2306,7 +2840,9 @@
    "g": "",
    "forms": [
     "nach"
-   ]
+   ],
+   "freq": 73,
+   "ipa": "ˈnaːx"
   },
   {
    "de": "seit",
@@ -2315,7 +2851,9 @@
    "g": "",
    "forms": [
     "seit"
-   ]
+   ],
+   "freq": 234,
+   "ipa": "ˈzaɪt"
   },
   {
    "de": "unter",
@@ -2324,7 +2862,9 @@
    "g": "",
    "forms": [
     "unter"
-   ]
+   ],
+   "freq": 271,
+   "ipa": "ˈʊntɐ"
   },
   {
    "de": "über",
@@ -2333,7 +2873,9 @@
    "g": "",
    "forms": [
     "über"
-   ]
+   ],
+   "freq": 116,
+   "ipa": "ˈyːbɐ"
   },
   {
    "de": "von",
@@ -2342,7 +2884,9 @@
    "g": "",
    "forms": [
     "von"
-   ]
+   ],
+   "freq": 34,
+   "ipa": "ˈfɔn"
   },
   {
    "de": "vor",
@@ -2351,7 +2895,9 @@
    "g": "",
    "forms": [
     "vor"
-   ]
+   ],
+   "freq": 92,
+   "ipa": "ˈfoːʁ"
   },
   {
    "de": "wegen",
@@ -2360,7 +2906,9 @@
    "g": "",
    "forms": [
     "wegen"
-   ]
+   ],
+   "freq": 248,
+   "ipa": "ˈveːɡən"
   },
   {
    "de": "ab",
@@ -2369,7 +2917,9 @@
    "g": "",
    "forms": [
     "ab"
-   ]
+   ],
+   "freq": 182,
+   "ipa": "ˈap"
   },
   {
    "de": "herum",
@@ -2378,7 +2928,9 @@
    "g": "",
    "forms": [
     "herum"
-   ]
+   ],
+   "freq": 1021,
+   "ipa": "hɛˈʁʊm"
   },
   {
    "de": "herunter",
@@ -2387,7 +2939,9 @@
    "g": "",
    "forms": [
     "herunter"
-   ]
+   ],
+   "freq": 5047,
+   "ipa": "hɛˈʁʊntɐ"
   },
   {
    "de": "hinunter",
@@ -2396,7 +2950,9 @@
    "g": "",
    "forms": [
     "hinunter"
-   ]
+   ],
+   "freq": 5308,
+   "ipa": "hɪˈnʊntɐ"
   },
   {
    "de": "hoch",
@@ -2405,7 +2961,9 @@
    "g": "",
    "forms": [
     "hoch"
-   ]
+   ],
+   "freq": 507,
+   "ipa": "ˈhoːx"
   },
   {
    "de": "rein",
@@ -2414,7 +2972,9 @@
    "g": "",
    "forms": [
     "rein"
-   ]
+   ],
+   "freq": 279,
+   "ipa": "ˈʁaɪn"
   },
   {
    "de": "daran",
@@ -2423,7 +2983,9 @@
    "g": "",
    "forms": [
     "daran"
-   ]
+   ],
+   "freq": 342,
+   "ipa": "daˈʁan"
   },
   {
    "de": "davon",
@@ -2432,7 +2994,9 @@
    "g": "",
    "forms": [
     "davon"
-   ]
+   ],
+   "freq": 244,
+   "ipa": "daˈfɔn"
   },
   {
    "de": "dafür",
@@ -2441,7 +3005,9 @@
    "g": "",
    "forms": [
     "dafür"
-   ]
+   ],
+   "freq": 245,
+   "ipa": "daˈfyːʁ"
   },
   {
    "de": "diese",
@@ -2451,7 +3017,9 @@
    "forms": [
     "diese",
     "dieser"
-   ]
+   ],
+   "freq": 112,
+   "ipa": "ˈdiːzə"
   },
   {
    "de": "jede",
@@ -2463,7 +3031,9 @@
     "jeden",
     "jeder",
     "jedes"
-   ]
+   ],
+   "freq": 326,
+   "ipa": "ˈjeːdə"
   },
   {
    "de": "ganze",
@@ -2472,7 +3042,9 @@
    "g": "",
    "forms": [
     "ganze"
-   ]
+   ],
+   "freq": 286,
+   "ipa": "ˈɡantsə"
   },
   {
    "de": "einzige",
@@ -2481,7 +3053,9 @@
    "g": "",
    "forms": [
     "einzige"
-   ]
+   ],
+   "freq": 426,
+   "ipa": "ˈaɪntsɪɡə"
   },
   {
    "de": "letzte",
@@ -2490,7 +3064,9 @@
    "g": "",
    "forms": [
     "letzter"
-   ]
+   ],
+   "freq": 381,
+   "ipa": "ˈlɛtstə"
   },
   {
    "de": "anderes",
@@ -2499,7 +3075,9 @@
    "g": "",
    "forms": [
     "anderes"
-   ]
+   ],
+   "freq": 548,
+   "ipa": "ˈandəʁəs"
   },
   {
    "de": "weit",
@@ -2508,7 +3086,9 @@
    "g": "",
    "forms": [
     "weit"
-   ]
+   ],
+   "freq": 397,
+   "ipa": "ˈvaɪt"
   },
   {
    "de": "spät",
@@ -2517,7 +3097,9 @@
    "g": "",
    "forms": [
     "spät"
-   ]
+   ],
+   "freq": 437,
+   "ipa": "ˈʃpɛːt"
   },
   {
    "de": "lang",
@@ -2526,7 +3108,9 @@
    "g": "",
    "forms": [
     "lang"
-   ]
+   ],
+   "freq": 450,
+   "ipa": "ˈlaŋ"
   },
   {
    "de": "hart",
@@ -2535,7 +3119,9 @@
    "g": "",
    "forms": [
     "hart"
-   ]
+   ],
+   "freq": 816,
+   "ipa": "ˈhaʁt"
   },
   {
    "de": "hell",
@@ -2544,7 +3130,9 @@
    "g": "",
    "forms": [
     "hell"
-   ]
+   ],
+   "freq": 3980,
+   "ipa": "ˈhɛl"
   },
   {
    "de": "dunkel",
@@ -2553,7 +3141,9 @@
    "g": "",
    "forms": [
     "dunkel"
-   ]
+   ],
+   "freq": 2100,
+   "ipa": "ˈdʊnkəl"
   },
   {
    "de": "sauber",
@@ -2563,7 +3153,9 @@
    "forms": [
     "sauber",
     "sauberer"
-   ]
+   ],
+   "freq": 1315,
+   "ipa": "ˈzaʊbɐ"
   },
   {
    "de": "frisch",
@@ -2573,7 +3165,9 @@
    "forms": [
     "frisch",
     "frischer"
-   ]
+   ],
+   "freq": 2285,
+   "ipa": "ˈfʁɪʃ"
   },
   {
    "de": "schön",
@@ -2584,7 +3178,9 @@
     "schön",
     "schöner",
     "schönes"
-   ]
+   ],
+   "freq": 179,
+   "ipa": "ˈʃøːn"
   },
   {
    "de": "rot",
@@ -2595,7 +3191,9 @@
     "rote",
     "roten",
     "rotes"
-   ]
+   ],
+   "freq": 1930,
+   "ipa": "ˈʁoːt"
   },
   {
    "de": "heute",
@@ -2604,7 +3202,9 @@
    "g": "",
    "forms": [
     "heute"
-   ]
+   ],
+   "freq": 142,
+   "ipa": "ˈhɔʏtə"
   },
   {
    "de": "na",
@@ -2613,7 +3213,9 @@
    "g": "",
    "forms": [
     "na"
-   ]
+   ],
+   "freq": 158,
+   "ipa": "ˈnaː"
   },
   {
    "de": "alt",
@@ -2624,7 +3226,9 @@
     "alte",
     "alten",
     "alter"
-   ]
+   ],
+   "freq": 508,
+   "ipa": "ˈalt"
   },
   {
    "de": "neu",
@@ -2633,7 +3237,9 @@
    "g": "",
    "forms": [
     "neuer"
-   ]
+   ],
+   "freq": 959,
+   "ipa": "ˈnɔʏ"
   },
   {
    "de": "groß",
@@ -2642,7 +3248,9 @@
    "g": "",
    "forms": [
     "großer"
-   ]
+   ],
+   "freq": 721,
+   "ipa": "ˈɡʁoːs"
   },
   {
    "de": "klein",
@@ -2651,7 +3259,9 @@
    "g": "",
    "forms": [
     "kleinen"
-   ]
+   ],
+   "freq": 546,
+   "ipa": "ˈklaɪn"
   },
   {
    "de": "grau",
@@ -2661,7 +3271,9 @@
    "forms": [
     "graue",
     "grauen"
-   ]
+   ],
+   "freq": 6456,
+   "ipa": "ˈɡʁaʊ"
   },
   {
    "de": "seltsam",
@@ -2671,7 +3283,9 @@
    "forms": [
     "seltsame",
     "seltsamer"
-   ]
+   ],
+   "freq": 1157,
+   "ipa": "ˈzɛltzaːm"
   },
   {
    "de": "wütend",
@@ -2681,7 +3295,9 @@
    "forms": [
     "wütend",
     "wütender"
-   ]
+   ],
+   "freq": 1100,
+   "ipa": "ˈvyːtənt"
   },
   {
    "de": "verrückt",
@@ -2690,7 +3306,9 @@
    "g": "",
    "forms": [
     "verrückt"
-   ]
+   ],
+   "freq": 421,
+   "ipa": "fɛʁˈʁʏkt"
   },
   {
    "de": "klug",
@@ -2699,7 +3317,9 @@
    "g": "",
    "forms": [
     "klug"
-   ]
+   ],
+   "freq": 2017,
+   "ipa": "ˈkluːk"
   },
   {
    "de": "schlimm",
@@ -2708,7 +3328,9 @@
    "g": "",
    "forms": [
     "schlimm"
-   ]
+   ],
+   "freq": 864,
+   "ipa": "ˈʃlɪm"
   },
   {
    "de": "beste",
@@ -2717,7 +3339,9 @@
    "g": "",
    "forms": [
     "beste"
-   ]
+   ],
+   "freq": 524,
+   "ipa": "ˈbɛstə"
   },
   {
    "de": "ernst",
@@ -2726,7 +3350,9 @@
    "g": "",
    "forms": [
     "ernst"
-   ]
+   ],
+   "freq": 525,
+   "ipa": "ˈɛʁnst"
   },
   {
    "de": "vorsichtig",
@@ -2735,7 +3361,9 @@
    "g": "",
    "forms": [
     "vorsichtig"
-   ]
+   ],
+   "freq": 825,
+   "ipa": "ˈfoːʁzɪçtɪç"
   },
   {
    "de": "grummelig",
@@ -2744,7 +3372,9 @@
    "g": "",
    "forms": [
     "grummeliger"
-   ]
+   ],
+   "freq": 0,
+   "ipa": "ˈɡʁʊməlɪç"
   },
   {
    "de": "aschen",
@@ -2753,7 +3383,9 @@
    "g": "",
    "forms": [
     "aschene"
-   ]
+   ],
+   "freq": 0,
+   "ipa": "ˈaʃən"
   },
   {
    "de": "doppelt",
@@ -2762,7 +3394,9 @@
    "g": "",
    "forms": [
     "doppelten"
-   ]
+   ],
+   "freq": 3765,
+   "ipa": "ˈdɔpəlt"
   },
   {
    "de": "beeindruckt",
@@ -2771,7 +3405,9 @@
    "g": "",
    "forms": [
     "beeindruckt"
-   ]
+   ],
+   "freq": 2898,
+   "ipa": "bəˈʔaɪndʁʊkt"
   },
   {
    "de": "verheiratet",
@@ -2780,7 +3416,9 @@
    "g": "",
    "forms": [
     "verheiratet"
-   ]
+   ],
+   "freq": 970,
+   "ipa": "fɛʁˈhaɪʁaːtət"
   },
   {
    "de": "verletzt",
@@ -2789,7 +3427,9 @@
    "g": "",
    "forms": [
     "verletzt"
-   ]
+   ],
+   "freq": 820,
+   "ipa": "fɛʁˈlɛtst"
   },
   {
    "de": "wert",
@@ -2798,7 +3438,9 @@
    "g": "",
    "forms": [
     "wert"
-   ]
+   ],
+   "freq": 728,
+   "ipa": "ˈvɛʁt"
   },
   {
    "de": "erledigt",
@@ -2807,7 +3449,9 @@
    "g": "",
    "forms": [
     "erledigt"
-   ]
+   ],
+   "freq": 1039,
+   "ipa": "ɛʁˈleːdɪçt"
   },
   {
    "de": "mittags",
@@ -2816,7 +3460,9 @@
    "g": "",
    "forms": [
     "mittags"
-   ]
+   ],
+   "freq": 8304,
+   "ipa": "ˈmɪtaːks"
   },
   {
    "de": "sein",
@@ -2830,7 +3476,9 @@
     "sind",
     "sei",
     "war"
-   ]
+   ],
+   "freq": 4,
+   "ipa": "ˈzaɪn"
   },
   {
    "de": "haben",
@@ -2843,7 +3491,9 @@
     "haben",
     "hast",
     "hat"
-   ]
+   ],
+   "freq": 28,
+   "ipa": "ˈhaːbən"
   },
   {
    "de": "werden",
@@ -2854,7 +3504,9 @@
     "werde",
     "wird",
     "wirst"
-   ]
+   ],
+   "freq": 65,
+   "ipa": "ˈvɛʁdən"
   },
   {
    "de": "können",
@@ -2864,7 +3516,9 @@
    "forms": [
     "kann",
     "können"
-   ]
+   ],
+   "freq": 51,
+   "ipa": "ˈkœnən"
   },
   {
    "de": "müssen",
@@ -2873,7 +3527,9 @@
    "g": "",
    "forms": [
     "müssen"
-   ]
+   ],
+   "freq": 121,
+   "ipa": "ˈmʏsən"
   },
   {
    "de": "dürfen",
@@ -2882,7 +3538,9 @@
    "g": "",
    "forms": [
     "dürfen"
-   ]
+   ],
+   "freq": 630,
+   "ipa": "ˈdʏʁfən"
   },
   {
    "de": "wollen",
@@ -2891,7 +3549,9 @@
    "g": "",
    "forms": [
     "willst"
-   ]
+   ],
+   "freq": 139,
+   "ipa": "ˈvɔlən"
   },
   {
    "de": "wissen",
@@ -2902,7 +3562,9 @@
     "weiß",
     "weißt",
     "wissen"
-   ]
+   ],
+   "freq": 70,
+   "ipa": "ˈvɪsən"
   },
   {
    "de": "kennen",
@@ -2911,7 +3573,9 @@
    "g": "",
    "forms": [
     "kenne"
-   ]
+   ],
+   "freq": 353,
+   "ipa": "ˈkɛnən"
   },
   {
    "de": "gehen",
@@ -2922,7 +3586,9 @@
     "geh",
     "gehe",
     "geht"
-   ]
+   ],
+   "freq": 81,
+   "ipa": "ˈɡeːən"
   },
   {
    "de": "kommen",
@@ -2935,7 +3601,9 @@
     "kommt",
     "kamen",
     "gekommen"
-   ]
+   ],
+   "freq": 115,
+   "ipa": "ˈkɔmən"
   },
   {
    "de": "sehen",
@@ -2946,7 +3614,9 @@
     "sieh",
     "siehst",
     "gesehen"
-   ]
+   ],
+   "freq": 107,
+   "ipa": "ˈzeːən"
   },
   {
    "de": "geben",
@@ -2955,7 +3625,9 @@
    "g": "",
    "forms": [
     "gibt"
-   ]
+   ],
+   "freq": 117,
+   "ipa": "ˈɡeːbən"
   },
   {
    "de": "nehmen",
@@ -2967,7 +3639,9 @@
     "nimmst",
     "nimmt",
     "genommen"
-   ]
+   ],
+   "freq": 281,
+   "ipa": "ˈneːmən"
   },
   {
    "de": "machen",
@@ -2977,7 +3651,9 @@
    "forms": [
     "machen",
     "gemacht"
-   ]
+   ],
+   "freq": 97,
+   "ipa": "ˈmaxən"
   },
   {
    "de": "sagen",
@@ -2988,7 +3664,9 @@
     "sag",
     "sagen",
     "sagt"
-   ]
+   ],
+   "freq": 96,
+   "ipa": "ˈzaːɡən"
   },
   {
    "de": "tun",
@@ -2998,7 +3676,9 @@
    "forms": [
     "tut",
     "getan"
-   ]
+   ],
+   "freq": 103,
+   "ipa": "ˈtuːn"
   },
   {
    "de": "lassen",
@@ -3007,7 +3687,9 @@
    "g": "",
    "forms": [
     "lass"
-   ]
+   ],
+   "freq": 163,
+   "ipa": "ˈlasən"
   },
   {
    "de": "bringen",
@@ -3016,7 +3698,9 @@
    "g": "",
    "forms": [
     "bring"
-   ]
+   ],
+   "freq": 285,
+   "ipa": "ˈbʁɪŋən"
   },
   {
    "de": "brauchen",
@@ -3026,7 +3710,9 @@
    "forms": [
     "brauchen",
     "brauchst"
-   ]
+   ],
+   "freq": 289,
+   "ipa": "ˈbʁaʊxən"
   },
   {
    "de": "stehen",
@@ -3037,7 +3723,9 @@
     "stehen",
     "steht",
     "stand"
-   ]
+   ],
+   "freq": 293,
+   "ipa": "ˈʃteːən"
   },
   {
    "de": "liegen",
@@ -3046,7 +3734,9 @@
    "g": "",
    "forms": [
     "liegt"
-   ]
+   ],
+   "freq": 445,
+   "ipa": "ˈliːɡən"
   },
   {
    "de": "leben",
@@ -3056,7 +3746,9 @@
    "forms": [
     "leben",
     "lebt"
-   ]
+   ],
+   "freq": 135,
+   "ipa": "ˈleːbən"
   },
   {
    "de": "laufen",
@@ -3065,7 +3757,9 @@
    "g": "",
    "forms": [
     "laufen"
-   ]
+   ],
+   "freq": 695,
+   "ipa": "ˈlaʊfən"
   },
   {
    "de": "fahren",
@@ -3074,7 +3768,9 @@
    "g": "",
    "forms": [
     "fahren"
-   ]
+   ],
+   "freq": 372,
+   "ipa": "ˈfaːʁən"
   },
   {
    "de": "essen",
@@ -3083,7 +3779,9 @@
    "g": "",
    "forms": [
     "essen"
-   ]
+   ],
+   "freq": 266,
+   "ipa": "ˈɛsən"
   },
   {
    "de": "schlafen",
@@ -3092,7 +3790,9 @@
    "g": "",
    "forms": [
     "schlafen"
-   ]
+   ],
+   "freq": 566,
+   "ipa": "ˈʃlaːfən"
   },
   {
    "de": "hören",
@@ -3102,7 +3802,9 @@
    "forms": [
     "hör",
     "hören"
-   ]
+   ],
+   "freq": 213,
+   "ipa": "ˈhøːʁən"
   },
   {
    "de": "sprechen",
@@ -3111,7 +3813,9 @@
    "g": "",
    "forms": [
     "sprich"
-   ]
+   ],
+   "freq": 318,
+   "ipa": "ˈʃpʁɛçən"
   },
   {
    "de": "reden",
@@ -3120,7 +3824,9 @@
    "g": "",
    "forms": [
     "redet"
-   ]
+   ],
+   "freq": 186,
+   "ipa": "ˈʁeːdən"
   },
   {
    "de": "erzählen",
@@ -3129,7 +3835,9 @@
    "g": "",
    "forms": [
     "erzählen"
-   ]
+   ],
+   "freq": 547,
+   "ipa": "ɛʁˈtsɛːlən"
   },
   {
    "de": "erklären",
@@ -3138,7 +3846,9 @@
    "g": "",
    "forms": [
     "erklären"
-   ]
+   ],
+   "freq": 744,
+   "ipa": "ɛʁˈklɛːʁən"
   },
   {
    "de": "spielen",
@@ -3147,7 +3857,9 @@
    "g": "",
    "forms": [
     "spielst"
-   ]
+   ],
+   "freq": 456,
+   "ipa": "ˈʃpiːlən"
   },
   {
    "de": "helfen",
@@ -3157,7 +3869,9 @@
    "forms": [
     "hilf",
     "hilft"
-   ]
+   ],
+   "freq": 218,
+   "ipa": "ˈhɛlfən"
   },
   {
    "de": "heilen",
@@ -3166,7 +3880,9 @@
    "g": "",
    "forms": [
     "heilen"
-   ]
+   ],
+   "freq": 2907,
+   "ipa": "ˈhaɪlən"
   },
   {
    "de": "heiraten",
@@ -3175,7 +3891,9 @@
    "g": "",
    "forms": [
     "heiraten"
-   ]
+   ],
+   "freq": 734,
+   "ipa": "ˈhaɪʁaːtən"
   },
   {
    "de": "bezahlen",
@@ -3185,7 +3903,9 @@
    "forms": [
     "bezahlen",
     "bezahlt"
-   ]
+   ],
+   "freq": 951,
+   "ipa": "bəˈtsaːlən"
   },
   {
    "de": "zahlen",
@@ -3194,7 +3914,9 @@
    "g": "",
    "forms": [
     "zahlt"
-   ]
+   ],
+   "freq": 1001,
+   "ipa": "ˈtsaːlən"
   },
   {
    "de": "verkaufen",
@@ -3203,7 +3925,9 @@
    "g": "",
    "forms": [
     "verkaufen"
-   ]
+   ],
+   "freq": 931,
+   "ipa": "fɛʁˈkaʊfən"
   },
   {
    "de": "bekommen",
@@ -3213,7 +3937,9 @@
    "forms": [
     "bekommen",
     "bekommt"
-   ]
+   ],
+   "freq": 374,
+   "ipa": "bəˈkɔmən"
   },
   {
    "de": "schicken",
@@ -3223,7 +3949,9 @@
    "forms": [
     "schicken",
     "geschickt"
-   ]
+   ],
+   "freq": 834,
+   "ipa": "ˈʃɪkən"
   },
   {
    "de": "schreiben",
@@ -3232,7 +3960,9 @@
    "g": "",
    "forms": [
     "schreibt"
-   ]
+   ],
+   "freq": 797,
+   "ipa": "ˈʃʁaɪbən"
   },
   {
    "de": "denken",
@@ -3241,7 +3971,9 @@
    "g": "",
    "forms": [
     "denke"
-   ]
+   ],
+   "freq": 256,
+   "ipa": "ˈdɛŋkən"
   },
   {
    "de": "passen",
@@ -3252,7 +3984,9 @@
     "pass",
     "passe",
     "passt"
-   ]
+   ],
+   "freq": 648,
+   "ipa": "ˈpasən"
   },
   {
    "de": "passieren",
@@ -3261,7 +3995,9 @@
    "g": "",
    "forms": [
     "passiert"
-   ]
+   ],
+   "freq": 202,
+   "ipa": "paˈsiːʁən"
   },
   {
    "de": "stimmen",
@@ -3270,7 +4006,9 @@
    "g": "",
    "forms": [
     "stimmt"
-   ]
+   ],
+   "freq": 280,
+   "ipa": "ˈʃtɪmən"
   },
   {
    "de": "klingen",
@@ -3279,7 +4017,9 @@
    "g": "",
    "forms": [
     "klingt"
-   ]
+   ],
+   "freq": 613,
+   "ipa": "ˈklɪŋən"
   },
   {
    "de": "halten",
@@ -3288,7 +4028,9 @@
    "g": "",
    "forms": [
     "halte"
-   ]
+   ],
+   "freq": 331,
+   "ipa": "ˈhaltən"
   },
   {
    "de": "aufhalten",
@@ -3297,7 +4039,9 @@
    "g": "",
    "forms": [
     "aufgehalten"
-   ]
+   ],
+   "freq": 1311,
+   "ipa": "ˈaʊfˌhaltən"
   },
   {
    "de": "behalten",
@@ -3306,7 +4050,9 @@
    "g": "",
    "forms": [
     "behalt"
-   ]
+   ],
+   "freq": 918,
+   "ipa": "bəˈhaltən"
   },
   {
    "de": "setzen",
@@ -3315,7 +4061,9 @@
    "g": "",
    "forms": [
     "setz"
-   ]
+   ],
+   "freq": 627,
+   "ipa": "ˈzɛtsən"
   },
   {
    "de": "ausruhen",
@@ -3324,7 +4072,9 @@
    "g": "",
    "forms": [
     "ruh"
-   ]
+   ],
+   "freq": 3211,
+   "ipa": "ˈaʊsˌʁuːən"
   },
   {
    "de": "schließen",
@@ -3333,7 +4083,9 @@
    "g": "",
    "forms": [
     "schließen"
-   ]
+   ],
+   "freq": 1484,
+   "ipa": "ˈʃliːsən"
   },
   {
    "de": "wachsen",
@@ -3342,7 +4094,9 @@
    "g": "",
    "forms": [
     "wachsen"
-   ]
+   ],
+   "freq": 2919,
+   "ipa": "ˈvaksən"
   },
   {
    "de": "brennen",
@@ -3351,7 +4105,9 @@
    "g": "",
    "forms": [
     "brennt"
-   ]
+   ],
+   "freq": 2389,
+   "ipa": "ˈbʁɛnən"
   },
   {
    "de": "anzünden",
@@ -3360,7 +4116,9 @@
    "g": "",
    "forms": [
     "anzünde"
-   ]
+   ],
+   "freq": 9134,
+   "ipa": "ˈanˌtsʏndən"
   },
   {
    "de": "löschen",
@@ -3369,7 +4127,9 @@
    "g": "",
    "forms": [
     "lösch"
-   ]
+   ],
+   "freq": 4204,
+   "ipa": "ˈlœʃən"
   },
   {
    "de": "fallen",
@@ -3378,7 +4138,9 @@
    "g": "",
    "forms": [
     "fallen"
-   ]
+   ],
+   "freq": 905,
+   "ipa": "ˈfalən"
   },
   {
    "de": "gehören",
@@ -3387,7 +4149,9 @@
    "g": "",
    "forms": [
     "gehören"
-   ]
+   ],
+   "freq": 1272,
+   "ipa": "ɡəˈhøːʁən"
   },
   {
    "de": "jagen",
@@ -3396,7 +4160,9 @@
    "g": "",
    "forms": [
     "jagt"
-   ]
+   ],
+   "freq": 1771,
+   "ipa": "ˈjaːɡən"
   },
   {
    "de": "klauen",
@@ -3406,7 +4172,9 @@
    "forms": [
     "klauen",
     "geklaut"
-   ]
+   ],
+   "freq": 2342,
+   "ipa": "ˈklaʊən"
   },
   {
    "de": "plündern",
@@ -3415,7 +4183,9 @@
    "g": "",
    "forms": [
     "plündern"
-   ]
+   ],
+   "freq": 12351,
+   "ipa": "ˈplʏndɐn"
   },
   {
    "de": "stechen",
@@ -3424,7 +4194,9 @@
    "g": "",
    "forms": [
     "stechen"
-   ]
+   ],
+   "freq": 7263,
+   "ipa": "ˈʃtɛçən"
   },
   {
    "de": "zittern",
@@ -3433,7 +4205,9 @@
    "g": "",
    "forms": [
     "zittern"
-   ]
+   ],
+   "freq": 7073,
+   "ipa": "ˈtsɪtɐn"
   },
   {
    "de": "schmollen",
@@ -3442,7 +4216,9 @@
    "g": "",
    "forms": [
     "schmollen"
-   ]
+   ],
+   "freq": 19553,
+   "ipa": "ˈʃmɔlən"
   },
   {
    "de": "stillstehen",
@@ -3451,7 +4227,9 @@
    "g": "",
    "forms": [
     "stillstehen"
-   ]
+   ],
+   "freq": 32605,
+   "ipa": "ˈʃtɪlʃteːən"
   },
   {
    "de": "weitergehen",
@@ -3460,7 +4238,9 @@
    "g": "",
    "forms": [
     "weitergehen"
-   ]
+   ],
+   "freq": 3489,
+   "ipa": "ˈvaɪtɐˌɡeːən"
   },
   {
    "de": "wegbleiben",
@@ -3469,7 +4249,9 @@
    "g": "",
    "forms": [
     "wegbleiben"
-   ]
+   ],
+   "freq": 16789,
+   "ipa": "ˈvɛɡblaɪbən"
   },
   {
    "de": "weglaufen",
@@ -3478,7 +4260,9 @@
    "g": "",
    "forms": [
     "weggelaufen"
-   ]
+   ],
+   "freq": 3938,
+   "ipa": "ˈvɛɡlaʊfən"
   },
   {
    "de": "zurückkehren",
@@ -3487,7 +4271,9 @@
    "g": "",
    "forms": [
     "zurückkehren"
-   ]
+   ],
+   "freq": 2766,
+   "ipa": "tsuˈʁʏkkeːʁən"
   },
   {
    "de": "zurückkommen",
@@ -3496,7 +4282,9 @@
    "g": "",
    "forms": [
     "zurückkommt"
-   ]
+   ],
+   "freq": 2208,
+   "ipa": "tsuˈʁʏkkɔmən"
   },
   {
    "de": "hineingehen",
@@ -3505,7 +4293,9 @@
    "g": "",
    "forms": [
     "hineingehen"
-   ]
+   ],
+   "freq": 15828,
+   "ipa": "hɪˈnaɪnˌɡeːən"
   },
   {
    "de": "herunterkommen",
@@ -3514,7 +4304,9 @@
    "g": "",
    "forms": [
     "heruntergekommen"
-   ]
+   ],
+   "freq": 31200,
+   "ipa": "hɛˈʁʊntɐˌkɔmən"
   },
   {
    "de": "freimachen",
@@ -3523,7 +4315,9 @@
    "g": "",
    "forms": [
     "freigemacht"
-   ]
+   ],
+   "freq": 22452,
+   "ipa": "ˈfʁaɪmaxən"
   },
   {
    "de": "sich beeilen",
@@ -3532,7 +4326,9 @@
    "g": "",
    "forms": [
     "beeil"
-   ]
+   ],
+   "freq": 2000,
+   "ipa": "zɪç bəˈʔaɪlən"
   },
   {
    "de": "sich freuen",
@@ -3541,7 +4337,9 @@
    "g": "",
    "forms": [
     "freuen"
-   ]
+   ],
+   "freq": 1641,
+   "ipa": "zɪç ˈfʁɔʏən"
   },
   {
    "de": "sorgen",
@@ -3550,7 +4348,9 @@
    "g": "",
    "forms": [
     "sorge"
-   ]
+   ],
+   "freq": 425,
+   "ipa": "ˈzɔʁɡən"
   },
   {
    "de": "verbinden",
@@ -3559,7 +4359,9 @@
    "g": "",
    "forms": [
     "verbindet"
-   ]
+   ],
+   "freq": 3600,
+   "ipa": "fɛʁˈbɪndən"
   },
   {
    "de": "urteilen",
@@ -3568,7 +4370,9 @@
    "g": "",
    "forms": [
     "urteilst"
-   ]
+   ],
+   "freq": 5959,
+   "ipa": "ˈʊʁtaɪlən"
   },
   {
    "de": "verwechseln",
@@ -3577,7 +4381,9 @@
    "g": "",
    "forms": [
     "verwechseln"
-   ]
+   ],
+   "freq": 9312,
+   "ipa": "fɛʁˈvɛksəln"
   },
   {
    "de": "zertreten",
@@ -3586,7 +4392,9 @@
    "g": "",
    "forms": [
     "zertritt"
-   ]
+   ],
+   "freq": 26894,
+   "ipa": "tsɛʁˈtʁeːtən"
   },
   {
    "de": "zerschlagen",
@@ -3595,7 +4403,9 @@
    "g": "",
    "forms": [
     "zerschlag"
-   ]
+   ],
+   "freq": 10108,
+   "ipa": "tsɛʁˈʃlaːɡən"
   },
   {
    "de": "schlagen",
@@ -3604,7 +4414,9 @@
    "g": "",
    "forms": [
     "schlag"
-   ]
+   ],
+   "freq": 1099,
+   "ipa": "ˈʃlaːɡən"
   },
   {
    "de": "stecken",
@@ -3613,7 +4425,9 @@
    "g": "",
    "forms": [
     "steck"
-   ]
+   ],
+   "freq": 1284,
+   "ipa": "ˈʃtɛkən"
   },
   {
    "de": "tauchen",
@@ -3622,7 +4436,9 @@
    "g": "",
    "forms": [
     "tauchst"
-   ]
+   ],
+   "freq": 5223,
+   "ipa": "ˈtaʊxən"
   },
   {
    "de": "gewinnen",
@@ -3631,7 +4447,9 @@
    "g": "",
    "forms": [
     "gewinnst"
-   ]
+   ],
+   "freq": 949,
+   "ipa": "ɡəˈvɪnən"
   },
   {
    "de": "töten",
@@ -3640,7 +4458,9 @@
    "g": "",
    "forms": [
     "getötet"
-   ]
+   ],
+   "freq": 389,
+   "ipa": "ˈtøːtən"
   },
   {
    "de": "sinken",
@@ -3650,7 +4470,9 @@
    "forms": [
     "sinkt",
     "gesunken"
-   ]
+   ],
+   "freq": 8407,
+   "ipa": "ˈzɪŋkən"
   },
   {
    "de": "trennen",
@@ -3659,7 +4481,9 @@
    "g": "",
    "forms": [
     "getrennt"
-   ]
+   ],
+   "freq": 2113,
+   "ipa": "ˈtʁɛnən"
   },
   {
    "de": "riechen",
@@ -3668,7 +4492,9 @@
    "g": "",
    "forms": [
     "gerochen"
-   ]
+   ],
+   "freq": 2889,
+   "ipa": "ˈʁiːçən"
   },
   {
    "de": "schaffen",
@@ -3677,7 +4503,9 @@
    "g": "",
    "forms": [
     "geschafft"
-   ]
+   ],
+   "freq": 665,
+   "ipa": "ˈʃafən"
   },
   {
    "de": "geraten",
@@ -3686,7 +4514,9 @@
    "g": "",
    "forms": [
     "gerätst"
-   ]
+   ],
+   "freq": 2504,
+   "ipa": "ɡəˈʁaːtən"
   },
   {
    "de": "versprechen",
@@ -3695,7 +4525,9 @@
    "g": "",
    "forms": [
     "versprochen"
-   ]
+   ],
+   "freq": 898,
+   "ipa": "fɛʁˈʃpʁɛçən"
   },
   {
    "de": "verbrennen",
@@ -3704,7 +4536,9 @@
    "g": "",
    "forms": [
     "verbrannte"
-   ]
+   ],
+   "freq": 3313,
+   "ipa": "fɛʁˈbʁɛnən"
   },
   {
    "de": "lehren",
@@ -3713,7 +4547,9 @@
    "g": "",
    "forms": [
     "lehrt"
-   ]
+   ],
+   "freq": 5196,
+   "ipa": "ˈleːʁən"
   },
   {
    "de": "pflücken",
@@ -3722,7 +4558,9 @@
    "g": "",
    "forms": [
     "pflücke"
-   ]
+   ],
+   "freq": 13778,
+   "ipa": "ˈpflʏkən"
   },
   {
    "de": "nennen",
@@ -3731,7 +4569,9 @@
    "g": "",
    "forms": [
     "nennen"
-   ]
+   ],
+   "freq": 692,
+   "ipa": "ˈnɛnən"
   },
   {
    "de": "sich ausbreiten",
@@ -3740,7 +4580,9 @@
    "g": "",
    "forms": [
     "breitet"
-   ]
+   ],
+   "freq": 16092,
+   "ipa": "zɪç ˈaʊsˌbʁaɪtən"
   },
   {
    "de": "Anführer",
@@ -3749,7 +4591,9 @@
    "g": "m",
    "forms": [
     "anführer"
-   ]
+   ],
+   "freq": 2564,
+   "ipa": "ˈanˌfyːʁɐ"
   },
   {
    "de": "Aufgabe",
@@ -3758,7 +4602,9 @@
    "g": "f",
    "forms": [
     "aufgabe"
-   ]
+   ],
+   "freq": 1414,
+   "ipa": "ˈaʊfˌɡaːbə"
   },
   {
    "de": "Augenbrauen",
@@ -3767,7 +4613,9 @@
    "g": "pl",
    "forms": [
     "augenbrauen"
-   ]
+   ],
+   "freq": 12002,
+   "ipa": "ˈaʊɡənˌbʁaʊən"
   },
   {
    "de": "Beete",
@@ -3776,7 +4624,9 @@
    "g": "pl",
    "forms": [
     "beeten"
-   ]
+   ],
+   "freq": 41379,
+   "ipa": "ˈbeːtə"
   },
   {
    "de": "Befehle",
@@ -3785,7 +4635,9 @@
    "g": "pl",
    "forms": [
     "befehle"
-   ]
+   ],
+   "freq": 1706,
+   "ipa": "bəˈfeːlə"
   },
   {
    "de": "Boot",
@@ -3794,7 +4646,9 @@
    "g": "n",
    "forms": [
     "boot"
-   ]
+   ],
+   "freq": 1156,
+   "ipa": "ˈboːt"
   },
   {
    "de": "Boote",
@@ -3803,7 +4657,9 @@
    "g": "pl",
    "forms": [
     "boote"
-   ]
+   ],
+   "freq": 7147,
+   "ipa": "ˈboːtə"
   },
   {
    "de": "Chor",
@@ -3812,7 +4668,9 @@
    "g": "m",
    "forms": [
     "chor"
-   ]
+   ],
+   "freq": 6972,
+   "ipa": "ˈkoːʁ"
   },
   {
    "de": "Dank",
@@ -3821,7 +4679,9 @@
    "g": "m",
    "forms": [
     "dank"
-   ]
+   ],
+   "freq": 346,
+   "ipa": "ˈdaŋk"
   },
   {
    "de": "Dämmerung",
@@ -3830,7 +4690,9 @@
    "g": "f",
    "forms": [
     "dämmerung"
-   ]
+   ],
+   "freq": 14008,
+   "ipa": "ˈdɛməʁʊŋ"
   },
   {
    "de": "Ende",
@@ -3839,7 +4701,9 @@
    "g": "n",
    "forms": [
     "ende"
-   ]
+   ],
+   "freq": 386,
+   "ipa": "ˈɛndə"
   },
   {
    "de": "Flut",
@@ -3848,7 +4712,9 @@
    "g": "f",
    "forms": [
     "flut"
-   ]
+   ],
+   "freq": 8262,
+   "ipa": "ˈfluːt"
   },
   {
    "de": "Frieden",
@@ -3857,7 +4723,9 @@
    "g": "m",
    "forms": [
     "frieden"
-   ]
+   ],
+   "freq": 1207,
+   "ipa": "ˈfʁiːdən"
   },
   {
    "de": "Förster",
@@ -3866,7 +4734,9 @@
    "g": "pl",
    "forms": [
     "förster"
-   ]
+   ],
+   "freq": 20945,
+   "ipa": "ˈfœʁstɐ"
   },
   {
    "de": "Fuß",
@@ -3875,7 +4745,9 @@
    "g": "m",
    "forms": [
     "fuß"
-   ]
+   ],
+   "freq": 1239,
+   "ipa": "ˈfuːs"
   },
   {
    "de": "Geschichte",
@@ -3884,7 +4756,9 @@
    "g": "f",
    "forms": [
     "geschichte"
-   ]
+   ],
+   "freq": 496,
+   "ipa": "ɡəˈʃɪçtə"
   },
   {
    "de": "Gezeiten",
@@ -3893,7 +4767,9 @@
    "g": "pl",
    "forms": [
     "gezeiten"
-   ]
+   ],
+   "freq": 24343,
+   "ipa": "ɡəˈtsaɪtən"
   },
   {
    "de": "Groll",
@@ -3902,7 +4778,9 @@
    "g": "m",
    "forms": [
     "groll"
-   ]
+   ],
+   "freq": 10613,
+   "ipa": "ˈɡʁɔl"
   },
   {
    "de": "Hafengebühren",
@@ -3911,7 +4789,9 @@
    "g": "pl",
    "forms": [
     "hafengebühren"
-   ]
+   ],
+   "freq": 0,
+   "ipa": "ˈhaːfənɡəˌbyːʁən"
   },
   {
    "de": "Hafenkapelle",
@@ -3920,7 +4800,9 @@
    "g": "f",
    "forms": [
     "hafenkapelle"
-   ]
+   ],
+   "freq": 0,
+   "ipa": "ˈhaːfənkaˌpɛlə"
   },
   {
    "de": "Haus",
@@ -3930,7 +4812,9 @@
    "forms": [
     "haus",
     "hause"
-   ]
+   ],
+   "freq": 249,
+   "ipa": "ˈhaʊs"
   },
   {
    "de": "Heuboden",
@@ -3939,7 +4823,9 @@
    "g": "m",
    "forms": [
     "heuboden"
-   ]
+   ],
+   "freq": 48490,
+   "ipa": "ˈhɔʏˌboːdən"
   },
   {
    "de": "Kapitel",
@@ -3948,7 +4834,9 @@
    "g": "n",
    "forms": [
     "kapitel"
-   ]
+   ],
+   "freq": 3982,
+   "ipa": "kaˈpɪtəl"
   },
   {
    "de": "Kapuzen",
@@ -3957,7 +4845,9 @@
    "g": "pl",
    "forms": [
     "kapuzen"
-   ]
+   ],
+   "freq": 46412,
+   "ipa": "kaˈpuːtsən"
   },
   {
    "de": "Kerl",
@@ -3966,7 +4856,9 @@
    "g": "m",
    "forms": [
     "kerl"
-   ]
+   ],
+   "freq": 443,
+   "ipa": "ˈkɛʁl"
   },
   {
    "de": "Keule",
@@ -3975,7 +4867,9 @@
    "g": "f",
    "forms": [
     "keule"
-   ]
+   ],
+   "freq": 19240,
+   "ipa": "ˈkɔʏlə"
   },
   {
    "de": "Klatsch",
@@ -3984,7 +4878,9 @@
    "g": "m",
    "forms": [
     "klatsch"
-   ]
+   ],
+   "freq": 11244,
+   "ipa": "ˈklatʃ"
   },
   {
    "de": "Klinge",
@@ -3993,7 +4889,9 @@
    "g": "f",
    "forms": [
     "klinge"
-   ]
+   ],
+   "freq": 4825,
+   "ipa": "ˈklɪŋə"
   },
   {
    "de": "Kloster",
@@ -4002,7 +4900,9 @@
    "g": "n",
    "forms": [
     "kloster"
-   ]
+   ],
+   "freq": 4922,
+   "ipa": "ˈkloːstɐ"
   },
   {
    "de": "Kupferhügel",
@@ -4011,7 +4911,9 @@
    "g": "pl",
    "forms": [
     "kupferhügeln"
-   ]
+   ],
+   "freq": 0,
+   "ipa": "ˈkʊpfɐˌhyːɡəl"
   },
   {
    "de": "Küste",
@@ -4020,7 +4922,9 @@
    "g": "f",
    "forms": [
     "küste"
-   ]
+   ],
+   "freq": 4071,
+   "ipa": "ˈkʏstə"
   },
   {
    "de": "Laternenscheiben",
@@ -4029,7 +4933,9 @@
    "g": "pl",
    "forms": [
     "laternenscheiben"
-   ]
+   ],
+   "freq": 0,
+   "ipa": "laˈtɛʁnənˌʃaɪbən"
   },
   {
    "de": "Lohn",
@@ -4038,7 +4944,9 @@
    "g": "m",
    "forms": [
     "lohn"
-   ]
+   ],
+   "freq": 4791,
+   "ipa": "ˈloːn"
   },
   {
    "de": "Menschen",
@@ -4047,7 +4955,9 @@
    "g": "pl",
    "forms": [
     "menschen"
-   ]
+   ],
+   "freq": 265,
+   "ipa": "ˈmɛnʃən"
   },
   {
    "de": "Mittagessen",
@@ -4056,7 +4966,9 @@
    "g": "n",
    "forms": [
     "mittagessen"
-   ]
+   ],
+   "freq": 2490,
+   "ipa": "ˈmɪtaːkˌʔɛsən"
   },
   {
    "de": "Name",
@@ -4065,7 +4977,9 @@
    "g": "m",
    "forms": [
     "name"
-   ]
+   ],
+   "freq": 440,
+   "ipa": "ˈnaːmə"
   },
   {
    "de": "Osten",
@@ -4074,7 +4988,9 @@
    "g": "m",
    "forms": [
     "osten"
-   ]
+   ],
+   "freq": 3086,
+   "ipa": "ˈɔstən"
   },
   {
    "de": "Panik",
@@ -4083,7 +4999,9 @@
    "g": "f",
    "forms": [
     "panik"
-   ]
+   ],
+   "freq": 2170,
+   "ipa": "ˈpaːnɪk"
   },
   {
    "de": "Pfennig",
@@ -4092,7 +5010,9 @@
    "g": "m",
    "forms": [
     "pfennig"
-   ]
+   ],
+   "freq": 13361,
+   "ipa": "ˈpfɛnɪç"
   },
   {
    "de": "Plan",
@@ -4101,7 +5021,9 @@
    "g": "m",
    "forms": [
     "plan"
-   ]
+   ],
+   "freq": 637,
+   "ipa": "ˈplaːn"
   },
   {
    "de": "Rekrut",
@@ -4111,7 +5033,9 @@
    "forms": [
     "rekrut",
     "rekrutin"
-   ]
+   ],
+   "freq": 20758,
+   "ipa": "ʁeˈkʁuːt"
   },
   {
    "de": "Reihen",
@@ -4120,7 +5044,9 @@
    "g": "pl",
    "forms": [
     "reihen"
-   ]
+   ],
+   "freq": 9429,
+   "ipa": "ˈʁaɪən"
   },
   {
    "de": "Rest",
@@ -4129,7 +5055,9 @@
    "g": "m",
    "forms": [
     "rest"
-   ]
+   ],
+   "freq": 786,
+   "ipa": "ˈʁɛst"
   },
   {
    "de": "Rohling",
@@ -4138,7 +5066,9 @@
    "g": "m",
    "forms": [
     "rohling"
-   ]
+   ],
+   "freq": 47272,
+   "ipa": "ˈʁoːlɪŋ"
   },
   {
    "de": "Salbei",
@@ -4147,7 +5077,9 @@
    "g": "m",
    "forms": [
     "salbei"
-   ]
+   ],
+   "freq": 35927,
+   "ipa": "ˈzalbaɪ"
   },
   {
    "de": "Sammler",
@@ -4156,7 +5088,9 @@
    "g": "pl",
    "forms": [
     "sammler"
-   ]
+   ],
+   "freq": 13252,
+   "ipa": "ˈzamlɐ"
   },
   {
    "de": "Schals",
@@ -4165,7 +5099,9 @@
    "g": "pl",
    "forms": [
     "schals"
-   ]
+   ],
+   "freq": 44513,
+   "ipa": "ˈʃaːls"
   },
   {
    "de": "Schatz",
@@ -4174,7 +5110,9 @@
    "g": "m",
    "forms": [
     "schatz"
-   ]
+   ],
+   "freq": 479,
+   "ipa": "ˈʃats"
   },
   {
    "de": "Schläge",
@@ -4183,7 +5121,9 @@
    "g": "pl",
    "forms": [
     "schläge"
-   ]
+   ],
+   "freq": 6079,
+   "ipa": "ˈʃlɛːɡə"
   },
   {
    "de": "Schuld",
@@ -4192,7 +5132,9 @@
    "g": "f",
    "forms": [
     "schuld"
-   ]
+   ],
+   "freq": 519,
+   "ipa": "ˈʃʊlt"
   },
   {
    "de": "Spaß",
@@ -4201,7 +5143,9 @@
    "g": "m",
    "forms": [
     "spaß"
-   ]
+   ],
+   "freq": 517,
+   "ipa": "ˈʃpaːs"
   },
   {
    "de": "Spitze",
@@ -4210,7 +5154,9 @@
    "g": "f",
    "forms": [
     "spitze"
-   ]
+   ],
+   "freq": 2588,
+   "ipa": "ˈʃpɪtsə"
   },
   {
    "de": "Stiefel",
@@ -4219,7 +5165,9 @@
    "g": "pl",
    "forms": [
     "stiefel"
-   ]
+   ],
+   "freq": 4004,
+   "ipa": "ˈʃtiːfəl"
   },
   {
    "de": "Stück",
@@ -4228,7 +5176,9 @@
    "g": "n",
    "forms": [
     "stück"
-   ]
+   ],
+   "freq": 763,
+   "ipa": "ˈʃtʏk"
   },
   {
    "de": "Tal",
@@ -4237,7 +5187,9 @@
    "g": "n",
    "forms": [
     "tal"
-   ]
+   ],
+   "freq": 4355,
+   "ipa": "ˈtaːl"
   },
   {
    "de": "Tasse",
@@ -4246,7 +5198,9 @@
    "g": "f",
    "forms": [
     "tasse"
-   ]
+   ],
+   "freq": 3059,
+   "ipa": "ˈtasə"
   },
   {
    "de": "Teufel",
@@ -4255,7 +5209,9 @@
    "g": "pl",
    "forms": [
     "teufel"
-   ]
+   ],
+   "freq": 459,
+   "ipa": "ˈtɔʏfəl"
   },
   {
    "de": "Versteck",
@@ -4264,7 +5220,9 @@
    "g": "n",
    "forms": [
     "versteck"
-   ]
+   ],
+   "freq": 2664,
+   "ipa": "fɛʁˈʃtɛk"
   },
   {
    "de": "Weile",
@@ -4273,7 +5231,9 @@
    "g": "f",
    "forms": [
     "weile"
-   ]
+   ],
+   "freq": 1068,
+   "ipa": "ˈvaɪlə"
   },
   {
    "de": "Wracks",
@@ -4282,7 +5242,9 @@
    "g": "pl",
    "forms": [
     "wracks"
-   ]
+   ],
+   "freq": 37351,
+   "ipa": "ˈvʁaks"
   },
   {
    "de": "Zeit",
@@ -4291,7 +5253,9 @@
    "g": "f",
    "forms": [
     "zeit"
-   ]
+   ],
+   "freq": 137,
+   "ipa": "ˈtsaɪt"
   },
   {
    "de": "Paladin",
@@ -4301,7 +5265,9 @@
    "forms": [
     "paladin",
     "paladinin"
-   ]
+   ],
+   "freq": 49363,
+   "ipa": "ˈpaladiːn"
   },
   {
    "de": "Tunnelboss",
@@ -4310,7 +5276,9 @@
    "g": "m",
    "forms": [
     "tunnelboss"
-   ]
+   ],
+   "freq": 0,
+   "ipa": "ˈtʊnəlˌbɔs"
   },
   {
    "de": "Irrlicht",
@@ -4319,7 +5287,9 @@
    "g": "n",
    "forms": [
     "irrlicht"
-   ]
+   ],
+   "freq": 0,
+   "ipa": "ˈɪʁlɪçt"
   }
  ],
  "names": [
@@ -4343,6 +5313,7 @@
   "venns",
   "walburga"
  ],
+ "source": "Ranks: FrequencyWords by Hermit Dave, German subtitles 2018 (OpenSubtitles), content CC BY-SA 4.0, https://github.com/hermitdave/FrequencyWords. IPA: espeak-ng (raw here; tidied by tools/build_german.py).",
  "lines": [
   {
    "en": "Move along.",

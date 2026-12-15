@@ -180,3 +180,12 @@ One entry per update, oldest first. Pictures are from the build at that update (
   **Colours** setting switches back to the gender colours (der blue, die red, das green).
 
 <img src="devnotes/21_line.jpg" width="360"> <img src="devnotes/21_card.jpg" width="360"> <img src="devnotes/21_words.jpg" width="360">
+
+## 0.22 · Start from the most common words; pronunciation; right-click to change colour
+- Words now **start by how common they are**: each has its rank in a list of the 50,000 most common German words.
+  At A1 the 500 most common start green, the next 1,000 orange, the rest purple (other levels shift the bands).
+- **Click** a word: its card now shows its **gender**, its **pronunciation** (IPA, and **Hear it** if your computer
+  has a German voice) and how common it is ("common: #1,673").
+- **Right-click** a word to cycle its colour: green → orange → purple → green. Works in dialogue and the Words tab.
+
+<img src="devnotes/22_card.jpg" width="360"> <img src="devnotes/22_line.jpg" width="360">

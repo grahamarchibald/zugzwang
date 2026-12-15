@@ -10,6 +10,10 @@ config/description="Turn-based PvE duel RPG (V1)."
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.5", "GL Compatibility")
 
+[audio]
+
+general/text_to_speech=true
+
 [autoload]
 
 Game="*res://scripts/game_state.gd"

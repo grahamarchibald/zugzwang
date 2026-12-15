@@ -116,7 +116,7 @@ func _run() -> void:
 	for ch in sp._box_text.get_children(true):
 		if ch is WordCard:
 			card = ch
-	card.show_word(idx["freimachen|to clear"], Vector2i(520, 470))
+	card.show_word(idx["Keller|cellar"], Vector2i(300, 380))
 	await _shot("05c_word_card")
 	card.hide()
 	sp._close()

@@ -67,7 +67,28 @@ func test_rich_text_hints_and_glosses() -> void:
 	check(not out.contains("(cellar)"), "gloss goes after three sightings")
 	check(out.contains(Deutsch.STATUS_COLORS["learning"]), "then it's learning (orange)")
 	check_eq(int(c.de_seen.get("Keller|cellar", 0)), 4, "sightings are counted")
-	check(Deutsch.weave(_c(1), "the cellar", true).contains(Deutsch.STATUS_COLORS["known"]), "A1 words start known for an A1 reader")
+	check(Deutsch.weave(_c(1), "the cellar and the door", true).contains("[color=%s]und" % Deutsch.STATUS_COLORS["known"]), "common words start known for an A1 reader")
+
+
+func test_start_by_frequency_and_cycle() -> void:
+	var idx := Deutsch.word_index()
+	var und: Dictionary = idx["und|and"]
+	var keller: Dictionary = idx["Keller|cellar"]
+	check(int(und["freq"]) > 0 and int(und["freq"]) < int(keller["freq"]), "words carry their frequency rank")
+	check_eq(Deutsch.start_status(_c(0), und), "known", "the most common words are known even to a beginner")
+	check_eq(Deutsch.start_status(_c(0), keller), "new", "a beginner doesn't know Keller")
+	check_eq(Deutsch.start_status(_c(2), keller), "learning", "A2: Keller is being learned")
+	check_eq(Deutsch.start_status(_c(3), keller), "known", "B1: Keller is known")
+	check_eq(Deutsch.start_status(_c(3), idx["Lampenöl|lamp oil"]), "new", "words not in the list start new")
+	var c := _c(0)
+	check_eq(Deutsch.cycle_status(c, keller), "known", "right-click: purple to green")
+	check_eq(Deutsch.cycle_status(c, keller), "learning", "green to orange")
+	check_eq(Deutsch.cycle_status(c, keller), "new", "orange to purple")
+	for e: Dictionary in idx.values():
+		check(String(e.get("ipa", "")) != "" and not String(e["ipa"]).contains("?"), "pronunciation for %s" % e["de"])
+	check_eq(Deutsch.ipa(c, keller), "ˈkɛlɐ", "IPA")
+	c.appearance["build"] = "f"
+	check(Deutsch.ipa(c, idx["Wächter|warden"]).ends_with("ʁɪn"), "the hero's own form is pronounced")
 
 
 func test_word_status() -> void:

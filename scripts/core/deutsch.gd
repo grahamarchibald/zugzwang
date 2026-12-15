@@ -11,9 +11,10 @@ extends RefCounted
 ## A word or line above the starting level shows once progress reaches its `at`, two quests later per extra level.
 ##
 ## Like a language-learning subtitle reader, every German word has a status, shown by its colour:
-## known (green), learning (orange) or new (purple). Words at or below the starting level begin known; others are
-## new for their first sightings, then learning, then known. Clicking a word (WordCard) sets its status by hand,
-## which always wins. Whole German lines are coloured word by word too, using data/german.json's "lexicon" (every
+## known (green), learning (orange) or new (purple). A word starts by how common it is in German (its `freq` rank):
+## the most common words for the chosen level begin known, the next band learning, the rest new. New words turn
+## learning after a few sightings and known after many. Clicking a word opens its card (WordCard); right-clicking
+## cycles its colour; either way a hand-set status always wins. Whole German lines are coloured word by word too, using data/german.json's "lexicon" (every
 ## other word in the lines, with its forms). The "colors" setting switches to colouring nouns by gender instead.
 
 const LEVELS := ["Beginner (A0)", "A1", "A2", "B1"]
@@ -28,6 +29,10 @@ const STATUS_COLORS := {"known": "#2f7a34", "learning": "#c25a00", "new": "#7c3a
 const STATUS_NAMES := {"known": "Known", "learning": "Learning", "new": "New"}
 const NEW_SIGHTINGS := 3     # a word is new for this many sightings...
 const KNOWN_SIGHTINGS := 12  # ...then learning until this many
+## By starting level (A0, A1, A2, B1): the most common words you know, and how far down the list you're learning.
+const KNOWN_RANK := [50, 500, 1500, 3000]
+const LEARNING_RANK := [200, 1500, 3000, 6000]
+const GENDER_NAMES := {"m": "masculine", "f": "feminine", "n": "neuter", "pl": "plural"}
 
 static var _re_cache: Dictionary = {}
 static var _entries: Array = []        # every word: WORDS, then the lexicon
@@ -260,12 +265,38 @@ static func status(c: CharacterData, e: Dictionary, again: bool = false) -> Stri
 	var manual := String(c.de_status.get(k, ""))
 	if manual in STATUSES:
 		return manual
-	if int(RANK.get(e.get("cefr", "A1"), 1)) <= int(c.german.get("level", 1)):
-		return "known"
+	var start := start_status(c, e)
 	var seen := int(c.de_seen.get(k, 0)) - (1 if again else 0)
-	if seen < NEW_SIGHTINGS:
-		return "new"
-	return "learning" if seen < KNOWN_SIGHTINGS else "known"
+	if start == "known" or seen >= KNOWN_SIGHTINGS:
+		return "known"
+	if start == "learning" or seen >= NEW_SIGHTINGS:
+		return "learning"
+	return "new"
+
+
+## A word's colour before any sightings: by how common it is, against the chosen starting level.
+static func start_status(c: CharacterData, e: Dictionary) -> String:
+	var r := int(e.get("freq", 0))
+	var lvl := clampi(int(c.german.get("level", 1)), 0, KNOWN_RANK.size() - 1)
+	if r > 0 and r <= KNOWN_RANK[lvl]:
+		return "known"
+	if r > 0 and r <= LEARNING_RANK[lvl]:
+		return "learning"
+	return "new"
+
+
+## Right-click: known -> learning -> new -> known.
+static func cycle_status(c: CharacterData, e: Dictionary) -> String:
+	var next: String = STATUSES[(STATUSES.find(status(c, e)) + 1) % STATUSES.size()]
+	set_status(c, e, next)
+	return next
+
+
+## Pronunciation (IPA) of the form the hero sees.
+static func ipa(c: CharacterData, e: Dictionary) -> String:
+	if female(c) and e.has("ipa_f"):
+		return e["ipa_f"]
+	return String(e.get("ipa", ""))
 
 
 static func set_status(c: CharacterData, e: Dictionary, s: String) -> void:

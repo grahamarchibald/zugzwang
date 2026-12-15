@@ -346,11 +346,22 @@ The game can work like a graded reader: German words, then whole lines, come int
   a word shows "der Keller = cellar" and, for plurals, the singular. Words for the hero follow the hero's build: Wächter or Wächterin, Krieger or Kriegerin,
   and German lines can carry `{male|female}` choices. Possessives ("wolf's"), names and the stat names stay English.
 - **Word status, like a subtitle reader** (inspired by language-learning browser extensions): every German word is
-  coloured by how well the player knows it: **known green, learning orange, new purple**. Words at or below the
-  starting level begin known. Others are new for their first 3 sightings (when the English follows them), then
-  learning, then known after 12. **Click any German word** to open its card (the word with its article, the English,
-  the level and how often it was met) and mark it Known, Learning or New by hand; a hand mark always wins and is
-  saved. The **Colours** setting switches back to gender colours (der blue, die red, das green, plural brown).
+  coloured by how well the player knows it: **known green, learning orange, new purple**. A word **starts by how
+  common it is** in German: each word has its rank in a 50,000-word frequency list of German subtitles (`freq`). The
+  starting level sets the bands: Beginner knows the 50 most common words and is learning the next 150; A1 500 and
+  1,000 more; A2 1,500 and 1,500 more; B1 3,000 and 3,000 more. Words outside the list (Lampenöl, place names)
+  start new. From there, a new word turns learning after 3 sightings (the English follows it until then) and any
+  word turns known after 12.
+- **Looking words up**: **click** any German word for its card: the word with its article, its gender (in the
+  gender colour), its pronunciation in IPA with a **Hear it** button (the computer's German text-to-speech voice,
+  when it has one), the English, how common it is ("common: #1,673"), its CEFR level and how often it was met, and
+  Known / Learning / New buttons. **Right-click** a word to cycle its colour, green → orange → purple → green. A
+  colour set by hand always wins and is saved. The **Colours** setting switches the text to gender colours (der
+  blue, die red, das green, plural brown).
+- **Pronunciation and frequency data** (`tools/german_lookup.json`, filled by `tools/build_german.py` for new words):
+  frequency ranks from FrequencyWords by Hermit Dave (German subtitles, 2018; content CC BY-SA 4.0); IPA from
+  espeak-ng, put into dictionary style (stress before the syllable, ʁ, ɐ), with hand corrections in `IPA_FIX` where
+  espeak-ng gets compounds and loanwords wrong.
 - **Whole German lines, word by word**: `german.json`'s *lexicon* holds every other word that appears in the lines
   (about 300, with their forms: "bin, bist, ist, sind, sei, war" all count as *sein*, to be), so each word of a line
   has its colour, hint and card. Names stay plain ink. The builder checks that every word of every line is covered.

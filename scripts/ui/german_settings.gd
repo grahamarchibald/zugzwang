@@ -6,7 +6,7 @@ extends VBoxContainer
 const LEVEL_NAMES := ["Off (English only)", "Beginner (A0)", "A1 (default)", "A2", "B1"]
 const LEVEL_HELP := [
 	"The story stays in English.",
-	"No German yet: the first words arrive slowly as the story goes on.",
+	"New to German: the first words arrive slowly as the story goes on.",
 	"You know the basics: simple words are German from the start, more arrive as you play.",
 	"You know everyday German: more words and whole lines from the start.",
 	"Most of the German in Chapter 1 is there from the start.",
@@ -60,5 +60,10 @@ func _show() -> void:
 	var colours := "German words are coloured by how well you know them: known green, learning orange, new purple."
 	if int(settings.get("colors", 0)) == 1:
 		colours = "German words are coloured by gender: der blue, die red, das green, plural brown."
-	_help_l.text = LEVEL_HELP[clampi(int(settings.get("level", -1)) + 1, 0, LEVEL_HELP.size() - 1)] \
-		+ "  " + colours + " Click a word to look it up and mark it."
+	var lvl := int(settings.get("level", -1))
+	var start := ""
+	if lvl >= 0:
+		start = " The %d most common German words start known, the next %d learning." % [Deutsch.KNOWN_RANK[lvl],
+			Deutsch.LEARNING_RANK[lvl] - Deutsch.KNOWN_RANK[lvl]]
+	_help_l.text = LEVEL_HELP[clampi(lvl + 1, 0, LEVEL_HELP.size() - 1)] + start \
+		+ "  " + colours + " Click a word to look it up; right-click to change its colour."

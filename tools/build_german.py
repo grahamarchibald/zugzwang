@@ -10,11 +10,18 @@ The game weaves German into the English text a little at a time (see scripts/cor
 Word fields: en (regex, matched case-insensitively at word boundaries), de, g (m/f/n/pl for nouns, "" otherwise),
 gloss (English shown in hints), cefr, at; optional de_f (when the hero is a woman), cs (case-sensitive match).
 In a German line, {a|b} picks a for a male hero and b for a female one.
+Each word also gets `freq` (its rank among the most common German words, 0 if not in the top 50,000; it sets the
+word's starting colour) and `ipa` (pronunciation). Both come from tools/german_lookup.json, a cache this script fills
+in for new words: ranks from FrequencyWords by Hermit Dave (German subtitles, 2018; content CC BY-SA 4.0), IPA from
+espeak-ng, tidied. A new word needs network access (for the list) and espeak-ng (apt install espeak-ng) once.
 Run: python3 tools/build_german.py
 """
 import json
 import os
 import re
+import shutil
+import subprocess
+import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -655,6 +662,128 @@ def build_lexicon():
     return out
 
 
+LOOKUP = os.path.join(ROOT, "tools", "german_lookup.json")
+FREQ_URL = "https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/de/de_50k.txt"
+FREQ_SOURCE = ("Ranks: FrequencyWords by Hermit Dave, German subtitles 2018 (OpenSubtitles), content CC BY-SA 4.0, "
+               "https://github.com/hermitdave/FrequencyWords. IPA: espeak-ng (raw here; tidied by tools/build_german.py).")
+# Clusters a stress mark may move in front of inside a word (German syllable onsets), longest first.
+ONSETS = sorted("ʃtr ʃpr ʃpl tsv pfl pfr ʃt ʃp ʃl ʃm ʃn ʃr ʃv ts pf tʃ dʒ br bl dr fr fl ɡr ɡl kr kl kn kv pr pl tr "
+                "ʁ ʃʁ bʁ dʁ fʁ ɡʁ kʁ pʁ tʁ ʃtʁ ʃpʁ pfʁ".split() + list("bdfɡhjklmnprstvzʃçxŋʒ"), key=len, reverse=True)
+VOWELS = set("aeiouyøœɛɪʊɔəɐɜæɑʏ")
+
+
+def tidy_ipa(ipa):
+    """espeak-ng's German IPA in dictionary style: stress marks before the syllable (espeak puts them before the
+    vowel), ʁ for r, a for ɑ, ɔʏ for eu, ɐ for a final -er, and the short ü and ö as ʏ and œ."""
+    ipa = ipa.replace("ɜ", "ɐ").replace("ɑ", "a").replace("ɔø", "ɔʏ").replace("ɾ", "ʁ").replace("r", "ʁ")
+    ipa = re.sub("y(?!ː)", "ʏ", ipa)
+    ipa = re.sub("ø(?!ː)", "œ", ipa)
+    out = []
+    for word in ipa.split():
+        chars = list(word)
+        i = 0
+        while i < len(chars):
+            if chars[i] in "ˈˌ":
+                mark = chars.pop(i)
+                j = i
+                if not any(ch in VOWELS for ch in chars[:i]):
+                    j = 0                                    # first syllable: before the whole onset
+                else:
+                    before = "".join(chars[:i])
+                    for on in ONSETS:
+                        if before.endswith(on) and len(before) > len(on):
+                            j = i - len(on)
+                            break
+                chars.insert(j, mark)
+                i += 1
+            i += 1
+        out.append("".join(chars))
+    return " ".join(out)
+
+# Where espeak-ng gets it wrong (mostly compounds, loanwords and long o in Kloster): dictionary pronunciations.
+IPA_FIX = {
+    "Leuchtturm": "ˈlɔʏçtˌtʊʁm", "durch": "ˈdʊʁç", "durchs": "ˈdʊʁçs", "urteilen": "ˈʊʁtaɪlən",
+    "Magier": "ˈmaːɡi̯ɐ", "Stadttor": "ˈʃtatˌtoːʁ", "Laterne": "laˈtɛʁnə", "Laternen": "laˈtɛʁnən",
+    "Rote Laterne": "ˈʁoːtə laˈtɛʁnə", "Rote Laternen": "ˈʁoːtə laˈtɛʁnən", "die Roten Laternen": "diː ˈʁoːtən laˈtɛʁnən",
+    "Laternenscheiben": "laˈtɛʁnənˌʃaɪbən", "Lampenöl": "ˈlampənˌʔøːl", "Brennnesseltee": "ˈbʁɛnnɛsəlˌteː",
+    "Mittagessen": "ˈmɪtaːkˌʔɛsən", "Mittsommer": "ˈmɪtˌzɔmɐ", "Kapitänin": "kapiˈtɛːnɪn",
+    "Küstenstraße": "ˈkʏstənˌʃtʁaːsə", "Oststraße": "ˈɔstˌʃtʁaːsə", "Fischeintopf": "ˈfɪʃʔaɪnˌtɔpf",
+    "Hafenkapelle": "ˈhaːfənkaˌpɛlə", "Hafengebühren": "ˈhaːfənɡəˌbyːʁən", "Kloster": "ˈkloːstɐ",
+    "Klosterkeller": "ˈkloːstɐˌkɛlɐ", "Klostergarten": "ˈkloːstɐˌɡaʁtən", "Klosterhof": "ˈkloːstɐˌhoːf",
+    "Dämmerung": "ˈdɛməʁʊŋ", "grummelig": "ˈɡʁʊməlɪç", "Paladin": "ˈpaladiːn", "vorsichtig": "ˈfoːʁzɪçtɪç",
+    "verheiratet": "fɛʁˈhaɪʁaːtət", "heiraten": "ˈhaɪʁaːtən", "hintereinander": "ˌhɪntɐʔaɪˈnandɐ",
+    "beeindruckt": "bəˈʔaɪndʁʊkt", "sich beeilen": "zɪç bəˈʔaɪlən", "einfach": "ˈaɪnfax", "einmal": "ˈaɪnmaːl",
+    "zurückkehren": "tsuˈʁʏkkeːʁən", "zurückkommen": "tsuˈʁʏkkɔmən", "Kapitel": "kaˈpɪtəl", "Kapuzen": "kaˈpuːtsən",
+    "Rekrut": "ʁeˈkʁuːt", "Rekrutin": "ʁeˈkʁuːtɪn", "Salbei": "ˈzalbaɪ", "Förster": "ˈfœʁstɐ", "Vögtin": "ˈføːktɪn",
+    "Panik": "ˈpaːnɪk", "etwas": "ˈɛtvas", "wachsen": "ˈvaksən", "Waldweg": "ˈvaltˌveːk", "Bergwerk": "ˈbɛʁkˌvɛʁk",
+    "vierhundert": "ˈfiːʁˌhʊndɐt", "vierzig": "ˈfɪʁtsɪç", "wofür": "voˈfyːʁ", "woher": "voˈheːʁ", "worauf": "voˈʁaʊf",
+    "damit": "daˈmɪt", "daran": "daˈʁan", "davon": "daˈfɔn", "dafür": "daˈfyːʁ", "sogar": "zoˈɡaːʁ", "also": "ˈalzo",
+    "direkt": "diˈʁɛkt", "hallo": "haˈloː", "Familie": "faˈmiːli̯ə", "Monat": "ˈmoːnat", "vor": "ˈfoːʁ",
+    "er": "ˈeːʁ", "der, die, das": "deːʁ, diː, das", "mir, mich": "miːʁ, mɪç", "dich, dir": "dɪç, diːʁ",
+    "zum, zur": "tsʊm, tsuːʁ", "am, ans": "am, ans", "ihn, ihm": "iːn, iːm", "Großvater": "ˈɡʁoːsˌfaːtɐ",
+    "Seekarte": "ˈzeːˌkaʁtə", "Heuboden": "ˈhɔʏˌboːdən", "Wächterin": "ˈvɛçtəʁɪn", "Kriegerin": "ˈkʁiːɡəʁɪn",
+    "Magierin": "ˈmaːɡi̯əʁɪn",
+}
+
+
+def lookup_table(tokens, texts):
+    """Ranks for `tokens` and IPA for `texts`, from the cache; fetches what's missing."""
+    table = {"freq": {}, "ipa": {}}
+    if os.path.exists(LOOKUP):
+        with open(LOOKUP, encoding="utf-8") as f:
+            table.update(json.load(f))
+    table["_source"] = FREQ_SOURCE
+    need_freq = sorted(t for t in tokens if t not in table["freq"])
+    if need_freq:
+        print("fetching word frequencies for %d words" % len(need_freq))
+        ranks = {}
+        with urllib.request.urlopen(FREQ_URL) as r:
+            for n, line in enumerate(r.read().decode("utf-8").splitlines(), 1):
+                ranks.setdefault(line.split(" ")[0], n)
+        for t in need_freq:
+            table["freq"][t] = ranks.get(t, 0)
+    need_ipa = sorted(t for t in texts if t not in table["ipa"])
+    if need_ipa:
+        assert shutil.which("espeak-ng"), "espeak-ng is needed for new words' pronunciation (apt install espeak-ng)"
+        print("pronouncing %d words with espeak-ng" % len(need_ipa))
+        for t in need_ipa:
+            raw = subprocess.run(["espeak-ng", "-v", "de", "-q", "--ipa", t.replace(",", "")], capture_output=True,
+                                 text=True, check=True).stdout
+            table["ipa"][t] = " ".join(raw.split())
+    table["freq"] = dict(sorted(table["freq"].items()))
+    table["ipa"] = dict(sorted(table["ipa"].items()))
+    with open(LOOKUP, "w", encoding="utf-8") as f:
+        json.dump(table, f, indent=0, ensure_ascii=False)
+        f.write("\n")
+    return table
+
+
+def add_freq_and_ipa(entries):
+    """Every entry gets freq (best rank of its forms; a phrase takes its rarest word) and ipa (and ipa_f)."""
+    def toks(text):
+        return [t.lower() for t in re.findall(r"[A-Za-zÄÖÜäöüß]+", text)]
+    tokens, texts = set(), set()
+    for e in entries:
+        tokens.update(toks(e["de"]))
+        tokens.update(e.get("forms", []))
+        for k in ("de", "de_f"):
+            if k in e:
+                texts.add(e[k])
+    table = lookup_table(tokens, texts)
+    rank = lambda t: table["freq"].get(t, 0) or 10 ** 6
+    for e in entries:
+        words = toks(e["de"])
+        if len(words) > 1 and len(e["de"].split()) > 1 and "," not in e["de"]:
+            best = max(rank(t) for t in words)               # "rotes Glas": as common as its rarer word
+        else:
+            best = min([rank(t) for t in words + e.get("forms", [])])
+        e["freq"] = best if best < 10 ** 6 else 0
+        e["ipa"] = IPA_FIX.get(e["de"]) or tidy_ipa(table["ipa"][e["de"]])
+        if "de_f" in e:
+            e["ipa_f"] = IPA_FIX.get(e["de_f"]) or tidy_ipa(table["ipa"][e["de_f"]])
+        assert "?" not in e["ipa"] + e.get("ipa_f", ""), "espeak-ng could not say %s: add it to IPA_FIX" % e["de"]
+
+
 def line_tokens(de):
     """The words of a German line, lower case, with {a|b} choices opened up and {name} left out."""
     de = re.sub(r"\{([^{}|]*)\|([^{}|]*)\}", r"\1 \2", de).replace("{name}", " ")
@@ -682,10 +811,12 @@ if __name__ == "__main__":
         known.update(e["forms"])
     missing = sorted({t for _, de, _, _ in LINES for t in line_tokens(de)} - known)
     assert not missing, "words in the German lines with no entry: %s" % " ".join(missing)
+    add_freq_and_ipa(WORDS + lexicon)
     out = {
         "words": WORDS,
         "lexicon": lexicon,
         "names": sorted(NAMES),
+        "source": FREQ_SOURCE,
         "lines": [{"en": en, "de": de, "cefr": cefr, "at": at} for en, de, cefr, at in LINES],
         "ui": UI,
     }

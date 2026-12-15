@@ -10,7 +10,8 @@ fights and come back slowly (or at once, at the inn or with a healer). No premiu
 
 **Learn German as you play:** a reader mode weaves German into the story a little at a time, starting from the level
 you choose (A1 by default). Every German word is coloured by how well you know it (known green, learning orange, new
-purple); click one to look it up and mark it, and the Journal keeps a word list. Make your hero with a choice of
+purple), starting from how common it is; click one for its meaning, gender and pronunciation, right-click to change
+its colour, and the Journal keeps a word list. Make your hero with a choice of
 build, hairstyle, hair colour, beard and skin.
 
 - Design: [docs/DESIGN.md](docs/DESIGN.md)
@@ -77,6 +78,7 @@ exit has a way back and that every screen can be reached.
 | `scripts/world/` | Exploring: `world` (one side-on screen: click-to-move, exits and doors, talking, roaming foes, health regen), `screen_actor` (a figure with its name label and quest marker), `world_hud` (the bottom bar), `story_panel` (dialogue), `world_map_view` (M: every screen) |
 | `scripts/ui/` | Screens built in code: `main_menu`, `journal` (quest log, character, talents, equipment, abilities), `battle`, `character_sheet` (T: stats, character, `talent_tree_view`), plus `ui_kit` (theme, fonts, widgets), `ink` (the ink-drawing kit), `scenery` (backdrops and screen paintings from `assets/art/backdrops.json` and `scenes.json`), `art_figure` (battle figures rigged from the SVG parts in `assets/art/figures.json`) and `skill_icon` |
 | `assets/fonts/` | Cinzel and Alegreya (SIL Open Font License, licences included) |
+| `tools/german_lookup.json` | German word frequency ranks (from FrequencyWords by Hermit Dave, CC BY-SA 4.0) and espeak-ng pronunciations for the reader's words |
 | `assets/art/` | `figures.json`: every figure part (SVG), the rigs and the recolour palette (`tools/make_art.py`); `backdrops.json`: the battle backdrops (`tools/make_backdrops.py`); `scenes.json`: the screen paintings (`tools/make_scenes.py`) |
 | `assets/sfx/` | Sound effects, synthesized from scratch by `tools/make_sounds.py` (played by `scripts/ui/sfx.gd`) |
 | `tools/` | `build_world.py`, which writes `data/maps.json`; `make_scenes.py`, which paints the screens (`art/scenes/`); `make_sounds.py`, which writes `assets/sfx/*.wav`; `make_art.py`, `make_backdrops.py` and `make_icons.py`, which write the figure parts (`art/figures/`), the battle backdrops (`art/backdrops/`) and the skill icons (`art/icons/`) and bundle them; `make_style_test.py`, which writes the art style test |

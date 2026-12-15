@@ -359,6 +359,8 @@ func _build_abilities() -> Control:
 # --------------------------------------------------------------------------- Words (German reader)
 
 var _word_filter := ""   # "" all, or a Deutsch status
+var _word_lists: Array = []   # [RichTextLabel, keys] per column, redrawn in place after a right-click
+var _word_legend: RichTextLabel
 
 
 func _build_words() -> Control:
@@ -375,19 +377,12 @@ func _build_words() -> Control:
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(info)
 	info.add_child(UiKit.label("Words met: %d" % met.size(), 18, UiKit.ACCENT))
-	var counts := Deutsch.counts(c)
-	var legend := RichTextLabel.new()
-	legend.bbcode_enabled = true
-	legend.fit_content = true
-	legend.add_theme_font_size_override("normal_font_size", 16)
-	var parts: Array = []
-	for s: String in Deutsch.STATUSES:
-		parts.append("[color=%s]● %s %d[/color]" % [Deutsch.STATUS_COLORS[s], Deutsch.STATUS_NAMES[s], counts[s]])
-	legend.text = "     ".join(parts)
-	if Deutsch.by_gender(c):
-		legend.text += "\n[font_size=14][color=%s]der[/color] masculine · [color=%s]die[/color] feminine · [color=%s]das[/color] neuter · [color=%s]die[/color] plural · [color=%s]little words[/color][/font_size]" % [
-			Deutsch.GENDER_COLORS["m"], Deutsch.GENDER_COLORS["f"], Deutsch.GENDER_COLORS["n"], Deutsch.GENDER_COLORS["pl"], Deutsch.GENDER_COLORS[""]]
-	info.add_child(legend)
+	_word_legend = RichTextLabel.new()
+	_word_legend.bbcode_enabled = true
+	_word_legend.fit_content = true
+	_word_legend.add_theme_font_size_override("normal_font_size", 16)
+	info.add_child(_word_legend)
+	_word_lists = []
 	var filters := UiKit.hbox(6)
 	info.add_child(filters)
 	for f: Array in [["", "All"], ["known", "Known"], ["learning", "Learning"], ["new", "New"]]:
@@ -397,33 +392,61 @@ func _build_words() -> Control:
 		if f[0] != "":
 			b.add_theme_color_override("font_color", Color(Deutsch.STATUS_COLORS[f[0]]).lightened(0.45))
 		filters.add_child(b)
-	info.add_child(UiKit.wrap_label("Click a word to mark it known, learning or new. Words you've met often turn known by themselves; marking one by hand always wins. Learn each noun with its der, die or das.", 13, UiKit.MUTED))
+	info.add_child(UiKit.wrap_label("Click a word for its meaning, gender and pronunciation; right-click to change its colour. Words start by how common they are, and turn known as you meet them; your own choice always wins.", 13, UiKit.MUTED))
+	_draw_word_legend()
 	if met.is_empty():
 		v.add_child(UiKit.wrap_label("No German words yet. Turn the reader on above, then talk to someone." if not Deutsch.is_on(c) else "No German words yet: talk to someone.", 15))
 		return v
 	if _word_filter != "":
 		met = met.filter(func(k): return Deutsch.status(c, index[k]) == _word_filter)
 	met.sort_custom(func(a, b): return String(index[a]["de"]).to_lower() < String(index[b]["de"]).to_lower())
-	var lines: Array = []
-	for k in met:
-		var e: Dictionary = index[k]
-		var extra := ("  (one: %s)" % e["sg"]) if e.has("sg") else ""
-		lines.append("%s  —  %s%s  [color=%s]×%d[/color]" % [Deutsch.word_bb(c, e, Deutsch.with_article(c, e)), e["gloss"], extra,
-			Deutsch.GLOSS_COLOR, int(c.de_seen[k])])
-	if lines.is_empty():
+	if met.is_empty():
 		v.add_child(UiKit.wrap_label("No words here yet.", 15))
 		return v
 	var cols := UiKit.hbox(24)
 	v.add_child(cols)
-	var per := ceili(lines.size() / 3.0)
+	var per := ceili(met.size() / 3.0)
 	for i in 3:
 		var list := RichTextLabel.new()
 		list.bbcode_enabled = true
 		list.fit_content = true
 		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		list.add_theme_font_size_override("normal_font_size", 15)
-		list.text = "\n".join(lines.slice(i * per, (i + 1) * per))
-		WordCard.attach(list, c, func(): refresh.call_deferred())
+		WordCard.attach(list, c, _on_word_changed)
 		cols.add_child(list)
+		_word_lists.append([list, met.slice(i * per, (i + 1) * per)])
+	_draw_word_lists()
 	return v
+
+
+func _draw_word_legend() -> void:
+	var counts := Deutsch.counts(c)
+	var parts: Array = []
+	for s: String in Deutsch.STATUSES:
+		parts.append("[color=%s]● %s %d[/color]" % [Deutsch.STATUS_COLORS[s], Deutsch.STATUS_NAMES[s], counts[s]])
+	_word_legend.text = "     ".join(parts)
+	if Deutsch.by_gender(c):
+		_word_legend.text += "\n[font_size=14][color=%s]der[/color] masculine · [color=%s]die[/color] feminine · [color=%s]das[/color] neuter · [color=%s]die[/color] plural · [color=%s]little words[/color][/font_size]" % [
+			Deutsch.GENDER_COLORS["m"], Deutsch.GENDER_COLORS["f"], Deutsch.GENDER_COLORS["n"], Deutsch.GENDER_COLORS["pl"], Deutsch.GENDER_COLORS[""]]
+
+
+func _draw_word_lists() -> void:
+	var index := Deutsch.word_index()
+	for col: Array in _word_lists:
+		var lines: Array = []
+		for k in col[1]:
+			var e: Dictionary = index[k]
+			var extra := ("  (one: %s)" % e["sg"]) if e.has("sg") else ""
+			lines.append("%s  —  %s%s  [color=%s]×%d[/color]" % [Deutsch.word_bb(c, e, Deutsch.with_article(c, e)), e["gloss"], extra,
+				Deutsch.GLOSS_COLOR, int(c.de_seen[k])])
+		(col[0] as RichTextLabel).text = "\n".join(lines)
+
+
+## After a word's status changes: redraw in place (so right-clicks can keep cycling), or rebuild under a filter.
+func _on_word_changed() -> void:
+	if _word_filter != "":
+		refresh.call_deferred()
+		return
+	_draw_word_legend()
+	_draw_word_lists()
 
