@@ -316,3 +316,16 @@ func test_story_playable_in_world() -> void:
 				c.advance_quest(qid)
 	check(c.objectives().is_empty(), "story did not finish (stuck at %s)" % str(c.objectives().slice(0, 1)))
 	check_eq(c.quests_done.size(), db.quests.size(), "quests completed")
+
+
+## Every game script parses: a script with an error only breaks once its screen opens, so check them all here.
+func test_every_script_compiles() -> void:
+	var dirs := ["res://scripts"]
+	while not dirs.is_empty():
+		var dir: String = dirs.pop_back()
+		for sub in DirAccess.get_directories_at(dir):
+			dirs.append(dir.path_join(sub))
+		for f in DirAccess.get_files_at(dir):
+			if f.ends_with(".gd"):
+				var s: GDScript = load(dir.path_join(f))
+				check(s != null and s.can_instantiate(), "script compiles: %s" % dir.path_join(f))

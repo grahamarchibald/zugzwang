@@ -78,7 +78,7 @@ func show_word(e: Dictionary, at: Vector2i) -> void:
 	if Deutsch.female(c) and e.has("de_f"):
 		g = "f"
 	if Deutsch.GENDER_NAMES.has(g):
-		var art := "die" if g == "pl" else Deutsch.ARTICLES[g]
+		var art: String = "die" if g == "pl" else Deutsch.ARTICLES[g]
 		_box.add_child(UiKit.label("%s  ·  %s" % [Deutsch.GENDER_NAMES[g], art], 15, Color(Deutsch.GENDER_COLORS[g])))
 	var say := UiKit.hbox(10)
 	_box.add_child(say)
