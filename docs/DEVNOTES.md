@@ -189,3 +189,24 @@ One entry per update, oldest first. Pictures are from the build at that update (
 - **Right-click** a word to cycle its colour: green → orange → purple → green. Works in dialogue and the Words tab.
 
 <img src="devnotes/22_card.jpg" width="360"> <img src="devnotes/22_line.jpg" width="360">
+
+## 0.23 · Specialisations, German in battle, music
+- **Specialisations.** After Two-Knife Jörg, Benet's quest **The Second Piece** (level 5) lays out three pieces of
+  kit for your class. The one you take makes you a specialist:
+  - **Warrior**: Shieldwall (round shield), Berserker (bearded axe), Hunter (hunting bow).
+  - **Paladin**: ★ Donar's Hammer (thunder warhammer), Hospitaller (Saint Wendel's reliquary), Sun-priest (Sunna's censer).
+  - **Mage**: Root-witch (mandrake root), Hearthfire (ember brazier), ★ Holle's Frost (Frau Holle's snow-glass).
+- Each gives its **signature ability** at once, a second at level 7 and a **capstone** at 9, a **mastery** that grows
+  every level, and three **pick-one-of-three rows** (levels 6, 8, 10) that you can change any time. The Character
+  screen (T) shows them under the class tree. The new weapons and charms have their own art.
+- **German in battle.** With the reader on, skills, enemies and conditions have one German name each, everywhere
+  (Wuchtschlag, Kobold-Stollenboss, Frostnova), and the battle log is German you can click, counted once per fight.
+- **Übung.** A five-question practice quiz: from the victory screen ("words from this fight") or the Journal's Words
+  tab. Right answers count as extra sightings; missed words go back to orange.
+- **Music and ambience.** Generated tunes for the title, the abbey, Mühlbach, the fields and woods, the wild coast,
+  the mine, battles and bosses, with surf and gulls on the quay, wind, birds, dripping caves and the inn's fire.
+  Volume sliders on the main menu (Sound) and in the Journal's new Sound tab.
+- Fixed: the main menu now names Chapter 1 correctly (Lights on the Rocks).
+
+<img src="devnotes/23_specs.jpg" width="360"> <img src="devnotes/23_spec_sheet.jpg" width="360"> <img src="devnotes/23_battle_de.jpg" width="360">
+<img src="devnotes/23_victory.jpg" width="360"> <img src="devnotes/23_uebung.jpg" width="360"> <img src="devnotes/23_sound.jpg" width="360">

@@ -130,6 +130,13 @@ func _run() -> void:
 	await _frames(3)
 	world._journal._tabs.current_tab = 5
 	await _shot("06b_journal_words")
+	var quiz := Uebung.open(world._journal, c)
+	await _frames(4)
+	quiz._answer(int(quiz._round[0]["answer"]), [])
+	await _shot("06d_uebung")
+	quiz.hide()
+	world._journal._tabs.current_tab = 6
+	await _shot("06c_journal_sound")
 	var names := ["06_journal_quests", "07_journal_character", "08_journal_talents", "09_journal_equipment", "10_journal_abilities"]
 	for i in names.size():
 		world._journal._tabs.current_tab = i

@@ -26,6 +26,7 @@ func _ready() -> void:
 	theme = UiKit.make_theme()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(Scenery.new("menu"))
+	Music.play("title", "surf", 0.45)
 
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -40,7 +41,7 @@ func _ready() -> void:
 	title.add_theme_color_override("font_outline_color", Color("#2e2318"))
 	title.add_theme_constant_override("outline_size", 10)
 	_title_box.add_child(title)
-	var sub := UiKit.label("Chapter I · Ash and Harvest", 22, Color("#f8ecd0"))
+	var sub := UiKit.label("Chapter I · Lights on the Rocks", 22, Color("#f8ecd0"))
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.add_theme_color_override("font_outline_color", Color("#2e2318"))
 	sub.add_theme_constant_override("outline_size", 6)
@@ -59,6 +60,10 @@ func _ready() -> void:
 			label_text = "Continue — %s, Lv %d %s" % [existing.char_name, existing.level, existing.class_def().get("name", "")]
 		_menu_box.add_child(UiKit.button(label_text, func(): Game.continue_game(), 360))
 	_menu_box.add_child(UiKit.button("New Game", _show_new_game, 360))
+	var sound := SoundSettings.new()
+	sound.visible = false
+	_menu_box.add_child(UiKit.button("Sound", func(): sound.visible = not sound.visible, 360))
+	_menu_box.add_child(sound)
 	_menu_box.add_child(UiKit.button("Quit", func(): get_tree().quit(), 360))
 
 	_new_panel = UiKit.framed_panel(14)

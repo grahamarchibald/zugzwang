@@ -4,10 +4,10 @@
 | Version | Scope |
 |---|---|
 | **V1** | 1v1 PvE battles. Warrior / Paladin / Mage with core kits (levels 1–9), class talent trees, stats, equipment, loot, Chapter 1 story (3 zones, 15 quests, 2 branches, choices with flags), a side-on click-to-walk world (19 painted screens, NPCs, roaming foes, health that recovers over time), painted look, paper-doll characters, save/load. Level cap 10. |
-| **V2** | **Specializations at level 10**, spec talent trees, level cap raised toward 30, shop (credits), random bonus stats on rares, Chapter 2 story, real sprite art for the paper doll, action-bar loadout (pick 8 actives). |
+| **V2** | Specialisations (built early, in 0.23: from level 5, after Two-Knife Jörg), level cap raised toward 30, shop (credits), random bonus stats on rares, Chapter 2 story, real sprite art for the paper doll, action-bar loadout (pick 8 actives). |
 | **V3** | Local co-op on one screen: 2 players vs 1–3 enemies, targeting UI, ally-target skills (heals, Blessings), taunt. Chapter 2. |
 | **V4** | Online co-op (Godot high-level multiplayer; the host runs the seeded engine and clients send actions). Chapter 3, levels 20–30. |
-| Later | Painted art and animation to replace the code-drawn shapes, music and recorded sound, more classes (e.g. Rogue, Priest, Hunter, Warlock archetypes), dual-spec, crafting. |
+| Later | Painted art and animation to replace the code-drawn shapes, recorded music and sound (generated loops are in, 0.23), more classes (e.g. Rogue, Priest, Hunter, Warlock archetypes), dual-spec, crafting. |
 
 ---
 
@@ -16,9 +16,9 @@ Chosen after a look over the whole game (0.22):
 
 | Tier | Work | Why |
 |---|---|---|
-| **S** | **Specialisations after Two-Knife Jörg**: the nine specs below, each with a pick-1-of-3 spec talent tree | The biggest gameplay step; the Ret Paladin and Frost Mage fantasies arrive here |
-| **S** | **German in combat**: skill names, enemy moves and the battle log join the reader; consistent German names on screen; an *Übung* (practice) quiz that recycles words you're learning | Battles are most of the playtime and were English-only |
-| S (alongside) | **Music and ambience**: a generated loop per area, battle and boss, plus surf and gulls | Cheap, and the game is silent between sound effects |
+| **S** ✅ | **Specialisations after Two-Knife Jörg**: the nine specs below, each with a pick-1-of-3 spec talent tree | **Built in 0.23** |
+| **S** ✅ | **German in combat**: skill names, enemy moves and the battle log join the reader; consistent German names on screen; an *Übung* (practice) quiz that recycles words you're learning | **Built in 0.23** |
+| S (alongside) ✅ | **Music and ambience**: a generated loop per area, battle and boss, plus surf and gulls | **Built in 0.23** |
 | A | **Shop and loot**: smith and market in Mühlbach (German prices and haggling), rares with bonus stats, a few effect epics | Credits pile up with nothing to buy |
 | A | **Difficulty**: Story / Normal / Hard, smarter enemy AI, tune Normal to about 75–90% wins | Fights win about 100% of the time in the simulation |
 
@@ -36,7 +36,7 @@ quick 1v1 duels (build variety, gear that changes your action bar, duelling riva
 4. **Loot that changes how you play.** Item level, random bonus stats on rares, epics with effects, boss set bonuses,
    transmog, and a shop for credits.
 5. **Build identity.** Talent choice rows (pick 1 of 3), stat thresholds that make hybrid builds real, and saved builds.
-6. **Specializations at level 10** (designed below).
+6. **Specialisations** from level 5 (built in 0.23; see below).
 7. **Dungeons.** 3–5 fights in a row with HP and mana carried over, bosses with adds, phases and enrage timers. Needs
    1-vs-several battles, which also prepares co-op.
 8. **The Duel Hall.** A ladder of NPC duelists who use the player classes with real builds, weekly modifiers, class trials
@@ -76,20 +76,24 @@ once classes have procs, defensives and specs).
 
 ---
 
-## Specializations (V2): the second piece of kit
+## Specialisations: the second piece of kit (built in 0.23)
 
-### How they work
+### How they work (as built)
 - After the class choice in the armoury, a **second piece of kit** chooses the specialisation: three per class, each
-  leaning on one of the four traits (Iron, Salt, Flame, Tide). Proposed moment: after Two-Knife Jörg (about level 5),
-  so you have played your class for a while first. It could also open that spec's talent tree.
+  leaning on one of the four traits (Iron, Salt, Flame, Tide). It comes from the quest **The Second Piece** (Benet,
+  level 5, after Two-Knife Jörg): Benet lays out your class's three pieces and you take one. Specs are data
+  (`data/specs.json`, written by `tools/build_specs.py`).
 - A spec gives you:
-  1. the kit piece and a **signature ability** at once,
-  2. a **mastery**: a passive that grows with level,
-  3. a **spec talent tree** (about 10 nodes, 4 tiers),
-  4. further spec abilities as you level, and a **capstone** at the level cap.
-- The class's core kit stays. Specs add to it and change some of it.
+  1. the kit piece (equipped at once) and its **signature ability** at once,
+  2. a **mastery**: a passive that grows by a step with each level from 5,
+  3. a second spec ability at **level 7** and a **capstone** at **level 9**,
+  4. **three pick-one-of-three rows** at levels **6, 8 and 10** (free, and changeable any time out of combat); some
+     options teach a further skill (Volley, Frozen Orb, Glacial Spike...).
+- The class's core kit and class tree stay. Specs add to them. Change spec by starting a new hero for now.
 - Two of them are made to suit a player who loves Retribution Paladins and Frost Mages: **Donar's Hammer** and
   **Holle's Frost** (marked ★).
+- Balance (simulator, gear from drops, first option of each row): every spec wins every Chapter 1 fight; Donar's
+  Hammer is the fastest, the Hospitaller the slowest but safest. The Difficulty work (A tier) will tighten this.
 
 ### Warrior (sword)
 | Spec | Kit piece | Trait | Fantasy | Signature | Mastery | Later |
@@ -112,11 +116,30 @@ once classes have procs, defensives and specs).
 | **Hearthfire** | Ember brazier | Flame | Burst fire and burning | **Pyroblast**: wind-up nuke | Burn damage and crit damage | Ignite (crits spread burns), Living Ember, Combustion, capstone **Phoenix Flame** |
 | ★ **Holle's Frost** | Frau Holle's snow-glass | Tide | Frost Mage: Chill, Freeze, Shatter, safety | **Frost Nova**: Freeze the enemy | Shatter: bonus damage to Chilled and Frozen targets | Ice Lance, Frozen Orb, Glacial Spike, Icy Veins (faster casts), capstone **Absolute Zero** |
 
-### Engine work specs need
-- `spec_id` on `CharacterData`; `specs.json` (signature, mastery formula, unlock levels); spec trees in `talents.json`.
-- New modifier and effect types: `heal_reduction`, `buff_strip`, `interrupt_lock`, `ally_or_enemy` targeting,
-  mastery scaling (`per_level`), dual-wield (an off-hand weapon adds a 50% follow-up hit to Strike).
-- An action-bar loadout limit (8) once kits grow past what fits on screen.
+### As built: abilities and rows
+The tables above are the design. What the game has (`data/specs.json`; numbers there):
+
+| Spec | Mastery | Abilities (level) | Row 6 | Row 8 | Row 10 |
+|---|---|---|---|---|---|
+| Shieldwall | Bulwark | Shield Bash (5), Last Stand (7), Unbroken (9) | Iron Rim / Quick Bash / Stout Heart | Vengeance / Hold the Line / Bracing | Last Bastion / Wall of Iron / Grudge |
+| Berserker | Frenzy | Bloodrage (5), Rampage (7), Berserkergang (9) | Deep Cuts / Hot Blood / Keen Edge | Endless Rampage / Savagery / Wolf-coat | Executioner / Bloodthirst / Red Mist |
+| Hunter | First Strike | Aimed Shot (5), Snare Trap (7), Freischütz (9) | Volley / Steady Aim / Fletcher | Good Dog / Ambush / Quick Draw | Silver Bolt / Hunter's Eye / Trapper |
+| Donar's Hammer | Stormcaller | Thunder Verdict (5), Wings of Thunder (7), Donnerkeil (9) | Storm Strike / Heavy Verdict / Zeal | Final Reckoning / Long Wings / Divine Purpose | Thunderhead / Hammer-arm / Eye of the Storm |
+| Hospitaller | Mercy | Holy Shock (5), Lay on Hands (7), Dawnlight (9) | Cleanse / Bright Shock / Devout | Blessed Ward / Deep Mending / Shield-bearer | First Light / Spring of Grace / Martyr |
+| Sun-priest | Midsummer | Smite (5), Searing Light (7), Sunna's Wrath (9) | Penance / Hallowed Smite / Choir | Sunbeam / Long Summer / Brightness | Sunna's Fury / Purging Fire / Halo |
+| Root-witch | Wild Growth | Binding Roots (5), Nettle Sting (7), Wildwood (9) | Thornskin / Deep Roots / Sharper Sting | Bark Skin / Mandrake Scream / Moss-bed | Old Growth / Sap / Heart of Oak |
+| Hearthfire | Kindling | Pyroblast (5), Combustion (7), Phoenix Flame (9) | Ignite / Hot Hands / Scorch | Living Ember / Long Burn / Greater Pyroblast | Rebirth / Inferno / Heat Shimmer |
+| Holle's Frost | Shatter | Frost Nova (5), Ice Lance (7), Absolute Zero (9) | Frozen Orb / Long Winter / Bitter Cold | Glacial Spike / Icy Veins / Splintering Lance | Deep Freeze / Shatterpoint / Snowfall |
+
+### Engine work for specs (done)
+- `spec_id` and `spec_picks` on `CharacterData` (save version 8); `data/specs.json` merged into the game's tables
+  (skills, statuses and items of the specs), mastery `per_level` scaling.
+- New modifiers: block strength, low-HP damage and healing, opening-hit damage, initiative, damage-over-time strength
+  and length, crit damage, Shatter, lifesteal. New effect fields: `when` (by your HP), self-damage, unblockable,
+  always-crit, crit against a status, bonus against statuses; statuses that reflect damage or add crit.
+- Two-handed weapons (the axe, bow and warhammer take the off-hand too).
+- Still open: `heal_reduction`, `buff_strip`, `ally_or_enemy` targeting (co-op), dual-wield, and an action-bar
+  loadout limit (8) once kits grow past what fits on screen (the worst case now is 17 buttons, which still fit).
 
 ## Co-op notes (V3+)
 - The engine already stores teams as arrays and orders turns per round; it needs target selection in the UI and AI target

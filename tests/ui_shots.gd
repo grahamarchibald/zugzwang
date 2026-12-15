@@ -56,6 +56,14 @@ func _run() -> void:
 			if c.can_learn_talent(t["id"])["ok"]:
 				c.learn_talent(t["id"])
 				break
+	var spec_id := OS.get_environment("SHOT_SPEC")   # e.g. donar: level 10, that spec, its kit and the first two rows
+	if spec_id != "" and c.choose_spec(spec_id):
+		c.level = 10
+		c.auto_allocate()
+		c.add_item(c.spec_def()["kit"])
+		c.equip(c.spec_def()["kit"])
+		for r in c.spec_rows().slice(0, 2):
+			c.pick_spec_option(r["level"], r["options"][0]["id"])
 	game.character = c
 	c.map_id = "mb_square"
 	c.map_pos = Vector2(600, 730)

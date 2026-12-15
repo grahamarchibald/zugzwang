@@ -34,7 +34,7 @@ func _ready() -> void:
 	_tabs = TabContainer.new()
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(_tabs)
-	for tab_name in ["Quests", "Character", "Talents", "Equipment", "Abilities", "Words"]:
+	for tab_name in ["Quests", "Character", "Talents", "Equipment", "Abilities", "Words", "Sound"]:
 		var scroll := ScrollContainer.new()
 		scroll.name = tab_name
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -57,6 +57,7 @@ func refresh() -> void:
 	_fill_tab("Equipment", _build_equipment())
 	_fill_tab("Abilities", _build_abilities())
 	_fill_tab("Words", _build_words())
+	_fill_tab("Sound", _build_sound())
 	var stat_pts := c.stat_points_unspent()
 	var tal_pts := c.talent_points_unspent()
 	_tabs.set_tab_title(1, "Character (%d)" % stat_pts if stat_pts > 0 else "Character")
@@ -366,6 +367,17 @@ func _build_abilities() -> Control:
 var _word_filter := ""   # "" all, or a Deutsch status
 var _word_lists: Array = []   # [RichTextLabel, keys] per column, redrawn in place after a right-click
 var _word_legend: RichTextLabel
+
+
+func _build_sound() -> Control:
+	var v := UiKit.vbox(12)
+	v.add_child(UiKit.label("Sound", 22, UiKit.ACCENT))
+	var s := SoundSettings.new()
+	s.custom_minimum_size.x = 420
+	s.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	v.add_child(s)
+	v.add_child(UiKit.wrap_label("Each area has its own tune and sounds: surf and gulls on the quay and the cliffs, birds in the fields and woods, the fire in the Tatzelwurm, dripping water underground. Fights have their own music, and bosses louder.", 13, UiKit.MUTED))
+	return v
 
 
 func _build_words() -> Control:

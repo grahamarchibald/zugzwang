@@ -60,7 +60,9 @@ func _show_question() -> void:
 	_title()
 	if _round.is_empty():
 		_box.add_child(UiKit.wrap_label("Meet some German words first: they appear in the story and in battle once German reader mode is on.", 16, UiKit.TEXT))
-		_box.add_child(UiKit.button(Deutsch.ui(c, "Done"), hide, 140))
+		var db := UiKit.button(Deutsch.ui(c, "Done"), hide, 140)
+		db.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		_box.add_child(db)
 		_center()
 		return
 	var q: Dictionary = _round[_at]
@@ -114,7 +116,9 @@ func _answer(i: int, buttons: Array) -> void:
 		18, UiKit.GOOD if right else UiKit.BAD)
 	_box.add_child(fb)
 	var last := _at + 1 >= _round.size()
-	_box.add_child(UiKit.button(Deutsch.ui(c, "Done") if last else Deutsch.ui(c, "Next word"), _next, 160))
+	var nb := UiKit.button(Deutsch.ui(c, "Done") if last else Deutsch.ui(c, "Next word"), _next, 180)
+	nb.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_box.add_child(nb)
 	_center()
 
 

@@ -140,8 +140,29 @@ Triggers: `hit` (one of your skills dealt direct damage; filter with `from` skil
 | Mage | **Heating Up** (4) | Fireball hits, 15% (always on a crit) | Fire Blast off cooldown and free |
 | Mage | **Clearcasting** (8) | Your spells hit, 12% | Arcane Missiles off cooldown and free |
 
-**Specializations** (Arms/Fury/Protection, Holy/Protection/Retribution, Fire/Frost/Arcane) unlock at level 10 and are
-described in [ROADMAP.md](ROADMAP.md).
+### Specialisations (from level 5)
+After Two-Knife Jörg, the quest **The Second Piece** (Benet, level 5) offers three pieces of kit for your class; the
+one you take is your **specialisation** (`data/specs.json`, written by `tools/build_specs.py`; the full list and the
+design are in [ROADMAP.md](ROADMAP.md)).
+
+| Class | Specs (kit piece) |
+|---|---|
+| Warrior | **Shieldwall** (round shield), **Berserker** (bearded axe, two-handed), **Hunter** (hunting bow, two-handed) |
+| Paladin | **Donar's Hammer** (warhammer, two-handed), **Hospitaller** (Saint Wendel's reliquary, trinket), **Sun-priest** (Sunna's censer) |
+| Mage | **Root-witch** (mandrake root), **Hearthfire** (ember brazier), **Holle's Frost** (Frau Holle's snow-glass) |
+
+- **What a spec gives**: its kit piece (equipped at once; only that spec can wear it), the **signature ability** at
+  once, a second ability at level 7 and a **capstone** at level 9, and a **mastery** passive worth `value +
+  per_level × (level − 5)`.
+- **Spec rows**: at levels 6, 8 and 10 pick one of three options (free, and changeable any time out of combat; the
+  Character screen (T) shows them as a strip of icons under the class tree, the Journal's Talents tab as cards).
+  Options are modifiers, and some teach a skill.
+- **New engine pieces**: modifiers `block_strength, low_hp_damage, low_hp_heal, opening_damage_pct, initiative,
+  dot_pct, dot_turns, crit_damage, shatter_pct, lifesteal`; effect fields `when` ({self_hp_below | self_hp_at_least}),
+  `self_damage`, `unblockable`, `always_crit`, `crit_bonus`, `crit_if_target_status` (one or a list), `bonus_vs`
+  ({statuses, pct}); status kinds `reflect` and `crit_mod`, and a `lifesteal` field on statuses. Two-handed weapons
+  (`two_handed`) take the off-hand slot too. Skills can carry `ai` hints (`hp_below`, `hp_above`, `self_missing`,
+  `target_missing`, `self_debuffed`) that the AutoPilot (balance simulator) follows.
 
 ## 6. Talents
 - **1 talent point per level from level 2.**
@@ -368,6 +389,19 @@ The game can work like a graded reader: German words, then whole lines, come int
 - **Where**: dialogue, battle intros, choices, quest names and summaries, the objective in the HUD, screen names and
   exit signs. The Journal's **Words** tab lists every word met, with its article, meaning and how often it was seen,
   counts known / learning / new, filters by status, and opens the same card on click.
+- **In battle** (0.23): skill, enemy and condition names have **one German name** each, used everywhere they appear
+  (action bar, Spellbook, the Journal, nameplates, the enemy's next move, map foes, battle intros): "Heavy Blow" is
+  always *Wuchtschlag*. They are case-sensitive words in `german.json` (`cs`), so ordinary English ("a heavy blow")
+  is left alone. Each name arrives at its CEFR level like any word. The **battle log** is woven and clickable too
+  ("Runde 3", "trifft", "Schaden", "kritisch", "geblockt"), and counts each word **once per fight**, so a long fight
+  does not flood the counts. Buttons and labels follow (Du bist dran, Als Nächstes, Fliehen, Sieg, Weiter). Skill
+  tooltips show the German name with the English after it.
+- **Übung (practice)**: a five-question quiz: a German word with its article (in its colour, with IPA and Hear it)
+  and four English meanings. It draws first on the words of the last fight (the victory screen's **Übung: words from
+  this fight**), otherwise on words still being learned, fewest sightings first (the Words tab's **Übung** button).
+  A right answer counts as three sightings; a miss sends the word back to learning (a common word that started known
+  is marked learning). Colours set by hand are never changed. Logic in `Deutsch.practice_round` / `practice_answer`,
+  the panel in `scripts/ui/uebung.gd`.
 
 ## 14. Character creation
 Name, build (masculine or feminine face), hairstyle (short, cropped, long, ponytail, braid, two braids, bun, curly),
@@ -375,3 +409,19 @@ hair colour (10), beard (none, stubble, short, full, moustache) and skin (7), wi
 same options (`look(...)` in `tools/build_world.py`). The figure parts are `head` / `head_f`, `hair_<style>` over the
 head, `hair_back_<style>` behind the body (a `hair_back` joint) and `beard_<style>` (a `beard` joint).
 
+## 15. Music and sound
+- **Sound effects**: synthesized by `tools/make_sounds.py` into `assets/sfx/*.wav`, played by `Sfx`. Spec skills
+  carry a `sound` (set from their icon) so a frost spell sounds like frost.
+- **Music and ambience** (`tools/make_music.py` → `assets/music/*.ogg`, played by `scripts/ui/music.gd`): all
+  generated, no third-party audio. A small seeded composer writes each tune from a mode and a chord progression
+  (melody phrases in an A A' B A form, chord tones on the strong beats), played by additive instruments (harp and lute
+  plucks, flute, pads, organ, strings, bells, frame drums). Every loop is rendered **circularly** (notes, reverb tails
+  and noise swells wrap round), so it loops without a seam.
+- **Tunes**: *title* (A aeolian), *abbey* (D dorian, organ), *town* (G mixolydian, lute and frame drum), *wilds*
+  (F lydian, harp and flute), *coast* (A dorian, strings), *mine* (E phrygian drone and bells), *battle* (D harmonic
+  minor, 132 bpm) and *boss* (C phrygian, organ, 144 bpm).
+- **Ambience**: *surf* (waves and gulls), *wind*, *drips* (caves), *birds*, *hearth* (the inn's fire). Each screen
+  picks a tune, an ambience and its loudness (`Music.MAPS`); battles play the battle or boss tune over the place's
+  ambience at half loudness. Tunes crossfade between areas and keep playing between screens of the same area.
+- **Volumes**: music, ambience and effects sliders on the main menu (Sound) and in the Journal's Sound tab, saved
+  in `user://settings.cfg` (not in the hero's save).

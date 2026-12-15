@@ -51,6 +51,7 @@ func _ready() -> void:
 		c.map_pos = Vector2(float(at[0]), float(at[1]))
 	map_id = c.map_id
 	map = db.get_map(map_id)
+	Music.for_map(map_id)
 	var fl: Array = map.get("floor", [40, 640, 1240, 790])
 	floor_rect = Rect2(float(fl[0]), float(fl[1]), float(fl[2]) - float(fl[0]), float(fl[3]) - float(fl[1]))
 

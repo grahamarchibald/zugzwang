@@ -51,6 +51,7 @@ func _ready() -> void:
 	player = Game.character.to_fighter(0, "p1")
 	enemy = Fighter.from_enemy(GameDB.get_db().get_enemy(enemy_id), 1, "e1", Game.current_enemy_level)
 	engine = BattleEngine.new([player, enemy], Game.rng.randi())
+	Music.for_battle(bool(GameDB.get_db().get_enemy(enemy_id).get("boss", false)), _battle_scene())
 	_build_ui()
 	_run_battle.call_deferred()
 

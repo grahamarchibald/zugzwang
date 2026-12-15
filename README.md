@@ -6,16 +6,21 @@ oil-painting style. **V1** is **Chapter 1: Lights on the Rocks**: you click your
 (an abbey on the cliffs, the harbour town of Mühlbach, farms, a copper mine, a wood and a lighthouse), talk to the
 people there, and fight 1v1 battles across 15 quests, with branching quests, choices that change later dialogue, and a
 boss at the end. Your gear shows on your character in the world and in battle. Health and mana carry over between
-fights and come back slowly (or at once, at the inn or with a healer). No premium currency, ever.
+fights and come back slowly (or at once, at the inn or with a healer). At level 5 a **second piece of kit** makes
+you a specialist: nine specialisations (three per class, from a shield-wall Warrior to Donar's thunder-hammer Paladin
+and Frau Holle's frost Mage), each with a signature ability, a mastery, a capstone and three pick-one-of-three rows.
+Every area has its own generated music and ambience (surf and gulls on the quay, birds in the fields). No premium
+currency, ever.
 
 **Learn German as you play:** a reader mode weaves German into the story a little at a time, starting from the level
 you choose (A1 by default). Every German word is coloured by how well you know it (known green, learning orange, new
 purple), starting from how common it is; click one for its meaning, gender and pronunciation, right-click to change
-its colour, and the Journal keeps a word list. Make your hero with a choice of
+its colour, and the Journal keeps a word list. Battles join in: skills, enemies and the battle log get one German
+name each, and an **Übung** quiz after a fight practises the words you just met. Make your hero with a choice of
 build, hairstyle, hair colour, beard and skin.
 
 - Design: [docs/DESIGN.md](docs/DESIGN.md)
-- Future plans (specializations from a second piece of kit, co-op): [docs/ROADMAP.md](docs/ROADMAP.md)
+- Specialisations, priorities and future plans (shop, difficulty, co-op): [docs/ROADMAP.md](docs/ROADMAP.md)
 - V1 build steps and status: [docs/V1_PLAN.md](docs/V1_PLAN.md)
 - Art direction, the style test and how to contribute art: [docs/ART.md](docs/ART.md)
 - What changed in each update, with pictures: [docs/DEVNOTES.md](docs/DEVNOTES.md)
@@ -24,6 +29,7 @@ build, hairstyle, hair colour, beard and skin.
 ![Choosing a path in the Abbey armoury](docs/screenshots/03b_world_armoury.jpg)
 ![Dialogue, with German woven in](docs/screenshots/04_world_dialogue.jpg)
 ![The Journal's word list](docs/screenshots/06b_journal_words.jpg)
+![Übung: a practice quiz](docs/screenshots/06d_uebung.jpg)
 ![Making a hero](docs/screenshots/02_new_game.jpg)
 ![Battle](docs/screenshots/15_battle.jpg)
 ![A telegraphed boss move](docs/screenshots/b2_windup.jpg)
@@ -76,12 +82,13 @@ exit has a way back and that every screen can be reached.
 |---|---|
 | `scripts/core/` | Pure logic, no nodes: `GameDB` (data), `Fighter`, `BattleEngine`, `EnemyAI`, `AutoPilot`, `CharacterData`, `SaveSystem` |
 | `scripts/world/` | Exploring: `world` (one side-on screen: click-to-move, exits and doors, talking, roaming foes, health regen), `screen_actor` (a figure with its name label and quest marker), `world_hud` (the bottom bar), `story_panel` (dialogue), `world_map_view` (M: every screen) |
-| `scripts/ui/` | Screens built in code: `main_menu`, `journal` (quest log, character, talents, equipment, abilities), `battle`, `character_sheet` (T: stats, character, `talent_tree_view`), plus `ui_kit` (theme, fonts, widgets), `ink` (the ink-drawing kit), `scenery` (backdrops and screen paintings from `assets/art/backdrops.json` and `scenes.json`), `art_figure` (battle figures rigged from the SVG parts in `assets/art/figures.json`) and `skill_icon` |
+| `scripts/ui/` | Screens built in code: `main_menu`, `journal` (quest log, character, talents and spec, equipment, abilities, words, sound), `battle`, `uebung` (the practice quiz), `word_card` (German word look-up), `music` (music and ambience) and `sound_settings`, `character_sheet` (T: stats, character, `talent_tree_view`), plus `ui_kit` (theme, fonts, widgets), `ink` (the ink-drawing kit), `scenery` (backdrops and screen paintings from `assets/art/backdrops.json` and `scenes.json`), `art_figure` (battle figures rigged from the SVG parts in `assets/art/figures.json`) and `skill_icon` |
 | `assets/fonts/` | Cinzel and Alegreya (SIL Open Font License, licences included) |
 | `tools/german_lookup.json` | German word frequency ranks (from FrequencyWords by Hermit Dave, CC BY-SA 4.0) and espeak-ng pronunciations for the reader's words |
 | `assets/art/` | `figures.json`: every figure part (SVG), the rigs and the recolour palette (`tools/make_art.py`); `backdrops.json`: the battle backdrops (`tools/make_backdrops.py`); `scenes.json`: the screen paintings (`tools/make_scenes.py`) |
 | `assets/sfx/` | Sound effects, synthesized from scratch by `tools/make_sounds.py` (played by `scripts/ui/sfx.gd`) |
-| `tools/` | `build_world.py`, which writes `data/maps.json`; `make_scenes.py`, which paints the screens (`art/scenes/`); `make_sounds.py`, which writes `assets/sfx/*.wav`; `make_art.py`, `make_backdrops.py` and `make_icons.py`, which write the figure parts (`art/figures/`), the battle backdrops (`art/backdrops/`) and the skill icons (`art/icons/`) and bundle them; `make_style_test.py`, which writes the art style test |
+| `assets/music/` | Music and ambience loops (Ogg), generated by `tools/make_music.py` (needs numpy and ffmpeg; played by `scripts/ui/music.gd`) |
+| `tools/` | `build_world.py`, which writes `data/maps.json`; `make_scenes.py`, which paints the screens (`art/scenes/`); `make_sounds.py`, which writes `assets/sfx/*.wav`; `make_music.py`, which writes `assets/music/*.ogg`; `build_specs.py` and `build_german.py`, which write `data/specs.json` and `data/german.json`; `make_art.py`, `make_backdrops.py` and `make_icons.py`, which write the figure parts (`art/figures/`), the battle backdrops (`art/backdrops/`) and the skill icons (`art/icons/`) and bundle them; `make_style_test.py`, which writes the art style test |
 | `art/` | Source art: `figures/` (one editable SVG per figure part, see docs/ART.md), `backdrops/` (one painting per battle scene), `scenes/` (one painting per screen) and `style_test/` (the three candidate styles). `art/reference/` is for reference images and is not committed |
 | `scripts/game_state.gd` | `Game` autoload: current character and scene changes |
 | `tests/` | Unit tests, UI smoke test, balance simulator, screenshot script |
@@ -91,10 +98,10 @@ exit has a way back and that every screen can be reached.
 GODOT=/Applications/Godot.app/Contents/MacOS/Godot   # adjust if needed
 $GODOT --headless --path . --import                   # first time only (builds the class cache)
 $GODOT --headless --path . -s res://tests/run_tests.gd    # unit tests
-$GODOT --headless --path . -s res://tests/smoke_ui.gd     # clicks through the world and plays the first 6 quests per class
-SIM_RUNS=200 $GODOT --headless --path . -s res://tests/sim_balance.gd   # win rate per class per story battle (SIM_ONLY=enemy_id,... for a subset)
+$GODOT --headless --path . -s res://tests/smoke_ui.gd     # clicks through the world and plays the first 8 quests per class (through The Second Piece and a spec)
+SIM_RUNS=200 $GODOT --headless --path . -s res://tests/sim_balance.gd   # win rate per class per story battle (SIM_ONLY=enemy_id,... for a subset; SIM_SPECS=all or spec ids, SIM_PICK=0|1|2 for the row option)
 $GODOT --path . -s res://tests/screenshots.gd             # PNGs of every screen in user://shots
-$GODOT --path . -s res://tests/battle_shots.gd            # combat feedback: intent, wind-up warning, proc glow
+$GODOT --path . -s res://tests/battle_shots.gd            # combat feedback: intent, wind-up warning, proc glow (SHOT_SPEC=frost, SHOT_GERMAN=2)
 $GODOT --path . -s res://tests/ui_shots.gd                # T (character & talents) and M (the map)
 python3 tools/make_art.py && $GODOT --path . -s res://tests/render_figures.gd   # every battle figure, plus attack/hit/death poses
 python3 tools/make_backdrops.py && $GODOT --path . -s res://tests/backdrop_shots.gd   # a battle on each backdrop
