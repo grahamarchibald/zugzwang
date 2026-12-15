@@ -208,37 +208,109 @@
           {
            "speaker": "wenna",
            "text": "If you're ever hurt, come and see me. Nothing's ever so bad that a cup of nettle tea won't help."
-          },
-          {
-           "speaker": "wenna",
-           "text": "One more thing. A pilgrim left this shield in the infirmary last spring and never came back for it. Better on your arm than on my wall.",
-           "if_class": [
-            "warrior",
-            "paladin"
-           ]
-          },
-          {
-           "speaker": "wenna",
-           "text": "One more thing. Brother Aldo's old primer - he learned his first cantrips from it, and set fire to the hay loft. Try to do better.",
-           "if_class": [
-            "mage"
-           ]
           }
          ]
         },
         {
          "type": "reward",
          "xp": 90,
-         "credits": 12,
+         "credits": 12
+        }
+       ]
+      },
+      {
+       "id": "q_path",
+       "name": "A Path of Your Own",
+       "level": 2,
+       "requires": [
+        "q_cellar",
+        "q_wolves"
+       ],
+       "giver": "benet",
+       "summary": "Prior Benet has something to show you in the Abbey's old armoury.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "benet",
+           "text": "A burrowkin in my cellar and wolves in Wenna's beds, and you saw them both off with a club you found by the gate. You're no farmhand, {name}."
+          },
+          {
+           "speaker": "benet",
+           "text": "The Abbey keeps an old armoury. Pilgrims leave things behind - some of them never came back for what they left."
+          },
+          {
+           "speaker": "narrator",
+           "text": "Benet unlocks a low door. Inside, on a table under the window, lie three things: a soldier's sword, a plain round shield with a sun painted on it, and a staff of grey ash wood with a crystal bound into its head."
+          },
+          {
+           "speaker": "benet",
+           "text": "Take one. Whichever one you pick up, it will teach you the rest. That's how it was with me."
+          }
+         ]
+        },
+        {
+         "type": "choice",
+         "prompt": "Which do you take up? The sword makes a Warrior: steel, Iron and Rage. The shield makes a Paladin: holy light, healing and Salt. The staff makes a Mage: fire, frost and Flame.",
+         "options": [
+          {
+           "text": "The sword: Warrior",
+           "set_class": "warrior",
+           "lines": [
+            {
+             "speaker": "narrator",
+             "text": "The sword is heavier than it looks, and it settles into your hand as if it had been waiting."
+            },
+            {
+             "speaker": "benet",
+             "text": "A Warrior, then. Hit hard, take the blows, and let them make you angrier. Try not to enjoy it too much."
+            }
+           ]
+          },
+          {
+           "text": "The shield: Paladin",
+           "set_class": "paladin",
+           "lines": [
+            {
+             "speaker": "narrator",
+             "text": "You lift the shield onto your arm beside the old club. The painted sun is warm under your fingers."
+            },
+            {
+             "speaker": "benet",
+             "text": "A Paladin. You'll stand in front of people, and you'll mend them when they fall. Keep the club - it's grown on you."
+            }
+           ]
+          },
+          {
+           "text": "The staff: Mage",
+           "set_class": "mage",
+           "lines": [
+            {
+             "speaker": "narrator",
+             "text": "The crystal wakes when you touch it, and a small flame curls up from your palm without burning."
+            },
+            {
+             "speaker": "benet",
+             "text": "A Mage. Brother Aldo will be delighted, and the hay loft will be terrified."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 60,
+         "credits": 5,
          "class_items": {
           "warrior": [
-           "wooden_shield"
+           "worn_longsword"
           ],
           "paladin": [
            "wooden_shield"
           ],
           "mage": [
-           "novice_tome"
+           "apprentice_staff"
           ]
          }
         }
@@ -249,7 +321,7 @@
        "name": "A Letter for the Reeve",
        "level": 2,
        "requires": [
-        "q_wolves"
+        "q_path"
        ],
        "giver": "benet",
        "summary": "Take Prior Benet's letter down to Reeve Maren Holt in Millbrook's market square.",
@@ -371,21 +443,21 @@
           },
           {
            "speaker": "narrator",
-           "text": "Leaning against the chest is a soldier's longsword, notched but sound. You leave the practice sword where it fell.",
+           "text": "Leaning against the chest is a round wooden shield, bound in iron. A sword wants a shield beside it.",
            "if_class": [
             "warrior"
            ]
           },
           {
            "speaker": "narrator",
-           "text": "Leaning against the chest is a squire's mace with a good iron head. You leave the old club where it fell.",
+           "text": "Leaning against the chest is a squire's mace with a good iron head. The old club can finally rest.",
            "if_class": [
             "paladin"
            ]
           },
           {
            "speaker": "narrator",
-           "text": "Leaning against the chest is an apprentice's staff, its crystal still humming faintly. The branch goes back to being a branch.",
+           "text": "Inside the chest, under the glass, is a small book of cantrips in a careful hand. Someone was learning here.",
            "if_class": [
             "mage"
            ]
@@ -398,13 +470,13 @@
          "credits": 15,
          "class_items": {
           "warrior": [
-           "worn_longsword"
+           "wooden_shield"
           ],
           "paladin": [
            "squires_mace"
           ],
           "mage": [
-           "apprentice_staff"
+           "novice_tome"
           ]
          }
         }

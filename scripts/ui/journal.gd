@@ -255,7 +255,7 @@ func _build_character() -> Control:
 		["Armor", "%d  (−%d%% physical)" % [int(s["armor"]), int(armor_pct)]],
 		["Ward", "%d  (−%d%% holy/magic)" % [int(s["ward"]), int(ward_pct)]],
 		["Crit bonus", "+%d%%  (base 5%% ± Focus difference)" % int(s["crit"] + c.talent_mods().get("crit", 0.0))],
-		["Block bonus", "+%d%%  (base 5%% ± Finesse vs Might)" % int(s["block"] + c.talent_mods().get("block", 0.0))],
+		["Block bonus", "+%d%%  (base 5%% ± Tide vs Iron)" % int(s["block"] + c.talent_mods().get("block", 0.0))],
 	]
 	for line in lines:
 		var row := UiKit.hbox(8)

@@ -113,6 +113,10 @@
      "side": "right",
      "to": "mb_road",
      "label": "Millbrook",
+     "requires": [
+      "q_path"
+     ],
+     "locked": "Prior Benet wants a word with you before you leave the Abbey.",
      "arrive": [
       110,
       715

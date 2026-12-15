@@ -6,15 +6,15 @@
     "color": "#8a6d4b",
     "description": "A road agent of the Red Lantern gang. Fights dirty.",
     "hp": 150,
-    "might": 12,
-    "finesse": 7,
-    "arcana": 2,
-    "focus": 4,
+    "iron": 12,
+    "tide": 7,
+    "flame": 2,
+    "salt": 4,
     "armor": 10,
     "ward": 5,
     "weapon": {
       "damage": 10,
-      "stat": "might"
+      "stat": "iron"
     },
     "resource": {
       "name": "Energy",
@@ -86,15 +86,15 @@
     "color": "#7d8590",
     "description": "Quick and vicious. Its bites leave wounds that keep bleeding.",
     "hp": 155,
-    "might": 14,
-    "finesse": 13,
-    "arcana": 2,
-    "focus": 6,
+    "iron": 14,
+    "tide": 13,
+    "flame": 2,
+    "salt": 6,
     "armor": 8,
     "ward": 6,
     "weapon": {
       "damage": 12,
-      "stat": "might"
+      "stat": "iron"
     },
     "resource": {
       "name": "Energy",
@@ -158,15 +158,15 @@
     "color": "#5b3f6e",
     "description": "A hooded initiate of the Ashen Choir. Casts shadow magic and mends its own wounds.",
     "hp": 175,
-    "might": 6,
-    "finesse": 8,
-    "arcana": 16,
-    "focus": 8,
+    "iron": 6,
+    "tide": 8,
+    "flame": 16,
+    "salt": 8,
     "armor": 8,
     "ward": 18,
     "weapon": {
       "damage": 8,
-      "stat": "arcana"
+      "stat": "flame"
     },
     "resource": {
       "name": "Mana",
@@ -220,15 +220,15 @@
     "color": "#a33b3b",
     "description": "Leads the gang's wagon raids. Heavily armored and hits hard when rallied.",
     "hp": 250,
-    "might": 18,
-    "finesse": 10,
-    "arcana": 5,
-    "focus": 8,
+    "iron": 18,
+    "tide": 10,
+    "flame": 5,
+    "salt": 8,
     "armor": 22,
     "ward": 10,
     "weapon": {
       "damage": 16,
-      "stat": "might"
+      "stat": "iron"
     },
     "resource": {
       "name": "Energy",
@@ -301,15 +301,15 @@
     "color": "#7f7a6e",
     "description": "An ancient guardian. Slow and armored like a fortress - but it telegraphs its blows. Defend, shield or interrupt when it raises its fists.",
     "hp": 400,
-    "might": 25,
-    "finesse": 4,
-    "arcana": 2,
-    "focus": 4,
+    "iron": 25,
+    "tide": 4,
+    "flame": 2,
+    "salt": 4,
     "armor": 45,
     "ward": 8,
     "weapon": {
       "damage": 18,
-      "stat": "might"
+      "stat": "iron"
     },
     "resource": {
       "name": "Energy",
@@ -381,15 +381,15 @@
     "color": "#c4561d",
     "description": "A senior pyromancer of the Ashen Choir, heavily warded against magic. Its Pyre spell must be respected.",
     "hp": 340,
-    "might": 7,
-    "finesse": 10,
-    "arcana": 30,
-    "focus": 12,
+    "iron": 7,
+    "tide": 10,
+    "flame": 30,
+    "salt": 12,
     "armor": 12,
     "ward": 38,
     "weapon": {
       "damage": 10,
-      "stat": "arcana"
+      "stat": "flame"
     },
     "resource": {
       "name": "Mana",
@@ -454,15 +454,15 @@
     "color": "#5a3f2b",
     "description": "A colossal bear driven mad by the Choir's draining rituals.",
     "hp": 490,
-    "might": 27,
-    "finesse": 10,
-    "arcana": 2,
-    "focus": 8,
+    "iron": 27,
+    "tide": 10,
+    "flame": 2,
+    "salt": 8,
     "armor": 30,
     "ward": 15,
     "weapon": {
       "damage": 19,
-      "stat": "might"
+      "stat": "iron"
     },
     "resource": {
       "name": "Energy",
@@ -530,15 +530,15 @@
     "boss": true,
     "description": "BOSS. An undying knight bound to guard the Choir's crypt. Wields steel and death magic - and it gets worse when its armor breaks.",
     "hp": 625,
-    "might": 30,
-    "finesse": 12,
-    "arcana": 25,
-    "focus": 12,
+    "iron": 30,
+    "tide": 12,
+    "flame": 25,
+    "salt": 12,
     "armor": 32,
     "ward": 28,
     "weapon": {
       "damage": 22,
-      "stat": "might"
+      "stat": "iron"
     },
     "resource": {
       "name": "Will",
@@ -648,15 +648,15 @@
     "color": "#8a7a5a",
     "description": "A wiry, big-eared tunnel scavenger. Steals anything that burns.",
     "hp": 130,
-    "might": 11,
-    "finesse": 9,
-    "arcana": 2,
-    "focus": 4,
+    "iron": 11,
+    "tide": 9,
+    "flame": 2,
+    "salt": 4,
     "armor": 8,
     "ward": 5,
     "weapon": {
       "damage": 9,
-      "stat": "might"
+      "stat": "iron"
     },
     "resource": {
       "name": "Energy",
@@ -715,15 +715,15 @@
     "boss": true,
     "description": "MINI-BOSS. The biggest digger in the Hollowdeep, armored in scavenged pots and pans.",
     "hp": 230,
-    "might": 16,
-    "finesse": 9,
-    "arcana": 3,
-    "focus": 6,
+    "iron": 16,
+    "tide": 9,
+    "flame": 3,
+    "salt": 6,
     "armor": 20,
     "ward": 8,
     "weapon": {
       "damage": 13,
-      "stat": "might"
+      "stat": "iron"
     },
     "resource": {
       "name": "Energy",
@@ -796,15 +796,15 @@
     "boss": true,
     "description": "MINI-BOSS. A Red Lantern lieutenant with a price on his head. Fast, and his knives are poisoned.",
     "hp": 230,
-    "might": 15,
-    "finesse": 17,
-    "arcana": 4,
-    "focus": 12,
+    "iron": 15,
+    "tide": 17,
+    "flame": 4,
+    "salt": 12,
     "armor": 14,
     "ward": 10,
     "weapon": {
       "damage": 12,
-      "stat": "might"
+      "stat": "iron"
     },
     "resource": {
       "name": "Energy",
@@ -891,15 +891,15 @@
     "color": "#b09060",
     "description": "Lean and hungry. Packs of them follow the dying herds across the Dustreach.",
     "hp": 260,
-    "might": 18,
-    "finesse": 15,
-    "arcana": 2,
-    "focus": 8,
+    "iron": 18,
+    "tide": 15,
+    "flame": 2,
+    "salt": 8,
     "armor": 14,
     "ward": 10,
     "weapon": {
       "damage": 15,
-      "stat": "might"
+      "stat": "iron"
     },
     "resource": {
       "name": "Energy",
@@ -952,15 +952,15 @@
     "color": "#a08a50",
     "description": "A scarecrow stuffed with grey, rotten straw - and something that moves it. Holy light burns it.",
     "hp": 360,
-    "might": 17,
-    "finesse": 6,
-    "arcana": 17,
-    "focus": 6,
+    "iron": 17,
+    "tide": 6,
+    "flame": 17,
+    "salt": 6,
     "armor": 12,
     "ward": 20,
     "weapon": {
       "damage": 14,
-      "stat": "might"
+      "stat": "iron"
     },
     "resource": {
       "name": "Rot",
@@ -1011,15 +1011,15 @@
     "color": "#8a6a3a",
     "description": "A farmer with nothing left but a scythe and a starving family.",
     "hp": 320,
-    "might": 21,
-    "finesse": 12,
-    "arcana": 4,
-    "focus": 8,
+    "iron": 21,
+    "tide": 12,
+    "flame": 4,
+    "salt": 8,
     "armor": 24,
     "ward": 12,
     "weapon": {
       "damage": 17,
-      "stat": "might"
+      "stat": "iron"
     },
     "resource": {
       "name": "Energy",

@@ -126,7 +126,7 @@ static func glyph_for(node: Dictionary) -> String:
 	var m: Dictionary = mods[0]
 	match m.get("type", ""):
 		"stat_pct", "stat_flat":
-			return {"max_hp": "heal", "might": "sword", "finesse": "charge", "arcana": "star", "focus": "scales"}.get(m.get("stat", ""), "star")
+			return {"max_hp": "heal", "iron": "sword", "tide": "charge", "flame": "star", "salt": "scales"}.get(m.get("stat", ""), "star")
 		"damage_kind_pct":
 			return {"physical": "axe", "holy": "sun", "magic": "flame"}.get(m.get("kind", ""), "burst")
 		"skill_damage_pct", "skill_heal_pct", "skill_cost", "skill_cooldown", "skill_status_chance":

@@ -23,8 +23,8 @@
     "name": "Paladin Talents",
     "tier_requirements": [0, 3, 6],
     "nodes": [
-      { "id": "p_divine_strength", "name": "Divine Strength", "tier": 0, "max_rank": 3, "requires": [], "desc": "+2 Might per rank.",
-        "mods": [ { "type": "stat_flat", "stat": "might", "value": 2 } ] },
+      { "id": "p_divine_strength", "name": "Divine Strength", "tier": 0, "max_rank": 3, "requires": [], "desc": "+2 Iron per rank.",
+        "mods": [ { "type": "stat_flat", "stat": "iron", "value": 2 } ] },
       { "id": "p_devotion", "name": "Devotion", "tier": 0, "max_rank": 3, "requires": [], "desc": "+5% max HP per rank.",
         "mods": [ { "type": "stat_pct", "stat": "max_hp", "value": 0.05 } ] },
       { "id": "p_healing_light", "name": "Healing Light", "tier": 1, "max_rank": 2, "requires": [], "desc": "Mending Light and Flash of Light heal +15% per rank.",
@@ -43,8 +43,8 @@
     "name": "Mage Talents",
     "tier_requirements": [0, 3, 6],
     "nodes": [
-      { "id": "m_arcane_mind", "name": "Arcane Mind", "tier": 0, "max_rank": 3, "requires": [], "desc": "+2 Arcana per rank.",
-        "mods": [ { "type": "stat_flat", "stat": "arcana", "value": 2 } ] },
+      { "id": "m_arcane_mind", "name": "Arcane Mind", "tier": 0, "max_rank": 3, "requires": [], "desc": "+2 Flame per rank.",
+        "mods": [ { "type": "stat_flat", "stat": "flame", "value": 2 } ] },
       { "id": "m_arcane_fortitude", "name": "Arcane Fortitude", "tier": 0, "max_rank": 3, "requires": [], "desc": "+6% max HP per rank.",
         "mods": [ { "type": "stat_pct", "stat": "max_hp", "value": 0.06 } ] },
       { "id": "m_ignite", "name": "Ignite", "tier": 1, "max_rank": 2, "requires": [], "desc": "Fireball's Burn chance +20% per rank.",

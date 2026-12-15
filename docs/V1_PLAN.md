@@ -19,7 +19,7 @@ talent points, equip loot, beat the level-9 boss at the end of the chapter. Runs
 8. **Save/load**: JSON in `user://` (on macOS: `~/Library/Application Support/Godot/app_userdata/Duel RPG/`). ✅
 9. **Tests and balance simulation**: headless unit tests; a simulator that runs each class against each story battle many times
    and reports win rate, turns taken and HP left. Tune the data until fights at your own level win about 75–95% of the time. ✅
-10. **Main menu**: Continue / New Game (class picker + name). ✅
+10. **Main menu**: Continue / New Game (name and looks; the class is chosen at the Abbey in the story). ✅
 11. **Hub**: tabs for Story (quest log), Patrols (replay won battles), Character (stats), Talents, Equipment (with paper-doll
     preview), Abilities. ✅ Replaced in step 18 by the Journal (`J`) over the world map.
 12. **Battle screen**: fighter panels (HP / resource / Holy Power / Momentum / statuses), placeholder figures with

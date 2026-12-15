@@ -67,14 +67,13 @@ func _run() -> void:
 	root.add_child(menu)
 	await _shot("01_menu")
 	menu._show_new_game()
-	menu._select_class("paladin")
 	menu._cycle_look("hair", 2)
 	await _shot("02_new_game")
 	menu.queue_free()
 	await _frames(2)
 
 	# A fresh start in the Abbey yard: the screen banner, and Prior Benet waiting with a new quest.
-	var c := CharacterData.create("Aldric", "paladin")
+	var c := CharacterData.create("Aldric", CharacterData.WANDERER)
 	c.appearance = {"skin": "#c99872", "hair": "#a0622c"}
 	game.character = c
 	var world := await _world(c, "abbey_yard", Vector2(520, 720), true)
@@ -84,8 +83,17 @@ func _run() -> void:
 	await _frames(100)
 	await _shot("04_world_dialogue")
 
+	# The old armoury: after the cellar and the wolves, Benet lets the Wanderer choose a path.
+	for qid in ["q_cellar", "q_wolves"]:
+		_complete(c, qid)
+	c.advance_quest("q_path")
+	world = await _world(c, "abbey_yard", Vector2(560, 720))
+	await _frames(10)
+	await _shot("03b_world_armoury")
+	_complete(c, "q_path", 1)   # the shield: a Paladin
+
 	# Further along: Millbrook quay, a little hurt after a fight, and the Journal.
-	for qid in ["q_cellar", "q_wolves", "q_letter", "q_copper"]:
+	for qid in ["q_letter", "q_copper"]:
 		_complete(c, qid)
 	c.add_item("iron_shield")
 	c.equip("iron_shield")

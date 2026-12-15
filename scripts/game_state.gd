@@ -48,7 +48,7 @@ func toggle_fullscreen() -> void:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 
-func new_game(p_name: String, class_id: String, look: Dictionary = {}) -> void:
+func new_game(p_name: String, class_id: String = CharacterData.WANDERER, look: Dictionary = {}) -> void:
 	character = CharacterData.create(p_name, class_id)
 	for k in look.keys():
 		character.appearance[k] = look[k]

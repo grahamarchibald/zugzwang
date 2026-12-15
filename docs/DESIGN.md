@@ -17,31 +17,34 @@ All names, art and setting are original. We take genre conventions, not another 
 4. **The random-number generator is seeded.** A seed reproduces a fight exactly, for bug reports, balance simulations and co-op sync later.
 
 ## 2. Stats
+Four stats drawn from the coast: hard **Iron**, preserving **Salt**, burning **Flame** and the turning **Tide**. (They
+replaced Might, Salt's ancestor Focus, Arcana and Finesse in 0.17; later, each class may specialise in one of them.)
+
 | Stat | Increases | Contests |
 |---|---|---|
-| **Might** | Melee / weapon damage, +2 max HP per point | Attacker's side of block |
-| **Finesse** | Turn order | Defender's side of block |
-| **Arcana** | Spell damage, +0.5 Ward per point | Deflect (both sides) |
-| **Focus** | Crit chance, healing | Crit (both sides) |
+| **Iron** | Weapon damage, +0.5 Armor per point | Attacker's side of block |
+| **Salt** | +3 max HP per point, healing, −1% damage from poison, bleeding and burns per 1.5 points (max −30%), +1% recovery out of combat per point | Defender's side of crit |
+| **Flame** | Spell damage, +0.5 Ward per point, crit chance | Attacker's side of crit; deflect (both sides) |
+| **Tide** | Turn order, +1% Momentum gained per point | Defender's side of block |
 
 Derived stats:
-- **Max HP** = class base + growth × (level − 1) + 2 × Might + gear, then × (1 + talent %).
-- **Armor** reduces physical damage; **Ward** reduces holy and magic damage.
-- **Resource** (Rage or Mana) depends on the class (see §5).
+- **Max HP** = class base + growth × (level − 1) + 3 × Salt + gear, then × (1 + talent %).
+- **Armor** (gear + 0.5 × Iron) reduces physical damage; **Ward** (gear + 0.5 × Flame) reduces holy and magic damage.
+- **Resource** (Rage, Grit or Mana) depends on the class (see §5).
 
 ### Formulas (all in `scripts/core/battle_engine.gd`)
 ```
 damage    = (base + weapon_damage × weapon_mult + stat × scale) × modifiers × random(0.9–1.1)
 mitigated = damage × 100 / (100 + armor)        # or Ward for holy/magic
-crit %    = clamp(5 + (atkFocus − defFocus) / 4 + bonuses, 0, 40)      → ×1.5
-block %   = clamp(5 + (defFinesse − atkMight) / 3 + bonuses, 0, 35)    → physical only, ×0.5
+crit %    = clamp(5 + (atkFlame − defSalt) / 4 + bonuses, 0, 40)       → ×1.5   (heals: 5 + Flame / 4)
+block %   = clamp(5 + (defTide − atkIron) / 3 + bonuses, 0, 35)        → physical only, ×0.5
             (+25 while Defending, cap 60)
-deflect % = clamp(5 + (defArcana − atkArcana) / 3 + bonuses, 0, 35)    → holy/magic only, ×0.5
+deflect % = clamp(5 + (defFlame − atkFlame) / 3 + bonuses, 0, 35)      → holy/magic only, ×0.5
 ```
 Each chance is a contest of "my stat vs yours", and every chance is capped, so no single stat can dominate.
 
 ## 3. Turn structure
-1. **Round order:** living fighters sorted by Finesse; the player's team wins ties. With co-op this becomes a per-round initiative list.
+1. **Round order:** living fighters sorted by Tide; the player's team wins ties. With co-op this becomes a per-round initiative list.
 2. **Start of turn:** resource regen → cooldowns tick → damage-over-time ticks → if Stunned or Frozen, the turn is lost
    → status durations count down.
 3. **A pending wind-up spell resolves automatically** (see §4). Otherwise the fighter **chooses one action**.
@@ -67,7 +70,7 @@ Statuses are the building blocks of skills. Each has a kind, duration (in turns)
 |---|---|---|
 | `dot` | Bleeding, Burning, Consecrated, Poisoned | Damage at the start of the victim's turn; ignores mitigation; can be absorbed or blocked by immunity |
 | `skip` | Stunned, Frozen | Lose your turn; **interrupts a wind-up** when applied |
-| `stat_mod` | Battle Shout (+20% Might), Chill (−3 Finesse per stack) | Changes a stat |
+| `stat_mod` | Battle Shout (+20% Iron), Chill (−3 Tide per stack) | Changes a stat |
 | `stack → on_max` | Chill ×3 → Frozen | Turns into another status at max stacks |
 | `defend` | Defending | 40% damage reduction, +25% block |
 | `absorb` | Frost Barrier | Shield that soaks damage before HP |
@@ -98,9 +101,9 @@ This is the core of PvE tactics: bosses warn you before big attacks, and you get
 ## 5. Classes
 | Class | Role | Main stats | Resource |
 |---|---|---|---|
-| **Warrior** | Melee, durable | Might, Finesse | **Rage**: starts at 0, +12 per hit dealt, +30% of damage taken (max 20 per hit), no regeneration |
-| **Paladin** | Melee + healing | Might, Focus | **Mana** (100, +8/turn) + **Holy Power** (0–3 charges) |
-| **Mage** | Ranged magic, control, fragile | Arcana, Focus | **Mana** (150, +7/turn), largest pool, low HP |
+| **Warrior** | Melee, durable | Iron, Salt | **Rage**: starts at 0, +12 per hit dealt, +30% of damage taken (max 20 per hit), no regeneration |
+| **Paladin** | Melee + healing | Iron, Salt | **Mana** (100, +8/turn) + **Holy Power** (0–3 charges) |
+| **Mage** | Ranged magic, control, fragile | Flame, Salt | **Mana** (150, +7/turn), largest pool, low HP |
 
 ### V1 core kits (levels 1–9)
 | Lvl | Warrior | Paladin | Mage |
@@ -109,7 +112,7 @@ This is the core of PvE tactics: bosses warn you before big attacks, and you get
 | 1 | **Heavy Blow**: 30 Rage, 160% weapon hit | **Mending Light**: spend all Holy Power, heal per charge | **Frostbolt**: hit + Chill (3 stacks → Frozen) |
 | 2 | **Rend**: Bleed over 3 turns | — | **Frost Barrier**: damage shield |
 | 3 | — | **Judgment**: ranged holy hit, +1 HP, Judged (+15% next hit) | — |
-| 4 | **Battle Shout**: +20% Might, 3 turns | **Hammer of Justice**: stun (interrupts) | **Fire Blast**: always crits Burning targets |
+| 4 | **Battle Shout**: +20% Iron, 3 turns | **Hammer of Justice**: stun (interrupts) | **Fire Blast**: always crits Burning targets |
 | 5 | Finisher **Bladestorm**: 3 strikes | Finisher **Divine Shield**: immune 1 turn + 3 Holy Power | Finisher **Arcane Surge**: next 2 spells free, +50% |
 | 6 | **Execute**: huge hit, target < 25% HP | **Consecration**: holy hit + burn over time | **Evocation**: restore 50% Mana |
 | 8 | **Intimidating Shout**: enemy deals −30%, 2 turns | **Flash of Light**: Mana heal | **Arcane Missiles**: 3 hits |
@@ -155,14 +158,19 @@ skill_damage_pct, skill_heal_pct, skill_cost, skill_cooldown, skill_status_chanc
 
 ## 7. Equipment
 Slots: **Main Hand** (powers Strike and weapon skills), **Off Hand** (shield = armor/block and enables shield skills;
-tome = Arcana/Mana), **Armor** (plate: Warrior/Paladin; cloth: Mage; some drops wearable by all), **Trinket**.
+tome = Flame/Mana), **Armor** (plate: Warrior/Paladin; cloth: Mage; some drops wearable by all), **Trinket**.
 Items have a level requirement, allowed classes, base numbers (damage + scaling stat, armor, ward), stat bonuses and a rarity
 (common / rare / epic). V1 has fixed stats; random bonus stats come later.
 
-**Humble beginnings.** Every hero starts in homespun clothes (a linen shirt, leather britches and boots) with a Wooden
-Training Sword (Warrior), a Knotted Club (Paladin) or a Crooked Branch (Mage), and no off-hand. The first quests fit
-them out: *Wolves at the Wall* gives a wooden shield or a novice's tome, *A Letter for the Reeve* a squire's harness or
-apprentice robes, and *Copperhollow* a real weapon (longsword, mace or staff) from the Tunnel-boss's hoard.
+**Humble beginnings.** A new game starts as a classless **Wanderer** in homespun clothes (a linen shirt, leather
+britches and boots) with a Knotted Club: Strike, Defend, **Bash** (150% weapon damage, 25% stun) and, from level 2,
+**Catch Your Breath** (a small heal), paid for with **Grit**, which builds as you trade blows. After *Something in the
+Cellar* and *Wolves at the Wall*, *A Path of Your Own* (Prior Benet) opens the Abbey's old armoury: take the **sword**
+(Warrior), the **shield** (Paladin, keeping the club) or the **staff** (Mage). The class's skills for your level unlock,
+talents open with every point banked so far, and all attribute points come back to spend again. The road to Millbrook
+opens after the choice. Then *A Letter for the Reeve* gives a squire's harness or apprentice robes, and the
+Tunnel-boss's hoard in *Copperhollow* the second piece of kit (a shield, a squire's mace or a tome). Kit handed to you
+for your class goes straight on. A class made directly (tests, the simulator) starts as if it had just chosen.
 
 **Figures:** characters are cutout rigs of SVG parts (`scripts/ui/art_figure.gd`, parts from `tools/make_art.py`, see
 docs/ART.md): thighs, shins, boots, torso, tabard, cape, head, hair, headgear, upper arms, forearms, hands, pauldron, a
@@ -207,7 +215,7 @@ plays every enemy against every class to check that intents are honest.
 All story content is in `data/story.json`: speakers (name, color) and chapters → zones → quests → steps.
 - **Step types:** `dialogue` (lines from speakers), `battle` (enemy + level), `choice` (options that set flags, give credits and
   have follow-up lines), `reward` (XP, credits, items, `class_items` per class, optional flag). A dialogue line can carry `if_class` (a list of
-  classes) or `if_flag` / `unless_flag`.
+  classes) or `if_flag` / `unless_flag`. A choice option can carry `set_class` (the armoury).
 - **Unlocking:** `requires` (all of these quests done) or `requires_any` (at least one). Branches are two quests that share
   a prerequisite and both unlock the next quest; you can do either or both.
 - **Flags:** choices and rewards set flags; any line can have `if_flag` / `unless_flag`, so later dialogue remembers what you did.
@@ -223,7 +231,8 @@ Point so ships steer onto them, and behind them the Ashen Choir (the teaser for 
 
 **Saint Ivo's and Millbrook (L1–4).** You start at Saint Ivo's Abbey on the cliffs above Millbrook.
 1. *Something in the Cellar* (Prior Benet): a burrowkin drinking the lamp oil, wearing red glass beads. 2. *Wolves at the
-Wall* (Sister Wenna): wolves through a burrowkin tunnel under the garden wall. 3. *A Letter for the Reeve*: Reeve Maren
+Wall* (Sister Wenna): wolves through a burrowkin tunnel under the garden wall. 2b. *A Path of Your Own* (Prior Benet):
+the old armoury, where the Wanderer chooses the sword, the shield or the staff. 3. *A Letter for the Reeve*: Reeve Maren
 Holt in the market square; three ships wrecked off Gull Point. 4. *Copperhollow*: the burrowkin Tunnel-boss in the mine,
 hoarding oil and red lantern panes. 5. *Lights on the Rocks* (Harbourmaster Pell): the lighthouse is dark and its keeper
 missing; a Red Lantern lookout below it.
@@ -255,7 +264,7 @@ EnemyDef     { name, level, shape, color, appearance?{}, weak_to?{}, hp, stats�
                phases[], xp, credits, loot[] }
 QuestDef     { id, name, giver, level, summary, requires[], requires_any[], branch?, steps[] }
 StepDef      dialogue{lines[{speaker,text,if_flag?,unless_flag?}]} | battle{enemy,level,intro} |
-             choice{prompt,options[{text,set_flag?,credits?,lines[]}]} | reward{xp,credits,items[],class_items{class:[]}?,set_flag?}
+             choice{prompt,options[{text,set_flag?,set_class?,credits?,lines[]}]} | reward{xp,credits,items[],class_items{class:[]}?,set_flag?}
 Character    { name, class_id, level, xp, credits, stat_alloc{}, talents{}, equipped{}, inventory{}, victories{},
                quest_steps{}, quests_done[], flags{}, appearance{skin,hair} }
 Fighter      runtime battle copy: hp, resource, charges, momentum, statuses[], cooldowns{}, casting{}

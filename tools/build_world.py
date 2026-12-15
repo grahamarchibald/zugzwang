@@ -88,7 +88,8 @@ screen("abbey_garden", "Abbey Garden", "Saint Ivo's Abbey", "abbey_shore", [0, 1
        [npc("wenna", 860, 700, "left", WENNA, ["Mind the sage.", "Bees don't sting if you don't panic. Mostly."], heals=True)])
 screen("abbey_yard", "Saint Ivo's Abbey", "Saint Ivo's Abbey", "abbey_shore", [1, 1],
        [edge("left", "abbey_garden", "Garden"), door("abbey_cellar", [318, 528, 96, 116], "Cellar"),
-        edge("right", "mb_road", "Millbrook")],
+        edge("right", "mb_road", "Millbrook", requires=["q_path"],
+             locked="Prior Benet wants a word with you before you leave the Abbey.")],
        [npc("benet", 720, 690, "left", BENET, ["The Abbey has stood on this cliff for four hundred years, {name}. It will stand a while longer.",
                                                "Sister Wenna in the garden will patch you up if you need it."]),
         npc("Brother Aldo", 1040, 712, "left", ALDO, ["I'm fine. They'll grow back.", "Have you ever smelled burnt eyebrow? Don't."])])

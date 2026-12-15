@@ -1,7 +1,8 @@
 extends SceneTree
 ## Balance simulator: every class vs every story battle, at the battle's level.
 ##   godot --headless --path . -s res://tests/sim_balance.gd
-## Env: SIM_RUNS (default 200), SIM_GEAR=start|drops (default both), SIM_ONLY=enemy_id,enemy_id (subset)
+## Env: SIM_RUNS (default 200), SIM_GEAR=start|drops (default both), SIM_ONLY=enemy_id,enemy_id (subset),
+##   SIM_CLASSES=wanderer,warrior (default warrior,paladin,mage)
 ##
 ## Simulated players use AutoPilot, auto-spend stat points by class priority, greedily spend talents,
 ## and (in "drops" mode) equip the best usable drops from earlier story battles.
@@ -13,10 +14,13 @@ func _initialize() -> void:
 	if OS.get_environment("SIM_GEAR") != "":
 		modes = [OS.get_environment("SIM_GEAR")]
 	var db := GameDB.get_db()
+	var classes: Array = ["warrior", "paladin", "mage"]
+	if OS.get_environment("SIM_CLASSES") != "":
+		classes = Array(OS.get_environment("SIM_CLASSES").split(",", false))
 	for mode in modes:
 		print("\n=== gear: %s, %d runs each (win%% | avg rounds | avg HP left | avg potions) ===" % [mode, runs])
 		var header := "%-18s" % "enemy (lvl)"
-		for cid in ["warrior", "paladin", "mage"]:
+		for cid in classes:
 			header += " | %-26s" % cid
 		print(header)
 		var battles := story_battles()
@@ -26,7 +30,7 @@ func _initialize() -> void:
 			if not only.is_empty() and not String(b["enemy"]) in only:
 				continue
 			var row := "%-18s" % ("%s (%d)" % [String(b["enemy"]).substr(0, 13), int(b["level"])])
-			for cid in ["warrior", "paladin", "mage"]:
+			for cid in classes:
 				var c := _make_character(cid, int(b["level"]), battles, i, mode == "drops")
 				row += " | %-26s" % _run(c, b["enemy"], int(b["level"]), runs)
 			print(row)
@@ -63,6 +67,11 @@ func _make_character(cid: String, lvl: int, battles: Array, battle_index: int, w
 			for l in db.get_enemy(battles[j]["enemy"]).get("loot", []):
 				if not l.has("class") or l["class"] == cid:
 					loot.append(l["item"])
+		# Rewards of every quest earlier in the story than this battle's (quests without battles too).
+		for q in db.quests:
+			if q["id"] == battles[battle_index]["quest"]:
+				break
+			quests_before[q["id"]] = true
 		for q in db.quests:
 			if quests_before.has(q["id"]):
 				loot.append_array(q["steps"][-1].get("items", []))

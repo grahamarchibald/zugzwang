@@ -240,8 +240,8 @@ func _new_round() -> void:
 	round_num += 1
 	var alive := fighters.filter(func(f): return f.is_alive())
 	alive.sort_custom(func(a, b):
-		var fa: float = a.get_stat("finesse")
-		var fb: float = b.get_stat("finesse")
+		var fa: float = a.get_stat("tide")
+		var fb: float = b.get_stat("tide")
 		if is_equal_approx(fa, fb):
 			return a.team < b.team
 		return fa > fb)
@@ -263,7 +263,9 @@ func _start_turn(actor: Fighter) -> bool:
 		var def := db.get_status(s["id"])
 		if def.get("kind", "") != "dot":
 			continue
-		var amount := int(round(float(s["magnitude"]) * int(s["stacks"])))
+		# Salt hardens you against poison, bleeding and burns: -1% per 1.5 Salt, at most -30%.
+		var salt_resist := clampf(actor.get_stat("salt") / 150.0, 0.0, 0.3)
+		var amount := int(round(float(s["magnitude"]) * int(s["stacks"]) * (1.0 - salt_resist)))
 		var src := get_fighter(s.get("source", ""))
 		_apply_damage(src, actor, amount, def.get("damage_kind", "physical"),
 			{"source_name": def.get("name", s["id"]), "dot": true})
@@ -464,7 +466,7 @@ func _effect_damage(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictiona
 		var amount := _raw_damage(src, eff, skill, ctx) * rng.randf_range(0.9, 1.1)
 		var info := {"source_name": skill.get("name", "")}
 		# Critical hit.
-		var crit_chance := clampf(5.0 + (src.get_stat("focus") - tgt.get_stat("focus")) / 4.0 + src.get_stat("crit") + src.mod("crit"), 0.0, CRIT_CAP)
+		var crit_chance := clampf(5.0 + (src.get_stat("flame") - tgt.get_stat("salt")) / 4.0 + src.get_stat("crit") + src.mod("crit"), 0.0, CRIT_CAP)
 		var forced := eff.has("crit_if_target_status") and tgt.has_status(eff["crit_if_target_status"])
 		if forced or rng.randf() * 100.0 < crit_chance:
 			amount *= CRIT_MULT
@@ -472,7 +474,7 @@ func _effect_damage(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictiona
 		# Block (physical) / deflect (holy, magic).
 		var defending := tgt.has_status_kind("defend")
 		if kind == "physical":
-			var block := 5.0 + (tgt.get_stat("finesse") - src.get_stat("might")) / 3.0 + tgt.get_stat("block") + tgt.mod("block")
+			var block := 5.0 + (tgt.get_stat("tide") - src.get_stat("iron")) / 3.0 + tgt.get_stat("block") + tgt.mod("block")
 			if defending:
 				block += DEFEND_BLOCK_BONUS
 			block = clampf(block, 0.0, DEFEND_CHANCE_CAP if defending else CHANCE_CAP)
@@ -480,7 +482,7 @@ func _effect_damage(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictiona
 				amount *= BLOCK_MULT
 				info["blocked"] = true
 		else:
-			var deflect := clampf(5.0 + (tgt.get_stat("arcana") - src.get_stat("arcana")) / 3.0 + tgt.get_stat("deflect") + tgt.mod("deflect"), 0.0, CHANCE_CAP)
+			var deflect := clampf(5.0 + (tgt.get_stat("flame") - src.get_stat("flame")) / 3.0 + tgt.get_stat("deflect") + tgt.mod("deflect"), 0.0, CHANCE_CAP)
 			if rng.randf() * 100.0 < deflect:
 				amount *= DEFLECT_MULT
 				info["deflected"] = true
@@ -579,7 +581,7 @@ func _effect_heal(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictionary
 	amount *= mult
 	var info := {"source_name": skill.get("name", "")}
 	if not skill.has("consumable"):
-		var crit_chance := clampf(5.0 + src.get_stat("focus") / 4.0 + src.get_stat("crit") + src.mod("crit"), 0.0, CRIT_CAP)
+		var crit_chance := clampf(5.0 + src.get_stat("flame") / 4.0 + src.get_stat("crit") + src.mod("crit"), 0.0, CRIT_CAP)
 		if rng.randf() * 100.0 < crit_chance:
 			amount *= CRIT_MULT
 			info["crit"] = true
@@ -738,7 +740,8 @@ func _gain_charges(f: Fighter, amount: int) -> void:
 
 func _gain_momentum(f: Fighter, amount: float) -> void:
 	var before := f.momentum
-	f.momentum = clampf(f.momentum + amount * (1.0 + f.mod("momentum_pct")), 0.0, 100.0)
+	# Tide keeps the rhythm of a fight: +1% Momentum gained per point.
+	f.momentum = clampf(f.momentum + amount * (1.0 + f.mod("momentum_pct") + f.get_stat("tide") / 100.0), 0.0, 100.0)
 	if before < 100.0 and f.momentum >= 100.0 and f.finisher != "":
 		_emit({"type": "momentum_full", "target": f.id,
 			"text": "%s's Momentum is full! %s is ready." % [f.display_name, db.get_skill(f.finisher).get("name", "")]})

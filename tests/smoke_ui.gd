@@ -5,7 +5,9 @@ extends SceneTree
 ## and opens the Journal (every tab), the map and the menu.
 ##   godot --headless --path . -s res://tests/smoke_ui.gd
 
-const QUESTS := ["q_cellar", "q_wolves", "q_letter", "q_copper", "q_keeper", "q_jory"]
+const QUESTS := ["q_cellar", "q_wolves", "q_path", "q_letter", "q_copper", "q_keeper", "q_jory"]
+const PICK := {"warrior": "sword", "paladin": "shield", "mage": "staff"}
+var _want_class := ""
 
 var _errors: Array = []
 var game: Node
@@ -25,13 +27,13 @@ func _run() -> void:
 	root.add_child(menu)
 	await _frames(3)
 	menu._show_new_game()
-	menu._select_class("mage")
 	menu._cycle_look("hair", 1)
 	await _frames(2)
 	menu.queue_free()
 
 	for cid in ["warrior", "paladin", "mage"]:
-		var c := CharacterData.create("Smoke", cid)
+		var c := CharacterData.create("Smoke", CharacterData.WANDERER)
+		_want_class = cid
 		game.character = c
 		game.defeated_roamers.clear()
 		game.arrived = true
@@ -42,6 +44,8 @@ func _run() -> void:
 			if c.quest_status(qid) != "done":
 				_errors.append("%s: quest %s not completed (status %s, step %d)" % [cid, qid, c.quest_status(qid), c._step_index(qid)])
 				break
+		if c.class_id != cid:
+			_errors.append("chose %s in the armoury but became %s" % [cid, c.class_id])
 		if not (c.has_flag("jory_captured") or c.has_flag("jory_bounty")):
 			_errors.append("%s: Jory choice flag not set" % cid)
 		print("%s: level %d, map %s, quests done %s" % [cid, c.level, c.map_id, str(c.quests_done)])
@@ -93,7 +97,8 @@ func _play_quest(qid: String) -> void:
 		if world._busy:
 			var panel := _panel(world)
 			if panel != null:
-				_press_last_button(panel)
+				if not _press_button_with(panel, PICK.get(_want_class, "?")):
+					_press_last_button(panel)
 			await _frames(2)
 			continue
 		var q := GameDB.get_db().get_quest(qid)
@@ -200,6 +205,15 @@ func _rest_with_healer() -> void:
 	while world._busy and _panel(world) != null:
 		_press_last_button(_panel(world))
 		await _frames(2)
+
+
+## Presses the button whose text mentions `word` (the armoury choice); false if there is none.
+func _press_button_with(panel: Node, word: String) -> bool:
+	for b in panel._buttons.get_children():
+		if b is Button and not b.is_queued_for_deletion() and word in String(b.text).to_lower():
+			(b as Button).pressed.emit()
+			return true
+	return false
 
 
 func _press_last_button(panel: Node) -> void:

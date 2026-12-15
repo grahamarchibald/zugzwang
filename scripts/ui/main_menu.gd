@@ -1,8 +1,6 @@
 extends Control
-## Title screen: Continue / New Game (class picker + name) / Quit.
+## Title screen: Continue / New Game (name and looks; the class is chosen in the story) / Quit.
 
-var _selected_class := "warrior"
-var _class_cards: Dictionary = {}
 var _name_edit: LineEdit
 var _menu_box: VBoxContainer
 var _new_game_box: VBoxContainer
@@ -65,30 +63,14 @@ func _ready() -> void:
 func _build_new_game(root: Control) -> void:
 	_new_game_box = UiKit.vbox(12)
 	root.add_child(_new_game_box)
-	_new_game_box.add_child(UiKit.label("Choose your class", 26, UiKit.ACCENT))
-	var cards := UiKit.hbox(14)
-	_new_game_box.add_child(cards)
-	var db := GameDB.get_db()
-	for cid in ["warrior", "paladin", "mage"]:
-		var def := db.get_class_def(cid)
-		var card := UiKit.panel()
-		card.custom_minimum_size = Vector2(300, 220)
-		var v := UiKit.vbox(8)
-		card.add_child(v)
-		var name_label := UiKit.label(def["name"], 24, UiKit.ink_tone(Color(def["color"])))
-		v.add_child(name_label)
-		v.add_child(UiKit.label("Resource: %s" % def["resource"]["name"], 14, UiKit.MUTED))
-		var desc := UiKit.wrap_label(def["description"], 14, UiKit.TEXT)
-		desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		v.add_child(desc)
-		var starts: Array = []
-		for e in def["skills"]:
-			if int(e["level"]) == 1:
-				starts.append(db.get_skill(e["id"])["name"])
-		v.add_child(UiKit.wrap_label("Starts with: " + ", ".join(starts), 13, UiKit.MUTED))
-		v.add_child(UiKit.button("Select", _select_class.bind(cid)))
-		cards.add_child(card)
-		_class_cards[cid] = card
+	_new_game_box.add_child(UiKit.label("A new arrival at Saint Ivo's", 26, UiKit.ACCENT))
+	var intro := UiKit.panel()
+	intro.custom_minimum_size = Vector2(920, 0)
+	var iv := UiKit.vbox(6)
+	intro.add_child(iv)
+	iv.add_child(UiKit.wrap_label("You come up the cliff path to Saint Ivo's Abbey with homespun clothes on your back and a knotted club you found by the gate. You have no training to speak of - yet.", 16, UiKit.TEXT))
+	iv.add_child(UiKit.wrap_label("Help the Abbey with its first troubles, and Prior Benet will let you choose your path from the old armoury: the sword (Warrior), the shield (Paladin) or the staff (Mage).", 15, UiKit.MUTED))
+	_new_game_box.add_child(intro)
 
 	var look_row := UiKit.hbox(10)
 	_new_game_box.add_child(look_row)
@@ -131,7 +113,7 @@ func _build_new_game(root: Control) -> void:
 	look_opts.add_child(buttons)
 	buttons.add_child(UiKit.button("Back", _show_menu, 160))
 	buttons.add_child(UiKit.button("Begin adventure", _start, 240))
-	_select_class("warrior")
+	_update_preview()
 
 
 func _cycle_look(which: String, dir: int) -> void:
@@ -149,7 +131,7 @@ func _look() -> Dictionary:
 func _update_preview() -> void:
 	if _preview == null:
 		return
-	var tmp := CharacterData.create("Preview", _selected_class)
+	var tmp := CharacterData.create("Preview", CharacterData.WANDERER)
 	tmp.appearance = _look()
 	_preview.set_appearance(tmp.doll_appearance())
 
@@ -167,17 +149,6 @@ func _show_new_game() -> void:
 	_name_edit.grab_focus()
 
 
-func _select_class(cid: String) -> void:
-	_selected_class = cid
-	for k in _class_cards.keys():
-		var card: PanelContainer = _class_cards[k]
-		var border := UiKit.ACCENT if k == cid else UiKit.BORDER
-		var sb := UiKit._box(Color("#f7eedb") if k == cid else UiKit.PANEL_LIGHT, border, 4, 12)
-		sb.set_border_width_all(3 if k == cid else 1)
-		card.add_theme_stylebox_override("panel", sb)
-	_update_preview()
-
-
 func _start() -> void:
 	var n := _name_edit.text.strip_edges()
-	Game.new_game(n if n != "" else "Hero", _selected_class, _look())
+	Game.new_game(n if n != "" else "Hero", CharacterData.WANDERER, _look())

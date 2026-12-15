@@ -36,7 +36,7 @@ var uses_momentum: bool = false
 var momentum: float = 0.0
 
 var weapon_damage: float = 3.0
-var weapon_stat: String = "might"
+var weapon_stat: String = "iron"
 var offhand_type: String = ""
 
 var skills: Array = []
@@ -168,8 +168,8 @@ static func from_enemy(def: Dictionary, p_team: int, fighter_id: String, at_leve
 	f.is_boss = bool(def.get("boss", false))
 	f.rig = def.get("rig", "")
 	f.stats = {"crit": 0.0, "block": 0.0, "deflect": 0.0}
-	for k in ["might", "finesse", "arcana", "focus", "armor", "ward"]:
-		f.stats[k] = roundf(float(def.get(k, 5 if k in ["might", "finesse", "arcana", "focus"] else 0)) * stat_mult)
+	for k in ["iron", "tide", "flame", "salt", "armor", "ward"]:
+		f.stats[k] = roundf(float(def.get(k, 5 if k in ["iron", "tide", "flame", "salt"] else 0)) * stat_mult)
 	f.max_hp = int(round(float(def.get("hp", 100)) * hp_mult))
 	f.hp = f.max_hp
 	var res: Dictionary = def.get("resource", {})
@@ -181,7 +181,7 @@ static func from_enemy(def: Dictionary, p_team: int, fighter_id: String, at_leve
 	f.defend_gain = 10.0
 	var weapon: Dictionary = def.get("weapon", {})
 	f.weapon_damage = float(weapon.get("damage", 5)) * stat_mult
-	f.weapon_stat = weapon.get("stat", "might")
+	f.weapon_stat = weapon.get("stat", "iron")
 	f.skills = (def.get("skills", ["strike"]) as Array).duplicate()
 	f.ai_rules = (def.get("ai", []) as Array).duplicate(true)
 	f.phases = (def.get("phases", []) as Array).duplicate(true)

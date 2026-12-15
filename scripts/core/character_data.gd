@@ -6,7 +6,7 @@ extends RefCounted
 const MAX_LEVEL := 10  # V1 cap (final cap 30, see docs/ROADMAP.md)
 const STAT_POINTS_PER_LEVEL := 3
 const FINISHER_LEVEL := 5
-const CORE_STATS := ["might", "finesse", "arcana", "focus"]
+const CORE_STATS := ["iron", "salt", "flame", "tide"]
 const SLOTS := ["main_hand", "off_hand", "armor", "trinket"]
 const SLOT_NAMES := {"main_hand": "Main Hand", "off_hand": "Off Hand", "armor": "Armor", "trinket": "Trinket"}
 const UNIVERSAL_SKILLS := ["strike", "defend", "use_potion"]
@@ -17,7 +17,7 @@ var class_id: String = "warrior"
 var level: int = 1
 var xp: int = 0
 var credits: int = 0
-var stat_alloc: Dictionary = {"might": 0, "finesse": 0, "arcana": 0, "focus": 0}
+var stat_alloc: Dictionary = {"iron": 0, "salt": 0, "flame": 0, "tide": 0}
 var talents: Dictionary = {}
 var equipped: Dictionary = {"main_hand": "", "off_hand": "", "armor": "", "trinket": ""}
 ## Unequipped items and consumables: item_id -> count.
@@ -112,16 +112,40 @@ func reset_stats() -> void:
 
 ## Spends all unspent points following the class's stat_priority (used by the simulator).
 func auto_allocate() -> void:
-	var prio: Array = class_def().get("stat_priority", ["might"])
+	var prio: Array = class_def().get("stat_priority", ["iron"])
 	var i := 0
 	while stat_points_unspent() > 0:
 		allocate_stat(prio[i % prio.size()])
 		i += 1
 
 
+# --------------------------------------------------------------------------- class choice
+
+const WANDERER := "wanderer"
+const PATH_QUEST := "q_path"
+
+
+func is_wanderer() -> bool:
+	return class_id == WANDERER
+
+
+## Takes up a class (from the Wanderer, or later a change of path): its skills for your level unlock, talents open,
+## and every attribute and talent point comes back to spend again. Health and mana are full.
+func choose_class(cid: String) -> bool:
+	if db().get_class_def(cid).is_empty() or cid == class_id:
+		return false
+	class_id = cid
+	reset_stats()
+	talents.clear()
+	restore()
+	return true
+
+
 # --------------------------------------------------------------------------- talents
 
 func talent_tree() -> Dictionary:
+	if not db().talents.has(class_id):
+		return {"name": "Talents open when you choose a path", "nodes": [], "tier_requirements": [0]}
 	return db().get_talent_tree(class_id)
 
 
@@ -137,6 +161,8 @@ func talent_points_spent() -> int:
 
 
 func talent_points_unspent() -> int:
+	if not db().talents.has(class_id):
+		return 0   # a Wanderer banks its points until it chooses a class
 	return talent_points_total() - talent_points_spent()
 
 
@@ -243,7 +269,8 @@ func skill_schedule() -> Array:
 		out.append({"id": sid, "level": 1})
 	for entry in class_def().get("skills", []):
 		out.append({"id": entry["id"], "level": int(entry.get("level", 1))})
-	out.append({"id": class_def().get("finisher", ""), "level": FINISHER_LEVEL})
+	if class_def().get("finisher", "") != "":
+		out.append({"id": class_def()["finisher"], "level": FINISHER_LEVEL})
 	return out
 
 
@@ -321,13 +348,13 @@ func final_stats() -> Dictionary:
 				extra[k] = float(extra.get(k, 0.0)) + float(item_stats[k])
 	var weapon := db().get_item(equipped.get("main_hand", ""))
 	s["weapon_damage"] = float(weapon.get("damage", 3))
-	s["weapon_stat"] = weapon.get("scaling", "might")
-	s["armor"] = armor
-	s["ward"] = ward + s["arcana"] * 0.5
+	s["weapon_stat"] = weapon.get("scaling", "iron")
+	s["armor"] = armor + s["iron"] * 0.5
+	s["ward"] = ward + s["flame"] * 0.5
 	s["crit"] = extra["crit"]
 	s["block"] = extra["block"]
 	s["deflect"] = extra["deflect"]
-	var hp: float = float(base.get("hp", 100)) + float(growth.get("hp", 0)) * (level - 1) + 2.0 * s["might"] + extra["max_hp"]
+	var hp: float = float(base.get("hp", 100)) + float(growth.get("hp", 0)) * (level - 1) + 3.0 * s["salt"] + extra["max_hp"]
 	hp *= 1.0 + float(mods.get("stat_pct", {}).get("max_hp", 0.0))
 	s["max_hp"] = int(round(hp))
 	var res: Dictionary = cd.get("resource", {})
@@ -348,7 +375,7 @@ func to_fighter(p_team: int = 0, fighter_id: String = "p1") -> Fighter:
 	f.class_id = class_id
 	f.color = Color(cd.get("color", "#ffffff"))
 	f.stats = {}
-	for k in ["might", "finesse", "arcana", "focus", "armor", "ward", "crit", "block", "deflect"]:
+	for k in ["iron", "tide", "flame", "salt", "armor", "ward", "crit", "block", "deflect"]:
 		f.stats[k] = float(s[k])
 	f.max_hp = int(s["max_hp"])
 	f.hp = clampi(roundi(f.max_hp * hp_frac), 1, f.max_hp)
@@ -414,8 +441,10 @@ func uses_mana() -> bool:
 
 ## Out-of-combat recovery: empty to full in REGEN_SECONDS.
 func regen(seconds: float) -> void:
-	hp_frac = minf(1.0, hp_frac + seconds / REGEN_SECONDS)
-	mana_frac = minf(1.0, mana_frac + seconds / REGEN_SECONDS)
+	# Salt speeds recovery: +1% per point.
+	var rate := seconds / REGEN_SECONDS * (1.0 + float(final_stats()["salt"]) / 100.0)
+	hp_frac = minf(1.0, hp_frac + rate)
+	mana_frac = minf(1.0, mana_frac + rate)
 
 
 func restore() -> void:
@@ -495,6 +524,8 @@ func choose_option(quest_id: String, option_index: int) -> Array:
 	var opt: Dictionary = options[option_index]
 	if opt.has("set_flag"):
 		flags[opt["set_flag"]] = true
+	if opt.has("set_class"):
+		choose_class(opt["set_class"])
 	credits += int(opt.get("credits", 0))
 	advance_quest(quest_id)
 	return visible_lines(opt.get("lines", []))
@@ -680,7 +711,7 @@ func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: Ran
 
 func to_dict() -> Dictionary:
 	return {
-		"version": 4,
+		"version": 5,
 		"name": char_name, "class_id": class_id, "level": level, "xp": xp, "credits": credits,
 		"stat_alloc": stat_alloc.duplicate(), "talents": talents.duplicate(),
 		"equipped": equipped.duplicate(), "inventory": inventory.duplicate(), "victories": victories.duplicate(),
@@ -697,8 +728,10 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	c.level = int(d.get("level", 1))
 	c.xp = int(d.get("xp", 0))
 	c.credits = int(d.get("credits", 0))
+	var old_names := {"iron": "might", "salt": "focus", "flame": "arcana", "tide": "finesse"}   # saves before version 5
 	for s in CORE_STATS:
-		c.stat_alloc[s] = int(d.get("stat_alloc", {}).get(s, 0))
+		var alloc: Dictionary = d.get("stat_alloc", {})
+		c.stat_alloc[s] = int(alloc.get(s, alloc.get(old_names[s], 0)))
 	for k in d.get("talents", {}).keys():
 		c.talents[k] = int(d["talents"][k])
 	for slot in SLOTS:
@@ -722,6 +755,10 @@ static func from_dict(d: Dictionary) -> CharacterData:
 		c.map_pos = Vector2(float(mp[0]), float(mp[1]))
 	if int(d.get("version", 1)) < 4:
 		c.map_id = ""   # saves from the old top-down world start again at the Abbey
+	# Saves from before the Wanderer start already have a class: the choosing quest counts as done.
+	if int(d.get("version", 1)) < 5 and c.class_id != WANDERER and not c.quests_done.has(PATH_QUEST):
+		c.quests_done.append(PATH_QUEST)
+		c.quest_steps[PATH_QUEST] = int(c.db().get_quest(PATH_QUEST).get("steps", []).size())
 	c.hp_frac = clampf(float(d.get("hp_frac", 1.0)), 0.05, 1.0)
 	c.mana_frac = clampf(float(d.get("mana_frac", 1.0)), 0.0, 1.0)
 	return c

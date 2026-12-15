@@ -4,17 +4,48 @@ extends TestCase
 
 func test_create_has_starting_kit() -> void:
 	var c := CharacterData.create("Ana", "warrior")
-	check_eq(c.equipped["main_hand"], "training_sword", "starting weapon: a wooden practice sword")
-	check_eq(c.equipped["armor"], "homespun_clothes", "starting clothes")
-	check_eq(c.equipped["off_hand"], "", "no shield yet")
-	check_eq(CharacterData.create("Ana", "paladin").equipped["main_hand"], "knotted_club", "paladin starts with a club")
-	var m := CharacterData.create("Ana", "mage")
-	check_eq(m.equipped["main_hand"], "crooked_branch", "mage starts with a branch")
-	check_eq(m.doll_appearance()["main"], "branch", "the branch shows on the figure")
-	check_eq(m.doll_appearance()["armor"], "homespun", "homespun clothes show on the figure")
+	check_eq(c.equipped["main_hand"], "worn_longsword", "a warrior made directly starts with the armoury sword")
 	check_eq(int(c.inventory.get("health_potion", 0)), 3, "starting potions")
 	check(c.known_skills().has("charge") and c.known_skills().has("heavy_blow"), "level 1 kit")
 	check(not c.known_skills().has("rend"), "rend unlocks at 2")
+
+
+func test_wanderer_start() -> void:
+	var c := CharacterData.create("Ana", CharacterData.WANDERER)
+	check(c.is_wanderer(), "a new game starts as a Wanderer")
+	check_eq(c.equipped["main_hand"], "knotted_club", "with a knotted club")
+	check_eq(c.equipped["armor"], "homespun_clothes", "and homespun clothes")
+	check_eq(c.equipped["off_hand"], "", "and nothing else")
+	check(c.known_skills().has("wanderer_bash"), "Bash from level 1")
+	check_eq(c.doll_appearance()["main"], "club", "the club shows on the figure")
+	check_eq(c.doll_appearance()["armor"], "homespun", "homespun clothes show on the figure")
+	c.level = 3
+	check_eq(c.talent_points_unspent(), 0, "talent points wait until a path is chosen")
+	check(c.talent_tree().get("nodes", []).is_empty(), "no talent tree yet")
+
+
+func test_choosing_a_path() -> void:
+	var picks := {"warrior": ["worn_longsword", "main_hand"], "paladin": ["wooden_shield", "off_hand"], "mage": ["apprentice_staff", "main_hand"]}
+	var options := ["warrior", "paladin", "mage"]
+	for i in options.size():
+		var cid: String = options[i]
+		var c := CharacterData.create("Ana", CharacterData.WANDERER)
+		for qid in ["q_cellar", "q_wolves"]:
+			c.quests_done.append(qid)
+		c.level = 3
+		c.auto_allocate()
+		check_eq(c.quest_status("q_path"), "available", "the armoury opens after the cellar and the wolves")
+		c.advance_quest("q_path")
+		c.choose_option("q_path", i)
+		check_eq(c.class_id, cid, "option %d makes a %s" % [i, cid])
+		check_eq(c.stat_points_unspent(), c.stat_points_total(), "%s: attribute points come back to spend again" % cid)
+		check_eq(c.talent_points_unspent(), 2, "%s: banked talent points open up" % cid)
+		var res := c.claim_reward("q_path")
+		check(res["loot"].has(picks[cid][0]), "%s takes up the %s" % [cid, picks[cid][0]])
+		check_eq(c.equipped[picks[cid][1]], picks[cid][0], "%s wears it at once" % cid)
+		check_eq(c.quest_status("q_letter"), "available", "%s: the road to Millbrook story opens" % cid)
+		if cid == "paladin":
+			check_eq(c.equipped["main_hand"], "knotted_club", "the paladin keeps the club")
 
 
 func test_warrior_level1_hp() -> void:
@@ -29,7 +60,7 @@ func test_leveling_grants_points() -> void:
 	check_eq(c.level, 3, "level 3")
 	check_eq(c.stat_points_unspent(), 6, "3 stat points per level")
 	check_eq(c.talent_points_unspent(), 2, "1 talent point per level")
-	check(c.allocate_stat("arcana"), "allocate works")
+	check(c.allocate_stat("flame"), "allocate works")
 	check_eq(c.stat_points_unspent(), 5, "point spent")
 
 
@@ -65,9 +96,9 @@ func test_talent_tiers_and_requirements() -> void:
 func test_talents_affect_stats() -> void:
 	var c := CharacterData.create("Ana", "mage")
 	c.level = 4
-	var before: float = c.final_stats()["arcana"]
+	var before: float = c.final_stats()["flame"]
 	c.learn_talent("m_arcane_mind")
-	check_near(c.final_stats()["arcana"], before + 2.0, 0.001, "arcane mind +2 arcana")
+	check_near(c.final_stats()["flame"], before + 2.0, 0.001, "arcane mind +2 arcana")
 
 
 func test_equipment_rules() -> void:
@@ -79,7 +110,7 @@ func test_equipment_rules() -> void:
 	c.level = 6
 	check(c.equip("magus_staff"), "equip after level")
 	check_eq(c.equipped["main_hand"], "magus_staff", "equipped")
-	check_eq(int(c.inventory.get("crooked_branch", 0)), 1, "old weapon returned to bag")
+	check_eq(int(c.inventory.get("apprentice_staff", 0)), 1, "old weapon returned to bag")
 	check(c.unequip("trinket") == false, "nothing to unequip")
 
 
@@ -87,11 +118,11 @@ func test_class_rewards_from_early_quests() -> void:
 	for cid in ["warrior", "paladin", "mage"]:
 		var c := CharacterData.create("Ana", cid)
 		var got: Array = []
-		for qid in ["q_wolves", "q_letter", "q_copper"]:
+		for qid in ["q_letter", "q_copper"]:
 			var q: Dictionary = c.db().get_quest(qid)
 			c.quest_steps[qid] = q["steps"].size() - 1
 			got.append_array(c.claim_reward(qid)["loot"])
-		check_eq(got.size(), 3, "%s gets an off-hand, armour and a weapon from the first quests" % cid)
+		check_eq(got.size(), 2, "%s gets armour and a second piece of kit on the way to Copperhollow" % cid)
 		for item_id in got:
 			check(c.equipped.values().has(item_id), "%s wears %s straight away" % [cid, item_id])
 		check(int(c.inventory.get("homespun_clothes", 0)) == 1, "%s keeps the old clothes in the bag" % cid)
@@ -123,7 +154,7 @@ func test_enemy_level_scaling() -> void:
 	var base := Fighter.from_enemy(def, 1, "e")
 	var up := Fighter.from_enemy(def, 1, "e", 4)
 	check_eq(up.level, 4, "level override")
-	check(up.max_hp > base.max_hp and up.get_stat("might") > base.get_stat("might"), "scaled up")
+	check(up.max_hp > base.max_hp and up.get_stat("iron") > base.get_stat("iron"), "scaled up")
 
 
 func test_quest_flow() -> void:
@@ -180,12 +211,14 @@ func test_health_carries_between_fights() -> void:
 	var f2 := c.to_fighter()
 	check(absf(float(f2.hp) / f2.max_hp - 0.5) < 0.02, "the next fight starts from there")
 	check(absf(f2.resource / f2.resource_max - 0.25) < 0.02, "with the mana left")
+	var boost := 1.0 + float(c.final_stats()["salt"]) / 100.0
 	c.regen(30.0)
 	check(absf(c.hp_frac - 1.0) < 0.001, "30 s out of combat recovers half the health")
-	check(absf(c.mana_frac - 0.75) < 0.001, "and half the mana")
+	check(absf(c.mana_frac - (0.25 + 0.5 * boost)) < 0.001, "and half the mana, a little more with Salt")
 	check(not c.is_rested(), "a mage is not rested until the mana is back too")
 	c.regen(15.0)
 	check(c.is_rested(), "full again")
+	check(boost > 1.0, "Salt speeds recovery")
 	f2.hp = 0
 	c.keep_after_battle(f2, false)
 	check(absf(c.hp_frac - 0.25) < 0.001, "a lost fight leaves a quarter of your health")
@@ -199,7 +232,7 @@ func test_health_carries_between_fights() -> void:
 func test_save_roundtrip() -> void:
 	var c := CharacterData.create("Ana", "paladin")
 	c.add_xp(500)
-	c.allocate_stat("focus")
+	c.allocate_stat("salt")
 	c.learn_talent("p_devotion")
 	c.add_item("iron_shield")
 	c.flags["jory_captured"] = true

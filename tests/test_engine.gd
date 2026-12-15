@@ -4,8 +4,8 @@ extends TestCase
 
 func _dummy(overrides: Dictionary = {}) -> Fighter:
 	var def := {
-		"name": "Dummy", "level": 1, "hp": 500, "might": 5, "finesse": 1, "arcana": 5, "focus": 0,
-		"armor": 0, "ward": 0, "weapon": {"damage": 5, "stat": "might"},
+		"name": "Dummy", "level": 1, "hp": 500, "iron": 5, "tide": 1, "flame": 5, "salt": 0,
+		"armor": 0, "ward": 0, "weapon": {"damage": 5, "stat": "iron"},
 		"resource": {"max": 100, "start": 100, "regen": 0}, "skills": ["strike", "defend", "stone_slam"],
 	}
 	def.merge(overrides, true)
@@ -16,7 +16,7 @@ func _hero(class_id: String, lvl: int = 1) -> Fighter:
 	var c := CharacterData.create("Hero", class_id)
 	c.level = lvl
 	var f := c.to_fighter()
-	f.stats["finesse"] = 100.0  # always acts first
+	f.stats["tide"] = 100.0  # always acts first
 	return f
 
 
@@ -394,7 +394,7 @@ func test_divine_purpose_heals_as_three_charges() -> void:
 func test_intent_announced_and_followed() -> void:
 	for enemy_id in ["grey_wolf", "cult_acolyte", "burrowkin_tunnelboss", "two_knife_jory"]:
 		var p := _hero("warrior", 4)
-		p.stats["finesse"] = 0.0  # enemy acts first
+		p.stats["tide"] = 0.0  # enemy acts first
 		var e := Fighter.from_enemy(GameDB.get_db().get_enemy(enemy_id), 1, "e1")
 		var eng := BattleEngine.new([p, e], 11)
 		var evs := eng.start()

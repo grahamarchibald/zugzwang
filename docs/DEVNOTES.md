@@ -106,7 +106,7 @@ One entry per update, oldest first. Pictures are from the build at that update (
 
 <img src="devnotes/15_world.jpg" width="360"> <img src="devnotes/15_map.jpg" width="360">
 
-## 0.16 · Humble beginnings and a cleaner finish
+## 0.16 · Humble beginnings and a cleaner finish (ca71b63)
 - Every hero starts in a linen shirt, leather britches and boots, with a wooden training sword (Warrior), a knotted
   club (Paladin) or a crooked branch (Mage), and no shield or tome.
 - The first quests fit you out, and the kit goes straight on: Sister Wenna gives a shield or a tome, Reeve Maren a
@@ -115,3 +115,13 @@ One entry per update, oldest first. Pictures are from the build at that update (
   screen, and softer shading on the figures.
 
 <img src="devnotes/16_start.jpg" width="360"> <img src="devnotes/16_heroes.jpg" width="360">
+
+## 0.17 · Iron, Salt, Flame and Tide; choose your path
+- Four new stats from the coast replace Might, Finesse, Arcana and Focus. **Iron**: weapon damage and a little armour.
+  **Salt**: health, healing, resisting crits, poison and bleeding, faster recovery. **Flame**: spells, ward and crits.
+  **Tide**: turn order, block and Momentum. Old saves keep their points.
+- A new game starts as a classless **Wanderer** with a knotted club, Bash and Grit. After the cellar and the wolves,
+  Prior Benet opens the old armoury: take the sword (Warrior), the shield (Paladin) or the staff (Mage). Skills and
+  talents for your level open, and your attribute points come back to spend again. The road to Millbrook opens after.
+
+<img src="devnotes/17_choice.jpg" width="360"> <img src="devnotes/17_sheet.jpg" width="360">

@@ -4,18 +4,18 @@
     "description": "A steel-clad fighter who grows stronger the harder the fight gets. Builds Rage by dealing and taking blows, then spends it on crushing attacks.",
     "color": "#b5553a",
     "base": {
-      "hp": 120,
-      "might": 12,
-      "finesse": 8,
-      "arcana": 3,
-      "focus": 5
+      "hp": 129,
+      "iron": 12,
+      "tide": 8,
+      "flame": 3,
+      "salt": 5
     },
     "growth": {
-      "hp": 18,
-      "might": 2.0,
-      "finesse": 1.0,
-      "arcana": 0.2,
-      "focus": 0.8
+      "hp": 19.6,
+      "iron": 2.0,
+      "tide": 1.0,
+      "flame": 0.2,
+      "salt": 0.8
     },
     "resource": {
       "type": "rage",
@@ -86,13 +86,13 @@
     ],
     "finisher": "bladestorm",
     "starting_gear": {
-      "main_hand": "training_sword",
+      "main_hand": "worn_longsword",
       "armor": "homespun_clothes"
     },
     "stat_priority": [
-      "might",
-      "might",
-      "finesse"
+      "iron",
+      "salt",
+      "iron"
     ]
   },
   "paladin": {
@@ -100,18 +100,18 @@
     "description": "A holy knight who mixes heavy blows with healing light. Strikes build Holy Power, which can be released as powerful heals.",
     "color": "#d9b44a",
     "base": {
-      "hp": 115,
-      "might": 10,
-      "finesse": 6,
-      "arcana": 5,
-      "focus": 9
+      "hp": 108,
+      "iron": 10,
+      "tide": 6,
+      "flame": 5,
+      "salt": 9
     },
     "growth": {
-      "hp": 17,
-      "might": 1.8,
-      "finesse": 0.8,
-      "arcana": 0.5,
-      "focus": 1.4
+      "hp": 16.4,
+      "iron": 1.8,
+      "tide": 0.8,
+      "flame": 0.5,
+      "salt": 1.4
     },
     "resource": {
       "type": "mana",
@@ -184,12 +184,13 @@
     "finisher": "divine_shield",
     "starting_gear": {
       "main_hand": "knotted_club",
+      "off_hand": "wooden_shield",
       "armor": "homespun_clothes"
     },
     "stat_priority": [
-      "might",
-      "focus",
-      "might"
+      "iron",
+      "salt",
+      "iron"
     ]
   },
   "mage": {
@@ -197,18 +198,18 @@
     "description": "A scholar of fire, frost and arcane power. Devastating spells and crowd control, but fragile: manage your Mana and never let the enemy get comfortable.",
     "color": "#5a7fd6",
     "base": {
-      "hp": 90,
-      "might": 3,
-      "finesse": 7,
-      "arcana": 13,
-      "focus": 8
+      "hp": 72,
+      "iron": 3,
+      "tide": 7,
+      "flame": 13,
+      "salt": 8
     },
     "growth": {
-      "hp": 12,
-      "might": 0.3,
-      "finesse": 0.8,
-      "arcana": 2.4,
-      "focus": 1.0
+      "hp": 9.6,
+      "iron": 0.3,
+      "tide": 0.8,
+      "flame": 2.4,
+      "salt": 1.0
     },
     "resource": {
       "type": "mana",
@@ -290,13 +291,65 @@
     ],
     "finisher": "arcane_surge",
     "starting_gear": {
-      "main_hand": "crooked_branch",
+      "main_hand": "apprentice_staff",
       "armor": "homespun_clothes"
     },
     "stat_priority": [
-      "arcana",
-      "arcana",
-      "focus"
+      "flame",
+      "flame",
+      "salt"
     ]
+  },
+  "wanderer": {
+    "name": "Wanderer",
+    "description": "A newcomer with a borrowed club and no training to speak of. Builds Grit by trading blows. Choose your path - sword, shield or staff - at Saint Ivo's Abbey.",
+    "color": "#8a7a5a",
+    "base": {
+      "hp": 134,
+      "iron": 11,
+      "salt": 8,
+      "flame": 4,
+      "tide": 7
+    },
+    "growth": {
+      "hp": 16,
+      "iron": 1.4,
+      "salt": 1.0,
+      "flame": 0.4,
+      "tide": 0.8
+    },
+    "resource": {
+      "type": "rage",
+      "name": "Grit",
+      "max": 100,
+      "start": 0,
+      "regen": 0,
+      "on_hit": 14,
+      "on_taken_pct": 0.3,
+      "on_taken_cap": 20,
+      "defend_gain": 15
+    },
+    "skills": [
+      {
+        "id": "wanderer_bash",
+        "level": 1
+      },
+      {
+        "id": "catch_breath",
+        "level": 2
+      }
+    ],
+    "procs": [],
+    "finisher": "",
+    "starting_gear": {
+      "main_hand": "knotted_club",
+      "armor": "homespun_clothes"
+    },
+    "stat_priority": [
+      "iron",
+      "salt",
+      "tide"
+    ],
+    "choosable": false
   }
 }

@@ -21,10 +21,10 @@ const MOMENTUM_COLOR := Color("#d9a441")
 const RESOURCE_COLORS := {"rage": Color("#c4501c"), "mana": Color("#3a6fb0"), "energy": Color("#c9a227")}
 const RARITY_COLORS := {"common": Color("#3d3226"), "rare": Color("#2a5e9e"), "epic": Color("#7a3a9e")}
 const STAT_INFO := {
-	"might": "Melee and weapon damage. +2 max HP per point. Pierces enemy block.",
-	"finesse": "Turn order and block chance.",
-	"arcana": "Spell damage. +0.5 Ward per point. Deflects enemy spells.",
-	"focus": "Critical strike chance and healing. Resists enemy crits.",
+	"iron": "Weapon damage, +0.5 armour per point, and it pierces enemy blocks.",
+	"salt": "+3 max health per point, stronger heals, resists critical hits, poison and bleeding, faster recovery.",
+	"flame": "Spell damage, +0.5 ward per point, critical strike chance, deflects enemy spells.",
+	"tide": "Turn order, block chance and +1% Momentum gained per point.",
 }
 
 const PAPER_SHADER := """
@@ -312,7 +312,7 @@ static func rarity_color(item: Dictionary) -> Color:
 static func item_summary(item: Dictionary) -> String:
 	var parts: Array = []
 	if item.has("damage"):
-		parts.append("Damage %d (%s)" % [int(item["damage"]), String(item.get("scaling", "might")).capitalize()])
+		parts.append("Damage %d (%s)" % [int(item["damage"]), String(item.get("scaling", "iron")).capitalize()])
 	if int(item.get("armor", 0)) > 0:
 		parts.append("Armor %d" % int(item["armor"]))
 	if int(item.get("ward", 0)) > 0:

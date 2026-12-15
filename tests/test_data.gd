@@ -19,13 +19,25 @@ func test_classes() -> void:
 		var c: Dictionary = db.classes[cid]
 		for e in c["skills"]:
 			_skill_ok(e["id"], "class %s" % cid)
-		_skill_ok(c["finisher"], "class %s finisher" % cid)
-		check(db.talents.has(cid), "class %s has no talent tree" % cid)
+		if c.get("choosable", true):   # the Wanderer has no finisher or talents until it chooses a path
+			_skill_ok(c["finisher"], "class %s finisher" % cid)
+			check(db.talents.has(cid), "class %s has no talent tree" % cid)
 		var probe := CharacterData.create("Probe", cid)
 		for slot in c["starting_gear"].keys():
 			var item_id: String = c["starting_gear"][slot]
 			check(db.items.has(item_id), "class %s starting item '%s' missing" % [cid, item_id])
 			check(probe.can_equip(item_id)["ok"], "class %s cannot equip own starting item %s" % [cid, item_id])
+
+
+func test_wanderer_leads_to_every_class() -> void:
+	check(db.classes.has(CharacterData.WANDERER), "the Wanderer class exists")
+	var picks: Array = []
+	for st in db.get_quest(CharacterData.PATH_QUEST).get("steps", []):
+		for o in st.get("options", []):
+			picks.append(o.get("set_class", ""))
+	for cid in db.classes.keys():
+		if db.classes[cid].get("choosable", true):
+			check(picks.has(cid), "the armoury offers %s" % cid)
 
 
 func test_skill_effects() -> void:
@@ -53,6 +65,8 @@ func test_statuses() -> void:
 func test_class_procs() -> void:
 	for cid in db.classes.keys():
 		var c: Dictionary = db.classes[cid]
+		if not c.get("choosable", true):
+			continue
 		var class_skills: Array = c["skills"].map(func(e): return e["id"])
 		check(not c.get("procs", []).is_empty(), "class %s has no procs" % cid)
 		for p in c.get("procs", []):
@@ -70,6 +84,8 @@ func test_class_procs() -> void:
 ## Phase 1 rule: by level 3 every class has an interrupt (level 2) and a defensive cooldown (level 3).
 func test_every_class_can_interrupt_and_defend() -> void:
 	for cid in db.classes.keys():
+		if not db.classes[cid].get("choosable", true):
+			continue
 		var has_interrupt := false
 		var has_defensive := false
 		for e in db.classes[cid]["skills"]:
