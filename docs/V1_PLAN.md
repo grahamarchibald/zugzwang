@@ -16,7 +16,7 @@ talent points, equip loot, beat the level-9 boss at the end of the chapter. Runs
 6. **Enemy AI**: rule list plus best-damage fallback. **AutoPilot** for simulated players (balance testing). ✅
 7. **Character progression**: stats from class + growth + allocation + gear + talents; XP and levels; talent rules;
    equipment rules; battle rewards and loot. ✅
-8. **Save/load**: JSON in `user://` (on macOS: `~/Library/Application Support/Godot/app_userdata/Duel RPG/`). ✅
+8. **Save/load**: JSON in `user://` (on macOS: `~/Library/Application Support/Godot/app_userdata/Zugzwang/`). ✅
 9. **Tests and balance simulation**: headless unit tests; a simulator that runs each class against each story battle many times
    and reports win rate, turns taken and HP left. Tune the data until fights at your own level win about 75–95% of the time. ✅
 10. **Main menu**: Continue / up to three characters (Play, Delete) / New Game (name and looks; the class is chosen at the Abbey in the story). ✅

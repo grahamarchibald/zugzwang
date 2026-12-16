@@ -45,7 +45,7 @@ func _ready() -> void:
 
 	_title_box = UiKit.vbox(2)
 	root.add_child(_title_box)
-	var title := UiKit.label("Duel RPG", 64, Color("#f8ecd0"))
+	var title := UiKit.label("Zugzwang", 64, Color("#f8ecd0"))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_color_override("font_outline_color", Color("#2e2318"))
 	title.add_theme_constant_override("outline_size", 10)

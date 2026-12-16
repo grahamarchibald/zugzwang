@@ -1,7 +1,7 @@
 class_name SaveSystem
 extends RefCounted
 ## Up to SLOTS characters, one JSON file each in user:// (macOS: ~/Library/Application Support/Godot/app_userdata/
-## Duel RPG/). Slot 1 is the file the single-slot game used, so an old save shows up as the first character.
+## Zugzwang/). Slot 1 is the file the single-slot game used, so an old save shows up as the first character.
 
 const SLOTS := 3
 const SAVE_PATH := "user://save_slot_1.json"
@@ -42,6 +42,27 @@ static func load_character(path: String = SAVE_PATH) -> CharacterData:
 static func delete_save(path: String = SAVE_PATH) -> void:
 	if has_save(path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+## The game was called "Duel RPG" until 0.27, and Godot keeps user:// in a folder named after the game. The first time
+## Zugzwang starts with no saves of its own, it copies the saves and settings from the old folder (the old files stay
+## where they were). Returns how many files were copied.
+static func migrate_old_folder(old_name: String = "Duel RPG", here: String = "") -> int:
+	if here == "":
+		here = OS.get_user_data_dir()
+	var old := here.get_base_dir().path_join(old_name)
+	if here.get_file() == old_name or not DirAccess.dir_exists_absolute(old):
+		return 0
+	for s in range(1, SLOTS + 1):
+		if FileAccess.file_exists(here.path_join("save_slot_%d.json" % s)):
+			return 0   # already has its own characters
+	DirAccess.make_dir_recursive_absolute(here)
+	var copied := 0
+	for f in DirAccess.get_files_at(old):
+		if (f.begins_with("save_slot_") and f.ends_with(".json")) or f == "settings.cfg":
+			if not FileAccess.file_exists(here.path_join(f)) and DirAccess.copy_absolute(old.path_join(f), here.path_join(f)) == OK:
+				copied += 1
+	return copied
 
 
 ## The slots in use, as {slot: character}.

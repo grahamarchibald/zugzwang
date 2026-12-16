@@ -267,3 +267,11 @@ Six changes from playtesting.
   Your existing save is slot 1, so nothing is lost.
 
 <img src="devnotes/26_characters.jpg" width="480">
+
+## 0.27 · Zugzwang
+- **The game has a name: Zugzwang.** German, from chess: the position where every move you can make weakens you. It's
+  on the title screen, the window and the Mac menu bar. Godot keeps saves in a folder named after the game, so the
+  first time Zugzwang starts it copies your characters and settings over from the old *Duel RPG* folder (the old
+  files are left where they were).
+
+<img src="devnotes/27_title.jpg" width="480">

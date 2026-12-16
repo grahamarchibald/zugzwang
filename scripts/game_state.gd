@@ -29,6 +29,7 @@ var slot := 1
 
 
 func _ready() -> void:
+	SaveSystem.migrate_old_folder()   # saves from when the game was called "Duel RPG"
 	rng.randomize()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 

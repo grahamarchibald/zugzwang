@@ -1,4 +1,4 @@
-# Duel RPG (working title)
+# Zugzwang
 
 A 2D turn-based PvE duel RPG: you start as a Wanderer with a club and choose Warrior, Paladin or Mage at the Abbey; talent
 trees, four stats (Iron, Salt, Flame, Tide), gear and loot, drawn in a storybook
@@ -69,11 +69,11 @@ Works on Apple Silicon and Intel Macs. It uses the GL Compatibility renderer, th
   interrupt it, or brace with your defensive cooldown or Defend. A button that **glows gold** has a proc: it is free or
   empowered for the next 2 turns.
 
-**Save files:** up to three characters, `save_slot_1.json` to `save_slot_3.json` in `~/Library/Application Support/Godot/app_userdata/Duel RPG/` (slot 1 is the old single save, so it carries over)
+**Save files:** up to three characters, `save_slot_1.json` to `save_slot_3.json` in `~/Library/Application Support/Godot/app_userdata/Zugzwang/` (slot 1 is the old single save, so it carries over; saves from when the game was called Duel RPG are copied over the first time it starts)
 
 ### Build a standalone .app
 1. In Godot: **Editor → Manage Export Templates → Download and Install** (one time).
-2. **Project → Export → macOS** (preset included) → **Export Project** → `builds/DuelRPG.zip`.
+2. **Project → Export → macOS** (preset included) → **Export Project** → `builds/Zugzwang.zip`.
 3. The app is ad-hoc signed, not notarized. The first time you open it, right-click the app and choose **Open**.
 
 ## Develop

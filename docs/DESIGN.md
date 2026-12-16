@@ -1,6 +1,6 @@
 # Design document
 
-Working title: **Duel RPG** (placeholder). This is a 2D, turn-based, story-driven PvE RPG. Its battles are inspired by the
+**Zugzwang** (German, from chess: the position where any move you make weakens you; renamed from the working title *Duel RPG* in 0.27). This is a 2D, turn-based, story-driven PvE RPG. Its battles are inspired by the
 duel format of mid-2000s browser games, and its classes follow the classic Warrior / Paladin / Mage archetypes.
 It is single-player first, with 2-player co-op planned. **There is no premium currency and no pay-to-win**: credits
 are earned in play, and every item can be earned in the game.

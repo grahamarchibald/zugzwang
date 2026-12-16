@@ -404,3 +404,28 @@ func test_three_save_slots() -> void:
 		SaveSystem.delete_save(SaveSystem.slot_path(s))
 	SaveSystem.slot_dir = real
 	check_eq(SaveSystem.slot_path(1), SaveSystem.SAVE_PATH, "slot 1 is the old single save, so it carries over")
+
+
+func test_saves_follow_the_rename() -> void:
+	var base := ProjectSettings.globalize_path("user://rename_test")
+	var old := base.path_join("Old Name")
+	var here := base.path_join("New Name")
+	for d in [old, here]:
+		DirAccess.make_dir_recursive_absolute(d)
+		for f in DirAccess.get_files_at(d):
+			DirAccess.remove_absolute(d.path_join(f))
+	var c := CharacterData.create("Ana", "warrior")
+	SaveSystem.save(c, old.path_join("save_slot_2.json"))
+	var cfg := FileAccess.open(old.path_join("settings.cfg"), FileAccess.WRITE)
+	cfg.store_string("[audio]\nmusic=0.3\n")
+	cfg.close()
+	FileAccess.open(old.path_join("other.txt"), FileAccess.WRITE).store_string("x")
+	check_eq(SaveSystem.migrate_old_folder("Old Name", here), 2, "the save and the settings come along")
+	check_eq(SaveSystem.load_character(here.path_join("save_slot_2.json")).char_name, "Ana", "the hero is in the new folder")
+	check(not FileAccess.file_exists(here.path_join("other.txt")), "only saves and settings")
+	check(FileAccess.file_exists(old.path_join("save_slot_2.json")), "the old files stay where they were")
+	check_eq(SaveSystem.migrate_old_folder("Old Name", here), 0, "only once: the new folder has its own saves now")
+	check_eq(SaveSystem.migrate_old_folder("Missing Name", base.path_join("Third")), 0, "no old folder, nothing to do")
+	for d in [old, here]:
+		for f in DirAccess.get_files_at(d):
+			DirAccess.remove_absolute(d.path_join(f))
