@@ -285,12 +285,17 @@ def s_phase():
     return gain(apply(mix(growl, gain(rumble, 0.7)), e), 0.5)
 
 
+def s_coin():
+    """Loot: a few coins clinking into the purse."""
+    return mix(bell(0.25, 2350, decay=0.07), bell(0.25, 2780, decay=0.06), bell(0.3, 2500, decay=0.08), at=[0.0, 0.07, 0.15])
+
+
 SOUNDS = {
     "swing": s_swing, "hit": s_hit, "crit": s_crit, "block": s_block, "spell_hit": s_spell_hit,
     "fire": s_fire, "frost": s_frost, "holy": s_holy, "heal": s_heal, "buff": s_buff, "debuff": s_debuff,
     "proc": s_proc, "cast": s_cast, "interrupt": s_interrupt, "shield": s_shield, "potion": s_potion,
     "victory": s_victory, "defeat": s_defeat, "click": s_click, "level_up": s_level_up, "dot": s_dot,
-    "phase": s_phase,
+    "phase": s_phase, "coin": s_coin,
 }
 
 

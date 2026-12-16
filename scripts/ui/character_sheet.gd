@@ -229,6 +229,8 @@ func _talent_column() -> Control:
 	var unspent := c.talent_points_unspent()
 	head.add_child(UiKit.label("%d point%s" % [unspent, "" if unspent == 1 else "s"], 15, BONUS if unspent > 0 else MUTED))
 	v.add_child(head)
+	if c.identity() != "":
+		v.add_child(UiKit.label("Your path: %s" % c.identity(), 14, GOLD))
 	var view := TalentTreeView.new(c, editable)
 	view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	view.hovered.connect(_show_talent)
@@ -241,7 +243,7 @@ func _talent_column() -> Control:
 	_detail.bbcode_enabled = true
 	_detail.fit_content = true
 	_detail.scroll_active = false
-	_detail.custom_minimum_size = Vector2(360, 66)
+	_detail.custom_minimum_size = Vector2(360, 120)
 	_detail.add_theme_color_override("default_color", TEXT)
 	_detail.add_theme_font_size_override("normal_font_size", 14)
 	_detail.add_theme_font_size_override("bold_font_size", 15)
@@ -309,15 +311,7 @@ func _pick_spec(row_level: int, option_id: String) -> void:
 
 
 func _show_talent(node_id: String) -> void:
-	var node := c.talent_node(node_id)
-	var rank := c.talent_rank(node_id)
-	var txt := "[b][color=#e7c56f]%s[/color][/b]  [color=#a89a86]Rank %d / %d[/color]\n%s" % [node.get("name", ""), rank,
-		int(node.get("max_rank", 1)), node.get("desc", "")]
-	if editable:
-		var check := c.can_learn_talent(node_id)
-		if not check["ok"]:
-			txt += "  [color=#d0806a](%s)[/color]" % check["reason"]
-	_detail.text = txt
+	_detail.text = CharacterViews.talent_detail(c, c.talent_node(node_id), editable)
 
 
 func _learn(node_id: String) -> void:

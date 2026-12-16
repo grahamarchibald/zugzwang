@@ -16,8 +16,8 @@ static func abilities(c: CharacterData, fighter: Fighter = null) -> Control:
 		var known := int(entry["level"]) <= c.level
 		if entry["id"] == cd.get("finisher", "") and not c.finisher_unlocked():
 			known = false
-		if entry.get("spec", false):
-			known = c.known_skills().has(entry["id"])   # the signature comes with the kit, whatever your level
+		if entry.get("spec", false) or entry.has("talent"):
+			known = c.known_skills().has(entry["id"])   # learned in the tree, or the spec signature / a row pick
 		var p := UiKit.panel(UiKit.PANEL_LIGHT if known else UiKit.PANEL, 8)
 		var row := UiKit.hbox(12)
 		p.add_child(row)
@@ -26,7 +26,7 @@ static func abilities(c: CharacterData, fighter: Fighter = null) -> Control:
 		if fighter != null and known:
 			icon.cooldown = fighter.cooldown_left(entry["id"])
 		row.add_child(icon)
-		var lvl := UiKit.label("Lv %d" % int(entry["level"]), 15, UiKit.ACCENT if known else UiKit.MUTED)
+		var lvl := UiKit.label("Tree" if entry.has("talent") else "Lv %d" % int(entry["level"]), 15, UiKit.ACCENT if known else UiKit.MUTED)
 		lvl.custom_minimum_size.x = 44
 		lvl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(lvl)
@@ -40,7 +40,13 @@ static func abilities(c: CharacterData, fighter: Fighter = null) -> Control:
 		title.add_child(UiKit.label(UiKit.skill_cost_text(skill, res_name, ch_name), 14, UiKit.MUTED))
 		if entry.get("spec", false):
 			title.add_child(UiKit.label(c.spec_def().get("name", ""), 14, UiKit.GOOD))
-		if not known:
+		if not known and entry.has("talent"):
+			var tn := c.talent_node(entry["talent"])
+			var tier := int(tn.get("tier", 0))
+			title.add_child(UiKit.label("(talent tree, tier %s)" % ["I", "II", "III"][mini(tier, 2)], 14, UiKit.WARN))
+		elif not known and entry.get("spec", false):
+			title.add_child(UiKit.label("(a level %d row choice)" % int(entry["level"]), 14, UiKit.WARN))
+		elif not known:
 			title.add_child(UiKit.label("(unlocks at level %d)" % int(entry["level"]), 14, UiKit.WARN))
 		v.add_child(title)
 		v.add_child(UiKit.wrap_label(skill.get("desc", ""), 14, UiKit.TEXT if known else UiKit.MUTED))
@@ -53,7 +59,7 @@ static func abilities(c: CharacterData, fighter: Fighter = null) -> Control:
 		box.add_child(head)
 	for pr in procs:
 		var st := db.get_status(pr["id"])
-		var known := int(pr.get("level", 1)) <= c.level
+		var known := c.known_procs().any(func(k): return k["id"] == pr["id"])
 		var p := UiKit.panel(UiKit.PANEL_LIGHT if known else UiKit.PANEL, 8)
 		var row := UiKit.hbox(12)
 		p.add_child(row)
@@ -70,8 +76,11 @@ static func abilities(c: CharacterData, fighter: Fighter = null) -> Control:
 		var title := UiKit.hbox(10)
 		title.add_child(UiKit.label(st.get("name", pr["id"]), 18, UiKit.TEXT if known else UiKit.MUTED))
 		title.add_child(UiKit.label(proc_trigger_text(pr), 14, UiKit.MUTED))
-		if not known:
+		if not known and int(pr.get("level", 1)) > c.level:
 			title.add_child(UiKit.label("(unlocks at level %d)" % int(pr.get("level", 1)), 14, UiKit.WARN))
+		elif not known:
+			title.add_child(UiKit.label("(needs %s from the tree)" % " or ".join(skills.map(func(sid): return db.get_skill(sid).get("name", sid))),
+				14, UiKit.WARN))
 		v.add_child(title)
 		v.add_child(UiKit.wrap_label(st.get("desc", "") + " Lasts 2 turns.", 14, UiKit.TEXT if known else UiKit.MUTED))
 		row.add_child(v)
@@ -103,7 +112,8 @@ static func proc_trigger_text(pr: Dictionary) -> String:
 	return txt + ")"
 
 
-## The class talent tree, tier by tier, with ink lines from each talent to the ones that require it.
+## The class talent tree in three themed columns (each a way to play the class), tier by tier. Every node says what
+## it does, when it is worth taking and what each rank adds, and the header says which way the points lean.
 ## Pass `on_learn` / `on_reset` to make it editable; leave them out for a read-only view.
 static func talents(c: CharacterData, on_learn: Callable = Callable(), on_reset: Callable = Callable(),
 		on_pick: Callable = Callable()) -> Control:
@@ -120,36 +130,95 @@ static func talents(c: CharacterData, on_learn: Callable = Callable(), on_reset:
 	elif not editable:
 		head.add_child(UiKit.label("View only during battle", 15, UiKit.WARN))
 	box.add_child(head)
-
-	var holder := MarginContainer.new()
-	var lines := TreeLines.new()
-	holder.add_child(lines)
-	var tiers_box := UiKit.vbox(18)
-	holder.add_child(tiers_box)
-	box.add_child(holder)
-	var tiers: Array = tree.get("tier_requirements", [0])
-	for tier in tiers.size():
-		var req := c.tier_requirement(tier)
-		var unlocked := c.talent_points_spent() >= req
-		var ribbon := UiKit.hbox(8)
-		ribbon.add_child(UiKit.label("Tier %s" % ["I", "II", "III", "IV"][mini(tier, 3)], 18, UiKit.TEXT if unlocked else UiKit.MUTED))
-		ribbon.add_child(UiKit.label("unlocked" if unlocked else "requires %d points spent" % req, 14, UiKit.GOOD if unlocked else UiKit.MUTED))
-		tiers_box.add_child(ribbon)
-		var row := UiKit.hbox(16)
-		row.alignment = BoxContainer.ALIGNMENT_CENTER
-		tiers_box.add_child(row)
-		for node in tree.get("nodes", []):
-			if int(node.get("tier", 0)) != tier:
+	if c.is_wanderer():
+		box.add_child(UiKit.wrap_label("A Wanderer has no talent tree: your points wait for you. Choose a class at the Abbey and "
+			+ "spend them on its first abilities.", 15, UiKit.TEXT))
+		box.add_child(spec_panel(c, on_pick))
+		return box
+	var who := c.identity()
+	box.add_child(UiKit.wrap_label(("Your path so far: %s.  " % who if who != "" else "") +
+		"Each point teaches an ability or makes one stronger. You cannot have everything: about 9 points by level 10 against "
+		+ "some 25 on offer, so choose the fighter you want to be. Tier II opens after 3 points, tier III after 6.", 14, UiKit.TEXT))
+	var cols := UiKit.hbox(10)
+	box.add_child(cols)
+	var pts := c.theme_points()
+	for theme: Dictionary in tree.get("themes", []):
+		var col := UiKit.vbox(8)
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.custom_minimum_size.x = 300
+		cols.add_child(col)
+		var hp := UiKit.panel(UiKit.PANEL_LIGHT, 8)
+		var hv := UiKit.vbox(2)
+		hp.add_child(hv)
+		var th := UiKit.hbox(8)
+		var tl := UiKit.label(String(theme["name"]), 20, UiKit.ACCENT)
+		tl.add_theme_font_override("font", UiKit.font("title"))
+		th.add_child(tl)
+		th.add_child(UiKit.label(String(theme.get("de", "")), 14, UiKit.MUTED))
+		th.add_child(UiKit.spacer())
+		th.add_child(UiKit.label("%d pt%s" % [int(pts.get(theme["id"], 0)), "" if int(pts.get(theme["id"], 0)) == 1 else "s"], 15,
+			UiKit.GOOD if int(pts.get(theme["id"], 0)) > 0 else UiKit.MUTED))
+		hv.add_child(th)
+		hv.add_child(UiKit.wrap_label(String(theme.get("blurb", "")), 13, UiKit.TEXT))
+		col.add_child(hp)
+		for tier in (tree.get("tier_requirements", [0]) as Array).size():
+			var nodes: Array = tree.get("nodes", []).filter(func(n): return n.get("theme", "") == theme["id"] and int(n.get("tier", 0)) == tier)
+			if nodes.is_empty():
 				continue
-			var card := _talent_card(c, node, on_learn)
-			row.add_child(card)
-			lines.cards[node["id"]] = card
-			for r in node.get("requires", []):
-				lines.links.append([r, node["id"]])
-	tiers_box.sort_children.connect(lines.queue_redraw)
-
+			var req := c.tier_requirement(tier)
+			var open := c.talent_points_spent() >= req
+			col.add_child(UiKit.label("Tier %s%s" % [["I", "II", "III", "IV"][mini(tier, 3)], "" if open else "  (after %d points)" % req], 14,
+				UiKit.TEXT if open else UiKit.MUTED))
+			for node in nodes:
+				col.add_child(_talent_card(c, node, on_learn))
 	box.add_child(spec_panel(c, on_pick))
 	return box
+
+
+## "costs 10 Rage, cooldown 4 turns" for a skill, with talents applied ("" for a free, instant skill).
+static func skill_terms(c: CharacterData, sid: String) -> String:
+	var sk := GameDB.get_db().get_skill(sid)
+	var parts: Array = []
+	var cost: Dictionary = sk.get("cost", {})
+	if cost.has("resource"):
+		var need := maxi(0, int(cost["resource"]) + int(c.talent_mods().get("skill_cost", {}).get(sid, 0.0)))
+		parts.append("costs %d %s" % [need, c.class_def().get("resource", {}).get("name", "")])
+	elif cost.has("charges"):
+		parts.append("spends %s" % c.class_def().get("charges", {}).get("name", "charges"))
+	var cd := maxi(0, int(sk.get("cooldown", 0)) + int(c.talent_mods().get("skill_cooldown", {}).get(sid, 0.0)))
+	if cd > 0:
+		parts.append("cooldown %d turn%s" % [cd, "" if cd == 1 else "s"])
+	if sk.get("free_action", false):
+		parts.append("does not use your turn")
+	return ", ".join(parts)
+
+
+## Everything about a talent as BBCode, for hover panels: kind, theme, what it does, why take it, the ranks.
+static func talent_detail(c: CharacterData, node: Dictionary, editable: bool) -> String:
+	var rank := c.talent_rank(node["id"])
+	var max_rank := int(node.get("max_rank", 1))
+	var theme := ""
+	for t in c.talent_tree().get("themes", []):
+		if t["id"] == node.get("theme", ""):
+			theme = t["name"]
+	var ability: bool = node.get("skill", "") != ""
+	var txt := "[b][color=#e7c56f]%s[/color][/b]  [color=#a89a86]%s · %s · rank %d/%d[/color]\n" % [node.get("name", ""),
+		"Ability" if ability else "Passive", theme, rank, max_rank]
+	txt += String(node.get("desc", ""))
+	if ability:
+		var terms := skill_terms(c, node["skill"])
+		if terms != "":
+			txt += "  [color=#a89a86](%s)[/color]" % terms
+	txt += "\n[color=#c8b48a][i]Why take it: %s[/i][/color]" % node.get("why", "")
+	var ranks: Array = node.get("ranks", [])
+	for i in range(1 if ability else 0, ranks.size()):
+		var have := i < rank
+		txt += "\n[color=%s]%s Rank %d: %s[/color]" % ["#9fd08a" if have else "#a89a86", "✓" if have else "·", i + 1, ranks[i]["text"]]
+	if editable:
+		var check := c.can_learn_talent(node["id"])
+		txt += "\n" + ("[color=#9fd08a]Click to %s.[/color]" % ("learn it" if rank == 0 else "rank it up") if check["ok"]
+			else "[color=#d0806a](%s)[/color]" % check["reason"])
+	return txt
 
 
 ## The specialisation: before it is chosen, what the three on offer are; after, the mastery, the spec's skills and the
@@ -168,7 +237,8 @@ static func spec_panel(c: CharacterData, on_pick: Callable = Callable()) -> Cont
 		head.add_theme_font_override("font", UiKit.font("title"))
 		v.add_child(head)
 		v.add_child(UiKit.wrap_label("After Two-Knife Jörg, Prior Benedikt has a second piece of kit for you in the Abbey armoury. "
-			+ "Each brings a signature skill at once, two more skills as you grow, a mastery, and a pick-one-of-three row at levels 6, 8 and 10:", 14, UiKit.TEXT))
+			+ "Each brings a signature skill at once, a mastery, and a pick-one-of-three row at levels 6, 8 and 10 (a second skill is one of "
+			+ "the choices at 8, the capstone one of the choices at 10):", 14, UiKit.TEXT))
 		for other in db.specs_for(c.class_id):
 			var sig := db.get_skill(other["skills"][0]["id"])
 			var row := UiKit.hbox(10)
@@ -245,56 +315,47 @@ static func _spec_option_card(c: CharacterData, r: Dictionary, o: Dictionary, on
 static func _talent_card(c: CharacterData, node: Dictionary, on_learn: Callable) -> Control:
 	var rank := c.talent_rank(node["id"])
 	var max_rank := int(node.get("max_rank", 1))
-	var card := UiKit.panel(Color("#f7eedb") if rank > 0 else UiKit.PANEL_LIGHT, 10)
-	card.custom_minimum_size = Vector2(240, 140)
+	var ability: bool = node.get("skill", "") != ""
+	var card := UiKit.panel(Color("#f7eedb") if rank > 0 else UiKit.PANEL, 8)
 	var v := UiKit.vbox(3)
 	card.add_child(v)
-	var top := UiKit.hbox(6)
-	top.add_child(UiKit.label(node["name"], 17, UiKit.ACCENT if rank > 0 else UiKit.TEXT))
-	top.add_child(UiKit.spacer())
+	var top := UiKit.hbox(8)
+	var icon := SkillIcon.new(String(node.get("skill", "")), 38)
+	if not ability:
+		icon.glyph_override = TalentTreeView.glyph_for(node)
+	icon.dim = rank == 0
+	top.add_child(icon)
+	var names := UiKit.vbox(0)
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	names.add_child(UiKit.label(String(node["name"]), 16, UiKit.ACCENT if rank > 0 else UiKit.TEXT))
+	names.add_child(UiKit.label("Ability" if ability else "Passive", 12, UiKit.WARN if ability else UiKit.MUTED))
+	top.add_child(names)
 	var pips := ""
 	for i in max_rank:
 		pips += "◆" if i < rank else "◇"
 	top.add_child(UiKit.label(pips, 15, UiKit.GOOD if rank == max_rank else UiKit.ACCENT))
 	v.add_child(top)
-	var desc := UiKit.wrap_label(node.get("desc", ""), 14, UiKit.TEXT)
-	desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(desc)
+	var desc := String(node.get("desc", ""))
+	if ability:
+		var terms := skill_terms(c, node["skill"])
+		if terms != "":
+			desc += "  (%s)" % terms
+	v.add_child(UiKit.wrap_label(desc, 13, UiKit.TEXT))
+	v.add_child(UiKit.wrap_label("Why: " + String(node.get("why", "")), 12, UiKit.MUTED))
+	var ranks: Array = node.get("ranks", [])
+	for i in range(1 if ability else 0, ranks.size()):
+		if not ability and max_rank == 1:
+			break
+		v.add_child(UiKit.wrap_label("%s Rank %d: %s" % ["✓" if i < rank else "·", i + 1, ranks[i]["text"]], 12,
+			UiKit.GOOD if i < rank else UiKit.MUTED))
 	var reqs: Array = node.get("requires", [])
 	if not reqs.is_empty():
 		v.add_child(UiKit.label("Requires: " + ", ".join(reqs.map(func(r): return c.talent_node(r).get("name", r))), 12, UiKit.MUTED))
-	if on_learn.is_valid():
+	if on_learn.is_valid() and rank < max_rank:
 		var check := c.can_learn_talent(node["id"])
-		var btn := UiKit.button("Learn" if rank == 0 else "Rank up", on_learn.bind(node["id"]))
+		var btn := UiKit.button(("Learn %s" % node["name"]) if rank == 0 and ability else ("Learn" if rank == 0 else "Rank %d" % (rank + 1)),
+			on_learn.bind(node["id"]))
 		btn.disabled = not check["ok"]
 		btn.tooltip_text = check["reason"]
 		v.add_child(btn)
-	else:
-		v.add_child(UiKit.label("Rank %d / %d" % [rank, max_rank], 13, UiKit.MUTED))
 	return card
-
-
-class TreeLines:
-	extends Control
-	## Draws ink links between talent cards (from a requirement to the talent that needs it).
-	var cards: Dictionary = {}
-	var links: Array = []
-
-	func _init() -> void:
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func _draw() -> void:
-		var origin := get_global_rect().position
-		for l in links:
-			var a: Control = cards.get(l[0])
-			var b: Control = cards.get(l[1])
-			if a == null or b == null:
-				continue
-			var ra := a.get_global_rect()
-			var rb := b.get_global_rect()
-			var p0 := Vector2(ra.get_center().x, ra.end.y) - origin
-			var p1 := Vector2(rb.get_center().x, rb.position.y) - origin
-			var mid := (p0.y + p1.y) / 2.0
-			var pts := PackedVector2Array([p0, Vector2(p0.x, mid), Vector2(p1.x, mid), p1])
-			draw_polyline(pts, Color("#5a4530"), 3.0, true)
-			draw_colored_polygon(PackedVector2Array([p1, p1 + Vector2(-6, -9), p1 + Vector2(6, -9)]), Color("#5a4530"))

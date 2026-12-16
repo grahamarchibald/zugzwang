@@ -1,7 +1,7 @@
 class_name SoundSettings
 extends VBoxContainer
-## Three volume sliders (music, ambience, effects), saved in user://settings.cfg. Used on the main menu and in the
-## Journal's Sound tab.
+## Three volume sliders (music, ambience, effects) and the German voice for "Hear it" (see Speech), saved in
+## user://settings.cfg. Used on the main menu and in the Journal's Sound tab.
 
 const ROWS := [["music", "Music"], ["ambience", "Ambience (surf, wind, birds)"], ["effects", "Sound effects"]]
 
@@ -32,6 +32,29 @@ func _init(text_color: Color = UiKit.TEXT) -> void:
 			s.drag_ended.connect(func(_changed: bool): Sfx.play("click"))
 		line.add_child(s)
 		line.add_child(pct)
+	_voice_rows(text_color)
+
+
+func _voice_rows(text_color: Color) -> void:
+	Speech.load_settings()
+	add_child(UiKit.label("German voice (\"Hear it\")", 15, text_color))
+	var line := UiKit.hbox(10)
+	add_child(line)
+	var pick := OptionButton.new()
+	pick.name = "voice"
+	var sys := Speech.computer_voice()
+	pick.add_item("Built-in German recordings")
+	pick.add_item(("This computer's voice: %s" % sys["name"]) if not sys.is_empty() else "This computer's voice (none in German)")
+	pick.set_item_disabled(1, sys.is_empty())
+	pick.selected = 1 if Speech.mode == "computer" and not sys.is_empty() else 0
+	pick.item_selected.connect(func(i: int): Speech.set_mode(Speech.MODES[i]))
+	line.add_child(pick)
+	line.add_child(UiKit.button("▶ Test", func(): Speech.say(Speech.TEST), 90))
+	var hint := UiKit.label("A Mac can speak German more naturally: System Settings → Accessibility → Spoken Content → " +
+		"System Voice → Manage Voices → German → Anna (or Petra), then restart the game and pick it here.", 13, UiKit.MUTED)
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.custom_minimum_size.x = 300
+	add_child(hint)
 
 
 func _volume(which: String) -> float:

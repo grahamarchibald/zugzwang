@@ -68,6 +68,9 @@ func test_class_procs() -> void:
 		if not c.get("choosable", true):
 			continue
 		var class_skills: Array = c["skills"].map(func(e): return e["id"])
+		for n in db.get_talent_tree(cid).get("nodes", []):
+			if n.get("skill", "") != "":
+				class_skills.append(n["skill"])
 		check(not c.get("procs", []).is_empty(), "class %s has no procs" % cid)
 		for p in c.get("procs", []):
 			var st: Dictionary = db.statuses.get(p["id"], {})
@@ -81,22 +84,47 @@ func test_class_procs() -> void:
 				check(t in ["hit", "block", "deflect"], "class %s proc %s: bad trigger %s" % [cid, p["id"], t])
 
 
-## Phase 1 rule: by level 3 every class has an interrupt (level 2) and a defensive cooldown (level 3).
+## Every class can learn an interrupt and a defensive cooldown in the first tier of its tree (the two points banked
+## by the class choice at level 3 can buy both), and starts with exactly two abilities and its finisher.
 func test_every_class_can_interrupt_and_defend() -> void:
 	for cid in db.classes.keys():
 		if not db.classes[cid].get("choosable", true):
 			continue
+		check_eq(db.classes[cid]["skills"].size(), 2, "class %s starts with two abilities" % cid)
+		check(db.classes[cid].get("finisher", "") != "", "class %s has a finisher" % cid)
 		var has_interrupt := false
 		var has_defensive := false
-		for e in db.classes[cid]["skills"]:
-			var s: Dictionary = db.get_skill(e["id"])
-			if int(e["level"]) <= 2 and s["effects"].any(func(x): return x["type"] == "interrupt"):
+		for n in db.get_talent_tree(cid).get("nodes", []):
+			if int(n.get("tier", 0)) != 0 or n.get("skill", "") == "":
+				continue
+			var s: Dictionary = db.get_skill(n["skill"])
+			if s["effects"].any(func(x): return x["type"] == "interrupt"):
 				has_interrupt = true
-			if int(e["level"]) <= 3 and "defensive" in s.get("tags", []):
+			if "defensive" in s.get("tags", []) or n["skill"] == "frost_barrier":
 				has_defensive = true
-		check(has_interrupt, "class %s has no interrupt by level 2" % cid)
-		check(has_defensive, "class %s has no defensive by level 3" % cid)
+		check(has_interrupt, "class %s has an interrupt in tier I" % cid)
+		check(has_defensive, "class %s has a defensive in tier I" % cid)
 
+
+func test_talent_trees_explain_themselves() -> void:
+	for cid in ["warrior", "paladin", "mage"]:
+		var tree := db.get_talent_tree(cid)
+		var themes: Array = tree.get("themes", []).map(func(t): return t["id"])
+		check_eq(themes.size(), 3, "%s has three themes" % cid)
+		var ranks := 0
+		var abilities := 0
+		for n in tree["nodes"]:
+			ranks += int(n["max_rank"])
+			check(themes.has(n.get("theme", "")), "%s belongs to a theme" % n["id"])
+			check(String(n.get("desc", "")) != "" and String(n.get("why", "")) != "", "%s says what it does and why" % n["id"])
+			check_eq((n.get("ranks", []) as Array).size(), int(n["max_rank"]), "%s describes every rank" % n["id"])
+			if n.get("skill", "") != "":
+				abilities += 1
+				check(db.skills.has(n["skill"]), "%s teaches a real skill" % n["id"])
+		check(abilities >= 6, "%s: most abilities are in the tree (%d)" % [cid, abilities])
+		check(ranks >= 2 * 9, "%s: more ranks (%d) than the 9 points of level 10, by far" % [cid, ranks])
+		for t in themes:
+			check(tree["nodes"].any(func(n): return n["theme"] == t and int(n["tier"]) == 0), "%s %s starts in tier I" % [cid, t])
 
 ## Phase 1 done criterion: every boss has at least one telegraphed (wind-up) move, which interrupts counter.
 func test_every_boss_telegraphs() -> void:

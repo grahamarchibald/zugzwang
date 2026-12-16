@@ -163,3 +163,51 @@ func test_haggling() -> void:
 	check_eq(Loot.haggle_result(c, other["id"]), "lost", "and no second try")
 	c.quests_done.append("q_cellar")
 	check_eq(Loot.haggle_result(c, other["id"]), "", "haggle again after a quest")
+
+
+func test_loot_waits_on_the_enemy() -> void:
+	var c := _hero("warrior", 4)
+	var credits := c.credits
+	var bag := c.inventory.duplicate()
+	var rng := _rng(11)
+	var r := {}
+	for i in 30:
+		r = c.apply_battle_result("bandit_captain", true, c.to_fighter(), rng, 4)
+		if not (r["loot"] as Array).is_empty():
+			break
+	check(not (r["loot"] as Array).is_empty(), "the captain drops something")
+	check_eq(c.unclaimed.get("items", []), r["loot"], "the loot lies on the enemy")
+	check(c.unclaimed.get("coins", 0) > 0, "and some coins")
+	var id: String = r["loot"][0]
+	var had := int(c.inventory.get(id, 0))
+	check(c.take_loot(id), "take one piece")
+	check_eq(int(c.inventory.get(id, 0)), had + 1, "it goes to the bag")
+	check(not c.equipped.values().has(id), "never straight onto the hero")
+	check(c.new_items.has(id) or GameDB.get_db().get_item(id).get("slot", "") == "consumable", "and is marked new")
+	check(not c.take_loot(id), "only once")
+	var coins: int = c.unclaimed.get("coins", 0)
+	var before := c.credits
+	c.take_all_loot()
+	check(c.unclaimed.is_empty(), "take all empties it")
+	check(c.credits >= before + coins, "coins into the purse")
+	check(c.credits > credits, "richer than before the fights")
+	var back := CharacterData.from_dict(c.to_dict())
+	check_eq(back.new_items, c.new_items.filter(func(x): return c.inventory.has(x)), "new marks are saved")
+	check(bag.size() <= c.inventory.size(), "nothing left the bag")
+
+
+func test_battle_drops_fit_the_class() -> void:
+	var rng := _rng(2)
+	for cid in ["warrior", "paladin", "mage"]:
+		var c := _hero(cid, 6)
+		var drops := 0
+		for i in 60:
+			var id := Loot.battle_drop(c, 6, false, rng)
+			if id == "":
+				continue
+			drops += 1
+			var item := GameDB.get_db().get_item(id)
+			var classes: Array = item.get("classes", [])
+			check(classes.is_empty() or classes.has(cid), "%s drop %s fits the class" % [cid, id])
+			check(int(item.get("level", 1)) <= 6, "%s is not above the enemy's level" % id)
+		check(drops > 5 and drops < 40, "%s: some fights drop gear (%d of 60)" % [cid, drops])

@@ -54,6 +54,7 @@ func _run() -> void:
 		if cid == "warrior":
 			await _walk_off_edge()
 			await _rest_with_healer()
+			await _rast()
 			await _fight_roamer()
 			await _visit_shop()
 		await _journal_and_menu(cid)
@@ -97,6 +98,7 @@ func _play_quest(qid: String) -> void:
 			continue
 		var world := scene
 		c.restore()   # the smoke test does not wait for health to come back between fights
+		AutoPilot.spend_talents(c)
 		if world._busy:
 			var panel := _panel(world)
 			if panel != null:
@@ -210,6 +212,59 @@ func _rest_with_healer() -> void:
 		await _frames(2)
 
 
+## Rast: hurt, open it from the HUD, answer every question right (heals), then once more all wrong (heals nothing).
+func _rast() -> void:
+	var c: CharacterData = game.character
+	var world := current_scene
+	if not _is_world(world):
+		_errors.append("Rast: not in the world")
+		return
+	c.hp_frac = 0.1
+	world.hud.refresh_vitals()
+	if not world.hud._rast_btn.visible:
+		_errors.append("Rast button hidden while hurt")
+	world.hud._rast_btn.pressed.emit()
+	await _frames(2)
+	var u: Uebung = world._rast
+	if u == null:
+		_errors.append("Rast did not open")
+		return
+	var start := c.hp_frac
+	await _frames(30)
+	if not is_equal_approx(c.hp_frac, start):
+		_errors.append("health recovered on its own during Rast")
+	for i in u._round.size():
+		if c.is_rested():
+			break
+		var q: Dictionary = u._round[u._at]
+		u._answer(int(q["answer"]), [])
+		await _frames(1)
+		u._next()
+		await _frames(1)
+	if not c.is_rested():
+		_errors.append("five right answers did not rest the hero (%.2f)" % c.hp_frac)
+	u.hide()
+	await _frames(3)
+	if world._rast != null or world._busy:
+		_errors.append("closing Rast left the world busy")
+	world.hud.refresh_vitals()
+	if world.hud._rast_btn.visible:
+		_errors.append("Rast button still shown when rested")
+	c.hp_frac = 0.2
+	world.open_rast()
+	await _frames(2)
+	u = world._rast
+	for i in u._round.size():
+		var q: Dictionary = u._round[u._at]
+		u._answer((int(q["answer"]) + 1) % q["options"].size(), [])
+		u._next()
+		await _frames(1)
+	if not is_equal_approx(c.hp_frac, 0.2):
+		_errors.append("all wrong answers still healed (%.2f)" % c.hp_frac)
+	u.hide()
+	await _frames(3)
+
+
 ## Walk to Hiltrud by the gate, buy a potion and a special, wear it if possible, sell something, leave.
 func _visit_shop() -> void:
 	var c: CharacterData = game.character
@@ -289,7 +344,23 @@ func _drive_battle(battle: Node) -> void:
 	if lost:
 		game.retry_battle()
 	else:
-		game.goto_world()
+		if battle._loot_btn != null:
+			battle._open_loot()
+			await _frames(3)
+			var lw: Node = null
+			for ch in battle.get_children():
+				if ch is LootWindow:
+					lw = ch
+			if lw == null:
+				_errors.append("loot window did not open vs %s" % battle.enemy_id)
+			else:
+				var bag_before: int = game.character.inventory.size()
+				lw.take_all()
+				if not game.character.unclaimed.is_empty():
+					_errors.append("Take all left loot behind vs %s" % battle.enemy_id)
+				if game.character.inventory.size() < bag_before:
+					_errors.append("the bag lost something while looting")
+		battle._continue()
 	await _frames(4)
 
 

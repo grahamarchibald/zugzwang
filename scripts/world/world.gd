@@ -34,6 +34,7 @@ var _pending: Dictionary = {}
 var _hover: ScreenActor = null
 var _journal: Control = null
 var _sheet: Control = null
+var _rast: Uebung = null
 var _mapview: Control = null
 var _menu: Control = null
 var _tick := 0.0
@@ -51,6 +52,7 @@ func _ready() -> void:
 		c.map_pos = Vector2(float(at[0]), float(at[1]))
 	map_id = c.map_id
 	map = db.get_map(map_id)
+	c.visit(map_id)
 	Music.for_map(map_id)
 	var fl: Array = map.get("floor", [40, 640, 1240, 790])
 	floor_rect = Rect2(float(fl[0]), float(fl[1]), float(fl[2]) - float(fl[0]), float(fl[3]) - float(fl[1]))
@@ -81,6 +83,7 @@ func _ready() -> void:
 		Game.arrived = false
 		hud.show_banner(Deutsch.weave(c, String(map.get("name", "")), false), _place_sub())
 	_check_auto_story.call_deferred()
+	_remind_talents.call_deferred()
 
 
 ## The line under a screen's name: its area, or (when the screen is named after its area) the story zone.
@@ -260,7 +263,7 @@ func _process(delta: float) -> void:
 	if c == null:
 		return
 	_tick += delta
-	if not c.is_rested():
+	if not c.is_rested() and _rast == null:   # Rast heals by answers only
 		c.regen(delta)
 	if _tick >= 0.1:
 		_tick = 0.0
@@ -327,6 +330,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_M:
 				if _menu == null and _journal == null and _sheet == null and not _story_open():
 					_toggle_map()
+					get_viewport().set_input_as_handled()
+				return
+			KEY_R:
+				if not _busy:
+					open_rast()
 					get_viewport().set_input_as_handled()
 				return
 			KEY_ESCAPE:
@@ -449,7 +457,7 @@ func _interact(a: ScreenActor) -> void:
 			a.face_towards(player.position)
 			if a.speaker != "":
 				var q := c.npc_quest(a.speaker)
-				if not q.is_empty():
+				if q.get("talk", false):
 					_open_story(String(q["quest"]), a.speaker)
 					return
 			if a.data.has("shop"):
@@ -457,6 +465,15 @@ func _interact(a: ScreenActor) -> void:
 				return
 			var lines: Array = a.data.get("chatter", [])
 			var text: String = String(lines[randi() % lines.size()]) if not lines.is_empty() else "..."
+			# Townsfolk who know the way tell you about places you haven't heard of; they go on your map.
+			var tells: Dictionary = a.data.get("tells", {})
+			if not tells.is_empty():
+				var new_places := c.reveal(tells.get("maps", []))
+				if not new_places.is_empty():
+					text = String(tells.get("line", text))
+					var names: Array = new_places.map(func(sid): return String(GameDB.get_db().get_map(sid).get("name", sid)))
+					text += "\n[i]New on your map (M): %s.[/i]" % ", ".join(names)
+					Game.save()
 			text = text.replace("{name}", c.char_name)
 			if a.data.get("heals", false):
 				if c.is_rested():
@@ -507,6 +524,14 @@ func _on_story_closed() -> void:
 	player.figure.set_appearance(c.doll_appearance())
 	hud.refresh()
 	Game.save()
+	_remind_talents()
+
+
+## A nudge when talent points are waiting (after choosing a class, or a level-up): abilities are learned there.
+func _remind_talents() -> void:
+	var n := c.talent_points_unspent()
+	if n > 0 and not c.is_wanderer():
+		hud.toast("%d talent point%s to spend: press T to choose your next ability." % [n, "" if n == 1 else "s"], 4.0)
 
 
 func _on_battle_requested(enemy_id: String, level: int, quest_id: String, scene: String) -> void:
@@ -536,6 +561,7 @@ func _build_ui() -> void:
 	hud.character_pressed.connect(_hud_button.bind("character"))
 	hud.map_pressed.connect(_hud_button.bind("map"))
 	hud.menu_pressed.connect(_hud_button.bind("menu"))
+	hud.rast_pressed.connect(open_rast)
 	_ui = CanvasLayer.new()
 	_ui.layer = 10
 	add_child(_ui)
@@ -569,6 +595,8 @@ func _hud_button(which: String) -> void:
 
 func _toggle_journal() -> void:
 	if _journal != null:
+		if _journal.saw_bag:
+			c.new_items.clear()   # looked at: no longer new
 		_journal.queue_free()
 		_journal = null
 		_busy = false
@@ -582,6 +610,20 @@ func _toggle_journal() -> void:
 	_journal = Journal.new()
 	_journal.closed.connect(_toggle_journal)
 	_ui.add_child(_journal)
+
+
+## Rast (R, or the campfire button when hurt): a vocabulary round that restores health and mana by right answers.
+func open_rast() -> void:
+	if _busy or c.is_rested():
+		return
+	_busy = true
+	player.goal = null
+	_set_hover(null)
+	_rast = Uebung.open_rast(_ui, c, func():
+		_rast = null
+		_busy = false
+		Game.save()
+		hud.refresh())
 
 
 ## A Mühlbach shop (talk to Hiltrud or Udo).

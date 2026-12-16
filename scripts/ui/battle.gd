@@ -33,6 +33,8 @@ var _actions: GridContainer
 var _info: RichTextLabel
 var _round_label: Label
 var _overlay: Control
+var _glint: Node2D
+var _loot_btn: Button
 var _buttons: Array = []
 var _waiting_input := false
 var _speed_btn: Button
@@ -252,6 +254,11 @@ func _build_ui() -> void:
 		(_momentum_bar.get_child(0) as Label).add_theme_font_size_override("font_size", 14)
 		bar_v.add_child(_momentum_bar)
 		_panels[player.id]["momentum"] = _momentum_bar
+		_momentum_bar.mouse_filter = Control.MOUSE_FILTER_STOP
+		_momentum_bar.tooltip_text = ("Momentum (0-100) fills as the fight goes on: +%d for each hit you land (+%d more on a crit) and " +
+			"+%d for each hit you take. Tide makes it fill faster, and a Riposte hit (the attack after Defend) fills it twice as fast.\n" +
+			"At 100 your finisher, %s, is ready: it spends all of it.") % [int(BattleEngine.MOMENTUM_ON_HIT),
+			int(BattleEngine.MOMENTUM_ON_CRIT), int(BattleEngine.MOMENTUM_ON_TAKEN), GameDB.get_db().get_skill(player.finisher).get("name", "")]
 	_build_action_buttons()
 
 	_overlay_root = Control.new()
@@ -692,7 +699,7 @@ func _run_battle() -> void:
 	_info.text = "[color=#a89a86]Hover an action for details. Number keys select actions; K opens your Spellbook, T your character.[/color]"
 	await _play(engine.start())
 	while not engine.over:
-		await _play(engine.advance())
+		await _play(engine.advance())   # does nothing after a free action (a class defensive): you act again
 		if engine.over:
 			break
 		if engine.awaiting == null:
@@ -1056,19 +1063,20 @@ func _show_results(won: bool) -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
 	if won:
-		v.add_child(UiKit.label("+%d XP   +%d credits" % [int(result["xp"]), int(result["credits"])], 18))
+		v.add_child(UiKit.label("+%d XP" % int(result["xp"]), 18))
 		if int(result["levels_gained"]) > 0:
 			Sfx.play("level_up")
 			v.add_child(UiKit.label("LEVEL UP! You are now level %d." % int(result["new_level"]), 20, UiKit.GOOD))
-			v.add_child(UiKit.wrap_label("New attribute and talent points to spend. Open your Journal (J) on the map to spend them.", 14, UiKit.TEXT))
-		var db := GameDB.get_db()
-		if (result["loot"] as Array).is_empty():
-			v.add_child(UiKit.label("No loot this time.", 15, UiKit.MUTED))
+			v.add_child(UiKit.wrap_label("A new talent point and attribute points: press T on the map to choose your next ability.", 14, UiKit.TEXT))
+		if not Game.character.unclaimed.is_empty():
+			_glint = Glint.new()
+			_glint.position = _sprites[enemy.id].position + Vector2(0, -40)
+			_arena.add_child(_glint)
+			_loot_btn = UiKit.button("✦ Loot %s" % enemy.display_name, _open_loot, 260)
+			v.add_child(_loot_btn)
+			v.add_child(UiKit.label("Whatever you leave is gathered into your bag when you go on.", 12, UiKit.MUTED))
 		else:
-			v.add_child(UiKit.label("Loot:", 16, UiKit.MUTED))
-			for item_id in result["loot"]:
-				var item := db.get_item(item_id)
-				v.add_child(UiKit.label("  " + item.get("name", item_id), 17, UiKit.rarity_color(item)))
+			v.add_child(UiKit.label("Nothing to loot.", 15, UiKit.MUTED))
 	else:
 		v.add_child(UiKit.wrap_label("You were defeated and limp away with a quarter of your health. No XP was lost. Rest, spend your points, check your gear, and try again.", 15, UiKit.TEXT))
 	var buttons := UiKit.hbox(10)
@@ -1079,7 +1087,50 @@ func _show_results(won: bool) -> void:
 	elif Deutsch.is_on(Game.character) and not _de_counted.is_empty():
 		buttons.add_child(UiKit.button("Übung: words from this fight", func():
 			Uebung.open(self, Game.character, _de_counted.keys(), Game.save), 260))
-	buttons.add_child(UiKit.button(Deutsch.ui(Game.character, "Continue"), Game.goto_world, 180))
+	buttons.add_child(UiKit.button(Deutsch.ui(Game.character, "Continue"), _continue, 180))
+
+
+## Opens the fallen enemy's loot (coins and gear; it all goes to the bag).
+func _open_loot() -> void:
+	var w := LootWindow.open(self, Game.character, enemy.display_name)
+	w.changed.connect(_loot_changed)
+
+
+func _loot_changed() -> void:
+	if Game.character.unclaimed.is_empty():
+		if _glint != null:
+			_glint.queue_free()
+			_glint = null
+		if _loot_btn != null:
+			_loot_btn.text = "Looted"
+			_loot_btn.disabled = true
+
+
+func _continue() -> void:
+	Game.character.take_all_loot()   # nothing is lost by going on
+	Game.save()
+	Game.goto_world()
+
+
+## Sparkles over the fallen enemy while it still has loot.
+class Glint:
+	extends Node2D
+	var _t := 0.0
+
+	func _process(delta: float) -> void:
+		_t += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		for i in 5:
+			var a := _t * 1.3 + i * TAU / 5.0
+			var p := Vector2(cos(a) * 46.0, sin(a * 1.7) * 26.0)
+			var k := 0.5 + 0.5 * sin(_t * 5.0 + i * 1.9)
+			var r := 3.0 + 5.0 * k
+			var col := Color(1.0, 0.88, 0.45, 0.35 + 0.6 * k)
+			draw_line(p - Vector2(r, 0), p + Vector2(r, 0), col, 2.0, true)
+			draw_line(p - Vector2(0, r), p + Vector2(0, r), col, 2.0, true)
+			draw_circle(p, 1.8, Color(1, 1, 1, 0.8 * k))
 
 
 class Projectile:

@@ -7,6 +7,35 @@ const INTERRUPTS := ["pummel", "rebuke", "counterspell", "hammer_of_justice", "s
 const DEFENSIVES := ["shield_wall", "divine_protection", "ice_block", "frost_barrier"]
 
 
+## Spends a character's talent points the way an average player might: first an interrupt and a defensive (tier I
+## abilities), then every other ability as tiers open, then upgrades and passives, deepest tier first.
+static func spend_talents(c: CharacterData) -> void:
+	var nodes: Array = c.talent_tree().get("nodes", [])
+	var score := func(n: Dictionary) -> int:
+		var rank := c.talent_rank(n["id"])
+		var s := 0
+		if n.get("skill", "") != "" and rank == 0:
+			var skill := GameDB.get_db().get_skill(n["skill"])
+			s = 300 - 10 * int(n.get("tier", 0))
+			if INTERRUPTS.has(n["skill"]) or DEFENSIVES.has(n["skill"]) or "defensive" in skill.get("tags", []):
+				s += 50
+		else:
+			s = 100 + 10 * int(n.get("tier", 0)) - 5 * rank
+		return s
+	while c.talent_points_unspent() > 0:
+		var best: Dictionary = {}
+		var best_score := -1
+		for n: Dictionary in nodes:
+			if not c.can_learn_talent(n["id"])["ok"]:
+				continue
+			var sc: int = score.call(n)
+			if sc > best_score:
+				best_score = sc
+				best = n
+		if best.is_empty() or not c.learn_talent(best["id"]):
+			return
+
+
 static func choose(engine: BattleEngine, actor: Fighter) -> String:
 	var target := engine.first_opponent(actor)
 	var usable := func(sid: String) -> bool:
@@ -61,12 +90,12 @@ static func choose(engine: BattleEngine, actor: Fighter) -> String:
 			continue
 		return sid
 
-	# 3c. A heavy hit is announced and we're hurt: use a defensive cooldown.
-	if target != null and target.intent != "" and actor.hp_frac() < 0.6:
+	# 3c. A heavy hit is announced: use a defensive cooldown (a free one at once, one that costs the turn only when hurt).
+	if target != null and target.intent != "":
 		var est := engine.estimate_damage(target, actor, target.intent)
 		if est >= BattleEngine.HEAVY_INTENT_FRAC * actor.max_hp:
 			var brace := _defensive(actor, usable)
-			if brace != "":
+			if brace != "" and (GameDB.get_db().get_skill(brace).get("free_action", false) or actor.hp_frac() < 0.6):
 				return brace
 
 	# 4. Resource management.

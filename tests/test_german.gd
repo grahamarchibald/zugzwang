@@ -232,3 +232,17 @@ func test_practice_answers_move_words() -> void:
 	Deutsch.set_status(c, keller, "known")
 	Deutsch.practice_answer(c, keller, false)
 	check_eq(Deutsch.status(c, keller), "known", "the player's own mark wins")
+
+
+func test_rast_round_works_for_a_new_hero() -> void:
+	var c := _c(1, 9)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	var round := Deutsch.rast_round(c, 5, rng)
+	check_eq(round.size(), 5, "a hero who has met no words can still rest")
+	for q: Dictionary in round:
+		check_eq(String(q["entry"].get("cefr", "")), "A1", "starting with the commonest words")
+		check_eq(String(q["options"][q["answer"]]), String(q["entry"]["gloss"]), "the answer is the gloss")
+	Deutsch.weave(c, "Something is in the cellar, and it bites. You use Strike.", true, true)
+	var met := Deutsch.rast_round(c, 5, rng)
+	check(c.de_seen.has(Deutsch.key(met[0]["entry"])), "words being learned come first")

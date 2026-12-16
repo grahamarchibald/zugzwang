@@ -226,3 +226,36 @@ One entry per update, oldest first. Pictures are from the build at that update (
   **Wrecker-King's Coat** (stronger as you're hurt) from the wilds.
 
 <img src="devnotes/24_smith.jpg" width="360"> <img src="devnotes/24_shop.jpg" width="360"> <img src="devnotes/24_haggle.jpg" width="360"> <img src="devnotes/24_sell.jpg" width="360">
+
+## 0.25 · Your abilities, your choice
+Six changes from playtesting.
+- **The German voice speaks German.** "Hear it" used to ask the computer for a German voice and often got an English
+  one. The game now ships its own German recordings (about 1,100: every word with its article and forms, plus the
+  pieces numbers are made of, so shop prices are spoken too). Settings → Sound → **German voice** can switch to your
+  computer's voice; it will only ever pick a German one, and **Test** plays a sample. To get a better Mac voice:
+  System Settings → Accessibility → Spoken Content → System Voice → Manage Voices → German → Anna.
+- **Rast.** When you are hurt, a campfire button (**R**) appears in the bar. Sit down and go over five German words:
+  each right answer restores 15% of health and mana, 5% more for every right answer before it in a row (five in a row
+  is a full rest). A wrong answer restores nothing and breaks the streak, and nothing recovers on its own while you sit.
+  A new hero starts with the commonest A1 words.
+- **Abwehr (Defend) makes sense now.** Brace: take half damage until your next turn, get back about a third of your
+  Rage or Mana, and your next attack is a **Riposte** (+40% damage, double Momentum). Read the enemy's next move on
+  its nameplate; when a big hit is coming, Defend, then punish. **Hold Fast** is gone. The class defensives (Shield
+  Wall, Divine Protection, Ice Block) **no longer use your turn**. The **Momentum** bar's tooltip explains how it fills
+  (+8 per hit, +4 more on a crit, +5 when you're hit, double on a Riposte); every class has its finisher from the start.
+- **Abilities live in the talent tree.** A class starts with two abilities and its finisher. Everything else, the
+  interrupt and the defensive too, is learned in the tree, which has three themes per class (Warrior: Bulwark,
+  Bloodletter, Warlord; Paladin: Crusader, Justicar, Lightbearer; Mage: Frost, Fire, Arcane). Every node says what it
+  does, **why you'd take it**, and what each rank adds. 9 points by level 10 against about 25 ranks: you build one
+  fighter, and the Character screen names your path ("Bloodletter-Bulwark"). Specialisations give their signature at
+  once; their second ability and capstone are now choices in the level-8 and level-10 rows. **Old saves get their
+  talent points back** to spend in the new tree.
+- **The map shows what you know.** Places you've visited, the ones next door (dashed, "? unexplored"), places people
+  mention ("New on your map"), and quest places. A legend explains the icons: **!** new quest, gold **?** hand it in
+  here, grey **?** where an under-way quest goes back to, a sword on a red badge for a story fight, and a paw print where foes
+  roam (replacing the red ✕). Quests now end by going back to whoever gave them.
+- **Loot the enemy.** After a win the enemy glints and **✦ Loot** opens what it left: coins and sometimes a piece of
+  gear for your class. **Take** or **Take all**: it goes into your bag, never onto you, and is marked **NEW** in
+  Equipment with how it compares (the Journal button gets a dot). Anything you leave is picked up when you Continue.
+
+<img src="devnotes/25_talents.jpg" width="360"> <img src="devnotes/25_journal_talents.jpg" width="360"> <img src="devnotes/25_map.jpg" width="360"> <img src="devnotes/25_rast.jpg" width="360"> <img src="devnotes/25_loot.jpg" width="360"> <img src="devnotes/25_voice.jpg" width="360">

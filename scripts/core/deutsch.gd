@@ -127,6 +127,10 @@ static func with_article(c: CharacterData, e: Dictionary) -> String:
 	# Little words, phrases that bring their own article, and adjective phrases ("rotes Glas") stand alone.
 	if g == "" or de.begins_with("die ") or de.begins_with("der ") or de.begins_with("das ") or de.substr(0, 1) != de.substr(0, 1).to_upper():
 		return de
+	# Names made of an adjective and a noun ("Heilendes Licht", "Grauer Wolf") are already declined to stand alone.
+	var words := de.split(" ", false)
+	if words.size() > 1 and words[1].substr(0, 1) == words[1].substr(0, 1).to_upper():
+		return de
 	var art: String = ARTICLES[g]
 	if female(c) and e.has("de_f"):
 		art = "die"
@@ -418,7 +422,24 @@ static func practice_pool(c: CharacterData, prefer: Array = []) -> Array:
 
 ## Up to `n` questions: {key, entry, options: [4 English glosses], answer: index of the right one}.
 static func practice_round(c: CharacterData, n: int, rng: RandomNumberGenerator, prefer: Array = []) -> Array:
-	var pool := practice_pool(c, prefer)
+	return _questions(practice_pool(c, prefer), n, rng)
+
+
+## Rast's round: the words you are learning first, then (so a new hero can rest too) the commonest words you have
+## not met yet, A1 before A2.
+static func rast_round(c: CharacterData, n: int, rng: RandomNumberGenerator) -> Array:
+	var pool := practice_pool(c)
+	if pool.size() < n:
+		var fresh: Array = data().get("words", []).filter(func(e: Dictionary) -> bool: return not c.de_seen.has(key(e)))
+		fresh.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			if String(a.get("cefr", "")) != String(b.get("cefr", "")):
+				return String(a.get("cefr", "")) < String(b.get("cefr", ""))
+			return int(a.get("freq", 0)) < int(b.get("freq", 0)))
+		pool += fresh.slice(0, n - pool.size())
+	return _questions(pool, n, rng)
+
+
+static func _questions(pool: Array, n: int, rng: RandomNumberGenerator) -> Array:
 	var glosses: Array = []
 	for e: Dictionary in data().get("words", []):
 		var gl := String(e["gloss"])

@@ -26,40 +26,16 @@
       "on_hit": 12,
       "on_taken_pct": 0.3,
       "on_taken_cap": 20,
-      "defend_gain": 12
+      "defend_gain": 30
     },
     "skills": [
-      {
-        "id": "charge",
-        "level": 1
-      },
       {
         "id": "heavy_blow",
         "level": 1
       },
       {
-        "id": "rend",
-        "level": 2
-      },
-      {
-        "id": "pummel",
-        "level": 2
-      },
-      {
-        "id": "shield_wall",
-        "level": 3
-      },
-      {
-        "id": "battle_shout",
-        "level": 4
-      },
-      {
-        "id": "execute",
-        "level": 6
-      },
-      {
-        "id": "intimidating_shout",
-        "level": 8
+        "id": "charge",
+        "level": 1
       }
     ],
     "procs": [
@@ -119,7 +95,7 @@
       "max": 100,
       "start": 100,
       "regen": 8,
-      "defend_gain": 15
+      "defend_gain": 30
     },
     "charges": {
       "name": "Holy Power",
@@ -133,30 +109,6 @@
       {
         "id": "mending_light",
         "level": 1
-      },
-      {
-        "id": "rebuke",
-        "level": 2
-      },
-      {
-        "id": "divine_protection",
-        "level": 3
-      },
-      {
-        "id": "judgment",
-        "level": 3
-      },
-      {
-        "id": "hammer_of_justice",
-        "level": 4
-      },
-      {
-        "id": "consecration",
-        "level": 6
-      },
-      {
-        "id": "flash_of_light",
-        "level": 8
       }
     ],
     "procs": [
@@ -217,40 +169,16 @@
       "max": 150,
       "start": 150,
       "regen": 7,
-      "defend_gain": 20
+      "defend_gain": 45
     },
     "skills": [
-      {
-        "id": "fireball",
-        "level": 1
-      },
       {
         "id": "frostbolt",
         "level": 1
       },
       {
-        "id": "frost_barrier",
-        "level": 2
-      },
-      {
-        "id": "counterspell",
-        "level": 2
-      },
-      {
-        "id": "ice_block",
-        "level": 3
-      },
-      {
-        "id": "fire_blast",
-        "level": 4
-      },
-      {
-        "id": "evocation",
-        "level": 6
-      },
-      {
-        "id": "arcane_missiles",
-        "level": 8
+        "id": "fireball",
+        "level": 1
       }
     ],
     "procs": [
@@ -327,7 +255,7 @@
       "on_hit": 14,
       "on_taken_pct": 0.3,
       "on_taken_cap": 20,
-      "defend_gain": 15
+      "defend_gain": 30
     },
     "skills": [
       {
@@ -337,10 +265,6 @@
       {
         "id": "catch_breath",
         "level": 2
-      },
-      {
-        "id": "hold_fast",
-        "level": 3
       }
     ],
     "procs": [],

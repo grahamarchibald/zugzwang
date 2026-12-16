@@ -50,7 +50,9 @@ Each chance is a contest of "my stat vs yours", and every chance is capped, so n
 3. **A pending wind-up spell resolves automatically** (see §4). Otherwise the fighter **chooses one action**.
    Enemies follow the **intent** they announced (see §8).
 4. Resolve the action: roll crit, then block or deflect, apply mitigation, shields and effects.
-5. **Momentum** (0–100, players only): +8 per hit dealt, +4 per crit, +5 per hit taken. At 100 the class finisher unlocks (level 5+).
+5. **Momentum** (0–100, players only): +8 per hit dealt, +4 more on a crit, +5 per hit taken (Tide adds a little to
+   every gain; a Riposte hit builds double). At 100 the class **finisher** is ready; every class has its finisher from
+   the moment you choose it. The bar's tooltip in battle explains all this.
 6. Check for victory or defeat.
 
 There is **no turn timer** in PvE.
@@ -59,9 +61,17 @@ There is **no turn timer** in PvE.
 | Action | Cost | Effect |
 |---|---|---|
 | **Strike** | free | Weapon hit, scales with the weapon's stat. |
-| **Defend** | free | 40% less damage and +25% block until your next turn; regain some resource. |
+| **Defend** (*Abwehr*) | free, uses your turn | **Brace**: 50% less damage until your next turn, regain about a third of your resource (Rage 30, Mana 30–45), and **Riposte**: your next attack deals +40% and builds double Momentum. |
 | **Health Potion** | consumable | Heal 35% max HP. At most 2 items per fight (3 with a pocketed cloak). |
-| **Finisher** | 100 Momentum | Class ultimate, unlocked at level 5. |
+| **Finisher** | 100 Momentum | Class ultimate, from the start. |
+
+**Why Defend works this way (0.25).** It used to be "take 40% less and block more", which only paid off if the enemy
+happened to hit hard that turn, so it felt like skipping a turn. Now it is a trade you can read: the enemy's next move
+is shown on its nameplate, so when a heavy hit or a wind-up is coming, Defend halves it, refills a third of your Rage or
+Mana, and turns your next attack into a **Riposte** (+40% and double Momentum). Brace, then punish. **Hold Fast**, the
+Wanderer's second guard that did nearly the same, is gone. The class **defensives** (Shield Wall, Divine Protection, Ice
+Block) are now **free actions**: they do not use your turn, so they are a reaction you add on top of an attack, not a
+second "skip a turn" button. They live in the talent tree.
 
 ## 4. Status effects
 Statuses are the building blocks of skills. Each has a kind, duration (in turns), stacks and magnitude.
@@ -105,23 +115,19 @@ This is the core of PvE tactics: bosses warn you before big attacks, and you get
 | **Paladin** | Melee + healing | Iron, Salt | **Mana** (100, +8/turn) + **Holy Power** (0–3 charges) |
 | **Mage** | Ranged magic, control, fragile | Flame, Salt | **Mana** (150, +7/turn), largest pool, low HP |
 
-### V1 core kits (levels 1–9)
-| Lvl | Warrior | Paladin | Mage |
-|---|---|---|---|
-| 1 | **Charge**: opener, +20 Rage, 30% stun, first turn only | **Righteous Strike**: hit, +1 Holy Power | **Fireball**: big magic hit, 25% Burn |
-| 1 | **Heavy Blow**: 30 Rage, 160% weapon hit | **Mending Light**: spend all Holy Power, heal per charge | **Frostbolt**: hit + Chill (3 stacks → Frozen) |
-| 2 | **Rend**: Bleed over 3 turns | — | **Frost Barrier**: damage shield |
-| 3 | — | **Judgment**: ranged holy hit, +1 HP, Judged (+15% next hit) | — |
-| 4 | **Battle Shout**: +20% Iron, 3 turns | **Hammer of Justice**: stun (interrupts) | **Fire Blast**: always crits Burning targets |
-| 5 | Finisher **Bladestorm**: 3 strikes | Finisher **Divine Shield**: immune 1 turn + 3 Holy Power | Finisher **Arcane Surge**: next 2 spells free, +50% |
-| 6 | **Execute**: huge hit, target < 25% HP | **Consecration**: holy hit + burn over time | **Evocation**: restore 50% Mana |
-| 8 | **Intimidating Shout**: enemy deals −30%, 2 turns | **Flash of Light**: Mana heal | **Arcane Missiles**: 3 hits |
+### Starting kits (0.25)
+Choosing a class gives **two abilities and the finisher**, nothing more. Every other ability is learned in the talent
+tree (§6), one point at a time, so you meet each one on its own and choose it.
 
-**Interrupts and defensives** (every class has both by level 3):
-| Lvl | Warrior | Paladin | Mage |
+| | Warrior | Paladin | Mage |
 |---|---|---|---|
-| 2 | **Pummel**: 10 Rage, cd 4, small hit + interrupt | **Rebuke**: 10 Mana, cd 4, holy hit + interrupt | **Counterspell**: 15 Mana, cd 5, interrupt + Silence on its next turn |
-| 3 | **Shield Wall**: free, cd 6, −50% damage for 2 enemy turns | **Divine Protection**: 15 Mana, cd 6, −40% damage for 2 enemy turns, removes damage-over-time | **Ice Block**: 20 Mana, cd 7, immune until your next turn, removes all debuffs |
+| Starter | **Heavy Blow**: 30 Rage, 160% weapon hit | **Righteous Strike**: hit, +1 Holy Power | **Frostbolt**: hit + Chill (3 stacks → Frozen) |
+| Starter | **Charge**: opener, +20 Rage, 30% stun, first turn only | **Mending Light**: spend all Holy Power, heal per charge | **Fireball**: big magic hit, 25% Burn |
+| Finisher | **Bladestorm**: 3 strikes | **Divine Shield**: immune 1 turn + 3 Holy Power | **Arcane Surge**: next 2 spells free, +50% |
+
+**Interrupts and defensives** are tier-I abilities in the tree (so you can have both from level 2–3 if you want them):
+Pummel / Rebuke / Counterspell interrupt a wind-up; Shield Wall / Divine Protection / Ice Block are free actions
+(they do not use your turn).
 
 ### Procs
 A proc is a lucky trigger (`classes.json` → `"procs"`) that grants a short buff of kind `proc` (`statuses.json`). While
@@ -152,8 +158,9 @@ design are in [ROADMAP.md](ROADMAP.md)).
 | Mage | **Root-witch** (mandrake root), **Hearthfire** (ember brazier), **Holle's Frost** (Frau Holle's snow-glass) |
 
 - **What a spec gives**: its kit piece (equipped at once; only that spec can wear it), the **signature ability** at
-  once, a second ability at level 7 and a **capstone** at level 9, and a **mastery** passive worth `value +
-  per_level × (level − 5)`.
+  once, and a **mastery** passive worth `value + per_level × (level − 5)`. The spec's second ability and its
+  **capstone** are no longer automatic (0.25): they are options in the level-8 and level-10 rows, against passives,
+  so taking them is a choice.
 - **Spec rows**: at levels 6, 8 and 10 pick one of three options (free, and changeable any time out of combat; the
   Character screen (T) shows them as a strip of icons under the class tree, the Journal's Talents tab as cards).
   Options are modifiers, and some teach a skill.
@@ -165,10 +172,20 @@ design are in [ROADMAP.md](ROADMAP.md)).
   `target_missing`, `self_debuffed`) that the AutoPilot (balance simulator) follows.
 
 ## 6. Talents
-- **1 talent point per level from level 2.**
-- **Class tree** (V1): about 7 nodes in 3 tiers. Tiers unlock after **0 / 3 / 6 points** spent in the tree.
-  Nodes have ranks (1–3) and grant modifiers (stat bonuses, skill damage %, cost or cooldown reductions,
-  crit, Rage per hit, Momentum gain, and so on).
+The tree is where you **build your hero's identity** (0.25). Each point is a decision you can read in full.
+- **1 talent point per level from level 2**: 9 points by level 10, against about 25 ranks per tree, so you
+  fill perhaps a third of it.
+- **Three themes per class**, shown as three columns: Warrior **Bulwark** (block, brace, outlast) / **Bloodletter**
+  (bleeds, Rage, Execute) / **Warlord** (shouts, interrupts, Momentum); Paladin **Crusader** / **Justicar** /
+  **Lightbearer**; Mage **Frost** / **Fire** / **Arcane**. Your top themes name you on the Character screen: "Your
+  path: Bloodletter", or "Bulwark-Warlord" when two are close.
+- **Two kinds of node**: an **ability** (gold corner) whose first rank teaches the skill and later ranks upgrade it,
+  and a **passive** whose ranks add modifiers. Every node says what it does, **why you would take it** (when it helps,
+  what it pairs with) and exactly what each rank adds, with the skill's numbers.
+- **Tiers** I / II / III open after **0 / 3 / 6 points** spent in the tree; a few nodes need another first.
+- Old saves (before save version 10) get their talent points back to spend in the new trees.
+- Data: `data/talents.json`, written by `tools/build_talents.py` (nodes with `kind`, `skill`, `desc`, `why`,
+  `ranks[{text, mods}]`, `theme`, `tier`, `requires`).
 - **Spec tree** (V2): opens at level 10; points from then on can go into either tree. By level 30 there are 29 points, fewer than
   needed to fill both trees, so the player has to choose.
 - Respec is **free** in V1.
@@ -182,6 +199,12 @@ Slots: **Main Hand** (powers Strike and weapon skills), **Off Hand** (shield = a
 tome = Flame/Mana), **Armor** (plate: Warrior/Paladin; cloth: Mage; some drops wearable by all), **Trinket**.
 Items have a level requirement, allowed classes, base numbers (damage + scaling stat, armor, ward), stat bonuses and a rarity
 (common / rare / epic).
+
+**Looting** (0.25): after a won fight the enemy glints and a **✦ Loot** button opens what it left: a few coins and
+sometimes a piece of gear (30% of fights, 75% of bosses; shop gear your class can use, up to three levels below the
+enemy, mostly common). **Take** one row or **Take all**. Everything goes **into the bag, never onto the hero**, and is
+marked **NEW** there (with how it compares to what you wear); the Journal button gets a gold dot until you look.
+Anything you leave is gathered up when you press Continue, so nothing is lost. Battle credits now arrive this way.
 
 **Loot with bonus stats** (`scripts/core/loot.gd`, 0.24): a rare or epic that drops in battle (or sits among a shop's
 specials) comes with **bonus stats**: one (30% of the time two) on a rare, two on an epic, each with a name suffix
@@ -198,7 +221,7 @@ shield (blocked hits softened a further 15%; Hiltrud), **Nixie's Mirror** (mage 
 
 **Humble beginnings.** A new game starts as a classless **Wanderer** in homespun clothes (a linen shirt, leather
 britches and boots) with a Knotted Club: Strike, Defend, **Bash** (150% weapon damage, interrupts, 25% stun), **Catch
-Your Breath** (a small heal, level 2) and **Hold Fast** (40% less damage for 2 turns, level 3), paid for with **Grit**,
+Your Breath** (a small heal, level 2), paid for with **Grit**,
 which builds as you trade blows. The Wanderer clears the Abbey cellar and garden, takes Benedikt's letter to Reeve Gerlinde
 (who hands over a watchman's gambeson) and beats the Tunnel-boss of Kupferberg. Then *A Path of Your Own* (Prior
 Benedikt) opens the Abbey's old armoury: the **Warrior's sword**, the **Paladin's shield** (kept beside the club) or the
@@ -238,7 +261,7 @@ plays every enemy against every class to check that intents are honest.
 
 ## 9. Progression and economy
 - XP to next level = `60 × L + 20 × L²`. XP from enemies far below your level is reduced, down to a minimum of 25%.
-- **Each level:** +3 stat points (free respec), +1 talent point, class growth, new skills at set levels.
+- **Each level:** +3 stat points (free respec), +1 talent point (new abilities come from the tree), class growth.
 - **Rewards:** quest rewards (XP, credits, items) give most of the XP; battles add XP, credits and loot (per-enemy drop
   table, filtered by class). Doing every quest keeps you at the recommended level; the critical path alone leaves you about one
   level under for the last fights of each zone.
@@ -356,7 +379,12 @@ side edge or click a labelled door, track or stair to change screens. Nineteen s
   where it began. Rage always starts empty. Beaten roaming foes come back after their `respawn` time.
 - **The bar** along the bottom: your portrait (your own figure), level badge, name, health, mana and experience, the
   screen's name, the current objective, credits and potions, and round buttons for Character (`T`, with a gold dot when
-  there are points to spend), Journal (`J`), Map (`M`) and Menu (`Esc`).
+  there are points to spend), **Rast** (`R`, a campfire, only while you are hurt), Journal (`J`, a gold dot for new
+  items), Map (`M`) and Menu (`Esc`).
+- **Rast** (0.25): rest over German words instead of waiting. Five questions like the Übung; each right answer restores
+  15% of health and mana, 5% more for every right answer before it in a row (five in a row is a full rest); a wrong
+  answer restores **nothing** and ends the streak. Health does not recover on its own while you sit, so all wrong
+  means no rest. Works for a new hero too (it starts from the commonest A1 words).
 - **Battles** use the painting of the screen the fight is on (or, for older content, one of the seven battle backdrops,
   see docs/ART.md). After a battle, **Continue** takes you back to where you stood.
 - **The Journal** (`J`) replaces the old camp screen: Quests, Character, Talents, Equipment and Abilities. In battle the
@@ -364,8 +392,12 @@ side edge or click a labelled door, track or stair to change screens. Nineteen s
 - **Character & talents** (`T`): stats on the left (with gear bonuses in green and + buttons for attribute points), the
   character large in the centre, the talent tree on the right as icon nodes in tiers with connecting lines and rank
   badges ("2/3", "MAX"). Editable on the map, view only in battle (the battle waits while it is open).
-- **Map** (`M`): every screen as a card on a grid, coloured by area and joined where you can walk between them, with
-  where you are, quest markers, story fights, roaming foes and the paths still closed.
+- **Map** (`M`): screens as cards on a grid, coloured by area and joined where you can walk between them. Since 0.25 it
+  shows **only what you know**: screens you have visited, screens next to where you stand (a dashed card, "?
+  unexplored"), and places people tell you about (talk to the gate guard, the fishwife or the old sailor, and "New on
+  your map" lists what they mentioned), plus the places of quests you have taken. Icons, with a legend: **!** a quest
+  to pick up, **?** (gold) where to hand one in, **?** (grey) where it will be handed in once done, a **sword** badge for a
+  story fight, a **paw print** for roaming foes (this replaces the old red ✕), and a marker for where you are.
 - **Battle screen:** nameplates in the top corners (level badge, health, resource, statuses; the enemy's next move),
   the round number and whose turn it is between them, fighters at about twice the paper doll's size, then a description
   strip and the action bar: the chronicle (combat log) on the left, the basic attack as one big button, the other actions
@@ -395,8 +427,7 @@ The game can work like a graded reader: German words, then whole lines, come int
   start new. From there, a new word turns learning after 3 sightings (the English follows it until then) and any
   word turns known after 12.
 - **Looking words up**: **click** any German word for its card: the word with its article, its gender (in the
-  gender colour), its pronunciation in IPA with a **Hear it** button (the computer's German text-to-speech voice,
-  when it has one), the English, how common it is ("common: #1,673"), its CEFR level and how often it was met, and
+  gender colour), its pronunciation in IPA with a **Hear it** button, the English, how common it is ("common: #1,673"), its CEFR level and how often it was met, and
   Known / Learning / New buttons. **Right-click** a word to cycle its colour, green → orange → purple → green. A
   colour set by hand always wins and is saved. The **Colours** setting switches the text to gender colours (der
   blue, die red, das green, plural brown).
@@ -417,6 +448,13 @@ The game can work like a graded reader: German words, then whole lines, come int
   ("Runde 3", "trifft", "Schaden", "kritisch", "geblockt"), and counts each word **once per fight**, so a long fight
   does not flood the counts. Buttons and labels follow (Du bist dran, Als Nächstes, Fliehen, Sieg, Weiter). Skill
   tooltips show the German name with the English after it.
+- **The voice** (0.25): **Hear it** used to ask the computer for "a German voice" and on many Macs got an English one
+  reading German. Now the game ships its own **German recordings** (`assets/voice/de.ogg` and `de.json`, about 1,100
+  clips: every word with its article and forms, and the pieces numbers are built from, so prices are spoken too), made
+  by `tools/make_voice.py` with espeak-ng's German voice. Settings → Sound → **Voice** can switch to *This computer's
+  voice*; it then only ever picks a voice whose language is German (preferring de-DE and enhanced voices), and says
+  how to install one on a Mac (System Settings → Accessibility → Spoken Content → System Voice → Manage Voices →
+  German, e.g. Anna). Code: `scripts/ui/speech.gd`.
 - **Übung (practice)**: a five-question quiz: a German word with its article (in its colour, with IPA and Hear it)
   and four English meanings. It draws first on the words of the last fight (the victory screen's **Übung: words from
   this fight**), otherwise on words still being learned, fewest sightings first (the Words tab's **Übung** button).

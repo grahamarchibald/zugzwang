@@ -5,9 +5,11 @@
 
 A spec is chosen in "The Second Piece" (data/story.json, after Two-Knife Jörg). It brings:
   - a kit piece (given and put on at once),
-  - a signature skill at once, a second skill at level 7 and a capstone at level 9,
+  - a signature skill at once,
   - a mastery: modifiers that grow with level (value + per_level x (level - 5)),
-  - three pick-one-of-three rows at levels 6, 8 and 10 (free picks; an option may grant a skill).
+  - three pick-one-of-three rows at levels 6, 8 and 10 (free picks; an option may grant a skill). The spec's second
+    skill is one of the three options at level 8 and its capstone one of the three at level 10, so each is a choice
+    against an upgrade, not a gift. (Each is written below with its skills; spec() moves them into the rows.)
 GameDB merges "skills", "statuses" and "items" from this file into its own tables, so the rest of the game
 treats spec content like any other.
 
@@ -23,7 +25,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "data", "specs.json")
 
 SIGNATURE_LEVEL = 5
-SKILL_LEVELS = [SIGNATURE_LEVEL, 7, 9]
 ROW_LEVELS = [6, 8, 10]
 
 
@@ -97,10 +98,26 @@ def item(iid, name, slot, typ, cls, spec, color, desc, **kw):
     return iid
 
 
+def _as_option(spec_id, sid):
+    sk = SKILLS[sid]
+    return opt("%s_%s" % (spec_id[:2], sid), sk["name"], "Learn %s: %s" % (sk["name"], sk["desc"]), skill=sid)
+
+
+def _swap_in(spec_id, row, sid):
+    """Puts skill `sid` into a row in place of the option that upgrades it (else the last option)."""
+    at = len(row) - 1
+    for i, o in enumerate(row):
+        if any(md.get("skill") == sid for md in o["mods"]):
+            at = i
+    row[at] = _as_option(spec_id, sid)
+
+
 def spec(sid, cls, name, de, trait, kit, blurb, mastery, skills, rows, pick_text):
     assert len(skills) == 3 and len(rows) == 3 and all(len(r) == 3 for r in rows), sid
+    _swap_in(sid, rows[1], skills[1])   # the second skill: a choice at level 8
+    _swap_in(sid, rows[2], skills[2])   # the capstone: a choice at level 10
     SPECS[sid] = {"class": cls, "name": name, "de": de, "trait": trait, "kit": kit, "desc": blurb, "mastery": mastery,
-                  "skills": [{"id": s, "level": lv} for s, lv in zip(skills, SKILL_LEVELS)],
+                  "skills": [{"id": skills[0], "level": SIGNATURE_LEVEL}],
                   "rows": [{"level": lv, "options": r} for lv, r in zip(ROW_LEVELS, rows)], "pick": pick_text}
 
 

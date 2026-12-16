@@ -46,7 +46,7 @@ COMBAT_NAMES = [
     # Everyone
     ("Strike", "Schlag", "m", "A1", 1, "strike, blow"), ("Defend", "Abwehr", "f", "A2", 2, "defend, guard"),
     ("Health Potion", "Heiltrank", "m", "A2", 1, "health potion"), ("Bash", "Hieb", "m", "A2", 1, "bash, blow"),
-    ("Catch Your Breath", "Durchatmen", "n", "A2", 2, "catching your breath"), ("Hold Fast", "Standhalten", "n", "B1", 3, "holding fast"),
+    ("Catch Your Breath", "Durchatmen", "n", "A2", 2, "catching your breath"),
     # Warrior
     ("Charge", "Ansturm", "m", "B1", 5, "charge"), ("Heavy Blow", "Wuchtschlag", "m", "B1", 5, "heavy blow"),
     ("Rend", "Reißen", "n", "B1", 5, "rending, tearing"), ("Pummel", "Knaufschlag", "m", "B1", 5, "pommel blow"),
@@ -194,7 +194,7 @@ WORDS = [
     w(r"grain(?!['’])", "Korn", "n", cefr="A2", at=6, gloss="grain"), *wp("cart", "Karren", "m", "carts", "Karren", cefr="B1", at=6),
     w("lane", "Weg", "m", at=6), w("road", "Straße", "f", at=6), w("weather", "Wetter", "n", at=6),
     w("mud", "Schlamm", "m", cefr="B1", at=6), w("sack", "Sack", "m", cefr="A2", at=6),
-    w("wood road", "Waldweg", "m", at=7), w(r"(?<=the )wood", "Wald", "m", at=7, gloss="wood, forest"),
+    w("wood road", "Waldweg", "m", at=7, gloss="forest path"), w(r"(?<=the )wood", "Wald", "m", at=7, gloss="wood, forest"),
     *wp("tree", "Baum", "m", "trees", "Bäume", at=7), w(r"(?<!-)knives", "Messer", "pl", at=7, sg="das Messer", gloss="knives"),
     w(r"(?<!-)knife", "Messer", "n", at=7, gloss="knife"), w("silver", "Silber", "n", cefr="A2", at=7),
     w("three feet", "drei Fuß", "", cefr="A2", at=8, gloss="three feet (Fuß stays singular in measurements)"),

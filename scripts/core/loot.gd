@@ -114,6 +114,46 @@ static func base_of(item_id: String) -> String:
 	return item_id.get_slice("#", 0)
 
 
+# --------------------------------------------------------------------------- battle drops
+
+const DROP_CHANCE := 0.3        # a fight sometimes leaves a piece of gear the hero could use
+const BOSS_DROP_CHANCE := 0.75
+const DROP_WEIGHTS := {"common": 6, "uncommon": 3, "rare": 1}
+
+
+## A piece of shop gear (smith or market, not potions) the hero's class can wear, of the enemy's level or a little
+## below, or "" (most fights). Rarer pieces are rarer.
+static func battle_drop(c: CharacterData, enemy_level: int, boss: bool, rng: RandomNumberGenerator) -> String:
+	if rng.randf() >= (BOSS_DROP_CHANCE if boss else DROP_CHANCE):
+		return ""
+	var pool: Array = []
+	var total := 0
+	var ids: Array = db().items.keys()
+	ids.sort()
+	for id: String in ids:
+		var item: Dictionary = db().items[id]
+		if id.contains("#") or String(item.get("shop", "")) == "" or item.get("slot", "") == "consumable":
+			continue
+		var classes: Array = item.get("classes", [])
+		if c.is_wanderer() or (not classes.is_empty() and not classes.has(c.class_id)):
+			continue
+		var lv := int(item.get("level", 1))
+		if lv > enemy_level or lv < enemy_level - 3:
+			continue
+		var w := int(DROP_WEIGHTS.get(String(item.get("rarity", "common")), 0))
+		if w > 0:
+			pool.append([id, w])
+			total += w
+	if total == 0:
+		return ""
+	var pick := rng.randi_range(1, total)
+	for e: Array in pool:
+		pick -= int(e[1])
+		if pick <= 0:
+			return e[0]
+	return ""
+
+
 # --------------------------------------------------------------------------- shops
 
 ## A shop's offers for this hero: [{id, price, special, rolled (instance dict, for specials)}].

@@ -1,0 +1,1162 @@
+Absoluter Nullpunkt
+Abwehr
+Ackerhof
+Alraunenschrei
+Anführer
+Ansturm
+Apfelbäume
+Arkane Geschosse
+Arkane Woge
+Asche
+Aschenmagier
+Aufgabe
+Auge
+Augen
+Augenbrauen
+Bauernhof
+Bauernhöfe
+Baum
+Beete
+Befehle
+Bergleute
+Bergwerk
+Beschwörung
+Bienen
+Bier
+Bindende Wurzeln
+Blutrausch
+Blutung
+Boot
+Boote
+Borkenhaut
+Brennnesseltee
+Brief
+Brot
+Bruder
+Buße
+Bär
+Bäume
+Chor
+Chornovize
+Dank
+Der Kampf beginnt
+Donnerschwingen
+Donnerurteil
+Doppelschnitt
+Dornenhaut
+Drohschrei
+Dunkle Heilung
+Durchatmen
+Dämmerung
+Ebbe
+Einsturz
+Eisblock
+Eisige Adern
+Eislanze
+Ende
+Entzündung
+Familie
+Fass
+Fauler Hohlmann
+Feld
+Felsen
+Fenster
+Feuer
+Feuerball
+Feuerstoß
+Fisch
+Fischeintopf
+Flammenpeitsche
+Flut
+Freund
+Freundin
+Frieden
+Frostbarriere
+Frostblitz
+Frostkugel
+Frostring
+Fuß
+Fässer
+Fäulnisgriff
+Förster
+Füße
+Garten
+Gegenzauber
+Gemeiner Tritt
+Gerechter Schlag
+Geschichte
+Gesegneter Schutz
+Gezeiten
+Gezielter Schuss
+Glas
+Gletscherdorn
+Glutschlag
+Grabhieb
+Grauer Wolf
+Groll
+Großvater
+Guten Tag! Ich spreche Deutsch.
+Göttlicher Schild
+Göttlicher Schutz
+Hackenschlag
+Hafen
+Hafengebühren
+Hafenkapelle
+Hammer der Gerechtigkeit
+Hand
+Handauflegen
+Haus
+Heilendes Licht
+Heiliger Schock
+Heiltrank
+Hering
+Heuboden
+Heulen
+Hieb
+Hinrichtung
+Hände
+Höhle
+Höhlen
+Hügel
+Hühner
+Irrlicht
+Jahr
+Jahre
+Kai
+Kapelle
+Kapitel
+Kapitänin
+Kapitänin der Roten Laterne
+Kapuzen
+Karren
+Karte
+Keller
+Kerl
+Ketten
+Keule
+Kinder
+Kiste
+Kisten
+Klatsch
+Klinge
+Klingensturm
+Klippe
+Klippen
+Kloster
+Klostergarten
+Klosterhof
+Klosterkeller
+Knaufschlag
+Kobold
+Kobold-Stollenboss
+Kobolde
+Koboldgräber
+Kopf
+Korn
+Krieger
+Kriegerin
+Krug
+Krüge
+Kuchen
+Kupfer
+Kupferhügel
+Küche
+Küchen
+Kürbisfeld
+Küste
+Küstenstraße
+Lager
+Lampe
+Lampen
+Lampenöl
+Laterne
+Laternen
+Laternenscheiben
+Lebende Glut
+Letzte Abrechnung
+Letztes Gefecht
+Leuchtturm
+Licht
+Lichtblitz
+Loch
+Lohn
+Magier
+Magierin
+Mann
+Mannschaft
+Mantel
+Markt
+Marktplatz
+Mauer
+Meer
+Meereshöhle
+Menschen
+Messer
+Messerwirbel
+Mittag
+Mittagessen
+Mittsommer
+Monat
+Morgen
+Morgenlicht
+Männer
+Möwen
+Mühlbacher Kai
+Mühlbacher Tor
+Nacht
+Name
+Nesselstich
+Niederstrecken
+Nächte
+Osten
+Oststraße
+Paladin
+Panik
+Pfennig
+Phönixflamme
+Plan
+Raserei
+Reihen
+Reinigung
+Reißen
+Rekrut
+Rest
+Rohling
+Rote Laterne
+Rote Laternen
+Runde
+Sack
+Salbei
+Salve
+Salz
+Sammeln
+Sammler
+Schaden
+Schals
+Schattenblitz
+Schatz
+Scheiterhaufen
+Scheune
+Schiff
+Schiffe
+Schild
+Schildstoß
+Schildwall
+Schlachtruf
+Schlag
+Schlamm
+Schlingfalle
+Schläge
+Schläger der Roten Laterne
+Schreckensbär
+Schuld
+Schwert
+Schwester
+Seekarte
+Seelenraub
+Sengendes Licht
+Sensenschwung
+Silber
+Sonnenstrahl
+Spaß
+Spitze
+Stab
+Stadt
+Stadttor
+Standhalten
+Staubreich-Räuber
+Staubschakal
+Steingolem
+Steinschlag
+Steinwurf
+Stiefel
+Stollen
+Straße
+Stroh
+Sturmschlag
+Stück
+Sunnas Zorn
+Tag
+Tage
+Tal
+Tasse
+Tee
+Teufel
+Tisch
+Tunnelboss
+Tür
+Ungebrochen
+Urteil
+Vater
+Vergiften
+Verhärten
+Versteck
+Vogelscheuche
+Vogelscheuchen
+Vögtin
+Wald
+Waldweg
+Weckruf im Bau
+Weg
+Weihe
+Weile
+Wetter
+Wilder Biss
+Wildwald
+Winter
+Wolf
+Wracks
+Wuchtschlag
+Wächter
+Wächterin
+Wölfe
+Zaun
+Zeit
+Zelt
+Zelte
+Zerfleischen
+Zermalmender Schlag
+Zurechtweisung
+ab
+aber
+abgewehrt
+acht
+achtzehn
+achtzig
+allem
+alles
+also
+alt
+alte
+alten
+alter
+am
+am, ans
+an
+anderes
+anführer
+ans
+anzünde
+anzünden
+aschen
+aschene
+auch
+auf
+aufgabe
+aufgehalten
+aufhalten
+aufs
+augenbrauen
+aus
+ausruhen
+beeil
+beeindruckt
+beeten
+befehle
+beginnt
+behalt
+behalten
+bei
+bekommen
+bekommt
+benutzt
+beste
+betäubt
+bevor
+bezahlen
+bezahlt
+bin
+bis
+bist
+bitte
+boot
+boote
+brauchen
+brauchst
+breitet
+brennen
+brennend
+brennt
+bring
+bringen
+bruders
+chor
+da
+dafür
+damit
+dank
+danke
+dann
+daran
+das
+das Auge
+das Bergwerk
+das Bier
+das Boot
+das Brot
+das Donnerurteil
+das Durchatmen
+das Ende
+das Fass
+das Feld
+das Fenster
+das Feuer
+das Glas
+das Handauflegen
+das Haus
+das Heulen
+das Irrlicht
+das Jahr
+das Kapitel
+das Kloster
+das Korn
+das Kupfer
+das Kürbisfeld
+das Lager
+das Lampenöl
+das Licht
+das Loch
+das Meer
+das Messer
+das Mittagessen
+das Morgenlicht
+das Niederstrecken
+das Reißen
+das Salz
+das Sammeln
+das Schiff
+das Schwert
+das Silber
+das Stadttor
+das Standhalten
+das Stroh
+das Stück
+das Tal
+das Urteil
+das Vergiften
+das Verhärten
+das Versteck
+das Wetter
+das Zelt
+das Zerfleischen
+das Öl
+dass
+davon
+dein
+deine
+dem
+den
+denke
+denken
+der
+der Ackerhof
+der Alraunenschrei
+der Anführer
+der Ansturm
+der Aschenmagier
+der Bauernhof
+der Baum
+der Blutrausch
+der Brennnesseltee
+der Brief
+der Bruder
+der Bär
+der Chor
+der Chornovize
+der Dank
+der Doppelschnitt
+der Drohschrei
+der Einsturz
+der Eisblock
+der Felsen
+der Feuerball
+der Feuerstoß
+der Fisch
+der Fischeintopf
+der Freund
+der Frieden
+der Frostblitz
+der Frostring
+der Fuß
+der Fäulnisgriff
+der Garten
+der Gegenzauber
+der Gletscherdorn
+der Glutschlag
+der Grabhieb
+der Groll
+der Großvater
+der Hackenschlag
+der Hafen
+der Hammer der Gerechtigkeit
+der Heiltrank
+der Hering
+der Heuboden
+der Hieb
+der Hügel
+der Kai
+der Karren
+der Keller
+der Kerl
+der Klatsch
+der Klingensturm
+der Klostergarten
+der Klosterhof
+der Klosterkeller
+der Knaufschlag
+der Kobold
+der Kobold-Stollenboss
+der Koboldgräber
+der Kopf
+der Krieger
+der Krug
+der Kuchen
+der Leuchtturm
+der Lichtblitz
+der Lohn
+der Magier
+der Mann
+der Mantel
+der Markt
+der Marktplatz
+der Messerwirbel
+der Mittag
+der Mittsommer
+der Monat
+der Morgen
+der Name
+der Nesselstich
+der Osten
+der Paladin
+der Pfennig
+der Plan
+der Rekrut
+der Rest
+der Rohling
+der Sack
+der Salbei
+der Schaden
+der Schattenblitz
+der Schatz
+der Scheiterhaufen
+der Schild
+der Schildstoß
+der Schildwall
+der Schlachtruf
+der Schlag
+der Schlamm
+der Schläger der Roten Laterne
+der Schreckensbär
+der Seelenraub
+der Sensenschwung
+der Sonnenstrahl
+der Spaß
+der Stab
+der Staubreich-Räuber
+der Staubschakal
+der Steingolem
+der Steinschlag
+der Steinwurf
+der Stollen
+der Sturmschlag
+der Tag
+der Tee
+der Tisch
+der Tunnelboss
+der Vater
+der Wald
+der Waldweg
+der Weckruf im Bau
+der Weg
+der Wildwald
+der Winter
+der Wolf
+der Wuchtschlag
+der Wächter
+der Zaun
+der, die, das
+des
+dich
+dich, dir
+die
+die Abwehr
+die Apfelbäume
+die Asche
+die Aufgabe
+die Augen
+die Augenbrauen
+die Bauernhöfe
+die Beete
+die Befehle
+die Bergleute
+die Beschwörung
+die Bienen
+die Blutung
+die Boote
+die Borkenhaut
+die Buße
+die Bäume
+die Donnerschwingen
+die Dornenhaut
+die Dämmerung
+die Ebbe
+die Eislanze
+die Entzündung
+die Familie
+die Felsen
+die Flammenpeitsche
+die Flut
+die Freundin
+die Frostbarriere
+die Frostkugel
+die Fässer
+die Förster
+die Füße
+die Geschichte
+die Gezeiten
+die Hafengebühren
+die Hafenkapelle
+die Hand
+die Hinrichtung
+die Hände
+die Höhle
+die Höhlen
+die Hügel
+die Hühner
+die Jahre
+die Kapelle
+die Kapitänin
+die Kapitänin der Roten Laterne
+die Kapuzen
+die Karren
+die Karte
+die Ketten
+die Keule
+die Kinder
+die Kiste
+die Kisten
+die Klinge
+die Klippe
+die Klippen
+die Kobolde
+die Kriegerin
+die Krüge
+die Kupferhügel
+die Küche
+die Küchen
+die Küste
+die Küstenstraße
+die Lampe
+die Lampen
+die Laterne
+die Laternen
+die Laternenscheiben
+die Magierin
+die Mannschaft
+die Mauer
+die Meereshöhle
+die Menschen
+die Messer
+die Männer
+die Möwen
+die Nacht
+die Nächte
+die Oststraße
+die Panik
+die Phönixflamme
+die Raserei
+die Reihen
+die Reinigung
+die Roten Laternen
+die Runde
+die Salve
+die Sammler
+die Schals
+die Scheune
+die Schiffe
+die Schlingfalle
+die Schläge
+die Schuld
+die Schwester
+die Seekarte
+die Spitze
+die Stadt
+die Stiefel
+die Straße
+die Tage
+die Tasse
+die Teufel
+die Tür
+die Vogelscheuche
+die Vogelscheuchen
+die Vögtin
+die Weihe
+die Weile
+die Wracks
+die Wächter
+die Wächterin
+die Wölfe
+die Zeit
+die Zelte
+die Zurechtweisung
+die Äpfel
+diese
+dieser
+dir
+direkt
+doppelt
+doppelten
+drei
+drei Fuß
+dreizehn
+dreißig
+du
+dunkel
+durch
+durchs
+dämmerung
+dürfen
+ein
+eine
+einem
+einen
+einer
+einfach
+einmal
+eins
+einzige
+elf
+ende
+endlich
+er
+erklären
+erledigt
+ernst
+erzählen
+es
+essen
+etwas
+fahren
+fallen
+fast
+flut
+freigemacht
+freimachen
+freuen
+frieden
+frisch
+frischer
+fuß
+förster
+fünf
+fünfzehn
+fünfzig
+für
+füßen
+ganze
+geben
+geblockt
+gefangen
+gefroren
+geh
+gehe
+gehen
+geht
+gehören
+geklaut
+gekommen
+gemacht
+genau
+genommen
+gerade
+geraten
+gerochen
+gerätst
+geschafft
+geschichte
+geschickt
+gesehen
+gestern
+gesunken
+getan
+getrennt
+getötet
+gewinnen
+gewinnst
+gezeiten
+gibt
+grau
+graue
+grauen
+groll
+groß
+großer
+grummelig
+grummeliger
+gut
+gut gemacht
+ha
+hab
+habe
+haben
+hafengebühren
+hafenkapelle
+hallo
+halte
+halten
+hart
+hast
+hat
+haus
+hause
+heilen
+heiligen
+heiraten
+helfen
+hell
+herum
+herunter
+heruntergekommen
+herunterkommen
+heuboden
+heute
+heute Nacht
+hier
+hilf
+hilft
+hineingehen
+hinter
+hintereinander
+hinunter
+hoch
+hundert
+hör
+hören
+ich
+ihm
+ihn
+ihn, ihm
+ihnen
+ihr
+ihre
+im
+immer
+in
+ins
+irrlicht
+ist
+ist besiegt
+ist immun
+ja
+jagen
+jagt
+jahren
+jede
+jeden
+jeder
+jedes
+jemand
+jemanden
+jetzt
+kais
+kamen
+kann
+kapitel
+kapuzen
+kein
+keine
+keinen
+kenne
+kennen
+kerl
+keule
+klatsch
+klauen
+klein
+kleinen
+klinge
+klingen
+klingt
+kloster
+klug
+komm
+kommen
+kommt
+korns
+kritisch
+kupferhügeln
+können
+körperlichen
+küste
+lang
+lass
+lassen
+laternenscheiben
+laufen
+leben
+lebt
+lehren
+lehrt
+letzte
+letzter
+liegen
+liegt
+lohn
+lösch
+löschen
+machen
+magischen
+mal
+man
+mannes
+mehr
+mein
+meine
+meinem
+meiner
+meines
+meistens
+menschen
+mich
+minus
+mir
+mir, mich
+mit
+mittagessen
+mittags
+müssen
+na
+na gut
+nach
+name
+nehmen
+nein
+nennen
+neu
+neuer
+neun
+neunzehn
+neunzig
+nicht
+nichts
+nie
+niemand
+nimm
+nimmst
+nimmt
+noch
+null
+nur
+oder
+oh
+ohne
+osten
+paladin
+paladinin
+panik
+pass
+passe
+passen
+passieren
+passiert
+passt
+pfennig
+pflücke
+pflücken
+plan
+plündern
+reden
+redet
+reihen
+rein
+rekrut
+rekrutin
+rest
+riechen
+rohling
+rot
+rote
+roten
+rotes
+rotes Glas
+ruh
+s
+sag
+sagen
+sagt
+salbei
+sammler
+sauber
+sauberer
+schaffen
+schals
+schatz
+schicken
+schlafen
+schlag
+schlagen
+schließen
+schlimm
+schläge
+schmollen
+schon
+schreiben
+schreibt
+schuld
+schön
+schöner
+schönes
+sechs
+sechzehn
+sechzig
+sehen
+sei
+sein
+seine
+seiner
+seit
+seltsam
+seltsame
+seltsamer
+setz
+setzen
+sich
+sich ausbreiten
+sich beeilen
+sich freuen
+sie
+sieben
+siebzehn
+siebzig
+sieh
+siehst
+sind
+sinken
+sinkt
+so
+sogar
+sorge
+sorgen
+spaß
+spielen
+spielst
+spitze
+sprechen
+sprich
+spät
+stand
+stechen
+steck
+stecken
+stehen
+steht
+stiefel
+stillstehen
+stimmen
+stimmt
+stück
+tagen
+tal
+tasse
+tauchen
+tauchst
+tausend
+teufel
+trennen
+trifft
+trotzdem
+tun
+tunnelboss
+tut
+töten
+und
+uns
+unter
+unterkühlt
+urteilen
+urteilst
+verbinden
+verbindet
+verbrannte
+verbrennen
+vergeht
+vergiftet
+verheiratet
+verkaufen
+verletzt
+verliert den Zug
+verrückt
+versprechen
+versprochen
+versteck
+verwechseln
+verwurzelt
+viel
+vielleicht
+vier
+vierhundert
+vierzehn
+vierzig
+vom
+von
+vor
+vorsichtig
+wachsen
+waldes
+war
+was
+wegbleiben
+wegen
+weggelaufen
+weglaufen
+weil
+weile
+weit
+weitergehen
+weiß
+weißt
+welche
+wenn
+wer
+werde
+werden
+wert
+wie
+wieder
+willst
+wir
+wird
+wird unterbrochen
+wirst
+wissen
+wo
+wofür
+woher
+wollen
+worauf
+wracks
+wunderbar
+wütend
+wütender
+zahlen
+zahlt
+zehn
+zeit
+zerschlag
+zerschlagen
+zertreten
+zertritt
+zittern
+zu
+zum
+zum, zur
+zur
+zurückkehren
+zurückkommen
+zurückkommt
+zwanzig
+zwei
+zwölf
+Äpfel
+Öl
+über

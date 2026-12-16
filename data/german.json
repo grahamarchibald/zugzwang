@@ -1451,7 +1451,7 @@
    "g": "m",
    "cefr": "A1",
    "at": 7,
-   "gloss": "wood road",
+   "gloss": "forest path",
    "freq": 0,
    "ipa": "ˈvaltˌveːk"
   },
@@ -1990,17 +1990,6 @@
    "cs": true,
    "freq": 9249,
    "ipa": "ˈdʊʁçˌʔaːtmən"
-  },
-  {
-   "en": "Hold Fast",
-   "de": "Standhalten",
-   "g": "n",
-   "cefr": "B1",
-   "at": 3,
-   "gloss": "holding fast",
-   "cs": true,
-   "freq": 15609,
-   "ipa": "ˈʃtanthaltən"
   },
   {
    "en": "Charge",

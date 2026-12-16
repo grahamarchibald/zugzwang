@@ -38,7 +38,13 @@ func test_every_class_has_three_specs() -> void:
 		var sp: Dictionary = db.specs[sid]
 		check(db.items.has(sp["kit"]), "%s kit exists" % sid)
 		check_eq(db.get_item(sp["kit"]).get("spec", ""), sid, "%s kit is tied to the spec" % sid)
-		check_eq(sp["skills"].size(), 3, "%s has three skills" % sid)
+		check_eq(sp["skills"].size(), 1, "%s has its signature at once" % sid)
+		var granting: Array = []
+		for r in sp["rows"]:
+			for o in r["options"]:
+				if o.has("skill"):
+					granting.append(int(r["level"]))
+		check(granting.has(8) and granting.has(10), "%s: a skill to choose at 8 and a capstone at 10" % sid)
 		check_eq(sp["rows"].size(), 3, "%s has three rows" % sid)
 		for e in sp["skills"]:
 			check(db.skills.has(e["id"]), "%s skill %s exists" % [sid, e["id"]])
@@ -78,15 +84,15 @@ func test_second_piece_offers_your_class_specs() -> void:
 		check(c.known_skills().has(c.spec_def()["skills"][0]["id"]), "%s knows the signature at once" % cid)
 
 
-func test_skills_arrive_by_level() -> void:
+func test_spec_skills_are_choices() -> void:
 	var c := _specced("mage", "frost", 4)
 	check(c.known_skills().has("frost_nova"), "signature even below level 5")
-	check(not c.known_skills().has("ice_lance"), "Ice Lance waits for level 7")
-	c.level = 7
-	check(c.known_skills().has("ice_lance"), "Ice Lance at 7")
-	check(not c.known_skills().has("absolute_zero"), "capstone waits for 9")
-	c.level = 9
-	check(c.known_skills().has("absolute_zero"), "capstone at 9")
+	c.level = 10
+	check(not c.known_skills().has("ice_lance") and not c.known_skills().has("absolute_zero"), "nothing else comes free")
+	check(c.pick_spec_option(8, "fr_ice_lance"), "Ice Lance is a level 8 choice")
+	check(c.known_skills().has("ice_lance"), "picking it teaches it")
+	check(c.pick_spec_option(10, "fr_absolute_zero"), "the capstone is a level 10 choice")
+	check(c.known_skills().has("absolute_zero"), "capstone learned")
 	check(c.skill_schedule().any(func(e): return e["id"] == "absolute_zero" and e.get("spec", false)), "schedule lists spec skills")
 
 

@@ -295,7 +295,9 @@ func test_procs_unlock_by_level() -> void:
 	var ids := func(): return c.known_procs().map(func(p): return p["id"])
 	check_eq(ids.call(), ["revenge"], "level 1 warrior knows Revenge")
 	c.level = 6
-	check(ids.call().has("sudden_death"), "Sudden Death unlocks at 6")
+	check(not ids.call().has("sudden_death"), "no Sudden Death without Execute")
+	c.talents["w_execute"] = 1
+	check(ids.call().has("sudden_death"), "Sudden Death once Execute is learned")
 	for cid in ["warrior", "paladin", "mage"]:
 		var cc := CharacterData.create("Hero", cid)
 		check(not cc.to_fighter().procs.is_empty(), "%s starts with a proc" % cid)
@@ -529,3 +531,44 @@ func test_dark_mend_can_be_interrupted() -> void:
 	check(e.casting.is_empty(), "Rebuke interrupts it")
 	eng.advance()
 	check(e.hp <= 40, "no heal lands")
+
+
+func test_defend_halves_refunds_and_ripostes() -> void:
+	var p := _hero("warrior")
+	var e := _dummy()
+	var eng := _engine(p, e)
+	var rage := p.resource
+	eng.act("defend")
+	check(p.resource >= rage + 29.0, "Defend gives back about a third of the resource (%.0f -> %.0f)" % [rage, p.resource])
+	check(p.has_status("defending") and p.has_status("riposte"), "defending and Riposte")
+	eng.advance()
+	eng.act("strike")
+	eng.advance()
+	check(eng.awaiting == p, "back to the hero")
+	check(p.has_status("riposte"), "Riposte waits for the next attack")
+	var mom := p.momentum
+	var ehp := e.hp
+	eng.act("strike")
+	check(not p.has_status("riposte"), "Riposte is spent by the attack")
+	check(p.momentum - mom >= 2.0 * BattleEngine.MOMENTUM_ON_HIT - 0.1, "Riposte doubles the Momentum from the hit")
+	check(ehp - e.hp > 0, "the riposte lands")
+
+
+func test_class_defensives_do_not_use_the_turn() -> void:
+	var c := CharacterData.create("Ana", "warrior")
+	c.level = 10
+	var p := c.to_fighter()
+	if not p.skills.has("shield_wall"):
+		p.skills.append("shield_wall")
+	var e := _dummy()
+	var eng := _engine(p, e)
+	eng.act("shield_wall")
+	check(eng.awaiting == p, "after Shield Wall the warrior still acts")
+	eng.advance()
+	check(eng.awaiting == p, "advance waits for the hero")
+	var ehp := e.hp
+	eng.act("strike")
+	check(e.hp < ehp, "and strikes in the same turn")
+	eng.advance()
+	check(eng.awaiting == e, "then the enemy")
+	check(not GameDB.get_db().skills.has("hold_fast"), "Hold Fast is gone")

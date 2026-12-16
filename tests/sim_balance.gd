@@ -5,7 +5,7 @@ extends SceneTree
 ##   SIM_CLASSES=wanderer,warrior (default warrior,paladin,mage),
 ##   SIM_SPECS=all (or frost,donar,...: one column per specialisation, from The Second Piece on), SIM_PICK=0|1|2 (row option)
 ##
-## Simulated players use AutoPilot, auto-spend stat points by class priority, greedily spend talents,
+## Simulated players use AutoPilot, auto-spend stat points by class priority, spend talents with AutoPilot.spend_talents,
 ## and (in "drops" mode) equip the best usable drops from earlier story battles.
 
 
@@ -60,13 +60,7 @@ func _make_character(cls: String, lvl: int, battles: Array, battle_index: int, w
 	var c := CharacterData.create("Sim", cid)
 	c.level = lvl
 	c.auto_allocate()
-	# Greedy talents: walk nodes in order, repeatedly.
-	var progress := true
-	while progress and c.talent_points_unspent() > 0:
-		progress = false
-		for n in c.talent_tree().get("nodes", []):
-			if c.learn_talent(n["id"]):
-				progress = true
+	AutoPilot.spend_talents(c)
 	if with_drops:
 		var db := GameDB.get_db()
 		var loot: Array = []

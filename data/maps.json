@@ -140,7 +140,13 @@
      "chatter": [
       "The Abbey has stood on this cliff for four hundred years, {name}. It will stand a while longer.",
       "Sister Walburga in the garden will patch you up if you need it."
-     ]
+     ],
+     "tells": {
+      "maps": [
+       "mb_road"
+      ],
+      "line": "M\u00fchlbach is just east along the cliff road, {name}: a gate, a market, a quay, and more gossip than fish."
+     }
     },
     {
      "name": "Brother Anselm",
@@ -297,7 +303,13 @@
      "chatter": [
       "Move along.",
       "Lovely day for standing still. Every day is."
-     ]
+     ],
+     "tells": {
+      "maps": [
+       "mb_square"
+      ],
+      "line": "Market square's straight on. Peddler there sells sticks that go bang. Don't buy the sticks."
+     }
     },
     {
      "name": "Hiltrud the Smith",
@@ -395,7 +407,14 @@
      "chatter": [
       "M\u00fchlbach runs on fish, salt and gossip, {name}. Mostly gossip.",
       "If you see Ubbo, tell him the harbour dues are late. Again."
-     ]
+     ],
+     "tells": {
+      "maps": [
+       "mb_quay",
+       "mb_inn"
+      ],
+      "line": "Down on the quay you'll find the Tatzelwurm. Dobbs keeps a warm fire and asks for nothing."
+     }
     },
     {
      "name": "Udo the Peddler",
@@ -437,7 +456,13 @@
      "chatter": [
       "Herring! Fresh herring! Well. Fresh-ish.",
       "Mind the gulls, love. They steal."
-     ]
+     ],
+     "tells": {
+      "maps": [
+       "tf_lane"
+      ],
+      "line": "My brother farms up the north road in Dornfeld. Turnips, mostly. And complaining."
+     }
     },
     {
      "speaker": "tamsin",
@@ -598,7 +623,13 @@
      },
      "chatter": [
       "Red light at night, sailor's fright. That's not how it goes. It is now."
-     ]
+     ],
+     "tells": {
+      "maps": [
+       "gp_cliffs"
+      ],
+      "line": "Past the quay the cliffs climb to M\u00f6wenspitz. There's a lighthouse up there. Used to be a good one."
+     }
     }
    ],
    "foes": [],
@@ -676,7 +707,13 @@
      },
      "chatter": [
       "Deal you in? No? Wise."
-     ]
+     ],
+     "tells": {
+      "maps": [
+       "mine_mouth"
+      ],
+      "line": "Miners used to play cards here. Then the little diggers came up out of Kupferberg. Now nobody plays."
+     }
     }
    ],
    "foes": [],
@@ -743,7 +780,14 @@
      "chatter": [
       "I'm not going back in there. Not for double pay.",
       "The little devils took my lunch. Every day. For a month."
-     ]
+     ],
+     "tells": {
+      "maps": [
+       "mine_gallery",
+       "mine_vein"
+      ],
+      "line": "The gallery runs on to the Deep Vein. That's where the little devils nest."
+     }
     }
    ],
    "foes": [
@@ -998,7 +1042,13 @@
      "chatter": [
       "Morning.",
       "Lovely weather for mud."
-     ]
+     ],
+     "tells": {
+      "maps": [
+       "tf_orchard"
+      ],
+      "line": "Eschbach orchard's just past the fence. Don't mention the fence."
+     }
     }
    ],
    "foes": [],
@@ -1058,7 +1108,13 @@
      },
      "chatter": [
       "Three feet of fence, Warden. Three feet. Sixty years of sulking."
-     ]
+     ],
+     "tells": {
+      "maps": [
+       "lw_path"
+      ],
+      "line": "Past my trees the Eichwald begins. Wolves in there. Bigger than the fence, and twice as stubborn."
+     }
     },
     {
      "speaker": "tamsin",

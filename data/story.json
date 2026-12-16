@@ -133,7 +133,8 @@
            "speaker": "benet",
            "text": "And look at this - it had a string of red glass beads round its neck. Kobolds don't make glass. Somebody gave it those."
           }
-         ]
+         ],
+         "npc": "benet"
         },
         {
          "type": "reward",
@@ -209,7 +210,8 @@
            "speaker": "wenna",
            "text": "If you're ever hurt, come and see me. Nothing's ever so bad that a cup of nettle tea won't help."
           }
-         ]
+         ],
+         "npc": "wenna"
         },
         {
          "type": "reward",
@@ -634,7 +636,8 @@
            "speaker": "tull",
            "text": "Take his mace, Warden. I've no use for it, and he won't need it where Hagen's sending him."
           }
-         ]
+         ],
+         "npc": "tull"
         },
         {
          "type": "reward",
@@ -1095,7 +1098,13 @@
           {
            "speaker": "narrator",
            "text": "The scarecrow falls apart. Inside it, under the straw, is a lump of grey ash shaped like a closed eye."
-          },
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "npc": "hester",
+         "lines": [
           {
            "speaker": "hester",
            "text": "That isn't ours. Someone put it there. Someone walked through my orchard at night and put that inside."
@@ -1258,7 +1267,13 @@
           {
            "speaker": "narrator",
            "text": "A seventh mark sits under the Point itself: a cave, labelled \"the Hold\". Beside it, a note: \"Payment from the Choir - on delivery of the old man.\""
-          },
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "npc": "maren",
+         "lines": [
           {
            "speaker": "maren",
            "text": "The Choir? I don't know any choir. But I know where that cave is. Take the chart to Ubbo."
@@ -1311,6 +1326,20 @@
           720
          ],
          "where": "in its den beyond the camp"
+        },
+        {
+         "type": "dialogue",
+         "npc": "hale",
+         "lines": [
+          {
+           "speaker": "hale",
+           "text": "Old Bruin, down at last? Then the wood road is ours again, {name}."
+          },
+          {
+           "speaker": "hale",
+           "text": "I've seen recruits run from that bear for ten years. You walked back. Take this - you've earned it."
+          }
+         ]
         },
         {
          "type": "reward",

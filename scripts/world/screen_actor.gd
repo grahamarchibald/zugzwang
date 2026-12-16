@@ -152,9 +152,11 @@ func _draw_marker(p: Vector2) -> void:
 			draw_line(p + Vector2(-9 * s, 9), p + Vector2(8 * s, -8), Color("#f0e0c0"), 3.0, true)
 			draw_line(p + Vector2(-9 * s, 3), p + Vector2(-3 * s, 9), Color("#f0e0c0"), 2.0, true)
 		return
+	# "!" new quest and "?" ready to hand in are gold; "?-" (a quest still under way) is a grey "?".
 	var font := UiKit.font("title")
-	var col := UiKit.GOLD if marker == "!" else Color("#cfd8e0")
+	var shown := marker.substr(0, 1)
+	var col := Color("#9a9a9a") if marker == "?-" else UiKit.GOLD
 	var sz := 40
-	var w := font.get_string_size(marker, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
-	draw_string_outline(font, p + Vector2(-w / 2.0, 14), marker, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 8, Color("#2a1f15"))
-	draw_string(font, p + Vector2(-w / 2.0, 14), marker, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, col)
+	var w := font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
+	draw_string_outline(font, p + Vector2(-w / 2.0, 14), shown, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 8, Color("#2a1f15"))
+	draw_string(font, p + Vector2(-w / 2.0, 14), shown, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, col)

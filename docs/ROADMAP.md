@@ -20,6 +20,7 @@ Chosen after a look over the whole game (0.22):
 | **S** ✅ | **German in combat**: skill names, enemy moves and the battle log join the reader; consistent German names on screen; an *Übung* (practice) quiz that recycles words you're learning | **Built in 0.23** |
 | S (alongside) ✅ | **Music and ambience**: a generated loop per area, battle and boss, plus surf and gulls | **Built in 0.23** |
 | A ✅ | **Shop and loot**: smith and market in Mühlbach (German prices and haggling), rares with bonus stats, a few effect epics | **Built in 0.24** |
+| A ✅ | **Playtest fixes**: German voice, Rast (heal by vocabulary), Defend/Riposte and free defensives, abilities moved into themed talent trees, map that shows what you know, a loot window | **Built in 0.25** |
 | A | **Difficulty**: Story / Normal / Hard, smarter enemy AI, tune Normal to about 75–90% wins | Fights win about 100% of the time in the simulation |
 
 ## Gameplay plan: WoW meets EpicDuel
@@ -86,9 +87,9 @@ once classes have procs, defensives and specs).
 - A spec gives you:
   1. the kit piece (equipped at once) and its **signature ability** at once,
   2. a **mastery**: a passive that grows by a step with each level from 5,
-  3. a second spec ability at **level 7** and a **capstone** at **level 9**,
-  4. **three pick-one-of-three rows** at levels **6, 8 and 10** (free, and changeable any time out of combat); some
-     options teach a further skill (Volley, Frozen Orb, Glacial Spike...).
+  3. **three pick-one-of-three rows** at levels **6, 8 and 10** (free, and changeable any time out of combat); some
+     options teach a further skill (Volley, Frozen Orb, Glacial Spike...). Since 0.25 the spec's second ability is an
+     option in the level-8 row and its **capstone** an option in the level-10 row, so both are choices.
 - The class's core kit and class tree stay. Specs add to them. Change spec by starting a new hero for now.
 - Two of them are made to suit a player who loves Retribution Paladins and Frost Mages: **Donar's Hammer** and
   **Holle's Frost** (marked ★).

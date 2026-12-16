@@ -1,62 +1,1262 @@
 {
-  "warrior": {
-    "name": "Warrior Talents",
-    "tier_requirements": [0, 3, 6],
-    "nodes": [
-      { "id": "w_toughness", "name": "Toughness", "tier": 0, "max_rank": 3, "requires": [], "desc": "+5% max HP per rank.",
-        "mods": [ { "type": "stat_pct", "stat": "max_hp", "value": 0.05 } ] },
-      { "id": "w_brutal_swings", "name": "Brutal Swings", "tier": 0, "max_rank": 3, "requires": [], "desc": "+4% physical damage per rank.",
-        "mods": [ { "type": "damage_kind_pct", "kind": "physical", "value": 0.04 } ] },
-      { "id": "w_deep_wounds", "name": "Deep Wounds", "tier": 1, "max_rank": 2, "requires": [], "desc": "Rend and its Bleed deal +25% damage per rank.",
-        "mods": [ { "type": "skill_damage_pct", "skill": "rend", "value": 0.25 } ] },
-      { "id": "w_anger_management", "name": "Anger Management", "tier": 1, "max_rank": 2, "requires": [], "desc": "+3 Rage per hit dealt per rank.",
-        "mods": [ { "type": "rage_on_hit", "value": 3 } ] },
-      { "id": "w_shield_wall", "name": "Shield Mastery", "tier": 1, "max_rank": 2, "requires": ["w_toughness"], "desc": "+4% block chance per rank.",
-        "mods": [ { "type": "block", "value": 4 } ] },
-      { "id": "w_battle_trance", "name": "Battle Trance", "tier": 2, "max_rank": 1, "requires": [], "desc": "Heavy Blow costs 10 less Rage.",
-        "mods": [ { "type": "skill_cost", "skill": "heavy_blow", "value": -10 } ] },
-      { "id": "w_unstoppable", "name": "Unstoppable", "tier": 2, "max_rank": 1, "requires": [], "desc": "Gain Momentum 30% faster.",
-        "mods": [ { "type": "momentum_pct", "value": 0.3 } ] }
+ "warrior": {
+  "name": "Warrior Talents",
+  "tier_requirements": [
+   0,
+   3,
+   6
+  ],
+  "themes": [
+   {
+    "id": "bulwark",
+    "name": "Bulwark",
+    "de": "Bollwerk",
+    "blurb": "Stand in the gap: block, brace and outlast whatever comes."
+   },
+   {
+    "id": "bloodletter",
+    "name": "Bloodletter",
+    "de": "Aderlasser",
+    "blurb": "Open wounds and keep the Rage flowing; finish what bleeds."
+   },
+   {
+    "id": "warlord",
+    "name": "Warlord",
+    "de": "Heerführer",
+    "blurb": "Command the fight: shouts, interrupts and Momentum for Bladestorm."
+   }
+  ],
+  "nodes": [
+   {
+    "id": "w_shield_wall",
+    "name": "Shield Wall",
+    "kind": "ability",
+    "skill": "shield_wall",
+    "theme": "bulwark",
+    "tier": 0,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Brace behind your guard: take 50% less damage for 2 enemy turns. Costs no Rage. Does not use your turn.",
+    "why": "It does not use your turn, so there is no reason to save it for later: press it the moment the enemy's intent shows a heavy hit (red) or a wind-up you cannot interrupt, then attack as normal.",
+    "ranks": [
+     {
+      "text": "Learn Shield Wall.",
+      "mods": []
+     },
+     {
+      "text": "Iron Drill: Shield Wall's cooldown drops from 6 turns to 4.",
+      "mods": [
+       {
+        "type": "skill_cooldown",
+        "value": -2,
+        "skill": "shield_wall"
+       }
+      ]
+     }
     ]
-  },
-  "paladin": {
-    "name": "Paladin Talents",
-    "tier_requirements": [0, 3, 6],
-    "nodes": [
-      { "id": "p_divine_strength", "name": "Divine Strength", "tier": 0, "max_rank": 3, "requires": [], "desc": "+2 Iron per rank.",
-        "mods": [ { "type": "stat_flat", "stat": "iron", "value": 2 } ] },
-      { "id": "p_devotion", "name": "Devotion", "tier": 0, "max_rank": 3, "requires": [], "desc": "+5% max HP per rank.",
-        "mods": [ { "type": "stat_pct", "stat": "max_hp", "value": 0.05 } ] },
-      { "id": "p_healing_light", "name": "Healing Light", "tier": 1, "max_rank": 2, "requires": [], "desc": "Mending Light and Flash of Light heal +15% per rank.",
-        "mods": [ { "type": "skill_heal_pct", "skill": "mending_light", "value": 0.15 }, { "type": "skill_heal_pct", "skill": "flash_of_light", "value": 0.15 } ] },
-      { "id": "p_righteous_fury", "name": "Righteous Fury", "tier": 1, "max_rank": 2, "requires": [], "desc": "+6% holy damage per rank.",
-        "mods": [ { "type": "damage_kind_pct", "kind": "holy", "value": 0.06 } ] },
-      { "id": "p_wisdom", "name": "Wisdom", "tier": 1, "max_rank": 2, "requires": [], "desc": "+2 Mana regeneration per turn per rank.",
-        "mods": [ { "type": "resource_regen", "value": 2 } ] },
-      { "id": "p_sanctified", "name": "Sanctified Light", "tier": 2, "max_rank": 1, "requires": [], "desc": "+5% critical strike chance.",
-        "mods": [ { "type": "crit", "value": 5 } ] },
-      { "id": "p_swift_justice", "name": "Swift Justice", "tier": 2, "max_rank": 1, "requires": [], "desc": "Judgment cooldown reduced by 1 turn.",
-        "mods": [ { "type": "skill_cooldown", "skill": "judgment", "value": -1 } ] }
+   },
+   {
+    "id": "w_toughness",
+    "name": "Toughness",
+    "kind": "passive",
+    "theme": "bulwark",
+    "tier": 0,
+    "max_rank": 3,
+    "requires": [],
+    "desc": "+5% max HP per rank.",
+    "why": "Plain safety: every point is more room for mistakes, fewer potions and fewer Defends. No damage at all.",
+    "ranks": [
+     {
+      "text": "+5% max HP",
+      "mods": [
+       {
+        "type": "stat_pct",
+        "value": 0.05,
+        "stat": "max_hp"
+       }
+      ]
+     },
+     {
+      "text": "+10% max HP",
+      "mods": [
+       {
+        "type": "stat_pct",
+        "value": 0.05,
+        "stat": "max_hp"
+       }
+      ]
+     },
+     {
+      "text": "+15% max HP",
+      "mods": [
+       {
+        "type": "stat_pct",
+        "value": 0.05,
+        "stat": "max_hp"
+       }
+      ]
+     }
     ]
-  },
-  "mage": {
-    "name": "Mage Talents",
-    "tier_requirements": [0, 3, 6],
-    "nodes": [
-      { "id": "m_arcane_mind", "name": "Arcane Mind", "tier": 0, "max_rank": 3, "requires": [], "desc": "+2 Flame per rank.",
-        "mods": [ { "type": "stat_flat", "stat": "flame", "value": 2 } ] },
-      { "id": "m_arcane_fortitude", "name": "Arcane Fortitude", "tier": 0, "max_rank": 3, "requires": [], "desc": "+6% max HP per rank.",
-        "mods": [ { "type": "stat_pct", "stat": "max_hp", "value": 0.06 } ] },
-      { "id": "m_ignite", "name": "Ignite", "tier": 1, "max_rank": 2, "requires": [], "desc": "Fireball's Burn chance +20% per rank.",
-        "mods": [ { "type": "skill_status_chance", "skill": "fireball", "value": 0.2 } ] },
-      { "id": "m_winters_chill", "name": "Winter's Chill", "tier": 1, "max_rank": 2, "requires": [], "desc": "Frostbolt deals +15% damage per rank.",
-        "mods": [ { "type": "skill_damage_pct", "skill": "frostbolt", "value": 0.15 } ] },
-      { "id": "m_meditation", "name": "Arcane Meditation", "tier": 1, "max_rank": 2, "requires": [], "desc": "+2 Mana regeneration per turn per rank.",
-        "mods": [ { "type": "resource_regen", "value": 2 } ] },
-      { "id": "m_critical_mass", "name": "Critical Mass", "tier": 2, "max_rank": 1, "requires": [], "desc": "+6% critical strike chance.",
-        "mods": [ { "type": "crit", "value": 6 } ] },
-      { "id": "m_cold_snap", "name": "Cold Snap", "tier": 2, "max_rank": 1, "requires": ["m_arcane_fortitude"], "desc": "Frost Barrier cooldown reduced by 2 turns.",
-        "mods": [ { "type": "skill_cooldown", "skill": "frost_barrier", "value": -2 } ] }
+   },
+   {
+    "id": "w_rend",
+    "name": "Rend",
+    "kind": "ability",
+    "skill": "rend",
+    "theme": "bloodletter",
+    "tier": 0,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "A tearing cut that makes the target bleed for 3 turns.",
+    "why": "Cheap damage that keeps working: put it up early on anything with a lot of HP and renew it when the Bleed fades. Not worth it on a foe about to fall.",
+    "ranks": [
+     {
+      "text": "Learn Rend.",
+      "mods": []
+     },
+     {
+      "text": "Deep Wounds: Rend and its Bleed deal +40% damage.",
+      "mods": [
+       {
+        "type": "skill_damage_pct",
+        "value": 0.4,
+        "skill": "rend"
+       }
+      ]
+     }
     ]
-  }
+   },
+   {
+    "id": "w_pummel",
+    "name": "Pummel",
+    "kind": "ability",
+    "skill": "pummel",
+    "theme": "warlord",
+    "tier": 0,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "A quick pommel strike that interrupts a wind-up. The interrupted move is locked out for 2 extra turns.",
+    "why": "Your answer to wind-ups: when an enemy 'begins' a big move, Pummel stops it and locks it out for two more turns. Against casters and bosses, keep 10 Rage for it.",
+    "ranks": [
+     {
+      "text": "Learn Pummel.",
+      "mods": []
+     },
+     {
+      "text": "Quick Pommel: cooldown 4 turns to 3, and it costs 5 less Rage.",
+      "mods": [
+       {
+        "type": "skill_cooldown",
+        "value": -1,
+        "skill": "pummel"
+       },
+       {
+        "type": "skill_cost",
+        "value": -5,
+        "skill": "pummel"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "w_shield_mastery",
+    "name": "Shield Mastery",
+    "kind": "passive",
+    "theme": "bulwark",
+    "tier": 1,
+    "max_rank": 2,
+    "requires": [
+     "w_toughness"
+    ],
+    "desc": "+4% block chance per rank.",
+    "why": "Blocks halve a physical hit and every block readies Revenge (a stronger Heavy Blow). Best with a shield.",
+    "ranks": [
+     {
+      "text": "+4% block chance",
+      "mods": [
+       {
+        "type": "block",
+        "value": 4
+       }
+      ]
+     },
+     {
+      "text": "+8% block chance",
+      "mods": [
+       {
+        "type": "block",
+        "value": 4
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "w_brutal_swings",
+    "name": "Brutal Swings",
+    "kind": "passive",
+    "theme": "bloodletter",
+    "tier": 1,
+    "max_rank": 3,
+    "requires": [],
+    "desc": "+4% physical damage per rank.",
+    "why": "Everything you swing hits harder: Strike, Heavy Blow, Rend, Execute and Bladestorm. Never wasted.",
+    "ranks": [
+     {
+      "text": "+4% physical damage",
+      "mods": [
+       {
+        "type": "damage_kind_pct",
+        "value": 0.04,
+        "kind": "physical"
+       }
+      ]
+     },
+     {
+      "text": "+8% physical damage",
+      "mods": [
+       {
+        "type": "damage_kind_pct",
+        "value": 0.04,
+        "kind": "physical"
+       }
+      ]
+     },
+     {
+      "text": "+12% physical damage",
+      "mods": [
+       {
+        "type": "damage_kind_pct",
+        "value": 0.04,
+        "kind": "physical"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "w_anger_management",
+    "name": "Anger Management",
+    "kind": "passive",
+    "theme": "bloodletter",
+    "tier": 1,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "+3 Rage for each hit you land per rank.",
+    "why": "More Rage means more Heavy Blows and Executes in a row. Strongest when you hit often (Rend, Strike).",
+    "ranks": [
+     {
+      "text": "+3 Rage for each hit you land",
+      "mods": [
+       {
+        "type": "rage_on_hit",
+        "value": 3
+       }
+      ]
+     },
+     {
+      "text": "+6 Rage for each hit you land",
+      "mods": [
+       {
+        "type": "rage_on_hit",
+        "value": 3
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "w_battle_shout",
+    "name": "Battle Shout",
+    "kind": "ability",
+    "skill": "battle_shout",
+    "theme": "warlord",
+    "tier": 1,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "A war cry that increases your Iron by 20% for 3 turns.",
+    "why": "+20% Iron for 3 turns raises every physical hit. Shout first, then spend the next turns on Heavy Blows. Wasted in a fight that ends in two turns.",
+    "ranks": [
+     {
+      "text": "Learn Battle Shout.",
+      "mods": []
+     },
+     {
+      "text": "Rallying Cry: cooldown 5 turns to 3.",
+      "mods": [
+       {
+        "type": "skill_cooldown",
+        "value": -2,
+        "skill": "battle_shout"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "w_intimidating_shout",
+    "name": "Intimidating Shout",
+    "kind": "ability",
+    "skill": "intimidating_shout",
+    "theme": "bulwark",
+    "tier": 2,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Terrify the enemy: it deals 30% less damage for 2 turns.",
+    "why": "The enemy deals 30% less damage for 2 turns. Use it when a boss is about to hit hard and Shield Wall is cooling down, or stack both for a dangerous stretch.",
+    "ranks": [
+     {
+      "text": "Learn Intimidating Shout.",
+      "mods": []
+     },
+     {
+      "text": "Dread: cooldown 5 turns to 3.",
+      "mods": [
+       {
+        "type": "skill_cooldown",
+        "value": -2,
+        "skill": "intimidating_shout"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "w_execute",
+    "name": "Execute",
+    "kind": "ability",
+    "skill": "execute",
+    "theme": "bloodletter",
+    "tier": 2,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Finish a wounded foe with a massive blow. Target must be below 25% HP.",
+    "why": "Only works below 25% HP, but then it is the hardest hit you have. Every long fight ends with it.",
+    "ranks": [
+     {
+      "text": "Learn Execute.",
+      "mods": []
+     },
+     {
+      "text": "Headsman: Execute deals +30% damage.",
+      "mods": [
+       {
+        "type": "skill_damage_pct",
+        "value": 0.3,
+        "skill": "execute"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "w_battle_trance",
+    "name": "Battle Trance",
+    "kind": "passive",
+    "theme": "bloodletter",
+    "tier": 2,
+    "max_rank": 1,
+    "requires": [],
+    "desc": "Heavy Blow costs 10 less Rage.",
+    "why": "Heavy Blow at 20 Rage instead of 30: one more of them every few turns.",
+    "ranks": [
+     {
+      "text": "Heavy Blow costs 10 less Rage",
+      "mods": [
+       {
+        "type": "skill_cost",
+        "value": -10,
+        "skill": "heavy_blow"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "w_unstoppable",
+    "name": "Unstoppable",
+    "kind": "passive",
+    "theme": "warlord",
+    "tier": 2,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Momentum fills 20% faster per rank.",
+    "why": "Bladestorm sooner, and more than once in a long fight. Pairs with Riposte (the attack after Defend).",
+    "ranks": [
+     {
+      "text": "Momentum fills 20% faster",
+      "mods": [
+       {
+        "type": "momentum_pct",
+        "value": 0.2
+       }
+      ]
+     },
+     {
+      "text": "Momentum fills 40% faster",
+      "mods": [
+       {
+        "type": "momentum_pct",
+        "value": 0.2
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "paladin": {
+  "name": "Paladin Talents",
+  "tier_requirements": [
+   0,
+   3,
+   6
+  ],
+  "themes": [
+   {
+    "id": "crusader",
+    "name": "Crusader",
+    "de": "Kreuzritter",
+    "blurb": "Holy steel: hit harder, set the ground alight, crit."
+   },
+   {
+    "id": "justicar",
+    "name": "Justicar",
+    "de": "Richter",
+    "blurb": "Judge and stop the enemy: marks, interrupts and stuns."
+   },
+   {
+    "id": "lightbearer",
+    "name": "Lightbearer",
+    "de": "Lichtträger",
+    "blurb": "Heal through anything: wards, quick light and deep mana."
+   }
+  ],
+  "nodes": [
+   {
+    "id": "p_divine_strength",
+    "name": "Divine Strength",
+    "kind": "passive",
+    "theme": "crusader",
+    "tier": 0,
+    "max_rank": 3,
+    "requires": [],
+    "desc": "+2 Iron per rank.",
+    "why": "Iron is what your weapon hits with: Righteous Strike, Strike and Divine Shield all grow.",
+    "ranks": [
+     {
+      "text": "+2 Iron",
+      "mods": [
+       {
+        "type": "stat_flat",
+        "value": 2,
+        "stat": "iron"
+       }
+      ]
+     },
+     {
+      "text": "+4 Iron",
+      "mods": [
+       {
+        "type": "stat_flat",
+        "value": 2,
+        "stat": "iron"
+       }
+      ]
+     },
+     {
+      "text": "+6 Iron",
+      "mods": [
+       {
+        "type": "stat_flat",
+        "value": 2,
+        "stat": "iron"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "p_judgment",
+    "name": "Judgment",
+    "kind": "ability",
+    "skill": "judgment",
+    "theme": "justicar",
+    "tier": 0,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Hurl holy judgment at the enemy. Grants 1 Holy Power and marks the target: the next hit it takes deals +15% damage.",
+    "why": "A ranged hit that gives Holy Power and marks the target: the next hit it takes deals +15%. Open with it, then follow with your biggest strike.",
+    "ranks": [
+     {
+      "text": "Learn Judgment.",
+      "mods": []
+     },
+     {
+      "text": "Swift Judgment: cooldown 2 turns to 1.",
+      "mods": [
+       {
+        "type": "skill_cooldown",
+        "value": -1,
+        "skill": "judgment"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "p_rebuke",
+    "name": "Rebuke",
+    "kind": "ability",
+    "skill": "rebuke",
+    "theme": "justicar",
+    "tier": 0,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "A burst of holy force that interrupts a wind-up. The interrupted move is locked out for 2 extra turns.",
+    "why": "Stops a wind-up and locks the move out for two more turns. Keep 10 Mana for it against casters and bosses.",
+    "ranks": [
+     {
+      "text": "Learn Rebuke.",
+      "mods": []
+     },
+     {
+      "text": "Stern Rebuke: cooldown 4 turns to 3.",
+      "mods": [
+       {
+        "type": "skill_cooldown",
+        "value": -1,
+        "skill": "rebuke"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "p_divine_protection",
+    "name": "Divine Protection",
+    "kind": "ability",
+    "skill": "divine_protection",
+    "theme": "lightbearer",
+    "tier": 0,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Take 40% less damage for 2 enemy turns and wash away damage-over-time effects. Does not use your turn.",
+    "why": "Does not use your turn: press it when a heavy hit is announced or when you are Burning or Bleeding (it washes damage-over-time away), then act as normal.",
+    "ranks": [
+     {
+      "text": "Learn Divine Protection.",
+      "mods": []
+     },
+     {
+      "text": "Guardian's Grace: cooldown 6 turns to 4.",
+      "mods": [
+       {
+        "type": "skill_cooldown",
+        "value": -2,
+        "skill": "divine_protection"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "p_devotion",
+    "name": "Devotion",
+    "kind": "passive",
+    "theme": "lightbearer",
+    "tier": 0,
+    "max_rank": 3,
+    "requires": [],
+    "desc": "+5% max HP per rank.",
+    "why": "More HP for every heal to work on. Pure safety, no damage.",
+    "ranks": [
+     {
+      "text": "+5% max HP",
+      "mods": [
+       {
+        "type": "stat_pct",
+        "value": 0.05,
+        "stat": "max_hp"
+       }
+      ]
+     },
+     {
+      "text": "+10% max HP",
+      "mods": [
+       {
+        "type": "stat_pct",
+        "value": 0.05,
+        "stat": "max_hp"
+       }
+      ]
+     },
+     {
+      "text": "+15% max HP",
+      "mods": [
+       {
+        "type": "stat_pct",
+        "value": 0.05,
+        "stat": "max_hp"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "p_righteous_fury",
+    "name": "Righteous Fury",
+    "kind": "passive",
+    "theme": "crusader",
+    "tier": 1,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "+6% holy damage per rank.",
+    "why": "Righteous Strike, Judgment and Consecration all deal holy damage: this is your damage talent.",
+    "ranks": [
+     {
+      "text": "+6% holy damage",
+      "mods": [
+       {
+        "type": "damage_kind_pct",
+        "value": 0.06,
+        "kind": "holy"
+       }
+      ]
+     },
+     {
+      "text": "+12% holy damage",
+      "mods": [
+       {
+        "type": "damage_kind_pct",
+        "value": 0.06,
+        "kind": "holy"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "p_hammer_of_justice",
+    "name": "Hammer of Justice",
+    "kind": "ability",
+    "skill": "hammer_of_justice",
+    "theme": "justicar",
+    "tier": 1,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Stun the enemy for 1 turn. Interrupts spells being wound up.",
+    "why": "Stuns for a turn and stops a spell being wound up. Use it to skip the enemy's heavy hit, or to buy a turn for Mending Light.",
+    "ranks": [
+     {
+      "text": "Learn Hammer of Justice.",
+      "mods": []
+     },
+     {
+      "text": "Heavy Hammer: cooldown 5 turns to 4, and it costs 5 less Mana.",
+      "mods": [
+       {
+        "type": "skill_cooldown",
+        "value": -1,
+        "skill": "hammer_of_justice"
+       },
+       {
+        "type": "skill_cost",
+        "value": -5,
+        "skill": "hammer_of_justice"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "p_flash_of_light",
+    "name": "Flash of Light",
+    "kind": "ability",
+    "skill": "flash_of_light",
+    "theme": "lightbearer",
+    "tier": 1,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "A quick heal paid for with Mana.",
+    "why": "A heal paid in Mana, not Holy Power: use it when you are low and have no Holy Power for Mending Light.",
+    "ranks": [
+     {
+      "text": "Learn Flash of Light.",
+      "mods": []
+     },
+     {
+      "text": "Bright Flash: Flash of Light heals +25%.",
+      "mods": [
+       {
+        "type": "skill_heal_pct",
+        "value": 0.25,
+        "skill": "flash_of_light"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "p_healing_light",
+    "name": "Healing Light",
+    "kind": "passive",
+    "theme": "lightbearer",
+    "tier": 1,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Mending Light and Flash of Light heal +15% per rank.",
+    "why": "Every heal goes further, so you can spend more turns attacking.",
+    "ranks": [
+     {
+      "text": "Mending Light and Flash of Light heal +15%",
+      "mods": [
+       {
+        "type": "skill_heal_pct",
+        "value": 0.15,
+        "skill": "mending_light"
+       },
+       {
+        "type": "skill_heal_pct",
+        "value": 0.15,
+        "skill": "flash_of_light"
+       }
+      ]
+     },
+     {
+      "text": "Mending Light and Flash of Light heal +30%",
+      "mods": [
+       {
+        "type": "skill_heal_pct",
+        "value": 0.15,
+        "skill": "mending_light"
+       },
+       {
+        "type": "skill_heal_pct",
+        "value": 0.15,
+        "skill": "flash_of_light"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "p_consecration",
+    "name": "Consecration",
+    "kind": "ability",
+    "skill": "consecration",
+    "theme": "crusader",
+    "tier": 2,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Sanctify the ground beneath the enemy: holy damage now and over 3 turns.",
+    "why": "Holy fire now and for 3 turns. Best at the start of a long fight; renew it when it fades.",
+    "ranks": [
+     {
+      "text": "Learn Consecration.",
+      "mods": []
+     },
+     {
+      "text": "Hallowed Ground: Consecration deals +30% damage.",
+      "mods": [
+       {
+        "type": "skill_damage_pct",
+        "value": 0.3,
+        "skill": "consecration"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "p_sanctified",
+    "name": "Sanctified Light",
+    "kind": "passive",
+    "theme": "crusader",
+    "tier": 2,
+    "max_rank": 1,
+    "requires": [],
+    "desc": "+5% critical strike chance.",
+    "why": "Crits deal 150% damage: more of your strikes turn into big ones.",
+    "ranks": [
+     {
+      "text": "+5% critical strike chance",
+      "mods": [
+       {
+        "type": "crit",
+        "value": 5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "p_wisdom",
+    "name": "Wisdom",
+    "kind": "passive",
+    "theme": "lightbearer",
+    "tier": 2,
+    "max_rank": 2,
+    "requires": [
+     "p_devotion"
+    ],
+    "desc": "+2 Mana each turn per rank.",
+    "why": "Mana for one more Flash of Light or Hammer every few turns. Long fights only.",
+    "ranks": [
+     {
+      "text": "+2 Mana each turn",
+      "mods": [
+       {
+        "type": "resource_regen",
+        "value": 2
+       }
+      ]
+     },
+     {
+      "text": "+4 Mana each turn",
+      "mods": [
+       {
+        "type": "resource_regen",
+        "value": 2
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "mage": {
+  "name": "Mage Talents",
+  "tier_requirements": [
+   0,
+   3,
+   6
+  ],
+  "themes": [
+   {
+    "id": "frost",
+    "name": "Frost",
+    "de": "Frost",
+    "blurb": "Slow, freeze and shrug off blows behind ice."
+   },
+   {
+    "id": "fire",
+    "name": "Fire",
+    "de": "Feuer",
+    "blurb": "Burn and blast: crits, flames and fast kills."
+   },
+   {
+    "id": "arcane",
+    "name": "Arcane",
+    "de": "Arkan",
+    "blurb": "Master the Mana: counterspells, Evocation and missiles."
+   }
+  ],
+  "nodes": [
+   {
+    "id": "m_frost_barrier",
+    "name": "Frost Barrier",
+    "kind": "ability",
+    "skill": "frost_barrier",
+    "theme": "frost",
+    "tier": 0,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Encase yourself in ice that absorbs damage for 3 turns.",
+    "why": "An ice shield that soaks damage for 3 turns. Put it up before a heavy hit or whenever it is down in a long fight: the turn pays for itself.",
+    "ranks": [
+     {
+      "text": "Learn Frost Barrier.",
+      "mods": []
+     },
+     {
+      "text": "Thick Ice: cooldown 4 turns to 3.",
+      "mods": [
+       {
+        "type": "skill_cooldown",
+        "value": -1,
+        "skill": "frost_barrier"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "m_arcane_fortitude",
+    "name": "Arcane Fortitude",
+    "kind": "passive",
+    "theme": "frost",
+    "tier": 0,
+    "max_rank": 3,
+    "requires": [],
+    "desc": "+6% max HP per rank.",
+    "why": "Mages are fragile: this is the cheapest way to survive one more hit.",
+    "ranks": [
+     {
+      "text": "+6% max HP",
+      "mods": [
+       {
+        "type": "stat_pct",
+        "value": 0.06,
+        "stat": "max_hp"
+       }
+      ]
+     },
+     {
+      "text": "+12% max HP",
+      "mods": [
+       {
+        "type": "stat_pct",
+        "value": 0.06,
+        "stat": "max_hp"
+       }
+      ]
+     },
+     {
+      "text": "+18% max HP",
+      "mods": [
+       {
+        "type": "stat_pct",
+        "value": 0.06,
+        "stat": "max_hp"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "m_fire_blast",
+    "name": "Fire Blast",
+    "kind": "ability",
+    "skill": "fire_blast",
+    "theme": "fire",
+    "tier": 0,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "An instant blast of flame. Always critical against Burning targets.",
+    "why": "Instant fire, and always a critical hit on a Burning target. Fireball sets them Burning, then Fire Blast cashes it in.",
+    "ranks": [
+     {
+      "text": "Learn Fire Blast.",
+      "mods": []
+     },
+     {
+      "text": "Searing Blast: Fire Blast deals +30% damage.",
+      "mods": [
+       {
+        "type": "skill_damage_pct",
+        "value": 0.3,
+        "skill": "fire_blast"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "m_counterspell",
+    "name": "Counterspell",
+    "kind": "ability",
+    "skill": "counterspell",
+    "theme": "arcane",
+    "tier": 0,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Unravel the enemy's wind-up. If it interrupts, the enemy is also Silenced (no spells) on its next turn and the move is locked out for 2 extra turns.",
+    "why": "Stops a wind-up and Silences the enemy (no spells) for its next turn. Keep 15 Mana for it against casters and bosses.",
+    "ranks": [
+     {
+      "text": "Learn Counterspell.",
+      "mods": []
+     },
+     {
+      "text": "Quick Counter: cooldown 5 turns to 4.",
+      "mods": [
+       {
+        "type": "skill_cooldown",
+        "value": -1,
+        "skill": "counterspell"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "m_arcane_mind",
+    "name": "Arcane Mind",
+    "kind": "passive",
+    "theme": "arcane",
+    "tier": 0,
+    "max_rank": 3,
+    "requires": [],
+    "desc": "+2 Flame per rank.",
+    "why": "Flame powers every spell and your crit chance. Your all-round damage talent.",
+    "ranks": [
+     {
+      "text": "+2 Flame",
+      "mods": [
+       {
+        "type": "stat_flat",
+        "value": 2,
+        "stat": "flame"
+       }
+      ]
+     },
+     {
+      "text": "+4 Flame",
+      "mods": [
+       {
+        "type": "stat_flat",
+        "value": 2,
+        "stat": "flame"
+       }
+      ]
+     },
+     {
+      "text": "+6 Flame",
+      "mods": [
+       {
+        "type": "stat_flat",
+        "value": 2,
+        "stat": "flame"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "m_winters_chill",
+    "name": "Winter's Chill",
+    "kind": "passive",
+    "theme": "frost",
+    "tier": 1,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Frostbolt deals +15% damage per rank.",
+    "why": "Frostbolt is cheap and freezes at 3 Chill: this makes your main spell hit harder.",
+    "ranks": [
+     {
+      "text": "Frostbolt deals +15% damage",
+      "mods": [
+       {
+        "type": "skill_damage_pct",
+        "value": 0.15,
+        "skill": "frostbolt"
+       }
+      ]
+     },
+     {
+      "text": "Frostbolt deals +30% damage",
+      "mods": [
+       {
+        "type": "skill_damage_pct",
+        "value": 0.15,
+        "skill": "frostbolt"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "m_ice_block",
+    "name": "Ice Block",
+    "kind": "ability",
+    "skill": "ice_block",
+    "theme": "frost",
+    "tier": 1,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Encase yourself in ice: immune to all damage and debuffs until your next turn, and shatter every debuff on you. Does not use your turn.",
+    "why": "Does not use your turn: immune to everything until your next turn and every debuff shattered. Press it on the turn a heavy hit is announced, then keep casting.",
+    "ranks": [
+     {
+      "text": "Learn Ice Block.",
+      "mods": []
+     },
+     {
+      "text": "Glacial Ward: cooldown 7 turns to 5.",
+      "mods": [
+       {
+        "type": "skill_cooldown",
+        "value": -2,
+        "skill": "ice_block"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "m_ignite",
+    "name": "Ignite",
+    "kind": "passive",
+    "theme": "fire",
+    "tier": 1,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Fireball's Burn chance +20% per rank.",
+    "why": "More Burns means more free damage over time and more guaranteed Fire Blast crits.",
+    "ranks": [
+     {
+      "text": "Fireball's Burn chance +20%",
+      "mods": [
+       {
+        "type": "skill_status_chance",
+        "value": 0.2,
+        "skill": "fireball"
+       }
+      ]
+     },
+     {
+      "text": "Fireball's Burn chance +40%",
+      "mods": [
+       {
+        "type": "skill_status_chance",
+        "value": 0.2,
+        "skill": "fireball"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "m_evocation",
+    "name": "Evocation",
+    "kind": "ability",
+    "skill": "evocation",
+    "theme": "arcane",
+    "tier": 1,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Channel raw energy to restore 50% of your max Mana.",
+    "why": "Restores half your Mana for one turn. Use it below a quarter Mana, never at full.",
+    "ranks": [
+     {
+      "text": "Learn Evocation.",
+      "mods": []
+     },
+     {
+      "text": "Deep Evocation: cooldown 6 turns to 4.",
+      "mods": [
+       {
+        "type": "skill_cooldown",
+        "value": -2,
+        "skill": "evocation"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "m_meditation",
+    "name": "Arcane Meditation",
+    "kind": "passive",
+    "theme": "arcane",
+    "tier": 1,
+    "max_rank": 2,
+    "requires": [
+     "m_arcane_mind"
+    ],
+    "desc": "+2 Mana each turn per rank.",
+    "why": "A steady trickle of Mana: one more Fireball every few turns.",
+    "ranks": [
+     {
+      "text": "+2 Mana each turn",
+      "mods": [
+       {
+        "type": "resource_regen",
+        "value": 2
+       }
+      ]
+     },
+     {
+      "text": "+4 Mana each turn",
+      "mods": [
+       {
+        "type": "resource_regen",
+        "value": 2
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "m_cold_snap",
+    "name": "Cold Snap",
+    "kind": "passive",
+    "theme": "frost",
+    "tier": 2,
+    "max_rank": 1,
+    "requires": [],
+    "desc": "Frost Barrier and Ice Block cooldowns -1 turn.",
+    "why": "More ice, more often: for a mage who lives behind barriers.",
+    "ranks": [
+     {
+      "text": "Frost Barrier and Ice Block cooldowns -1 turn",
+      "mods": [
+       {
+        "type": "skill_cooldown",
+        "value": -1,
+        "skill": "frost_barrier"
+       },
+       {
+        "type": "skill_cooldown",
+        "value": -1,
+        "skill": "ice_block"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "m_critical_mass",
+    "name": "Critical Mass",
+    "kind": "passive",
+    "theme": "fire",
+    "tier": 2,
+    "max_rank": 1,
+    "requires": [],
+    "desc": "+6% critical strike chance.",
+    "why": "Crits deal 150% damage and feed Heating Up: the fire mage's capstone.",
+    "ranks": [
+     {
+      "text": "+6% critical strike chance",
+      "mods": [
+       {
+        "type": "crit",
+        "value": 6
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "m_arcane_missiles",
+    "name": "Arcane Missiles",
+    "kind": "ability",
+    "skill": "arcane_missiles",
+    "theme": "arcane",
+    "tier": 2,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Launch 3 arcane missiles at the enemy.",
+    "why": "Three missiles for 30 Mana: your biggest steady damage. Clearcasting makes them free.",
+    "ranks": [
+     {
+      "text": "Learn Arcane Missiles.",
+      "mods": []
+     },
+     {
+      "text": "Arcane Barrage: Arcane Missiles deal +25% damage.",
+      "mods": [
+       {
+        "type": "skill_damage_pct",
+        "value": 0.25,
+        "skill": "arcane_missiles"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
 }

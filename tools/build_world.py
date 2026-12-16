@@ -98,7 +98,7 @@ screen("abbey_yard", "Saint Wendel's Abbey", "Saint Wendel's Abbey", "abbey_shor
        [edge("left", "abbey_garden", "Garden"), door("abbey_cellar", [318, 528, 96, 116], "Cellar"),
         edge("right", "mb_road", "Mühlbach")],
        [npc("benet", 720, 690, "left", BENET, ["The Abbey has stood on this cliff for four hundred years, {name}. It will stand a while longer.",
-                                               "Sister Walburga in the garden will patch you up if you need it."]),
+                                               "Sister Walburga in the garden will patch you up if you need it."], tells={"maps": ["mb_road"], "line": "Mühlbach is just east along the cliff road, {name}: a gate, a market, a quay, and more gossip than fish."}),
         npc("Brother Anselm", 1040, 712, "left", ALDO, ["I'm fine. They'll grow back.", "Have you ever smelled burnt eyebrow? Don't."])])
 screen("abbey_cellar", "Abbey Cellar", "Saint Wendel's Abbey", "abbey_shore", [1, 2],
        [door("abbey_yard", [96, 470, 140, 172], "Up to the yard")], floor=[150, 650, 1180, 790], dark=True)
@@ -109,15 +109,15 @@ screen("mb_road", "Mühlbach Gate", "Mühlbach", "abbey_shore", [2, 1],
         edge("right", "mb_square", "Market square")],
        [npc("hale", 700, 700, "left", HALE, ["Keep your blade clean and your boots cleaner, recruit.",
                                              "The track up to Kupferberg leaves the road just here."]),
-        npc("Gate Guard", 1060, 690, "left", GUARD, ["Move along.", "Lovely day for standing still. Every day is."]),
+        npc("Gate Guard", 1060, 690, "left", GUARD, ["Move along.", "Lovely day for standing still. Every day is."], tells={"maps": ["mb_square"], "line": "Market square's straight on. Peddler there sells sticks that go bang. Don't buy the sticks."}),
         npc("Hiltrud the Smith", 250, 712, "right", SMITH, ["Steel for the road?"], shop="smith")])
 screen("mb_square", "Market Square", "Mühlbach", "abbey_shore", [3, 1],
        [edge("left", "mb_road", "Town gate"), door("tf_lane", [556, 500, 150, 144], "North road to Dornfeld"),
         edge("right", "mb_quay", "The quay")],
        [npc("maren", 880, 700, "left", MAREN, ["Mühlbach runs on fish, salt and gossip, {name}. Mostly gossip.",
-                                               "If you see Ubbo, tell him the harbour dues are late. Again."]),
+                                               "If you see Ubbo, tell him the harbour dues are late. Again."], tells={"maps": ["mb_quay", "mb_inn"], "line": "Down on the quay you'll find the Tatzelwurm. Dobbs keeps a warm fire and asks for nothing."}),
         npc("Udo the Peddler", 420, 724, "right", PEDDLER, ["Charms, potions, sticks that go bang."], shop="market"),
-        npc("Fishwife Grete", 260, 716, "right", TRADER, ["Herring! Fresh herring! Well. Fresh-ish.", "Mind the gulls, love. They steal."]),
+        npc("Fishwife Grete", 260, 716, "right", TRADER, ["Herring! Fresh herring! Well. Fresh-ish.", "Mind the gulls, love. They steal."], tells={"maps": ["tf_lane"], "line": "My brother farms up the north road in Dornfeld. Turnips, mostly. And complaining."}),
         npc("tamsin", 1010, 720, "left", TAMSIN, ["We did it, Warden! Married at the harbour chapel!"], if_flag="feud_eloped"),
         npc("rob", 1080, 712, "left", ROB, ["Hedwig's furious. Worth it."], if_flag="feud_eloped")])
 screen("mb_quay", "Mühlbach Quay", "Mühlbach", "abbey_shore", [4, 1],
@@ -126,19 +126,19 @@ screen("mb_quay", "Mühlbach Quay", "Mühlbach", "abbey_shore", [4, 1],
        [npc("pell", 760, 700, "left", PELL, ["Every ship that sinks off the Point is a ship that doesn't pay harbour dues.",
                                              "The tide turns at noon. It always does."]),
         npc("edda", 1050, 720, "left", EDDA, ["The sea gives, the sea takes. Lately it mostly takes."], requires=["q_scarecrows"]),
-        npc("Old Sailor", 470, 728, "right", SAILOR, ["Red light at night, sailor's fright. That's not how it goes. It is now."])])
+        npc("Old Sailor", 470, 728, "right", SAILOR, ["Red light at night, sailor's fright. That's not how it goes. It is now."], tells={"maps": ["gp_cliffs"], "line": "Past the quay the cliffs climb to Möwenspitz. There's a lighthouse up there. Used to be a good one."})])
 screen("mb_inn", "The Tatzelwurm", "Mühlbach", "abbey_shore", [4, 2],
        [door("mb_quay", [92, 486, 120, 156], "Out to the quay")],
        [npc("dobbs", 780, 690, "left", DOBBS, ["Sit by the fire, Warden. Rest your feet - it's on the house.",
                                                "Best fish stew on the coast. Only fish stew on the coast, but still."], heals=True),
-        npc("Card Player", 1040, 720, "left", SAILOR, ["Deal you in? No? Wise."])],
+        npc("Card Player", 1040, 720, "left", SAILOR, ["Deal you in? No? Wise."], tells={"maps": ["mine_mouth"], "line": "Miners used to play cards here. Then the little diggers came up out of Kupferberg. Now nobody plays."})],
        floor=[150, 650, 1180, 790])
 
 # ------------------------------------------------------------------ Kupferberg
 screen("mine_mouth", "Kupferberg", "Kupferberg", "abbey_shore", [2, 2],
        [edge("left", "mb_road", "Mühlbach"), door("mine_gallery", [830, 470, 170, 172], "Into the mine")],
        [npc("Miner Gruff", 300, 712, "right", MINER, ["I'm not going back in there. Not for double pay.",
-                                                      "The little devils took my lunch. Every day. For a month."])],
+                                                      "The little devils took my lunch. Every day. For a month."], tells={"maps": ["mine_gallery", "mine_vein"], "line": "The gallery runs on to the Deep Vein. That's where the little devils nest."})],
        [foe("grey_wolf", 2, 560, 720), foe("burrowkin_digger", 2, 1120, 740)])
 screen("mine_gallery", "Kupferberg Gallery", "Kupferberg", "abbey_shore", [2, 3],
        [door("mine_mouth", [70, 470, 150, 172], "Out of the mine"), edge("right", "mine_vein", "The Deep Vein")],
@@ -153,10 +153,10 @@ screen("tf_lane", "Dornfeld Lane", "Dornfeld", "thornfield", [3, 0],
 screen("tf_tull", "Acker Farm", "Dornfeld", "thornfield", [4, 0],
        [edge("left", "tf_lane", "Dornfeld Lane"), edge("right", "tf_orchard", "Eschbach Orchard")],
        [npc("tull", 560, 700, "right", TULL, ["The Eschbachs? Don't talk to me about the Eschbachs.", "Grain's grain. Can't eat a grudge."]),
-        npc("Farmhand", 300, 730, "right", FARMER, ["Morning.", "Lovely weather for mud."])])
+        npc("Farmhand", 300, 730, "right", FARMER, ["Morning.", "Lovely weather for mud."], tells={"maps": ["tf_orchard"], "line": "Eschbach orchard's just past the fence. Don't mention the fence."})])
 screen("tf_orchard", "Eschbach Orchard", "Dornfeld", "thornfield", [5, 0],
        [edge("left", "tf_tull", "Acker Farm"), edge("right", "lw_path", "Eichwald")],
-       [npc("hester", 260, 700, "right", HESTER, ["Three feet of fence, Warden. Three feet. Sixty years of sulking."]),
+       [npc("hester", 260, 700, "right", HESTER, ["Three feet of fence, Warden. Three feet. Sixty years of sulking."], tells={"maps": ["lw_path"], "line": "Past my trees the Eichwald begins. Wolves in there. Bigger than the fence, and twice as stubborn."}),
         npc("tamsin", 1010, 716, "left", TAMSIN, ["Please don't tell Father you saw me here."], unless=["q_feud"]),
         npc("rob", 1090, 706, "left", ROB, ["Hello. I'm just... picking apples. With Liesl. Separately."], unless=["q_feud"])],
        [foe("dust_jackal", 5, 700, 760)])

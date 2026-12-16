@@ -13,10 +13,9 @@ extends RefCounted
 const CRIT_MULT := 1.5
 const BLOCK_MULT := 0.5
 const DEFLECT_MULT := 0.5
-const DEFEND_REDUCTION := 0.4
-const DEFEND_BLOCK_BONUS := 25.0
+## Defend (Abwehr): half damage until your next turn, about a third of your resource back, and Riposte.
+const DEFEND_REDUCTION := 0.5
 const CHANCE_CAP := 35.0
-const DEFEND_CHANCE_CAP := 60.0
 const CRIT_CAP := 40.0
 const MOMENTUM_ON_HIT := 8.0
 const MOMENTUM_ON_CRIT := 4.0
@@ -65,8 +64,11 @@ func start() -> Array:
 ## - `awaiting` is set: that fighter must choose an action (player input, or call ai_act()), or
 ## - the turn was consumed automatically (stunned / wind-up resolved / died to a DoT), or
 ## - the battle is over.
+## While a fighter is still to act (after a free action such as Shield Wall) it does nothing: they act first.
 func advance() -> Array:
 	_events = []
+	if awaiting != null and awaiting.is_alive() and not over:
+		return _flush()
 	awaiting = null
 	if over:
 		return _flush()
@@ -118,6 +120,12 @@ func act(skill_id: String, target_id: String = "") -> Array:
 			"text": "%s begins %s! (%s)" % [actor.display_name, skill.get("name", skill_id), skill.get("desc", "")]})
 	else:
 		_execute(actor, skill, target, ctx)
+	# Free actions (class defensives) do not use the turn: the same fighter acts again.
+	if skill.get("free_action", false) and not skill.get("wind_up", false) and not over and actor.is_alive():
+		_check_end()
+		if not over:
+			awaiting = actor
+			return _flush()
 	_end_turn(actor)
 	return _flush()
 
@@ -441,6 +449,8 @@ func _execute(actor: Fighter, skill: Dictionary, target: Fighter, ctx: Dictionar
 	_check_end()
 	if ctx.get("hit", false):
 		_trigger_procs(actor, "hit", skill, ctx.get("crit", false))
+		if actor.has_status_kind("riposte") and skill.get("id", "") != "defend":
+			actor.remove_status("riposte")
 
 
 ## An effect's "when" condition (Holy Shock heals below 60% HP and strikes above it): true if it applies now.
@@ -510,13 +520,16 @@ func _effect_damage(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictiona
 			info["crit"] = true
 		# Block (physical) / deflect (holy, magic). Some shots cannot be stopped.
 		var defending := tgt.has_status_kind("defend")
+		# Riposte (after Defend): the next attack hits harder.
+		var riposte := src.status_sum("riposte", "pct")
+		if riposte > 0.0:
+			amount *= 1.0 + riposte
+			info["riposte"] = true
 		if eff.get("unblockable", false):
 			pass
 		elif kind == "physical":
 			var block := 5.0 + (tgt.get_stat("tide") - src.get_stat("iron")) / 3.0 + tgt.get_stat("block") + tgt.mod("block")
-			if defending:
-				block += DEFEND_BLOCK_BONUS
-			block = clampf(block, 0.0, DEFEND_CHANCE_CAP if defending else CHANCE_CAP)
+			block = clampf(block, 0.0, CHANCE_CAP)
 			if tgt.has_status_kind("guaranteed_block") or rng.randf() * 100.0 < block:
 				amount *= maxf(0.15, BLOCK_MULT - tgt.mod("block_strength"))
 				info["blocked"] = true
@@ -600,7 +613,8 @@ func _apply_damage(src: Fighter, tgt: Fighter, amount: int, kind: String, info: 
 		if src.resource_type == "rage":
 			_gain_resource(src, src.rage_on_hit + src.mod("rage_on_hit"), false)
 		if src.uses_momentum:
-			_gain_momentum(src, MOMENTUM_ON_HIT + (MOMENTUM_ON_CRIT if info.get("crit", false) else 0.0))
+			var gain := MOMENTUM_ON_HIT + (MOMENTUM_ON_CRIT if info.get("crit", false) else 0.0)
+			_gain_momentum(src, gain * (2.0 if info.get("riposte", false) else 1.0))
 	if tgt.resource_type == "rage" and total_dmg > 0:
 		_gain_resource(tgt, minf(total_dmg * tgt.rage_taken_pct, tgt.rage_taken_cap), false)
 	if tgt.uses_momentum and not is_dot:

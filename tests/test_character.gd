@@ -76,26 +76,50 @@ func test_level_cap() -> void:
 	check_eq(c.xp, 0, "xp zero at cap")
 
 
-func test_finisher_unlocks_at_5() -> void:
+func test_finisher_comes_with_the_class() -> void:
 	var c := CharacterData.create("Ana", "paladin")
-	check_eq(c.to_fighter().finisher, "", "no finisher at 1")
-	c.level = 5
-	check_eq(c.to_fighter().finisher, "divine_shield", "finisher at 5")
+	check_eq(c.to_fighter().finisher, "divine_shield", "the finisher comes with the class")
+	check(c.to_fighter().uses_momentum, "and the Momentum bar with it")
+	var w := CharacterData.create("Ana", CharacterData.WANDERER)
+	check_eq(w.to_fighter().finisher, "", "the Wanderer has no finisher")
+	check(not w.to_fighter().uses_momentum, "and no Momentum bar")
 
 
 func test_talent_tiers_and_requirements() -> void:
 	var c := CharacterData.create("Ana", "warrior")
 	c.level = 10
-	check(not c.can_learn_talent("w_battle_trance")["ok"], "tier 3 locked at 0 points")
-	check(not c.can_learn_talent("w_shield_wall")["ok"], "tier 2 locked")
-	for i in 3:
-		check(c.learn_talent("w_toughness"), "toughness rank %d" % (i + 1))
+	check(not c.can_learn_talent("w_execute")["ok"], "tier III locked at 0 points")
+	check(not c.can_learn_talent("w_brutal_swings")["ok"], "tier II locked")
+	check(not c.known_skills().has("pummel"), "Pummel is not given: it is learned")
+	check(c.learn_talent("w_pummel"), "learn Pummel")
+	check(c.known_skills().has("pummel"), "an ability node teaches its skill")
+	check(c.learn_talent("w_pummel"), "rank 2 upgrades it")
+	check(not c.learn_talent("w_pummel"), "max rank")
+	check_near(float(c.talent_mods()["skill_cooldown"]["pummel"]), -1.0, 0.001, "Quick Pommel: cooldown -1")
+	check(not c.can_learn_talent("w_shield_mastery")["ok"], "tier II needs 3 points first")
+	check(c.learn_talent("w_toughness"), "toughness rank 1")
+	check(c.can_learn_talent("w_shield_mastery")["ok"], "tier II open after 3 points, and Toughness learned")
+	check(c.learn_talent("w_toughness") and c.learn_talent("w_toughness"), "toughness ranks 2 and 3")
 	check(not c.learn_talent("w_toughness"), "max rank 3")
-	check(c.can_learn_talent("w_shield_wall")["ok"], "tier 2 + requirement met")
 	var mods := c.talent_mods()
 	check_near(float(mods["stat_pct"]["max_hp"]), 0.15, 0.001, "3 ranks of toughness = 15%")
+	var themes := c.theme_points()
+	check_eq(themes.get("bulwark", 0), 3, "three points in Bulwark")
+	check_eq(themes.get("warlord", 0), 2, "two in Warlord")
 	c.reset_talents()
 	check_eq(c.talent_points_spent(), 0, "reset")
+	check(not c.known_skills().has("pummel"), "reset forgets tree abilities")
+
+
+func test_old_saves_get_their_points_back() -> void:
+	var c := CharacterData.create("Ana", "warrior")
+	c.level = 6
+	var d := c.to_dict()
+	d["version"] = 9
+	d["talents"] = {"w_toughness": 3, "w_deep_wounds": 2}
+	var back := CharacterData.from_dict(d)
+	check_eq(back.talent_points_spent(), 0, "every point is refunded")
+	check_eq(back.talent_points_unspent(), 5, "five to spend")
 
 
 func test_talents_affect_stats() -> void:
@@ -257,17 +281,20 @@ func test_overworld_routing() -> void:
 	var cellar := c.db().get_quest("q_cellar")
 	check_eq(CharacterData.step_npc(cellar, 0), "benet", "first step belongs to the giver")
 	check_eq(CharacterData.step_npc(cellar, 1), "", "battles belong to their spot")
-	check_eq(CharacterData.step_npc(cellar, 2), "auto", "the dialogue after a battle plays on its own")
+	check_eq(CharacterData.step_npc(cellar, 2), "benet", "after the fight you go back to Benedikt to hand it in")
 	check_eq(c.npc_quest("benet").get("marker", ""), "!", "Benedikt offers a new quest")
 	check(c.active_spots("abbey_cellar").is_empty(), "no battle spot before talking to Benedikt")
 	c.advance_quest("q_cellar")
-	check_eq(c.npc_quest("benet"), {}, "Benedikt has nothing more to say until the fight")
+	check_eq(c.npc_quest("benet").get("marker", ""), "?-", "a grey ? over Benedikt until the fight is won")
+	check(not c.npc_quest("benet").get("talk", true), "and nothing to play with him yet")
 	var spots := c.active_spots("abbey_cellar")
 	check_eq(spots.size(), 1, "the thief waits at its spot")
 	check_eq(spots[0]["enemy"], "burrowkin_digger", "spot enemy")
 	check(c.objective_text("q_cellar").begins_with("Face "), "objective points to the fight")
 	c.advance_quest("q_cellar")
-	check_eq(c.pending_auto_quest(), "q_cellar", "the follow-up plays automatically")
+	check_eq(c.pending_auto_quest(), "", "nothing plays on its own after the fight")
+	check_eq(c.npc_quest("benet").get("marker", ""), "?", "a gold ? where the quest is handed in")
+	check(c.objective_text("q_cellar").begins_with("Return to "), "the objective says to hand it in")
 	check_eq(c.find_npc("maren").get("map", ""), "mb_square", "Gerlinde is in the market square")
 	check_eq(c.find_npc("corrie"), {}, "the keeper is missing until you free him")
 	c.quests_done.append("q_lamp")
@@ -290,3 +317,61 @@ func test_appearance_choices() -> void:
 	for beard in ["stubble", "short", "full", "moustache"]:
 		check(parts.has("humanoid/beard_" + beard), "beard %s has art" % beard)
 	check(parts.has("humanoid/head_f"), "the feminine face has art")
+
+
+func test_map_shows_what_you_know() -> void:
+	var c := CharacterData.create("Ana", CharacterData.WANDERER)
+	check(not c.map_known("mb_square"), "a new hero knows nothing of the market")
+	c.visit("abbey_yard")
+	check(c.map_known("abbey_yard"), "walked onto")
+	var view := WorldMapView.new(c, "abbey_yard")
+	check_eq(view.screen_state("abbey_yard"), "known", "where you stand")
+	check_eq(view.screen_state("mb_road"), "near", "the next screen shows as unexplored")
+	check_eq(view.screen_state("mb_square"), "", "two screens away stays blank")
+	check_eq(c.reveal(["mb_square", "nowhere"]), ["mb_square"], "a townsperson tells of the market")
+	check(c.reveal(["mb_square"]).is_empty(), "only once")
+	check_eq(view.screen_state("mb_square"), "known", "heard of shows in full")
+	check(c.quest_places("q_grain").has("tf_tull"), "a quest's fights are its places")
+	check(c.quest_places("q_letter").has("mb_square"), "and the people you talk to")
+	check(not c.map_known("tf_tull"), "Acker Farm unknown before the quest")
+	c.quests_done.append_array(["q_cellar", "q_wolves", "q_letter", "q_copper", "q_path", "q_keeper"])
+	c.quest_steps["q_grain"] = 1
+	check(c.map_known("tf_tull"), "a begun quest puts its places on the map")
+	var back := CharacterData.from_dict(c.to_dict())
+	check_eq(back.explored, c.explored, "explored is saved")
+	check_eq(back.heard_of, c.heard_of, "heard of is saved")
+	var old := c.to_dict()
+	old.erase("explored")
+	old.erase("heard_of")
+	old["version"] = 9
+	var migrated := CharacterData.from_dict(old)
+	check(migrated.explored.has("abbey_cellar") and migrated.explored.has("mb_square"), "old saves: finished quests' places count as walked")
+	view.free()
+	var tells := 0
+	for m: Dictionary in GameDB.get_db().maps.values():
+		for n: Dictionary in m.get("npcs", []):
+			if n.has("tells"):
+				tells += 1
+				for sid in n["tells"]["maps"]:
+					check(GameDB.get_db().maps.has(sid), "%s tells of a real place" % sid)
+	check(tells >= 6, "townsfolk tell of places (%d)" % tells)
+
+
+func test_rast_heals_by_right_answers() -> void:
+	var c := CharacterData.create("Ana", "mage")
+	c.hp_frac = 0.0
+	c.mana_frac = 0.0
+	check_eq(c.rest_by(0.0), 0, "a wrong answer restores nothing")
+	check_eq(c.hp_frac, 0.0, "still empty")
+	var streak_total := 0.0
+	for i in range(1, 6):
+		streak_total += CharacterData.rast_gain(i)
+	check(streak_total >= 1.0, "five right in a row is a full rest")
+	check(CharacterData.rast_gain(3) > CharacterData.rast_gain(1), "a streak restores more")
+	var mixed := CharacterData.rast_gain(1) * 3   # right, wrong, right, wrong, right
+	check(mixed < 0.5, "missing words breaks the streak")
+	var hp := c.rest_by(CharacterData.rast_gain(1))
+	check(hp > 0 and is_equal_approx(c.hp_frac, 0.15), "+15% health on a first right answer")
+	check(is_equal_approx(c.mana_frac, 0.15), "and mana")
+	c.rest_by(5.0)
+	check(c.is_rested(), "capped at full")

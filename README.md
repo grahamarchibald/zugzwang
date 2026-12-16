@@ -9,14 +9,14 @@ boss at the end. Your gear shows on your character in the world and in battle. H
 fights and come back slowly (or at once, at the inn or with a healer). At level 5 a **second piece of kit** makes
 you a specialist: nine specialisations (three per class, from a shield-wall Warrior to Donar's thunder-hammer Paladin
 and Frau Holle's frost Mage), each with a signature ability, a mastery, a capstone and three pick-one-of-three rows.
-Rares and epics drop with bonus stats, a few epics have effects, and credits buy gear in Mühlbach's forge and market (haggle in German numbers). Every area has its own generated music and ambience (surf and gulls on the quay, birds in the fields). No premium
+Talent trees hold your abilities: you start with two and a finisher, and every point after is a choice that shapes who your hero is. Beaten enemies leave loot to pick up. Rares and epics drop with bonus stats, a few epics have effects, and credits buy gear in Mühlbach's forge and market (haggle in German numbers). Every area has its own generated music and ambience (surf and gulls on the quay, birds in the fields). No premium
 currency, ever.
 
 **Learn German as you play:** a reader mode weaves German into the story a little at a time, starting from the level
 you choose (A1 by default). Every German word is coloured by how well you know it (known green, learning orange, new
 purple), starting from how common it is; click one for its meaning, gender and pronunciation, right-click to change
 its colour, and the Journal keeps a word list. Battles join in: skills, enemies and the battle log get one German
-name each, and an **Übung** quiz after a fight practises the words you just met. Make your hero with a choice of
+name each, and an **Übung** quiz after a fight practises the words you just met, and **Rast** heals you by the words you get right. A built-in German voice reads every word aloud. Make your hero with a choice of
 build, hairstyle, hair colour, beard and skin.
 
 - Design: [docs/DESIGN.md](docs/DESIGN.md)
@@ -30,6 +30,9 @@ build, hairstyle, hair colour, beard and skin.
 ![Dialogue, with German woven in](docs/screenshots/04_world_dialogue.jpg)
 ![The Journal's word list](docs/screenshots/06b_journal_words.jpg)
 ![Übung: a practice quiz](docs/screenshots/06d_uebung.jpg)
+![Talents: three themes, every ability a choice](docs/devnotes/25_journal_talents.jpg)
+![Rast: rest over German words](docs/devnotes/25_rast.jpg)
+![Loot the enemy](docs/devnotes/25_loot.jpg)
 ![Hiltrud's forge](docs/screenshots/22_shop.jpg)
 ![Haggling in German](docs/screenshots/22b_haggle.jpg)
 ![Making a hero](docs/screenshots/02_new_game.jpg)

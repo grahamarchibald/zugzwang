@@ -30,14 +30,6 @@
     {
      "id": "shield_bash",
      "level": 5
-    },
-    {
-     "id": "last_stand",
-     "level": 7
-    },
-    {
-     "id": "unbroken",
-     "level": 9
     }
    ],
    "rows": [
@@ -110,19 +102,11 @@
        ]
       },
       {
-       "id": "sw_bracing",
-       "name": "Bracing",
-       "desc": "+4 block and +3 deflect.",
-       "mods": [
-        {
-         "type": "block",
-         "value": 4
-        },
-        {
-         "type": "deflect",
-         "value": 3
-        }
-       ]
+       "id": "sh_last_stand",
+       "name": "Last Stand",
+       "desc": "Learn Last Stand: Dig in: restore 25% of your max HP. Costs no Rage.",
+       "mods": [],
+       "skill": "last_stand"
       }
      ]
     },
@@ -159,15 +143,11 @@
        ]
       },
       {
-       "id": "sw_angry_wall",
-       "name": "Grudge",
-       "desc": "+4 Rage for every hit you deal.",
-       "mods": [
-        {
-         "type": "rage_on_hit",
-         "value": 4
-        }
-       ]
+       "id": "sh_unbroken",
+       "name": "Unbroken",
+       "desc": "Learn Unbroken: Capstone. For 3 turns every physical hit against you is blocked and 30% of the damage you take is thrown back. Once per fight.",
+       "mods": [],
+       "skill": "unbroken"
       }
      ]
     }
@@ -197,14 +177,6 @@
     {
      "id": "bloodrage",
      "level": 5
-    },
-    {
-     "id": "rampage",
-     "level": 7
-    },
-    {
-     "id": "berserkergang",
-     "level": 9
     }
    ],
    "rows": [
@@ -252,16 +224,11 @@
      "level": 8,
      "options": [
       {
-       "id": "bz_rampage",
-       "name": "Endless Rampage",
-       "desc": "Rampage costs 10 less Rage.",
-       "mods": [
-        {
-         "type": "skill_cost",
-         "value": -10,
-         "skill": "rampage"
-        }
-       ]
+       "id": "be_rampage",
+       "name": "Rampage",
+       "desc": "Learn Rampage: Four furious axe blows, each at 55% weapon damage.",
+       "mods": [],
+       "skill": "rampage"
       },
       {
        "id": "bz_savage",
@@ -319,16 +286,11 @@
        ]
       },
       {
-       "id": "bz_red_mist",
-       "name": "Red Mist",
-       "desc": "Frenzy grows faster: +20% more damage at low HP.",
-       "mods": [
-        {
-         "type": "low_hp_damage",
-         "value": 0.2,
-         "fmt": "pct"
-        }
-       ]
+       "id": "be_berserkergang",
+       "name": "Berserkergang",
+       "desc": "Learn Berserkergang: Capstone. Go berserk: +40% damage for 3 turns, and every hit you land heals you for 15% of the damage. Once per fight.",
+       "mods": [],
+       "skill": "berserkergang"
       }
      ]
     }
@@ -368,14 +330,6 @@
     {
      "id": "aimed_shot",
      "level": 5
-    },
-    {
-     "id": "snare_trap",
-     "level": 7
-    },
-    {
-     "id": "freischutz",
-     "level": 9
     }
    ],
    "rows": [
@@ -423,16 +377,11 @@
      "level": 8,
      "options": [
       {
-       "id": "hu_good_dog",
-       "name": "Good Dog",
-       "desc": "The hound bites 50% harder.",
-       "mods": [
-        {
-         "type": "skill_damage_pct",
-         "value": 0.5,
-         "skill": "snare_trap"
-        }
-       ]
+       "id": "hu_snare_trap",
+       "name": "Snare Trap",
+       "desc": "Learn Snare Trap: Throw down a snare: the enemy is Snared (-40% damage) for 2 turns and the hound gets its teeth in (bites each turn for 3 turns).",
+       "mods": [],
+       "skill": "snare_trap"
       },
       {
        "id": "hu_ambush",
@@ -469,16 +418,11 @@
      "level": 10,
      "options": [
       {
-       "id": "hu_silver",
-       "name": "Silver Bolt",
-       "desc": "Freischütz deals +40% damage.",
-       "mods": [
-        {
-         "type": "skill_damage_pct",
-         "value": 0.4,
-         "skill": "freischutz"
-        }
-       ]
+       "id": "hu_freischutz",
+       "name": "Freischütz",
+       "desc": "Learn Freischütz: Capstone. The marksman's magic bolt: it cannot be blocked and always strikes true (critical). Once per fight.",
+       "mods": [],
+       "skill": "freischutz"
       },
       {
        "id": "hu_hunters_eye",
@@ -539,14 +483,6 @@
     {
      "id": "thunder_verdict",
      "level": 5
-    },
-    {
-     "id": "wings_of_thunder",
-     "level": 7
-    },
-    {
-     "id": "donnerkeil",
-     "level": 9
     }
    ],
    "rows": [
@@ -597,16 +533,11 @@
        "skill": "final_reckoning"
       },
       {
-       "id": "dh_long_wings",
-       "name": "Long Wings",
-       "desc": "Wings of Thunder cooldown -2.",
-       "mods": [
-        {
-         "type": "skill_cooldown",
-         "value": -2,
-         "skill": "wings_of_thunder"
-        }
-       ]
+       "id": "do_wings_of_thunder",
+       "name": "Wings of Thunder",
+       "desc": "Learn Wings of Thunder: Storm-wings of light: +30% damage for 3 turns and 2 Holy Power.",
+       "mods": [],
+       "skill": "wings_of_thunder"
       },
       {
        "id": "dh_purpose",
@@ -626,16 +557,11 @@
      "level": 10,
      "options": [
       {
-       "id": "dh_thunderhead",
-       "name": "Thunderhead",
-       "desc": "Donnerkeil deals +40% damage.",
-       "mods": [
-        {
-         "type": "skill_damage_pct",
-         "value": 0.4,
-         "skill": "donnerkeil"
-        }
-       ]
+       "id": "do_donnerkeil",
+       "name": "Donnerkeil",
+       "desc": "Learn Donnerkeil: Capstone. Call down Donar's thunderbolt (wind-up): huge holy damage, and the enemy is Thunderstruck and loses its next turn. Once per fight.",
+       "mods": [],
+       "skill": "donnerkeil"
       },
       {
        "id": "dh_might",
@@ -692,14 +618,6 @@
     {
      "id": "holy_shock",
      "level": 5
-    },
-    {
-     "id": "lay_on_hands",
-     "level": 7
-    },
-    {
-     "id": "dawnlight",
-     "level": 9
     }
    ],
    "rows": [
@@ -767,20 +685,11 @@
        ]
       },
       {
-       "id": "ho_plate",
-       "name": "Shield-bearer",
-       "desc": "+12% max HP and +3 block.",
-       "mods": [
-        {
-         "type": "stat_pct",
-         "value": 0.12,
-         "stat": "max_hp"
-        },
-        {
-         "type": "block",
-         "value": 3
-        }
-       ]
+       "id": "ho_lay_on_hands",
+       "name": "Lay on Hands",
+       "desc": "Learn Lay on Hands: Restore 60% of your max HP. Once per fight.",
+       "mods": [],
+       "skill": "lay_on_hands"
       }
      ]
     },
@@ -788,16 +697,11 @@
      "level": 10,
      "options": [
       {
-       "id": "ho_dawn",
-       "name": "First Light",
-       "desc": "Dawnlight heals 50% more.",
-       "mods": [
-        {
-         "type": "skill_heal_pct",
-         "value": 0.5,
-         "skill": "dawnlight"
-        }
-       ]
+       "id": "ho_dawnlight",
+       "name": "Dawnlight",
+       "desc": "Learn Dawnlight: Capstone. Dawn breaks over you: heal 30% of your max HP, cleanse every debuff and raise a Blessed Ward that absorbs damage. Once per fight.",
+       "mods": [],
+       "skill": "dawnlight"
       },
       {
        "id": "ho_spring",
@@ -863,14 +767,6 @@
     {
      "id": "smite",
      "level": 5
-    },
-    {
-     "id": "searing_light",
-     "level": 7
-    },
-    {
-     "id": "sunnas_wrath",
-     "level": 9
     }
    ],
    "rows": [
@@ -935,15 +831,11 @@
        ]
       },
       {
-       "id": "sp_bright",
-       "name": "Brightness",
-       "desc": "+6% crit chance.",
-       "mods": [
-        {
-         "type": "crit",
-         "value": 6
-        }
-       ]
+       "id": "su_searing_light",
+       "name": "Searing Light",
+       "desc": "Learn Searing Light: Holy light that sears: damage now and Sunburn for 4 turns.",
+       "mods": [],
+       "skill": "searing_light"
       }
      ]
     },
@@ -951,16 +843,11 @@
      "level": 10,
      "options": [
       {
-       "id": "sp_wrath",
-       "name": "Sunna's Fury",
-       "desc": "Sunna's Wrath deals +40% damage.",
-       "mods": [
-        {
-         "type": "skill_damage_pct",
-         "value": 0.4,
-         "skill": "sunnas_wrath"
-        }
-       ]
+       "id": "su_sunnas_wrath",
+       "name": "Sunna's Wrath",
+       "desc": "Learn Sunna's Wrath: Capstone. Open the sky (wind-up): a pillar of sunfire that Dazzles the enemy (-25% damage) and leaves it burning. Once per fight.",
+       "mods": [],
+       "skill": "sunnas_wrath"
       },
       {
        "id": "sp_purge",
@@ -1020,14 +907,6 @@
     {
      "id": "binding_roots",
      "level": 5
-    },
-    {
-     "id": "nettle_sting",
-     "level": 7
-    },
-    {
-     "id": "wildwood",
-     "level": 9
     }
    ],
    "rows": [
@@ -1085,16 +964,11 @@
        "skill": "mandrake_scream"
       },
       {
-       "id": "rw_moss",
-       "name": "Moss-bed",
-       "desc": "+15% max HP.",
-       "mods": [
-        {
-         "type": "stat_pct",
-         "value": 0.15,
-         "stat": "max_hp"
-        }
-       ]
+       "id": "ro_nettle_sting",
+       "name": "Nettle Sting",
+       "desc": "Learn Nettle Sting: A lash of stinging nettles: adds a stack of Nettles (up to 5) and refreshes them.",
+       "mods": [],
+       "skill": "nettle_sting"
       }
      ]
     },
@@ -1125,16 +999,11 @@
        ]
       },
       {
-       "id": "rw_oak",
-       "name": "Heart of Oak",
-       "desc": "Wildwood heals twice as much.",
-       "mods": [
-        {
-         "type": "skill_heal_pct",
-         "value": 1.0,
-         "skill": "wildwood"
-        }
-       ]
+       "id": "ro_wildwood",
+       "name": "Wildwood",
+       "desc": "Learn Wildwood: Capstone. The Wildwood rises: you take 30% less damage for 4 turns, heal 20% of your max HP, and the enemy is drowned in nettles (+3 stacks). Once per fight.",
+       "mods": [],
+       "skill": "wildwood"
       }
      ]
     }
@@ -1170,14 +1039,6 @@
     {
      "id": "pyroblast",
      "level": 5
-    },
-    {
-     "id": "combustion",
-     "level": 7
-    },
-    {
-     "id": "phoenix_flame",
-     "level": 9
     }
    ],
    "rows": [
@@ -1233,16 +1094,11 @@
        "skill": "living_ember"
       },
       {
-       "id": "hf_long_burn",
-       "name": "Long Burn",
-       "desc": "Combustion cooldown -2.",
-       "mods": [
-        {
-         "type": "skill_cooldown",
-         "value": -2,
-         "skill": "combustion"
-        }
-       ]
+       "id": "he_combustion",
+       "name": "Combustion",
+       "desc": "Learn Combustion: Your blood runs hot: +35% crit chance for 3 turns and 30 Mana back.",
+       "mods": [],
+       "skill": "combustion"
       },
       {
        "id": "hf_pyro",
@@ -1262,16 +1118,11 @@
      "level": 10,
      "options": [
       {
-       "id": "hf_phoenix",
-       "name": "Rebirth",
-       "desc": "Phoenix Flame deals +40% damage.",
-       "mods": [
-        {
-         "type": "skill_damage_pct",
-         "value": 0.4,
-         "skill": "phoenix_flame"
-        }
-       ]
+       "id": "he_phoenix_flame",
+       "name": "Phoenix Flame",
+       "desc": "Learn Phoenix Flame: Capstone. A phoenix of fire tears through the enemy, setting it Burning, and you heal 20% of your max HP. Once per fight.",
+       "mods": [],
+       "skill": "phoenix_flame"
       },
       {
        "id": "hf_inferno",
@@ -1329,14 +1180,6 @@
     {
      "id": "frost_nova",
      "level": 5
-    },
-    {
-     "id": "ice_lance",
-     "level": 7
-    },
-    {
-     "id": "absolute_zero",
-     "level": 9
     }
    ],
    "rows": [
@@ -1394,16 +1237,11 @@
        "skill": "icy_veins"
       },
       {
-       "id": "fr_lance",
-       "name": "Splintering Lance",
-       "desc": "Ice Lance deals +40% damage.",
-       "mods": [
-        {
-         "type": "skill_damage_pct",
-         "value": 0.4,
-         "skill": "ice_lance"
-        }
-       ]
+       "id": "fr_ice_lance",
+       "name": "Ice Lance",
+       "desc": "Learn Ice Lance: A quick lance of ice: cheap, and it deals triple damage to Frozen targets.",
+       "mods": [],
+       "skill": "ice_lance"
       }
      ]
     },
@@ -1411,16 +1249,11 @@
      "level": 10,
      "options": [
       {
-       "id": "fr_zero",
-       "name": "Deep Freeze",
-       "desc": "Absolute Zero deals +40% damage.",
-       "mods": [
-        {
-         "type": "skill_damage_pct",
-         "value": 0.4,
-         "skill": "absolute_zero"
-        }
-       ]
+       "id": "fr_absolute_zero",
+       "name": "Absolute Zero",
+       "desc": "Learn Absolute Zero: Capstone. The air itself freezes: heavy frost damage, and the enemy is Frozen for 2 turns. Once per fight.",
+       "mods": [],
+       "skill": "absolute_zero"
       },
       {
        "id": "fr_shatter",

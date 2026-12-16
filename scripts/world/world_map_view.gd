@@ -1,8 +1,10 @@
 class_name WorldMapView
 extends Control
-## The map (M): every screen as a card on a grid (data/maps.json "grid"), coloured by area and joined where you can
-## walk between them. Shows where you are, who has a quest for you (! and ?), where a story fight waits, and which
-## ways are still closed.
+## The map (M): the screens you know as cards on a grid (data/maps.json "grid"), coloured by area and joined where you
+## can walk between them. You know a screen once you have walked onto it, a townsperson has told you of it, or a quest
+## you have begun goes there; the screens next to where you stand show faintly as "unexplored", and the rest stays
+## blank. Shows where you are, who has a quest for you (! new, gold ? ready to hand in, grey ? under way), where a
+## story fight waits, where foes roam, and which ways are still closed.
 
 signal closed
 
@@ -52,9 +54,7 @@ func _ready() -> void:
 	var board := Board.new(self)
 	board.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(board)
-	var legend := UiKit.label("◉ you are here     !  new quest     ?  quest to continue     ⚔  story fight     ✕ foes about     red path: closed for now",
-		14, MUTED)
-	v.add_child(legend)
+	v.add_child(Legend.new())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -64,17 +64,96 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## What a screen holds for the player right now: {"quest": "!"|"?"|"", "fight": bool, "foes": bool}.
+## What a screen holds for the player right now: {"quest": "!"|"?"|"?-"|"", "fight": bool, "foes": bool}.
+## "!" (a new quest) outranks "?" (ready to hand in), which outranks "?-" (under way).
 func screen_marks(sid: String) -> Dictionary:
 	var m := GameDB.get_db().get_map(sid)
 	var quest := ""
+	var rank := {"": 0, "?-": 1, "?": 2, "!": 3}
 	for n: Dictionary in m.get("npcs", []):
 		if n.get("speaker", "") == "" or not c.npc_present(n):
 			continue
 		var mk := String(c.npc_quest(n["speaker"]).get("marker", ""))
-		if mk == "!" or (mk == "?" and quest == ""):
+		if int(rank.get(mk, 0)) > int(rank[quest]):
 			quest = mk
 	return {"quest": quest, "fight": not c.active_spots(sid).is_empty(), "foes": not (m.get("foes", []) as Array).is_empty()}
+
+
+## How a screen shows: "known" (a full card), "near" (next to where you stand, not explored: a faint outline) or ""
+## (not shown).
+func screen_state(sid: String) -> String:
+	if sid == map_id or c.map_known(sid):
+		return "known"
+	for e: Dictionary in GameDB.get_db().get_map(map_id).get("exits", []):
+		if e["to"] == sid:
+			return "near"
+	for e: Dictionary in GameDB.get_db().get_map(sid).get("exits", []):
+		if e["to"] == map_id:
+			return "near"
+	return ""
+
+
+# --- the map's little icons, shared by the board and the legend
+
+static func draw_quest(ci: CanvasItem, p: Vector2, mk: String) -> void:
+	ci.draw_string(UiKit.font("title"), p + Vector2(0, 8), mk.substr(0, 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 22,
+		Color("#9a9a9a") if mk == "?-" else GOLD)
+
+
+static func draw_fight(ci: CanvasItem, p: Vector2) -> void:   # a sword on a red badge: a story fight waits here
+	ci.draw_circle(p, 10.0, Color("#2a1f15"))
+	ci.draw_circle(p, 9.0, Color("#9a3a24"))
+	var blade := Color("#f2ead8")
+	var hilt := Color("#e0b85a")
+	ci.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -7.5), p + Vector2(1.6, -5), p + Vector2(1.6, 2.5),
+		p + Vector2(-1.6, 2.5), p + Vector2(-1.6, -5)]), blade)
+	ci.draw_line(p + Vector2(-4.5, 3), p + Vector2(4.5, 3), hilt, 2.2, true)
+	ci.draw_line(p + Vector2(0, 3), p + Vector2(0, 6.5), hilt, 2.2, true)
+	ci.draw_circle(p + Vector2(0, 7), 1.4, hilt)
+
+
+## A paw print: foes roam this screen.
+static func draw_paw(ci: CanvasItem, p: Vector2) -> void:
+	var col := Color("#c07a5a")
+	ci.draw_circle(p + Vector2(0, 3), 4.0, col)
+	for d: Vector2 in [Vector2(-5, -3), Vector2(-1.7, -6), Vector2(1.7, -6), Vector2(5, -3)]:
+		ci.draw_circle(p + d, 1.7, col)
+
+
+static func draw_here(ci: CanvasItem, p: Vector2, pulse: float) -> void:
+	ci.draw_circle(p, 6 + pulse * 2, Color(GOLD, 0.35))
+	ci.draw_circle(p, 5, GOLD)
+
+
+class Legend:
+	extends Control
+	const ITEMS := [["here", "you are here"], ["!", "new quest"], ["?", "hand in"], ["?-", "quest under way"],
+		["fight", "story fight"], ["paw", "foes roam here"], ["near", "not explored yet"], ["closed", "closed for now"]]
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(1140, 24)
+
+	func _draw() -> void:
+		var font := UiKit.font("body")
+		var x := 6.0
+		var y := 12.0
+		for it: Array in ITEMS:
+			var p := Vector2(x + 8, y)
+			match String(it[0]):
+				"here":
+					WorldMapView.draw_here(self, p, 0.5)
+				"fight":
+					WorldMapView.draw_fight(self, p)
+				"paw":
+					WorldMapView.draw_paw(self, p)
+				"near":
+					draw_rect(Rect2(p - Vector2(9, 6), Vector2(18, 12)), Color(MUTED, 0.7), false, 1.5)
+				"closed":
+					draw_line(p - Vector2(9, 0), p + Vector2(9, 0), Color("#8a4a3a"), 3.0, true)
+				_:
+					WorldMapView.draw_quest(self, p - Vector2(5, 0), String(it[0]))
+			draw_string(font, Vector2(x + 22, y + 5), String(it[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, MUTED)
+			x += 22 + font.get_string_size(String(it[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 24
 
 
 class Board:
@@ -108,10 +187,15 @@ class Board:
 		var o := _origin()
 		var font := UiKit.font("bold")
 		# Paths between screens first.
+		var state := {}
+		for sid: String in db.maps.keys():
+			state[sid] = view.screen_state(sid)
 		for sid: String in db.maps.keys():
 			var m: Dictionary = db.maps[sid]
 			for e: Dictionary in m.get("exits", []):
 				if not db.maps.has(e["to"]) or String(e["to"]) < sid:
+					continue
+				if state[sid] == "" or state[e["to"]] == "" or (state[sid] == "near" and state[e["to"]] == "near"):
 					continue
 				var a := _card(m, o).get_center()
 				var b := _card(db.maps[e["to"]], o).get_center()
@@ -132,6 +216,15 @@ class Board:
 			var r := _card(m, o)
 			var col := Color(String(db.areas.get(m.get("area", ""), "#6a5a4a")))
 			var here: bool = sid == view.map_id
+			if state[sid] == "":
+				continue
+			if state[sid] == "near":
+				draw_rect(r, Color(0.08, 0.06, 0.05, 0.85))
+				_dashed_rect(r, Color(col.lightened(0.1), 0.8))
+				var q := "?  unexplored"
+				var qw := font.get_string_size(q, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+				draw_string(font, Vector2(r.get_center().x - qw / 2.0, r.get_center().y + 5), q, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, MUTED)
+				continue
 			draw_rect(Rect2(r.position + Vector2(3, 4), r.size), Color(0, 0, 0, 0.4))
 			draw_rect(r, col.darkened(0.45))
 			draw_rect(Rect2(r.position, Vector2(r.size.x, 6)), col)
@@ -145,33 +238,31 @@ class Board:
 			var mx := r.position.x + 10
 			var my := r.end.y - 10
 			if here:
-				var pulse := 0.5 + 0.5 * sin(t * 4.0)
-				draw_circle(Vector2(r.end.x - 12, r.position.y + 16), 6 + pulse * 2, Color(GOLD, 0.35))
-				draw_circle(Vector2(r.end.x - 12, r.position.y + 16), 5, GOLD)
+				WorldMapView.draw_here(self, Vector2(r.end.x - 12, r.position.y + 16), 0.5 + 0.5 * sin(t * 4.0))
 			if marks["quest"] != "":
-				draw_string(UiKit.font("title"), Vector2(mx, my + 4), marks["quest"], HORIZONTAL_ALIGNMENT_LEFT, -1, 22,
-					GOLD if marks["quest"] == "!" else Color("#cfd8e0"))
+				WorldMapView.draw_quest(self, Vector2(mx, my - 4), marks["quest"])
 				mx += 16
 			if marks["fight"]:
-				var p := Vector2(mx + 7, my - 3)
-				for s: float in [-1.0, 1.0]:
-					draw_line(p + Vector2(-6 * s, 6), p + Vector2(6 * s, -6), Color("#e05a3a"), 2.5, true)
+				WorldMapView.draw_fight(self, Vector2(mx + 7, my - 3))
 				mx += 20
 			if marks["foes"]:
-				var p2 := Vector2(r.end.x - 14, my - 3)
-				draw_line(p2 + Vector2(-4, -4), p2 + Vector2(4, 4), Color("#b06a5a"), 2.0, true)
-				draw_line(p2 + Vector2(-4, 4), p2 + Vector2(4, -4), Color("#b06a5a"), 2.0, true)
+				WorldMapView.draw_paw(self, Vector2(r.end.x - 14, my - 3))
 		# Area names under their first card.
 		var named := {}
 		for sid: String in db.maps.keys():
 			var m: Dictionary = db.maps[sid]
 			var area := String(m.get("area", ""))
-			if named.has(area):
+			if named.has(area) or state[sid] != "known":
 				continue
 			named[area] = true
 			var r := _card(m, o)
 			var col := Color(String(db.areas.get(area, "#6a5a4a")))
 			draw_string(UiKit.font("title"), r.position + Vector2(0, -8), area, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, col.lightened(0.25))
+
+	func _dashed_rect(r: Rect2, col: Color) -> void:
+		var pts := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), r.position]
+		for i in 4:
+			draw_dashed_line(pts[i], pts[i + 1], col, 1.5, 6.0)
 
 	static func _wrap(text: String, font: Font, fs: int, width: float) -> Array:
 		var out: Array = []

@@ -5,7 +5,6 @@ extends RefCounted
 
 const MAX_LEVEL := 10  # V1 cap (final cap 30, see docs/ROADMAP.md)
 const STAT_POINTS_PER_LEVEL := 3
-const FINISHER_LEVEL := 5
 ## Specialisations are chosen around this level; masteries grow from here (see tools/build_specs.py).
 const SPEC_LEVEL := 5
 const CORE_STATS := ["iron", "salt", "flame", "tide"]
@@ -55,6 +54,16 @@ var map_pos: Vector2 = Vector2.ZERO
 var hp_frac: float = 1.0
 var mana_frac: float = 1.0
 const REGEN_SECONDS := 60.0
+## Screens the hero has walked onto, and screens townsfolk have told them about (the map shows only what is known:
+## these, the places of quests begun, and, faintly, the screens next to where the hero stands).
+var explored: Array = []
+var heard_of: Array = []
+## Loot still lying on the last enemy you beat: {"coins": int, "items": [item ids]} (empty once taken). Taking it puts
+## everything in the bag, never on the hero, and marks the items as new.
+var unclaimed: Dictionary = {}
+## Items in the bag not looked at yet (the Journal shows them as NEW; the HUD's Journal button has a dot).
+var new_items: Array = []
+static var _speaker_maps: Dictionary = {}
 
 
 static func create(p_name: String, p_class: String) -> CharacterData:
@@ -228,6 +237,34 @@ func reset_talents() -> void:
 	talents.clear()
 
 
+## Points spent in each of the tree's themes: {"bulwark": 3, "warlord": 2, ...} (every theme listed).
+func theme_points() -> Dictionary:
+	var out := {}
+	for t in talent_tree().get("themes", []):
+		out[t["id"]] = 0
+	for node in talent_tree().get("nodes", []):
+		var th := String(node.get("theme", ""))
+		if out.has(th):
+			out[th] += talent_rank(node["id"])
+	return out
+
+
+## Who the build makes you, from where the points sit: "Bulwark", "Bulwark-Warlord" (two themes close together), or ""
+## before any point is spent.
+func identity() -> String:
+	var pts := theme_points()
+	var names := {}
+	for t in talent_tree().get("themes", []):
+		names[t["id"]] = t["name"]
+	var order: Array = pts.keys()
+	order.sort_custom(func(a, b): return pts[a] > pts[b])
+	if order.is_empty() or int(pts[order[0]]) == 0:
+		return ""
+	if order.size() > 1 and int(pts[order[1]]) > 0 and int(pts[order[0]]) - int(pts[order[1]]) <= 1:
+		return "%s-%s" % [names[order[0]], names[order[1]]]
+	return String(names[order[0]])
+
+
 ## Aggregates all talent and spec modifiers into the dictionary format Fighter.mod() reads.
 func talent_mods() -> Dictionary:
 	var mods := {}
@@ -235,8 +272,14 @@ func talent_mods() -> Dictionary:
 		var rank := talent_rank(node["id"])
 		if rank <= 0:
 			continue
-		for m in node.get("mods", []):
-			_add_mod(mods, m, float(m.get("value", 0)) * rank)
+		if node.has("ranks"):   # each rank held adds its own modifiers (an ability's first rank teaches it)
+			var ranks: Array = node["ranks"]
+			for i in mini(rank, ranks.size()):
+				for m in ranks[i].get("mods", []):
+					_add_mod(mods, m, float(m.get("value", 0)))
+		else:
+			for m in node.get("mods", []):
+				_add_mod(mods, m, float(m.get("value", 0)) * rank)
 	for m in spec_mastery_mods():
 		_add_mod(mods, m, mastery_value(m))
 	for o in spec_picked_options():
@@ -378,6 +421,9 @@ func known_skills() -> Array:
 	for entry in class_def().get("skills", []):
 		if int(entry.get("level", 1)) <= level:
 			out.append(entry["id"])
+	for sid in tree_skills():
+		if not out.has(sid):
+			out.append(sid)
 	var first := true
 	for entry in spec_skill_schedule():
 		# The signature comes with the kit, whatever your level; the rest as you grow.
@@ -387,28 +433,46 @@ func known_skills() -> Array:
 	return out
 
 
-## Class proc triggers unlocked at the current level (see classes.json "procs").
+## Abilities learned in the talent tree (an ability node with at least one rank), in tree order.
+func tree_skills() -> Array:
+	var out: Array = []
+	for node in talent_tree().get("nodes", []):
+		if node.get("skill", "") != "" and talent_rank(node["id"]) > 0:
+			out.append(node["skill"])
+	return out
+
+
+## Class proc triggers unlocked at the current level (see classes.json "procs"); a proc that empowers skills shows
+## up once you know one of them (Sudden Death once you have Execute).
 func known_procs() -> Array:
 	var out: Array = []
+	var known := known_skills()
 	for p in class_def().get("procs", []):
-		if int(p.get("level", 1)) <= level:
+		if int(p.get("level", 1)) > level:
+			continue
+		var empowers: Array = db().get_status(String(p.get("id", ""))).get("skills", [])
+		if empowers.is_empty() or empowers.any(func(sid): return known.has(sid)):
 			out.append(p)
 	return out
 
 
+## Each class's finisher comes with the class (the Wanderer has none, and no Momentum bar).
 func finisher_unlocked() -> bool:
-	return level >= FINISHER_LEVEL
+	return class_def().get("finisher", "") != ""
 
 
-## All class skills with their unlock level, for the Abilities tab.
+## All class skills with their unlock level, for the Abilities tab; talent-tree abilities have level 0 and "talent".
 func skill_schedule() -> Array:
 	var out: Array = []
 	for sid in UNIVERSAL_SKILLS:
 		out.append({"id": sid, "level": 1})
 	for entry in class_def().get("skills", []):
 		out.append({"id": entry["id"], "level": int(entry.get("level", 1))})
+	for node in talent_tree().get("nodes", []):
+		if node.get("skill", "") != "":
+			out.append({"id": node["skill"], "level": 0, "talent": node["id"]})
 	if class_def().get("finisher", "") != "":
-		out.append({"id": class_def()["finisher"], "level": FINISHER_LEVEL})
+		out.append({"id": class_def()["finisher"], "level": 1})
 	for entry in spec_skill_schedule():
 		out.append({"id": entry["id"], "level": entry["level"], "spec": true})
 	return out
@@ -455,16 +519,50 @@ func unequip(slot: String) -> bool:
 
 ## Loot: rares and epics come with bonus stats (a new rolled instance); anything else is added as it is.
 ## Returns the id that went into the bag.
-func gain_item(base_id: String, rng: RandomNumberGenerator) -> String:
+func gain_item(base_id: String, rng: RandomNumberGenerator, to_bag: bool = true) -> String:
 	if not Loot.is_rollable(db().get_item(base_id)):
-		add_item(base_id)
+		if to_bag:
+			add_item(base_id)
 		return base_id
 	var inst := Loot.roll(base_id, rng)
 	var id := Loot.new_id(base_id, rng)
 	rolled[id] = inst
 	Loot.register({id: inst})
-	add_item(id)
+	if to_bag:
+		add_item(id)
 	return id
+
+
+## Takes one thing from the fallen enemy: "coins" or an item id. Returns false if it is not there.
+func take_loot(what: String) -> bool:
+	if unclaimed.is_empty():
+		return false
+	if what == "coins":
+		if int(unclaimed.get("coins", 0)) <= 0:
+			return false
+		credits += int(unclaimed["coins"])
+		unclaimed["coins"] = 0
+	else:
+		var items: Array = unclaimed.get("items", [])
+		if not items.has(what):
+			return false
+		items.erase(what)
+		add_item(what)
+		if db().get_item(what).get("slot", "") != "consumable" and not new_items.has(what):
+			new_items.append(what)
+	if int(unclaimed.get("coins", 0)) <= 0 and (unclaimed.get("items", []) as Array).is_empty():
+		unclaimed = {}
+	return true
+
+
+## Takes everything still lying there (Take all, or going on without looting: nothing is ever lost).
+func take_all_loot() -> void:
+	if unclaimed.is_empty():
+		return
+	take_loot("coins")
+	for id in (unclaimed.get("items", []) as Array).duplicate():
+		take_loot(id)
+	unclaimed = {}
 
 
 func add_item(item_id: String, count: int = 1) -> void:
@@ -562,12 +660,12 @@ func to_fighter(p_team: int = 0, fighter_id: String = "p1") -> Fighter:
 	var ch: Dictionary = cd.get("charges", {})
 	f.charges_max = int(ch.get("max", 0))
 	f.charges_name = ch.get("name", "")
-	f.uses_momentum = true
 	f.weapon_damage = float(s["weapon_damage"])
 	f.weapon_stat = s["weapon_stat"]
 	f.offhand_type = db().get_item(equipped.get("off_hand", "")).get("type", "")
 	f.skills = known_skills()
 	f.finisher = cd.get("finisher", "") if finisher_unlocked() else ""
+	f.uses_momentum = f.finisher != ""   # Momentum only matters with a finisher to spend it on
 	f.mods = talent_mods()
 	f.procs = known_procs()
 	f.consumables = {"health_potion": int(inventory.get("health_potion", 0))}
@@ -621,6 +719,26 @@ func regen(seconds: float) -> void:
 	var rate := seconds / REGEN_SECONDS * (1.0 + float(final_stats()["salt"]) / 100.0)
 	hp_frac = minf(1.0, hp_frac + rate)
 	mana_frac = minf(1.0, mana_frac + rate)
+
+
+## Rast: a short round of German words instead of waiting. Each right answer restores RAST_HEAL of health and
+## mana, RAST_STREAK more for every right answer before it in a row; a wrong answer restores nothing and ends the
+## streak. Five right in a row (15+20+25+30+35%) takes you from empty to full.
+const RAST_HEAL := 0.15
+const RAST_STREAK := 0.05
+
+
+static func rast_gain(streak: int) -> float:
+	return RAST_HEAL + RAST_STREAK * maxi(streak - 1, 0)
+
+
+## Restores `frac` of health and mana; returns the health actually gained (in HP).
+func rest_by(frac: float) -> int:
+	var max_hp := int(final_stats()["max_hp"])
+	var before := roundi(max_hp * hp_frac)
+	hp_frac = minf(1.0, hp_frac + frac)
+	mana_frac = minf(1.0, mana_frac + frac)
+	return roundi(max_hp * hp_frac) - before
 
 
 func restore() -> void:
@@ -745,6 +863,60 @@ func claim_reward(quest_id: String) -> Dictionary:
 	return result
 
 
+# --------------------------------------------------------------------------- the map: explored and heard of
+
+func visit(p_map_id: String) -> void:
+	if p_map_id != "" and not explored.has(p_map_id):
+		explored.append(p_map_id)
+
+
+## Marks screens as heard of; returns the ones that were new.
+func reveal(ids: Array) -> Array:
+	var out: Array = []
+	for id in ids:
+		var sid := String(id)
+		if db().maps.has(sid) and not map_known(sid):
+			heard_of.append(sid)
+			out.append(sid)
+	return out
+
+
+## The screens a quest's steps play on: its battles, the NPCs you talk to, and the spots where its fights start.
+func quest_places(quest_id: String) -> Array:
+	if _speaker_maps.is_empty():
+		for sid: String in db().maps.keys():
+			for n: Dictionary in db().maps[sid].get("npcs", []):
+				var sp := String(n.get("speaker", ""))
+				if sp != "":
+					if not _speaker_maps.has(sp):
+						_speaker_maps[sp] = []
+					_speaker_maps[sp].append(sid)
+	var out: Array = []
+	var q := db().get_quest(quest_id)
+	var steps: Array = q.get("steps", [])
+	for i in steps.size():
+		var places: Array = []
+		if steps[i].get("type", "") == "battle":
+			places = [steps[i].get("map", "")]
+		else:
+			places = _speaker_maps.get(step_npc(q, i), [])
+		for p in places:
+			if String(p) != "" and not out.has(p):
+				out.append(p)
+	return out
+
+
+## Whether the map shows a screen in full: walked onto, heard of, or where a begun or finished quest plays.
+func map_known(sid: String) -> bool:
+	if explored.has(sid) or heard_of.has(sid):
+		return true
+	for q in db().quests:
+		var st := quest_status(q["id"])
+		if (st == "in_progress" or st == "done") and quest_places(q["id"]).has(sid):
+			return true
+	return false
+
+
 # --------------------------------------------------------------------------- story in the overworld
 
 ## Who plays a quest step: "" for battles; a speaker id (talk to that NPC); "@spot" (plays when you reach the
@@ -780,15 +952,31 @@ func npc_present(entry: Dictionary) -> bool:
 	return true
 
 
-## The quest this NPC can play right now ("" if none), and its marker: "!" new quest, "?" quest to continue.
+## The quest this NPC can play right now, and its marker: "!" a new quest, "?" (gold) something to do with them now,
+## usually handing a quest in. With nothing to play, an NPC who will take a quest in once its fights are done shows
+## "?-" (a grey ?) and "talk" is false. {} when the NPC has no part in any quest just now.
 func npc_quest(speaker: String) -> Dictionary:
+	var waiting := {}
 	for q in db().quests:
 		var st := quest_status(q["id"])
 		if st == "available" or st == "in_progress":
 			var i := _step_index(q["id"])
 			if step_npc(q, i) == speaker:
-				return {"quest": q["id"], "marker": "!" if st == "available" else "?"}
-	return {}
+				return {"quest": q["id"], "marker": "!" if st == "available" else "?", "talk": true}
+			if st == "in_progress" and waiting.is_empty() and hand_in_npc(q["id"]) == speaker:
+				waiting = {"quest": q["id"], "marker": "?-", "talk": false}
+	return waiting
+
+
+## Who a quest is handed in to: the last NPC still to talk to in it ("" when it ends on its own).
+func hand_in_npc(quest_id: String) -> String:
+	var q := db().get_quest(quest_id)
+	var steps: Array = q.get("steps", [])
+	for j in range(steps.size() - 1, _step_index(quest_id) - 1, -1):
+		var who := step_npc(q, j)
+		if not who in ["", "auto", "@spot"]:
+			return who
+	return ""
 
 
 ## Battle spots to show on a map: [{quest, step, enemy, level, at, scene, where}]. A spot appears for the quest's
@@ -866,7 +1054,11 @@ func objective_text(qid: String) -> String:
 		return "Continue the story."
 	var sp: String = db().get_speaker(who).get("name", who)
 	var loc := find_npc(who)
-	return "Talk to %s%s." % [sp, (" in %s" % loc["name"]) if not loc.is_empty() else ""]
+	var at := (" in %s" % loc["name"]) if not loc.is_empty() else ""
+	var fights_done := steps.slice(0, i).any(func(st): return st.get("type", "") == "battle")
+	if fights_done and not steps.slice(i).any(func(st): return st.get("type", "") == "battle"):
+		return "Return to %s%s to hand it in." % [sp, at]
+	return "Talk to %s%s." % [sp, at]
 
 
 ## Applies the outcome of a battle. Returns a summary for the results screen.
@@ -884,13 +1076,21 @@ func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: Ran
 	var factor := clampf(1.0 - 0.25 * maxi(0, diff - 1), 0.25, 1.0)
 	result["xp"] = int(round(float(rewards["xp"]) * factor))
 	result["credits"] = int(rewards["credits"])
-	credits += result["credits"]
 	victories[enemy_id] = int(victories.get(enemy_id, 0)) + 1
+	# The loot stays on the enemy until you take it (take_loot / take_all_loot).
+	take_all_loot()   # anything left from the fight before
 	for entry in enemy.get("loot", []):
 		if entry.has("class") and entry["class"] != class_id:
 			continue
+		var it := db().get_item(String(entry["item"]))
+		if not (it.get("classes", []) as Array).is_empty() and not class_id in it["classes"] and not is_wanderer():
+			continue
 		if rng.randf() < float(entry.get("chance", 0)):
-			result["loot"].append(gain_item(entry["item"], rng))
+			result["loot"].append(gain_item(entry["item"], rng, false))
+	var extra := Loot.battle_drop(self, enemy_level, bool(enemy.get("boss", false)), rng)
+	if extra != "":
+		result["loot"].append(gain_item(extra, rng, false))
+	unclaimed = {"coins": result["credits"], "items": result["loot"].duplicate()}
 	result["levels_gained"] = add_xp(result["xp"])
 	result["new_level"] = level
 	return result
@@ -900,7 +1100,7 @@ func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: Ran
 
 func to_dict() -> Dictionary:
 	return {
-		"version": 9,
+		"version": 10,
 		"name": char_name, "class_id": class_id, "spec_id": spec_id, "spec_picks": spec_picks.duplicate(), "level": level, "xp": xp, "credits": credits,
 		"stat_alloc": stat_alloc.duplicate(), "talents": talents.duplicate(),
 		"equipped": equipped.duplicate(), "inventory": inventory.duplicate(), "victories": victories.duplicate(),
@@ -909,6 +1109,8 @@ func to_dict() -> Dictionary:
 		"de_status": de_status.duplicate(),
 		"map_id": map_id, "map_pos": [map_pos.x, map_pos.y], "hp_frac": hp_frac, "mana_frac": mana_frac,
 		"rolled": rolled.duplicate(true), "shop_state": shop_state.duplicate(true),
+		"explored": explored.duplicate(), "heard_of": heard_of.duplicate(),
+		"unclaimed": unclaimed.duplicate(true), "new_items": new_items.duplicate(),
 	}
 
 
@@ -983,4 +1185,31 @@ static func from_dict(d: Dictionary) -> CharacterData:
 		c.quest_steps[PATH_QUEST] = int(c.db().get_quest(PATH_QUEST).get("steps", []).size())
 	c.hp_frac = clampf(float(d.get("hp_frac", 1.0)), 0.05, 1.0)
 	c.mana_frac = clampf(float(d.get("mana_frac", 1.0)), 0.0, 1.0)
+	for k in d.get("explored", []):
+		if c.db().maps.has(String(k)):
+			c.explored.append(String(k))
+	for k in d.get("heard_of", []):
+		if c.db().maps.has(String(k)):
+			c.heard_of.append(String(k))
+	var un: Dictionary = d.get("unclaimed", {})
+	if not un.is_empty():
+		c.unclaimed = {"coins": int(un.get("coins", 0)),
+			"items": Array(un.get("items", [])).map(func(x): return String(x)).filter(func(x): return c.db().items.has(x))}
+	for k in d.get("new_items", []):
+		if c.inventory.has(String(k)):
+			c.new_items.append(String(k))
+	if int(d.get("version", 1)) < 10:
+		# Before 0.25 talents were passives and abilities came with levels: the new trees teach abilities, so every
+		# point comes back to spend again (and spec rows that changed lose a pick that no longer exists).
+		c.talents.clear()
+	for k in c.talents.keys():
+		if c.talent_node(String(k)).is_empty():
+			c.talents.erase(k)
+	if not d.has("explored"):
+		# Saves from before the explored map: everywhere a finished quest went counts as walked, plus where you stand.
+		c.visit(String(c.db().world_start.get("map", "abbey_yard")))
+		c.visit(c.map_id)
+		for q in c.quests_done:
+			for sid in c.quest_places(q):
+				c.visit(sid)
 	return c

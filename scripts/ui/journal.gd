@@ -9,6 +9,8 @@ var _tabs: TabContainer
 var _header: HBoxContainer
 var _xp_bar: ProgressBar
 var c: CharacterData
+## True once the Equipment tab (the bag) has been looked at: closing the Journal then clears the NEW marks.
+var saw_bag := false
 
 
 func _ready() -> void:
@@ -39,6 +41,7 @@ func _ready() -> void:
 		scroll.name = tab_name
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		_tabs.add_child(scroll)
+	_tabs.tab_changed.connect(func(i: int): if _tabs.get_child(i).name == "Equipment": saw_bag = true)
 	refresh()
 
 
@@ -62,6 +65,8 @@ func refresh() -> void:
 	var tal_pts := c.talent_points_unspent()
 	_tabs.set_tab_title(1, "Character (%d)" % stat_pts if stat_pts > 0 else "Character")
 	_tabs.set_tab_title(2, "Talents (%d)" % tal_pts if tal_pts > 0 else "Talents")
+	var fresh := c.new_items.filter(func(id): return c.inventory.has(id)).size()
+	_tabs.set_tab_title(3, "Equipment (%d new)" % fresh if fresh > 0 else "Equipment")
 	Game.save()
 
 
@@ -340,7 +345,14 @@ func _build_equipment() -> Control:
 		var v := UiKit.vbox(2)
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var count := int(c.inventory[item_id])
-		v.add_child(UiKit.label(item["name"] + (" x%d" % count if count > 1 else ""), 16, UiKit.rarity_color(item)))
+		var name_row := UiKit.hbox(8)
+		name_row.add_child(UiKit.label(item["name"] + (" x%d" % count if count > 1 else ""), 16, UiKit.rarity_color(item)))
+		if c.new_items.has(item_id):
+			name_row.add_child(UiKit.label("NEW", 13, UiKit.GOOD))
+		var cmp := Loot.compare(c, item)
+		if cmp != "":
+			name_row.add_child(UiKit.label("vs yours: " + cmp, 12, UiKit.MUTED))
+		v.add_child(name_row)
 		v.add_child(UiKit.wrap_label(UiKit.item_summary(item), 13, UiKit.TEXT))
 		v.add_child(UiKit.label(UiKit.item_requirements(item), 12, UiKit.MUTED))
 		row.add_child(v)

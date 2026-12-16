@@ -1,8 +1,7 @@
 class_name WordCard
 extends PopupPanel
 ## Looking up German words in any reader text (links "w<id>" from Deutsch), like a subtitle reader:
-## - left-click a word: a card with the word and its article, gender, pronunciation (IPA, and "Hear it" when the
-##   computer has a German voice), the English, how common it is, how often you've met it, and buttons to mark it
+## - left-click a word: a card with the word and its article, gender, pronunciation (IPA, and "Hear it", see Speech), the English, how common it is, how often you've met it, and buttons to mark it
 ##   Known, Learning or New;
 ## - right-click a word: cycle its colour, green (known) -> orange (learning) -> purple (new) -> green.
 ## Attach one to each RichTextLabel; `on_change` redraws the text after a word's status changes.
@@ -11,7 +10,6 @@ var c: CharacterData
 var on_change: Callable
 var _box: VBoxContainer
 var _hover := ""   # the word link under the mouse, for right-clicks
-static var _voice: Variant = null   # the German voice, looked up once
 
 
 static func attach(rtl: RichTextLabel, p_c: CharacterData, p_on_change: Callable = Callable()) -> WordCard:
@@ -27,17 +25,6 @@ static func attach(rtl: RichTextLabel, p_c: CharacterData, p_on_change: Callable
 			card._hover = "")
 	rtl.gui_input.connect(card._on_rtl_input.bind(rtl))
 	return card
-
-
-## A German voice for "Hear it", or "" when the computer has none.
-static func german_voice() -> String:
-	if _voice == null:
-		_voice = ""
-		if ProjectSettings.get_setting("audio/general/text_to_speech", false) and DisplayServer.get_name() != "headless":
-			var voices := DisplayServer.tts_get_voices_for_language("de")
-			if voices.size() > 0:
-				_voice = voices[0]
-	return _voice
 
 
 func _init() -> void:
@@ -91,9 +78,8 @@ func show_word(e: Dictionary, at: Vector2i) -> void:
 		var l := UiKit.label("/%s/" % ipa, 18, UiKit.TEXT)
 		l.add_theme_font_override("font", UiKit.font("body"))
 		say.add_child(l)
-	var voice := german_voice()
-	if voice != "":
-		say.add_child(UiKit.button("▶ Hear it", func(): DisplayServer.tts_speak(shown, voice, 70, 1.0, 0.85), 100))
+	if Speech.available():
+		say.add_child(UiKit.button("▶ Hear it", func(): Speech.say(shown), 100))
 	_box.add_child(UiKit.label(String(e["gloss"]), 19))
 	var facts: Array = []
 	var r := int(e.get("freq", 0))

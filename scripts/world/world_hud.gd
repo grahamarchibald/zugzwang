@@ -8,6 +8,7 @@ signal journal_pressed
 signal menu_pressed
 signal character_pressed
 signal map_pressed
+signal rast_pressed
 
 const BAR_H := 104.0
 const IRON := Color("#15100c")
@@ -31,6 +32,8 @@ var _place_l: Label
 var _obj_l: RichTextLabel
 var _purse_l: Label
 var _char_btn: RoundButton
+var _journal_btn: RoundButton
+var _rast_btn: RoundButton
 var _banner: VBoxContainer
 var _banner_title: Label
 var _banner_sub: Label
@@ -129,7 +132,10 @@ func _ready() -> void:
 	row.add_child(btns)
 	_char_btn = RoundButton.new("helm", "T", "Character & talents (T)", func(): character_pressed.emit())
 	btns.add_child(_char_btn)
-	btns.add_child(RoundButton.new("book", "J", "Journal (J)", func(): journal_pressed.emit()))
+	_rast_btn = RoundButton.new("rast", "R", "Rast (R): rest over a few German words. Right answers restore health and mana, faster on a streak; wrong ones restore nothing.", func(): rast_pressed.emit())
+	btns.add_child(_rast_btn)
+	_journal_btn = RoundButton.new("book", "J", "Journal (J)", func(): journal_pressed.emit())
+	btns.add_child(_journal_btn)
 	btns.add_child(RoundButton.new("map", "M", "Map (M)", func(): map_pressed.emit()))
 	btns.add_child(RoundButton.new("cog", "Esc", "Menu (Esc)", func(): menu_pressed.emit()))
 
@@ -181,6 +187,9 @@ func refresh() -> void:
 	var points := c.stat_points_unspent() + c.talent_points_unspent()
 	_char_btn.badge = points > 0
 	_char_btn.tooltip_text = "Character & talents (T)" + ("  ·  points to spend" if points > 0 else "")
+	var fresh := c.new_items.filter(func(id): return c.inventory.has(id)).size()
+	_journal_btn.badge = fresh > 0
+	_journal_btn.tooltip_text = "Journal (J)" + ("  ·  %d new item%s in your bag (Equipment)" % [fresh, "" if fresh == 1 else "s"] if fresh > 0 else "")
 	var objs := c.objectives()
 	if objs.is_empty():
 		_obj_l.text = "[i]The chapter is complete. More to come.[/i]"
@@ -202,6 +211,7 @@ func refresh_vitals() -> void:
 		UiKit.set_bar(_mana, roundi(mx * c.mana_frac), mx, "%d / %d Mana" % [roundi(mx * c.mana_frac), mx])
 	else:
 		UiKit.set_bar(_mana, 0, 1, "Rage builds in battle")
+	_rast_btn.visible = not c.is_rested()
 
 
 func _draw_level_badge() -> void:
@@ -243,7 +253,7 @@ class RoundButton:
 	const R := 25.0
 	var glyph := ""
 	var key_text := ""
-	## A gold dot: something to look at (unspent points).
+	## A gold dot: something to look at (unspent points, new loot in the bag).
 	var badge := false:
 		set(v):
 			badge = v
@@ -291,6 +301,13 @@ class RoundButton:
 				draw_polyline(pts, ink, 2.5, true)
 				draw_line(ctr + Vector2(-4, -11), ctr + Vector2(-4, 9), ink, 1.5)
 				draw_line(ctr + Vector2(4, -8), ctr + Vector2(4, 12), ink, 1.5)
+			"rast":   # a small campfire: two crossed logs and a flame
+				draw_line(ctr + Vector2(-12, 11), ctr + Vector2(10, 5), ink, 3.5)
+				draw_line(ctr + Vector2(12, 11), ctr + Vector2(-10, 5), ink, 3.5)
+				var flame := PackedVector2Array([ctr + Vector2(0, -13), ctr + Vector2(6, -3), ctr + Vector2(5, 4), ctr + Vector2(0, 6),
+					ctr + Vector2(-5, 4), ctr + Vector2(-6, -3)])
+				draw_colored_polygon(flame, Color("#e8a040") if hot else Color("#c8843a"))
+				draw_circle(ctr + Vector2(0, 1), 2.5, Color("#f6e0a0"))
 			_:
 				for i in 8:
 					var a := TAU * i / 8.0

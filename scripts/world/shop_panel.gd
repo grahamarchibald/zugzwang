@@ -205,10 +205,10 @@ func _haggle(offer: Dictionary) -> void:
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	line.custom_minimum_size.x = 440
 	v.add_child(line)
-	var voice := WordCard.german_voice()
-	if voice != "":
+	if Speech.available():
 		var say := String(q["words"])
-		v.add_child(UiKit.button("▶ Hear it", func(): DisplayServer.tts_speak(say, voice, 70, 1.0, 0.85), 100))
+		v.add_child(UiKit.button("▶ Hear it", func(): Speech.say(say), 100))
+		Speech.say(say)
 	v.add_child(UiKit.label("What did %s offer?" % keeper, 15, UiKit.TEXT))
 	var grid := GridContainer.new()
 	grid.columns = 4
