@@ -23,6 +23,8 @@ build, hairstyle, hair colour, beard and skin.
 
 - Design: [docs/DESIGN.md](docs/DESIGN.md)
 - Specialisations, priorities and future plans (class trials, co-op): [docs/ROADMAP.md](docs/ROADMAP.md)
+- Every class and specialisation in detail: [docs/CLASSES_REFERENCE.md](docs/CLASSES_REFERENCE.md); how they
+  balance (simulated): [docs/BALANCE.md](docs/BALANCE.md)
 - V1 build steps and status: [docs/V1_PLAN.md](docs/V1_PLAN.md)
 - Art direction, the style test and how to contribute art: [docs/ART.md](docs/ART.md)
 - What changed in each update, with pictures: [docs/DEVNOTES.md](docs/DEVNOTES.md)
