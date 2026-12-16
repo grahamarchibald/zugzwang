@@ -35,6 +35,10 @@ var _round_label: Label
 var _overlay: Control
 var _glint: Node2D
 var _loot_btn: Button
+var _tally_skill := "Strike"
+var _tally_by_skill: Dictionary = {}
+var _tally_dealt := 0
+var _tally_taken := 0
 var _buttons: Array = []
 var _waiting_input := false
 var _speed_btn: Button
@@ -52,6 +56,7 @@ func _ready() -> void:
 		return
 	player = Game.character.to_fighter(0, "p1")
 	enemy = Fighter.from_enemy(GameDB.get_db().get_enemy(enemy_id), 1, "e1", Game.current_enemy_level)
+	Difficulty.apply(enemy, Game.character.difficulty)
 	engine = BattleEngine.new([player, enemy], Game.rng.randi())
 	Music.for_battle(bool(GameDB.get_db().get_enemy(enemy_id).get("boss", false)), _battle_scene())
 	_build_ui()
@@ -805,9 +810,13 @@ func _flee() -> void:
 	if engine.over or not _waiting_input:
 		return
 	# Fleeing counts as a loss with no penalty except potions already used.
-	Game.finish_battle(false, player)
+	Game.finish_battle(false, player, true)
 	if _waiting_input:
 		action_chosen.emit("__flee__")
+	if Game.arena:
+		Game.arena_report = _report(false, true)
+		Game.back_to_playtest()
+		return
 	Game.goto_world()
 
 
@@ -819,6 +828,7 @@ func _wait(seconds: float) -> void:
 
 func _play(events: Array) -> void:
 	for ev in events:
+		_tally(ev)
 		await _play_event(ev)
 	_update_all()
 
@@ -1045,6 +1055,8 @@ func _screen_flash(color: Color) -> void:
 
 func _show_results(won: bool) -> void:
 	var result := Game.finish_battle(won, player)
+	if Game.arena:
+		Game.arena_report = _report(won, false)
 	if _spellbook != null:
 		_toggle_spellbook()
 	_overlay = ColorRect.new()
@@ -1059,6 +1071,9 @@ func _show_results(won: bool) -> void:
 	center.add_child(p)
 	var v := UiKit.vbox(10)
 	p.add_child(v)
+	if result.get("fallen", false):
+		_show_fallen(v)
+		return
 	var title := UiKit.label(Deutsch.ui(Game.character, "Victory" if won else "Defeat"), 44, UiKit.GOOD if won else UiKit.BAD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
@@ -1090,6 +1105,21 @@ func _show_results(won: bool) -> void:
 	buttons.add_child(UiKit.button(Deutsch.ui(Game.character, "Continue"), _continue, 180))
 
 
+## Hardcore: the hero is gone. No Retry; back to the title screen, where they stay as a memorial.
+func _show_fallen(v: VBoxContainer) -> void:
+	var c := Game.character
+	Sfx.play("defeat")
+	var title := UiKit.label("Fallen", 44, UiKit.BAD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(title)
+	v.add_child(UiKit.wrap_label("%s, level %d %s, fell to %s%s." % [c.char_name, c.level, c.class_def().get("name", ""),
+		c.fallen.get("enemy", "an enemy"), (" at " + String(c.fallen["place"])) if String(c.fallen.get("place", "")) != "" else ""], 17, UiKit.TEXT))
+	v.add_child(UiKit.wrap_label("On Hardcore, death is permanent: this hero's story ends here. They will be remembered on the title screen.", 15, UiKit.MUTED))
+	var b := UiKit.button("Back to playtest" if Game.arena else "Return to the title screen", Game.back_to_playtest if Game.arena else Game.goto_menu, 280)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	v.add_child(b)
+
+
 ## Opens the fallen enemy's loot (coins and gear; it all goes to the bag).
 func _open_loot() -> void:
 	var w := LootWindow.open(self, Game.character, enemy.display_name)
@@ -1109,7 +1139,33 @@ func _loot_changed() -> void:
 func _continue() -> void:
 	Game.character.take_all_loot()   # nothing is lost by going on
 	Game.save()
+	if Game.arena:
+		Game.back_to_playtest()
+		return
 	Game.goto_world()
+
+
+## Playtest arena: what happened in this fight, for the report on the playtest screen.
+func _report(won: bool, fled: bool) -> Dictionary:
+	return {"enemy": enemy.display_name, "level": enemy.level, "won": won, "fled": fled, "rounds": engine.round_num,
+		"hp_left": player.hp_frac(), "potions": player.consumable_uses, "dealt": _tally_dealt, "taken": _tally_taken,
+		"by_skill": _tally_by_skill.duplicate()}
+
+
+## Keeps count of damage for the playtest report: yours by ability (damage over time on its own line), and taken.
+func _tally(ev: Dictionary) -> void:
+	match String(ev.get("type", "")):
+		"use_skill":
+			if ev.get("actor", "") == player.id:
+				_tally_skill = String(engine.db.get_skill(String(ev.get("skill", ""))).get("name", ev.get("skill", "")))
+		"damage":
+			var amount := int(ev.get("hp_loss", 0)) + int(ev.get("absorbed", 0))
+			if ev.get("source", "") == player.id and ev.get("target", "") != player.id:
+				var k := "Damage over time" if ev.get("dot", false) else _tally_skill
+				_tally_by_skill[k] = int(_tally_by_skill.get(k, 0)) + amount
+				_tally_dealt += amount
+			elif ev.get("target", "") == player.id:
+				_tally_taken += int(ev.get("hp_loss", 0))
 
 
 ## Sparkles over the fallen enemy while it still has loot.

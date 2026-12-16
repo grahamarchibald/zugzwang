@@ -62,6 +62,10 @@ var procs: Array = []
 var intent: String = ""
 
 var ai_rules: Array = []
+## Difficulty (Difficulty.apply): smart enemies look for kills, time their wind-ups and wait out your walls; careless
+## ones (Story) sometimes pick a move at random.
+var ai_smart := false
+var ai_careless := 0.0
 var phases: Array = []
 var phases_triggered: Dictionary = {}
 ## Extra damage taken by kind, e.g. {"holy": 0.25} for undead.

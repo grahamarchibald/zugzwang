@@ -33,6 +33,7 @@ func _run() -> void:
 
 	for cid in ["warrior", "paladin", "mage"]:
 		var c := CharacterData.create("Smoke", CharacterData.WANDERER)
+		c.difficulty = "story"   # this walks the UI, it does not test balance; the scripted hero must not lose
 		_want_class = cid
 		game.character = c
 		game.defeated_roamers.clear()
@@ -59,11 +60,46 @@ func _run() -> void:
 			await _visit_shop()
 		await _journal_and_menu(cid)
 
+	await _playtest()
 	Engine.time_scale = 1.0
 	for e in _errors:
 		printerr("SMOKE FAIL: ", e)
 	print("smoke test: %s" % ("OK" if _errors.is_empty() else "FAILED"))
 	quit(0 if _errors.is_empty() else 1)
+
+
+## Playtest mode: the F9 screen opens and runs a sim, a playtest hero explores (tools on F9) and comes back.
+func _playtest() -> void:
+	var game: Node = root.get_node("Game")
+	game.goto_menu()
+	await _frames(4)
+	var menu: Node = root.get_tree().current_scene
+	menu.toggle_playtest()
+	await _frames(3)
+	var panel: PlaytestPanel = menu._playtest
+	if panel == null or panel.hero == null:
+		_errors.append("playtest: the F9 screen did not open")
+		return
+	panel._sim("grey_wolf", 2)
+	if not String(panel._sim_labels["grey_wolf"].text).contains("wins"):
+		_errors.append("playtest: Sim x20 showed nothing")
+	game.start_playtest(Playtest.build("mage", 6))
+	await _frames(6)
+	var world: Node = root.get_tree().current_scene
+	if not _is_world(world) or not String(world.hud.screen_name).begins_with("PLAYTEST"):
+		_errors.append("playtest: the world did not open as a playtest")
+		return
+	world._toggle_tools()
+	await _frames(2)
+	world._tool_level(1)
+	if game.character.level != 7:
+		_errors.append("playtest: Level +1 did not work")
+	world._toggle_tools()
+	game.back_to_playtest()
+	await _frames(6)
+	if not is_instance_valid(root.get_tree().current_scene._playtest):
+		_errors.append("playtest: did not come back to the playtest screen")
+	print("playtest: ok")
 
 
 func _is_world(n: Node) -> bool:

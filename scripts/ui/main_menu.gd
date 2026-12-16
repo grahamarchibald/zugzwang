@@ -17,6 +17,10 @@ var _slot_label: Label
 var _new_slot := 1
 ## The slot whose Delete was pressed once (press again to confirm), or 0.
 var _confirm_delete := 0
+var _difficulty := Difficulty.DEFAULT
+var _diff_buttons := {}
+var _diff_blurb: Label
+var _playtest: PlaytestPanel
 const SKINS := ["#f1d2b6", "#e8c39e", "#d9b08c", "#c99872", "#9a6a46", "#7a5236", "#5a3a26"]
 const HAIRS := ["#2a1d14", "#5a3a22", "#7a4a2a", "#a0622c", "#c0803a", "#d8b468", "#ecd9a0", "#8a2a1e", "#9a9a9a", "#e8e4dc"]
 const BUILDS := [["m", "Masculine"], ["f", "Feminine"]]
@@ -85,6 +89,26 @@ func _ready() -> void:
 	_build_new_game(_new_panel)
 	_new_panel.visible = false
 	add_child(UiKit.paper_overlay())
+	if Game.open_playtest:
+		Game.open_playtest = false
+		toggle_playtest()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var ke := event as InputEventKey
+	if ke != null and ke.pressed and not ke.echo and ke.keycode == KEY_F9 and not is_instance_valid(_playtest):
+		toggle_playtest()
+		get_viewport().set_input_as_handled()
+
+
+## The playtest screen (F9): a developer's tool for trying any class at any level against any enemy.
+func toggle_playtest() -> void:
+	if is_instance_valid(_playtest):
+		_playtest.close()
+		_playtest = null
+		return
+	_playtest = PlaytestPanel.new()
+	add_child(_playtest)
 
 
 func _build_new_game(root: Control) -> void:
@@ -140,12 +164,32 @@ func _build_new_game(root: Control) -> void:
 	_name_edit.max_length = 18
 	_name_edit.custom_minimum_size.x = 260
 	row.add_child(_name_edit)
+	var drow := UiKit.hbox(8)
+	_new_game_box.add_child(drow)
+	drow.add_child(UiKit.label("Difficulty:"))
+	for id: String in Difficulty.IDS:
+		var b := UiKit.button(Difficulty.display_name(id), _pick_difficulty.bind(id), 120)
+		b.toggle_mode = true
+		_diff_buttons[id] = b
+		drow.add_child(b)
+	_diff_blurb = UiKit.wrap_label("", 14, UiKit.MUTED)
+	_diff_blurb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	drow.add_child(_diff_blurb)
+	_pick_difficulty(_difficulty)
 	_slot_label = UiKit.label("", 14, UiKit.MUTED)
 	row.add_child(_slot_label)
 	row.add_child(UiKit.spacer())
 	row.add_child(UiKit.button("Back", _show_menu, 140))
 	row.add_child(UiKit.button("Begin adventure", _start, 220))
 	_update_preview()
+
+
+func _pick_difficulty(id: String) -> void:
+	_difficulty = id
+	for k in _diff_buttons:
+		(_diff_buttons[k] as Button).set_pressed_no_signal(k == id)
+	_diff_blurb.text = String(Difficulty.def(id)["blurb"]) + ("  Story and Normal can be swapped later; Hardcore can't." if id != "hardcore" else "  Chosen for good.")
+	_diff_blurb.add_theme_color_override("font_color", UiKit.BAD if id == "hardcore" else UiKit.MUTED)
 
 
 func _cycle_look(which: String, dir: int) -> void:
@@ -244,15 +288,22 @@ func _slot_row(s: int, c: CharacterData) -> Control:
 	fig.position = Vector2(27, 68)
 	fig.scale = Vector2(0.55, 0.55)
 	stage.add_child(fig)
-	info.add_child(UiKit.label(c.char_name, 18, UiKit.TEXT))
+	var fallen := c.is_fallen()
+	if fallen:
+		fig.modulate = Color(0.45, 0.42, 0.4, 0.8)
+		p.modulate = Color(1, 1, 1, 0.85)
+	info.add_child(UiKit.label(("† " if fallen else "") + c.char_name + ("  ☠ Hardcore" if c.difficulty == "hardcore" and not fallen else ""),
+		18, UiKit.MUTED if fallen else UiKit.TEXT))
 	info.add_child(UiKit.label(SaveSystem.describe(c), 13, UiKit.MUTED))
-	var play := UiKit.button("Play", func(): Game.continue_game(s), 90)
-	play.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	h.add_child(play)
+	if not fallen:
+		var play := UiKit.button("Play", func(): Game.continue_game(s), 90)
+		play.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(play)
 	var sure := _confirm_delete == s
-	var del := UiKit.button("Delete?" if sure else "Delete", _delete_slot.bind(s), 84)
+	var del_text := ("Lay to rest" if fallen else "Delete")
+	var del := UiKit.button(del_text + "?" if sure else del_text, _delete_slot.bind(s), 110 if fallen else 84)
 	del.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	del.tooltip_text = "Press again to delete %s for good." % c.char_name if sure else "Delete this character (asks first)."
+	del.tooltip_text = "Press again to delete %s for good." % c.char_name if sure else ("Free this slot for a new hero (asks first)." if fallen else "Delete this character (asks first).")
 	if sure:
 		del.add_theme_color_override("font_color", UiKit.BAD)
 		del.add_theme_color_override("font_hover_color", UiKit.BAD)
@@ -286,4 +337,4 @@ func _show_new_game(slot: int = 0) -> void:
 
 func _start() -> void:
 	var n := _name_edit.text.strip_edges()
-	Game.new_game(n if n != "" else "Hero", CharacterData.WANDERER, _look(), _german, _new_slot)
+	Game.new_game(n if n != "" else "Hero", CharacterData.WANDERER, _look(), _german, _new_slot, _difficulty)

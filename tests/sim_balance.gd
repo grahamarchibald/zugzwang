@@ -1,7 +1,7 @@
 extends SceneTree
 ## Balance simulator: every class vs every story battle, at the battle's level.
 ##   godot --headless --path . -s res://tests/sim_balance.gd
-## Env: SIM_RUNS (default 200), SIM_GEAR=start|drops (default both), SIM_ONLY=enemy_id,enemy_id (subset),
+## Env: SIM_RUNS (default 200), SIM_DIFFICULTY=story|normal|hardcore (default: raw enemy numbers), SIM_GEAR=start|drops (default both), SIM_ONLY=enemy_id,enemy_id (subset),
 ##   SIM_CLASSES=wanderer,warrior (default warrior,paladin,mage),
 ##   SIM_SPECS=all (or frost,donar,...: one column per specialisation, from The Second Piece on), SIM_PICK=0|1|2 (row option)
 ##
@@ -111,6 +111,13 @@ func _run(c: CharacterData, enemy_id: String, enemy_level: int, runs: int) -> St
 	for r in runs:
 		var p := c.to_fighter()
 		var e := Fighter.from_enemy(db.get_enemy(enemy_id), 1, "e1", enemy_level)
+		if OS.get_environment("SIM_DIFFICULTY") != "":
+			Difficulty.apply(e, OS.get_environment("SIM_DIFFICULTY"))
+			if OS.get_environment("SIM_HP") != "":   # tuning: try other numbers without editing Difficulty
+				e.max_hp = roundi(e.max_hp / float(Difficulty.def(OS.get_environment("SIM_DIFFICULTY"))["hp"]) * float(OS.get_environment("SIM_HP")))
+				e.hp = e.max_hp
+			if OS.get_environment("SIM_DMG") != "":
+				e.mods["difficulty_damage_pct"] = float(OS.get_environment("SIM_DMG")) - 1.0
 		var eng := BattleEngine.new([p, e], 1000 + r)
 		eng.start()
 		var guard := 0

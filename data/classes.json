@@ -83,7 +83,7 @@
       "salt": 9
     },
     "growth": {
-      "hp": 16.4,
+      "hp": 15.2,
       "iron": 1.8,
       "tide": 0.8,
       "flame": 0.5,
@@ -150,14 +150,14 @@
     "description": "A scholar of fire, frost and arcane power. Devastating spells and crowd control, but fragile: manage your Mana and never let the enemy get comfortable.",
     "color": "#5a7fd6",
     "base": {
-      "hp": 72,
+      "hp": 82,
       "iron": 3,
       "tide": 7,
       "flame": 13,
       "salt": 8
     },
     "growth": {
-      "hp": 9.6,
+      "hp": 11.2,
       "iron": 0.3,
       "tide": 0.8,
       "flame": 2.4,

@@ -21,7 +21,9 @@ Chosen after a look over the whole game (0.22):
 | S (alongside) ✅ | **Music and ambience**: a generated loop per area, battle and boss, plus surf and gulls | **Built in 0.23** |
 | A ✅ | **Shop and loot**: smith and market in Mühlbach (German prices and haggling), rares with bonus stats, a few effect epics | **Built in 0.24** |
 | A ✅ | **Playtest fixes**: German voice, Rast (heal by vocabulary), Defend/Riposte and free defensives, abilities moved into themed talent trees, map that shows what you know, a loot window | **Built in 0.25** |
-| A | **Difficulty**: Story / Normal / Hard, smarter enemy AI, tune Normal to about 75–90% wins | Fights win about 100% of the time in the simulation |
+| A ✅ | **Difficulty**: Story / Normal / Hardcore, smarter enemy AI, Normal tuned toward 75–90% wins on bosses | **Built in 0.28** (Paladin still wins every simulated fight: needs its own pass) |
+| A ✅ | **Playtest mode** (F9 on the title screen): any class, level, spec, gear and talents; an arena against any enemy | **Built in 0.28** |
+| A | **Duel Hall** in the first city (Chapter 2, level 10+): design below, waiting for a yes | |
 
 ## Gameplay plan: WoW meets EpicDuel
 The aim is combat that feels like WoW (class fantasy, procs, telegraphed boss mechanics, loot chase) inside EpicDuel's
@@ -74,6 +76,72 @@ badges, round banner and whose turn, two rows of square actions, Momentum bar al
 Other paths considered: *content first* (Chapter 2 and more zones now; faster to "more game" but every fight stays shallow and
 later combat changes mean rebalancing more content) and *co-op first* (most WoW-like, but the biggest UI change, and more fun
 once classes have procs, defensives and specs).
+
+---
+
+## The Duel Hall (design, not built yet)
+
+### Where and when
+Chapter 1 has **no city**: Mühlbach is a harbour town, and the chapter ends at the level cap of 10. The first real city
+comes at the start of **Chapter 2 (levels 10–15)**, so the Duel Hall opens when you arrive there, at about **level 10**.
+Working name for the city: **Eisenfurt** (a river-ford city of guilds and bridges; name open to change). Two small hooks
+in Chapter 1 point at it without opening it early:
+- a duelling poster in the Tatzelwurm inn ("The Hall at Eisenfurt seeks challengers"), from about level 7;
+- after Two-Knife Jörg (level 4–5), he mutters that he once "made Springer at Eisenfurt" before he turned bandit.
+
+### What it is
+A ladder of **NPC duellists who fight like players**: each one is a real hero build (class, specialisation, talents,
+gear) made with the same code as the playtest heroes (`Playtest.build`) and played by the AutoPilot with a personality
+(aggressive, turtle, burst, control). It is the EpicDuel PvP fantasy, kept PvE, and the place where class-vs-class
+counterplay (interrupts, walls, wind-ups) matters most.
+
+**Ranks named after chess pieces**, to match *Zugzwang* and teach the German: **Bauer** (pawn) → **Springer** (knight) →
+**Läufer** (bishop) → **Turm** (rook) → **Dame** (queen) → **Großmeister** (grandmaster, the hall's champion). Each rank
+has 3 duellists and a rank-holder; beat the rank-holder to move up and earn the title ("Springer of Eisenfurt" under your
+name). About 20 named duellists in all, a mix of the three classes and nine specs, each with a line of German
+trash talk for the reader (*Du bist am Zug!* "Your move!").
+
+**Rules of the ring:** you start every bout at full health and mana; one potion; no XP or credits lost on a defeat;
+**nobody dies**, so Hardcore permadeath does not apply in the hall (duels end at a yield). Duellists level with you
+within their rank, so the ladder stays a test.
+
+### Things to do there
+1. **The ladder** (above): the main thread, about 20 bouts.
+2. **The rival**: one duellist of another class who turns up at every rank, remembers your last bout, and has a small
+   story of their own (a Chapter 2 side plot).
+3. **Weekly modifier** (changes every Monday by the real date): e.g. *Brandwoche* (fire damage +25%), *Eisenwoche* (no
+   potions), *Stille* (interrupts cost nothing), *Blutmond* (every hit heals the attacker a little). Bouts in a
+   modifier week pay a bonus.
+4. **Class trials**: one set-piece bout per specialisation that teaches it (a Shield-Wall Warrior must survive five
+   telegraphed hammer blows; a Frost Mage must keep a fast enemy frozen). Reward: a cosmetic for that spec.
+5. **Practice ring**: fight any duellist you have beaten again, any time, at any level (a public version of the
+   playtest arena).
+
+### Rewards (no premium currency, ever)
+- **Marken** (duel tokens) for every bout won, more for first wins and modifier weeks. Earned only by playing.
+- The **hall quartermaster** sells for Marken: cosmetics (tabards, banners, weapon glows, a duellist's cloak), titles,
+  potions, and a few **side-grade** items with unusual bonus stats (not straight upgrades over dungeon and quest gear).
+- Titles from ranks and trials show on the character sheet and the title screen.
+
+### What it needs in the engine
+- An NPC hero type in `data/duellists.json`: name, class, spec, level offset, talent picks, gear, personality, German
+  lines. Built with `Playtest.build`, fought with `Fighter` from `CharacterData.to_fighter`.
+- AutoPilot personalities (weights on damage, defence and healing; when to use the finisher).
+- Hall state on the character: rank, beaten duellists, rival progress, Marken, titles; weekly modifier from the date.
+- A hall screen in the city: ladder board, quartermaster, practice ring. Duel backdrop: an indoor ring.
+
+### Build order (once Chapter 2's city exists)
+1. City stub (one or two screens) + the hall screen + ladder of 6 ranks + Marken + titles.
+2. Rival, weekly modifiers, class trials.
+3. Quartermaster cosmetics (needs the cosmetic layer on the paper doll).
+
+Open questions: chess ranks OK? Should the hall open early, at level 8–9, as a Chapter 1 epilogue instead of waiting for
+Chapter 2?
+
+### Difficulty and revival (notes)
+Difficulty was built in 0.28 (see [DESIGN.md](DESIGN.md) §8). **Revival is not built.** Hooks for later chapters: a
+rare revival ability or item (one use, then gone), and a story NPC before a brutal boss who can bring a fallen
+Hardcore hero back **once** (stored on the character so it can never be used twice).
 
 ---
 

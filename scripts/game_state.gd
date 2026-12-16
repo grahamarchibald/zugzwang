@@ -26,6 +26,13 @@ var rng := RandomNumberGenerator.new()
 var persist := true
 ## Which save slot (1..SaveSystem.SLOTS) the current character lives in.
 var slot := 1
+## Playtest mode (F9 on the title screen): the hero is a test build saved in Playtest.SAVE_PATH, never in a slot.
+var playtest := false
+## The current battle was started from the playtest arena: afterwards go back to the playtest screen with a report.
+var arena := false
+var arena_report: Dictionary = {}
+## Set when returning from the arena so the title screen opens the playtest screen again.
+var open_playtest := false
 
 
 func _ready() -> void:
@@ -51,15 +58,18 @@ func toggle_fullscreen() -> void:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 
-func new_game(p_name: String, class_id: String = CharacterData.WANDERER, look: Dictionary = {}, german: Dictionary = {}, p_slot: int = 0) -> void:
+func new_game(p_name: String, class_id: String = CharacterData.WANDERER, look: Dictionary = {}, german: Dictionary = {}, p_slot: int = 0, p_difficulty: String = Difficulty.DEFAULT) -> void:
 	if p_slot > 0:
 		slot = p_slot
+	playtest = false
+	arena = false
 	defeated_roamers.clear()
 	character = CharacterData.create(p_name, class_id)
 	for k in look.keys():
 		character.appearance[k] = look[k]
 	for k in german.keys():
 		character.german[k] = int(german[k])
+	character.difficulty = p_difficulty
 	save()
 	arrived = true
 	goto_world()
@@ -68,8 +78,10 @@ func new_game(p_name: String, class_id: String = CharacterData.WANDERER, look: D
 func continue_game(p_slot: int = 0) -> bool:
 	if p_slot > 0:
 		slot = p_slot
+	playtest = false
+	arena = false
 	character = SaveSystem.load_character(SaveSystem.slot_path(slot))
-	if character == null:
+	if character == null or character.is_fallen():
 		return false
 	defeated_roamers.clear()
 	arrived = true
@@ -79,7 +91,7 @@ func continue_game(p_slot: int = 0) -> bool:
 
 func save() -> void:
 	if character != null and persist:
-		SaveSystem.save(character, SaveSystem.slot_path(slot))
+		SaveSystem.save(character, Playtest.SAVE_PATH if playtest else SaveSystem.slot_path(slot))
 
 
 func start_battle(enemy_id: String, level: int = 0, quest_id: String = "", scene: String = "", roamer: String = "") -> void:
@@ -100,8 +112,12 @@ func retry_battle() -> void:
 
 ## Called by the battle scene when the fight ends. Returns the result summary.
 ## Winning a story battle advances that quest; result["story"] is then true. Health and mana carry over.
-func finish_battle(won: bool, player_fighter: Fighter) -> Dictionary:
+func finish_battle(won: bool, player_fighter: Fighter, fled: bool = false) -> Dictionary:
 	var result := character.apply_battle_result(current_enemy_id, won, player_fighter, rng, current_enemy_level)
+	if not won and not fled and Difficulty.permadeath(character.difficulty):
+		var def := GameDB.get_db().get_enemy(current_enemy_id)
+		character.fall(String(def.get("name", current_enemy_id)), current_enemy_level if current_enemy_level > 0 else int(def.get("level", 1)))
+		result["fallen"] = true
 	character.keep_after_battle(player_fighter, won)
 	if won and current_quest_id != "":
 		var step := character.current_step(current_quest_id)
@@ -138,6 +154,39 @@ func travel(map_id: String, arrive: Array = []) -> void:
 	arrived = true
 	save()
 	goto_world()
+
+
+## Playtest: explore the world with a test hero (saved apart from the three slots).
+func start_playtest(c: CharacterData) -> void:
+	character = c
+	playtest = true
+	arena = false
+	defeated_roamers.clear()
+	save()
+	arrived = true
+	goto_world()
+
+
+## Playtest arena: one real fight against any enemy, then back to the playtest screen with a report.
+func start_arena(c: CharacterData, enemy_id: String, level: int) -> void:
+	character = c
+	playtest = true
+	arena = true
+	arena_report = {}
+	c.hp_frac = 1.0
+	c.mana_frac = 1.0
+	start_battle(enemy_id, level, "", "mb_road")
+
+
+## Back from the arena (or the playtest world) to the playtest screen. A playtest hero never stays fallen.
+func back_to_playtest() -> void:
+	if character != null:
+		character.fallen = {}
+		character.restore()
+		save()
+	arena = false
+	open_playtest = true
+	goto_menu()
 
 
 func goto_menu() -> void:

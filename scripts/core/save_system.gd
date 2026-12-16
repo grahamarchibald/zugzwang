@@ -83,13 +83,16 @@ static func first_empty_slot() -> int:
 	return 0
 
 
-## The slot saved most recently (the one Continue opens), or 0 when there are none.
+## The slot saved most recently (the one Continue opens), or 0 when there are none. Fallen heroes are skipped.
 static func last_played_slot() -> int:
 	var best := 0
 	var best_time := -1
 	for s in range(1, SLOTS + 1):
 		var p := slot_path(s)
 		if has_save(p):
+			var c := load_character(p)
+			if c == null or c.is_fallen():
+				continue
 			var t := FileAccess.get_modified_time(p)
 			if t > best_time:
 				best_time = t
@@ -97,10 +100,15 @@ static func last_played_slot() -> int:
 	return best
 
 
-## One line about a saved character for the title screen: "Level 6 Warrior (Hunter) · Mühlbach Quay".
+## One line about a saved character for the title screen: "Level 6 Warrior (Hunter) · Mühlbach Quay · Normal",
+## or for a fallen Hardcore hero "Fell at level 4 to "Two-Knife" Jörg · Eichwald Path · 2026-12-16".
 static func describe(c: CharacterData) -> String:
+	if c.is_fallen():
+		var f := c.fallen
+		return "Fell at level %d to %s%s · %s" % [int(f.get("level", c.level)), String(f.get("enemy", "?")),
+			(" · " + String(f["place"])) if String(f.get("place", "")) != "" else "", String(f.get("date", ""))]
 	var cls := String(c.class_def().get("name", "Wanderer"))
 	if c.spec_id != "":
 		cls += " (%s)" % String(c.spec_def().get("name", ""))
 	var where := String(GameDB.get_db().get_map(c.map_id).get("name", ""))
-	return "Level %d %s%s" % [c.level, cls, (" · " + where) if where != "" else ""]
+	return "Level %d %s%s · %s" % [c.level, cls, (" · " + where) if where != "" else "", Difficulty.display_name(c.difficulty)]

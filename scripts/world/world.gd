@@ -27,6 +27,7 @@ var _tags_node: Node2D
 var _actors: Array = []          # NPCs and story spots
 var _foes: Dictionary = {}       # "screen#i" -> ScreenActor (roaming foes on this screen)
 var _ui: CanvasLayer
+var _tools: Control
 var _fade: ColorRect
 var _busy := false
 ## What to do on arriving at the walk goal: {"kind": "actor"|"door"|"edge", ...} or {}.
@@ -332,6 +333,11 @@ func _unhandled_input(event: InputEvent) -> void:
 					_toggle_map()
 					get_viewport().set_input_as_handled()
 				return
+			KEY_F9:
+				if Game.playtest and (_tools != null or not _busy):
+					_toggle_tools()
+					get_viewport().set_input_as_handled()
+				return
 			KEY_R:
 				if not _busy:
 					open_rast()
@@ -555,7 +561,7 @@ func _build_ui() -> void:
 	hud_layer.layer = 5
 	add_child(hud_layer)
 	hud = WorldHud.new()
-	hud.screen_name = Deutsch.weave(c, String(map.get("name", "")), false) + "  ·  " + _place_sub()
+	hud.screen_name = ("PLAYTEST  ·  " if Game.playtest else "") + Deutsch.weave(c, String(map.get("name", "")), false) + "  ·  " + _place_sub()
 	hud_layer.add_child(hud)
 	hud.journal_pressed.connect(_hud_button.bind("journal"))
 	hud.character_pressed.connect(_hud_button.bind("character"))
@@ -707,9 +713,83 @@ func _toggle_menu() -> void:
 	v.add_child(UiKit.button("Resume", _toggle_menu, 260))
 	v.add_child(UiKit.button("Journal", func(): _toggle_menu(); _toggle_journal(), 260))
 	v.add_child(UiKit.button("Save & Main Menu", _save_and_quit, 260))
+	if c.difficulty == "hardcore":
+		v.add_child(UiKit.label("Difficulty: Hardcore (death is permanent)", 14, UiKit.BAD))
+	else:
+		var other := "story" if c.difficulty == "normal" else "normal"
+		var db := UiKit.button("Difficulty: %s  ·  switch to %s" % [Difficulty.display_name(c.difficulty), Difficulty.display_name(other)], func():
+			c.difficulty = other
+			Game.save()
+			_toggle_menu()
+			_toggle_menu(), 360)
+		db.tooltip_text = String(Difficulty.def(other)["blurb"])
+		v.add_child(db)
 	v.add_child(GermanSettings.new(c.german, func(): Game.save(); hud.refresh(); _build_exit_tags(), 14))
 	v.add_child(UiKit.wrap_label("Click to walk, talk and fight · walk off an edge or click a door to travel\n"
 		+ "WASD / arrows walk · E talk · T character · J journal · M map", 13))
+
+
+## Playtest tools (F9 in a playtest world): heal, credits, level up or down, travel anywhere, back to the playtest screen.
+func _toggle_tools() -> void:
+	if _tools != null:
+		_tools.queue_free()
+		_tools = null
+		_busy = false
+		return
+	_busy = true
+	player.goal = null
+	_tools = PanelContainer.new()
+	_tools.theme = UiKit.make_theme()
+	_tools.add_theme_stylebox_override("panel", UiKit._parchment(14))
+	_tools.position = Vector2(20, 20)
+	_ui.add_child(_tools)
+	var v := UiKit.vbox(6)
+	_tools.add_child(v)
+	v.add_child(UiKit.label("Playtest tools", 20, UiKit.ACCENT))
+	v.add_child(UiKit.label("Level %d %s · %s" % [c.level, c.class_def()["name"], Difficulty.display_name(c.difficulty)], 14, UiKit.MUTED))
+	var row := UiKit.hbox(6)
+	v.add_child(row)
+	row.add_child(UiKit.button("Heal", func():
+		c.restore()
+		hud.refresh_vitals()
+		hud.toast("Healed."), 90))
+	row.add_child(UiKit.button("+500 credits", func():
+		c.credits += 500
+		hud.refresh(), 130))
+	row.add_child(UiKit.button("Level −1", func(): _tool_level(-1), 100))
+	row.add_child(UiKit.button("Level +1", func(): _tool_level(1), 100))
+	v.add_child(UiKit.label("Travel to", 15))
+	var grid := GridContainer.new()
+	grid.columns = 3
+	v.add_child(grid)
+	for mid: String in GameDB.get_db().maps:
+		var mname := String(GameDB.get_db().get_map(mid).get("name", mid))
+		grid.add_child(UiKit.button(mname, func():
+			_toggle_tools()
+			_busy = true
+			Game.travel(mid), 200))
+	v.add_child(UiKit.button("Back to the playtest screen", func():
+		_busy = true
+		Game.back_to_playtest(), 300))
+	v.add_child(UiKit.label("F9 closes", 12, UiKit.MUTED))
+
+
+## Playtest: moves the hero a level up or down, then spends stats and talents again the automatic way.
+func _tool_level(d: int) -> void:
+	var lvl := clampi(c.level + d, CharacterData.SPEC_LEVEL if c.spec_id != "" else 1, CharacterData.MAX_LEVEL)
+	if lvl == c.level:
+		return
+	c.level = lvl
+	c.xp = 0
+	c.reset_stats()
+	c.auto_allocate()
+	c.reset_talents()
+	AutoPilot.spend_talents(c)
+	c.restore()
+	Game.save()
+	hud.refresh()
+	_toggle_tools()
+	_toggle_tools()
 
 
 func _save_and_quit() -> void:

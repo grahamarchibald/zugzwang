@@ -275,3 +275,21 @@ Six changes from playtesting.
   files are left where they were).
 
 <img src="devnotes/27_title.jpg" width="480">
+
+## 0.28 · Difficulty and playtest mode
+- **Three difficulties**, picked when you make a hero. **Story**: enemies have 20% less health, hit 25% softer and now
+  and then waste a turn. **Normal**: tougher (+10% health, +50% damage), and enemies play smart: they finish you when
+  they can, wait out Shield Wall or Ice Block instead of hitting into it, and wind up big moves when your interrupt is
+  on cooldown. **Hardcore**: Normal, but death is permanent. Lose once and the hero's slot becomes a memorial on the
+  title screen († name, "Fell at level 8 to the Dire Bear", *Lay to rest*). Fleeing still saves you. Story and Normal
+  can be switched in the pause menu. Existing heroes are on Normal, which is **harder than before**: switch to Story
+  in the pause menu if it's too much.
+- **Balance:** Mage is sturdier (more health per level), Flash of Light heals less and has a 2-turn cooldown, Mending
+  Light heals a little less, Paladin gains a little less health per level.
+- **Playtest mode (F9 on the title screen):** a tester's bench. Build any class at level 1–10 with a specialisation,
+  gear and talents; explore with it (F9 again in the world: heal, credits, level up or down, travel anywhere), or fight
+  any enemy at any level in the arena and read a report afterwards: rounds, health left, potions, damage by ability.
+  *Sim ×20* runs twenty automatic fights for a win rate. Your three characters are never touched.
+- **Duel Hall** designed (see ROADMAP): it opens in the first city, at the start of Chapter 2 (level 10+).
+
+<img src="devnotes/28_difficulty.jpg" width="360"> <img src="devnotes/28_fallen.jpg" width="360"> <img src="devnotes/28_playtest.jpg" width="360">

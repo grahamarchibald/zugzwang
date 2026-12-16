@@ -259,6 +259,32 @@ plays every enemy against every class to check that intents are honest.
 **Feel.** Every battle event has a sound (`scripts/ui/sfx.gd` plays `assets/sfx/*.wav`, made from scratch by
 `tools/make_sounds.py`). Crits shake the screen and add a short hit-stop; big hits, interrupts and boss phases shake it too.
 
+**Difficulty** (0.28, `scripts/core/difficulty.gd`), chosen when you make a hero and shown on the title screen:
+| | Enemy health | Enemy damage | AI | Death |
+|---|---|---|---|---|
+| **Story** | ×0.8 | ×0.75 | plain rules; 30% of turns a random move | lose and Retry |
+| **Normal** (default; old saves) | ×1.1 | ×1.5 | smart | lose and Retry |
+| **Hardcore** | ×1.1 | ×1.5 | smart | **permanent** |
+
+The *smart* AI (`EnemyAI.smart_choice`, before the rule list): takes a kill when one of its moves would finish you;
+waits out a wall (immunity, a 35%+ damage cut, or a shield worth 15% of your health) with a move that deals no damage
+instead of hitting into it; and starts a wind-up more often when your interrupt is on cooldown. Story and Normal can
+be switched in the pause menu; Hardcore cannot. **Hardcore:** a lost fight ends the hero (`CharacterData.fallen`: who,
+where, when, at what level). Fleeing is not a death. The slot stays on the title screen as a memorial (greyed, †, *Lay to
+rest* to delete), and Continue skips it. No revival yet (see ROADMAP).
+
+Balance sim on Normal (20 runs per fight, drop gear): Warrior and Mage win 95–100% of ordinary fights and 60–90% of the
+bosses (Dire Bear, Stone Golem, Grave Warden); Paladin still wins all of them with about half its health left, and needs
+its own pass. On Story every class wins every fight.
+
+**Playtest mode** (F9 on the title screen; for testing, not the story; `scripts/core/playtest.gd`,
+`scripts/ui/playtest_panel.gd`): build a hero of any class, level 1–10, specialisation, gear (starting clothes, the
+story's gear for that level, or the best in the shops), talents (spent automatically or left to you) and difficulty.
+**Explore** with it (F9 in the world: heal, +500 credits, level ±1, travel to any screen, back), or fight any enemy at
+any level in the **arena**: *Fight* is one real battle, then a report (result, rounds, health left, potions, damage by
+ability); *Sim ×20* plays twenty fights with the AutoPilot. The test hero is saved in `playtest.json`, never in a
+character slot, and never stays fallen.
+
 ## 9. Progression and economy
 - XP to next level = `60 × L + 20 × L²`. XP from enemies far below your level is reduced, down to a minimum of 25%.
 - **Each level:** +3 stat points (free respec), +1 talent point (new abilities come from the tree), class growth.

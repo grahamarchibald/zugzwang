@@ -479,6 +479,7 @@ func _raw_damage(src: Fighter, eff: Dictionary, skill: Dictionary, ctx: Dictiona
 	if stat_name != "":
 		raw += src.get_stat(stat_name) * float(eff.get("scale", 0))
 	var mult := 1.0 + src.mod("skill_damage_pct", skill.get("id", "")) + src.mod("damage_kind_pct", eff.get("kind", "physical"))
+	mult += src.mod("difficulty_damage_pct")
 	for s in src.statuses_of_kind("damage_dealt_mod"):
 		mult += float(db.get_status(s["id"]).get("pct", 0.0))
 	# Spec masteries: Frenzy (more damage as you are hurt), First Strike (the opening turn), Shatter (frozen targets).
