@@ -24,6 +24,8 @@ var current_scene: String = ""
 var rng := RandomNumberGenerator.new()
 ## Tests set this to false so they never touch the real save file.
 var persist := true
+## Which save slot (1..SaveSystem.SLOTS) the current character lives in.
+var slot := 1
 
 
 func _ready() -> void:
@@ -48,7 +50,10 @@ func toggle_fullscreen() -> void:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 
-func new_game(p_name: String, class_id: String = CharacterData.WANDERER, look: Dictionary = {}, german: Dictionary = {}) -> void:
+func new_game(p_name: String, class_id: String = CharacterData.WANDERER, look: Dictionary = {}, german: Dictionary = {}, p_slot: int = 0) -> void:
+	if p_slot > 0:
+		slot = p_slot
+	defeated_roamers.clear()
 	character = CharacterData.create(p_name, class_id)
 	for k in look.keys():
 		character.appearance[k] = look[k]
@@ -59,8 +64,10 @@ func new_game(p_name: String, class_id: String = CharacterData.WANDERER, look: D
 	goto_world()
 
 
-func continue_game() -> bool:
-	character = SaveSystem.load_character()
+func continue_game(p_slot: int = 0) -> bool:
+	if p_slot > 0:
+		slot = p_slot
+	character = SaveSystem.load_character(SaveSystem.slot_path(slot))
 	if character == null:
 		return false
 	defeated_roamers.clear()
@@ -71,7 +78,7 @@ func continue_game() -> bool:
 
 func save() -> void:
 	if character != null and persist:
-		SaveSystem.save(character)
+		SaveSystem.save(character, SaveSystem.slot_path(slot))
 
 
 func start_battle(enemy_id: String, level: int = 0, quest_id: String = "", scene: String = "", roamer: String = "") -> void:

@@ -375,3 +375,32 @@ func test_rast_heals_by_right_answers() -> void:
 	check(is_equal_approx(c.mana_frac, 0.15), "and mana")
 	c.rest_by(5.0)
 	check(c.is_rested(), "capped at full")
+
+
+func test_three_save_slots() -> void:
+	var real := SaveSystem.slot_dir
+	SaveSystem.slot_dir = "user://test_slots"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SaveSystem.slot_dir))
+	for s in range(1, SaveSystem.SLOTS + 1):
+		SaveSystem.delete_save(SaveSystem.slot_path(s))
+	check_eq(SaveSystem.characters().size(), 0, "no characters yet")
+	check_eq(SaveSystem.first_empty_slot(), 1, "the first slot is free")
+	check_eq(SaveSystem.last_played_slot(), 0, "nothing to continue")
+	var names := ["Ana", "Bo", "Cyd"]
+	for i in 3:
+		var c := CharacterData.create(names[i], ["warrior", "paladin", "mage"][i])
+		c.level = i + 2
+		check(SaveSystem.save(c, SaveSystem.slot_path(i + 1)), "save slot %d" % (i + 1))
+	var chars := SaveSystem.characters()
+	check_eq(chars.size(), 3, "three characters side by side")
+	check_eq((chars[2] as CharacterData).char_name, "Bo", "each slot keeps its own hero")
+	check_eq(SaveSystem.first_empty_slot(), 0, "all slots full")
+	check(SaveSystem.describe(chars[3]).begins_with("Level 4 Mage"), "a line for the title screen: " + SaveSystem.describe(chars[3]))
+	SaveSystem.delete_save(SaveSystem.slot_path(2))
+	check_eq(SaveSystem.first_empty_slot(), 2, "deleting frees that slot")
+	check_eq(SaveSystem.characters().size(), 2, "the others stay")
+	check(SaveSystem.load_character(SaveSystem.slot_path(3)).char_name == "Cyd", "slot 3 untouched")
+	for s in range(1, SaveSystem.SLOTS + 1):
+		SaveSystem.delete_save(SaveSystem.slot_path(s))
+	SaveSystem.slot_dir = real
+	check_eq(SaveSystem.slot_path(1), SaveSystem.SAVE_PATH, "slot 1 is the old single save, so it carries over")

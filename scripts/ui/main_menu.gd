@@ -1,5 +1,6 @@
 extends Control
-## Title screen: Continue / New Game (name and looks; the class is chosen in the story) / Quit.
+## Title screen: Continue (the character played last), the character list (up to SaveSystem.SLOTS heroes, each with
+## Play and Delete), New Game (name and looks, into an empty slot; the class is chosen in the story), Sound, Quit.
 
 var _name_edit: LineEdit
 var _menu_box: VBoxContainer
@@ -8,6 +9,14 @@ var _title_box: VBoxContainer
 var _menu_panel: PanelContainer
 var _new_panel: PanelContainer
 var _preview: ArtFigure
+var _slots_box: VBoxContainer
+var _continue_btn: Button
+var _new_btn: Button
+var _slot_label: Label
+## The slot a new character will be saved in.
+var _new_slot := 1
+## The slot whose Delete was pressed once (press again to confirm), or 0.
+var _confirm_delete := 0
 const SKINS := ["#f1d2b6", "#e8c39e", "#d9b08c", "#c99872", "#9a6a46", "#7a5236", "#5a3a26"]
 const HAIRS := ["#2a1d14", "#5a3a22", "#7a4a2a", "#a0622c", "#c0803a", "#d8b468", "#ecd9a0", "#8a2a1e", "#9a9a9a", "#e8e4dc"]
 const BUILDS := [["m", "Masculine"], ["f", "Feminine"]]
@@ -53,18 +62,23 @@ func _ready() -> void:
 	_menu_box = UiKit.vbox(10)
 	_menu_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	_menu_panel.add_child(_menu_box)
-	if SaveSystem.has_save():
-		var existing := SaveSystem.load_character()
-		var label_text := "Continue"
-		if existing != null:
-			label_text = "Continue — %s, Lv %d %s" % [existing.char_name, existing.level, existing.class_def().get("name", "")]
-		_menu_box.add_child(UiKit.button(label_text, func(): Game.continue_game(), 360))
-	_menu_box.add_child(UiKit.button("New Game", _show_new_game, 360))
+	_continue_btn = UiKit.button("Continue", func(): Game.continue_game(SaveSystem.last_played_slot()), 360)
+	_continue_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_menu_box.add_child(_continue_btn)
+	_slots_box = UiKit.vbox(6)
+	_menu_box.add_child(_slots_box)
+	_new_btn = UiKit.button("New Game", func(): _show_new_game(), 360)
+	_new_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_menu_box.add_child(_new_btn)
 	var sound := SoundSettings.new()
 	sound.visible = false
 	_menu_box.add_child(UiKit.button("Sound", func(): sound.visible = not sound.visible, 360))
 	_menu_box.add_child(sound)
 	_menu_box.add_child(UiKit.button("Quit", func(): get_tree().quit(), 360))
+	for b in _menu_box.get_children():
+		if b is Button:
+			b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_refresh_slots()
 
 	_new_panel = UiKit.framed_panel(14)
 	root.add_child(_new_panel)
@@ -126,8 +140,8 @@ func _build_new_game(root: Control) -> void:
 	_name_edit.max_length = 18
 	_name_edit.custom_minimum_size.x = 260
 	row.add_child(_name_edit)
-	if SaveSystem.has_save():
-		row.add_child(UiKit.label("Starting a new game replaces your save.", 13, UiKit.WARN))
+	_slot_label = UiKit.label("", 14, UiKit.MUTED)
+	row.add_child(_slot_label)
 	row.add_child(UiKit.spacer())
 	row.add_child(UiKit.button("Back", _show_menu, 140))
 	row.add_child(UiKit.button("Begin adventure", _start, 220))
@@ -184,7 +198,86 @@ func _show_menu() -> void:
 	_title_box.visible = true
 
 
-func _show_new_game() -> void:
+## The character list: one row per slot, a saved hero (portrait, name, level, class, where they are; Play, Delete) or
+## an empty slot (New character). Continue and New Game follow what is there.
+func _refresh_slots() -> void:
+	for ch in _slots_box.get_children():
+		ch.queue_free()
+	var chars := SaveSystem.characters()
+	var last := SaveSystem.last_played_slot()
+	_continue_btn.visible = last > 0
+	if last > 0:
+		var lc: CharacterData = chars[last]
+		_continue_btn.text = "Continue — %s, Lv %d" % [lc.char_name, lc.level]
+	var free := SaveSystem.first_empty_slot()
+	_new_btn.disabled = free == 0
+	_new_btn.text = "New Game" if free != 0 else "New Game (all %d slots full)" % SaveSystem.SLOTS
+	_new_btn.tooltip_text = "" if free != 0 else "Delete a character to make room."
+	var head := UiKit.label("Characters  %d / %d" % [chars.size(), SaveSystem.SLOTS], 15, UiKit.MUTED)
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_slots_box.add_child(head)
+	for s in range(1, SaveSystem.SLOTS + 1):
+		_slots_box.add_child(_slot_row(s, chars.get(s, null)))
+
+
+func _slot_row(s: int, c: CharacterData) -> Control:
+	var p := UiKit.panel(UiKit.PANEL_LIGHT, 6)
+	p.custom_minimum_size = Vector2(520, 0)
+	var h := UiKit.hbox(10)
+	p.add_child(h)
+	var stage := Control.new()
+	stage.custom_minimum_size = Vector2(54, 70)
+	stage.clip_contents = true
+	h.add_child(stage)
+	var info := UiKit.vbox(1)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_child(info)
+	if c == null:
+		info.add_child(UiKit.label("Empty slot", 17, UiKit.MUTED))
+		info.add_child(UiKit.label("Slot %d" % s, 12, UiKit.MUTED))
+		var nb := UiKit.button("New character", _show_new_game.bind(s), 150)
+		nb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(nb)
+		return p
+	var fig := ArtFigure.humanoid(c.doll_appearance())
+	fig.position = Vector2(27, 68)
+	fig.scale = Vector2(0.55, 0.55)
+	stage.add_child(fig)
+	info.add_child(UiKit.label(c.char_name, 18, UiKit.TEXT))
+	info.add_child(UiKit.label(SaveSystem.describe(c), 13, UiKit.MUTED))
+	var play := UiKit.button("Play", func(): Game.continue_game(s), 90)
+	play.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(play)
+	var sure := _confirm_delete == s
+	var del := UiKit.button("Delete?" if sure else "Delete", _delete_slot.bind(s), 84)
+	del.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	del.tooltip_text = "Press again to delete %s for good." % c.char_name if sure else "Delete this character (asks first)."
+	if sure:
+		del.add_theme_color_override("font_color", UiKit.BAD)
+		del.add_theme_color_override("font_hover_color", UiKit.BAD)
+	h.add_child(del)
+	return p
+
+
+## First press asks, second press deletes.
+func _delete_slot(s: int) -> void:
+	if _confirm_delete != s:
+		_confirm_delete = s
+	else:
+		SaveSystem.delete_save(SaveSystem.slot_path(s))
+		_confirm_delete = 0
+	_refresh_slots()
+
+
+func _show_new_game(slot: int = 0) -> void:
+	if slot <= 0:
+		slot = SaveSystem.first_empty_slot()
+	if slot <= 0:
+		return
+	_new_slot = slot
+	_confirm_delete = 0
+	_slot_label.text = "Saved in slot %d of %d" % [slot, SaveSystem.SLOTS]
 	_menu_panel.visible = false
 	_title_box.visible = false
 	_new_panel.visible = true
@@ -193,4 +286,4 @@ func _show_new_game() -> void:
 
 func _start() -> void:
 	var n := _name_edit.text.strip_edges()
-	Game.new_game(n if n != "" else "Hero", CharacterData.WANDERER, _look(), _german)
+	Game.new_game(n if n != "" else "Hero", CharacterData.WANDERER, _look(), _german, _new_slot)

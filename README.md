@@ -69,7 +69,7 @@ Works on Apple Silicon and Intel Macs. It uses the GL Compatibility renderer, th
   interrupt it, or brace with your defensive cooldown or Defend. A button that **glows gold** has a proc: it is free or
   empowered for the next 2 turns.
 
-**Save file:** `~/Library/Application Support/Godot/app_userdata/Duel RPG/save_slot_1.json`
+**Save files:** up to three characters, `save_slot_1.json` to `save_slot_3.json` in `~/Library/Application Support/Godot/app_userdata/Duel RPG/` (slot 1 is the old single save, so it carries over)
 
 ### Build a standalone .app
 1. In Godot: **Editor → Manage Export Templates → Download and Install** (one time).

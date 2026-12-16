@@ -1,8 +1,16 @@
 class_name SaveSystem
 extends RefCounted
-## Single-slot JSON save in user:// (macOS: ~/Library/Application Support/Godot/app_userdata/Duel RPG/).
+## Up to SLOTS characters, one JSON file each in user:// (macOS: ~/Library/Application Support/Godot/app_userdata/
+## Duel RPG/). Slot 1 is the file the single-slot game used, so an old save shows up as the first character.
 
+const SLOTS := 3
 const SAVE_PATH := "user://save_slot_1.json"
+## Where the slot files live (tests point this elsewhere so they never touch real saves).
+static var slot_dir := "user://"
+
+
+static func slot_path(slot: int) -> String:
+	return slot_dir.path_join("save_slot_%d.json" % clampi(slot, 1, SLOTS))
 
 
 static func has_save(path: String = SAVE_PATH) -> bool:
@@ -34,3 +42,44 @@ static func load_character(path: String = SAVE_PATH) -> CharacterData:
 static func delete_save(path: String = SAVE_PATH) -> void:
 	if has_save(path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+## The slots in use, as {slot: character}.
+static func characters() -> Dictionary:
+	var out := {}
+	for s in range(1, SLOTS + 1):
+		var c := load_character(slot_path(s))
+		if c != null:
+			out[s] = c
+	return out
+
+
+## The first slot with no character, or 0 when all are taken.
+static func first_empty_slot() -> int:
+	for s in range(1, SLOTS + 1):
+		if not has_save(slot_path(s)):
+			return s
+	return 0
+
+
+## The slot saved most recently (the one Continue opens), or 0 when there are none.
+static func last_played_slot() -> int:
+	var best := 0
+	var best_time := -1
+	for s in range(1, SLOTS + 1):
+		var p := slot_path(s)
+		if has_save(p):
+			var t := FileAccess.get_modified_time(p)
+			if t > best_time:
+				best_time = t
+				best = s
+	return best
+
+
+## One line about a saved character for the title screen: "Level 6 Warrior (Hunter) · Mühlbach Quay".
+static func describe(c: CharacterData) -> String:
+	var cls := String(c.class_def().get("name", "Wanderer"))
+	if c.spec_id != "":
+		cls += " (%s)" % String(c.spec_def().get("name", ""))
+	var where := String(GameDB.get_db().get_map(c.map_id).get("name", ""))
+	return "Level %d %s%s" % [c.level, cls, (" · " + where) if where != "" else ""]

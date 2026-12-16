@@ -259,3 +259,11 @@ Six changes from playtesting.
   Equipment with how it compares (the Journal button gets a dot). Anything you leave is picked up when you Continue.
 
 <img src="devnotes/25_talents.jpg" width="360"> <img src="devnotes/25_journal_talents.jpg" width="360"> <img src="devnotes/25_map.jpg" width="360"> <img src="devnotes/25_rast.jpg" width="360"> <img src="devnotes/25_loot.jpg" width="360"> <img src="devnotes/25_voice.jpg" width="360">
+
+## 0.26 · Three characters
+- **Up to three heroes.** The title screen lists your characters, each with a small portrait, level, class (and
+  specialisation) and where they are, plus **Play** and **Delete** (press Delete twice to confirm). **Continue** opens the
+  one you played last, and **New Game** fills the first empty slot; when all three are taken, delete one to make room.
+  Your existing save is slot 1, so nothing is lost.
+
+<img src="devnotes/26_characters.jpg" width="480">
