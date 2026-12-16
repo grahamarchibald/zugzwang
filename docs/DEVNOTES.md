@@ -293,3 +293,31 @@ Six changes from playtesting.
 - **Duel Hall** designed (see ROADMAP): it opens in the first city, at the start of Chapter 2 (level 10+).
 
 <img src="devnotes/28_difficulty.jpg" width="360"> <img src="devnotes/28_fallen.jpg" width="360"> <img src="devnotes/28_playtest.jpg" width="360">
+
+## 0.29 · The Duel Hall of Eisenfurt
+- **Eisenfurt, the first city.** Finish *The Irrlicht* and the barge master on Mühlbach quay takes you upriver to
+  Eisenfurt: a river quay (Bargewoman Wilma, Sister Ottilie who heals, the Hall Crier) and the **Duel Hall**, a stone
+  hall with a chequered ring. Earlier hints: a travelling duellist at the Tatzelwurm inn puts Eisenfurt on your map,
+  and Two-Knife Jörg, if you take him alive, says he once made Springer there.
+- **A ladder of chess ranks.** Talk to Hall-Mistress Gerlinde. Everyone starts as a **Bauer** (pawn) and climbs to
+  **Springer**, **Läufer**, **Turm**, **Dame** and **Großmeister**: beat two of a rank's three challengers (skip the one who counters you), then its holder,
+  to be promoted. Your rank is your title ("Springer of Eisenfurt") on the HUD, the character sheet and the title
+  screen. 21 duellists are heroes like you, with a class, a specialisation, talents, gear and a fighting style
+  (aggressive, turtle, burst, control). They don't show their next move: they decide on their turn, as you do. Each
+  says a line of German before the bout (click the words). Großmeister Aurel studies you first and picks
+  a different build against each class.
+- **Falk Treidler, the rival**, is never your class and has one bout per rank, with a small story about his family's
+  barge.
+- **Rules of the ring:** full health, one potion from the hall, and nothing to lose: no XP, credits or health outside
+  the ring, and **nobody dies, even on Hardcore**. Lose and retry.
+- **This week's modifier** (changes every Monday): Brandwoche (every hit +20%), Eisenwoche (no potions), Stille Woche
+  (interrupts one turn sooner), Blutmond (lifesteal), Glückswoche (more crits), Flutwoche (more resource).
+- **Marken** for every win (more for holders, Falk, and the week's first win) buy potions and six **side-grades** from
+  Quartermaster Bertram, each with a minus as well as a plus and a rank to reach first, up to the Grandmaster's Mantle
+  (*Zugzwang*: you always act first). No premium currency. The **practice ring** rematches anyone you've beaten.
+- **Balance:** in the ring each class and specialisation gets a health, damage and healing adjustment so hero against
+  hero is fair (simulated until every spec wins about half its duels; Shieldwall and Hospitaller turtles would
+  otherwise never lose, Warriors never win). It only applies in the hall. Item cards now show minus stats too.
+- **Not yet:** class trials and hall cosmetics (see ROADMAP).
+
+<img src="devnotes/29_eisenfurt.jpg" width="360"> <img src="devnotes/29_hall.jpg" width="360"> <img src="devnotes/29_ladder.jpg" width="360"> <img src="devnotes/29_quartermaster.jpg" width="360"> <img src="devnotes/29_duel.jpg" width="360">

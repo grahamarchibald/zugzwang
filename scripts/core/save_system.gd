@@ -111,4 +111,6 @@ static func describe(c: CharacterData) -> String:
 	if c.spec_id != "":
 		cls += " (%s)" % String(c.spec_def().get("name", ""))
 	var where := String(GameDB.get_db().get_map(c.map_id).get("name", ""))
-	return "Level %d %s%s · %s" % [c.level, cls, (" · " + where) if where != "" else "", Difficulty.display_name(c.difficulty)]
+	var hall := DuelHall.title(c)
+	return "Level %d %s%s%s · %s" % [c.level, cls, (" · " + hall) if hall != "" else "", (" · " + where) if where != "" else "",
+		Difficulty.display_name(c.difficulty)]

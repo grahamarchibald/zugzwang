@@ -510,3 +510,64 @@ head, `hair_back_<style>` behind the body (a `hair_back` joint) and `beard_<styl
   ambience at half loudness. Tunes crossfade between areas and keep playing between screens of the same area.
 - **Volumes**: music, ambience and effects sliders on the main menu (Sound) and in the Journal's Sound tab, saved
   in `user://settings.cfg` (not in the hero's save).
+
+## 16. The Duel Hall (Eisenfurt)
+Built in 0.29 (`scripts/core/duel_hall.gd`, `scripts/world/duel_hall_panel.gd`, data `data/duel_hall.json` from
+`tools/build_duel_hall.py`). The design and what is still to come are in [ROADMAP.md](ROADMAP.md).
+
+- **Getting there.** Eisenfurt is two screens (the river quay and the hall), reached by the **barge** from Mühlbach
+  quay once *The Irrlicht* is done (the end of Chapter 1, about level 9–10). Two hooks point at it earlier: a
+  travelling duellist at the Tatzelwurm inn (from *Things in the Straw*, about level 6) puts both screens on your
+  map, and Two-Knife Jörg, if you take him alive, says he once made Springer there.
+- **People.** *Hall-Mistress Gerlinde* runs the ladder, *Quartermaster Bertram* sells for Marken, and *Falk Treidler*,
+  the rival, waits by the ring. Sister Ottilie on the quay heals.
+- **The ladder.** Six ranks named after chess pieces: **Bauer** (pawn) → **Springer** (knight) → **Läufer** (bishop) →
+  **Turm** (rook) → **Dame** (queen) → **Großmeister** (grandmaster). Each rank has three challengers and a
+  rank-holder (the last has only Großmeister Aurel). Beat **two of the three** challengers, then the holder, to be promoted
+  (some matchups are hard counters, e.g. a Frost Mage against a Paladin; the one you skip stays open, and pays its
+  first win, after promotion). The
+  rank you fight in is your title, "Springer of Eisenfurt", shown on the HUD, the character sheet and the title screen.
+- **Duellists** are heroes like you: class, specialisation, a chosen talent pick per spec row, auto-spent talents and
+  gear for their rank (`Playtest.build` at your level plus the rank's offset, capped at the level cap). Each has a
+  personality on top of the AutoPilot: *aggressive* (rather hits than heals), *turtle* (walls up when hurt), *burst*
+  (saves up, then spends), *control* (likes leaving debuffs) or *balanced*. **Duellists do not telegraph**: unlike
+  monsters they show no intent and choose when their turn comes. Each says a German line before the bout (coloured
+  reader words, clickable, with the English after it) and a line when they win or lose.
+  **Großmeister Aurel studies you and picks his weapon**: a build per
+  hero class (`build_for`: a Hunter Warrior against Warriors, a Berserker against Paladins, a Frost Mage against
+  Mages), chosen with the sim so the last bout is about as hard for everyone.
+- **Rank strength.** A rank scales its duellists' health and damage by its *power* (0.85, 0.88, 0.96, 0.97, 1.0, 1.0;
+  holders +0.04, Falk +0.03) and makes the lower ranks careless now and then (Bauer 30% of turns, Springer 18%, Läufer
+  8%, Turm 3%). Story difficulty softens duellists like monsters; Normal and Hardcore don't add to them. Simulated on
+  Normal at level 10 (the AutoPilot playing every spec), the hero wins about 90% of bouts at Bauer, 75% at Springer
+  and Läufer, 57% at Turm, 50–70% at Dame depending on class, and 54–71% against the Großmeister; on Story 85–100%
+  throughout. Single matchups still range widely (a Paladin beats Isolde, a Frost Mage, under 10% of the time), which
+  is why two of three challengers are enough.
+- **The rival.** Falk is never your class (Warrior → a Paladin Falk, Paladin → Mage, Mage → Warrior) and has one bout
+  per rank, which opens once you have beaten a challenger of that rank and stays open if you are promoted first. Each
+  bout has its own lines: his family's barge, his father, and wanting to be seen.
+- **Rules of the ring.** Both sides start at full health and resource with **one potion** from the hall (your own
+  potions stay in your bag). A bout costs nothing: no XP, credits, loot or wounds, and your health outside the ring is
+  left as it was. **Nobody dies in the hall, Hardcore included.** Lose and you may retry or go back to the hall.
+- **Ring tuning.** Hero against hero plays very differently from hero against monster (a mage's magic goes round a
+  warrior's armour; a paladin heals through a duel; Shieldwall and Hospitaller turtles never lose), so the hall adds a
+  health / damage / healing adjustment by class (`ring_class`) and by specialisation (`ring_spec`), the same for you and
+  for duellists. Warriors +60% health and +40% damage, Paladins heal 50% less, Mages −25% damage, then per spec (e.g.
+  Hospitaller −41%, Berserker +30%). Tuned with a spec-against-spec sim (27 builds: every spec at each of its three
+  talent picks) until each specialisation wins about half its bouts. Healing reduction is a general `heal_done_pct`
+  modifier. Outside the hall nothing changes.
+- **The weekly modifier** changes every Monday (00:00 UTC) by the real date and applies to both sides: *Brandwoche*
+  (every hit +20%), *Eisenwoche* (no potions), *Stille Woche* (interrupts one turn sooner), *Blutmond* (10%
+  lifesteal), *Glückswoche* (+10% crit), *Flutwoche* (+4 resource a turn).
+- **Marken** (duel tokens), earned only by winning bouts: a rank's first wins pay 10/15/20/25/30/60, a holder double,
+  Falk his rank's plus 15, a practice rematch 3, and the **first win of each week +20**. Spent with Bertram.
+- **The quartermaster** sells health potions (6 Marken) and six **side-grades**, each with a minus as well as a plus,
+  gated by rank: *Pawn's Pride* (Bauer: +45 health, −2 Iron, −2 Flame), *Knight's Fork* (Springer: +6% crit, +3 Tide,
+  −20 health), *Bishop's Cross* (Läufer: +6 Salt, +4 Flame, −3 Iron), *Rook's Wall* (Turm: a heavy shield, −4 Tide),
+  *Queen's Staff* (Dame: a mage epic; *Queen's Gambit*, your first hit +30%; −25 health) and the *Grandmaster's Mantle*
+  (Großmeister: an epic cloak, +1 potion pocket; *Zugzwang*, you always act first). One of each.
+- **Practice ring.** Rematch anyone you have beaten, Falk included, at any time.
+- **State** lives on the character (`duel`: joined, rank, rival bouts done, Marken, wins, losses, last paid week, beaten
+  counts) and is saved with it. A bout is `{"kind": "ladder" | "rival" | "practice", "id": duellist}` in
+  `Game.duel`; the battle scene builds both fighters with `DuelHall`, and after the result *Back to the hall* reopens
+  the ladder.

@@ -425,7 +425,7 @@ ein ; a, an ; A1 ; ; ein eine einem einen einer
 eins ; one ; A1 ; ; eins
 kein ; no, not a ; A1 ; ; kein keine keinen
 mir, mich ; me ; A1 ; ; mir mich
-mein ; my ; A1 ; ; mein meine meinem meiner meines
+mein ; my ; A1 ; ; mein meine meinem meiner meines meinen
 du ; you ; A1 ; ; du
 dich, dir ; you (object) ; A1 ; ; dich dir
 dein ; your ; A1 ; ; deine
@@ -533,8 +533,8 @@ schön ; beautiful, nice ; A1 ; ; schön schöner schönes
 rot ; red ; A1 ; ; rote roten rotes
 heute ; today ; A1 ; ; heute
 na ; well ; A2 ; ; na
-alt ; old ; A1 ; ; alte alten alter
-neu ; new ; A1 ; ; neuer
+alt ; old ; A1 ;  ; alte alten alter alt
+neu ; new ; A1 ;  ; neuer neu
 groß ; big ; A1 ; ; großer
 klein ; small, little ; A1 ; ; kleinen
 grau ; grey ; A2 ; ; graue grauen
@@ -561,12 +561,12 @@ werden ; will, to become ; A2 ; ; werde wird wirst
 können ; can ; A1 ; ; kann können
 müssen ; must, have to ; A1 ; ; müssen
 dürfen ; may, to be allowed ; A2 ; ; dürfen
-wollen ; to want ; A1 ; ; willst
+wollen ; to want ; A1 ;  ; willst will
 wissen ; to know ; A2 ; ; weiß weißt wissen
 kennen ; to know (a person, a place) ; A2 ; ; kenne
 gehen ; to go ; A1 ; ; geh gehe geht
-kommen ; to come ; A1 ; ; komm kommen kommt kamen gekommen
-sehen ; to see ; A1 ; ; sieh siehst gesehen
+kommen ; to come ; A1 ;  ; komm kommen kommt kamen gekommen kommst
+sehen ; to see ; A1 ;  ; sieh siehst gesehen sehe sehen sieht
 geben ; to give (es gibt: there is) ; A1 ; ; gibt
 nehmen ; to take ; A1 ; ; nimm nimmst nimmt genommen
 machen ; to make, to do ; A1 ; ; machen gemacht
@@ -575,15 +575,15 @@ tun ; to do ; A2 ; ; tut getan
 lassen ; to let, to leave ; A2 ; ; lass
 bringen ; to bring ; A1 ; ; bring
 brauchen ; to need ; A1 ; ; brauchen brauchst
-stehen ; to stand ; A1 ; ; stehen steht stand
-liegen ; to lie, to be (somewhere) ; A2 ; ; liegt
+stehen ; to stand ; A1 ;  ; stehen steht stand stehe
+liegen ; to lie, to be (somewhere) ; A2 ;  ; liegt liegst
 leben ; to live (am Leben: alive) ; A1 ; ; leben lebt
-laufen ; to run, to walk ; A1 ; ; laufen
+laufen ; to run, to walk ; A1 ;  ; laufen läufst
 fahren ; to go, to sail ; A1 ; ; fahren
 essen ; to eat ; A1 ; ; essen
 schlafen ; to sleep ; A1 ; ; schlafen
-hören ; to hear, to listen ; A1 ; ; hör hören
-sprechen ; to speak ; A1 ; ; sprich
+hören ; to hear, to listen ; A1 ;  ; hör hören hört
+sprechen ; to speak ; A1 ;  ; sprich spricht
 reden ; to talk ; A2 ; ; redet
 erzählen ; to tell ; A2 ; ; erzählen
 erklären ; to explain ; A2 ; ; erklären
@@ -612,9 +612,9 @@ wachsen ; to grow ; A2 ; ; wachsen
 brennen ; to burn ; A2 ; ; brennt
 anzünden ; to light ; B1 ; ; anzünde
 löschen ; to put out ; B1 ; ; lösch
-fallen ; to fall ; A2 ; ; fallen
+fallen ; to fall ; A2 ;  ; fallen fällt
 gehören ; to belong ; A2 ; ; gehören
-jagen ; to hunt, to chase ; B1 ; ; jagt
+jagen ; to hunt, to chase ; B1 ;  ; jagt jage
 klauen ; to pinch, to steal ; B1 ; ; klauen geklaut
 plündern ; to loot ; B1 ; ; plündern
 stechen ; to sting ; B1 ; ; stechen
@@ -725,6 +725,44 @@ Zeit ; time ; A1 ; f ; zeit
 Paladin ; paladin ; A2 ; m ; paladin paladinin
 Tunnelboss ; Tunnel-boss ; A2 ; m ; tunnelboss
 Irrlicht ; will-o'-the-wisp ; B1 ; n ; irrlicht
+alle ; all, everyone ; A1 ; ; alle
+Bauer ; farmer, pawn (chess) ; A1 ; m ; bauer bauern
+Dame ; lady, queen (chess) ; A2 ; f ; dame
+Springer ; jumper, knight (chess) ; B1 ; m ; springer
+Läufer ; runner, bishop (chess) ; B1 ; m ; läufer
+Turm ; tower, rook (chess) ; A2 ; m ; turm
+Großmeister ; grandmaster ; B1 ; m ; großmeister
+Zug ; move, train ; A2 ; m ; zug züge
+Zugzwang ; zugzwang: having to move when every move hurts ; C1 ; m ; zugzwang
+Woche ; week ; A1 ; f ; woche
+Brandwoche ; Fire Week ; B1 ; f ; brandwoche
+Eisenwoche ; Iron Week ; B1 ; f ; eisenwoche
+Flutwoche ; Flood Week ; B1 ; f ; flutwoche
+Glückswoche ; Lucky Week ; B1 ; f ; glückswoche
+Blutmond ; blood moon ; B1 ; m ; blutmond
+still ; quiet, silent ; A2 ; ; stille
+Donar ; Donar, the thunder god ; B1 ; m ; donar
+diesmal ; this time ; A2 ; ; diesmal
+Fehler ; mistake ; A1 ; m ; fehler
+Geduld ; patience ; B1 ; f ; geduld
+Hammer ; hammer ; A2 ; m ; hammer
+heiß ; hot ; A1 ; ; heiß
+Jahr ; year ; A1 ; n ; jahren
+kalt ; cold ; A1 ; ; kalt kälter
+Kampf ; fight ; A2 ; m ; kampf
+kämpfen ; to fight ; A2 ; ; kämpfe
+kosten ; to cost ; A1 ; ; kostet
+müde ; tired ; A1 ; ; müde
+schnell ; fast ; A1 ; ; schnell
+Sonne ; sun ; A1 ; f ; sonne
+Sprung ; jump, leap ; B1 ; m ; sprung
+voraus ; ahead ; B1 ; ; voraus
+warten ; to wait ; A1 ; ; warte
+Waffe ; weapon ; A2 ; f ; waffe
+wohin ; where to ; A1 ; ; wohin
+zehn ; ten ; A1 ; ; zehn
+ziehen ; to pull, to move (a piece) ; A2 ; ; zieht
+zuerst ; first ; A2 ; ; zuerst
 """
 
 # People and places in the German lines: left in plain ink, never coloured.
@@ -792,7 +830,7 @@ IPA_FIX = {
     # Combat names
     "Durchatmen": "ˈdʊʁçˌʔaːtmən", "Ansturm": "ˈanˌʃtʊʁm", "Klingensturm": "ˈklɪŋənˌʃtʊʁm", "Urteil": "ˈʊʁtaɪl",
     "Donnerurteil": "ˈdɔnɐˌʔʊʁtaɪl", "Sturmschlag": "ˈʃtʊʁmˌʃlaːk", "Bindende Wurzeln": "ˈbɪndəndə ˈvʊʁtsəln",
-    "Steinwurf": "ˈʃtaɪnˌvʊʁf", "Einsturz": "ˈaɪnˌʃtʊʁts", "verwurzelt": "fɛʁˈvʊʁtsəlt",
+    "Turm": "tʊʁm", "Steinwurf": "ˈʃtaɪnˌvʊʁf", "Einsturz": "ˈaɪnˌʃtʊʁts", "verwurzelt": "fɛʁˈvʊʁtsəlt",
     "Steingolem": "ˈʃtaɪnˌɡoːləm", "Gegenzauber": "ˈɡeːɡənˌtsaʊbɐ", "Drohschrei": "ˈdʁoːˌʃʁaɪ",
     "Alraunenschrei": "ˈalʁaʊnənˌʃʁaɪ", "Schreckensbär": "ˈʃʁɛkənsˌbɛːʁ", "Staubschakal": "ˈʃtaʊpʃaˌkaːl",
     "Aschenmagier": "ˈaʃənˌmaːɡi̯ɐ", "Kobold-Stollenboss": "ˈkoːbɔltˌʃtɔlənˌbɔs",
@@ -913,7 +951,10 @@ if __name__ == "__main__":
         known.update(e.get("forms", []))
     for e in lexicon:
         known.update(e["forms"])
-    missing = sorted({t for _, de, _, _ in LINES for t in line_tokens(de)} - known)
+    hall = json.load(open(os.path.join(ROOT, "data", "duel_hall.json"), encoding="utf-8"))
+    hall_lines = [d["de"] for d in hall["duellists"].values()] + [b["de"] for b in hall["rival"]["bouts"]]
+    hall_lines += [m["de"] for m in hall["modifiers"]] + [t["de"] for t in hall["tiers"]]
+    missing = sorted({t for de in [l[1] for l in LINES] + hall_lines for t in line_tokens(de)} - known)
     assert not missing, "words in the German lines with no entry: %s" % " ".join(missing)
     add_freq_and_ipa(WORDS + lexicon)
     out = {

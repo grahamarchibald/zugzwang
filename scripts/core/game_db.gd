@@ -27,6 +27,8 @@ var german: Dictionary = {}
 ## Specialisations (data/specs.json, written by tools/build_specs.py): spec id -> spec dict. Their skills, statuses
 ## and kit items are merged into the tables above.
 var specs: Dictionary = {}
+## The Duel Hall (data/duel_hall.json, written by tools/build_duel_hall.py): tiers, duellists, rival, modifiers, stock.
+var duel: Dictionary = {}
 
 
 static func get_db() -> GameDB:
@@ -73,6 +75,8 @@ func load_all(dir: String) -> void:
 				into[key]["id"] = key
 	var de: Variant = _load_json(dir + "/german.json")
 	german = de if de is Dictionary else {}
+	var dh: Variant = _load_json(dir + "/duel_hall.json")
+	duel = dh if dh is Dictionary else {}
 	var mp: Variant = _load_json(dir + "/maps.json")
 	if mp is Dictionary:
 		maps = mp.get("maps", {})

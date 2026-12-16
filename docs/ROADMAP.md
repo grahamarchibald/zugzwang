@@ -23,7 +23,7 @@ Chosen after a look over the whole game (0.22):
 | A ✅ | **Playtest fixes**: German voice, Rast (heal by vocabulary), Defend/Riposte and free defensives, abilities moved into themed talent trees, map that shows what you know, a loot window | **Built in 0.25** |
 | A ✅ | **Difficulty**: Story / Normal / Hardcore, smarter enemy AI, Normal tuned toward 75–90% wins on bosses | **Built in 0.28** (Paladin still wins every simulated fight: needs its own pass) |
 | A ✅ | **Playtest mode** (F9 on the title screen): any class, level, spec, gear and talents; an arena against any enemy | **Built in 0.28** |
-| A | **Duel Hall** in the first city (Chapter 2, level 10+): design below, waiting for a yes | |
+| A ✅ | **Duel Hall** in Eisenfurt, the first city (after Chapter 1, level 10): chess-rank ladder, rival, weekly modifiers, Marken, quartermaster, practice ring | **Built in 0.29** (class trials and cosmetics still to come; see below) |
 
 ## Gameplay plan: WoW meets EpicDuel
 The aim is combat that feels like WoW (class fantasy, procs, telegraphed boss mechanics, loot chase) inside EpicDuel's
@@ -79,7 +79,16 @@ once classes have procs, defensives and specs).
 
 ---
 
-## The Duel Hall (design, not built yet)
+## The Duel Hall (built in 0.29; trials and cosmetics to come)
+
+**Built in 0.29** (rules in [DESIGN.md](DESIGN.md) §16): Eisenfurt (quay and hall, by barge after *The Irrlicht*), the
+six chess ranks with 21 duellists, titles, Falk the rival, the weekly modifier, Marken, the quartermaster's potions and
+six side-grades, the practice ring, and ring tuning by class and spec. The inn hook became a travelling duellist rather
+than a poster. **Still to do:** class trials (step 2 below), quartermaster cosmetics (step 3, needs a cosmetic layer
+on the paper doll), and Falk's Chapter 2 side plot beyond his six bouts. When the level cap rises past 10, the ranks'
+level offsets (Bauer −1, Turm and above +1) start to matter again.
+
+The original design follows.
 
 ### Where and when
 Chapter 1 has **no city**: Mühlbach is a harbour town, and the chapter ends at the level cap of 10. The first real city
@@ -135,8 +144,7 @@ within their rank, so the ladder stays a test.
 2. Rival, weekly modifiers, class trials.
 3. Quartermaster cosmetics (needs the cosmetic layer on the paper doll).
 
-Open questions: chess ranks OK? Should the hall open early, at level 8–9, as a Chapter 1 epilogue instead of waiting for
-Chapter 2?
+Answered: chess ranks yes; the hall opens at the end of Chapter 1 (the barge after *The Irrlicht*).
 
 ### Difficulty and revival (notes)
 Difficulty was built in 0.28 (see [DESIGN.md](DESIGN.md) §8). **Revival is not built.** Hooks for later chapters: a

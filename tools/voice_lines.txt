@@ -13,6 +13,7 @@ Aufgabe
 Auge
 Augen
 Augenbrauen
+Bauer
 Bauernhof
 Bauernhöfe
 Baum
@@ -24,11 +25,13 @@ Beschwörung
 Bienen
 Bier
 Bindende Wurzeln
+Blutmond
 Blutrausch
 Blutung
 Boot
 Boote
 Borkenhaut
+Brandwoche
 Brennnesseltee
 Brief
 Brot
@@ -38,8 +41,10 @@ Bär
 Bäume
 Chor
 Chornovize
+Dame
 Dank
 Der Kampf beginnt
+Donar
 Donnerschwingen
 Donnerurteil
 Doppelschnitt
@@ -51,6 +56,7 @@ Dämmerung
 Ebbe
 Einsturz
 Eisblock
+Eisenwoche
 Eisige Adern
 Eislanze
 Ende
@@ -58,6 +64,7 @@ Entzündung
 Familie
 Fass
 Fauler Hohlmann
+Fehler
 Feld
 Felsen
 Fenster
@@ -68,6 +75,7 @@ Fisch
 Fischeintopf
 Flammenpeitsche
 Flut
+Flutwoche
 Freund
 Freundin
 Frieden
@@ -81,6 +89,7 @@ Fäulnisgriff
 Förster
 Füße
 Garten
+Geduld
 Gegenzauber
 Gemeiner Tritt
 Gerechter Schlag
@@ -91,9 +100,11 @@ Gezielter Schuss
 Glas
 Gletscherdorn
 Glutschlag
+Glückswoche
 Grabhieb
 Grauer Wolf
 Groll
+Großmeister
 Großvater
 Guten Tag! Ich spreche Deutsch.
 Göttlicher Schild
@@ -102,6 +113,7 @@ Hackenschlag
 Hafen
 Hafengebühren
 Hafenkapelle
+Hammer
 Hammer der Gerechtigkeit
 Hand
 Handauflegen
@@ -123,6 +135,7 @@ Irrlicht
 Jahr
 Jahre
 Kai
+Kampf
 Kapelle
 Kapitel
 Kapitänin
@@ -180,6 +193,7 @@ Licht
 Lichtblitz
 Loch
 Lohn
+Läufer
 Magier
 Magierin
 Mann
@@ -257,13 +271,15 @@ Seelenraub
 Sengendes Licht
 Sensenschwung
 Silber
+Sonne
 Sonnenstrahl
 Spaß
 Spitze
+Springer
+Sprung
 Stab
 Stadt
 Stadttor
-Standhalten
 Staubreich-Räuber
 Staubschakal
 Steingolem
@@ -284,6 +300,7 @@ Tee
 Teufel
 Tisch
 Tunnelboss
+Turm
 Tür
 Ungebrochen
 Urteil
@@ -294,6 +311,7 @@ Versteck
 Vogelscheuche
 Vogelscheuchen
 Vögtin
+Waffe
 Wald
 Waldweg
 Weckruf im Bau
@@ -304,6 +322,7 @@ Wetter
 Wilder Biss
 Wildwald
 Winter
+Woche
 Wolf
 Wracks
 Wuchtschlag
@@ -316,6 +335,8 @@ Zelt
 Zelte
 Zerfleischen
 Zermalmender Schlag
+Zug
+Zugzwang
 Zurechtweisung
 ab
 aber
@@ -323,6 +344,7 @@ abgewehrt
 acht
 achtzehn
 achtzig
+alle
 allem
 alles
 also
@@ -349,6 +371,8 @@ aufs
 augenbrauen
 aus
 ausruhen
+bauer
+bauern
 beeil
 beeindruckt
 beeten
@@ -369,8 +393,10 @@ bin
 bis
 bist
 bitte
+blutmond
 boot
 boote
+brandwoche
 brauchen
 brauchst
 breitet
@@ -383,6 +409,7 @@ bruders
 chor
 da
 dafür
+dame
 damit
 dank
 danke
@@ -428,7 +455,6 @@ das Schiff
 das Schwert
 das Silber
 das Stadttor
-das Standhalten
 das Stroh
 das Stück
 das Tal
@@ -454,8 +480,10 @@ der Alraunenschrei
 der Anführer
 der Ansturm
 der Aschenmagier
+der Bauer
 der Bauernhof
 der Baum
+der Blutmond
 der Blutrausch
 der Brennnesseltee
 der Brief
@@ -464,10 +492,12 @@ der Bär
 der Chor
 der Chornovize
 der Dank
+der Donar
 der Doppelschnitt
 der Drohschrei
 der Einsturz
 der Eisblock
+der Fehler
 der Felsen
 der Feuerball
 der Feuerstoß
@@ -485,9 +515,11 @@ der Gletscherdorn
 der Glutschlag
 der Grabhieb
 der Groll
+der Großmeister
 der Großvater
 der Hackenschlag
 der Hafen
+der Hammer
 der Hammer der Gerechtigkeit
 der Heiltrank
 der Hering
@@ -495,6 +527,7 @@ der Heuboden
 der Hieb
 der Hügel
 der Kai
+der Kampf
 der Karren
 der Keller
 der Kerl
@@ -514,6 +547,7 @@ der Kuchen
 der Leuchtturm
 der Lichtblitz
 der Lohn
+der Läufer
 der Magier
 der Mann
 der Mantel
@@ -551,6 +585,8 @@ der Seelenraub
 der Sensenschwung
 der Sonnenstrahl
 der Spaß
+der Springer
+der Sprung
 der Stab
 der Staubreich-Räuber
 der Staubschakal
@@ -563,6 +599,7 @@ der Tag
 der Tee
 der Tisch
 der Tunnelboss
+der Turm
 der Vater
 der Wald
 der Waldweg
@@ -574,6 +611,8 @@ der Wolf
 der Wuchtschlag
 der Wächter
 der Zaun
+der Zug
+der Zugzwang
 der, die, das
 des
 dich
@@ -594,26 +633,32 @@ die Bienen
 die Blutung
 die Boote
 die Borkenhaut
+die Brandwoche
 die Buße
 die Bäume
+die Dame
 die Donnerschwingen
 die Dornenhaut
 die Dämmerung
 die Ebbe
+die Eisenwoche
 die Eislanze
 die Entzündung
 die Familie
 die Felsen
 die Flammenpeitsche
 die Flut
+die Flutwoche
 die Freundin
 die Frostbarriere
 die Frostkugel
 die Fässer
 die Förster
 die Füße
+die Geduld
 die Geschichte
 die Gezeiten
+die Glückswoche
 die Hafengebühren
 die Hafenkapelle
 die Hand
@@ -679,6 +724,7 @@ die Schläge
 die Schuld
 die Schwester
 die Seekarte
+die Sonne
 die Spitze
 die Stadt
 die Stiefel
@@ -690,8 +736,10 @@ die Tür
 die Vogelscheuche
 die Vogelscheuchen
 die Vögtin
+die Waffe
 die Weihe
 die Weile
+die Woche
 die Wracks
 die Wächter
 die Wächterin
@@ -702,8 +750,10 @@ die Zurechtweisung
 die Äpfel
 diese
 dieser
+diesmal
 dir
 direkt
+donar
 doppelt
 doppelten
 drei
@@ -725,6 +775,7 @@ einfach
 einmal
 eins
 einzige
+eisenwoche
 elf
 ende
 endlich
@@ -739,7 +790,9 @@ etwas
 fahren
 fallen
 fast
+fehler
 flut
+flutwoche
 freigemacht
 freimachen
 freuen
@@ -747,6 +800,7 @@ frieden
 frisch
 frischer
 fuß
+fällt
 förster
 fünf
 fünfzehn
@@ -756,6 +810,7 @@ füßen
 ganze
 geben
 geblockt
+geduld
 gefangen
 gefroren
 geh
@@ -785,12 +840,14 @@ gewinnen
 gewinnst
 gezeiten
 gibt
+glückswoche
 grau
 graue
 grauen
 groll
 groß
 großer
+großmeister
 grummelig
 grummeliger
 gut
@@ -804,6 +861,7 @@ hafenkapelle
 hallo
 halte
 halten
+hammer
 hart
 hast
 hat
@@ -812,6 +870,7 @@ hause
 heilen
 heiligen
 heiraten
+heiß
 helfen
 hell
 herum
@@ -832,6 +891,7 @@ hoch
 hundert
 hör
 hören
+hört
 ich
 ihm
 ihn
@@ -848,6 +908,7 @@ ist
 ist besiegt
 ist immun
 ja
+jage
 jagen
 jagt
 jahren
@@ -859,7 +920,9 @@ jemand
 jemanden
 jetzt
 kais
+kalt
 kamen
+kampf
 kann
 kapitel
 kapuzen
@@ -881,10 +944,16 @@ kloster
 klug
 komm
 kommen
+kommst
 kommt
 korns
+kosten
+kostet
 kritisch
 kupferhügeln
+kälter
+kämpfe
+kämpfen
 können
 körperlichen
 küste
@@ -900,8 +969,11 @@ lehrt
 letzte
 letzter
 liegen
+liegst
 liegt
 lohn
+läufer
+läufst
 lösch
 löschen
 machen
@@ -913,6 +985,7 @@ mehr
 mein
 meine
 meinem
+meinen
 meiner
 meines
 meistens
@@ -924,6 +997,7 @@ mir, mich
 mit
 mittagessen
 mittags
+müde
 müssen
 na
 na gut
@@ -999,6 +1073,7 @@ schließen
 schlimm
 schläge
 schmollen
+schnell
 schon
 schreiben
 schreibt
@@ -1009,6 +1084,7 @@ schönes
 sechs
 sechzehn
 sechzig
+sehe
 sehen
 sei
 sein
@@ -1030,11 +1106,13 @@ siebzehn
 siebzig
 sieh
 siehst
+sieht
 sind
 sinken
 sinkt
 so
 sogar
+sonne
 sorge
 sorgen
 spaß
@@ -1043,14 +1121,20 @@ spielst
 spitze
 sprechen
 sprich
+spricht
+springer
+sprung
 spät
 stand
 stechen
 steck
 stecken
+stehe
 stehen
 steht
 stiefel
+still
+stille
 stillstehen
 stimmen
 stimmt
@@ -1067,6 +1151,7 @@ trifft
 trotzdem
 tun
 tunnelboss
+turm
 tut
 töten
 und
@@ -1100,10 +1185,14 @@ vierzig
 vom
 von
 vor
+voraus
 vorsichtig
 wachsen
+waffe
 waldes
 war
+warte
+warten
 was
 wegbleiben
 wegen
@@ -1123,6 +1212,7 @@ werden
 wert
 wie
 wieder
+will
 willst
 wir
 wird
@@ -1130,8 +1220,10 @@ wird unterbrochen
 wirst
 wissen
 wo
+woche
 wofür
 woher
+wohin
 wollen
 worauf
 wracks
@@ -1146,8 +1238,13 @@ zerschlag
 zerschlagen
 zertreten
 zertritt
+ziehen
+zieht
 zittern
 zu
+zuerst
+zug
+zugzwang
 zum
 zum, zur
 zur
@@ -1157,6 +1254,7 @@ zurückkommt
 zwanzig
 zwei
 zwölf
+züge
 Äpfel
 Öl
 über

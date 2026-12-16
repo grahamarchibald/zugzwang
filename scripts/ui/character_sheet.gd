@@ -68,7 +68,8 @@ func _rebuild() -> void:
 	var title := UiKit.label(c.char_name, 30, GOLD)
 	title.add_theme_font_override("font", UiKit.font("title"))
 	head.add_child(title)
-	head.add_child(UiKit.label("Level %d %s" % [c.level, c.class_def().get("name", "")], 17, MUTED))
+	var hall := DuelHall.title(c)
+	head.add_child(UiKit.label("Level %d %s%s" % [c.level, c.class_def().get("name", ""), ("  ·  " + hall) if hall != "" else ""], 17, MUTED))
 	head.add_child(UiKit.spacer())
 	if not editable:
 		head.add_child(UiKit.label("View only during battle", 14, UiKit.WARN))

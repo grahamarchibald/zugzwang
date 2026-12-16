@@ -2,14 +2,16 @@
 
 A 2D turn-based PvE duel RPG: you start as a Wanderer with a club and choose Warrior, Paladin or Mage at the Abbey; talent
 trees, four stats (Iron, Salt, Flame, Tide), gear and loot, drawn in a storybook
-oil-painting style. **V1** is **Chapter 1: Lights on the Rocks**: you click your way around 19 painted side-on screens
+oil-painting style. **V1** is **Chapter 1: Lights on the Rocks**: you click your way around 21 painted side-on screens
 (an abbey on the cliffs, the harbour town of Mühlbach, farms, a copper mine, a wood and a lighthouse), talk to the
 people there, and fight 1v1 battles across 15 quests, with branching quests, choices that change later dialogue, and a
 boss at the end. Your gear shows on your character in the world and in battle. Health and mana carry over between
 fights and come back slowly (or at once, at the inn or with a healer). At level 5 a **second piece of kit** makes
 you a specialist: nine specialisations (three per class, from a shield-wall Warrior to Donar's thunder-hammer Paladin
 and Frau Holle's frost Mage), each with a signature ability, a mastery, a capstone and three pick-one-of-three rows.
-Talent trees hold your abilities: you start with two and a finisher, and every point after is a choice that shapes who your hero is. Beaten enemies leave loot to pick up. Rares and epics drop with bonus stats, a few epics have effects, and credits buy gear in Mühlbach's forge and market (haggle in German numbers). Every area has its own generated music and ambience (surf and gulls on the quay, birds in the fields). Three difficulties, Story, Normal and Hardcore (permanent death). No premium
+Talent trees hold your abilities: you start with two and a finisher, and every point after is a choice that shapes who your hero is. Beaten enemies leave loot to pick up. Rares and epics drop with bonus stats, a few epics have effects, and credits buy gear in Mühlbach's forge and market (haggle in German numbers). Every area has its own generated music and ambience (surf and gulls on the quay, birds in the fields). Three difficulties, Story, Normal and Hardcore (permanent death). After the chapter's end a barge
+takes you to **Eisenfurt** and its **Duel Hall**: a ladder of duellists ranked like chess pieces (Bauer to
+Großmeister), a rival, a weekly rule change, and Marken to spend at the quartermaster. No premium
 currency, ever.
 
 **Learn German as you play:** a reader mode weaves German into the story a little at a time, starting from the level
@@ -20,7 +22,7 @@ name each, and an **Übung** quiz after a fight practises the words you just met
 build, hairstyle, hair colour, beard and skin.
 
 - Design: [docs/DESIGN.md](docs/DESIGN.md)
-- Specialisations, priorities and future plans (the Duel Hall, co-op): [docs/ROADMAP.md](docs/ROADMAP.md)
+- Specialisations, priorities and future plans (class trials, co-op): [docs/ROADMAP.md](docs/ROADMAP.md)
 - V1 build steps and status: [docs/V1_PLAN.md](docs/V1_PLAN.md)
 - Art direction, the style test and how to contribute art: [docs/ART.md](docs/ART.md)
 - What changed in each update, with pictures: [docs/DEVNOTES.md](docs/DEVNOTES.md)
@@ -38,6 +40,8 @@ build, hairstyle, hair colour, beard and skin.
 ![Making a hero](docs/screenshots/02_new_game.jpg)
 ![Difficulty: Story, Normal, Hardcore](docs/devnotes/28_difficulty.jpg)
 ![Playtest mode (F9)](docs/devnotes/28_playtest.jpg)
+![The Duel Hall in Eisenfurt](docs/devnotes/29_hall.jpg)
+![The ladder of chess ranks](docs/devnotes/29_ladder.jpg)
 ![Battle](docs/screenshots/15_battle.jpg)
 ![A telegraphed boss move](docs/screenshots/b2_windup.jpg)
 ![Character and talents (T)](docs/screenshots/20_character_sheet.jpg)
@@ -63,6 +67,8 @@ Works on Apple Silicon and Intel Macs. It uses the GL Compatibility renderer, th
   still works). Story and Normal can be switched in the pause menu.
 - **Playtest mode:** `F9` on the title screen builds a test hero of any class and level and opens an arena to fight any
   enemy; `F9` in the world opens the test tools. It never touches your three characters.
+- **Duel Hall:** in Eisenfurt (the barge from Mühlbach quay, after *The Irrlicht*). Gerlinde has the ladder, Bertram
+  the quartermaster, Falk is your rival. Bouts cost nothing and nobody dies there.
 - **Window:** opens maximized; `F11` (or `Ctrl`+`Cmd`+`F` on a Mac) toggles fullscreen.
 - **Markers:** a gold **!** is a new quest, a silver **?** is a quest to continue, crossed swords mark the foe of the next
   story battle. Roaming foes (red names) wander about; beaten ones come back after a minute and a half.

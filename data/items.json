@@ -636,5 +636,127 @@
     "effect": "Last Light: you deal up to +30% damage as your health falls.",
     "color": "#3a2a3a",
     "desc": "Tarred oilcloth over mail, salt-stiff. It has been in a lot of fights and lost none of them."
+  },
+  "bauernstolz": {
+    "name": "Pawn's Pride",
+    "slot": "trinket",
+    "type": "trinket",
+    "rarity": "rare",
+    "level": 5,
+    "classes": [],
+    "stats": {
+      "max_hp": 45,
+      "iron": -2,
+      "flame": -2
+    },
+    "hall": true,
+    "desc": "A wooden pawn on a cord, worn smooth by a hundred first bouts. Sturdier, a little slower to hurt anyone."
+  },
+  "springergabel": {
+    "name": "Knight's Fork",
+    "slot": "trinket",
+    "type": "trinket",
+    "rarity": "rare",
+    "level": 7,
+    "classes": [],
+    "stats": {
+      "crit": 6,
+      "tide": 3,
+      "max_hp": -20
+    },
+    "hall": true,
+    "desc": "A silver knight that threatens two squares at once. Sharper and quicker, but you feel every hit."
+  },
+  "laeuferkreuz": {
+    "name": "Bishop's Cross",
+    "slot": "trinket",
+    "type": "trinket",
+    "rarity": "rare",
+    "level": 8,
+    "classes": [],
+    "stats": {
+      "salt": 6,
+      "flame": 4,
+      "iron": -3
+    },
+    "hall": true,
+    "desc": "Two diagonals crossed in bronze. Better heals and spells, weaker swings."
+  },
+  "turmwall": {
+    "name": "Rook's Wall",
+    "slot": "off_hand",
+    "type": "shield",
+    "rarity": "rare",
+    "level": 8,
+    "classes": [
+      "warrior",
+      "paladin"
+    ],
+    "armor": 30,
+    "stats": {
+      "block": 10,
+      "max_hp": 20,
+      "tide": -4
+    },
+    "color": "#6a6e78",
+    "hall": true,
+    "desc": "A tower shield painted with a rook. Nothing gets past it, least of all you: it is heavy."
+  },
+  "damenstab": {
+    "name": "Queen's Staff",
+    "slot": "main_hand",
+    "type": "staff",
+    "rarity": "epic",
+    "level": 9,
+    "classes": [
+      "mage"
+    ],
+    "damage": 13,
+    "scaling": "flame",
+    "stats": {
+      "flame": 18,
+      "tide": 3,
+      "max_hp": -25
+    },
+    "color": "#d05a7a",
+    "hall": true,
+    "desc": "A crowned staff that moves as far as it likes. Huge spell power; your robes feel thinner.",
+    "effect": "Queen's Gambit: your first hit of a fight deals +30% damage.",
+    "mods": [
+      {
+        "type": "opening_damage_pct",
+        "value": 0.3
+      }
+    ]
+  },
+  "grossmeistermantel": {
+    "name": "Grandmaster's Cloak",
+    "slot": "armor",
+    "type": "cloak",
+    "rarity": "epic",
+    "level": 9,
+    "classes": [
+      "warrior",
+      "paladin",
+      "mage"
+    ],
+    "armor": 30,
+    "ward": 26,
+    "stats": {
+      "max_hp": 40,
+      "salt": 3,
+      "tide": 2
+    },
+    "pockets": 1,
+    "color": "#2a2a30",
+    "hall": true,
+    "desc": "Black and white squares inside, plain black outside. Only the hall's Großmeister may wear it.",
+    "effect": "Zugzwang: you always act first; they must move into your answer.",
+    "mods": [
+      {
+        "type": "initiative",
+        "value": 10
+      }
+    ]
   }
 }

@@ -1,0 +1,771 @@
+{
+ "tiers": [
+  {
+   "id": "bauer",
+   "de": "Bauer",
+   "en": "Pawn",
+   "level": -1,
+   "power": 0.85,
+   "careless": 0.3,
+   "gear": "story",
+   "marken": 10,
+   "title": "Bauer of Eisenfurt",
+   "challengers": [
+    "hannes",
+    "mira",
+    "bruno"
+   ],
+   "holder": "greta"
+  },
+  {
+   "id": "springer",
+   "de": "Springer",
+   "en": "Knight",
+   "level": 0,
+   "power": 0.88,
+   "careless": 0.18,
+   "gear": "story",
+   "marken": 15,
+   "title": "Springer of Eisenfurt",
+   "challengers": [
+    "lutz",
+    "sabine",
+    "otto"
+   ],
+   "holder": "konrad"
+  },
+  {
+   "id": "laeufer",
+   "de": "Läufer",
+   "en": "Bishop",
+   "level": 0,
+   "power": 0.96,
+   "careless": 0.08,
+   "gear": "story",
+   "marken": 20,
+   "title": "Läufer of Eisenfurt",
+   "challengers": [
+    "agathe",
+    "veit",
+    "imma"
+   ],
+   "holder": "wendt"
+  },
+  {
+   "id": "turm",
+   "de": "Turm",
+   "en": "Rook",
+   "level": 1,
+   "power": 0.97,
+   "careless": 0.03,
+   "gear": "shop",
+   "marken": 25,
+   "title": "Turm of Eisenfurt",
+   "challengers": [
+    "arnulf",
+    "frieda",
+    "gunther"
+   ],
+   "holder": "odila"
+  },
+  {
+   "id": "dame",
+   "de": "Dame",
+   "en": "Queen",
+   "level": 1,
+   "power": 1.0,
+   "careless": 0.0,
+   "gear": "shop",
+   "marken": 30,
+   "title": "Dame of Eisenfurt",
+   "challengers": [
+    "isolde",
+    "eckhart",
+    "ragna"
+   ],
+   "holder": "rote_dame"
+  },
+  {
+   "id": "grossmeister",
+   "de": "Großmeister",
+   "en": "Grandmaster",
+   "level": 1,
+   "power": 1.0,
+   "careless": 0.0,
+   "gear": "shop",
+   "marken": 60,
+   "title": "Großmeister of Eisenfurt",
+   "challengers": [],
+   "holder": "aurel"
+  }
+ ],
+ "holder_power": 0.04,
+ "rival_power": 0.03,
+ "rival_marken": 15,
+ "practice_marken": 3,
+ "challengers_needed": 2,
+ "weekly_marken": 20,
+ "ring_class": {
+  "warrior": {
+   "hp": 0.6,
+   "damage": 0.4
+  },
+  "paladin": {
+   "hp": 0.05,
+   "damage": 0.15,
+   "heal": -0.5
+  },
+  "mage": {
+   "hp": 0.0,
+   "damage": -0.25
+  }
+ },
+ "ring_spec": {
+  "shieldwall": {
+   "hp": -0.27,
+   "damage": -0.27
+  },
+  "berserker": {
+   "hp": 0.3,
+   "damage": 0.3
+  },
+  "hunter": {
+   "hp": 0.11,
+   "damage": 0.11
+  },
+  "donar": {
+   "hp": 0.2,
+   "damage": 0.2
+  },
+  "hospitaller": {
+   "hp": -0.41,
+   "damage": -0.41
+  },
+  "sunpriest": {
+   "hp": 0.05,
+   "damage": 0.05
+  },
+  "rootwitch": {
+   "hp": -0.29,
+   "damage": -0.29
+  },
+  "hearthfire": {
+   "hp": 0.17,
+   "damage": 0.17
+  },
+  "frost": {
+   "hp": 0.16,
+   "damage": 0.16
+  }
+ },
+ "duellists": {
+  "hannes": {
+   "name": "Hannes Kiesel",
+   "tier": 0,
+   "holder": false,
+   "class": "warrior",
+   "spec": "",
+   "style": "aggressive",
+   "look": {
+    "skin": "#e8c39e",
+    "hair": "#a0622c",
+    "build": "m",
+    "hair_style": "cropped",
+    "beard": "none"
+   },
+   "de": "Ich bin neu hier. Du auch?",
+   "en": "I'm new here. You too?",
+   "win": "Ha! My first win in the hall. I'm telling my mother.",
+   "lose": "Fair. You hit like a cart."
+  },
+  "mira": {
+   "name": "Mira Holt",
+   "tier": 0,
+   "holder": false,
+   "class": "mage",
+   "spec": "",
+   "style": "burst",
+   "look": {
+    "skin": "#f1d2b6",
+    "hair": "#2a1d14",
+    "build": "f",
+    "hair_style": "ponytail",
+    "beard": "none"
+   },
+   "de": "Feuer ist schnell. Bist du schnell?",
+   "en": "Fire is quick. Are you quick?",
+   "win": "Too slow, Warden.",
+   "lose": "Quicker than me. Noted."
+  },
+  "bruno": {
+   "name": "Bruno Specht",
+   "tier": 0,
+   "holder": false,
+   "class": "paladin",
+   "spec": "",
+   "style": "turtle",
+   "look": {
+    "skin": "#c99872",
+    "hair": "#5a3a22",
+    "build": "m",
+    "hair_style": "short",
+    "beard": "full"
+   },
+   "de": "Mein Schild ist alt, aber gut.",
+   "en": "My shield is old, but good.",
+   "win": "The old shield holds!",
+   "lose": "Hm. I need a new shield."
+  },
+  "greta": {
+   "name": "Greta Pfand",
+   "tier": 0,
+   "holder": true,
+   "class": "warrior",
+   "spec": "berserker",
+   "style": "aggressive",
+   "look": {
+    "skin": "#d9b08c",
+    "hair": "#8a2a1e",
+    "build": "f",
+    "hair_style": "braid",
+    "beard": "none"
+   },
+   "de": "Die Bauern gehören mir.",
+   "en": "The pawns belong to me.",
+   "win": "Back to the end of the line, pawn.",
+   "lose": "Take the pawns, then. Mind they don't take you.",
+   "pick": 1
+  },
+  "lutz": {
+   "name": "Lutz Haber",
+   "tier": 1,
+   "holder": false,
+   "class": "warrior",
+   "spec": "hunter",
+   "style": "aggressive",
+   "look": {
+    "skin": "#e0b892",
+    "hair": "#5a3a22",
+    "build": "m",
+    "hair_style": "short",
+    "beard": "stubble"
+   },
+   "de": "Ein Sprung, und du liegst.",
+   "en": "One jump, and you're down.",
+   "win": "Sideways and over. Every time.",
+   "lose": "You saw the jump coming.",
+   "pick": 1
+  },
+  "sabine": {
+   "name": "Sabine Raue",
+   "tier": 1,
+   "holder": false,
+   "class": "mage",
+   "spec": "hearthfire",
+   "style": "burst",
+   "look": {
+    "skin": "#e8c39e",
+    "hair": "#c0803a",
+    "build": "f",
+    "hair_style": "long",
+    "beard": "none"
+   },
+   "de": "Es wird heiß hier.",
+   "en": "It's getting hot in here.",
+   "win": "Mind the embers on your way out.",
+   "lose": "I'll bank the fire. For now.",
+   "pick": 2
+  },
+  "otto": {
+   "name": "Otto Steg",
+   "tier": 1,
+   "holder": false,
+   "class": "paladin",
+   "spec": "donar",
+   "style": "aggressive",
+   "look": {
+    "skin": "#c99872",
+    "hair": "#ecd9a0",
+    "build": "m",
+    "hair_style": "short",
+    "beard": "short"
+   },
+   "de": "Donar hört mich.",
+   "en": "Donar hears me.",
+   "win": "The thunder agrees with me.",
+   "lose": "Donar is busy today, it seems.",
+   "pick": 0
+  },
+  "konrad": {
+   "name": "Ritter Konrad",
+   "tier": 1,
+   "holder": true,
+   "class": "paladin",
+   "spec": "hospitaller",
+   "style": "turtle",
+   "look": {
+    "skin": "#d9b08c",
+    "hair": "#9a9a9a",
+    "build": "m",
+    "hair_style": "short",
+    "beard": "moustache"
+   },
+   "de": "Geduld ist meine Waffe.",
+   "en": "Patience is my weapon.",
+   "win": "Patience, Warden. It always wins in the end.",
+   "lose": "More patient than I am. I didn't think that possible.",
+   "pick": 1
+  },
+  "agathe": {
+   "name": "Agathe Kreuz",
+   "tier": 2,
+   "holder": false,
+   "class": "mage",
+   "spec": "frost",
+   "style": "control",
+   "look": {
+    "skin": "#f1d2b6",
+    "hair": "#e8e4dc",
+    "build": "f",
+    "hair_style": "short",
+    "beard": "none"
+   },
+   "de": "Kalt. Und dann kälter.",
+   "en": "Cold. And then colder.",
+   "win": "Stay frozen a while. It suits you.",
+   "lose": "You thawed faster than I planned.",
+   "pick": 2
+  },
+  "veit": {
+   "name": "Veit Lerch",
+   "tier": 2,
+   "holder": false,
+   "class": "warrior",
+   "spec": "shieldwall",
+   "style": "turtle",
+   "look": {
+    "skin": "#9a6a46",
+    "hair": "#2a1d14",
+    "build": "m",
+    "hair_style": "short",
+    "beard": "full"
+   },
+   "de": "Du kommst nicht durch.",
+   "en": "You won't get through.",
+   "win": "Told you. Nobody gets through.",
+   "lose": "Through, then. Shut the gate behind you.",
+   "pick": 1
+  },
+  "imma": {
+   "name": "Schwester Imma",
+   "tier": 2,
+   "holder": false,
+   "class": "paladin",
+   "spec": "sunpriest",
+   "style": "balanced",
+   "look": {
+    "skin": "#e8c39e",
+    "hair": "#d8b468",
+    "build": "f",
+    "hair_style": "braid",
+    "beard": "none"
+   },
+   "de": "Die Sonne sieht alles.",
+   "en": "The sun sees everything.",
+   "win": "The sun saw that one too.",
+   "lose": "The sun is kind to you today.",
+   "pick": 1
+  },
+  "wendt": {
+   "name": "Magister Wendt",
+   "tier": 2,
+   "holder": true,
+   "class": "mage",
+   "spec": "rootwitch",
+   "style": "control",
+   "look": {
+    "skin": "#e0b892",
+    "hair": "#9a9a9a",
+    "build": "m",
+    "hair_style": "short",
+    "beard": "full"
+   },
+   "de": "Ich sehe drei Züge voraus.",
+   "en": "I see three moves ahead.",
+   "win": "Three moves. As I said.",
+   "lose": "Four moves ahead, then. I shall study.",
+   "pick": 1
+  },
+  "arnulf": {
+   "name": "Arnulf Stein",
+   "tier": 3,
+   "holder": false,
+   "class": "warrior",
+   "spec": "shieldwall",
+   "style": "turtle",
+   "look": {
+    "skin": "#c99872",
+    "hair": "#7a4a2a",
+    "build": "m",
+    "hair_style": "short",
+    "beard": "short"
+   },
+   "de": "Ein Turm fällt nicht.",
+   "en": "A rook does not fall.",
+   "win": "Stone stands. Stone always stands.",
+   "lose": "So stone can fall. Who knew.",
+   "pick": 0
+  },
+  "frieda": {
+   "name": "Frieda Asch",
+   "tier": 3,
+   "holder": false,
+   "class": "mage",
+   "spec": "hearthfire",
+   "style": "aggressive",
+   "look": {
+    "skin": "#d9b08c",
+    "hair": "#2a1d14",
+    "build": "f",
+    "hair_style": "cropped",
+    "beard": "none"
+   },
+   "de": "Am Ende brennt alles.",
+   "en": "In the end, everything burns.",
+   "win": "Ash to ash, Warden.",
+   "lose": "Not everything burns, it turns out.",
+   "pick": 2
+  },
+  "gunther": {
+   "name": "Gunther Wall",
+   "tier": 3,
+   "holder": false,
+   "class": "paladin",
+   "spec": "donar",
+   "style": "burst",
+   "look": {
+    "skin": "#e8c39e",
+    "hair": "#5a3a22",
+    "build": "m",
+    "hair_style": "short",
+    "beard": "full"
+   },
+   "de": "Der Hammer spricht.",
+   "en": "The hammer speaks.",
+   "win": "The hammer has spoken.",
+   "lose": "The hammer has nothing more to say.",
+   "pick": 0
+  },
+  "odila": {
+   "name": "Wehrmeisterin Odila",
+   "tier": 3,
+   "holder": true,
+   "class": "warrior",
+   "spec": "berserker",
+   "style": "aggressive",
+   "look": {
+    "skin": "#9a6a46",
+    "hair": "#e8e4dc",
+    "build": "f",
+    "hair_style": "bun",
+    "beard": "none"
+   },
+   "de": "Ich stehe hier seit zehn Jahren.",
+   "en": "I have stood here for ten years.",
+   "win": "Ten years, and you thought you'd move me?",
+   "lose": "Ten years. Then you. Take the rook's tower, Warden.",
+   "pick": 1
+  },
+  "isolde": {
+   "name": "Isolde Fahr",
+   "tier": 4,
+   "holder": false,
+   "class": "mage",
+   "spec": "frost",
+   "style": "control",
+   "look": {
+    "skin": "#f1d2b6",
+    "hair": "#ecd9a0",
+    "build": "f",
+    "hair_style": "long",
+    "beard": "none"
+   },
+   "de": "Jeder Zug ist ein Fehler.",
+   "en": "Every move is a mistake.",
+   "win": "You see? Every one.",
+   "lose": "Not every move, then. Only mine.",
+   "pick": 2
+  },
+  "eckhart": {
+   "name": "Eckhart Lind",
+   "tier": 4,
+   "holder": false,
+   "class": "paladin",
+   "spec": "hospitaller",
+   "style": "turtle",
+   "look": {
+    "skin": "#e0b892",
+    "hair": "#a0622c",
+    "build": "m",
+    "hair_style": "short",
+    "beard": "moustache"
+   },
+   "de": "Ich werde nicht müde.",
+   "en": "I do not get tired.",
+   "win": "I could go all night.",
+   "lose": "...Perhaps a little tired.",
+   "pick": 1
+  },
+  "ragna": {
+   "name": "Ragna Wolff",
+   "tier": 4,
+   "holder": false,
+   "class": "warrior",
+   "spec": "hunter",
+   "style": "aggressive",
+   "look": {
+    "skin": "#d9b08c",
+    "hair": "#c0803a",
+    "build": "f",
+    "hair_style": "braid",
+    "beard": "none"
+   },
+   "de": "Ich jage. Du läufst.",
+   "en": "I hunt. You run.",
+   "win": "Run faster next time.",
+   "lose": "The hunter goes home hungry.",
+   "pick": 2
+  },
+  "rote_dame": {
+   "name": "Die Rote Dame",
+   "tier": 4,
+   "holder": true,
+   "class": "mage",
+   "spec": "hearthfire",
+   "style": "burst",
+   "look": {
+    "skin": "#e8c39e",
+    "hair": "#8a2a1e",
+    "build": "f",
+    "hair_style": "long",
+    "beard": "none"
+   },
+   "de": "Die Dame zieht, wohin sie will.",
+   "en": "The queen moves wherever she likes.",
+   "win": "Anywhere I like. Including over you.",
+   "lose": "A queen for a queen. The board is yours.",
+   "pick": 2
+  },
+  "aurel": {
+   "name": "Großmeister Aurel",
+   "tier": 5,
+   "holder": true,
+   "class": "warrior",
+   "spec": "shieldwall",
+   "style": "balanced",
+   "look": {
+    "skin": "#e0b892",
+    "hair": "#e8e4dc",
+    "build": "m",
+    "hair_style": "short",
+    "beard": "full"
+   },
+   "de": "Zugzwang. Jeder Zug kostet dich.",
+   "en": "Zugzwang. Every move costs you.",
+   "win": "Every move, Warden. Come back when you have a better one.",
+   "lose": "Well played. The chair is yours, Großmeister. Sit in it badly and I will be back.",
+   "pick": 0,
+   "build_for": {
+    "warrior": [
+     "warrior",
+     "hunter",
+     1
+    ],
+    "paladin": [
+     "warrior",
+     "berserker",
+     1
+    ],
+    "mage": [
+     "mage",
+     "frost",
+     2
+    ],
+    "wanderer": [
+     "warrior",
+     "shieldwall",
+     0
+    ]
+   }
+  }
+ },
+ "rival": {
+  "id": "falk",
+  "name": "Falk Treidler",
+  "style": "balanced",
+  "look": {
+   "skin": "#d9b08c",
+   "hair": "#5a3a22",
+   "build": "m",
+   "hair_style": "cropped",
+   "beard": "stubble"
+  },
+  "class_for": {
+   "warrior": "paladin",
+   "paladin": "mage",
+   "mage": "warrior",
+   "wanderer": "warrior"
+  },
+  "spec_for": {
+   "warrior": "hunter",
+   "paladin": "donar",
+   "mage": "frost"
+  },
+  "pick_for": {
+   "warrior": 1,
+   "paladin": 0,
+   "mage": 2
+  },
+  "bouts": [
+   {
+    "de": "Nur einer von uns.",
+    "en": "Only one of us.",
+    "intro": "Falk. I came down the river on the same barge as you. Only one of us makes Springer first.",
+    "win": "Lucky me. See you at the next rank, if you get there.",
+    "lose": "Lucky you. See you at the next rank."
+   },
+   {
+    "de": "Ich kämpfe für meinen Vater.",
+    "en": "I fight for my father.",
+    "intro": "My father hauled barges up this river for thirty years. The Marken from this ladder will buy him his own.",
+    "win": "One more barge plank for Father.",
+    "lose": "Father can wait a week. He's waited thirty years."
+   },
+   {
+    "de": "Diesmal denke ich zuerst.",
+    "en": "This time I think first.",
+    "intro": "The Bishops fight with their heads. I've been watching them. And you.",
+    "win": "Thinking first. It works.",
+    "lose": "Thinking first. Still learning."
+   },
+   {
+    "de": "Ich warte nicht mehr.",
+    "en": "I'm not waiting any more.",
+    "intro": "They say a Rook never moves first. I've stopped waiting for my turn.",
+    "win": "There. My turn.",
+    "lose": "Fine. Your turn. Again."
+   },
+   {
+    "de": "Heute sehen alle zu.",
+    "en": "Today everyone is watching.",
+    "intro": "Two Queens on one board. The hall has never seen it. Let's give them something to remember.",
+    "win": "They'll remember that.",
+    "lose": "They'll remember that. Mostly you."
+   },
+   {
+    "de": "Dieser Kampf ist nur für mich.",
+    "en": "This fight is just for me.",
+    "intro": "I bought Father his barge last week. This one isn't for him. It's for me.",
+    "win": "Mine. Just this once.",
+    "lose": "You'll take the chair. Good. I'd rather lose it to you than to anyone."
+   }
+  ]
+ },
+ "modifiers": [
+  {
+   "id": "brandwoche",
+   "de": "Brandwoche",
+   "en": "Fire Week",
+   "desc": "Every hit deals 20% more damage, yours and theirs.",
+   "mods": {
+    "difficulty_damage_pct": 0.2
+   }
+  },
+  {
+   "id": "eisenwoche",
+   "de": "Eisenwoche",
+   "en": "Iron Week",
+   "desc": "No potions in the ring.",
+   "potions": 0
+  },
+  {
+   "id": "stille",
+   "de": "Stille Woche",
+   "en": "Quiet Week",
+   "desc": "Interrupts come back a turn sooner.",
+   "mods": {
+    "skill_cooldown": {
+     "pummel": -1,
+     "rebuke": -1,
+     "counterspell": -1,
+     "shield_bash": -1,
+     "hammer_of_justice": -1
+    }
+   }
+  },
+  {
+   "id": "blutmond",
+   "de": "Blutmond",
+   "en": "Blood Moon",
+   "desc": "Every hit heals the attacker for 10% of the damage.",
+   "mods": {
+    "lifesteal": 0.1
+   }
+  },
+  {
+   "id": "glueckswoche",
+   "de": "Glückswoche",
+   "en": "Lucky Week",
+   "desc": "+10% critical strike chance for both of you.",
+   "mods": {
+    "crit": 10
+   }
+  },
+  {
+   "id": "flutwoche",
+   "de": "Flutwoche",
+   "en": "Tide Week",
+   "desc": "Rage, Mana and Energy come back 4 a turn faster.",
+   "mods": {
+    "resource_regen": 4
+   }
+  }
+ ],
+ "stock": [
+  {
+   "item": "health_potion",
+   "marken": 6,
+   "rank": 0
+  },
+  {
+   "item": "bauernstolz",
+   "marken": 25,
+   "rank": 0
+  },
+  {
+   "item": "springergabel",
+   "marken": 45,
+   "rank": 1
+  },
+  {
+   "item": "laeuferkreuz",
+   "marken": 60,
+   "rank": 2
+  },
+  {
+   "item": "turmwall",
+   "marken": 80,
+   "rank": 3
+  },
+  {
+   "item": "damenstab",
+   "marken": 100,
+   "rank": 4
+  },
+  {
+   "item": "grossmeistermantel",
+   "marken": 140,
+   "rank": 5
+  }
+ ]
+}

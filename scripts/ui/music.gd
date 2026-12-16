@@ -19,6 +19,7 @@ const MAPS := {
 	"abbey_garden": ["abbey", "surf", 0.6], "abbey_yard": ["abbey", "surf", 0.45], "abbey_cellar": ["mine", "drips", 0.8],
 	"mb_road": ["town", "birds", 0.7], "mb_square": ["town", "birds", 0.45], "mb_quay": ["town", "surf", 1.0],
 	"mb_inn": ["town", "hearth", 1.0],
+	"ef_quay": ["town", "surf", 0.5], "ef_hall": ["town", "hearth", 0.7],
 	"mine_mouth": ["mine", "wind", 0.5], "mine_gallery": ["mine", "drips", 1.0], "mine_vein": ["mine", "drips", 1.0],
 	"tf_lane": ["wilds", "birds", 0.9], "tf_tull": ["wilds", "birds", 0.8], "tf_orchard": ["wilds", "birds", 1.0],
 	"lw_path": ["wilds", "birds", 1.0],

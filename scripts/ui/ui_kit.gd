@@ -321,8 +321,8 @@ static func item_summary(item: Dictionary) -> String:
 	var bonus: Dictionary = item.get("bonus", {})
 	for k in stats.keys():
 		var base := float(stats[k]) - float(bonus.get(k, 0))
-		if base > 0.001:
-			parts.append("+%s %s" % [num(base), stat_nice(k)])
+		if absf(base) > 0.001:   # hall pieces trade: their minuses show too
+			parts.append("%s%s %s" % ["+" if base > 0.0 else "−", num(absf(base)), stat_nice(k)])
 	if int(item.get("pockets", 0)) > 0:
 		parts.append("+%d potion per fight" % int(item["pockets"]))
 	var out := " · ".join(parts)

@@ -12,6 +12,8 @@ static func choose(engine: BattleEngine, actor: Fighter) -> String:
 		var pool: Array = actor.action_ids().filter(func(sid: String) -> bool: return sid != "defend" and engine.can_use(actor, sid)["ok"])
 		if not pool.is_empty():
 			return pool[engine.rng.randi_range(0, pool.size() - 1)]
+	if actor.ai_style != "":
+		return DuelHall.ai_choose(engine, actor)
 	if actor.ai_smart and target != null:
 		var smart := smart_choice(engine, actor, target)
 		if smart != "":

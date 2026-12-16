@@ -179,6 +179,8 @@ func refresh() -> void:
 	_figure.set_appearance(c.doll_appearance())
 	_place_l.text = screen_name
 	_purse_l.text = "%d credits  ·  %d potions" % [c.credits, int(c.inventory.get("health_potion", 0))]
+	if DuelHall.joined(c):
+		_purse_l.text += "  ·  %d Marken  ·  %s" % [DuelHall.marken(c), DuelHall.title(c)]
 	if c.level >= CharacterData.MAX_LEVEL:
 		UiKit.set_bar(_xp, 1, 1, "")
 	else:

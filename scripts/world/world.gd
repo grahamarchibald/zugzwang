@@ -83,8 +83,13 @@ func _ready() -> void:
 	if Game.arrived:
 		Game.arrived = false
 		hud.show_banner(Deutsch.weave(c, String(map.get("name", "")), false), _place_sub())
-	_check_auto_story.call_deferred()
-	_remind_talents.call_deferred()
+	if Game.open_hall != "":
+		var tab := Game.open_hall
+		Game.open_hall = ""
+		_open_hall.call_deferred(tab)
+	else:
+		_check_auto_story.call_deferred()
+		_remind_talents.call_deferred()
 
 
 ## The line under a screen's name: its area, or (when the screen is named after its area) the story zone.
@@ -469,6 +474,9 @@ func _interact(a: ScreenActor) -> void:
 			if a.data.has("shop"):
 				_open_shop(String(a.data["shop"]))
 				return
+			if a.data.has("hall"):
+				_open_hall(String(a.data["hall"]))
+				return
 			var lines: Array = a.data.get("chatter", [])
 			var text: String = String(lines[randi() % lines.size()]) if not lines.is_empty() else "..."
 			# Townsfolk who know the way tell you about places you haven't heard of; they go on your map.
@@ -561,7 +569,8 @@ func _build_ui() -> void:
 	hud_layer.layer = 5
 	add_child(hud_layer)
 	hud = WorldHud.new()
-	hud.screen_name = ("PLAYTEST  ·  " if Game.playtest else "") + Deutsch.weave(c, String(map.get("name", "")), false) + "  ·  " + _place_sub()
+	var sub := _place_sub()
+	hud.screen_name = ("PLAYTEST  ·  " if Game.playtest else "") + Deutsch.weave(c, String(map.get("name", "")), false) + (("  ·  " + sub) if sub != "" else "")
 	hud_layer.add_child(hud)
 	hud.journal_pressed.connect(_hud_button.bind("journal"))
 	hud.character_pressed.connect(_hud_button.bind("character"))
@@ -642,6 +651,22 @@ func _open_shop(which: String) -> void:
 	var sp := ShopPanel.open(_ui, which)
 	sp.closed.connect(func():
 		sp.queue_free()
+		_busy = false
+		Game.save()
+		player.figure.set_appearance(c.doll_appearance())
+		hud.refresh())
+
+
+## The Duel Hall in Eisenfurt (Gerlinde: ladder, Bertram: quartermaster, Falk: the ladder with his bout).
+func _open_hall(tab: String) -> void:
+	if _busy:
+		return
+	_busy = true
+	player.goal = null
+	_set_hover(null)
+	var hp := DuelHallPanel.open(_ui, "ladder" if tab == "rival" else tab)
+	hp.closed.connect(func():
+		hp.queue_free()
 		_busy = false
 		Game.save()
 		player.figure.set_appearance(c.doll_appearance())

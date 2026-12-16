@@ -884,6 +884,171 @@ def gp_hold(c, rng):
     vignette(c, 0.7)
 
 
+# --------------------------------------------------------------------------- Eisenfurt
+
+def chess_piece(c, kind, x, base, s, col, edge="#1a1614"):
+    """A chess piece silhouette standing on `base` (pawn, knight, bishop, rook, queen, king)."""
+    foot = poly([(x - 18 * s, base), (x - 14 * s, base - 8 * s), (x + 14 * s, base - 8 * s), (x + 18 * s, base)])
+    body = poly([(x - 11 * s, base - 8 * s), (x - 6 * s, base - 34 * s), (x + 6 * s, base - 34 * s), (x + 11 * s, base - 8 * s)])
+    parts = [foot, body]
+    if kind == "pawn":
+        parts.append(ellipse(x, base - 42 * s, 9 * s, 9 * s))
+    elif kind == "rook":
+        parts.append(rect(x - 11 * s, base - 50 * s, 22 * s, 16 * s))
+        parts.append(rect(x - 11 * s, base - 56 * s, 6 * s, 7 * s) + " " + rect(x - 3 * s, base - 56 * s, 6 * s, 7 * s) + " "
+                     + rect(x + 5 * s, base - 56 * s, 6 * s, 7 * s))
+    elif kind == "bishop":
+        parts.append("M %s %s Q %s %s %s %s Q %s %s %s %s Z" % (f(x - 9 * s), f(base - 34 * s), f(x - 12 * s), f(base - 52 * s), f(x), f(base - 62 * s),
+                                                               f(x + 12 * s), f(base - 52 * s), f(x + 9 * s), f(base - 34 * s)))
+    elif kind == "knight":
+        parts.append(poly([(x - 10 * s, base - 34 * s), (x - 12 * s, base - 52 * s), (x - 2 * s, base - 64 * s), (x + 4 * s, base - 62 * s),
+                           (x + 14 * s, base - 48 * s), (x + 10 * s, base - 44 * s), (x + 2 * s, base - 48 * s), (x + 8 * s, base - 34 * s)]))
+    elif kind in ("queen", "king"):
+        parts.append(poly([(x - 10 * s, base - 34 * s), (x - 14 * s, base - 56 * s), (x - 6 * s, base - 48 * s), (x, base - 60 * s),
+                           (x + 6 * s, base - 48 * s), (x + 14 * s, base - 56 * s), (x + 10 * s, base - 34 * s)]))
+        if kind == "king":
+            parts.append(rect(x - 2 * s, base - 72 * s, 4 * s, 14 * s) + " " + rect(x - 6 * s, base - 68 * s, 12 * s, 4 * s))
+    c.obj(" ".join(parts), col, "v", "metal")
+    c.stroke(" ".join(parts), edge, 1.2, 0.5)
+
+
+def checker_banner(c, x, y, w, h, light="#e8e4dc", dark="#2a2a30", n=4):
+    """A hanging banner of black and white squares with a pointed tail."""
+    c.stroke("M %s %s L %s %s" % (f(x - 8), f(y), f(x + w + 8), f(y)), "#3a2616", 6)
+    c.obj(poly([(x, y), (x + w, y), (x + w, y + h), (x + w / 2, y + h + w * 0.4), (x, y + h)]), dark, "v", "cloth")
+    sq = w / n
+    cells = []
+    for row in range(int(h / sq)):
+        for col in range(n):
+            if (row + col) % 2 == 0:
+                cells.append(rect(x + col * sq, y + row * sq, sq, sq))
+    c.fill(" ".join(cells), light, 0.9)
+
+
+def checker_floor(c, rng, y0=612, light="#d8ccb4", dark="#3a3430", horizon=300):
+    """A chessboard floor in perspective, vanishing towards (640, horizon)."""
+    area = rect(-10, y0, W + 20, H - y0 + 10)
+    c.lin(area, [(0, dark, 1), (1, mixhex(dark, "#000000", 0.5), 1)])
+    vx = 640
+    rows = []
+    y = y0
+    k = 0
+    while y < H + 40:
+        hgt = 16 + k * 9
+        rows.append((y, y + hgt))
+        y += hgt
+        k += 1
+    cols = list(range(-14, 15))
+    cells = []
+    for ri, (ya, yb) in enumerate(rows):
+        for ci in cols:
+            if (ri + ci) % 2:
+                continue
+            def px(col, yy):
+                return vx + col * 92 * (yy - horizon) / (y0 + 200 - horizon)
+            cells.append(poly([(px(ci, ya), ya), (px(ci + 1, ya), ya), (px(ci + 1, yb), yb), (px(ci, yb), yb)]))
+    c.fill(" ".join(cells), light, 0.85)
+    brush(c, rng, area, (-20, y0, W + 20, H), [mixhex(light, "#ffe0b0", 0.3), mixhex(dark, "#000000", 0.4)], 90, (3, 8), (30, 120), 0.1)
+    c.lin(area, [(0, "#000000", 0), (0.35, "#000000", 0.12), (1, "#000000", 0.65)])
+
+
+def ef_quay(c, rng):
+    heaven(c, rng, "gold", (900, 430), 540, 3)
+    # The city across the river: towers, guild houses and the long bridge.
+    far = "#8a8aa0"
+    for x0, w, h in [(40, 70, 170), (140, 90, 120), (420, 60, 210), (520, 110, 140), (700, 80, 190), (820, 120, 120), (1180, 90, 160)]:
+        c.obj(rect(x0, 520 - h, w, h), far, "v")
+        c.obj(poly([(x0 - 6, 520 - h), (x0 + w / 2, 520 - h - 40), (x0 + w + 6, 520 - h)]), "#6a6a86", "v")
+    for x0 in (450, 735):
+        c.obj(rect(x0, 300, 22, 60), "#7a7a92", "v")
+        c.obj(poly([(x0 - 4, 300), (x0 + 11, 250), (x0 + 26, 300)]), "#5a5a78", "v")
+    c.glow(640, 500, 600, 60, "#f4c88a", 0.25)
+    sea(c, rng, 520, 610, 900, "#c8b090", "#2e4058", "#ffe8b0")
+    # The stone bridge of many arches.
+    c.obj(rect(-10, 452, W + 20, 26), "#9a9080", "h")
+    holes = []
+    for i in range(9):
+        x = -40 + i * 160
+        holes.append("M %s 610 L %s 520 Q %s 478 %s 520 L %s 610 Z" % (f(x + 20), f(x + 20), f(x + 80), f(x + 140), f(x + 140)))
+    c.obj(rect(-10, 476, W + 20, 134), "#857a6c", "v")
+    c.lin(" ".join(holes), [(0, "#4a5a70", 1), (1, "#2a3448", 1)])
+    c.stroke(" ".join("M %d 452 L %d 432" % (x, x) for x in range(10, W, 40)), "#6a6050", 5, 0.8)
+    # The barge home, moored on the left.
+    x, y, w, h = door_rect("ef_quay", "mb_quay")
+    hull_y = 572
+    c.obj(rect(x + 30, hull_y - 44, 100, 46), "#6a4a30", "v", "wood")
+    c.obj(poly([(x + 22, hull_y - 44), (x + 80, hull_y - 64), (x + 138, hull_y - 44)]), "#4a3424", "v", "wood")
+    window(c, x + 60, hull_y - 36, 18, 16, True)
+    c.stroke("M %s %s L %s %s" % (x + 170, hull_y, x + 170, hull_y - 210), "#2e2418", 5)
+    c.stroke("M %s %s L %s %s" % (x + 170, hull_y - 200, x + 40, hull_y - 44), "#2e2418", 1.5, 0.7)
+    c.obj("M %s %s L %s %s Q %s %s %s %s L %s %s Q %s %s %s %s Z" % (x - 40, hull_y, x + w + 60, hull_y, x + w + 40, hull_y + 30, x + w, hull_y + 34,
+                                                                    x - 10, hull_y + 34, x - 34, hull_y + 26, x - 40, hull_y), "#4a3020", "v", "wood")
+    c.stroke("M %s %s L %s %s" % (x - 30, hull_y + 12, x + w + 50, hull_y + 12), "#2a1a10", 2, 0.7)
+    # The Duel Hall: a tall stone front with a checkered banner and its great door.
+    x, y, w, h = door_rect("ef_quay", "ef_hall")
+    facade(c, rng, 760, 1290, 650, 330, 80, "#a49a8a", "#3a3a48", stone=True, roof_kind="gable",
+           windows=[(800, 380, 30, 60, True), (1180, 380, 30, 60, True), (1230, 520, 26, 44, False)])
+    stone_arch(c, rng, x, y, w, h, "#8a8070", "#1a120c")
+    wood_door(c, x + 8, y + 12, w - 16, h - 12, "#3a2616")
+    for bx in (830, 1110):
+        checker_banner(c, bx, 400, 44, 110)
+    chess_piece(c, "rook", x + w / 2, y - 40, 0.9, "#2a2a30", "#e8e4dc")
+    lantern(c, x - 20, y + 20, 0.9)
+    lantern(c, x + w + 20, y + 20, 0.9)
+    # The quay itself.
+    c.obj(rect(-10, 606, W + 20, 12), "#857a6c", "h")
+    cobbles(c, rng, 616)
+    for x0, y0, s in [(620, 700, 40), (660, 700, 34)]:
+        crate(c, x0, y0, s)
+    barrel(c, 300, 664)
+    gulls(c, rng, 3, 200, 700, 220, 300)
+    vignette(c, 0.45)
+
+
+def ef_hall(c, rng):
+    back = rect(-10, -10, W + 20, H + 20)
+    c.lin(back, [(0, "#1a1614", 1), (0.6, "#3a3230", 1), (1, "#141010", 1)])
+    # Stone walls, tall windows and the gallery.
+    wall = rect(-10, 200, W + 20, 420)
+    c.lin(wall, [(0, "#7a7266", 1), (1, "#4a443c", 1)])
+    brush(c, rng, wall, (-20, 200, W + 20, 620), ["#9a9284", "#2a2620"], 110, (4, 10), (30, 90), 0.16, math.pi / 2)
+    courses = []
+    for i, y in enumerate(range(212, 620, 22)):
+        courses.append("M -10 %d L %d %d" % (y, W + 10, y))
+        for x in range(-10 + (0 if i % 2 else 22), W, 44):
+            courses.append("M %d %d L %d %d" % (x, y - 22, x, y))
+    c.stroke(" ".join(courses), "#2a2620", 1.1, 0.35)
+    for wx in (330, 640, 950):
+        c.lin("M %s 470 L %s 290 Q %s 230 %s 290 L %s 470 Z" % (wx - 40, wx - 40, wx, wx + 40, wx + 40), [(0, "#f0dcb0", 1), (1, "#a08a60", 1)])
+        c.glow(wx, 400, 160, 220, "#ffe0a0", 0.25)
+        c.stroke("M %s 230 L %s 470 M %s 350 L %s 350" % (wx, wx, wx - 40, wx + 40), "#2a2620", 3, 0.9)
+    # Sunbeams onto the ring.
+    for wx in (330, 640, 950):
+        c.fill(poly([(wx - 40, 470), (wx + 40, 470), (wx + 160, 760), (wx - 20, 760)]), "#ffe8b8", 0.07)
+    # The six ranks, as pieces on a shelf over the ring, and banners between them.
+    c.obj(rect(160, 196, 960, 16), "#3a2616", "h", "wood")
+    for i, kind in enumerate(["pawn", "knight", "bishop", "rook", "queen", "king"]):
+        chess_piece(c, kind, 250 + i * 156, 196, 1.15, "#e8e4dc" if i % 2 == 0 else "#2a2a30", "#1a1614")
+    for bx in (470, 780):
+        checker_banner(c, bx, 230, 40, 100)
+    # The gallery rail with the onlookers' heads.
+    c.obj(rect(-10, 540, W + 20, 20), "#4a3020", "h", "wood")
+    c.stroke(" ".join("M %d 560 L %d 610" % (x, x) for x in range(0, W, 36)), "#3a2616", 6)
+    heads = " ".join(ellipse(x + rng.uniform(-8, 8), 526 + rng.uniform(-4, 4), 13, 15) for x in range(260, 1240, 46) if rng.random() < 0.75)
+    c.fill(heads, "#1e1814", 0.85)
+    # The door back out.
+    x, y, w, h = door_rect("ef_hall", "ef_quay")
+    stone_arch(c, rng, x, y, w, h, "#8a8070", "#c8b088")
+    c.lin(rect(x, y + h * 0.4, w, h * 0.6), [(0, "#e0c898", 1), (1, "#8a7a5a", 1)])
+    checker_floor(c, rng, 616)
+    # The ring's rope and posts.
+    for px in (180, 1110):
+        c.obj(rect(px, 590, 16, 110), "#3a2616", "v", "wood")
+    c.stroke("M 188 600 Q 640 630 1118 600 M 188 640 Q 640 670 1118 640", "#b09060", 4, 0.8)
+    c.glow(640, 700, 520, 140, "#ffd890", 0.12)
+    vignette(c, 0.55)
+
+
 SCREEN_FUNCS = {
     "abbey_garden": abbey_garden, "abbey_yard": abbey_yard, "abbey_cellar": abbey_cellar,
     "mb_road": mb_road, "mb_square": mb_square, "mb_quay": mb_quay, "mb_inn": mb_inn,
@@ -891,6 +1056,7 @@ SCREEN_FUNCS = {
     "tf_lane": tf_lane, "tf_tull": tf_tull, "tf_orchard": tf_orchard,
     "lw_path": lw_path, "lw_camp": lw_camp, "lw_den": lw_den,
     "gp_cliffs": gp_cliffs, "gp_cave": gp_cave, "gp_hold": gp_hold,
+    "ef_quay": ef_quay, "ef_hall": ef_hall,
 }
 
 

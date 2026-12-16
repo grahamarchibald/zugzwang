@@ -65,6 +65,9 @@ var unclaimed: Dictionary = {}
 var new_items: Array = []
 ## Story / Normal / Hardcore (Difficulty). Hardcore is fixed when the hero is made; Story and Normal can be swapped.
 var difficulty: String = Difficulty.DEFAULT
+## The Duel Hall in Eisenfurt (DuelHall): joined, rank (tier index; 0 = Bauer), beaten (duellist id -> wins), rival
+## (rival bouts won), marken, week (the last week a weekly bonus was paid), wins, losses.
+var duel: Dictionary = {}
 ## Hardcore only: how the hero fell ({"enemy", "level", "place", "date"}); empty while alive. A fallen hero can't be played.
 var fallen: Dictionary = {}
 static var _speaker_maps: Dictionary = {}
@@ -643,6 +646,7 @@ func to_fighter(p_team: int = 0, fighter_id: String = "p1") -> Fighter:
 	f.is_player = true
 	f.level = level
 	f.class_id = class_id
+	f.spec_id = spec_id
 	f.color = Color(cd.get("color", "#ffffff"))
 	f.stats = {}
 	for k in ["iron", "tide", "flame", "salt", "armor", "ward", "crit", "block", "deflect"]:
@@ -1125,7 +1129,7 @@ func to_dict() -> Dictionary:
 		"rolled": rolled.duplicate(true), "shop_state": shop_state.duplicate(true),
 		"explored": explored.duplicate(), "heard_of": heard_of.duplicate(),
 		"unclaimed": unclaimed.duplicate(true), "new_items": new_items.duplicate(),
-		"difficulty": difficulty, "fallen": fallen.duplicate(),
+		"difficulty": difficulty, "fallen": fallen.duplicate(), "duel": duel.duplicate(true),
 	}
 
 
@@ -1217,6 +1221,7 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	if not Difficulty.DEFS.has(c.difficulty):
 		c.difficulty = Difficulty.DEFAULT
 	c.fallen = (d.get("fallen", {}) as Dictionary).duplicate()
+	c.duel = (d.get("duel", {}) as Dictionary).duplicate(true)
 	if int(d.get("version", 1)) < 10:
 		# Before 0.25 talents were passives and abilities came with levels: the new trees teach abilities, so every
 		# point comes back to spend again (and spec rows that changed lose a pick that no longer exists).

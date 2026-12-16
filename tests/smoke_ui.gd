@@ -58,6 +58,7 @@ func _run() -> void:
 			await _rast()
 			await _fight_roamer()
 			await _visit_shop()
+			await _duel_hall()
 		await _journal_and_menu(cid)
 
 	await _playtest()
@@ -337,6 +338,79 @@ func _visit_shop() -> void:
 	await _frames(3)
 	if world._busy:
 		_errors.append("leaving the shop left the world busy")
+
+
+## Eisenfurt: talk to Gerlinde, fight a Bauer from the ladder board, come back to the hall, buy from Bertram.
+func _duel_hall() -> void:
+	var c: CharacterData = game.character
+	game.travel("ef_hall")
+	await _frames(4)
+	var world := current_scene
+	var gerlinde: Node2D = null
+	for a in world._actors:
+		if a.data.get("hall", "") == "ladder":
+			gerlinde = a
+	if gerlinde == null:
+		_errors.append("Gerlinde is not in the Duel Hall")
+		return
+	await _walk_to(world, gerlinde)
+	await _frames(3)
+	var hall := _hall_panel(world)
+	if hall == null:
+		_errors.append("talking to Gerlinde did not open the Duel Hall")
+		return
+	if DuelHall.title(c) != "Bauer of Eisenfurt":
+		_errors.append("joining the hall did not make the hero a Bauer (%s)" % DuelHall.title(c))
+	var fight: Button = null
+	for b in hall.find_children("*", "Button", true, false):
+		if String(b.text) == "Fight" and not b.disabled and fight == null:
+			fight = b
+	if fight == null:
+		_errors.append("the ladder board has no Fight button")
+		return
+	c.hp_frac = 0.5   # a bout is fought at full health in the ring and must leave this alone
+	fight.pressed.emit()
+	await _frames(6)
+	var battle := current_scene
+	if not _is_battle(battle) or game.duel.is_empty():
+		_errors.append("Fight did not start a duel")
+		return
+	if battle.player.hp != battle.player.max_hp:
+		_errors.append("the hero did not enter the ring at full health")
+	await _drive_battle(battle)
+	if _is_battle(current_scene):
+		await _drive_battle(current_scene)   # lost once: the retry
+	await _frames(6)
+	world = current_scene
+	if not _is_world(world) or _hall_panel(world) == null:
+		_errors.append("after the bout the hall did not open again")
+		return
+	if int(c.duel.get("wins", 0)) < 1 or DuelHall.marken(c) <= 0:
+		_errors.append("a duel win was not recorded (wins %d, Marken %d)" % [int(c.duel.get("wins", 0)), DuelHall.marken(c)])
+	if c.hp_frac < 0.5 - 0.001:   # (it may have regenerated meanwhile, out of combat)
+		_errors.append("a duel cost the hero health outside the ring (%.2f)" % c.hp_frac)
+	hall = _hall_panel(world)
+	hall.tab = "practice"
+	hall.refresh()
+	await _frames(2)
+	hall.tab = "quartermaster"
+	hall.refresh()
+	await _frames(2)
+	var pots := int(c.inventory.get("health_potion", 0))
+	if not DuelHall.buy(c, "health_potion") or int(c.inventory.get("health_potion", 0)) != pots + 1:
+		_errors.append("Bertram would not sell a potion for Marken")
+	hall.closed.emit()
+	await _frames(3)
+	if world._busy:
+		_errors.append("leaving the hall left the world busy")
+	print("duel hall: ok, %s, %d Marken" % [DuelHall.title(c), DuelHall.marken(c)])
+
+
+func _hall_panel(world: Node) -> DuelHallPanel:
+	for ch in world._ui.get_children():
+		if ch is DuelHallPanel and not ch.is_queued_for_deletion():
+			return ch
+	return null
 
 
 ## Presses the button whose text mentions `word` (the armoury choice); false if there is none.

@@ -55,6 +55,14 @@ MINER = look(armor="leather", body="#5a4a3a", trim="#a08050", helm="hood", main=
              beard="stubble")
 SMITH = look(armor="leather", body="#4a3a2e", trim="#a0622c", main="warhammer", main_color="#8a8f96", skin="#d9b08c",
              hair="#7a2e1a", build="f", hair_style="bun")
+DUELLIST = look(armor="leather", body="#2a2a30", trim="#e8e4dc", main="sword", main_color="#c8ccd0", skin="#e0b892",
+                hair="#5a3a22", hair_style="ponytail", beard="stubble")
+GERLINDE = look(armor="plate", body="#3a3a42", trim="#e8e4dc", main="sword", main_color="#d0d4d8", skin="#d9b08c", hair="#bcbcbc",
+                build="f", hair_style="bun")
+BERTRAM = look(armor="leather", body="#5a4a3a", trim="#e8e4dc", skin="#c99872", hair="#2a1d14", beard="full")
+FALK = look(armor="leather", body="#4a5a6a", trim="#c0a070", skin="#d9b08c", hair="#5a3a22", hair_style="cropped", beard="stubble")
+OTTILIE = look(armor="cloth", body="#e4dccb", trim="#3a6a8a", helm="scarf", skin="#e8c39e", hair="#a0622c", build="f", hair_style="bun")
+BARGEMAN = look(armor="leather", body="#5a4a32", trim="#a08050", helm="straw", skin="#9a6a46", hair="#2a1d14", beard="full")
 PEDDLER = look(armor="cloth", body="#6a4a7a", trim="#d0b060", helm="hood", skin="#e8c39e", hair="#5a3a22", beard="short")
 
 
@@ -122,7 +130,9 @@ screen("mb_square", "Market Square", "Mühlbach", "abbey_shore", [3, 1],
         npc("rob", 1080, 712, "left", ROB, ["Hedwig's furious. Worth it."], if_flag="feud_eloped")])
 screen("mb_quay", "Mühlbach Quay", "Mühlbach", "abbey_shore", [4, 1],
        [edge("left", "mb_square", "Market square"), door("mb_inn", [236, 520, 110, 124], "The Tatzelwurm"),
-        edge("right", "gp_cliffs", "Möwenspitz")],
+        edge("right", "gp_cliffs", "Möwenspitz"),
+        door("ef_quay", [800, 500, 170, 140], "Barge to Eisenfurt", requires=["q_venn"],
+             locked="The barge master won't sail upriver while the Red Lanterns still wreck ships off the Point.")],
        [npc("pell", 760, 700, "left", PELL, ["Every ship that sinks off the Point is a ship that doesn't pay harbour dues.",
                                              "The tide turns at noon. It always does."]),
         npc("edda", 1050, 720, "left", EDDA, ["The sea gives, the sea takes. Lately it mostly takes."], requires=["q_scarecrows"]),
@@ -131,6 +141,9 @@ screen("mb_inn", "The Tatzelwurm", "Mühlbach", "abbey_shore", [4, 2],
        [door("mb_quay", [92, 486, 120, 156], "Out to the quay")],
        [npc("dobbs", 780, 690, "left", DOBBS, ["Sit by the fire, Warden. Rest your feet - it's on the house.",
                                                "Best fish stew on the coast. Only fish stew on the coast, but still."], heals=True),
+        npc("Travelling Duellist", 420, 730, "right", DUELLIST, ["Eisenfurt, upriver. The Duel Hall. Ranks named after chess pieces, and they mean it.",
+                                                                  "Pawn, Knight, Bishop, Rook, Queen. I made Knight once. Once."],
+            requires=["q_scarecrows"], tells={"maps": ["ef_quay", "ef_hall"], "line": "Ever heard of the Duel Hall at Eisenfurt? Up the river, where the bridges are. Everyone starts as a pawn. When the wreckers are dealt with, the barge will take you."}),
         npc("Card Player", 1040, 720, "left", SAILOR, ["Deal you in? No? Wise."], tells={"maps": ["mine_mouth"], "line": "Miners used to play cards here. Then the little diggers came up out of Kupferberg. Now nobody plays."})],
        floor=[150, 650, 1180, 790])
 
@@ -187,6 +200,21 @@ screen("gp_hold", "The Wreckers' Hold", "Möwenspitz", "wild_coast", [6, 2],
        [edge("left", "gp_cave", "The sea cave")], [], [], dark=True)
 
 
+# ------------------------------------------------------------------ Eisenfurt (Chapter 2's city; for now the Duel Hall)
+screen("ef_quay", "Eisenfurt", "Eisenfurt", "eisenfurt", [2, 0],
+       [door("mb_quay", [70, 500, 190, 140], "Barge to Mühlbach"), door("ef_hall", [900, 470, 150, 172], "The Duel Hall")],
+       [npc("Hall Crier", 760, 712, "left", BARGEMAN, ["Duels today! Pawns at noon, Queens at dusk!",
+                                                       "Everyone starts as a Bauer. Most of them stay one."]),
+        npc("Bargewoman Wilma", 330, 724, "right", TRADER, ["Mühlbach whenever you like. The river does the work."]),
+        npc("Sister Ottilie", 600, 700, "right", OTTILIE, ["Bruised from the ring? Sit a moment.",
+                                                          "The hall sends me more patients than the plague did."], heals=True)])
+screen("ef_hall", "The Duel Hall", "Eisenfurt", "eisenfurt", [1, 0],
+       [door("ef_quay", [96, 470, 140, 172], "Out to the city")],
+       [npc("Hall-Mistress Gerlinde", 560, 700, "left", GERLINDE, [], hall="ladder"),
+        npc("Quartermaster Bertram", 1100, 712, "left", BERTRAM, [], hall="quartermaster"),
+        npc("Falk Treidler", 860, 724, "left", FALK, [], hall="rival")],
+       floor=[150, 650, 1180, 790])
+
 # ------------------------------------------------------------------ arrivals
 
 def door_foot(d, floor):
@@ -219,7 +247,8 @@ def build():
         ("canvas", CANVAS),
         ("start", {"map": "abbey_yard", "at": [560, 720]}),
         ("areas", {"Saint Wendel's Abbey": "#c9a24f", "Mühlbach": "#5a8aa8", "Kupferberg": "#b0703a", "Dornfeld": "#8aa04a",
-                   "Eichwald": "#4a7a4a", "Möwenspitz": "#7a8ab8"}),
+                   "Eichwald": "#4a7a4a", "Möwenspitz": "#7a8ab8",
+                   "Eisenfurt": "#9a9aa8"}),
         ("maps", S),
     ])
     with open(OUT, "w") as fh:

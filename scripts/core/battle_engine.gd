@@ -307,9 +307,13 @@ func _end_turn(actor: Fighter) -> void:
 		_plan_intent(actor)
 
 
-## AI fighters announce their next move (shown to the player as an intent) and then follow it.
+## AI fighters announce their next move (shown to the player as an intent) and then follow it. Duellists (heroes
+## with an ai_style) do not telegraph: they choose when their turn comes, as you do.
 func _plan_intent(f: Fighter) -> void:
 	if f.is_player or over or not f.is_alive():
+		return
+	if f.ai_style != "":
+		f.intent = ""
 		return
 	if not f.casting.is_empty():
 		f.intent = ""
@@ -640,7 +644,9 @@ func _effect_heal(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictionary
 	var mult := 1.0 + src.mod("skill_heal_pct", skill.get("id", "")) + src.mod("low_hp_heal") * (1.0 - tgt.hp_frac())
 	if skill.has("consumable"):
 		mult += src.mod("potion_pct")
-	amount *= mult
+	else:
+		mult += src.mod("heal_done_pct")
+	amount *= maxf(mult, 0.0)
 	var info := {"source_name": skill.get("name", "")}
 	if not skill.has("consumable"):
 		var crit_chance := clampf(5.0 + src.get_stat("flame") / 4.0 + src.get_stat("crit") + src.mod("crit")

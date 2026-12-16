@@ -51,14 +51,18 @@ func _ready() -> void:
 	theme = UiKit.make_theme()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	enemy_id = Game.current_enemy_id
-	if Game.character == null or enemy_id == "":
+	if Game.character == null or (enemy_id == "" and Game.duel.is_empty()):
 		Game.goto_menu()
 		return
-	player = Game.character.to_fighter(0, "p1")
-	enemy = Fighter.from_enemy(GameDB.get_db().get_enemy(enemy_id), 1, "e1", Game.current_enemy_level)
-	Difficulty.apply(enemy, Game.character.difficulty)
+	if not Game.duel.is_empty():
+		player = DuelHall.prepare_player(Game.character)
+		enemy = DuelHall.make_fighter(Game.character, Game.duel)
+	else:
+		player = Game.character.to_fighter(0, "p1")
+		enemy = Fighter.from_enemy(GameDB.get_db().get_enemy(enemy_id), 1, "e1", Game.current_enemy_level)
+		Difficulty.apply(enemy, Game.character.difficulty)
 	engine = BattleEngine.new([player, enemy], Game.rng.randi())
-	Music.for_battle(bool(GameDB.get_db().get_enemy(enemy_id).get("boss", false)), _battle_scene())
+	Music.for_battle(enemy.is_boss, _battle_scene())
 	_build_ui()
 	_run_battle.call_deferred()
 
@@ -702,6 +706,8 @@ func _log_line(text: String, color: String = "", bold: bool = false) -> void:
 func _run_battle() -> void:
 	_place_sprites()
 	_info.text = "[color=#a89a86]Hover an action for details. Number keys select actions; K opens your Spellbook, T your character.[/color]"
+	if not Game.duel.is_empty():
+		_duel_intro()
 	await _play(engine.start())
 	while not engine.over:
 		await _play(engine.advance())   # does nothing after a free action (a class defensive): you act again
@@ -816,6 +822,9 @@ func _flee() -> void:
 	if Game.arena:
 		Game.arena_report = _report(false, true)
 		Game.back_to_playtest()
+		return
+	if not Game.duel.is_empty():
+		Game.back_to_hall()
 		return
 	Game.goto_world()
 
@@ -1074,6 +1083,9 @@ func _show_results(won: bool) -> void:
 	if result.get("fallen", false):
 		_show_fallen(v)
 		return
+	if result.get("duel", false):
+		_show_duel_result(v, won, result)
+		return
 	var title := UiKit.label(Deutsch.ui(Game.character, "Victory" if won else "Defeat"), 44, UiKit.GOOD if won else UiKit.BAD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
@@ -1103,6 +1115,44 @@ func _show_results(won: bool) -> void:
 		buttons.add_child(UiKit.button("Übung: words from this fight", func():
 			Uebung.open(self, Game.character, _de_counted.keys(), Game.save), 260))
 	buttons.add_child(UiKit.button(Deutsch.ui(Game.character, "Continue"), _continue, 180))
+
+
+## Duel Hall: what they say before the bout, in the log (German first, the English after it).
+func _duel_intro() -> void:
+	var def := DuelHall.def_for(Game.character, Game.duel)
+	var m := DuelHall.modifier()
+	_log_line("%s · %s" % [DuelHall.tier(int(def.get("tier", 0)))["de"], def.get("name", "")], "gold", true)
+	if String(def.get("intro", "")) != "":
+		_log_line(String(def["intro"]), "faded")
+	_log_line("„%s“  (%s)" % [def.get("de", ""), def.get("en", "")], "skill")
+	if not m.is_empty():
+		_log_line("%s: %s" % [m["de"], m["desc"]], "faded")
+
+
+## Duel Hall: the result of a bout, Marken, a promotion, and back to the hall.
+func _show_duel_result(v: VBoxContainer, won: bool, result: Dictionary) -> void:
+	Sfx.play("level_up" if result.get("promoted", false) else ("victory" if won else "defeat"))
+	var title := UiKit.label(Deutsch.ui(Game.character, "Victory" if won else "Defeat"), 44, UiKit.GOOD if won else UiKit.BAD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(title)
+	v.add_child(UiKit.wrap_label("%s: \"%s\"" % [result.get("name", ""), result.get("line", "")], 16, UiKit.TEXT))
+	if won:
+		var gain := "+%d Marken" % int(result["marken"])
+		if int(result.get("weekly", 0)) > 0:
+			gain += "  (%d of them this week's first win)" % int(result["weekly"])
+		v.add_child(UiKit.label(gain, 18, UiKit.WARN))
+	else:
+		v.add_child(UiKit.wrap_label("Nothing is lost in the hall: your health outside the ring is as you left it. Try again, or try someone else.", 14, UiKit.MUTED))
+	if result.get("promoted", false):
+		var p := UiKit.label("Promoted! You are now %s." % result["title"], 22, UiKit.ACCENT)
+		p.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(p)
+	var buttons := UiKit.hbox(10)
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(buttons)
+	if not won:
+		buttons.add_child(UiKit.button(Deutsch.ui(Game.character, "Retry"), Game.retry_battle, 140))
+	buttons.add_child(UiKit.button("Back to the hall", Game.back_to_hall, 200))
 
 
 ## Hardcore: the hero is gone. No Retry; back to the title screen, where they stay as a memorial.
@@ -1139,6 +1189,9 @@ func _loot_changed() -> void:
 func _continue() -> void:
 	Game.character.take_all_loot()   # nothing is lost by going on
 	Game.save()
+	if not Game.duel.is_empty():
+		Game.back_to_hall()
+		return
 	if Game.arena:
 		Game.back_to_playtest()
 		return

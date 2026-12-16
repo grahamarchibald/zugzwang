@@ -33,6 +33,10 @@ var arena := false
 var arena_report: Dictionary = {}
 ## Set when returning from the arena so the title screen opens the playtest screen again.
 var open_playtest := false
+## The Duel Hall bout being fought ({kind, id}, see DuelHall), or empty.
+var duel: Dictionary = {}
+## Set when coming back from a bout: the world opens the hall panel on this tab ("" = none).
+var open_hall := ""
 
 
 func _ready() -> void:
@@ -63,6 +67,7 @@ func new_game(p_name: String, class_id: String = CharacterData.WANDERER, look: D
 		slot = p_slot
 	playtest = false
 	arena = false
+	duel = {}
 	defeated_roamers.clear()
 	character = CharacterData.create(p_name, class_id)
 	for k in look.keys():
@@ -80,6 +85,7 @@ func continue_game(p_slot: int = 0) -> bool:
 		slot = p_slot
 	playtest = false
 	arena = false
+	duel = {}
 	character = SaveSystem.load_character(SaveSystem.slot_path(slot))
 	if character == null or character.is_fallen():
 		return false
@@ -95,6 +101,7 @@ func save() -> void:
 
 
 func start_battle(enemy_id: String, level: int = 0, quest_id: String = "", scene: String = "", roamer: String = "") -> void:
+	duel = {}
 	current_enemy_id = enemy_id
 	current_enemy_level = level
 	current_quest_id = quest_id
@@ -104,15 +111,42 @@ func start_battle(enemy_id: String, level: int = 0, quest_id: String = "", scene
 	get_tree().change_scene_to_file(BATTLE_SCENE)
 
 
+## A Duel Hall bout ({kind, id}): fought in the hall's ring; health and mana outside the ring are not touched.
+func start_duel(bout: Dictionary) -> void:
+	duel = bout.duplicate()
+	current_enemy_id = ""
+	current_enemy_level = 0
+	current_quest_id = ""
+	current_roamer = ""
+	current_scene = "ef_hall"
+	_battle_start = Vector2(character.hp_frac, character.mana_frac)
+	get_tree().change_scene_to_file(BATTLE_SCENE)
+
+
+## After a bout: back to the hall, with the ladder open.
+func back_to_hall() -> void:
+	duel = {}
+	open_hall = "ladder"
+	goto_world()
+
+
 func retry_battle() -> void:
 	character.hp_frac = _battle_start.x
 	character.mana_frac = _battle_start.y
+	if not duel.is_empty():
+		start_duel(duel)
+		return
 	start_battle(current_enemy_id, current_enemy_level, current_quest_id, current_scene, current_roamer)
 
 
 ## Called by the battle scene when the fight ends. Returns the result summary.
 ## Winning a story battle advances that quest; result["story"] is then true. Health and mana carry over.
 func finish_battle(won: bool, player_fighter: Fighter, fled: bool = false) -> Dictionary:
+	if not duel.is_empty():
+		var r := DuelHall.finish(character, duel, won)   # no XP, loot, wounds or death: it's a duel
+		r["duel"] = true
+		save()
+		return r
 	var result := character.apply_battle_result(current_enemy_id, won, player_fighter, rng, current_enemy_level)
 	if not won and not fled and Difficulty.permadeath(character.difficulty):
 		var def := GameDB.get_db().get_enemy(current_enemy_id)

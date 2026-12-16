@@ -9,6 +9,7 @@ var team: int = 0
 var is_player: bool = false
 var level: int = 1
 var class_id: String = ""
+var spec_id: String = ""
 var shape: String = "humanoid"
 var color: Color = Color.WHITE
 var is_boss: bool = false
@@ -66,6 +67,9 @@ var ai_rules: Array = []
 ## ones (Story) sometimes pick a move at random.
 var ai_smart := false
 var ai_careless := 0.0
+## Duel Hall duellists are heroes played by the AutoPilot with a personality (DuelHall.ai_choose): aggressive,
+## turtle, burst, control or balanced. "" for ordinary enemies.
+var ai_style := ""
 var phases: Array = []
 var phases_triggered: Dictionary = {}
 ## Extra damage taken by kind, e.g. {"holy": 0.25} for undead.

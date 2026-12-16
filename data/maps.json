@@ -16,7 +16,8 @@
   "Kupferberg": "#b0703a",
   "Dornfeld": "#8aa04a",
   "Eichwald": "#4a7a4a",
-  "M\u00f6wenspitz": "#7a8ab8"
+  "M\u00f6wenspitz": "#7a8ab8",
+  "Eisenfurt": "#9a9aa8"
  },
  "maps": {
   "abbey_garden": {
@@ -556,6 +557,25 @@
       110,
       715
      ]
+    },
+    {
+     "side": "door",
+     "to": "ef_quay",
+     "rect": [
+      800,
+      500,
+      170,
+      140
+     ],
+     "label": "Barge to Eisenfurt",
+     "requires": [
+      "q_venn"
+     ],
+     "locked": "The barge master won't sail upriver while the Red Lanterns still wreck ships off the Point.",
+     "arrive": [
+      165,
+      654
+     ]
     }
    ],
    "npcs": [
@@ -688,6 +708,39 @@
       "Best fish stew on the coast. Only fish stew on the coast, but still."
      ],
      "heals": true
+    },
+    {
+     "name": "Travelling Duellist",
+     "at": [
+      420,
+      730
+     ],
+     "facing": "right",
+     "look": {
+      "armor": "leather",
+      "body": "#2a2a30",
+      "trim": "#e8e4dc",
+      "main": "sword",
+      "main_color": "#c8ccd0",
+      "skin": "#e0b892",
+      "hair": "#5a3a22",
+      "hair_style": "ponytail",
+      "beard": "stubble"
+     },
+     "chatter": [
+      "Eisenfurt, upriver. The Duel Hall. Ranks named after chess pieces, and they mean it.",
+      "Pawn, Knight, Bishop, Rook, Queen. I made Knight once. Once."
+     ],
+     "requires": [
+      "q_scarecrows"
+     ],
+     "tells": {
+      "maps": [
+       "ef_quay",
+       "ef_hall"
+      ],
+      "line": "Ever heard of the Duel Hall at Eisenfurt? Up the river, where the bridges are. Everyone starts as a pawn. When the wreckers are dealt with, the barge will take you."
+     }
     },
     {
      "name": "Card Player",
@@ -1485,6 +1538,215 @@
    "npcs": [],
    "foes": [],
    "dark": true
+  },
+  "ef_quay": {
+   "name": "Eisenfurt",
+   "area": "Eisenfurt",
+   "zone": "eisenfurt",
+   "grid": [
+    2,
+    0
+   ],
+   "floor": [
+    40,
+    640,
+    1240,
+    790
+   ],
+   "exits": [
+    {
+     "side": "door",
+     "to": "mb_quay",
+     "rect": [
+      70,
+      500,
+      190,
+      140
+     ],
+     "label": "Barge to M\u00fchlbach",
+     "arrive": [
+      885,
+      654
+     ]
+    },
+    {
+     "side": "door",
+     "to": "ef_hall",
+     "rect": [
+      900,
+      470,
+      150,
+      172
+     ],
+     "label": "The Duel Hall",
+     "arrive": [
+      166,
+      660
+     ]
+    }
+   ],
+   "npcs": [
+    {
+     "name": "Hall Crier",
+     "at": [
+      760,
+      712
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "leather",
+      "body": "#5a4a32",
+      "trim": "#a08050",
+      "helm": "straw",
+      "skin": "#9a6a46",
+      "hair": "#2a1d14",
+      "beard": "full"
+     },
+     "chatter": [
+      "Duels today! Pawns at noon, Queens at dusk!",
+      "Everyone starts as a Bauer. Most of them stay one."
+     ]
+    },
+    {
+     "name": "Bargewoman Wilma",
+     "at": [
+      330,
+      724
+     ],
+     "facing": "right",
+     "look": {
+      "armor": "cloth",
+      "body": "#7a6a8a",
+      "trim": "#c0a070",
+      "skin": "#f1d2b6",
+      "hair": "#a0622c",
+      "build": "f",
+      "hair_style": "ponytail"
+     },
+     "chatter": [
+      "M\u00fchlbach whenever you like. The river does the work."
+     ]
+    },
+    {
+     "name": "Sister Ottilie",
+     "at": [
+      600,
+      700
+     ],
+     "facing": "right",
+     "look": {
+      "armor": "cloth",
+      "body": "#e4dccb",
+      "trim": "#3a6a8a",
+      "helm": "scarf",
+      "skin": "#e8c39e",
+      "hair": "#a0622c",
+      "build": "f",
+      "hair_style": "bun"
+     },
+     "chatter": [
+      "Bruised from the ring? Sit a moment.",
+      "The hall sends me more patients than the plague did."
+     ],
+     "heals": true
+    }
+   ],
+   "foes": [],
+   "dark": false
+  },
+  "ef_hall": {
+   "name": "The Duel Hall",
+   "area": "Eisenfurt",
+   "zone": "eisenfurt",
+   "grid": [
+    1,
+    0
+   ],
+   "floor": [
+    150,
+    650,
+    1180,
+    790
+   ],
+   "exits": [
+    {
+     "side": "door",
+     "to": "ef_quay",
+     "rect": [
+      96,
+      470,
+      140,
+      172
+     ],
+     "label": "Out to the city",
+     "arrive": [
+      975,
+      656
+     ]
+    }
+   ],
+   "npcs": [
+    {
+     "name": "Hall-Mistress Gerlinde",
+     "at": [
+      560,
+      700
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "plate",
+      "body": "#3a3a42",
+      "trim": "#e8e4dc",
+      "main": "sword",
+      "main_color": "#d0d4d8",
+      "skin": "#d9b08c",
+      "hair": "#bcbcbc",
+      "build": "f",
+      "hair_style": "bun"
+     },
+     "chatter": [],
+     "hall": "ladder"
+    },
+    {
+     "name": "Quartermaster Bertram",
+     "at": [
+      1100,
+      712
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "leather",
+      "body": "#5a4a3a",
+      "trim": "#e8e4dc",
+      "skin": "#c99872",
+      "hair": "#2a1d14",
+      "beard": "full"
+     },
+     "chatter": [],
+     "hall": "quartermaster"
+    },
+    {
+     "name": "Falk Treidler",
+     "at": [
+      860,
+      724
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "leather",
+      "body": "#4a5a6a",
+      "trim": "#c0a070",
+      "skin": "#d9b08c",
+      "hair": "#5a3a22",
+      "hair_style": "cropped",
+      "beard": "stubble"
+     },
+     "chatter": [],
+     "hall": "rival"
+    }
+   ],
+   "foes": [],
+   "dark": false
   }
  }
 }
