@@ -1,0 +1,86 @@
+{
+ "_doc": "Which painted piece on each sheet (art/painted/src/<sheet>) stands in for which drawn part. at = a sheet pixel on the piece; crop = keep only this sheet box [x0,y0,x1,y1] of it (trims mannequin knobs); fit = how it is laid onto the drawn part's outline: h (match height), w (match width), box (stretch), hole (match height, then put the fist's hole on the weapon grip); dx, dy (art units) and s (scale) nudge it. See tools/cut_parts.py --library. slots: which look colour tints a key (default main=body, accent=trim).",
+ "homespun": {
+  "torso_homespun": {"at": [370, 498], "fit": "box", "fill": [[203, 332, 66, 140]]},
+  "tabard_homespun": {"at": [935, 512], "crop": [0, 265, 9999, 9999], "fit": "box"},
+  "upper_homespun": {"at": [1072, 1150], "fit": "h"},
+  "fore_homespun": {"at": [839, 1559], "fit": "h"},
+  "hand_homespun": {"at": [1118, 1700], "fit": "hole"},
+  "thigh_homespun": {"at": [255, 1194], "fit": "h"},
+  "shin_homespun": {"at": [558, 1357], "fit": "h"},
+  "boot_homespun": {"at": [304, 1783], "fit": "box"}
+ },
+ "cloak": {
+  "cape_cloak": {"at": [409, 805], "fit": "h", "slots": {"main": "trim", "accent": "body"}},
+  "pauldron_cloak": {"at": [931, 1595], "fit": "box", "slots": {"main": "trim", "accent": "body"}}
+ },
+ "robe_body": {
+  "torso_cloth_t1": {"at": [399, 571], "fit": "box", "fill": [[271, 373, 66, 118]]},
+  "tabard_cloth_t1": {"at": [934, 883], "crop": [0, 525, 9999, 9999], "fit": "box"},
+  "thigh_cloth": {"at": [393, 1441], "crop": [0, 0, 9999, 1480], "fit": "h"},
+  "shin_cloth": {"at": [393, 1441], "crop": [0, 1430, 9999, 9999], "fit": "h"}
+ },
+ "robe_arms": {
+  "upper_cloth_t1": {"at": [363, 492], "fit": "h"},
+  "fore_cloth_t1": {"at": [932, 599], "fit": "h"},
+  "hand_cloth_t1": {"at": [378, 1207], "fit": "hole"},
+  "pauldron_cloth_t1": {"at": [935, 1305], "fit": "box"},
+  "boot_cloth": {"at": [592, 1743], "fit": "box"}
+ },
+ "leather_body": {
+  "torso_leather_t1": {"at": [368, 496], "fit": "box", "fill": [[206, 338, 74, 142]]},
+  "tabard_leather_t1": {"at": [944, 727], "crop": [0, 445, 9999, 9999], "fit": "box"},
+  "thigh_leather": {"at": [355, 1264], "fit": "h"},
+  "shin_leather_t1": {"at": [934, 1530], "fit": "h"}
+ },
+ "leather_arms": {
+  "upper_leather_t1": {"at": [354, 466], "fit": "h"},
+  "fore_leather_t1": {"at": [943, 546], "fit": "h"},
+  "hand_leather_t1": {"at": [367, 1208], "fit": "hole"},
+  "pauldron_leather_t1": {"at": [951, 1263], "fit": "box"},
+  "boot_leather": {"at": [640, 1751], "fit": "box"}
+ },
+ "plate_body": {
+  "torso_plate_t1": {"at": [368, 494], "fit": "box"},
+  "tabard_plate_t1": {"at": [945, 744], "crop": [0, 430, 9999, 9999], "fit": "box"},
+  "thigh_plate_t1": {"at": [367, 1324], "fit": "h"},
+  "shin_plate_t1": {"at": [935, 1530], "fit": "h"}
+ },
+ "plate_arms": {
+  "upper_plate_t1": {"at": [366, 473], "fit": "h"},
+  "fore_plate_t1": {"at": [933, 496], "fit": "h"},
+  "hand_plate_t1": {"at": [358, 1267], "fit": "hole"},
+  "pauldron_plate_t1": {"at": [940, 1260], "fit": "box"},
+  "boot_plate_t1": {"at": [711, 1775], "fit": "box"}
+ },
+ "heads": {
+  "head": {"at": [365, 498], "fit": "w", "cut_below": true},
+  "head_f": {"at": [951, 510], "fit": "w", "cut_below": true},
+  "beard_stubble": {"at": [233, 1299], "fit": "w"},
+  "beard_short": {"at": [646, 1306], "fit": "w"},
+  "beard_full": {"at": [1059, 1342], "fit": "w"},
+  "beard_moustache": {"at": [675, 1668], "fit": "w"}
+ },
+ "hair_a": {
+  "hair_short": {"at": [313, 320], "fit": "w"},
+  "hair_cropped": {"at": [888, 348], "fit": "w"},
+  "hair_curly": {"at": [319, 932], "fit": "w"},
+  "hair_bun": {"at": [883, 929], "fit": "w"},
+  "hair_long": {"at": [294, 1523], "fit": "w"},
+  "hair_back_long": {"at": [946, 1586], "fit": "h"}
+ },
+ "hair_b": {
+  "hair_ponytail": {"at": [212, 435], "fit": "w"},
+  "hair_braid": {"at": [644, 411], "fit": "w"},
+  "hair_braids": {"at": [1026, 421], "fit": "w"},
+  "hair_back_ponytail": {"at": [270, 1213], "fit": "h"},
+  "hair_back_braid": {"at": [671, 1253], "fit": "h"},
+  "hair_back_braids": {"at": [1052, 1238], "fit": "h"}
+ },
+ "headgear": {
+  "gear_helm_t1": {"at": [375, 502], "fit": "w"},
+  "gear_crown_helm": {"at": [957, 647], "fit": "w"},
+  "gear_hood": {"at": [336, 1383], "fit": "w"},
+  "gear_hat": {"at": [915, 1450], "fit": "w", "dy": 11}
+ }
+}

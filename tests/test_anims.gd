@@ -248,4 +248,27 @@ func test_paint_templates_match_drawn_parts() -> void:
 			var sd: Array = p["seed"]
 			check(sd[0] >= b[0] and sd[0] < b[2] and sd[1] >= b[1] and sd[1] < b[3], "%s seed lies in its outline" % part)
 	check(sheets >= 12, "phase-1 sheets: %d" % sheets)
-	check(not ArtFigure.use_library or not ArtFigure._library().is_empty(), "the library is off unless asked for")
+	check(not ArtFigure._library().is_empty(), "the painted part library is cut")
+	check_eq(ArtFigure.library_twin("humanoid/torso_plate_t1"), "torso_plate_t1", "a painted twin replaces its part")
+	check_eq(ArtFigure.library_twin("humanoid/torso_plate_t2"), "torso_plate_t1", "ornate gear borrows the painted finish")
+	check_eq(ArtFigure.library_twin("humanoid/torso_cloak"), "torso_cloak", "the cloak wears the homespun pieces")
+	check_eq(ArtFigure.library_twin("humanoid/weapon_sword"), "", "weapons stay drawn for now")
+	for part: String in ArtFigure._library():
+		var e: Dictionary = ArtFigure._library()[part]
+		check(ArtFigure.data()["parts"].has("humanoid/" + part), "painted %s replaces a drawn part" % part)
+		if e.has("png"):
+			check(ResourceLoader.exists(String(e["png"])), "%s picture exists" % part)
+		for k: String in (e.get("layers", {}) as Dictionary):
+			check(ResourceLoader.exists(String(e["layers"][k])), "%s %s layer exists" % [part, k])
+	var fig := ArtFigure.humanoid({"armor": "leather", "tier": 1, "hair_style": "long", "beard": "full", "helm": "none"})
+	var was := ArtFigure.use_library
+	ArtFigure.use_library = true
+	fig._build()
+	var painted := 0
+	for it: Dictionary in fig._items:
+		if String(it["part"]).begins_with("painted:lib/"):
+			painted += 1
+	check(painted >= 14, "a leather hero is painted head to toe but the weapon (%d parts)" % painted)
+	check(not fig._painted_layers("painted:lib/hair_long").is_empty(), "painted hair takes the hair colour")
+	ArtFigure.use_library = was
+	fig.free()

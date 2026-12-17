@@ -10,8 +10,8 @@ For each sheet in SHEETS it writes art/painted/templates/<sheet>.png and <sheet>
 - **Labels and guides are dark green.** The guides are the outline of the head under hair, beards and helms. Both
   key out with the background, so it does no harm if the painter copies them.
 - **The JSON** gives each part's silhouette box, its joint (pivot) and a seed point inside it, all in template
-  pixels, plus the scale (pixels per art unit). tools/cut_parts.py uses it to cut the painted sheet: it finds each
-  painted piece from its seed, fits it to the silhouette's box, and keeps the rig's own joint positions.
+  pixels, plus the scale (pixels per art unit). tools/cut_parts.py --library uses it to lay each painted piece (named in art/painted/library.json)
+  onto the silhouette's box, so the rig's own joint positions fit it.
 
 Needs Pillow, numpy and cairosvg.
 """

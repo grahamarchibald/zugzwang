@@ -16,8 +16,16 @@ leather, surcoat over plate), heads, beards, hair and helmets. That is 12 sheets
 5. If a sheet comes back wrong, reply in the same chat with what is wrong, e.g. "keep each piece inside its grey
    outline" or "no green inside the pieces". Re-roll if needed.
 
-Then `python3 tools/cut_parts.py --templates` cuts every sheet into `assets/art/painted/lib/`. Each piece is fitted
-to its outline, so no hand measuring is needed. `PAINTED=lib godot --path .` shows the result.
+Then name each painted piece in `art/painted/library.json` (a pixel on it) and run
+`python3 tools/cut_parts.py --library`. Gemini rearranges the page rather than painting in place, so the cutter
+fits each piece to its drawn part's outline from the template.
+
+**Lessons from round 1, for the next sheets:**
+- Ask for torsos **exactly side-on with the armhole closed**. Gemini drew three-quarter torsos with open
+  armholes, which `fill` has to paint over.
+- Gemini adds mannequin knobs at joint ends. They mostly hide under the next piece, but on skirts and necks they
+  need `crop`. Add "no mannequin or joint balls" to the prompt.
+- It kept every colour key correctly. Keep that part of the setup message as it is.
 
 ---
 

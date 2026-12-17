@@ -85,6 +85,7 @@ var _joints: Dictionary = {}     # joint name -> Node2D
 var _rest: Dictionary = {}       # joint name -> rest rotation (radians)
 var _items: Array = []           # [{joint, part, back}] sorted by depth
 var _tex: Dictionary = {}        # part -> Texture2D at _raster
+var _layers: Dictionary = {}     # painted part -> [[tone texture, modulate]] (recolour layers)
 var _raster: float = 0.0
 var _recolor: Dictionary = {}    # default hex -> this figure's hex
 var _base_scale: float = UNIT
@@ -175,6 +176,7 @@ func _build() -> void:
 	_rest.clear()
 	_items.clear()
 	_tex.clear()
+	_layers.clear()
 	_raster = 0.0
 	_dead = false
 	_clip = {}
@@ -218,8 +220,8 @@ func _build() -> void:
 				part = ""
 			elif pparts.has(_role(jn)):
 				part = "painted:%s/%s" % [appearance["painted"], _role(jn)]
-		if use_library and part.begins_with("humanoid/") and _library().has(part.trim_prefix("humanoid/")):
-			part = "painted:lib/" + part.trim_prefix("humanoid/")
+		if use_library and part.begins_with("humanoid/") and library_twin(part) != "":
+			part = "painted:lib/" + library_twin(part)
 		if part != "" and _has_part(part):
 			depth.append({"joint": n, "part": part, "back": bool(j["back"]), "z": int(j["z"]), "order": depth.size()})
 	depth.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
@@ -301,13 +303,48 @@ static func gear_tier(item: Dictionary) -> int:
 # --------------------------------------------------------------------------- painted sets
 
 ## A painted set's manifest ({} if there is none).
-## Painted part library (assets/art/painted/lib.json, cut from template sheets by tools/cut_parts.py --templates):
-## when on, any drawn humanoid part with a painted twin is swapped for it. PAINTED=lib turns it on for now.
-static var use_library: bool = OS.get_environment("PAINTED") == "lib"
+## Painted part library (assets/art/painted/lib.json, cut from Gemini sheets by tools/cut_parts.py --library): when
+## on, a drawn humanoid part with a painted twin is swapped for it. Saved in user://settings.cfg ([art] painted, on
+## by default); PAINTED=lib or PAINTED=off overrides it.
+static var use_library: bool = _library_setting()
+
+
+static func _library_setting() -> bool:
+	var env := OS.get_environment("PAINTED")
+	if env == "lib":
+		return true
+	if env == "off":
+		return false
+	var cfg := ConfigFile.new()
+	return bool(cfg.get_value("art", "painted", true)) if cfg.load("user://settings.cfg") == OK else true
+
+
+static func set_library(on: bool) -> void:
+	use_library = on
+	var cfg := ConfigFile.new()
+	cfg.load("user://settings.cfg")
+	cfg.set_value("art", "painted", on)
+	cfg.save("user://settings.cfg")
 
 
 static func _library() -> Dictionary:
 	return painted_set("lib").get("parts", {})
+
+
+## The painted stand-in for a drawn part: the same part, else the same piece at another gear finish (the painted
+## set has one finish so far, so plain and ornate gear borrow it rather than mix styles). "" when there is none.
+static func library_twin(part: String) -> String:
+	var lib := _library()
+	var name := part.trim_prefix("humanoid/")
+	if lib.has(name):
+		return name
+	var base := name
+	if name.length() > 3 and name.substr(name.length() - 3, 2) == "_t":
+		base = name.substr(0, name.length() - 3)
+	for c: String in [base + "_t1", base + "_t2", base]:
+		if lib.has(c):
+			return c
+	return ""
 
 
 static func painted_set(set_name: String) -> Dictionary:
@@ -421,14 +458,7 @@ static func part_box(part: String) -> Rect2:
 func _texture(part: String, raster: float) -> Texture2D:
 	if _is_painted(part):
 		var png := String(_painted_entry(part).get("png", ""))
-		if not _tex_cache.has(png):
-			var src: Texture2D = load(png) as Texture2D
-			var img: Image = src.get_image() if src != null else Image.create(1, 1, false, Image.FORMAT_RGBA8)
-			if img.is_compressed():
-				img.decompress()
-			img.generate_mipmaps()
-			_tex_cache[png] = ImageTexture.create_from_image(img)
-		return _tex_cache[png]
+		return _png_texture(png) if png != "" else null
 	var svg := _recolored(part_svg(part), _recolor)
 	var key := "%d@%.3f" % [svg.hash(), raster]
 	if not _tex_cache.has(key):
@@ -441,6 +471,39 @@ func _texture(part: String, raster: float) -> Texture2D:
 	return _tex_cache[key]
 
 
+static func _png_texture(png: String) -> Texture2D:
+	if not _tex_cache.has(png):
+		var src: Texture2D = load(png) as Texture2D
+		var img: Image = src.get_image() if src != null else Image.create(1, 1, false, Image.FORMAT_RGBA8)
+		if img.is_compressed():
+			img.decompress()
+		img.generate_mipmaps()
+		_tex_cache[png] = ImageTexture.create_from_image(img)
+	return _tex_cache[png]
+
+
+## Default slot colours for painted tone layers when the look names none (the drawn parts' defaults).
+const PAINT_DEFAULTS := {"body": "#cdbf9e", "trim": "#7e2420", "hair": "#4a2d1b", "skin": "#cc946e"}
+const PAINT_SLOTS := {"main": "body", "accent": "trim", "hair": "hair", "skin": "skin"}
+
+
+## A painted part's tone layers, each [texture, modulate]: grey luminance tinted by this figure's slot colour.
+func _painted_layers(part: String) -> Array:
+	var e := _painted_entry(part)
+	var layers: Dictionary = e.get("layers", {})
+	if layers.is_empty():
+		return []
+	var slots := _slot_colors()
+	var map: Dictionary = e.get("slots", {})
+	var gain := float(e.get("gain", 1.0))
+	var out: Array = []
+	for key: String in layers:
+		var slot := String(map.get(key, PAINT_SLOTS.get(key, "body")))
+		var c: Color = slots.get(slot, Color(String(PAINT_DEFAULTS.get(slot, "#808080"))))
+		out.append([_png_texture(String(layers[key])), Color(c.r * gain, c.g * gain, c.b * gain, 1.0)])
+	return out
+
+
 ## Rasterizes the parts at (a little over) the size they are shown, in steps so small changes reuse them.
 func _ensure_textures() -> void:
 	var shown := absf(get_screen_transform().get_scale().y) * _base_scale
@@ -451,6 +514,8 @@ func _ensure_textures() -> void:
 	for it: Dictionary in _items:
 		var part: String = it["part"]
 		_tex[part] = _texture(part, _raster)
+		if _is_painted(part) and not _layers.has(part):
+			_layers[part] = _painted_layers(part)
 
 
 # --------------------------------------------------------------------------- drawing
@@ -485,7 +550,8 @@ func _draw() -> void:
 	var glow: bool = rig_id == "humanoid" and appearance.get("main_rarity", "") == "epic"
 	for it: Dictionary in _items:
 		var tex: Texture2D = _tex.get(it["part"])
-		if tex == null:
+		var layers: Array = _layers.get(it["part"], [])
+		if tex == null and layers.is_empty():
 			continue
 		var joint: Node2D = it["joint"]
 		draw_set_transform_matrix(joint.get_relative_transform_to_parent(self))
@@ -499,7 +565,11 @@ func _draw() -> void:
 			var r := maxf(rect.size.x, rect.size.y) * 0.3
 			draw_circle(c, r, Color(col, 0.08 + 0.04 * sin(_time * 3.0)))
 			draw_circle(c, r * 0.6, Color(col, 0.10))
-		draw_texture_rect(tex, rect, false, BACK_TINT if it["back"] else Color.WHITE)
+		var tint: Color = BACK_TINT if it["back"] else Color.WHITE
+		if tex != null:
+			draw_texture_rect(tex, rect, false, tint)
+		for layer: Array in layers:
+			draw_texture_rect(layer[0], rect, false, (layer[1] as Color) * tint)
 	draw_set_transform_matrix(Transform2D())
 
 

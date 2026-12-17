@@ -2,7 +2,7 @@
 """Cuts painted figure parts out of generated sheets and writes them for the game (see art/painted/sets.json):
 
     python3 tools/cut_parts.py [set ...]               hand-measured sets in art/painted/sets.json
-    python3 tools/cut_parts.py --templates [sheet ...] sheets painted over a template -> the part library
+    python3 tools/cut_parts.py --library [sheet ...]   sheets listed in art/painted/library.json -> the part library
 
 - reads art/painted/src/<sheet>.jpg|png: pieces drawn on a flat, pure green background
 - writes assets/art/painted/<set>/<part>.png (transparent, 4 px per art unit) and assets/art/painted/<set>.json
@@ -90,71 +90,196 @@ def build(set_name, spec):
     print("wrote %s: %d parts" % (set_name, len(out["parts"])))
 
 
-def blob(alpha, seed, reach=40):
-    """The opaque piece at `seed` (or the nearest one within `reach` px): a bool mask, or None."""
+GAIN = 1.0 / 0.6          # tone layers store luminance / key mean * 0.6; drawn with colour * GAIN
+SKIN_PARTS = {"head", "head_f", "hand_homespun", "hand_cloth_t1", "fore_homespun"}
+WEAPON_GRIP = (1.0, 9.0)   # where the hand's child joint `weapon` hangs, in the hand's frame (rigs.json)
+
+
+def _hsv(rgb):
+    r, g, b = rgb[..., 0] / 255.0, rgb[..., 1] / 255.0, rgb[..., 2] / 255.0
+    mx, mn = np.maximum(np.maximum(r, g), b), np.minimum(np.minimum(r, g), b)
+    d = mx - mn + 1e-6
+    h = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60.0
+    return h, (mx - mn) / (mx + 1e-6), mx
+
+
+def _ramp(x, a, b):
+    return np.clip((x - a) / (b - a), 0.0, 1.0)
+
+
+def _band(h, lo, hi, soft=12.0):
+    return np.minimum(_ramp(h, lo - soft, lo), 1.0 - _ramp(h, hi, hi + soft))
+
+
+def key_masks(rgb, part):
+    """Soft weights of the recolour keys: MAIN cobalt, ACCENT magenta, and skin or (for hair) everything."""
+    h, s, v = _hsv(rgb)
+    out = {
+        "main": _band(h, 205, 245) * _ramp(s, 0.25, 0.4) * _ramp(v, 0.12, 0.25),
+        "accent": _band(h, 285, 335) * _ramp(s, 0.22, 0.35) * _ramp(v, 0.18, 0.3),
+    }
+    if part.startswith("hair") or part.startswith("beard"):
+        out = {"hair": np.ones_like(h)}
+    elif part in SKIN_PARTS:
+        out["skin"] = _band(h, 8, 42, 6) * _ramp(s, 0.12, 0.2) * (1.0 - _ramp(s, 0.6, 0.7)) * _ramp(v, 0.4, 0.55)
+    return out
+
+
+def tone_layer(rgb, alpha, w):
+    """Luminance of the keyed pixels, normalised so the key's mean sits at 0.6; alpha = key weight."""
+    lum = rgb[..., 0] * 0.299 + rgb[..., 1] * 0.587 + rgb[..., 2] * 0.114
+    sel = (w * alpha) > 0.5
+    if sel.sum() < 30:
+        return None
+    v = np.clip(lum / max(1.0, float(lum[sel].mean())) * 0.6 * 255.0, 0, 255)
+    return np.dstack([v, v, v, w * alpha * 255.0]).clip(0, 255).astype(np.uint8)
+
+
+def fill_ellipses(rgb, alpha, ellipses):
+    """Paint over holes the painter left (a three-quarter torso's open armhole): inside each ellipse [cx, cy, rx, ry]
+    (sheet pixels) the dark hollow is filled from the surrounding cloth by diffusion, then given faint hatching."""
+    h, w = rgb.shape[:2]
+    out = rgb.copy()
+    for cx, cy, rx, ry in ellipses:
+        x0, x1, y0, y1 = int(cx - rx - 12), int(cx + rx + 12), int(cy - ry - 12), int(cy + ry + 12)
+        yy, xx = np.mgrid[y0:y1, x0:x1]
+        sub = out[y0:y1, x0:x1].copy()
+        inside = alpha[y0:y1, x0:x1] > 0.5
+        lum = sub[..., 0] * 0.299 + sub[..., 1] * 0.587 + sub[..., 2] * 0.114
+        ell = (((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2) <= 1.0
+        cloth = inside & ~ell & (lum > np.percentile(lum[inside & ~ell], 35))
+        m = ell & inside
+        sub[m] = np.median(sub[cloth], axis=0)
+        wgt = (cloth | m).astype(np.float32)[..., None]
+        for _ in range(300):
+            num = sum(np.roll(sub * wgt, sh, ax) for sh, ax in ((1, 0), (-1, 0), (1, 1), (-1, 1)))
+            den = sum(np.roll(wgt, sh, ax) for sh, ax in ((1, 0), (-1, 0), (1, 1), (-1, 1)))
+            blur = num / np.maximum(den, 1e-3)
+            sub[m] = blur[m]
+        sub[((xx + yy) % 9 < 2) & m] *= 0.84
+        out[y0:y1, x0:x1] = sub
+    return out
+
+
+def piece(alpha, seed, crop):
+    """The opaque piece under `seed`, inside `crop`: bool mask."""
     solid = alpha > 0.5
+    x0, y0, x1, y1 = crop
+    box = np.zeros_like(solid)
+    box[max(0, y0):y1, max(0, x0):x1] = True
+    solid &= box
     sx, sy = seed
     if not solid[sy, sx]:
-        ys, xs = np.nonzero(solid[max(0, sy - reach):sy + reach, max(0, sx - reach):sx + reach])
+        ys, xs = np.nonzero(solid[max(0, sy - 60):sy + 60, max(0, sx - 60):sx + 60])
         if len(xs) == 0:
-            return None
-        i = int(np.argmin((xs + max(0, sx - reach) - sx) ** 2 + (ys + max(0, sy - reach) - sy) ** 2))
-        sx, sy = int(xs[i]) + max(0, sx - reach), int(ys[i]) + max(0, sy - reach)
+            raise SystemExit("nothing painted at %s" % (seed,))
+        i = int(np.argmin((xs - 60) ** 2 + (ys - 60) ** 2))
+        sx, sy = int(xs[i]) + max(0, sx - 60), int(ys[i]) + max(0, sy - 60)
     mask = Image.fromarray((solid * 255).astype(np.uint8), "L").copy()
     ImageDraw.floodfill(mask, (sx, sy), 128)
     return np.asarray(mask) == 128
 
 
-def build_library(sheets, src=SRC):
-    """Cut every painted sheet that follows a template (art/painted/templates/) into the part library:
-    assets/art/painted/lib/<part>.png and lib.json, keyed by the drawn part each piece replaces. Each piece is
-    found from its seed and stretched onto its silhouette's box, so the rig's joints fit it without any tuning."""
+def hole_centre(m):
+    """Centre of the background enclosed by the piece (a fist's grip), or None."""
+    pad = np.pad(~m, 1, constant_values=True)
+    img = Image.fromarray((pad * 255).astype(np.uint8), "L").copy()
+    ImageDraw.floodfill(img, (0, 0), 128)
+    holes = (np.asarray(img) == 255)[1:-1, 1:-1]
+    if holes.sum() < 40:
+        return None
+    ys, xs = np.nonzero(holes)
+    return float(xs.mean()), float(ys.mean())
+
+
+def build_library(only=None, src=SRC):
+    """Cut the painted sheets named in art/painted/library.json into the part library: assets/art/painted/lib/
+    <drawn part>.png (+ _main/_accent/_hair/_skin tone layers for recolouring) and lib.json. Each piece is laid onto
+    the outline of the drawn part it replaces (from art/painted/templates/), so the rig's joints fit it."""
+    lib_cfg = json.load(open(os.path.join(ROOT, "art", "painted", "library.json")))
     tdir = os.path.join(ROOT, "art", "painted", "templates")
     lib_json = os.path.join(OUT, "lib.json")
     lib = json.load(open(lib_json)) if os.path.exists(lib_json) else {"parts": {}}
     os.makedirs(os.path.join(OUT, "lib"), exist_ok=True)
-    for sheet in sheets:
+    for sheet, parts in lib_cfg.items():
+        if sheet.startswith("_") or (only and sheet not in only):
+            continue
         t = json.load(open(os.path.join(tdir, sheet + ".json")))
         path = next((os.path.join(src, sheet + e) for e in (".png", ".jpg", ".jpeg", ".webp")
                      if os.path.exists(os.path.join(src, sheet + e))), None)
         if path is None:
             print("%-13s no painted sheet yet" % sheet)
             continue
-        # the painter may return another size: lay it over the template
-        im = Image.open(path).convert("RGB").resize(tuple(t["size"]), Image.LANCZOS)
-        a = np.asarray(im).astype(np.float32)
+        a = np.asarray(Image.open(path).convert("RGB")).astype(np.float32)
         r, g, b = a[..., 0], a[..., 1], a[..., 2]
         green = g - np.maximum(r, b)
         alpha = np.clip((120.0 - green) / 70.0, 0.0, 1.0)
-        g2 = np.minimum(g, np.maximum(r, b) + np.clip(green, 0, 12))
+        rgb = np.dstack([r, np.minimum(g, np.maximum(r, b) + np.clip(green, 0, 12)), b])
         k = float(t["scale"])
-        for part, p in t["parts"].items():
-            m = blob(alpha, p["seed"])
-            if m is None:
-                print("  %s: nothing painted near its seed, skipped" % part)
-                continue
-            keep = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))) > 0
+        for part, c in parts.items():
+            tp = t["parts"][part]
+            if "fill" in c:
+                rgb = fill_ellipses(rgb, alpha, c["fill"])
+            px, py = tp["pivot"]
+            tx0, ty0, tx1, ty1 = [(tp["tbox"][0] - px) / k, (tp["tbox"][1] - py) / k,
+                                  (tp["tbox"][2] - px) / k, (tp["tbox"][3] - py) / k]
+            m = piece(alpha, c["at"], c.get("crop", [0, 0, 99999, 99999]))
+            keep = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3))) > 0
+            if "crop" in c:
+                cx0, cy0, cx1, cy1 = c["crop"]
+                box = np.zeros_like(keep)
+                box[max(0, cy0):cy1, max(0, cx0):cx1] = True
+                keep &= box
             ys, xs = np.nonzero(m)
             bx0, by0, bx1, by1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
-            tx0, ty0, tx1, ty1 = p["tbox"]
-            sw, sh = (bx1 - bx0) / (tx1 - tx0), (by1 - by0) / (ty1 - ty0)
-            if not (0.7 < sw < 1.4 and 0.7 < sh < 1.4):
-                print("  %s: painted %.0f%% x %.0f%% of its outline, check it" % (part, sw * 100, sh * 100))
-            crop = np.dstack([r, g2, b, alpha * keep * 255.0])[by0:by1, bx0:bx1].clip(0, 255).astype(np.uint8)
-            # stretch onto the silhouette's box at 4 px per unit
-            w_u, h_u = (tx1 - tx0) / k, (ty1 - ty0) / k
-            img = Image.fromarray(crop, "RGBA").resize((max(1, round(w_u * PX_PER_UNIT)), max(1, round(h_u * PX_PER_UNIT))),
-                                                       Image.LANCZOS)
-            img.save(os.path.join(OUT, "lib", part + ".png"), optimize=True)
-            px, py = p["pivot"]
-            lib["parts"][part] = {
-                "png": "res://assets/art/painted/lib/%s.png" % part,
-                "rect": [round((tx0 - px) / k, 2), round((ty0 - py) / k, 2), round(w_u, 2), round(h_u, 2)],
-                "sheet": sheet,
-            }
-            for alias in p.get("also", []):
-                lib["parts"][alias] = dict(lib["parts"][part])
-        print("%-13s cut" % sheet)
+            pw, ph = bx1 - bx0, by1 - by0
+            fit = c.get("fit", "h")
+            if fit == "box":
+                sx, sy = (tx1 - tx0) / pw, (ty1 - ty0) / ph
+            elif fit.startswith("w"):
+                sx = sy = (tx1 - tx0) / pw
+            else:
+                sx = sy = (ty1 - ty0) / ph
+            sx, sy = sx * c.get("s", 1.0), sy * c.get("s", 1.0)
+            w_u, h_u = pw * sx, ph * sy
+            x0 = (tx0 + tx1) / 2 - w_u / 2
+            y0 = ty1 - h_u if fit == "w_bottom" else ty0
+            if fit == "hole":
+                hc = hole_centre(m[by0:by1, bx0:bx1])
+                if hc is None:
+                    print("  %s: no grip hole found" % part)
+                else:
+                    x0, y0 = WEAPON_GRIP[0] - hc[0] * sx, WEAPON_GRIP[1] - hc[1] * sy
+            x0, y0 = x0 + c.get("dx", 0.0), y0 + c.get("dy", 0.0)
+            sl = (slice(by0, by1), slice(bx0, bx1))
+            al = (alpha * keep)[sl]
+            col = rgb[sl]
+            if c.get("cut_below"):
+                # drop what hangs below the drawn part's outline (a painted neck down to the collarbone)
+                rows = (y0 + (np.arange(ph) + 0.5) * sy)
+                al = al * np.clip((ty1 + 8.0 - rows) / 4.0, 0, 1)[:, None]
+            size = (max(1, round(w_u * PX_PER_UNIT)), max(1, round(h_u * PX_PER_UNIT)))
+
+            def save(arr, name):
+                Image.fromarray(arr, "RGBA").resize(size, Image.LANCZOS).save(
+                    os.path.join(OUT, "lib", name + ".png"), optimize=True)
+                return "res://assets/art/painted/lib/%s.png" % name
+
+            entry = {"rect": [round(x0, 2), round(y0, 2), round(w_u, 2), round(h_u, 2)], "sheet": sheet,
+                     "gain": round(GAIN, 4), "layers": {}}
+            if "slots" in c:
+                entry["slots"] = c["slots"]
+            masks = key_masks(col, part)
+            if "hair" not in masks:
+                entry["png"] = save(np.dstack([col, al * 255.0]).clip(0, 255).astype(np.uint8), part)
+            for key, w in masks.items():
+                layer = tone_layer(col, al, w)
+                if layer is not None:
+                    entry["layers"][key] = save(layer, part + "_" + key)
+            lib["parts"][part] = entry
+            for alias in tp.get("also", []):
+                lib["parts"][alias] = dict(entry)
+        print("%-13s cut %d parts" % (sheet, len(parts)))
     with open(lib_json, "w") as f:
         json.dump(lib, f, indent=1, sort_keys=True)
     print("library: %d parts" % len(lib["parts"]))
@@ -162,11 +287,8 @@ def build_library(sheets, src=SRC):
 
 def main():
     args = sys.argv[1:]
-    if "--templates" in args:
-        tdir = os.path.join(ROOT, "art", "painted", "templates")
-        names = [a for a in args if not a.startswith("-")] or sorted(
-            f[:-5] for f in os.listdir(tdir) if f.endswith(".json"))
-        build_library(names)
+    if "--library" in args:
+        build_library([a for a in args if not a.startswith("-")] or None)
         return
     sets = json.load(open(SETS))
     names = [a for a in args if not a.startswith("-")] or [k for k in sets if not k.startswith("_")]

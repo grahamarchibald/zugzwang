@@ -2,7 +2,8 @@ extends SceneTree
 ## Close-ups of battle figures for art work: a row of heroes at about twice battle size, on paper and on dark ground.
 ## Needs a display (xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 -s ...).
 ## SHOT_DIR = output folder (default user://shots). CLOSE_SET = heroes (default) | tiers | painted (the drawn paladin
-## beside the painted pilot set, at rest and mid-swing).
+## beside the painted pilot set, at rest and mid-swing) | library (phase-1 looks drawn, then from the painted part
+## library, and the painted ones mid-move).
 
 const HEROES := [
 	{"armor": "homespun", "body": "#cdbf9e", "trim": "#d0c080", "helm": "none", "main": "club", "off": "none", "hair_style": "curly", "hair": "#6a4020"},
@@ -87,8 +88,60 @@ func _painted() -> void:
 	quit()
 
 
+const LIBRARY_LOOKS := [
+	{"armor": "homespun", "body": "#cdbf9e", "trim": "#8a5a3a", "helm": "none", "main": "club", "off": "none",
+		"hair_style": "curly", "hair": "#6a4020", "beard": "short", "skin": "#e8c39e"},
+	{"armor": "cloak", "body": "#cdbf9e", "trim": "#2a4a3a", "helm": "none", "main": "sword", "off": "none",
+		"build": "f", "hair_style": "ponytail", "hair": "#d8b468", "skin": "#f1d2b6"},
+	{"armor": "cloth", "tier": 1, "body": "#2e3f8a", "trim": "#d0a040", "helm": "hat", "main": "staff", "main_color": "#5aa0ff",
+		"off": "none", "beard": "full", "hair": "#d8d0c0", "hair_style": "long", "skin": "#d9b08c"},
+	{"armor": "leather", "tier": 1, "body": "#5a4a2a", "trim": "#4a6a3a", "helm": "hood", "main": "bow", "off": "none",
+		"skin": "#9a6a46", "hair": "#2a1d14"},
+	{"armor": "plate", "tier": 1, "body": "#9aa3ad", "trim": "#c05030", "helm": "helm", "main": "sword", "off": "shield",
+		"off_color": "#2a4a8a", "off_tier": 1, "skin": "#c99872", "hair": "#2a1d14"},
+	{"armor": "plate", "tier": 1, "body": "#c8ccd4", "trim": "#e0b85a", "helm": "crown_helm", "main": "mace",
+		"main_color": "#c8ccd4", "off": "shield", "off_color": "#8a2020", "off_tier": 1, "build": "f", "hair_style": "braid",
+		"hair": "#8a2a1e", "skin": "#e8c39e"},
+]
+
+
+func _library() -> void:
+	var poses := [["bash", 0.3], ["slash", 0.35], ["cast_raise", 0.5], ["shoot", 0.5], ["hit_heavy", 0.3], ["block", 0.5]]
+	for bg: Color in [Color("#eadcb8"), Color("#1c1814")]:
+		var stage := _stage(bg)
+		for row in 2:
+			ArtFigure.use_library = row == 1
+			for i in LIBRARY_LOOKS.size():
+				var fig := ArtFigure.humanoid((LIBRARY_LOOKS[i] as Dictionary).duplicate())
+				fig.position = Vector2(110 + i * 212, 330 + row * 350)
+				fig.scale = Vector2(1.75, 1.75)
+				stage.add_child(fig)
+		await _shot("library_" + ("paper" if bg.r > 0.5 else "dark"))
+	var stage := _stage(Color("#eadcb8"))
+	ArtFigure.use_library = true
+	var figs: Array = []
+	for i in LIBRARY_LOOKS.size():
+		var fig := ArtFigure.humanoid((LIBRARY_LOOKS[i] as Dictionary).duplicate())
+		fig.position = Vector2(110 + i * 212, 560)
+		fig.scale = Vector2(2.1, 2.1)
+		stage.add_child(fig)
+		figs.append(fig)
+	for i in 3:
+		await process_frame
+	for i in figs.size():
+		var fig: ArtFigure = figs[i]
+		fig.set_process(false)
+		fig.pose_clip(poses[i][0], poses[i][1])
+		fig.queue_redraw()
+	await _shot("library_poses")
+	quit()
+
+
 func _run() -> void:
 	await process_frame
+	if OS.get_environment("CLOSE_SET") == "library":
+		await _library()
+		return
 	if OS.get_environment("CLOSE_SET") == "painted":
 		await _painted()
 		return

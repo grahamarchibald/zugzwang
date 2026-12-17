@@ -33,6 +33,13 @@ func _init(text_color: Color = UiKit.TEXT) -> void:
 		line.add_child(s)
 		line.add_child(pct)
 	_voice_rows(text_color)
+	var look := CheckBox.new()
+	look.name = "painted"
+	look.text = "Painted figures (new art; off shows the drawn figures)"
+	look.button_pressed = ArtFigure.use_library
+	look.add_theme_color_override("font_color", text_color)
+	look.toggled.connect(func(on: bool): ArtFigure.set_library(on))
+	add_child(look)
 
 
 func _voice_rows(text_color: Color) -> void:

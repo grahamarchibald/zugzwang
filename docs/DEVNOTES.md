@@ -437,3 +437,18 @@ Six changes from playtesting.
   The prompts are in `art/painted/PROMPTS.md`.
 - **A painted part library.** `PAINTED=lib` swaps any drawn part that has a painted twin. It stays empty until the
   sheets come back.
+
+## 0.33 · Painted heroes
+- **Every hero and humanoid foe is now painted.** Gemini painted 12 sheets: five outfits, two heads, eight
+  hairstyles, four beards and four helmets. They hang on the same skeleton as before, so all the battle moves play
+  as they did. Plain and ornate gear borrow the trimmed paintings for now; weapons, shields and beasts are still
+  drawn.
+- **Your colours still apply.** The painted cloth, trim, hair and skin take each character's colours, so dyes,
+  class trims, hair colours and skin tones from character creation all show.
+- **Switch it off** under Settings → Sound → "Painted figures" to get the drawn figures back.
+- Tools: `tools/cut_parts.py --library` with `art/painted/library.json`, and `CLOSE_SET=library` for the side-by-side
+  check.
+
+<img src="art/painted_library.jpg" width="640">
+
+<img src="devnotes/33_battle.jpg" width="640"> <img src="devnotes/33_quay.jpg" width="640">

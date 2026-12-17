@@ -166,38 +166,56 @@ Heroes side by side: [style_heroes.jpg](style_test/style_heroes.jpg).
 Roll-out order for B: battle figures (done) → battle backdrops (done) → the harbour town and overworld (done) → skill
 icons (done) → side-on exploration screens and the HUD bar (done).
 
-## Painted parts (pilot)
+## Painted parts
 
-Image-generated pieces can stand in for the SVG parts, joint by joint, on the same rig.
+Humanoid figures are painted pieces, generated with Gemini and hung on the same rig as the SVG parts, so every
+animation plays unchanged. Settings → Sound → "Painted figures" switches back to the drawn figures. `PAINTED=lib`
+or `PAINTED=off` overrides the setting for one run.
 
-1. Generate sheets of separate pieces (side profile, facing right, hanging straight down, rounded joint ends) on a
-   flat pure-green background, and put them in `art/painted/src/`.
-2. In `art/painted/sets.json`, give each piece the sheet it is on, a box around it, its pivot (the joint it hangs
-   from), the pixels per rig unit (`scale`) and the points where child joints attach (`joints`).
-3. Run `python3 tools/cut_parts.py`. It cuts each piece out, keys out the green and writes
-   `assets/art/painted/<set>/*.png` and `<set>.json`.
-4. Show it with the `"painted": "<set>"` appearance key, or `PAINTED=<set>` for the hero. Check it with
-   `CLOSE_SET=painted` in `tests/render_closeup.gd`: drawn and painted, side by side, in four poses.
+<img src="art/painted_library.jpg" width="640">
 
-Roles are joint names without `front_`/`back_`. A missing role falls back to the drawn part. `hide` lists drawn parts
-to leave out (hair under a helm).
+<img src="art/painted_poses.jpg" width="640">
 
-**Template sheets (phase 1 on).** Measuring every piece by hand does not scale, so the painter paints over a
-template instead:
+**What is painted (phase 1):**
+- the homespun clothes, which the traveller's cloak outfit also wears
+- the cloak
+- the trimmed robe, studded leather, and surcoat over plate
+- both heads, all eight hairstyles, the four beards
+- the sallet, the crown helm, the hood and the wizard's hat
 
-- `python3 tools/make_templates.py` writes `art/painted/templates/<sheet>.png`: every drawn part as a grey
-  silhouette at one scale on flat green, labelled. Guides are dark green, so they key out with the background.
-- The prompts are in `art/painted/PROMPTS.md`.
-- `python3 tools/cut_parts.py --templates` cuts each painted sheet in `art/painted/src/`. It finds each piece from a
-  seed inside its outline and stretches it onto the silhouette's box, so the rig's own joints fit it. Each piece goes
-  into the part library: `assets/art/painted/lib/<drawn part>.png` and `lib.json`.
-- With `PAINTED=lib`, any drawn humanoid part that has a painted twin is swapped for it. That covers gear tiers,
-  hairstyles and foes too.
-- Recolour keys: MAIN cloth is cobalt blue (#2050E0), ACCENT trim is magenta (#E020C0), hair and beards are grey.
+Plain and ornate gear borrow the trimmed pieces, so styles don't mix. Weapons, shields and creatures are still
+drawn.
+
+**The pipeline:**
+
+1. `python3 tools/make_templates.py` writes `art/painted/templates/<sheet>.png`: each outfit's drawn parts as grey
+   silhouettes on flat green, at one scale.
+2. Gemini paints over them with the prompts in `art/painted/PROMPTS.md`. Results go in `art/painted/src/<sheet>.jpg`.
+3. `art/painted/library.json` says which painted piece is which drawn part. Gemini rearranges the page, so each piece
+   is named by a pixel on it (`at`). Options per piece:
+   - `fit`: how it is laid onto the drawn part's outline. `h` matches the height (limbs, cloak). `w` matches the
+     width (heads, hair, helmets). `box` stretches to the box (torsos, skirts, boots, shoulders). `hole` matches the
+     height, then puts the fist's hole on the weapon grip.
+   - `crop` trims mannequin knobs, e.g. the ball on top of a skirt.
+   - `fill` paints over a three-quarter torso's open armhole.
+   - `dx`, `dy` and `s` nudge a piece.
+   - `slots` picks which look colour tints a key.
+4. `python3 tools/cut_parts.py --library` cuts everything into `assets/art/painted/lib/` and `lib.json`. ArtFigure
+   swaps a drawn part for its painted twin (`ArtFigure.library_twin`).
+5. Check it with `CLOSE_SET=library` in `tests/render_closeup.gd`: drawn above painted, then painted mid-move.
+
+**Recolouring:**
+- Gemini paints dyeable cloth cobalt blue (MAIN), trim magenta (ACCENT), and hair and beards grey. Heads and bare
+  hands are skin.
+- The cutter saves each key as a grey tone layer next to the piece.
+- The game draws the piece, then each layer tinted by the look's colour: MAIN with body, ACCENT with trim, hair
+  with hair, skin with skin. The cloak swaps MAIN to trim, the cloak colour.
+- The hatching survives because the layer keeps the painting's light and dark.
+
+The paladin pilot (`art/painted/sets.json`, `CLOSE_SET=painted`) was hand-measured. It stays as an example of the
+older per-set mode.
 
 <img src="art/paint_templates.jpg" width="640">
-
-<img src="art/painted_pilot.jpg" width="640">
 
 ## How the parts work
 
