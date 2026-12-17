@@ -125,6 +125,33 @@ def key_masks(rgb, part):
     return out
 
 
+def woodcut(rgb, alpha, skin_w, seed=0):
+    """Push a painted piece toward a hand-coloured woodcut: muted, darker colours (cobalt and magenta keys spared),
+    skin flattened to a pale wash with hatched shadow, ink lines deepened, and a little print grit."""
+    rng = np.random.default_rng(seed)
+    h, s_, v = _hsv(rgb)
+    lum = rgb[..., 0] * 0.299 + rgb[..., 1] * 0.587 + rgb[..., 2] * 0.114
+    key = np.maximum(_band(h, 205, 245) * _ramp(s_, 0.25, 0.4), _band(h, 285, 335) * _ramp(s_, 0.22, 0.35))
+    grey = lum[..., None]
+    muted = (grey + (rgb - grey) * 0.68) * 0.92 + np.array([6.0, 2.0, -6.0])   # less saturated, darker, aged
+    out = rgb * key[..., None] + muted * (1.0 - key[..., None])
+    if skin_w is not None:
+        # skin: two flat tones (pale wash / shadow) with diagonal hatching in the shadow, like an inked face
+        sel = skin_w > 0.5
+        if sel.sum() > 30:
+            ref = np.median(out[sel], axis=0)
+            dark = lum < np.percentile(lum[sel], 30)
+            yy, xx = np.mgrid[0:lum.shape[0], 0:lum.shape[1]]
+            flat = np.where(dark[..., None], ref * 0.86, np.minimum(ref * 1.06, 255))
+            flat = np.where((dark & ((xx + yy) % 5 < 1))[..., None], flat * 0.62, flat)
+            out = out * (1 - skin_w[..., None]) + flat * skin_w[..., None]
+    ink = _ramp(-lum, -70, -35)                       # dark strokes get darker and browner
+    out = out * (1 - ink[..., None] * 0.55) + np.array([36.0, 22.0, 14.0]) * ink[..., None] * 0.55
+    grit = (rng.random(lum.shape) < 0.012) & (alpha > 0.9)
+    out[grit] *= 0.55
+    return out.clip(0, 255)
+
+
 def tone_layer(rgb, alpha, w):
     """Luminance of the keyed pixels, normalised so the key's mean sits at 0.6; alpha = key weight."""
     lum = rgb[..., 0] * 0.299 + rgb[..., 1] * 0.587 + rgb[..., 2] * 0.114
@@ -270,6 +297,8 @@ def build_library(only=None, src=SRC):
             if "slots" in c:
                 entry["slots"] = c["slots"]
             masks = key_masks(col, part)
+            if lib_cfg.get("_style", {}).get("woodcut"):
+                col = woodcut(col, al, masks.get("skin"), seed=len(part))
             if "hair" not in masks:
                 entry["png"] = save(np.dstack([col, al * 255.0]).clip(0, 255).astype(np.uint8), part)
             for key, w in masks.items():

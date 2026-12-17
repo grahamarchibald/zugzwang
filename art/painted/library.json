@@ -1,5 +1,6 @@
 {
  "_doc": "Which painted piece on each sheet (art/painted/src/<sheet>) stands in for which drawn part. at = a sheet pixel on the piece; crop = keep only this sheet box [x0,y0,x1,y1] of it (trims mannequin knobs); fit = how it is laid onto the drawn part's outline: h (match height), w (match width), box (stretch), hole (match height, then put the fist's hole on the weapon grip); dx, dy (art units) and s (scale) nudge it. See tools/cut_parts.py --library. slots: which look colour tints a key (default main=body, accent=trim).",
+ "_style": {"woodcut": true},
  "homespun": {
   "torso_homespun": {"at": [370, 498], "fit": "box", "fill": [[203, 332, 66, 140]]},
   "tabard_homespun": {"at": [935, 512], "crop": [0, 265, 9999, 9999], "fit": "box"},

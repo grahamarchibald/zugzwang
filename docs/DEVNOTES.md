@@ -452,3 +452,9 @@ Six changes from playtesting.
 <img src="art/painted_library.jpg" width="640">
 
 <img src="devnotes/33_battle.jpg" width="640"> <img src="devnotes/33_quay.jpg" width="640">
+
+## 0.33.1 · Woodcut look
+- **The painted parts look more like old prints.** The cutter now mutes and darkens the painted colours, flattens
+  faces to two tones with hatched shadows, deepens the ink lines and adds a little print grit. Your chosen cloth and
+  trim colours stay bright. Turn it off with `"_style": {"woodcut": false}` in `art/painted/library.json` and re-run
+  `python3 tools/cut_parts.py --library`.
