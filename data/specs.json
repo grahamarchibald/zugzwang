@@ -310,7 +310,7 @@
    "desc": "Strike first from range: aimed shots, a boarhound at your heel and the marksman's magic bolt.",
    "mastery": {
     "name": "First Strike",
-    "desc": "+{0} Tide, you act first each round, and your opening turn deals +{1} damage.",
+    "desc": "+{0} Tide, you act first each round, and your opening turn deals +{1} damage. A Hunter carries one more Shot per fight and looses a harder opening volley (+{4}).",
     "mods": [
      {
       "type": "stat_flat",
@@ -326,6 +326,15 @@
       "type": "opening_damage_pct",
       "value": 0.5,
       "per_level": 0.05,
+      "fmt": "pct"
+     },
+     {
+      "type": "shots",
+      "value": 1
+     },
+     {
+      "type": "volley_pct",
+      "value": 0.25,
       "fmt": "pct"
      }
     ]

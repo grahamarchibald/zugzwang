@@ -26,6 +26,11 @@ const HEAVY_INTENT_FRAC := 0.2
 ## The Berserker's overheal absorb (statuses from data/specs.json) and its cap as a share of max HP.
 const BLOOD_SHIELD := "blood_shield"
 const BLOOD_SHIELD_CAP := 0.25
+## Ranged slot: the first shot of a fight is an opening volley (+25%); melee attacks on airborne foes deal half.
+const OPENING_VOLLEY := 0.25
+const AIRBORNE_MELEE := 0.5
+## Salt 30 (Salt-crust): once a fight, dropping below this share of HP raises a shield.
+const SALT_CRUST_AT := 0.35
 
 var db: GameDB
 var fighters: Array = []
@@ -198,6 +203,10 @@ func can_use(actor: Fighter, skill_id: String) -> Dictionary:
 			return _no("Target must be below %d%% HP" % int(float(req["target_hp_below"]) * 100))
 	if req.has("offhand") and actor.offhand_type != req["offhand"]:
 		return _no("Requires a %s" % req["offhand"])
+	if req.get("ranged", false) and actor.ranged_type == "":
+		return _no("No ranged weapon")
+	if cost.has("shots") and actor.shots < int(cost["shots"]):
+		return _no("No shots left")
 	return {"ok": true, "reason": ""}
 
 
@@ -237,7 +246,7 @@ func estimate_damage(actor: Fighter, target: Fighter, skill_id: String) -> float
 			continue
 		if eff.get("type", "") == "damage":
 			var raw := _raw_damage(actor, eff, skill, {"charges_spent": maxi(actor.charges, 1)}, target)
-			total += _mitigate(raw, eff.get("kind", "physical"), target, float(eff.get("pierce", 0.0))) * int(eff.get("hits", 1))
+			total += _mitigate(raw, damage_kind(actor, eff), target, _pierce(actor, eff)) * int(eff.get("hits", 1))
 		elif eff.get("type", "") == "apply_status":
 			var sdef := db.get_status(eff.get("status", ""))
 			if sdef.get("kind", "") == "dot":
@@ -253,13 +262,17 @@ func _new_round() -> void:
 	round_num += 1
 	var alive := fighters.filter(func(f): return f.is_alive())
 	alive.sort_custom(func(a, b):
-		var fa: float = a.get_stat("tide") + a.mod("initiative")
-		var fb: float = b.get_stat("tide") + b.mod("initiative")
+		var fa: float = a.get_stat("tide") + a.mod("initiative") + (1000.0 if round_num == 1 and a.mod("first_wave") > 0.0 else 0.0)
+		var fb: float = b.get_stat("tide") + b.mod("initiative") + (1000.0 if round_num == 1 and b.mod("first_wave") > 0.0 else 0.0)
 		if is_equal_approx(fa, fb):
 			return a.team < b.team
 		return fa > fb)
 	turn_queue = alive
 	_emit({"type": "round_start", "round": round_num, "text": "— Round %d —" % round_num})
+	for f: Fighter in alive:
+		if f.enrage_round > 0 and round_num == f.enrage_round:
+			add_status(f, "frenzied", 99, 0.0, f, 1, false)
+			_emit({"type": "phase", "target": f.id, "text": "%s is frenzied! The fight has dragged on: +50%% damage." % f.display_name})
 
 
 ## Returns true if the actor may act this turn.
@@ -278,7 +291,7 @@ func _start_turn(actor: Fighter) -> bool:
 		if def.get("kind", "") != "dot":
 			continue
 		# Salt hardens you against poison, bleeding and burns: -1% per 1.5 Salt, at most -30%.
-		var salt_resist := clampf(actor.get_stat("salt") / 150.0, 0.0, 0.3)
+		var salt_resist := clampf(actor.get_stat("salt") / 150.0, 0.0, 0.3) + actor.mod("dot_resist")
 		var src := get_fighter(s.get("source", ""))
 		# Walpurgisnacht and the like: the source's DoTs burn harder while it lasts.
 		var amp := 1.0 + (src.status_sum("dot_amp", "pct") if src != null else 0.0)
@@ -402,6 +415,8 @@ func _pay_cost(actor: Fighter, skill: Dictionary) -> Dictionary:
 		ctx["charges_spent"] = spend
 	if skill.has("momentum_cost"):
 		actor.momentum = maxf(0.0, actor.momentum - float(skill["momentum_cost"]))
+	if cost.has("shots"):
+		actor.shots = maxi(0, actor.shots - int(cost["shots"]))
 	if skill.has("consumable"):
 		var item_id: String = skill["consumable"]
 		actor.consumables[item_id] = int(actor.consumables.get(item_id, 0)) - 1
@@ -431,7 +446,8 @@ func _execute(actor: Fighter, skill: Dictionary, target: Fighter, ctx: Dictionar
 	elif ctx.get("empower", 1.0) > 1.0:
 		text = "%s %s an empowered %s!" % [actor.display_name, verb, skill.get("name", "?")]
 	_emit({"type": "use_skill", "actor": actor.id, "target": target.id, "skill": skill.get("id", ""), "proc": ctx.get("proc", ""),
-		"melee": "attack" in skill.get("tags", []) and skill.get("target", "enemy") == "enemy", "text": text})
+		"melee": "attack" in skill.get("tags", []) and not "ranged" in skill.get("tags", []) and skill.get("target", "enemy") == "enemy",
+		"ranged_type": actor.ranged_type if "ranged" in skill.get("tags", []) else "", "text": text})
 	for eff in skill.get("effects", []):
 		if over:
 			break
@@ -461,6 +477,11 @@ func _execute(actor: Fighter, skill: Dictionary, target: Fighter, ctx: Dictionar
 				_effect_self_damage(actor, skill, float(eff.get("pct", 0.1)))
 			_:
 				push_warning("Unknown effect type: %s" % eff.get("type", ""))
+	if "ranged" in skill.get("tags", []):
+		actor.used_once["volley"] = true
+	# Salt 15 (Brine-cured): Defend also heals.
+	if skill.get("id", "") == "defend" and actor.mod("defend_heal") > 0.0 and actor.is_alive():
+		_heal(actor, actor, int(round(actor.max_hp * actor.mod("defend_heal"))), {"source_name": "Brine-cured"})
 	_check_end()
 	if ctx.get("hit", false):
 		_trigger_procs(actor, "hit", skill, ctx.get("crit", false))
@@ -486,11 +507,28 @@ static func _has_any(f: Fighter, ids: Variant) -> bool:
 	return false
 
 
+## Damage kind of an effect; "ranged" means the kind of the actor's ranged weapon (a wand's bolt is magic).
+static func damage_kind(src: Fighter, eff: Dictionary) -> String:
+	var k: String = eff.get("kind", "physical")
+	return src.ranged_kind if k == "ranged" else k
+
+
+## Armour ignored: the effect's own pierce, plus Iron 45 (Unstoppable) on physical hits.
+static func _pierce(src: Fighter, eff: Dictionary) -> float:
+	var p := float(eff.get("pierce", 0.0))
+	if damage_kind(src, eff) == "physical":
+		p += src.mod("armor_pierce")
+	return p
+
+
 func _raw_damage(src: Fighter, eff: Dictionary, skill: Dictionary, ctx: Dictionary, tgt: Fighter = null) -> float:
+	var ranged: bool = eff.get("ranged", false)
 	var stat_name: String = eff.get("stat", "")
 	if stat_name == "weapon":
 		stat_name = src.weapon_stat
-	var raw := float(eff.get("base", 0)) + src.weapon_damage * float(eff.get("weapon", 0))
+	elif stat_name == "ranged":
+		stat_name = src.ranged_stat
+	var raw := float(eff.get("base", 0)) + (src.ranged_damage if ranged else src.weapon_damage) * float(eff.get("weapon", 0))
 	if stat_name != "":
 		raw += src.get_stat(stat_name) * float(eff.get("scale", 0))
 	var mult := 1.0 + src.mod("skill_damage_pct", skill.get("id", "")) + src.mod("damage_kind_pct", eff.get("kind", "physical"))
@@ -501,6 +539,8 @@ func _raw_damage(src: Fighter, eff: Dictionary, skill: Dictionary, ctx: Dictiona
 	mult += src.mod("low_hp_damage") * (1.0 - src.hp_frac())
 	if src.turns_taken == 0:
 		mult += src.mod("opening_damage_pct")
+	if ranged and not src.used_once.has("volley"):
+		mult += OPENING_VOLLEY + src.mod("volley_pct")
 	if tgt != null:
 		if tgt.has_status("frozen"):
 			mult += src.mod("shatter_pct") * 2.0
@@ -513,6 +553,8 @@ func _raw_damage(src: Fighter, eff: Dictionary, skill: Dictionary, ctx: Dictiona
 		if not bonus.is_empty() and _has_any(tgt, bonus.get("statuses", [])):
 			mult += float(bonus.get("pct", 0.0))
 	raw *= maxf(mult, 0.1) * float(ctx.get("empower", 1.0))
+	if tgt != null and tgt.airborne and not ranged and "attack" in skill.get("tags", []) and not "spell" in skill.get("tags", []):
+		raw *= AIRBORNE_MELEE
 	if eff.get("per_charge", false):
 		raw *= int(ctx.get("charges_spent", 1))
 	return raw
@@ -530,12 +572,13 @@ func _mitigate(amount: float, kind: String, target: Fighter, pierce: float = 0.0
 
 
 func _effect_damage(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictionary, ctx: Dictionary) -> void:
-	var kind: String = eff.get("kind", "physical")
+	var kind := damage_kind(src, eff)
+	var ranged: bool = eff.get("ranged", false)
 	for i in int(eff.get("hits", 1)):
 		if not tgt.is_alive() or over:
 			return
 		var amount := _raw_damage(src, eff, skill, ctx, tgt) * rng.randf_range(0.9, 1.1)
-		var info := {"source_name": skill.get("name", "")}
+		var info := {"source_name": skill.get("name", ""), "ranged": ranged}
 		# Evasion (the Hunter's blade path): a nimble target may dodge a direct hit outright.
 		var evade := tgt.status_sum("evasion", "pct") * 100.0 + tgt.mod("evade")
 		if not eff.get("unblockable", false) and evade > 0.0 and rng.randf() * 100.0 < minf(evade, CHANCE_CAP):
@@ -569,7 +612,7 @@ func _effect_damage(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictiona
 			if rng.randf() * 100.0 < deflect:
 				amount *= DEFLECT_MULT
 				info["deflected"] = true
-		amount = _mitigate(amount, kind, tgt, float(eff.get("pierce", 0.0)))
+		amount = _mitigate(amount, kind, tgt, _pierce(src, eff))
 		if defending:
 			amount *= 1.0 - DEFEND_REDUCTION
 		var dealt := _apply_damage(src, tgt, int(round(amount)), kind, info)
@@ -581,6 +624,16 @@ func _effect_damage(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictiona
 				add_status(tgt, idef.get("apply", ""), int(idef.get("apply_turns", 3)), float(s["magnitude"]), src, 1, false)
 		if info.get("crit", false):
 			ctx["crit"] = true
+			# Iron 30 (Sunder): physical crits crack armour; Flame 30 (Searing): crits set the target burning.
+			if tgt.is_alive() and kind == "physical" and src.mod("sunder_on_crit") > 0.0:
+				add_status(tgt, "sundered", 2, 0.0, src)
+			if tgt.is_alive() and src.mod("burn_on_crit") > 0.0 and dealt > 0:
+				add_status(tgt, "burn", 3, maxf(1.0, round(dealt * src.mod("burn_on_crit"))), src, 1, false)
+		# A ranged weapon's own touch (the witch-bow's hex).
+		if ranged and tgt.is_alive() and not src.ranged_on_hit.is_empty():
+			var oh := src.ranged_on_hit
+			var mag := float(oh.get("base", 2)) + src.get_stat(String(oh.get("stat", "flame"))) * float(oh.get("scale", 0.1))
+			add_status(tgt, String(oh["status"]), int(oh.get("duration", 3)), roundf(mag), src)
 		if info.get("blocked", false):
 			_trigger_procs(tgt, "block", {}, false)
 		elif info.get("deflected", false):
@@ -639,8 +692,8 @@ func _apply_damage(src: Fighter, tgt: Fighter, amount: int, kind: String, info: 
 		"blocked": info.get("blocked", false), "deflected": info.get("deflected", false), "dot": is_dot,
 		"status": info.get("status", ""), "text": text})
 
-	# Thorns and spiked shields throw part of a direct hit back (never a reflection of a reflection).
-	if not is_dot and src != null and src != tgt and src.is_alive() and total_dmg > 0:
+	# Thorns and spiked shields throw part of a direct hit back (never a reflection of a reflection, never at a shot).
+	if not is_dot and not info.get("ranged", false) and src != null and src != tgt and src.is_alive() and total_dmg > 0:
 		for s in tgt.statuses_of_kind("reflect"):
 			var back := int(round(total_dmg * float(db.get_status(s["id"]).get("pct", 0.0))))
 			if back > 0:
@@ -661,6 +714,10 @@ func _apply_damage(src: Fighter, tgt: Fighter, amount: int, kind: String, info: 
 	if tgt.uses_momentum and not is_dot:
 		_gain_momentum(tgt, MOMENTUM_ON_TAKEN)
 
+	# Salt 30 (Salt-crust): once a fight, falling low raises a shield of 15% of max HP.
+	if tgt.hp > 0 and tgt.mod("low_hp_shield") > 0.0 and tgt.hp_frac() < SALT_CRUST_AT and not tgt.used_once.has("salt_crust"):
+		tgt.used_once["salt_crust"] = true
+		add_status(tgt, "salt_crust", 3, roundf(tgt.max_hp * tgt.mod("low_hp_shield")), tgt)
 	if tgt.hp <= 0:
 		tgt.hp = 0
 		tgt.casting = {}
@@ -696,6 +753,7 @@ func _effect_heal(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictionary
 
 
 func _heal(src: Fighter, tgt: Fighter, amount: int, info: Dictionary) -> void:
+	amount = int(round(amount * (1.0 + tgt.mod("heal_taken_pct"))))   # Salt 45 (Pillar of Salt)
 	var healed := mini(amount, tgt.max_hp - tgt.hp)
 	tgt.hp += healed
 	var text := "%s restores %d HP to %s%s." % [info.get("source_name", "Heal"), healed, tgt.display_name,

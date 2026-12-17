@@ -957,7 +957,31 @@
      ]
     }
    ],
-   "npcs": [],
+   "npcs": [
+    {
+     "name": "Old Hartmut",
+     "at": [
+      980,
+      712
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "leather",
+      "body": "#5a4a3a",
+      "trim": "#a08050",
+      "helm": "hood",
+      "main": "club",
+      "skin": "#d9b08c",
+      "hair": "#2a1d14",
+      "beard": "stubble"
+     },
+     "chatter": [
+      "Down there's the deep Kupferberg. Nobody's been to the bottom since the Copper King moved in.",
+      "Four galleries, and you won't rest between them. Take potions. Take a sling."
+     ],
+     "dungeon": "kupferberg"
+    }
+   ],
    "foes": [
     {
      "enemy": "burrowkin_digger",

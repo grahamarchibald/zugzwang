@@ -35,6 +35,7 @@ const RIG_INFO := {
 	"warden": {"scale": 0.95, "shadow": 58.0},
 	"burrowkin": {"scale": 0.95, "shadow": 42.0},
 	"scarecrow": {"scale": 0.95, "shadow": 38.0},
+	"bat": {"scale": 1.2, "shadow": 30.0},
 }
 ## Weapon and off-hand angles in the hand (degrees), per item.
 const HOLD_MAIN := {"sword": 109.0, "training_sword": 109.0, "branch": 118.0, "mace": 105.0, "club": 105.0, "dagger": 150.0, "hirschfanger": 112.0, "scythe": 100.0, "staff": 95.0, "wand": 120.0}

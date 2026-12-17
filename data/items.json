@@ -758,5 +758,302 @@
         "value": 10
       }
     ]
+  },
+  "shepherds_sling": {
+    "name": "Shepherd's Sling",
+    "slot": "ranged",
+    "type": "sling",
+    "rarity": "common",
+    "level": 1,
+    "classes": [
+      "wanderer",
+      "warrior",
+      "paladin",
+      "mage"
+    ],
+    "damage": 5,
+    "scaling": "tide",
+    "kind": "physical",
+    "stats": {},
+    "color": "#8a6a44",
+    "shop": "market",
+    "desc": "Two cords and a leather pouch. Every child on the coast can use one."
+  },
+  "hazel_wand": {
+    "name": "Hazel Wand",
+    "slot": "ranged",
+    "type": "wand",
+    "rarity": "common",
+    "level": 1,
+    "classes": [
+      "mage"
+    ],
+    "damage": 5,
+    "scaling": "flame",
+    "kind": "magic",
+    "stats": {
+      "flame": 1
+    },
+    "color": "#a08050",
+    "shop": "market",
+    "desc": "A forked hazel switch that spits sparks. Its bolts are magic."
+  },
+  "hunting_shortbow": {
+    "name": "Hunting Shortbow",
+    "slot": "ranged",
+    "type": "bow",
+    "rarity": "common",
+    "level": 2,
+    "classes": [
+      "warrior"
+    ],
+    "damage": 7,
+    "scaling": "tide",
+    "kind": "physical",
+    "stats": {},
+    "color": "#7a5a34",
+    "shop": "smith",
+    "also_specs": [
+      "rootwitch"
+    ],
+    "desc": "A short ash bow for rabbits and worse."
+  },
+  "throwing_axes": {
+    "name": "Throwing Axes",
+    "slot": "ranged",
+    "type": "thrown",
+    "rarity": "common",
+    "level": 2,
+    "classes": [
+      "warrior"
+    ],
+    "damage": 8,
+    "scaling": "iron",
+    "kind": "physical",
+    "stats": {},
+    "color": "#b8bcc0",
+    "shop": "smith",
+    "desc": "A brace of small bearded axes. Thrown with Iron, not Tide."
+  },
+  "light_crossbow": {
+    "name": "Light Crossbow",
+    "slot": "ranged",
+    "type": "crossbow",
+    "rarity": "common",
+    "level": 3,
+    "classes": [
+      "warrior",
+      "paladin"
+    ],
+    "damage": 9,
+    "scaling": "tide",
+    "kind": "physical",
+    "stats": {
+      "salt": 1
+    },
+    "color": "#8a7050",
+    "shop": "smith",
+    "desc": "A stirrup crossbow. Slow to span, hard to dodge."
+  },
+  "ash_javelins": {
+    "name": "Ash Javelins",
+    "slot": "ranged",
+    "type": "thrown",
+    "rarity": "rare",
+    "level": 4,
+    "classes": [
+      "warrior",
+      "paladin"
+    ],
+    "damage": 11,
+    "scaling": "iron",
+    "kind": "physical",
+    "stats": {
+      "iron": 2
+    },
+    "color": "#c8b890",
+    "shop": "smith"
+  },
+  "rowan_wand": {
+    "name": "Rowan Wand",
+    "slot": "ranged",
+    "type": "wand",
+    "rarity": "rare",
+    "level": 4,
+    "classes": [
+      "mage"
+    ],
+    "damage": 8,
+    "scaling": "flame",
+    "kind": "magic",
+    "stats": {
+      "flame": 3
+    },
+    "color": "#c05040",
+    "shop": "market"
+  },
+  "witch_bow": {
+    "name": "Yew Witch-bow",
+    "slot": "ranged",
+    "type": "bow",
+    "rarity": "rare",
+    "level": 5,
+    "classes": [
+      "mage"
+    ],
+    "damage": 9,
+    "scaling": "flame",
+    "kind": "physical",
+    "stats": {
+      "flame": 2
+    },
+    "spec": "rootwitch",
+    "color": "#4a6a30",
+    "shop": "market",
+    "on_shot": {
+      "status": "hexed",
+      "duration": 4,
+      "base": 2,
+      "stat": "flame",
+      "scale": 0.12
+    },
+    "desc": "Arrows dipped in root-sap: each shot leaves a Hex. Scales with Flame."
+  },
+  "red_lantern_crossbow": {
+    "name": "Red Lantern Crossbow",
+    "slot": "ranged",
+    "type": "crossbow",
+    "rarity": "rare",
+    "level": 6,
+    "classes": [
+      "warrior",
+      "paladin"
+    ],
+    "damage": 13,
+    "scaling": "tide",
+    "kind": "physical",
+    "stats": {
+      "tide": 3,
+      "crit": 2
+    },
+    "color": "#a04030",
+    "shop": "smith"
+  },
+  "kupfer_sling": {
+    "name": "Copper-weighted Sling",
+    "slot": "ranged",
+    "type": "sling",
+    "rarity": "rare",
+    "level": 6,
+    "classes": [
+      "wanderer",
+      "warrior",
+      "paladin",
+      "mage"
+    ],
+    "damage": 10,
+    "scaling": "tide",
+    "kind": "physical",
+    "stats": {
+      "tide": 3,
+      "salt": 2
+    },
+    "color": "#c87840"
+  },
+  "storm_crossbow": {
+    "name": "Storm Crossbow",
+    "slot": "ranged",
+    "type": "crossbow",
+    "rarity": "epic",
+    "level": 9,
+    "classes": [
+      "warrior",
+      "paladin"
+    ],
+    "damage": 17,
+    "scaling": "tide",
+    "kind": "physical",
+    "stats": {
+      "tide": 5,
+      "crit": 3
+    },
+    "color": "#7090c0",
+    "mods": [
+      {
+        "type": "shots",
+        "value": 1
+      }
+    ],
+    "desc": "Its bolts crack like thunder. One more shot per fight.",
+    "effect": "Thunderhead: one more Shot per fight."
+  },
+  "wild_hunt_bow": {
+    "name": "Bow of the Wild Hunt",
+    "slot": "ranged",
+    "type": "bow",
+    "rarity": "epic",
+    "level": 9,
+    "classes": [
+      "warrior"
+    ],
+    "damage": 16,
+    "scaling": "tide",
+    "kind": "physical",
+    "stats": {
+      "tide": 6,
+      "iron": 2
+    },
+    "color": "#3a4a3a",
+    "also_specs": [
+      "rootwitch"
+    ],
+    "mods": [
+      {
+        "type": "volley_pct",
+        "value": 0.5
+      }
+    ],
+    "on_shot": {
+      "status": "bleed",
+      "duration": 3,
+      "base": 3,
+      "stat": "tide",
+      "scale": 0.15
+    },
+    "desc": "Strung with hair from the Wild Hunt's horses. Its opening volley hits +50% harder and every shot draws blood.",
+    "effect": "The Wild Hunt: opening volley +50%, and every shot makes the target bleed."
+  },
+  "irrlicht_wand": {
+    "name": "Irrlicht Wand",
+    "slot": "ranged",
+    "type": "wand",
+    "rarity": "epic",
+    "level": 9,
+    "classes": [
+      "mage"
+    ],
+    "damage": 12,
+    "scaling": "flame",
+    "kind": "magic",
+    "stats": {
+      "flame": 8,
+      "salt": 2
+    },
+    "color": "#a0f0d0",
+    "mods": [
+      {
+        "type": "shots",
+        "value": 1
+      }
+    ],
+    "on_shot": {
+      "status": "burn",
+      "duration": 3,
+      "base": 2,
+      "stat": "flame",
+      "scale": 0.1
+    },
+    "desc": "A will-o'-the-wisp caught in a glass tip. One more shot per fight, and each one sets the target burning.",
+    "effect": "Wisp-fire: one more Shot per fight, and every shot sets the target burning."
   }
 }

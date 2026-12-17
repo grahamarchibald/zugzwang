@@ -37,6 +37,10 @@ var open_playtest := false
 var duel: Dictionary = {}
 ## Set when coming back from a bout: the world opens the hall panel on this tab ("" = none).
 var open_hall := ""
+## More foes in the current battle besides current_enemy_id: [[enemy id, level], ...] (dungeon rooms).
+var current_adds: Array = []
+## The dungeon run in progress ({id, room}), or empty. Rooms are fought back to back; leaving ends the run.
+var dungeon: Dictionary = {}
 
 
 func _ready() -> void:
@@ -102,6 +106,8 @@ func save() -> void:
 
 func start_battle(enemy_id: String, level: int = 0, quest_id: String = "", scene: String = "", roamer: String = "") -> void:
 	duel = {}
+	if dungeon.is_empty():
+		current_adds = []
 	current_enemy_id = enemy_id
 	current_enemy_level = level
 	current_quest_id = quest_id
@@ -121,6 +127,31 @@ func start_duel(bout: Dictionary) -> void:
 	current_scene = "ef_hall"
 	_battle_start = Vector2(character.hp_frac, character.mana_frac)
 	get_tree().change_scene_to_file(BATTLE_SCENE)
+
+
+## Enters a dungeon at its first room.
+func start_dungeon(dungeon_id: String) -> void:
+	dungeon = {"id": dungeon_id, "room": 0}
+	start_room()
+
+
+## Between dungeon rooms you catch your breath: this share of health and mana comes back.
+const BREATHER := 0.3
+
+
+## Starts the battle of the dungeon's current room (after the first, with a breather).
+func start_room() -> void:
+	if int(dungeon.get("room", 0)) > 0 and character != null:
+		character.hp_frac = minf(1.0, character.hp_frac + BREATHER)
+		character.mana_frac = minf(1.0, character.mana_frac + BREATHER)
+	var foes := GameDB.get_db().room_foes(String(dungeon["id"]), int(dungeon["room"]))
+	if foes.is_empty():
+		dungeon = {}
+		goto_world()
+		return
+	current_adds = foes.slice(1)
+	var d := GameDB.get_db().get_dungeon(String(dungeon["id"]))
+	start_battle(String(foes[0][0]), int(foes[0][1]), "", String(d.get("scene", "cave")))
 
 
 ## After a bout: back to the hall, with the ladder open.
@@ -148,6 +179,20 @@ func finish_battle(won: bool, player_fighter: Fighter, fled: bool = false) -> Di
 		save()
 		return r
 	var result := character.apply_battle_result(current_enemy_id, won, player_fighter, rng, current_enemy_level)
+	if won:
+		# Every other foe in the fight pays out too; their loot lies with the first one's.
+		for add: Array in current_adds:
+			var pile := character.unclaimed.duplicate(true)
+			character.unclaimed = {}
+			var r2 := character.apply_battle_result(String(add[0]), true, player_fighter, rng, int(add[1]))
+			for k in ["xp", "credits", "levels_gained"]:
+				result[k] = int(result[k]) + int(r2[k])
+			result["new_level"] = r2["new_level"]
+			(result["loot"] as Array).append_array(r2["loot"])
+			character.unclaimed = {"coins": int(pile.get("coins", 0)) + int(character.unclaimed.get("coins", 0)),
+				"items": (pile.get("items", []) as Array) + (character.unclaimed.get("items", []) as Array)}
+	if not dungeon.is_empty() and won:
+		result["dungeon"] = _dungeon_progress()
 	if not won and not fled and Difficulty.permadeath(character.difficulty):
 		var def := GameDB.get_db().get_enemy(current_enemy_id)
 		character.fall(String(def.get("name", current_enemy_id)), current_enemy_level if current_enemy_level > 0 else int(def.get("level", 1)))
@@ -164,10 +209,36 @@ func finish_battle(won: bool, player_fighter: Fighter, fled: bool = false) -> Di
 	return result
 
 
-## Back to the overworld, where the character was standing.
+## A room won: move the run on. On the last room, the first clear pays its reward. Returns what the results show.
+func _dungeon_progress() -> Dictionary:
+	var id := String(dungeon["id"])
+	var d := GameDB.get_db().get_dungeon(id)
+	var rooms: Array = d.get("rooms", [])
+	var done := int(dungeon["room"]) + 1
+	dungeon["room"] = done
+	var out := {"name": d.get("name", id), "done": done, "rooms": rooms.size(), "cleared": done >= rooms.size()}
+	if done < rooms.size():
+		out["next"] = String(rooms[done].get("name", ""))
+		out["next_text"] = String(rooms[done].get("text", ""))
+		return out
+	var flag := "dungeon_%s_cleared" % id
+	if not character.has_flag(flag):
+		character.flags[flag] = true
+		var fc: Dictionary = d.get("first_clear", {})
+		character.credits += int(fc.get("credits", 0))
+		for item_id in fc.get("items", []):
+			character.add_item(String(item_id))
+		out["first_clear"] = fc
+	dungeon = {}
+	return out
+
+
+## Back to the overworld, where the character was standing. Leaving ends a dungeon run.
 func goto_world() -> void:
 	current_quest_id = ""
 	current_roamer = ""
+	dungeon = {}
+	current_adds = []
 	get_tree().change_scene_to_file(WORLD_SCENE)
 
 

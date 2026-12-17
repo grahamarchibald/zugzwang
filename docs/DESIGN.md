@@ -32,6 +32,20 @@ Derived stats:
 - **Armor** (gear + 0.5 × Iron) reduces physical damage; **Ward** (gear + 0.5 × Flame) reduces holy and magic damage.
 - **Resource** (Rage, Grit or Mana) depends on the class (see §5).
 
+### Stat thresholds (0.34, `scripts/core/stat_thresholds.gd`)
+At 15, 30 and 45 points (final stats, gear and talents included) each stat unlocks an effect on top of its per-point
+gains. Heroes and duellists only. The character sheet shows them as pips after each stat; hover for details.
+
+| Stat | 15 | 30 | 45 |
+|---|---|---|---|
+| **Iron** | *Heavy Hand*: Strike and Shot +12% | *Sunder*: physical crits give −25% Armor for 2 turns | *Unstoppable*: physical hits ignore 20% Armor |
+| **Salt** | *Brine-cured*: Defend heals 5% max HP | *Salt-crust*: once a fight, below 35% HP, a shield of 15% max HP | *Pillar of Salt*: +15% healing taken, −15% from DoTs |
+| **Flame** | *Kindled*: +3% crit | *Searing*: crits burn for 3 turns (15% of the hit per turn) | *Wildfire*: crit damage +25% |
+| **Tide** | *Quick Draw*: +1 Shot per fight | *First Wave*: act first in round 1 | *Riptide*: 8% dodge |
+
+A class's main stat reaches its own steps by levelling (a Mage's Flame, a Warrior's Iron); the off-stats are where
+points buy a different way to play (a Warrior with Tide 30 opens every fight; a Mage with Salt 30 survives a burst).
+
 ### Formulas (all in `scripts/core/battle_engine.gd`)
 ```
 damage    = (base + weapon_damage × weapon_mult + stat × scale) × modifiers × random(0.9–1.1)
@@ -255,6 +269,26 @@ Parts are recoloured per character (skin, hair, armour, trim, weapon and off-han
 `appearance` block in `enemies.json` and use the same rig; creatures name a `rig` (wolf, jackal, bear, golem, warden,
 burrowkin, scarecrow) and are recoloured from their `color`. The overworld shows creatures with the same figures.
 
+### The ranged slot (0.34)
+A fifth slot beside main hand, off hand, armour and trinket. A ranged weapon gives a second basic attack, **Shot**
+(hotkey 2, right after Strike): weapon damage + 0.6 × the weapon's stat.
+
+| Type | Stat | Kind | Who | Examples |
+|---|---|---|---|---|
+| Sling | Tide | physical | everyone (every hero starts with one; a Mage with a hazel wand) | Shepherd's Sling, Copper-weighted Sling |
+| Bow | Tide (witch-bow: Flame) | physical | Warrior; the Root-witch | Hunting Shortbow, Yew Witch-bow, Bow of the Wild Hunt |
+| Crossbow | Tide | physical | Warrior, Paladin | Light / Red Lantern / Storm Crossbow |
+| Thrown | Iron | physical | Warrior, Paladin | Throwing Axes, Ash Javelins |
+| Wand | Flame | magic | Mage | Hazel / Rowan / Irrlicht Wand |
+
+- **Three shots per fight** (+1 at Tide 15, +1 for the Hunter, +1 on some epics). The first is an **opening volley**
+  (+25%; the Hunter +50%, the Bow of the Wild Hunt +50% more).
+- Shots are never thrown back by thorns or spiked shields, and they hit **flying** foes (bats) in full, where melee
+  attacks deal half. Spells hit flyers in full too.
+- Some ranged weapons leave a status with each shot (`on_shot`): the witch-bow a Hex, the Wild Hunt bow bleeding, the
+  Irrlicht Wand a burn.
+- Old saves get a sling (a Mage a hazel wand) when loaded (save version 12).
+
 ## 8. Enemies and AI
 Enemies are fighters built from `enemies.json` with the same stat system as players. The AI is an **ordered rule list**
 (`{"use": skill, "if": [conditions]}`), with **best expected damage** as the fallback.
@@ -299,6 +333,18 @@ story's gear for that level, or the best in the shops), talents (spent automatic
 any level in the **arena**: *Fight* is one real battle, then a report (result, rounds, health left, potions, damage by
 ability); *Sim ×20* plays twenty fights with the AutoPilot. The test hero is saved in `playtest.json`, never in a
 character slot, and never stays fallen.
+
+### Dungeons and packs (0.34)
+A dungeon (`data/dungeons.json`) is a chain of rooms fought back to back. Health, mana and potions carry over, with a
+**breather** (+30% health and mana) between rooms; climbing out ends the run, and it starts again from the top.
+Rooms hold packs: every foe after the first is a **minion** (60% HP, 75% damage). In a pack you choose your target
+(click a foe or its nameplate, or Tab); interrupts always go to whoever is winding up. The first clear pays a reward.
+
+**The Deep Kupferberg** (Old Hartmut at the Deep Vein; level 6+, tuned for 7): the Flooded Drift (two diggers), the
+Bat Roost (three Pit Bats, flying), the Ore-cart Line (a golem and a digger), the Copper Throne (the Copper King and a
+bodyguard). The King is a boss with Cave-In and an **enrage timer**: from round 15 he is Frenzied (+50% damage).
+Simulated on Normal with story gear, every spec clears it (`tests/sim_dungeon.gd`): from about 55% (Berserker) to 100%
+(Shieldwall, Hospitaller, Sun-priest, Root-witch).
 
 ## 9. Progression and economy
 - XP to next level = `60 × L + 20 × L²`. XP from enemies far below your level is reduced, down to a minimum of 25%.

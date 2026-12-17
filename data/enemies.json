@@ -65,6 +65,10 @@
       {
         "item": "bandit_cutlass",
         "chance": 0.2
+      },
+      {
+        "item": "throwing_axes",
+        "chance": 0.15
       }
     ],
     "appearance": {
@@ -210,6 +214,10 @@
       {
         "item": "health_potion",
         "chance": 0.5
+      },
+      {
+        "item": "rowan_wand",
+        "chance": 0.15
       }
     ]
   },
@@ -280,6 +288,10 @@
       {
         "item": "health_potion",
         "chance": 0.6
+      },
+      {
+        "item": "light_crossbow",
+        "chance": 0.3
       }
     ],
     "appearance": {
@@ -950,6 +962,10 @@
       {
         "item": "wolf_fang_charm",
         "chance": 0.15
+      },
+      {
+        "item": "hunting_shortbow",
+        "chance": 0.2
       }
     ]
   },
@@ -1010,6 +1026,10 @@
       {
         "item": "health_potion",
         "chance": 0.6
+      },
+      {
+        "item": "witch_bow",
+        "chance": 0.25
       }
     ]
   },
@@ -1085,6 +1105,162 @@
       {
         "item": "iron_shield",
         "chance": 0.2
+      },
+      {
+        "item": "red_lantern_crossbow",
+        "chance": 0.2
+      },
+      {
+        "item": "ash_javelins",
+        "chance": 0.2
+      }
+    ]
+  },
+  "pit_bat": {
+    "name": "Pit Bat",
+    "level": 5,
+    "shape": "beast",
+    "rig": "bat",
+    "color": "#5a4a48",
+    "airborne": true,
+    "description": "A copper-dusted bat as big as a goose. It flies: melee blows land at half strength, shots and spells in full.",
+    "hp": 150,
+    "iron": 10,
+    "tide": 13,
+    "flame": 2,
+    "salt": 3,
+    "armor": 4,
+    "ward": 6,
+    "weapon": {
+      "damage": 8,
+      "stat": "iron"
+    },
+    "resource": {
+      "name": "Energy",
+      "max": 60,
+      "start": 60,
+      "regen": 12
+    },
+    "skills": [
+      "strike",
+      "shriek"
+    ],
+    "ai": [
+      {
+        "use": "shriek",
+        "if": [
+          {
+            "cond": "target_lacks_status",
+            "status": "dazzled"
+          },
+          {
+            "cond": "chance",
+            "value": 0.5
+          }
+        ]
+      }
+    ],
+    "xp": 55,
+    "credits": 6,
+    "loot": [
+      {
+        "item": "health_potion",
+        "chance": 0.25
+      }
+    ]
+  },
+  "copper_king": {
+    "name": "The Copper King",
+    "level": 8,
+    "shape": "burrowkin",
+    "rig": "burrowkin",
+    "color": "#c87a30",
+    "boss": true,
+    "description": "BOSS. The kobold chief of the deep Kupferberg, crowned with a pot of beaten copper. Grows frantic if the fight drags on: from round 15 he deals 50% more damage.",
+    "hp": 560,
+    "iron": 20,
+    "tide": 10,
+    "flame": 4,
+    "salt": 9,
+    "armor": 26,
+    "ward": 12,
+    "weapon": {
+      "damage": 15,
+      "stat": "iron"
+    },
+    "resource": {
+      "name": "Energy",
+      "max": 90,
+      "start": 60,
+      "regen": 14
+    },
+    "enrage_round": 15,
+    "skills": [
+      "strike",
+      "pick_slam",
+      "rock_toss",
+      "rouse_the_warren",
+      "cave_in"
+    ],
+    "ai": [
+      {
+        "use": "rouse_the_warren",
+        "if": [
+          {
+            "cond": "self_hp_below",
+            "value": 0.5
+          }
+        ]
+      },
+      {
+        "use": "cave_in",
+        "if": [
+          {
+            "cond": "turn_at_least",
+            "value": 1
+          },
+          {
+            "cond": "chance",
+            "value": 0.45
+          }
+        ]
+      },
+      {
+        "use": "rock_toss",
+        "if": [
+          {
+            "cond": "chance",
+            "value": 0.3
+          }
+        ]
+      },
+      {
+        "use": "pick_slam",
+        "if": []
+      }
+    ],
+    "xp": 420,
+    "credits": 70,
+    "loot": [
+      {
+        "item": "kupfer_sling",
+        "chance": 0.5
+      },
+      {
+        "item": "storm_crossbow",
+        "chance": 0.2
+      },
+      {
+        "item": "wild_hunt_bow",
+        "chance": 0.2
+      },
+      {
+        "item": "irrlicht_wand",
+        "chance": 0.2
+      },
+      {
+        "item": "health_potion",
+        "chance": 1.0
       }
     ]
   }

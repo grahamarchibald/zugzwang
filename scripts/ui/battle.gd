@@ -21,8 +21,12 @@ const SKILL_SOUNDS := {
 
 var engine: BattleEngine
 var player: Fighter
+## The foe your actions aim at (click a foe or its nameplate, or press Tab, to change it).
 var enemy: Fighter
+## Every foe in the fight: one in a duel or story battle, up to three in a dungeon room.
+var enemies: Array = []
 var enemy_id: String
+var _target_mark: Label
 var speed := 1.0
 
 var _arena: Control
@@ -63,8 +67,16 @@ func _ready() -> void:
 		player = Game.character.to_fighter(0, "p1")
 		enemy = Fighter.from_enemy(GameDB.get_db().get_enemy(enemy_id), 1, "e1", Game.current_enemy_level)
 		Difficulty.apply(enemy, Game.character.difficulty)
-	engine = BattleEngine.new([player, enemy], Game.rng.randi())
-	Music.for_battle(enemy.is_boss, _battle_scene())
+	enemies = [enemy]
+	if Game.duel.is_empty():
+		for i in Game.current_adds.size():
+			var add: Array = Game.current_adds[i]
+			var f := Fighter.from_enemy(GameDB.get_db().get_enemy(String(add[0])), 1, "e%d" % (i + 2), int(add[1]))
+			f.make_minion()
+			Difficulty.apply(f, Game.character.difficulty)
+			enemies.append(f)
+	engine = BattleEngine.new([player] + enemies, Game.rng.randi())
+	Music.for_battle(enemies.any(func(f: Fighter) -> bool: return f.is_boss), _battle_scene())
 	_build_ui()
 	_run_battle.call_deferred()
 
@@ -123,10 +135,16 @@ func _build_ui() -> void:
 	_arena.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_arena.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_arena)
-	for f in [player, enemy]:
+	for f in _all():
 		var sp := ArtFigure.for_fighter(f)
 		_arena.add_child(sp)
 		_sprites[f.id] = sp
+	_target_mark = UiKit.label("▼", 30, UiKit.GOLD)
+	_target_mark.add_theme_color_override("font_outline_color", Color("#0e0a07"))
+	_target_mark.add_theme_constant_override("outline_size", 6)
+	_target_mark.visible = enemies.size() > 1
+	_target_mark.z_index = 6
+	_arena.add_child(_target_mark)
 	_fx = Node2D.new()
 	_fx.name = "Fx"
 	_arena.add_child(_fx)
@@ -194,7 +212,18 @@ func _build_ui() -> void:
 	_warning_label.add_theme_font_size_override("bold_font_size", 17)
 	_warning_label.add_theme_color_override("default_color", Color("#f6e2c8"))
 	_warning.add_child(_warning_label)
-	top.add_child(_make_panel(enemy))
+	var right := UiKit.vbox(4)
+	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	right.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	top.add_child(right)
+	for f: Fighter in enemies:
+		var ep := _make_panel(f, f != enemies[0])
+		ep.mouse_filter = Control.MOUSE_FILTER_STOP if enemies.size() > 1 else Control.MOUSE_FILTER_IGNORE
+		ep.gui_input.connect(func(e: InputEvent) -> void:
+			var mb := e as InputEventMouseButton
+			if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+				_set_target(f))
+		right.add_child(ep)
 
 	# Middle: the open field where the fighters stand.
 	var field := Control.new()
@@ -294,9 +323,10 @@ func _cycle_speed() -> void:
 
 
 ## A corner nameplate: level badge, name, health and resource bars, statuses, and (for the enemy) its next move.
-func _make_panel(f: Fighter) -> Control:
+## A nameplate. `compact` (the second and third foe in a dungeon room): name, health, statuses and intent only.
+func _make_panel(f: Fighter, compact: bool = false) -> Control:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", _iron_box(8))
+	p.add_theme_stylebox_override("panel", _iron_box(4 if compact else 8))
 	p.custom_minimum_size.x = 420
 	p.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var row := UiKit.hbox(10)
@@ -305,6 +335,8 @@ func _make_panel(f: Fighter) -> Control:
 	badge.custom_minimum_size = Vector2(66, 66)
 	badge.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	badge.draw.connect(_draw_level_badge.bind(badge, f))
+	if compact:
+		badge.custom_minimum_size = Vector2(36, 36)
 	var v := UiKit.vbox(3)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if f.team == 0:
@@ -316,7 +348,7 @@ func _make_panel(f: Fighter) -> Control:
 	var head := UiKit.hbox(8)
 	v.add_child(head)
 	var name_col := f.color.lightened(0.45) if f.is_player else (Color(DEBUFF_COL) if f.is_boss else LIGHT)
-	var name_l := UiKit.label(_de(f.display_name), 19, name_col)
+	var name_l := UiKit.label(_de(f.display_name), 15 if compact else 19, name_col)
 	name_l.add_theme_font_override("font", UiKit.font("title"))
 	name_l.clip_text = true
 	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -333,19 +365,21 @@ func _make_panel(f: Fighter) -> Control:
 		head.add_child(tag_l)
 		head.add_child(charges)
 		head.add_child(name_l)
-	var hp := UiKit.bar(UiKit.HP_COLOR, 22)
+	var hp := UiKit.bar(UiKit.HP_COLOR, 14 if compact else 22)
 	v.add_child(hp)
-	var res := UiKit.bar(UiKit.RESOURCE_COLORS.get(f.resource_type, UiKit.MUTED), 14)
-	v.add_child(res)
+	var res: ProgressBar = null
+	if not compact:
+		res = UiKit.bar(UiKit.RESOURCE_COLORS.get(f.resource_type, UiKit.MUTED), 14)
+		v.add_child(res)
 	var momentum: ProgressBar = null
-	if f.uses_momentum and not f.is_player:
+	if f.uses_momentum and not f.is_player and not compact:
 		momentum = UiKit.bar(UiKit.MOMENTUM_COLOR, 12)
 		v.add_child(momentum)
 	var status := RichTextLabel.new()
 	status.bbcode_enabled = true
 	status.fit_content = true
 	status.scroll_active = false
-	status.custom_minimum_size.y = 18
+	status.custom_minimum_size.y = 0 if compact else 18
 	status.add_theme_color_override("default_color", LIGHT)
 	status.add_theme_font_size_override("normal_font_size", 13)
 	status.add_theme_font_size_override("bold_font_size", 13)
@@ -354,9 +388,14 @@ func _make_panel(f: Fighter) -> Control:
 	var intent_text: RichTextLabel = null
 	if not f.is_player:
 		var irow := UiKit.hbox(8)
-		irow.custom_minimum_size.y = 40   # room for a two-line intent ("Winding up: …"), so the nameplate never changes height
-		v.add_child(irow)
-		intent_icon = SkillIcon.new("", 28)
+		irow.custom_minimum_size.y = 22 if compact else 40   # room for a two-line intent, so the nameplate never changes height
+		if compact:   # a pack's minions: the intent shares the name row, to keep the plate slim
+			irow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			head.add_child(irow)
+			head.move_child(irow, 0)
+		else:
+			v.add_child(irow)
+		intent_icon = SkillIcon.new("", 20 if compact else 28)
 		irow.add_child(intent_icon)
 		intent_text = RichTextLabel.new()
 		intent_text.bbcode_enabled = true
@@ -404,11 +443,16 @@ func _place_sprites() -> void:
 	if feet <= 0.0:
 		feet = h * 0.62
 	var k := clampf((feet - 150.0) / 150.0, SPRITE_SCALE_MIN, SPRITE_SCALE_MAX)
-	for f in [player, enemy]:
+	# A lone foe stands opposite you; a group spreads out to the right, the first (the leader) nearest.
+	var spots: Array = [[0.67]] if enemies.size() == 1 else ([[0.6, 0.8]] if enemies.size() == 2 else [[0.58, 0.72, 0.87]])
+	for f in _all():
 		var sp: Node2D = _sprites[f.id]
-		sp.scale = Vector2(1 if f.team == 0 else -1, 1) * k   # bosses are drawn larger by ArtFigure itself
-	_sprites[player.id].position = Vector2(w * 0.33, feet)
-	_sprites[enemy.id].position = Vector2(w * 0.67, feet)
+		var kk := k if (f.team == 0 or enemies.size() == 1) else k * 0.82
+		sp.scale = Vector2(1 if f.team == 0 else -1, 1) * kk   # bosses are drawn larger by ArtFigure itself
+	_sprites[player.id].position = Vector2(w * (0.33 if enemies.size() == 1 else 0.26), feet)
+	for i in enemies.size():
+		_sprites[enemies[i].id].position = Vector2(w * float(spots[0][i]), feet + (0.0 if i == 0 else -10.0 * i))
+	_place_target_mark()
 	_scenery.stand_ratio = (feet + 4.0) / h
 	_scenery.ground_ratio = _scenery.stand_ratio - 0.17
 	_scenery.queue_redraw()
@@ -506,8 +550,43 @@ func _make_action_button(sid: String, i: int, big: bool) -> Button:
 
 # --------------------------------------------------------------------------- state -> UI
 
+func _all() -> Array:
+	return [player] + enemies
+
+
+## Aims your actions at `f` (a living foe).
+func _set_target(f: Fighter) -> void:
+	if f == null or not f.is_alive() or engine.over:
+		return
+	enemy = f
+	_place_target_mark()
+	_update_all()
+
+
+func _place_target_mark() -> void:
+	if _target_mark == null or not _sprites.has(enemy.id):
+		return
+	var sp: Node2D = _sprites[enemy.id]
+	_target_mark.visible = enemies.size() > 1 and enemy.is_alive() and not engine.over
+	_target_mark.position = sp.position + Vector2(-10, -(sp as ArtFigure).height() * absf(sp.scale.y) - 14.0)
+
+
+## The first living foe winding up a move (the one the warning and interrupts are about), or null.
+func _caster() -> Fighter:
+	for f: Fighter in enemies:
+		if f.is_alive() and not f.casting.is_empty():
+			return f
+	return null
+
+
 func _update_all() -> void:
-	for f in [player, enemy]:
+	if not enemy.is_alive():
+		for f: Fighter in enemies:
+			if f.is_alive():
+				enemy = f
+				break
+		_place_target_mark()
+	for f in _all():
 		_update_panel(f)
 	_update_buttons()
 	_update_warning()
@@ -528,7 +607,8 @@ func _update_turn() -> void:
 func _update_panel(f: Fighter) -> void:
 	var p: Dictionary = _panels[f.id]
 	UiKit.set_bar(p["hp"], f.hp, f.max_hp, "%d / %d HP" % [f.hp, f.max_hp])
-	UiKit.set_bar(p["res"], f.resource, f.resource_max, "%d / %d %s" % [int(f.resource), int(f.resource_max), f.resource_name])
+	if p["res"] != null:
+		UiKit.set_bar(p["res"], f.resource, f.resource_max, "%d / %d %s" % [int(f.resource), int(f.resource_max), f.resource_name])
 	if f.charges_max > 0:
 		var pips := ""
 		for i in f.charges_max:
@@ -554,6 +634,10 @@ func _update_panel(f: Fighter) -> void:
 		_update_intent(f, p)
 	var active := engine.awaiting == f
 	(p["root"] as Control).modulate = Color(1.06, 1.06, 1.0) if active else Color(0.93, 0.93, 0.93)
+	if not f.is_alive():
+		(p["root"] as Control).modulate = Color(0.6, 0.6, 0.6, 0.8)
+	elif enemies.size() > 1 and f == enemy:
+		(p["root"] as Control).modulate = Color(1.12, 1.05, 0.85)   # the target's nameplate is lit
 
 
 ## The enemy's announced next move (or the wind-up it is about to release) under its nameplate.
@@ -597,11 +681,12 @@ func _update_intent(f: Fighter, p: Dictionary) -> void:
 
 ## Big warning under the round banner while the enemy winds up a move, naming the player's counters.
 func _update_warning() -> void:
-	if enemy == null or not enemy.is_alive() or enemy.casting.is_empty() or engine.over:
+	var caster := _caster()
+	if caster == null or engine.over:
 		_warning.visible = false
 		return
 	var db := GameDB.get_db()
-	var cast := db.get_skill(enemy.casting["skill"])
+	var cast := db.get_skill(caster.casting["skill"])
 	var counters: Array = []
 	var braces: Array = []
 	for sid in player.action_ids():
@@ -613,7 +698,7 @@ func _update_warning() -> void:
 			counters.append(_de(sk.get("name", sid)))
 		elif "defensive" in sk.get("tags", []) or sid == "frost_barrier":
 			braces.append(_de(sk.get("name", sid)))
-	var txt := "[center][b]%s is winding up %s![/b]\n" % [_de(enemy.display_name), _de(cast.get("name", ""))]
+	var txt := "[center][b]%s is winding up %s![/b]\n" % [_de(caster.display_name), _de(cast.get("name", ""))]
 	if cast.get("target", "enemy") == "self":
 		txt += "Interrupt it before the heal lands"
 		txt += (": [color=#ffd65a]%s[/color]" % " / ".join(counters)) if not counters.is_empty() else "!"
@@ -631,7 +716,7 @@ func _update_warning() -> void:
 
 func _update_buttons() -> void:
 	var db := GameDB.get_db()
-	var enemy_casting := enemy != null and not enemy.casting.is_empty() and enemy.is_alive()
+	var enemy_casting := _caster() != null
 	for b in _buttons:
 		var sid: String = b.get_meta("skill_id")
 		var skill := db.get_skill(sid)
@@ -642,6 +727,8 @@ func _update_buttons() -> void:
 			sub = "%d turn%s" % [cd, "" if cd == 1 else "s"]
 		elif sid == "use_potion":
 			sub = "x%d" % int(player.consumables.get("health_potion", 0))
+		elif sid == "shot":
+			sub = "x%d" % player.shots
 		else:
 			var cost: Dictionary = skill.get("cost", {})
 			if cost.has("resource"):
@@ -731,7 +818,12 @@ func _run_battle() -> void:
 			_update_all()
 			if sid == "__flee__":
 				return
-			await _play(engine.act(sid))
+			# An interrupt goes to whoever is winding up, whatever is targeted.
+			var aim := enemy
+			var stops: bool = GameDB.get_db().get_skill(sid).get("effects", []).any(func(e): return e.get("type", "") == "interrupt")
+			if stops and _caster() != null:
+				aim = _caster()
+			await _play(engine.act(sid, aim.id))
 		else:
 			_update_all()
 			await _wait(0.35)
@@ -800,6 +892,17 @@ func _toggle_sheet() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	var mb := event as InputEventMouseButton
+	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and enemies.size() > 1:
+		# Click a foe on the field to aim at it.
+		var at := _arena.get_local_mouse_position()
+		for f: Fighter in enemies:
+			var sp: Node2D = _sprites[f.id]
+			var kk := absf(sp.scale.y)
+			if f.is_alive() and absf(at.x - sp.position.x) < 70.0 * kk and at.y < sp.position.y + 10.0 and at.y > sp.position.y - 260.0 * kk:
+				_set_target(f)
+				get_viewport().set_input_as_handled()
+				return
 	var ke := event as InputEventKey
 	if ke == null or not ke.pressed or ke.echo:
 		return
@@ -812,6 +915,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if not _waiting_input or _spellbook != null:
+		return
+	if ke.keycode == KEY_TAB and enemies.size() > 1:
+		var living := enemies.filter(func(f: Fighter) -> bool: return f.is_alive())
+		_set_target(living[(living.find(enemy) + 1) % living.size()])
+		get_viewport().set_input_as_handled()
 		return
 	for b in _buttons:
 		if b.get_meta("hotkey") == ke.keycode and not b.disabled:
@@ -967,7 +1075,7 @@ func _play_event(ev: Dictionary, events: Array = [], idx: int = 0) -> void:
 		"battle_end":
 			_log_line(ev["text"], LOG_COLORS["good"] if engine.winner_team == 0 else LOG_COLORS["bad"], true)
 			Sfx.play("victory" if engine.winner_team == 0 else "defeat")
-			for f in [player, enemy]:
+			for f in _all():
 				if f.is_alive() and f.team == engine.winner_team:
 					_sprites[f.id].play_clip(AnimLib.react("victory", _sprites[f.id].family()), speed)
 		_:
@@ -1016,6 +1124,8 @@ func _skill_visual(ev: Dictionary, events: Array, idx: int) -> void:
 	var sid: String = ev["skill"]
 	var skill := GameDB.get_db().get_skill(sid)
 	var look := AnimLib.for_skill(sid, skill, actor_sp.weapon_kind(), actor_sp.rig_id)
+	if sid == "shot":
+		look = AnimLib.shot_look(String(ev.get("ranged_type", "")), look)
 	var fx: Dictionary = look["fx"]
 	var out := _outcome(events, idx, ev)
 	var k := absf(actor_sp.scale.y)
@@ -1268,18 +1378,37 @@ func _show_results(won: bool) -> void:
 			v.add_child(UiKit.wrap_label("A new talent point and attribute points: press T on the map to choose your next ability.", 14, UiKit.TEXT))
 		if not Game.character.unclaimed.is_empty():
 			_glint = Glint.new()
-			_glint.position = _sprites[enemy.id].position + Vector2(0, -40)
+			_glint.position = _sprites[enemies[0].id].position + Vector2(0, -40)
 			_arena.add_child(_glint)
-			_loot_btn = UiKit.button("✦ Loot %s" % enemy.display_name, _open_loot, 260)
+			_loot_btn = UiKit.button("✦ Loot %s" % (enemies[0].display_name if enemies.size() == 1 else "the fallen"), _open_loot, 260)
 			v.add_child(_loot_btn)
 			v.add_child(UiKit.label("Whatever you leave is gathered into your bag when you go on.", 12, UiKit.MUTED))
 		else:
 			v.add_child(UiKit.label("Nothing to loot.", 15, UiKit.MUTED))
 	else:
 		v.add_child(UiKit.wrap_label("You were defeated and limp away with a quarter of your health. No XP was lost. Rest, spend your points, check your gear, and try again.", 15, UiKit.TEXT))
+	var dg: Dictionary = result.get("dungeon", {})
+	if not dg.is_empty():
+		_rule_line(v)
+		if dg.get("cleared", false):
+			v.add_child(UiKit.label("%s cleared!" % dg["name"], 22, UiKit.GOLD))
+			var fc: Dictionary = dg.get("first_clear", {})
+			if not fc.is_empty():
+				var names: Array = (fc.get("items", []) as Array).map(func(i): return GameDB.get_db().get_item(String(i)).get("name", i))
+				v.add_child(UiKit.wrap_label("First clear: +%d coins%s." % [int(fc.get("credits", 0)),
+					(" and " + ", ".join(names)) if not names.is_empty() else ""], 15, UiKit.GOOD))
+		else:
+			v.add_child(UiKit.label("Room %d of %d cleared. Next: %s" % [int(dg["done"]), int(dg["rooms"]), dg["next"]], 17, UiKit.GOLD))
+			v.add_child(UiKit.wrap_label(String(dg.get("next_text", "")) + "\nYour health and mana carry over, with a short breather (+30%) before the next room.", 14, UiKit.TEXT))
+	elif not won and not Game.dungeon.is_empty():
+		v.add_child(UiKit.wrap_label("The delve ends here. Retry this room, or climb out and start again from the top.", 14, UiKit.TEXT))
 	var buttons := UiKit.hbox(10)
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(buttons)
+	if won and not dg.is_empty() and not dg.get("cleared", false):
+		buttons.add_child(UiKit.button("Press on", _press_on, 160))
+		buttons.add_child(UiKit.button("Climb out", _continue, 160))
+		return
 	if not won:
 		buttons.add_child(UiKit.button(Deutsch.ui(Game.character, "Retry"), Game.retry_battle, 140))
 	elif Deutsch.is_on(Game.character) and not _de_counted.is_empty():
@@ -1343,7 +1472,7 @@ func _show_fallen(v: VBoxContainer) -> void:
 
 ## Opens the fallen enemy's loot (coins and gear; it all goes to the bag).
 func _open_loot() -> void:
-	var w := LootWindow.open(self, Game.character, enemy.display_name)
+	var w := LootWindow.open(self, Game.character, enemies[0].display_name if enemies.size() == 1 else "the fallen")
 	w.changed.connect(_loot_changed)
 
 
@@ -1355,6 +1484,20 @@ func _loot_changed() -> void:
 		if _loot_btn != null:
 			_loot_btn.text = "Looted"
 			_loot_btn.disabled = true
+
+
+## Dungeon: on to the next room, loot gathered, health and mana as they are.
+func _press_on() -> void:
+	Game.character.take_all_loot()
+	Game.save()
+	Game.start_room()
+
+
+func _rule_line(parent: Control) -> void:
+	var r := ColorRect.new()
+	r.color = Color(GILT, 0.5)
+	r.custom_minimum_size.y = 1
+	parent.add_child(r)
 
 
 func _continue() -> void:

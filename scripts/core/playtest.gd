@@ -153,3 +153,61 @@ static func quick_sim(c: CharacterData, enemy_id: String, enemy_level: int, diff
 	c.hp_frac = keep.x
 	c.mana_frac = keep.y
 	return {"wins": wins, "runs": runs, "rounds": float(rounds) / runs, "hp_left": hp_left / maxi(wins, 1), "potions": float(potions) / runs}
+
+
+## `runs` automatic delves through a dungeon: rooms back to back with health, mana and potions carried over, the hero
+## striking the weakest foe first. {"clears", "runs", "rooms": [wins per room], "hp_left": average after a clear}.
+static func dungeon_sim(c: CharacterData, dungeon_id: String, difficulty: String, runs: int = 20, seed_base: int = 3000) -> Dictionary:
+	var db := GameDB.get_db()
+	var rooms: Array = db.get_dungeon(dungeon_id).get("rooms", [])
+	var per_room: Array = []
+	per_room.resize(rooms.size())
+	per_room.fill(0)
+	var clears := 0
+	var hp_left := 0.0
+	for r in runs:
+		var hp := -1
+		var mana := -1.0
+		var potions := int(c.inventory.get("health_potion", 0))
+		var alive := true
+		for i in rooms.size():
+			var p := c.to_fighter()
+			if hp > 0:   # a breather between rooms (Game.BREATHER)
+				p.hp = mini(p.max_hp, hp + int(p.max_hp * 0.3))
+				if p.resource_type == "mana":
+					p.resource = minf(p.resource_max, mana + p.resource_max * 0.3)
+			p.consumables["health_potion"] = potions
+			var foes: Array = []
+			var list := db.room_foes(dungeon_id, i)
+			for j in list.size():
+				var e := Fighter.from_enemy(db.get_enemy(String(list[j][0])), 1, "e%d" % (j + 1), int(list[j][1]))
+				if j > 0:
+					e.make_minion()
+				Difficulty.apply(e, difficulty)
+				foes.append(e)
+			var eng := BattleEngine.new([p] + foes, seed_base + r * 17 + i)
+			eng.start()
+			var guard := 0
+			while not eng.over and guard < 2000:
+				eng.advance()
+				if eng.awaiting != null:
+					if eng.awaiting.is_player:
+						var living := foes.filter(func(f: Fighter) -> bool: return f.is_alive())
+						living.sort_custom(func(a: Fighter, b: Fighter) -> bool: return a.hp < b.hp)
+						var caster := living.filter(func(f: Fighter) -> bool: return not f.casting.is_empty())
+						var aim: Fighter = caster[0] if not caster.is_empty() else living[0]
+						eng.act(AutoPilot.choose(eng, eng.awaiting), aim.id)
+					else:
+						eng.ai_act()
+				guard += 1
+			if eng.winner_team != 0:
+				alive = false
+				break
+			per_room[i] = int(per_room[i]) + 1
+			hp = p.hp
+			mana = p.resource
+			potions = int(p.consumables.get("health_potion", 0))
+		if alive:
+			clears += 1
+			hp_left += float(hp) / float(c.to_fighter().max_hp)
+	return {"clears": clears, "runs": runs, "rooms": per_room, "hp_left": hp_left / maxi(clears, 1)}

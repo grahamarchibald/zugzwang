@@ -39,6 +39,19 @@ var momentum: float = 0.0
 var weapon_damage: float = 3.0
 var weapon_stat: String = "iron"
 var offhand_type: String = ""
+## Ranged slot (0.34): its own basic attack, Shot, with a few shots per fight. "" = no ranged weapon.
+var ranged_type: String = ""
+var ranged_damage: float = 0.0
+var ranged_stat: String = "tide"
+var ranged_kind: String = "physical"
+## A status the ranged weapon's shots apply: {status, duration, base, stat, scale} (the witch-bow's hex), or empty.
+var ranged_on_hit: Dictionary = {}
+var shots: int = 0
+var shots_max: int = 0
+## Flying foes (bats, wisps): melee attacks deal half damage to them; shots and spells hit in full.
+var airborne := false
+## Bosses with an enrage timer: from this round on they are Frenzied (+50% damage). 0 = never.
+var enrage_round: int = 0
 
 var skills: Array = []
 var finisher: String = ""
@@ -218,6 +231,8 @@ static func from_enemy(def: Dictionary, p_team: int, fighter_id: String, at_leve
 	f.ai_rules = (def.get("ai", []) as Array).duplicate(true)
 	f.phases = (def.get("phases", []) as Array).duplicate(true)
 	f.weaknesses = (def.get("weak_to", {}) as Dictionary).duplicate()
+	f.airborne = bool(def.get("airborne", false))
+	f.enrage_round = int(def.get("enrage_round", 0))
 	f.appearance = (def.get("appearance", {}) as Dictionary).duplicate(true)
 	if not f.appearance.is_empty():
 		# Gear finery follows the foe's level unless the look says otherwise (see ArtFigure.gear_tier()).
@@ -226,6 +241,19 @@ static func from_enemy(def: Dictionary, p_team: int, fighter_id: String, at_leve
 			if not f.appearance.has(k):
 				f.appearance[k] = 2 if lv >= 8 else (1 if lv >= 4 else 0)
 	return f
+
+
+## Dungeon minions (every foe in a room after the first): lighter, so a pack is a fight, not three.
+const MINION_HP := 0.6
+const MINION_DAMAGE := 0.75
+
+
+func make_minion() -> void:
+	max_hp = maxi(1, int(round(max_hp * MINION_HP)))
+	hp = max_hp
+	weapon_damage *= MINION_DAMAGE
+	stats["iron"] = roundf(float(stats.get("iron", 0)) * MINION_DAMAGE)
+	stats["flame"] = roundf(float(stats.get("flame", 0)) * MINION_DAMAGE)
 
 
 ## XP and credits for beating `def` at `at_level` (scaled like the stats).

@@ -107,6 +107,24 @@ static func for_skill(skill_id: String, skill: Dictionary, weapon: String, rig: 
 		"impact": String(fam_def.get("impact", "burst")), "ranged": bool(fam_def.get("ranged", false))}
 
 
+## The ranged slot's Shot: a bow draws (or a crossbow aims), a sling or thrown axe is cast, a wand points; each with
+## its own missile.
+const SHOT_LOOKS := {
+	"bow": ["shoot", "arrow"], "crossbow": ["shoot_aimed", "bolt"], "sling": ["cast_push", "sling_stone"],
+	"thrown": ["cast_push", "thrown_axe"], "wand": ["point", "wand_bolt"],
+}
+
+
+static func shot_look(ranged_type: String, look: Dictionary) -> Dictionary:
+	var pair: Array = SHOT_LOOKS.get(ranged_type, SHOT_LOOKS["sling"])
+	var out := look.duplicate()
+	out["clip"] = clip_name(String(pair[0]), String(look.get("family", "fist")))
+	out["fx"] = fx(String(pair[1]))
+	out["count"] = 1
+	out["ranged"] = true
+	return out
+
+
 ## The effect a damage-over-time tick shows, by status id ({} = none).
 static func dot_fx(status: String) -> Dictionary:
 	return data()["dots"].get(status, {})

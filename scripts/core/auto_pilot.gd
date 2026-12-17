@@ -121,6 +121,13 @@ static func choose(engine: BattleEngine, actor: Fighter) -> String:
 		if usable.call("intimidating_shout") and hp < 0.6:
 			return "intimidating_shout"
 
+	# 5b. Shots: the opening volley, flying foes, and foes whose thorns would throw a melee blow back.
+	if target != null and usable.call("shot"):
+		var top := EnemyAI.best_damage_skill(engine, actor, target)
+		var ratio := engine.estimate_damage(actor, target, "shot") / maxf(engine.estimate_damage(actor, target, top), 1.0)
+		if target.airborne or target.has_status_kind("reflect") or (not actor.used_once.has("volley") and ratio >= 0.8):
+			return "shot"
+
 	# 6. Interrupts are wasted as plain attacks; keep them for wind-ups.
 	var best := EnemyAI.best_damage_skill(engine, actor, target)
 	if best in INTERRUPTS:

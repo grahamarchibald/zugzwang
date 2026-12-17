@@ -118,7 +118,12 @@ func _stats_column() -> Control:
 	for stat in CharacterData.CORE_STATS:
 		var base := int(s[stat]) - int(gear.get(stat, 0))
 		var row := _row(v, stat.capitalize(), str(base), int(gear.get(stat, 0)))
-		row.tooltip_text = UiKit.STAT_INFO[stat]
+		row.tooltip_text = UiKit.STAT_INFO[stat] + _threshold_tip(stat, float(s[stat]))
+		# Thresholds reached (15 / 30 / 45): gilt pips after the number; hover for what they do.
+		var n := StatThresholds.reached(s).filter(func(t: Dictionary) -> bool: return t["stat"] == stat).size()
+		var pips := UiKit.label("◆".repeat(n) + "◇".repeat(3 - n), 12, UiKit.GOLD if n > 0 else MUTED)
+		pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(pips)
 		if editable:
 			var plus := UiKit.button("+", _allocate.bind(stat), 30)
 			plus.disabled = unspent <= 0
@@ -135,6 +140,14 @@ func _stats_column() -> Control:
 	_row(v, "Main hand", "%d dmg (%s)" % [int(s["weapon_damage"]), String(s["weapon_stat"]).capitalize()])
 	_row(v, "", weapon.get("name", "Bare hands"), 0, 13)
 	_row(v, "Off hand", off.get("name", "None"))
+	var ranged := GameDB.get_db().get_item(c.equipped.get("ranged", ""))
+	var shots := CharacterData.BASE_SHOTS + int(c.talent_mods().get("shots", 0.0))
+	for t: Dictionary in StatThresholds.reached(s):
+		for m: Dictionary in t["mods"]:
+			if m["type"] == "shots":
+				shots += int(m["value"])
+	_row(v, "Ranged", ("%s · %d dmg (%s) · %d shots" % [ranged["name"], int(ranged.get("damage", 0)),
+		String(ranged.get("scaling", "tide")).capitalize(), shots]) if not ranged.is_empty() else "None", 0, 13)
 	var armor_pct := 100.0 - 10000.0 / (100.0 + float(s["armor"]))
 	var ward_pct := 100.0 - 10000.0 / (100.0 + float(s["ward"]))
 	_row(v, "Armor", "%d  (−%d%% physical)" % [int(s["armor"]), int(armor_pct)])
@@ -142,6 +155,15 @@ func _stats_column() -> Control:
 	var mods := c.talent_mods()
 	_row(v, "Crit / Block", "+%d%% / +%d%%" % [int(s["crit"] + mods.get("crit", 0.0)), int(s["block"] + mods.get("block", 0.0))])
 	return p
+
+
+## Tooltip lines for a stat's thresholds: those reached and the next one.
+func _threshold_tip(stat: String, value: float) -> String:
+	var out := "\n\nThresholds (15 / 30 / 45):"
+	for t: Dictionary in StatThresholds.TABLE[stat]:
+		var got := value >= float(t["at"])
+		out += "\n%s %d %s: %s" % ["◆" if got else "◇", int(t["at"]), t["name"], t["desc"]]
+	return out
 
 
 func _gear_bonus() -> Dictionary:

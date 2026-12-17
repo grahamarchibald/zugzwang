@@ -1115,6 +1115,76 @@
    "hit": "torso",
    "idle": "torso"
   },
+  "bat": {
+   "joints": [
+    {
+     "name": "root",
+     "parent": "",
+     "at": [
+      0,
+      -105
+     ],
+     "rot": 0,
+     "z": 0,
+     "back": false
+    },
+    {
+     "name": "body",
+     "parent": "root",
+     "at": [
+      0,
+      0
+     ],
+     "rot": 0,
+     "z": 5,
+     "back": false,
+     "part": "bat/body"
+    },
+    {
+     "name": "far_wing",
+     "parent": "body",
+     "at": [
+      -6,
+      -16
+     ],
+     "rot": 20,
+     "z": 1,
+     "back": true,
+     "part": "bat/wing"
+    },
+    {
+     "name": "head",
+     "parent": "body",
+     "at": [
+      10,
+      -40
+     ],
+     "rot": 0,
+     "z": 8,
+     "back": false,
+     "part": "bat/head"
+    },
+    {
+     "name": "near_wing",
+     "parent": "body",
+     "at": [
+      4,
+      -14
+     ],
+     "rot": -8,
+     "z": 9,
+     "back": false,
+     "part": "bat/wing"
+    }
+   ],
+   "attack": [
+    "head",
+    -16,
+    26
+   ],
+   "hit": "body",
+   "idle": "near_wing"
+  },
   "scarecrow": {
    "joints": [
     {
@@ -1557,6 +1627,19 @@
     [
      "#ffffff",
      0.2
+    ]
+   ]
+  ],
+  "#282524": [
+   "body",
+   [
+    [
+     "#000000",
+     0.35
+    ],
+    [
+     "#000000",
+     0.4
     ]
    ]
   ],
@@ -3836,6 +3919,24 @@
    "origin": [
     -7,
     -134
+   ]
+  },
+  "bat/body": {
+   "origin": [
+    -34,
+    -42
+   ]
+  },
+  "bat/wing": {
+   "origin": [
+    -108,
+    -64
+   ]
+  },
+  "bat/head": {
+   "origin": [
+    -24,
+    -46
    ]
   }
  }

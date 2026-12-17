@@ -1495,6 +1495,34 @@ SCARECROW_RIG = [
     ("weapon", "front_hand", [0, 8], 92, 29, False, "scarecrow/scythe"),
 ]
 
+# Pit bat (the Deep Kupferberg): a furry body slung under two leathery wings; it hovers, so it rides high on its root.
+BAT_WING = ("M 0 0 C -20 -30 -60 -56 -104 -60 C -96 -44 -92 -34 -94 -22 C -80 -28 -70 -24 -64 -12 C -52 -20 -40 -18 -34 -6 "
+            "C -24 -12 -12 -8 0 6 Z")
+PARTS["bat/body"] = [
+    ("s", "M -26 -4 C -30 -24 -16 -38 2 -38 C 20 -38 30 -24 28 -4 C 26 16 14 30 0 32 C -14 30 -24 18 -26 -4 Z", FUR, "v", "fur"),
+    ("s", "M -12 22 L -8 36 L -4 24 Z", FUR_D, "v"), ("s", "M 4 24 L 8 36 L 12 22 Z", FUR_D, "v"),
+]
+PARTS["bat/wing"] = [
+    ("s", BAT_WING, FUR_D, "h"),
+    ("l", "M 0 0 L -100 -58", FUR_D.mix("#000000", 0.4), 2.4),
+    ("l", "M -40 -34 L -64 -12", FUR_D.mix("#000000", 0.4), 1.6),
+    ("l", "M -70 -48 L -94 -22", FUR_D.mix("#000000", 0.4), 1.6),
+]
+PARTS["bat/head"] = [
+    ("s", "M -14 -10 L -20 -40 L -4 -18 Z", FUR_D, "v"), ("s", "M 6 -18 L 18 -42 L 16 -10 Z", FUR_D, "v"),
+    ("s", "M -16 -6 C -18 -20 -6 -26 4 -26 C 18 -26 24 -16 26 -6 L 34 0 C 30 6 22 10 14 12 C 0 14 -14 8 -16 -6 Z", FUR, "h", "fur"),
+    ("s", "M 22 4 L 24 10 L 26 4 Z", BONE, "v"), ("s", "M 15 6 L 17 11 L 19 6 Z", BONE, "v"),
+    ("g", 10, -12, 3.2, 2.6, fixed("#ff5030")),
+]
+BAT_RIG = [
+    ("root", "", [0, -105], 0, 0, False, None),
+    ("body", "root", [0, 0], 0, 5, False, "bat/body"),
+    ("far_wing", "body", [-6, -16], 20, 1, True, "bat/wing"),
+    ("head", "body", [10, -40], 0, 8, False, "bat/head"),
+    ("near_wing", "body", [4, -14], -8, 9, False, "bat/wing"),
+]
+
+
 # Which joint swings in an attack (wind-up and strike angles, added to the rest pose), and which sways when hit.
 CREATURE_RIGS = {
     "wolf": {"joints": canine_rig("wolf"), "attack": ["head", -18, 22], "hit": "body", "idle": "body"},
@@ -1503,6 +1531,7 @@ CREATURE_RIGS = {
     "golem": {"joints": golem_rig("golem"), "attack": ["front_upper", -110, 20], "hit": "torso", "idle": "torso"},
     "warden": {"joints": golem_rig("warden", True), "attack": ["front_upper", -110, 20], "hit": "torso", "idle": "torso"},
     "burrowkin": {"joints": BURROWKIN_RIG, "attack": ["front_upper", -100, 40], "hit": "torso", "idle": "torso"},
+    "bat": {"joints": BAT_RIG, "attack": ["head", -16, 26], "hit": "body", "idle": "near_wing"},
     "scarecrow": {"joints": SCARECROW_RIG, "attack": ["front_upper", -90, 40], "hit": "torso", "idle": "torso"},
 }
 

@@ -477,6 +477,9 @@ func _interact(a: ScreenActor) -> void:
 			if a.data.has("hall"):
 				_open_hall(String(a.data["hall"]))
 				return
+			if a.data.has("dungeon"):
+				_open_dungeon(String(a.data["dungeon"]), a.display_name)
+				return
 			var lines: Array = a.data.get("chatter", [])
 			var text: String = String(lines[randi() % lines.size()]) if not lines.is_empty() else "..."
 			# Townsfolk who know the way tell you about places you haven't heard of; they go on your map.
@@ -671,6 +674,51 @@ func _open_hall(tab: String) -> void:
 		Game.save()
 		player.figure.set_appearance(c.doll_appearance())
 		hud.refresh())
+
+
+## A dungeon's mouth: what lies below, and Climb down / Not yet.
+func _open_dungeon(dungeon_id: String, who: String) -> void:
+	if _busy:
+		return
+	var d := GameDB.get_db().get_dungeon(dungeon_id)
+	if d.is_empty():
+		return
+	_busy = true
+	player.goal = null
+	_set_hover(null)
+	var shade := ColorRect.new()
+	shade.color = Color(0.05, 0.03, 0.02, 0.55)
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_ui.add_child(shade)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.add_child(center)
+	var p := UiKit.framed_panel(22)
+	p.custom_minimum_size.x = 560
+	center.add_child(p)
+	var v := UiKit.vbox(10)
+	p.add_child(v)
+	v.add_child(UiKit.label(String(d.get("name", dungeon_id)), 30, UiKit.GOLD))
+	v.add_child(UiKit.label("%s · recommended level %d" % [who, int(d.get("level", 1))], 14, UiKit.MUTED))
+	v.add_child(UiKit.wrap_label(String(d.get("intro", "")), 15, UiKit.TEXT))
+	var rooms: Array = d.get("rooms", [])
+	v.add_child(UiKit.wrap_label("Rooms: " + ", ".join(rooms.map(func(r): return String(r.get("name", "")))), 14, UiKit.TEXT))
+	if c.has_flag("dungeon_%s_cleared" % dungeon_id):
+		v.add_child(UiKit.label("You have cleared it before. The Copper King's hoard still pays in loot.", 13, UiKit.MUTED))
+	var low := c.level < int(d.get("min_level", 1))
+	if low:
+		v.add_child(UiKit.label("You need level %d to go down." % int(d.get("min_level", 1)), 15, UiKit.BAD))
+	var row := UiKit.hbox(10)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(row)
+	var down := UiKit.button("Climb down", func():
+		Game.save()
+		Game.start_dungeon(dungeon_id), 180)
+	down.disabled = low
+	row.add_child(down)
+	row.add_child(UiKit.button("Not yet", func():
+		shade.queue_free()
+		_busy = false, 140))
 
 
 ## Character & Talents (T).

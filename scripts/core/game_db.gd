@@ -12,6 +12,8 @@ var skills: Dictionary = {}
 var statuses: Dictionary = {}
 var items: Dictionary = {}
 var enemies: Dictionary = {}
+## Dungeons (data/dungeons.json): a chain of rooms fought back to back, health and mana carried over.
+var dungeons: Dictionary = {}
 var talents: Dictionary = {}
 var story: Dictionary = {}
 ## Flattened quest list in story order: each quest dict gets "zone_id", "zone_name", "chapter_id".
@@ -50,6 +52,7 @@ func load_all(dir: String) -> void:
 	statuses = _load_table(dir + "/statuses.json")
 	items = _load_table(dir + "/items.json")
 	enemies = _load_table(dir + "/enemies.json")
+	dungeons = _load_table(dir + "/dungeons.json")
 	talents = _load_table(dir + "/talents.json")
 	var st: Variant = _load_json(dir + "/story.json")
 	story = st if st is Dictionary else {}
@@ -96,6 +99,22 @@ func get_status(id: String) -> Dictionary:
 
 func get_item(id: String) -> Dictionary:
 	return _lookup(items, id, "item")
+
+
+func get_dungeon(id: String) -> Dictionary:
+	return dungeons.get(id, {})
+
+
+## A dungeon room's foes at their levels (the dungeon's level plus each foe's offset): [[enemy id, level], ...].
+func room_foes(dungeon_id: String, room: int) -> Array:
+	var d := get_dungeon(dungeon_id)
+	var rooms: Array = d.get("rooms", [])
+	if room < 0 or room >= rooms.size():
+		return []
+	var out: Array = []
+	for e: Array in rooms[room].get("enemies", []):
+		out.append([String(e[0]), maxi(1, int(d.get("level", 1)) + int(e[1]))])
+	return out
 
 
 func get_enemy(id: String) -> Dictionary:

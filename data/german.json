@@ -1951,6 +1951,17 @@
    "ipa": "ˈʃlaːk"
   },
   {
+   "en": "Shot",
+   "de": "Schuss",
+   "g": "m",
+   "cefr": "A2",
+   "at": 1,
+   "gloss": "shot",
+   "cs": true,
+   "freq": 2400,
+   "ipa": "ʃʊs"
+  },
+  {
    "en": "Defend",
    "de": "Abwehr",
    "g": "f",

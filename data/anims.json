@@ -396,6 +396,7 @@
   "rigs": {"wolf": "quad", "jackal": "quad", "bear": "quad", "golem": "fist", "warden": "fist"},
   "skills": {
     "strike": {"anim": "@attack"},
+    "shot": {"anim": "cast_push", "fx": "sling_stone"},
     "defend": {"anim": "guard", "fx": "guard"},
     "use_potion": {"anim": "drink", "fx": "potion"},
     "charge": {"anim": "shield_bash", "fx": "charge"},
@@ -542,6 +543,10 @@
     "bone_ward": {"self": "bubble", "color": "#e8e0c8", "core": "#ffffff"},
     "doom": {"sky": "pillar", "color": "#5a2a90", "core": "#c090ff", "impact": "shadow"},
     "rock": {"proj": "rock", "color": "#8a7a64", "core": "#c8b8a0", "impact": "crush", "time": 0.36},
+    "sling_stone": {"proj": "rock", "color": "#8a8478", "core": "#d0c8b8", "impact": "crush", "time": 0.24, "size": 0.55},
+    "thrown_axe": {"proj": "hammer", "color": "#b8bcc0", "core": "#ffffff", "impact": "slash", "time": 0.28, "size": 0.8},
+    "bolt": {"proj": "arrow", "color": "#c8b898", "core": "#ffffff", "impact": "pierce", "time": 0.16},
+    "wand_bolt": {"proj": "orb", "color": "#c890ff", "core": "#fff4ff", "impact": "arcane", "time": 0.24, "size": 0.6},
     "envenom": {"melee": "pierce", "color": "#7ac040", "impact": "splash"},
     "blight": {"proj": "blob", "color": "#8a9a30", "core": "#e0f080", "impact": "splash", "time": 0.3},
     "reap": {"melee": "slash", "color": "#c8d0b0", "big": true},

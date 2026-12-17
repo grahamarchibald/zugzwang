@@ -9,7 +9,7 @@ const ICONS_PATH := "res://assets/art/icons.json"
 const ICONS_SRC := "res://art/icons/"
 
 const GLYPHS := {
-	"strike": "sword", "charge": "charge", "heavy_blow": "axe", "rend": "bleed", "battle_shout": "horn",
+	"strike": "sword", "shot": "spear", "charge": "charge", "heavy_blow": "axe", "rend": "bleed", "battle_shout": "horn",
 	"execute": "skull", "intimidating_shout": "horn", "bladestorm": "whirl", "righteous_strike": "hammer",
 	"mending_light": "heal", "judgment": "scales", "hammer_of_justice": "hammer", "consecration": "sun",
 	"flash_of_light": "heal", "divine_shield": "halo", "fireball": "flame", "frostbolt": "snow",

@@ -458,3 +458,15 @@ Six changes from playtesting.
   faces to two tones with hatched shadows, deepens the ink lines and adds a little print grit. Your chosen cloth and
   trim colours stay bright. Turn it off with `"_style": {"woodcut": false}` in `art/painted/library.json` and re-run
   `python3 tools/cut_parts.py --library`.
+
+## 0.34 · Ranged slot, stat thresholds and the Deep Kupferberg
+- **A ranged slot.** Every hero now carries a sling, bow, crossbow, throwing axes or a wand, and gets **Shot** (key 2)
+  next to Strike: three a fight, the first an opening volley. Shots ignore thorns and hit flying foes in full. 13 new
+  weapons in shops and drops; the Root-witch may take a bow, and her witch-bow hexes with every shot. The Hunter carries
+  one more shot.
+- **Stat thresholds.** At 15, 30 and 45 points each stat unlocks something new (Sunder, Salt-crust, Searing, First
+  Wave...). Pips after each stat on the character sheet; hover for the list. Table in DESIGN §2.
+- **Packs and the first dungeon.** Battles can now hold up to three foes: click a foe or its nameplate (or Tab) to aim.
+  Old Hartmut at the Deep Vein lowers you into the **Deep Kupferberg**: four rooms back to back with a breather between,
+  Pit Bats that fly, and the Copper King, who grows frantic from round 15. First clear: coins and a Copper-weighted Sling.
+  ![The Bat Roost](devnotes/34_dungeon.jpg)

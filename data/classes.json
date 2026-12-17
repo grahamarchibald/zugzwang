@@ -63,7 +63,8 @@
     "finisher": "bladestorm",
     "starting_gear": {
       "main_hand": "worn_longsword",
-      "armor": "homespun_clothes"
+      "armor": "homespun_clothes",
+      "ranged": "shepherds_sling"
     },
     "stat_priority": [
       "iron",
@@ -137,7 +138,8 @@
     "starting_gear": {
       "main_hand": "knotted_club",
       "off_hand": "wooden_shield",
-      "armor": "homespun_clothes"
+      "armor": "homespun_clothes",
+      "ranged": "shepherds_sling"
     },
     "stat_priority": [
       "iron",
@@ -220,7 +222,8 @@
     "finisher": "arcane_surge",
     "starting_gear": {
       "main_hand": "apprentice_staff",
-      "armor": "homespun_clothes"
+      "armor": "homespun_clothes",
+      "ranged": "hazel_wand"
     },
     "stat_priority": [
       "flame",
@@ -271,7 +274,8 @@
     "finisher": "",
     "starting_gear": {
       "main_hand": "knotted_club",
-      "armor": "homespun_clothes"
+      "armor": "homespun_clothes",
+      "ranged": "shepherds_sling"
     },
     "stat_priority": [
       "iron",

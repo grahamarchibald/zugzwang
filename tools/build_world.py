@@ -157,7 +157,10 @@ screen("mine_gallery", "Kupferberg Gallery", "Kupferberg", "abbey_shore", [2, 3]
        [door("mine_mouth", [70, 470, 150, 172], "Out of the mine"), edge("right", "mine_vein", "The Deep Vein")],
        [], [foe("burrowkin_digger", 3, 560, 710), foe("burrowkin_digger", 3, 930, 750)], dark=True)
 screen("mine_vein", "The Deep Vein", "Kupferberg", "abbey_shore", [3, 3],
-       [edge("left", "mine_gallery", "Gallery")], [], [foe("burrowkin_digger", 3, 420, 740)], dark=True)
+       [edge("left", "mine_gallery", "Gallery")],
+       [npc("Old Hartmut", 980, 712, "left", MINER, ["Down there's the deep Kupferberg. Nobody's been to the bottom since the Copper King moved in.",
+             "Four galleries, and you won't rest between them. Take potions. Take a sling."], dungeon="kupferberg")],
+       [foe("burrowkin_digger", 3, 420, 740)], dark=True)
 
 # ------------------------------------------------------------------ Dornfeld
 screen("tf_lane", "Dornfeld Lane", "Dornfeld", "thornfield", [3, 0],

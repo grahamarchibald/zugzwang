@@ -274,6 +274,7 @@ Schläge
 Schläger der Roten Laterne
 Schreckensbär
 Schuld
+Schuss
 Schwert
 Schwester
 Seekarte
@@ -601,6 +602,7 @@ der Schlag
 der Schlamm
 der Schläger der Roten Laterne
 der Schreckensbär
+der Schuss
 der Seelenraub
 der Sensenschwung
 der Sonnenstrahl

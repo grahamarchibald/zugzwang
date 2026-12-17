@@ -8,8 +8,10 @@ const STAT_POINTS_PER_LEVEL := 3
 ## Specialisations are chosen around this level; masteries grow from here (see tools/build_specs.py).
 const SPEC_LEVEL := 5
 const CORE_STATS := ["iron", "salt", "flame", "tide"]
-const SLOTS := ["main_hand", "off_hand", "armor", "trinket"]
-const SLOT_NAMES := {"main_hand": "Main Hand", "off_hand": "Off Hand", "armor": "Armor", "trinket": "Trinket"}
+const SLOTS := ["main_hand", "off_hand", "ranged", "armor", "trinket"]
+const SLOT_NAMES := {"main_hand": "Main Hand", "off_hand": "Off Hand", "ranged": "Ranged", "armor": "Armor", "trinket": "Trinket"}
+## Shots per fight with a ranged weapon (Tide 15, the Hunter and some epics add more).
+const BASE_SHOTS := 3
 const UNIVERSAL_SKILLS := ["strike", "defend", "use_potion"]
 const STARTING_POTIONS := 3
 
@@ -26,7 +28,7 @@ var spec_id: String = ""
 var spec_picks: Dictionary = {}
 ## The spec's path, for a spec that has them (the Hunter: "bow" or "blade"); "" is the default path.
 var spec_path: String = ""
-var equipped: Dictionary = {"main_hand": "", "off_hand": "", "armor": "", "trinket": ""}
+var equipped: Dictionary = {"main_hand": "", "off_hand": "", "ranged": "", "armor": "", "trinket": ""}
 ## Unequipped items and consumables: item_id -> count.
 var inventory: Dictionary = {}
 ## Rolled items (Loot): instance id "<base>#<hex>" -> {"base", "bonus": {stat: amount}, "suffix"}.
@@ -504,7 +506,8 @@ func can_equip(item_id: String) -> Dictionary:
 	if item.is_empty() or not SLOTS.has(item.get("slot", "")):
 		return {"ok": false, "reason": "Not equippable"}
 	var classes: Array = item.get("classes", [])
-	if not classes.is_empty() and not classes.has(class_id):
+	var by_spec: bool = spec_id != "" and (item.get("also_specs", []) as Array).has(spec_id)
+	if not classes.is_empty() and not classes.has(class_id) and not by_spec:
 		return {"ok": false, "reason": "%s cannot use this" % class_def().get("name", class_id)}
 	if item.has("spec") and item["spec"] != spec_id:
 		return {"ok": false, "reason": "Only for %s" % db().get_spec(item["spec"]).get("name", item["spec"])}
@@ -686,9 +689,21 @@ func to_fighter(p_team: int = 0, fighter_id: String = "p1") -> Fighter:
 	f.weapon_stat = s["weapon_stat"]
 	f.offhand_type = db().get_item(equipped.get("off_hand", "")).get("type", "")
 	f.skills = known_skills()
+	var rng_item := db().get_item(equipped.get("ranged", ""))
+	if not rng_item.is_empty():
+		f.ranged_type = String(rng_item.get("type", "sling"))
+		f.ranged_damage = float(rng_item.get("damage", 5))
+		f.ranged_stat = String(rng_item.get("scaling", "tide"))
+		f.ranged_kind = String(rng_item.get("kind", "physical"))
+		f.ranged_on_hit = (rng_item.get("on_shot", {}) as Dictionary).duplicate()
+		f.skills.insert(1, "shot")   # right after Strike on the action bar
 	f.finisher = cd.get("finisher", "") if finisher_unlocked() else ""
 	f.uses_momentum = f.finisher != ""   # Momentum only matters with a finisher to spend it on
 	f.mods = talent_mods()
+	StatThresholds.apply(f.mods, s)
+	if f.ranged_type != "":
+		f.shots_max = BASE_SHOTS + int(f.mod("shots"))
+		f.shots = f.shots_max
 	f.procs = known_procs()
 	f.consumables = {"health_potion": int(inventory.get("health_potion", 0))}
 	f.consumable_max = BattleEngine.MAX_CONSUMABLE_USES + pockets()
@@ -1139,7 +1154,7 @@ func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: Ran
 
 func to_dict() -> Dictionary:
 	return {
-		"version": 11,
+		"version": 12,
 		"name": char_name, "class_id": class_id, "spec_id": spec_id, "spec_path": spec_path, "spec_picks": spec_picks.duplicate(), "level": level, "xp": xp, "credits": credits,
 		"stat_alloc": stat_alloc.duplicate(), "talents": talents.duplicate(),
 		"equipped": equipped.duplicate(), "inventory": inventory.duplicate(), "victories": victories.duplicate(),
@@ -1255,6 +1270,9 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	for k in c.talents.keys():
 		if c.talent_node(String(k)).is_empty():
 			c.talents.erase(k)
+	if int(d.get("version", 1)) < 12 and c.equipped.get("ranged", "") == "":
+		# 0.34 added the ranged slot: every hero gets a sling (a Mage a hazel wand) to try it.
+		c.equipped["ranged"] = "hazel_wand" if c.class_id == "mage" else "shepherds_sling"
 	if not d.has("explored"):
 		# Saves from before the explored map: everywhere a finished quest went counts as walked, plus where you stand.
 		c.visit(String(c.db().world_start.get("map", "abbey_yard")))

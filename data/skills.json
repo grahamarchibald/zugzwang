@@ -18,6 +18,32 @@
       }
     ]
   },
+  "shot": {
+    "name": "Shot",
+    "desc": "Your ranged weapon's attack: sling, bow, crossbow, thrown axes or wand. Scales with the weapon's stat. A few shots per fight; the first is an opening volley (+25%). Shots are never thrown back by thorns, and they hit flying foes in full.",
+    "target": "enemy",
+    "tags": [
+      "attack",
+      "ranged"
+    ],
+    "cost": {
+      "shots": 1
+    },
+    "requires": {
+      "ranged": true
+    },
+    "cooldown": 0,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "ranged",
+        "ranged": true,
+        "weapon": 1.0,
+        "stat": "ranged",
+        "scale": 0.6
+      }
+    ]
+  },
   "defend": {
     "name": "Defend",
     "desc": "Brace for the enemy's next attack. Take 50% less damage until your next turn, regain about a third of your resource, and Riposte: your next attack deals +40% damage and builds double Momentum. Uses your turn.",
@@ -1373,6 +1399,30 @@
         "base": 14,
         "stat": "salt",
         "scale": 1.2
+      }
+    ]
+  },
+  "shriek": {
+    "name": "Shriek",
+    "desc": "A shriek that rattles your skull: you deal 25% less damage for 2 turns.",
+    "target": "enemy",
+    "tags": [],
+    "cost": {
+      "resource": 25
+    },
+    "cooldown": 3,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "magic",
+        "base": 4,
+        "stat": "flame",
+        "scale": 0.4
+      },
+      {
+        "type": "apply_status",
+        "status": "dazzled",
+        "duration": 2
       }
     ]
   }
