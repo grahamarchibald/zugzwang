@@ -128,6 +128,7 @@ $GODOT --path . -s res://tests/anim_sheet.gd             # battle animation clip
 $GODOT --path . -s res://tests/fx_sheet.gd                # every battle effect, frozen mid-flight
 $GODOT --path . -s res://tests/battle_anim_shots.gd       # skills filmed in a battle (ANIM_SKILLS=fireball,e:pick_slam; SHOT_CLASS, SHOT_SPEC)
 python3 tools/make_art.py && $GODOT --path . -s res://tests/render_figures.gd   # every battle figure, plus attack/hit/death poses
+$GODOT --path . -s res://tests/render_closeup.gd   # heroes at twice size (CLOSE_SET=tiers: plain/trimmed/ornate gear)
 python3 tools/make_backdrops.py && $GODOT --path . -s res://tests/backdrop_shots.gd   # a battle on each backdrop
 python3 tools/make_icons.py && $GODOT --path . -s res://tests/render_icons.gd   # every skill icon: large, action-bar size, dimmed, on cooldown
 python3 tools/make_style_test.py && $GODOT --path . -s res://tests/style_board.gd   # the art style test board

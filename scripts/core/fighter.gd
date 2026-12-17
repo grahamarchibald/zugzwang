@@ -219,6 +219,12 @@ static func from_enemy(def: Dictionary, p_team: int, fighter_id: String, at_leve
 	f.phases = (def.get("phases", []) as Array).duplicate(true)
 	f.weaknesses = (def.get("weak_to", {}) as Dictionary).duplicate()
 	f.appearance = (def.get("appearance", {}) as Dictionary).duplicate(true)
+	if not f.appearance.is_empty():
+		# Gear finery follows the foe's level unless the look says otherwise (see ArtFigure.gear_tier()).
+		var lv := int(def.get("level", 1))
+		for k: String in ["tier", "main_tier", "off_tier"]:
+			if not f.appearance.has(k):
+				f.appearance[k] = 2 if lv >= 8 else (1 if lv >= 4 else 0)
 	return f
 
 

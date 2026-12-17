@@ -1,6 +1,6 @@
 class_name ArtFigure
 extends Node2D
-## A battle figure in the game's art style (B · Oil Painting, docs/ART.md), rigged from SVG parts.
+## A battle figure in the game's art style (W · Bilderbogen, a hand-coloured woodcut; docs/ART.md), rigged from SVG parts.
 ##
 ## Parts, rigs and the recolour palette come from assets/art/figures.json, written by tools/make_art.py. When
 ## res://art/figures/<part>.svg exists (running from the editor), that file wins, so a part redrawn in Inkscape shows
@@ -15,14 +15,15 @@ extends Node2D
 ## Humanoid appearance keys: skin, hair, build (m|f: the face), hair_style (short|cropped|long|ponytail|braid|braids|
 ##   bun|curly), beard (none|stubble|short|full|moustache), armor (plate|leather|cloth|homespun|cloak), body, trim,
 ##   helm (helm|crown_helm|hood|hat|straw|scarf|bald|none), main (sword|training_sword|mace|club|dagger|scythe|staff|wand|branch|none),
-##   main_color, main_rarity, off (shield|tome|dagger|none), off_color.
+##   main_color, main_rarity, off (shield|tome|dagger|none), off_color, tier / main_tier / off_tier (0 plain, 1 trimmed,
+##   2 ornate; see gear_tier()).
 
 const DATA_PATH := "res://assets/art/figures.json"
 const SRC_DIR := "res://art/figures/"
 ## Native pixels per art unit (a humanoid is ~280 units tall).
 const UNIT := 0.45
 const BOSS_SCALE := 1.2
-const BACK_TINT := Color(0.6, 0.64, 0.8)
+const BACK_TINT := Color(0.68, 0.64, 0.62)
 ## Per-rig size (relative to UNIT) and ground-shadow radius in native pixels.
 const RIG_INFO := {
 	"humanoid": {"scale": 1.0, "shadow": 40.0},
@@ -215,19 +216,19 @@ func _build() -> void:
 	queue_redraw()
 
 
-## Which part a humanoid joint shows for this appearance ("" = nothing).
+## Which part a humanoid joint shows for this appearance ("" = nothing). Armour, headgear, weapons and off-hands come in
+## tiers (`tier`, `main_tier`, `off_tier`: 0 plain, 1 trimmed, 2 ornate): the highest tier drawn up to the gear's own.
 func _humanoid_part(joint: String) -> String:
 	var armor: String = appearance.get("armor", "cloth")
 	if not armor in ["plate", "leather", "cloth", "homespun", "cloak"]:
 		armor = "cloth"
 	var helm: String = appearance.get("helm", "none")
+	var tier := int(appearance.get("tier", 0))
 	match joint:
 		"pelvis":
 			return ""
-		"torso", "tabard", "pauldron":
-			return "humanoid/%s_%s" % [joint, armor]
-		"cape":
-			return {"plate": "humanoid/cape_plate", "cloak": "humanoid/cape_cloak"}.get(armor, "")
+		"torso", "tabard", "pauldron", "cape":
+			return _tiered("humanoid/%s_%s" % [joint, armor], tier)
 		"head":
 			return "humanoid/head_f" if appearance.get("build", "m") == "f" else "humanoid/head"
 		"hair":
@@ -238,24 +239,44 @@ func _humanoid_part(joint: String) -> String:
 			var beard := String(appearance.get("beard", "none"))
 			return "" if beard == "none" else "humanoid/beard_" + beard
 		"headgear":
-			return "humanoid/gear_" + helm
+			return _tiered("humanoid/gear_" + helm, tier)
 		"back_thigh", "front_thigh":
-			return "humanoid/thigh_" + armor
+			return _tiered("humanoid/thigh_" + armor, tier)
 		"back_shin", "front_shin":
-			return "humanoid/shin_" + armor
+			return _tiered("humanoid/shin_" + armor, tier)
 		"back_boot", "front_boot":
-			return "humanoid/boot_" + armor
+			return _tiered("humanoid/boot_" + armor, tier)
 		"back_upper", "front_upper":
-			return "humanoid/upper_" + armor
+			return _tiered("humanoid/upper_" + armor, tier)
 		"back_fore", "front_fore":
-			return "humanoid/fore_" + armor
+			return _tiered("humanoid/fore_" + armor, tier)
 		"back_hand", "front_hand":
-			return "humanoid/hand_" + armor
+			return _tiered("humanoid/hand_" + armor, tier)
 		"weapon":
-			return "humanoid/weapon_" + String(appearance.get("main", "none"))
+			return _tiered("humanoid/weapon_" + String(appearance.get("main", "none")), int(appearance.get("main_tier", 0)))
 		"offhand":
-			return "humanoid/off_" + String(appearance.get("off", "none"))
+			return _tiered("humanoid/off_" + String(appearance.get("off", "none")), int(appearance.get("off_tier", 0)))
 	return ""
+
+
+## `base`_t<tier> if drawn, else the next lower tier, else `base` itself (which may not exist: nothing shows).
+static func _tiered(base: String, tier: int) -> String:
+	var parts: Dictionary = data()["parts"]
+	for t in range(clampi(tier, 0, 2), 0, -1):
+		if parts.has("%s_t%d" % [base, t]):
+			return "%s_t%d" % [base, t]
+	return base
+
+
+## Gear tier from an item: 2 (ornate) for epics and level 8+, 1 (trimmed) for rares and level 4+, else 0 (plain).
+static func gear_tier(item: Dictionary) -> int:
+	var rarity := String(item.get("rarity", "common"))
+	var level := int(item.get("level", 1))
+	if rarity in ["epic", "legendary"] or level >= 8:
+		return 2
+	if rarity == "rare" or level >= 4:
+		return 1
+	return 0
 
 
 # --------------------------------------------------------------------------- colours

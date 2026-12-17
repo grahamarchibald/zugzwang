@@ -710,6 +710,7 @@ func doll_appearance() -> Dictionary:
 			look["trim"] = armor.get("color", look["trim"])   # the cloak takes the trim slot; homespun shows beneath
 		else:
 			look["body"] = armor.get("color", look["body"])
+		look["tier"] = ArtFigure.gear_tier(armor)
 		look["helm"] = {"plate": "helm", "cloth": "hat" if class_id == "mage" else "none", "leather": "hood"}.get(look["armor"], "none")
 		if class_id == "paladin" and look["armor"] == "plate":
 			look["helm"] = "crown_helm"
@@ -720,10 +721,12 @@ func doll_appearance() -> Dictionary:
 		look["main"] = main.get("type", "sword")
 		look["main_color"] = main.get("color", "#c0c0c0")
 		look["main_rarity"] = main.get("rarity", "common")
+		look["main_tier"] = ArtFigure.gear_tier(main)
 	var off := db().get_item(equipped.get("off_hand", ""))
 	if not off.is_empty():
 		look["off"] = off.get("type", "shield")
 		look["off_color"] = off.get("color", "#7a5530")
+		look["off_tier"] = ArtFigure.gear_tier(off)
 	look["trim"] = {"warrior": "#c05030", "paladin": "#e0b85a", "mage": "#c0d0ff"}.get(class_id, "#d0c080")
 	return look
 

@@ -67,7 +67,7 @@ func test_clips_are_well_formed() -> void:
 func test_families_cover_every_weapon_and_rig() -> void:
 	var d := AnimLib.data()
 	for part: String in ArtFigure.data()["parts"]:
-		if part.begins_with("humanoid/weapon_"):
+		if part.begins_with("humanoid/weapon_") and not RegEx.create_from_string("_t\\d$").search(part):
 			var kind := part.trim_prefix("humanoid/weapon_")
 			check(d["weapons"].has(kind), "weapon %s has an animation family" % kind)
 	for fam: String in d["families"]:
@@ -183,3 +183,28 @@ func test_effects_run_their_course() -> void:
 		n.advance(0.05)
 		check(n.t > 0.0, "impact " + style + " runs")
 	layer.queue_free()
+
+
+func test_gear_tiers_pick_finer_parts() -> void:
+	check_eq(ArtFigure.gear_tier({"level": 1, "rarity": "common"}), 0, "starting gear is plain")
+	check_eq(ArtFigure.gear_tier({"level": 5, "rarity": "common"}), 1, "level 4+ is trimmed")
+	check_eq(ArtFigure.gear_tier({"level": 2, "rarity": "rare"}), 1, "a rare is trimmed")
+	check_eq(ArtFigure.gear_tier({"level": 3, "rarity": "epic"}), 2, "an epic is ornate")
+	check_eq(ArtFigure._tiered("humanoid/torso_plate", 2), "humanoid/torso_plate_t2", "ornate surcoat drawn")
+	check_eq(ArtFigure._tiered("humanoid/thigh_cloth", 2), "humanoid/thigh_cloth", "falls back to the plain part")
+	check_eq(ArtFigure._tiered("humanoid/hand_leather", 2), "humanoid/hand_leather_t1", "falls back one tier")
+	var plain := ArtFigure.humanoid({"armor": "plate", "tier": 0})
+	var fine := ArtFigure.humanoid({"armor": "plate", "tier": 2})
+	check_eq(plain._humanoid_part("cape"), "humanoid/cape_plate", "plain mail asks for a cape that is not drawn")
+	check(not ArtFigure.data()["parts"].has(plain._humanoid_part("cape")), "so a mail shirt has no cape")
+	check(ArtFigure.data()["parts"].has(fine._humanoid_part("cape")), "ornate plate has a cape")
+	plain.free()
+	fine.free()
+	var c := CharacterData.create("Test", "warrior")
+	check_eq(int(c.doll_appearance().get("tier", 0)), 0, "starting clothes are plain")
+	c.level = 10
+	c.add_item("wreckers_coat")
+	c.equip("wreckers_coat")
+	check_eq(int(c.doll_appearance()["tier"]), 2, "the epic coat is ornate")
+	var foe := Fighter.from_enemy(JSON.parse_string(FileAccess.get_file_as_string("res://data/enemies.json"))["cinder_magus"], 7, "cinder_magus")
+	check_eq(int(foe.appearance["tier"]), 1, "a level-7 foe wears trimmed gear")

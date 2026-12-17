@@ -1,0 +1,87 @@
+extends SceneTree
+## Close-ups of battle figures for art work: a row of heroes at about twice battle size, on paper and on dark ground.
+## Needs a display (xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 -s ...).
+## SHOT_DIR = output folder (default user://shots). CLOSE_SET = heroes (default) | tiers | foes.
+
+const HEROES := [
+	{"armor": "homespun", "body": "#cdbf9e", "trim": "#d0c080", "helm": "none", "main": "club", "off": "none", "hair_style": "curly", "hair": "#6a4020"},
+	{"armor": "plate", "body": "#9aa3ad", "trim": "#c05030", "helm": "helm", "main": "sword", "off": "shield", "off_color": "#2a4a8a", "tier": 2, "off_tier": 2, "main_tier": 2},
+	{"armor": "cloth", "body": "#2e3f8a", "trim": "#d0a040", "helm": "hat", "main": "staff", "main_color": "#5aa0ff", "off": "none", "beard": "full", "hair": "#d8d0c0", "hair_style": "long", "tier": 2, "main_tier": 2},
+	{"armor": "plate", "body": "#c8ccd4", "trim": "#e0b85a", "helm": "crown_helm", "main": "mace", "main_color": "#e8d080", "off": "shield", "off_color": "#8a2020", "tier": 1, "off_tier": 1},
+	{"armor": "leather", "body": "#5a4a2a", "trim": "#a08040", "helm": "hood", "main": "bow", "off": "none", "tier": 1},
+	{"armor": "cloak", "body": "#cdbf9e", "trim": "#2a4a3a", "helm": "none", "main": "sword", "off": "none", "beard": "short", "tier": 0},
+]
+
+var out_dir := ""
+
+
+func _initialize() -> void:
+	out_dir = OS.get_environment("SHOT_DIR")
+	if out_dir == "":
+		out_dir = ProjectSettings.globalize_path("user://shots")
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	_run.call_deferred()
+
+
+func _stage(col: Color) -> Node2D:
+	for c in root.get_children():
+		if c.name.begins_with("Stage"):
+			c.free()
+	var stage := Node2D.new()
+	stage.name = "Stage"
+	var bg := ColorRect.new()
+	bg.color = col
+	bg.size = Vector2(1280, 720)
+	stage.add_child(bg)
+	root.add_child(stage)
+	return stage
+
+
+func _shot(shot_name: String) -> void:
+	for i in 8:
+		await process_frame
+	root.get_texture().get_image().save_png(out_dir.path_join(shot_name + ".png"))
+	print("saved ", shot_name)
+
+
+func _looks() -> Array:
+	var set_name := OS.get_environment("CLOSE_SET")
+	if set_name == "tiers":
+		var out := []
+		for armor: String in ["plate", "leather", "cloth"]:
+			for t in 3:
+				out.append({"armor": armor, "tier": t, "body": {"plate": "#9aa3ad", "leather": "#6a4a30", "cloth": "#2e3f8a"}[armor],
+					"trim": "#a83a2a", "helm": "none", "main": "sword", "off": "shield" if armor == "plate" else "none"})
+		return out
+	return HEROES
+
+
+func _run() -> void:
+	await process_frame
+	var looks := _looks()
+	for bg: Color in [Color("#eadcb8"), Color("#1c1814")]:
+		var stage := _stage(bg)
+		var per_row := 6 if looks.size() <= 6 else 9
+		var k := 2.3 if per_row == 6 else 1.5
+		for i in looks.size():
+			var look: Dictionary = looks[i].duplicate()
+			look.merge({"skin": "#d8a882", "hair": "#4a2d1b"})
+			var fig := ArtFigure.humanoid(look)
+			var col := i % per_row
+			var row := i / per_row
+			fig.position = Vector2(110 + col * (1180.0 / per_row), 690 if per_row == 6 else 230 + row * 235)
+			fig.scale = Vector2(k, k)
+			stage.add_child(fig)
+		await _shot("closeup_" + ("paper" if bg.r > 0.5 else "dark"))
+	if OS.get_environment("CLOSE_SET") == "":
+		var stage := _stage(Color("#eadcb8"))
+		var i := 0
+		for rig: String in ["wolf", "bear", "golem", "burrowkin", "scarecrow", "warden"]:
+			var fig := ArtFigure.creature(rig, Color({"wolf": "#7d8590", "bear": "#6a4a30", "golem": "#7f7a6e", "burrowkin": "#7a6a50",
+				"scarecrow": "#6a5a3a", "warden": "#6a7080"}[rig]))
+			fig.position = Vector2(170 + (i % 3) * 420, 330 + (i / 3) * 340)
+			fig.scale = Vector2(1.5, 1.5)
+			stage.add_child(fig)
+			i += 1
+		await _shot("closeup_foes")
+	quit()

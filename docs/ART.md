@@ -1,22 +1,46 @@
 # Art direction and pipeline
 
-**Direction (chosen):** dark painterly fantasy: moodier, WoW-like palette, deeper colours, softer outlines, metal and
-leather that read as materials. Layout and presentation borrow from EpicDuel (big fighters, corner nameplates, two rows
-of square skill icons, a Momentum bar along the bottom), but none of its art, icons or UI.
+**Direction (chosen, 0.32): W · Bilderbogen.** The figures look like a hand-coloured woodcut or a broadsheet print
+(Bilderbogen): brown-black ink outlines, flat colour, a darker strip along each form's far side with ink hatching in it,
+a pale edge on the lit side, a little print grain, and gold, embroidery and heraldry on finer gear. Germanic in dress:
+tunics to the knee with embroidered hems, mail hauberks, surcoats with a cross pattée, sallets (Schaller) and nasal
+helms, the hooded Gugel with its dagged shoulder cape, star-strewn robes, plank round shields and heraldic heaters with
+an eagle. The look came from the owner's contact sheets (late-medieval costume plates).
 
-**Route (chosen):** vector parts. Each character is a set of SVG parts (torso, head, upper arm, forearm, hand, thigh,
-shin, boot, weapon, shield, cape…) hung on a simple rig. Gear swaps by swapping parts. Anyone can open a part in
-Inkscape, Illustrator or Affinity and redraw it.
+Layout and presentation borrow from EpicDuel (big fighters, corner nameplates, two rows of square skill icons, a
+Momentum bar along the bottom), but none of its art, icons or UI. The battle backdrops, screens and icons are still
+in the earlier painted style (B · Oil Painting, below); they are next in line for the woodcut treatment.
 
-**Style (chosen): B · Oil Painting.** Soft coloured edges instead of black outlines, smooth light across each form, a
-warm key light from the upper left, cool shade, and a cool rim light from behind. The starting town and the overworld
-follow a coastal-harbour mood: cliff terraces, slate-blue and terracotta roofs, ink-and-wash parchment.
+**Route:** vector parts. Each character is a set of SVG parts (torso, head, upper arm, forearm, hand, thigh, shin, boot,
+weapon, shield, cape…) hung on a simple rig. Gear swaps by swapping parts. Anyone can open a part in Inkscape,
+Illustrator or Affinity and redraw it.
+
+### Gear tiers
+
+![Armour tiers](art/figures_tiers.jpg)
+
+Armour, headgear, weapons and off-hands come in three finishes, chosen from the item (`ArtFigure.gear_tier`): **plain**
+(level 1–3, common), **trimmed** (level 4+ or rare) and **ornate** (level 8+ or epic). Foes with a paper-doll look get
+the tier of their level.
+
+| | Plain | Trimmed | Ornate |
+|---|---|---|---|
+| Plate | mail hauberk, nasal helm with mail aventail, plank round shield | surcoat with a cross over mail, plate arms and legs, sallet, heater with a bend | gold-edged cross, embroidered hem, cape with a gilt border, plumed sallet, eagle shield |
+| Leather | quilted gambeson | studded jerkin with laced front, tabbed skirt, bracers | long coat with gold stitching and buttons |
+| Cloth | plain wool robe, rope belt | coloured borders, leather belt | star-strewn robe, embroidered borders, mantle, starred hat |
+| Cloak | homespun under a travelling cloak | | cloak strewn with crosses, gilt hem and clasp |
+
+Parts are named `<joint>_<armor>` (plain), `<joint>_<armor>_t1` and `_t2`; the game uses the highest tier drawn up to
+the gear's own, and a missing plain part means nothing shows (a mail shirt has no shoulder plate or cape).
+
+`tests/render_closeup.gd` draws heroes at twice battle size on paper and on dark ground (`CLOSE_SET=tiers` for the
+table above).
 
 ## Figures (in the game)
 
 ![Battle figures](art/figures_enemies.jpg)
 
-`tools/make_art.py` writes every figure part in style B:
+`tools/make_art.py` writes every figure part in style W:
 
 - `art/figures/humanoid/`: the shared humanoid rig's parts in four outfits (`*_plate`, `*_leather`, `*_cloth`, and
   `*_homespun`: the starting linen shirt, leather britches and boots),
@@ -27,6 +51,12 @@ follow a coastal-harbour mood: cliff terraces, slate-blue and terracotta roofs, 
 - `art/figures/rigs.json`: the rigs (joints, rest angles, draw order, which joint swings in an attack) and the recolour
   palette.
 - `assets/art/figures.json`: all of the above in one file, which the game reads (`scripts/ui/art_figure.gd`).
+
+**Drawing primitives** (in `make_art.py`): `s` a shaded shape (flat colour, shadow strip, hatching, grain, ink
+outline; kinds `cloth`, `metal`, `fur`), `sp` the same without grain (faces), `l` a line (ink for seams, own colour
+over ink for gold and rope), `lc` a coloured thread, `st` a stitched line, `ql` quilting or planks (parallel lines),
+`pat` motifs strewn on cloth (`star`, `cross`, `lozenge`, `trefoil`, `lily`, `dot`), `mail` ring mail, `e` an ellipse,
+`g` a glow.
 
 **Recolouring.** Parts are drawn in default colours. Colours that follow the character are tied to a slot:
 

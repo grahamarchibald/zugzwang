@@ -397,3 +397,24 @@ Six changes from playtesting.
   contact sheets of the clips, the effects and skills filmed in a battle; `tests/test_anims.gd` checks the data.
 
 <img src="devnotes/31_warrior.jpg" width="640"> <img src="devnotes/31_frost.jpg" width="640">
+
+## 0.32 · Woodcut figures
+- **A new look for every fighter, from the owner's contact sheets.** Figures are now drawn like a hand-coloured
+  woodcut: ink outlines, flat colour, hatched shadow along the far side of each form, a pale lit edge and a little
+  print grain. Heads are smaller and faces are drawn in profile with inked eyes, brows and mouths, so figures stand
+  taller.
+- **Gear that looks its level.** Armour comes in three finishes. Plain (levels 1–3): a mail hauberk with a nasal helm
+  and a plank round shield, a quilted gambeson, a wool robe with a rope belt. Trimmed (level 4+ or rare): a surcoat
+  with a cross over mail and plate limbs under a sallet, a studded leather jerkin, a robe with coloured borders.
+  Ornate (level 8+ or epic): gold-edged crosses, embroidered hems, capes with gilt borders, a plumed sallet, an eagle
+  shield, a star-strewn robe with a mantle, a gold-stitched long coat. Swords and staves get gilt hilts and fittings
+  at epic. Foes dress for their level.
+- **The leather hood is now a Gugel** with a dagged shoulder cape and a long tail.
+- **Drinking a potion with a shield** no longer puts the shield in front of the face: the shield swings aside.
+- All the battle moves from 0.31 carry over unchanged, since they live on the joints, not the drawings.
+- Backdrops, screens and icons are still in the painted style; they are next.
+
+<img src="devnotes/32_heroes.jpg" width="640">
+
+<img src="devnotes/32_battle.jpg" width="640">
+

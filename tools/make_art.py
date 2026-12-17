@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the game's battle figures in the chosen art style (B · Oil Painting, see docs/ART.md):
+"""Writes the game's battle figures in the chosen art style (W · Bilderbogen, a hand-coloured woodcut; see docs/ART.md):
 
     python3 tools/make_art.py
 
@@ -28,8 +28,10 @@ SRC = os.path.join(HERE, "..", "art", "figures")
 OUT = os.path.join(HERE, "..", "assets", "art", "figures.json")
 
 # B · Oil Painting: warm key light from the upper left, cool shade, a cool rim light from behind.
-HI, SH, RIM, OL = "#ffd9a0", "#121830", "#a9c8ff", "#0a0810"
-OUTLINE_W = 1.6
+# W · Bilderbogen (hand-coloured woodcut): warm paper light, plum-brown shade, brown-black ink.
+HI, SH, RIM, OL = "#fff2cc", "#24162a", "#a9c8ff", "#0a0810"
+INK_LINE = "#24160e"
+OUTLINE_W = 2.1
 
 # --------------------------------------------------------------------------- colours with recipes
 
@@ -37,6 +39,11 @@ OUTLINE_W = 1.6
 def rgb(h):
     h = h.lstrip("#")
     return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+
+
+def lum(h):
+    r, g, b = rgb(h)
+    return 0.3 * r + 0.55 * g + 0.15 * b
 
 
 def hexc(c):
@@ -150,6 +157,16 @@ def xform(d, kx=1.0, ky=1.0, dx=0.0, dy=0.0):
     return "".join(out)
 
 
+def scaled(shapes, k):
+    out = []
+    for sh in shapes:
+        if sh[0] in ("e", "g", "dot"):
+            out.append((sh[0], sh[1] * k, sh[2] * k, sh[3] * k, sh[4] * k) + tuple(sh[5:]))
+        else:
+            out.append((sh[0], xform(sh[1], k, k)) + tuple(sh[2:]))
+    return out
+
+
 def ellipse(cx, cy, rx, ry):
     k = 0.5523
     return ("M %g %g C %g %g %g %g %g %g C %g %g %g %g %g %g C %g %g %g %g %g %g C %g %g %g %g %g %g Z" % (
@@ -158,6 +175,21 @@ def ellipse(cx, cy, rx, ry):
         cx - rx * k, cy + ry, cx - rx, cy + ry * k, cx - rx, cy,
         cx - rx, cy - ry * k, cx - rx * k, cy - ry, cx, cy - ry,
         cx + rx * k, cy - ry, cx + rx, cy - ry * k, cx + rx, cy))
+
+
+# Motifs strewn on cloth and charged on shields: unit size, centred on (0, 0).
+MOTIFS = {
+    "star": "M 0 -1 L 0.26 -0.26 L 1 0 L 0.26 0.26 L 0 1 L -0.26 0.26 L -1 0 L -0.26 -0.26 Z",
+    "cross": "M -0.28 -1 L 0.28 -1 L 0.12 -0.12 L 1 -0.28 L 1 0.28 L 0.12 0.12 L 0.28 1 L -0.28 1 L -0.12 0.12 L -1 0.28 "
+             "L -1 -0.28 L -0.12 -0.12 Z",
+    "lozenge": "M 0 -1 L 0.62 0 L 0 1 L -0.62 0 Z",
+    "trefoil": ellipse(0, -0.48, 0.42, 0.42) + " " + ellipse(-0.44, 0.26, 0.42, 0.42) + " " + ellipse(0.44, 0.26, 0.42, 0.42),
+    "dot": ellipse(0, 0, 0.5, 0.5),
+    "lily": "M 0 -1 C 0.3 -0.6 0.3 -0.2 0.08 0.12 L -0.08 0.12 C -0.3 -0.2 -0.3 -0.6 0 -1 Z "
+            "M 0.1 0.08 C 0.45 -0.42 1 -0.24 0.8 0.32 C 0.62 0.1 0.4 0.14 0.16 0.3 Z "
+            "M -0.1 0.08 C -0.45 -0.42 -1 -0.24 -0.8 0.32 C -0.62 0.1 -0.4 0.14 -0.16 0.3 Z "
+            "M -0.42 0.24 L 0.42 0.24 L 0.42 0.42 L -0.42 0.42 Z M -0.14 0.42 L 0.14 0.42 L 0 0.95 Z",
+}
 
 
 class Svg:
@@ -187,44 +219,154 @@ class Svg:
         self.defs.append('<clipPath id="%s"><path d="%s"/></clipPath>' % (cid, d))
         return cid
 
-    def shape(self, d, m, axis="v", kind="cloth", outline=True):
-        """Filled shape in the B treatment: smooth light across the form, warm top, cool shade, rim light."""
-        self.grow(bounds(d), OUTLINE_W + 1)
-        deep = m.mix(SH, 0.62)
-        if kind == "metal":
-            stops = [(0, m.mix(SH, 0.3)), (0.12, m), (0.3, m.mix(HI, 0.55)), (0.42, m), (0.78, deep), (0.9, deep),
-                     (0.96, m.mix(RIM, 0.55)), (1, deep)]
-        elif kind == "fur":
-            stops = [(0, m.mix(HI, 0.25)), (0.45, m), (0.85, deep), (1, m.mix(RIM, 0.2))]
-        else:
-            stops = [(0, m.mix(HI, 0.3)), (0.35, m), (0.82, deep), (0.95, m.mix(RIM, 0.3)), (1, deep)]
-        out = ['<g><path d="%s" fill="url(#%s)"/>' % (d, self.grad([(o, c, 1) for o, c in stops], axis))]
-        over = self.grad([(0, HI, 0.12), (0.5, HI, 0.0), (1, SH, 0.28)], "h")
-        out.append('<path d="%s" fill="url(#%s)"/>' % (d, over))
+    def shape(self, d, m, axis="v", kind="cloth", outline=True, grain=True):
+        """Filled shape in the woodcut treatment (W · Bilderbogen): flat colour, a pale edge on the lit side, a darker
+        strip that follows the far contour, ink hatching in it, a little print grain, and an ink outline."""
+        x0, y0, x1, y1 = bounds(d)
+        w, h = x1 - x0, y1 - y0
+        self.grow((x0, y0, x1, y1), OUTLINE_W + 1)
+        span = w if axis == "v" else h
+        dx, dy = (1, 0) if axis == "v" else (0, 1)
+        metal = kind == "metal"
+        s_frac, l_frac = {"metal": (0.4, 0.2), "fur": (0.34, 0.1)}.get(kind, (0.32, 0.13))
+        sh = max(1.2, min(span * s_frac, 18))
+        lt = max(0.8, min(span * l_frac, 7))
+        shade = m.mix(SH, 0.5 if metal else 0.38)
+        light = m.mix(HI, 0.62 if metal else 0.3)
+        cid = self.clip(d)
+        inner = xform(d, 1, 1, lt * dx, lt * dy)
+        cid2 = self.clip(inner)
+        out = ['<g clip-path="url(#%s)">' % cid, '<path d="%s" fill="%s"/>' % (d, light.hex),
+               '<g clip-path="url(#%s)">' % cid2, '<path d="%s" fill="%s"/>' % (d, shade.hex)]
+        out.append(self._hatch(x0, y0, x1, y1, 2.6 if metal else 3.2, axis))
+        out.append('<path d="%s" fill="%s"/>' % (xform(d, 1, 1, -sh * dx, -sh * dy), m.hex))
+        if metal:
+            # a bright glint just inside the lit edge
+            out.append('<path d="%s" fill="none" stroke="%s" stroke-width="%g" stroke-opacity="0.8"/>'
+                       % (xform(d, 1, 1, -sh * 0.35 * dx, -sh * 0.35 * dy), m.mix(HI, 0.85).hex, 1.1))
+        out.append("</g>")
+        if grain and not metal and w * h > 160:
+            out.append(self._grain(x0, y0, x1, y1, m))
         if kind == "fur":
-            out.append(self._strokes(d, m.mix(HI, 0.35)))
+            out.append(self._fur(x0, y0, x1, y1))
+        out.append("</g>")
         if outline:
             out.append('<path d="%s" fill="none" stroke="%s" stroke-width="%g" stroke-linejoin="round"/>'
-                       % (d, m.mix(OL, 0.68).hex, OUTLINE_W))
-        out.append("</g>")
+                       % (d, INK_LINE, OUTLINE_W if min(w, h) > 9 else OUTLINE_W * 0.75))
         self.body.append("".join(out))
 
-    def _strokes(self, d, m):
-        cid = self.clip(d)
-        x0, y0, x1, y1 = bounds(d)
+    def _hatch(self, x0, y0, x1, y1, gap, axis):
+        """Parallel ink strokes over the box (the clip keeps them to the shadow strip)."""
         strokes = []
-        for _ in range(int((x1 - x0) * (y1 - y0) / 70) + 6):
+        if axis == "v":     # strokes leaning forward, stepped along x
+            x = x0 - (y1 - y0) * 0.35
+            while x < x1:
+                strokes.append("M %.1f %.1f L %.1f %.1f" % (x, y1, x + (y1 - y0) * 0.35, y0))
+                x += gap
+        else:               # near-horizontal strokes, stepped along y
+            y = y0 - (x1 - x0) * 0.2
+            while y < y1:
+                strokes.append("M %.1f %.1f L %.1f %.1f" % (x0, y, x1, y + (x1 - x0) * 0.2))
+                y += gap
+        return ('<path d="%s" fill="none" stroke="%s" stroke-width="0.8" stroke-opacity="0.55"/>'
+                % (" ".join(strokes), INK_LINE))
+
+    def _grain(self, x0, y0, x1, y1, m):
+        """Print grain: a scatter of tiny pale and dark flecks."""
+        n = int((x1 - x0) * (y1 - y0) / 55)
+        pale, dark = [], []
+        for i in range(n):
             x, y = self.rng.uniform(x0, x1), self.rng.uniform(y0, y1)
-            ln = self.rng.uniform(4, 9)
-            strokes.append("M %.1f %.1f Q %.1f %.1f %.1f %.1f" % (x, y, x - ln * 0.5, y + ln * 0.2, x - ln, y + ln * 0.6))
-        return ('<g clip-path="url(#%s)"><path d="%s" stroke="%s" stroke-width="1.1" stroke-opacity="0.3" fill="none" '
-                'stroke-linecap="round"/></g>' % (cid, " ".join(strokes), m.hex))
+            (pale if i % 2 else dark).append("M %.1f %.1f L %.1f %.1f" % (x, y, x + 0.6, y + 0.3))
+        return ('<path d="%s" stroke="%s" stroke-width="1.0" stroke-opacity="0.35" stroke-linecap="round"/>'
+                '<path d="%s" stroke="%s" stroke-width="0.9" stroke-opacity="0.22" stroke-linecap="round"/>'
+                % (" ".join(pale), m.mix(HI, 0.55).hex, " ".join(dark), INK_LINE))
+
+    def _fur(self, x0, y0, x1, y1):
+        strokes = []
+        for _ in range(int((x1 - x0) * (y1 - y0) / 90) + 6):
+            x, y = self.rng.uniform(x0, x1), self.rng.uniform(y0, y1)
+            ln = self.rng.uniform(4, 8)
+            strokes.append("M %.1f %.1f Q %.1f %.1f %.1f %.1f" % (x, y, x - ln * 0.5, y + ln * 0.15, x - ln, y + ln * 0.55))
+        return ('<path d="%s" stroke="%s" stroke-width="0.9" stroke-opacity="0.5" fill="none" stroke-linecap="round"/>'
+                % (" ".join(strokes), INK_LINE))
 
     def line(self, d, m, width, alpha=1.0):
-        self.grow(bounds(d), width)
-        col = m.mix("#000000", 0.45) if width < 3 else m
+        """A drawn line: in ink when it marks a seam or a fold, in its own colour over an ink edge when it is
+        decoration (gold lacing, rope, a bowstring)."""
+        self.grow(bounds(d), width + 1.5)
+        deco = m.slot is None and lum(m.hex) > 0.38
+        if deco:
+            self.body.append('<path d="%s" fill="none" stroke="%s" stroke-width="%g" stroke-opacity="%g" stroke-linecap="round" '
+                             'stroke-linejoin="round"/>' % (d, INK_LINE, width + 1.4, alpha))
+            col = m.hex
+        else:
+            col = INK_LINE
+            width = min(width, 1.8)
         self.body.append('<path d="%s" fill="none" stroke="%s" stroke-width="%g" stroke-opacity="%g" stroke-linecap="round" '
-                         'stroke-linejoin="round"/>' % (d, col.hex, width, alpha))
+                         'stroke-linejoin="round"/>' % (d, col, width, alpha))
+
+    def pattern(self, d, motif, m, gap, size, rot=0.0):
+        """Motifs (stars, crosses, lozenges, trefoils) strewn over a shape in a half-drop grid, as on woven cloth."""
+        x0, y0, x1, y1 = bounds(d)
+        cid = self.clip(d)
+        paths = []
+        row = 0
+        y = y0 + gap * 0.5
+        while y < y1 + gap:
+            x = x0 + (gap * 0.5 if row % 2 else 0)
+            while x < x1 + gap:
+                paths.append(xform(MOTIFS[motif], size, size, x, y))
+                x += gap
+            y += gap * 0.85
+            row += 1
+        self.body.append('<g clip-path="url(#%s)"><path d="%s" fill="%s" stroke="%s" stroke-width="0.5" stroke-opacity="0.7"/></g>'
+                         % (cid, " ".join(paths), m.hex, INK_LINE))
+
+    def mail(self, d):
+        """Ring mail: rows of small ink arcs over the shape."""
+        x0, y0, x1, y1 = bounds(d)
+        cid = self.clip(d)
+        arcs, row, y = [], 0, y0
+        while y < y1 + 3:
+            x = x0 + (1.6 if row % 2 else 0)
+            while x < x1 + 3:
+                arcs.append("M %.1f %.1f Q %.1f %.1f %.1f %.1f" % (x - 1.5, y, x, y + 2.4, x + 1.5, y))
+                x += 3.2
+            y += 2.6
+            row += 1
+        self.body.append('<g clip-path="url(#%s)"><path d="%s" fill="none" stroke="%s" stroke-width="0.75" stroke-opacity="0.75"/></g>'
+                         % (cid, " ".join(arcs), INK_LINE))
+
+    def lines(self, d, gap, axis="v", alpha=0.55, width=0.9):
+        """Quilting, planks, wrappings: parallel ink lines across a shape (axis "v" = upright lines, "h" = across,
+        "d" = slanting)."""
+        x0, y0, x1, y1 = bounds(d)
+        cid = self.clip(d)
+        ls = []
+        if axis == "v":
+            x = x0 + gap * 0.5
+            while x < x1:
+                ls.append("M %.1f %.1f L %.1f %.1f" % (x, y0, x, y1))
+                x += gap
+        elif axis == "h":
+            y = y0 + gap * 0.5
+            while y < y1:
+                ls.append("M %.1f %.1f L %.1f %.1f" % (x0, y, x1, y))
+                y += gap
+        else:
+            y = y0 - (x1 - x0)
+            while y < y1:
+                ls.append("M %.1f %.1f L %.1f %.1f" % (x0, y + (x1 - x0) * 0.6, x1, y))
+                y += gap
+        self.body.append('<g clip-path="url(#%s)"><path d="%s" fill="none" stroke="%s" stroke-width="%g" stroke-opacity="%g"/></g>'
+                         % (cid, " ".join(ls), INK_LINE, width, alpha))
+
+    def stitch(self, d, m, width=1.4):
+        """Embroidery along a line: a dashed gold (or other) stitch with an ink edge."""
+        self.grow(bounds(d), width + 1)
+        self.body.append('<path d="%s" fill="none" stroke="%s" stroke-width="%g" stroke-dasharray="2.2 1.6" stroke-linecap="round"/>'
+                         % (d, m.hex, width))
 
     def flat(self, d, m, alpha=1.0):
         self.grow(bounds(d), 1)
@@ -260,6 +402,20 @@ def render(shapes, seed=7):
             s.glow(*sh[1:6])
         elif k == "f":         # ("f", path, mat, alpha)
             s.flat(sh[1], sh[2], sh[3] if len(sh) > 3 else 1.0)
+        elif k == "pat":       # ("pat", path, motif, mat, gap, size)
+            s.pattern(*sh[1:])
+        elif k == "mail":      # ("mail", path)
+            s.mail(sh[1])
+        elif k == "ql":        # ("ql", path, gap, axis[, alpha])
+            s.lines(*sh[1:])
+        elif k == "lc":        # ("lc", path, mat, width): a line in its own colour, no ink (embroidery thread, lips)
+            s.grow(bounds(sh[1]), sh[3])
+            s.body.append('<path d="%s" fill="none" stroke="%s" stroke-width="%g" stroke-linecap="round" stroke-linejoin="round"/>'
+                          % (sh[1], sh[2].hex, sh[3]))
+        elif k == "st":        # ("st", path, mat, width)
+            s.stitch(*sh[1:])
+        elif k == "sp":        # ("sp", path, mat, axis, kind): a shape without print grain (faces, small parts)
+            s.shape(sh[1], sh[2], sh[3], sh[4] if len(sh) > 4 else "cloth", grain=False)
         elif k == "dot":       # ("dot", cx, cy, rx, ry, mat): a plain dark eye with a glint
             s.flat(ellipse(*sh[1:5]), sh[5])
             s.flat(ellipse(sh[1] + sh[3] * 0.35, sh[2] - sh[4] * 0.35, sh[3] * 0.3, sh[4] * 0.3), "#ffffff", 0.85)
@@ -278,269 +434,615 @@ FORE = "M -8 0 C -8 16 -8 28 -9 36 L -12 46 L 12 46 L 9 36 C 8 28 8 16 8 0 Z"
 FIST = "M -9 0 C -11 8 -10 17 -3 19 C 6 21 12 16 11 8 C 10 2 6 -1 0 -1 C -4 -1 -7 -1 -9 0 Z"
 TORSO = ("M -22 -98 C -30 -84 -31 -56 -25 -34 C -22 -20 -20 -8 -18 0 L 19 0 C 22 -8 27 -20 31 -36 "
          "C 37 -60 34 -86 25 -98 C 10 -105 -8 -105 -22 -98 Z")
+TORSO_SLIM = ("M -20 -98 C -27 -84 -27 -56 -23 -34 C -21 -20 -19 -8 -18 0 L 19 0 C 21 -8 25 -20 28 -36 C 32 -60 30 -86 23 -98 "
+              "C 10 -104 -8 -104 -20 -98 Z")
+TORSO_ROBE = ("M -20 -98 C -26 -84 -26 -56 -23 -34 C -21 -20 -20 -8 -19 0 L 20 0 C 21 -8 23 -20 25 -36 C 29 -60 28 -86 22 -98 "
+              "C 10 -104 -8 -104 -20 -98 Z")
 BELT = "M -20 -8 C -4 -5 10 -5 21 -9 L 21 2 C 10 6 -4 6 -20 3 Z"
 BUCKLE = "M 6 -8 L 14 -8 L 14 4 L 6 4 Z"
 COLLAR = "M -15 -104 C -6 -110 8 -110 17 -104 L 19 -95 C 7 -99 -7 -99 -17 -95 Z"
 HAND = "M -8 0 C -10 8 -9 16 -3 18 C 5 20 11 15 10 8 C 9 2 5 -1 0 -1 C -4 -1 -6 -1 -8 0 Z"
+POUCH = "M 22 -4 L 32 -4 C 33 4 32 10 27 12 C 22 10 21 4 22 -4 Z"
 
 PARTS = {}
 
-# Plate
-PARTS["humanoid/torso_plate"] = [
-    ("s", TORSO, PLATE, "v", "metal"),
-    ("l", "M 15 -96 C 24 -76 25 -50 16 -24", PLATE, 1.6),
-    ("l", "M -24 -30 C -8 -26 12 -26 28 -33", PLATE, 1.4),
-    ("l", "M -21 -16 C -6 -12 12 -12 24 -18", PLATE, 1.4),
-    ("s", BELT, LEATHER, "h"), ("s", BUCKLE, GOLD, "h", "metal"), ("s", COLLAR, GOLD, "h", "metal"),
-]
-PARTS["humanoid/tabard_plate"] = [
-    ("s", "M -15 0 L 19 0 C 21 18 22 36 19 54 C 12 50 6 50 2 56 C -2 50 -8 50 -14 54 C -17 36 -17 18 -15 0 Z", TRIM, "v"),
-    ("s", "M -15 46 C -8 44 -2 46 2 50 C 6 46 12 44 20 46 L 19 54 C 12 50 6 50 2 56 C -2 50 -8 50 -14 54 Z", GOLD, "h", "metal"),
-    ("s", "M 2 12 L 8 20 L 2 28 L -4 20 Z", GOLD, "v", "metal"),
-]
-PARTS["humanoid/cape_plate"] = [
-    ("s", "M 4 0 C -4 30 -22 84 -42 150 C -34 158 -14 162 6 158 C 12 120 16 60 18 4 C 14 0 8 -2 4 0 Z", CAPE, "v"),
-    ("l", "M 2 22 C -6 60 -16 110 -26 150", CAPE, 1.6),
-]
-PARTS["humanoid/thigh_plate"] = [("s", THIGH, PLATE, "v", "metal")]
-PARTS["humanoid/shin_plate"] = [("s", SHIN, PLATE, "v", "metal"), ("s", KNEE, PLATE, "v", "metal"),
-                                ("l", "M -9 -2 C -4 2 4 2 10 -2", PLATE, 1.4)]
-PARTS["humanoid/boot_plate"] = [("s", BOOT, PLATE, "h", "metal"), ("s", SOLE, LEATHER, "h")]
-PARTS["humanoid/upper_plate"] = [("s", UPPER, PLATE, "v", "metal"), ("e", 0, 50, 10, 8, PLATE, "metal")]
-PARTS["humanoid/fore_plate"] = [("s", FORE, PLATE, "v", "metal"), ("s", "M -11 38 L 11 38 L 12 46 L -12 46 Z", GOLD, "h", "metal")]
-PARTS["humanoid/hand_plate"] = [("s", FIST, PLATE, "v", "metal"), ("l", "M -5 7 L 9 7", PLATE, 1.2), ("l", "M -5 12 L 9 12", PLATE, 1.2)]
-PARTS["humanoid/pauldron_plate"] = [
-    ("s", "M -14 10 L 12 12 C 16 14 18 18 16 24 L -12 22 C -15 18 -16 14 -14 10 Z", PLATE, "h", "metal"),
-    ("s", "M -18 -6 C -18 -20 -4 -26 8 -24 C 20 -22 26 -12 24 2 C 22 10 16 14 10 14 L -14 12 C -18 8 -19 2 -18 -6 Z", PLATE, "v", "metal"),
-    ("s", "M -15 9 C -6 12 6 13 13 13 L 12 16 C 4 16 -6 15 -15 13 Z", GOLD, "h", "metal"),
-]
+# Gear tiers: <joint>_<armor> is the plain (tier 0) part; <joint>_<armor>_t1 and _t2 are the trimmed and the ornate ones
+# (item level 4+ or rare; level 8+ or epic). The game uses the highest tier drawn up to the gear's own, and a missing
+# tier-0 part means the joint shows nothing at that tier (no shoulder plate on a plain mail shirt).
 
-# Leather
-PARTS["humanoid/torso_leather"] = [
-    ("s", "M -20 -98 C -27 -84 -27 -56 -23 -34 C -21 -20 -19 -8 -18 0 L 19 0 C 21 -8 25 -20 28 -36 C 32 -60 30 -86 23 -98 "
-          "C 10 -104 -8 -104 -20 -98 Z", LEATHER_BODY, "v"),
-    ("l", "M 14 -96 L 20 -60 L 18 -30", LEATHER_BODY, 1.6),
-    ("l", "M 15 -86 L 19 -84 M 16 -74 L 21 -72 M 17 -62 L 22 -60", GOLD, 1.4),
-    ("s", "M -18 -94 L 26 -40 L 24 -32 L -20 -86 Z", LEATHER, "v"),
-    ("s", BELT, LEATHER, "h"), ("s", BUCKLE, GOLD, "h", "metal"),
-    ("s", COLLAR, LEATHER_BODY.mix("#000000", 0.3), "h"),
-]
-PARTS["humanoid/tabard_leather"] = [
-    ("s", "M -17 0 L 20 0 C 22 16 22 32 20 44 L -16 44 C -18 30 -18 14 -17 0 Z", LEATHER_BODY, "v"),
-    ("l", "M -16 38 L 20 38", LEATHER_BODY, 1.4), ("l", "M 2 4 L 2 44", LEATHER_BODY, 1.2),
-]
-PARTS["humanoid/thigh_leather"] = [("s", THIGH, TROUSERS, "v")]
-PARTS["humanoid/shin_leather"] = [("s", SHIN, LEATHER, "v"), ("s", "M -11 0 L 11 0 L 11 7 L -11 7 Z", LEATHER.mix("#000000", 0.3), "h")]
-PARTS["humanoid/boot_leather"] = [("s", "M -9 -4 L 8 -4 C 14 0 24 4 30 10 C 32 14 31 18 28 18 L -10 18 C -12 12 -11 2 -9 -4 Z", LEATHER, "h"),
-                                  ("s", SOLE, INK, "h")]
-PARTS["humanoid/upper_leather"] = [("s", "M -9 -2 C -10 18 -9 36 -8 50 L 8 50 C 9 36 10 18 9 -2 C 4 -6 -4 -6 -9 -2 Z", LEATHER_BODY, "v")]
-PARTS["humanoid/fore_leather"] = [("s", "M -7 0 C -7 16 -7 30 -8 46 L 8 46 C 7 30 7 16 7 0 Z", SKIN, "v"),
-                                  ("s", "M -8 16 L 8 16 L 9 40 L -9 40 Z", LEATHER, "v")]
-PARTS["humanoid/hand_leather"] = [("s", HAND, SKIN, "v"), ("l", "M -4 7 L 8 7", SKIN, 1.0)]
-PARTS["humanoid/pauldron_leather"] = [("s", "M -12 -4 C -12 -14 -2 -18 8 -16 C 16 -14 18 -6 16 4 C 10 8 -6 8 -12 4 Z", LEATHER, "v")]
 
-# Cloth (robe)
-PARTS["humanoid/torso_cloth"] = [
-    ("s", "M -20 -98 C -26 -84 -26 -56 -23 -34 C -21 -20 -20 -8 -19 0 L 20 0 C 21 -8 23 -20 25 -36 C 29 -60 28 -86 22 -98 "
-          "C 10 -104 -8 -104 -20 -98 Z", ROBE, "v"),
-    ("s", "M 12 -98 L 18 -98 L 20 0 L 14 0 Z", TRIM, "v"),
-    ("s", "M -20 -10 C -4 -7 10 -7 21 -11 L 21 -2 C 10 2 -4 2 -20 -1 Z", TRIM, "h"),
-    ("s", COLLAR, TRIM, "h"),
-]
-PARTS["humanoid/tabard_cloth"] = [
-    ("s", "M -20 0 L 21 0 C 26 40 32 90 34 128 C 20 132 -14 132 -30 128 C -26 90 -22 40 -20 0 Z", ROBE, "v"),
-    ("l", "M 6 8 C 8 50 10 90 12 126", ROBE, 1.4), ("l", "M -10 10 C -12 50 -16 90 -18 126", ROBE, 1.4),
-    ("s", "M -30 120 C -14 124 20 124 34 120 L 34 128 C 20 132 -14 132 -30 128 Z", TRIM, "h"),
-]
-PARTS["humanoid/thigh_cloth"] = [("s", THIGH, TROUSERS, "v")]
-PARTS["humanoid/shin_cloth"] = [("s", SHIN, TROUSERS, "v")]
-PARTS["humanoid/boot_cloth"] = [("s", "M -8 -2 L 8 -2 C 14 2 22 6 26 11 C 27 15 25 18 22 18 L -9 18 C -11 12 -10 4 -8 -2 Z", LEATHER, "h")]
-PARTS["humanoid/upper_cloth"] = [("s", "M -11 -2 C -13 18 -13 36 -12 50 L 12 50 C 13 36 13 18 11 -2 C 4 -6 -4 -6 -11 -2 Z", ROBE, "v")]
-PARTS["humanoid/fore_cloth"] = [("s", "M -10 0 C -11 16 -13 30 -17 46 L 17 46 C 13 30 11 16 10 0 Z", ROBE, "v"),
-                                ("s", "M -17 40 L 17 40 L 17 46 L -17 46 Z", TRIM, "h")]
-PARTS["humanoid/hand_cloth"] = PARTS["humanoid/hand_leather"]
-PARTS["humanoid/pauldron_cloth"] = [("s", "M -16 -6 C -16 -18 -4 -22 8 -20 C 18 -18 22 -10 20 2 L 14 10 L -12 8 C -16 4 -17 0 -16 -6 Z", TRIM, "v")]
+def quad(l0, r0, l1, r1, y0, y1, bulge=0.0, top=0.0):
+    """A tapering panel (a sleeve, a skirt): its top edge from l0 to r0 at y0 (bowed down by `top`), its sides down
+    to l1 and r1 at y1, its bottom edge bowed down by `bulge`."""
+    w0, w1 = r0 - l0, r1 - l1
+    return ("M %g %g C %g %g %g %g %g %g L %g %g C %g %g %g %g %g %g Z" % (
+        l0, y0, l0 + w0 / 3, y0 + top, l0 + 2 * w0 / 3, y0 + top, r0, y0,
+        r1, y1, r1 - w1 / 3, y1 + bulge, l1 + w1 / 3, y1 + bulge, l1, y1))
 
-# Homespun (the starting outfit): a loose linen shirt with rolled sleeves, a rope belt, leather britches and boots
+
+class Panel:
+    """A tapering panel and the bands across it that follow its sides and its bowed hem (hems, cuffs, borders)."""
+
+    def __init__(self, l0, r0, l1, r1, y0, y1, bulge=0.0):
+        self.l0, self.r0, self.l1, self.r1, self.y0, self.y1, self.bulge = l0, r0, l1, r1, y0, y1, bulge
+
+    def at(self, y):
+        t = (y - self.y0) / (self.y1 - self.y0)
+        return self.l0 + (self.l1 - self.l0) * t, self.r0 + (self.r1 - self.r0) * t
+
+    def bow(self, y):
+        return self.bulge * (y - self.y0) / (self.y1 - self.y0)
+
+    def path(self):
+        return quad(self.l0, self.r0, self.l1, self.r1, self.y0, self.y1, self.bulge)
+
+    def band(self, ya, yb):
+        la, ra = self.at(ya)
+        lb, rb = self.at(yb)
+        return quad(la, ra, lb, rb, ya, yb, self.bow(yb), self.bow(ya))
+
+    def line(self, y):
+        l, r = self.at(y)
+        b = self.bow(y)
+        return "M %g %g C %g %g %g %g %g %g" % (l, y, l + (r - l) / 3, y + b, l + 2 * (r - l) / 3, y + b, r, y)
+
+    def zigzag(self, ya, yb, step=4.0):
+        ym, amp = (ya + yb) / 2, (yb - ya) * 0.3
+        l, r = self.at(ym)
+        b = self.bow(ym)
+        n = max(2, int((r - l) / step))
+        pts = []
+        for i in range(n + 1):
+            u = i / n
+            pts.append("%.1f %.1f" % (l + (r - l) * u, ym + 3 * b * u * (1 - u) + (amp if i % 2 else -amp)))
+        return "M " + " L ".join(pts)
+
+
+def embroidered(pn, ya, yb, ground, thread):
+    """An embroidered border across a panel: a band of `ground` with a zigzag of `thread` in it."""
+    return [("s", pn.band(ya, yb), ground, "h", "metal" if ground is GOLD else "cloth"), ("lc", pn.zigzag(ya, yb), thread, 1.1)]
+
+
+def studs(points, r=1.5):
+    return [("e", x, y, r, r, BRASS, "metal") for x, y in points]
+
+
+TROUSERS_Q = TROUSERS.mix("#000000", 0.0)
+SURCOAT = fixed("#e9dfc4")
+WRAP = fixed("#a49474")
 SHIRT = slot("body", "#cdbf9e")
 BRITCHES = fixed("#6e4c30")
 BOOT_HIDE = fixed("#4a3122")
 ROPE = fixed("#a08a5c")
+LINING = fixed("#2a2230")
+
+# ---------------------------------------------------------------- homespun: the starting linen shirt, britches, leg wraps
 PARTS["humanoid/torso_homespun"] = [
     ("s", "M -21 -98 C -28 -84 -28 -56 -24 -34 C -22 -20 -21 -8 -20 0 L 21 0 C 22 -8 25 -20 28 -36 C 32 -60 30 -86 23 -98 "
           "C 10 -104 -8 -104 -21 -98 Z", SHIRT, "v"),
-    ("s", "M 8 -102 L 20 -100 L 13 -80 Z", SKIN, "v"),
-    ("l", "M 10 -98 L 17 -96 M 11 -92 L 16 -90", ROPE, 1.2),
-    ("l", "M -6 -90 C -8 -70 -6 -50 -4 -30", SHIRT, 1.3),
+    ("sp", "M 8 -102 L 20 -100 L 13 -80 Z", SKIN, "v"),
+    ("l", "M 10 -98 L 17 -96 M 11 -92 L 16 -90 M 12 -86 L 15 -85", ROPE, 1.1),
+    ("l", "M -6 -90 C -8 -70 -6 -50 -4 -30", SHIRT, 1.2),
+    ("l", "M 8 -72 C 12 -60 13 -50 11 -38", SHIRT, 1.0),
+    ("s", "M -19 -64 L -7 -62 L -8 -48 L -20 -50 Z", SHIRT.mix("#5a4a30", 0.22), "v"),
+    ("st", "M -19 -64 L -7 -62 L -8 -48 L -20 -50 Z", fixed("#5a4a36"), 0.9),
     ("s", "M -21 -8 C -4 -5 10 -5 22 -9 L 22 -3 C 10 1 -4 1 -21 -2 Z", ROPE, "h"),
+    ("ql", "M -21 -8 C -4 -5 10 -5 22 -9 L 22 -3 C 10 1 -4 1 -21 -2 Z", 2.4, "d", 0.6),
     ("l", "M 16 -5 C 18 2 17 10 15 16 M 18 -5 C 21 2 21 8 20 14", ROPE, 1.6),
 ]
 PARTS["humanoid/tabard_homespun"] = [
     ("s", "M -19 0 L 21 0 C 22 6 23 11 22 16 C 14 19 8 17 2 14 C -4 17 -12 18 -19 15 C -20 10 -20 5 -19 0 Z",
      SHIRT.mix("#000000", 0.1), "v"),
 ]
-PARTS["humanoid/thigh_homespun"] = [("s", THIGH, BRITCHES, "v"), ("l", "M 6 4 C 8 24 7 44 5 60", BRITCHES, 1.2)]
+PARTS["humanoid/thigh_homespun"] = [("s", THIGH, BRITCHES, "v"), ("l", "M 6 4 C 8 24 7 44 5 60", BRITCHES, 1.1)]
+WRAPS = "M -10 6 C -10 24 -8 44 -7 58 L 7 58 C 8 44 11 24 10 6 Z"
 PARTS["humanoid/shin_homespun"] = [
     ("s", SHIN, BRITCHES, "v"),
-    ("s", "M -10 26 C -10 40 -8 50 -7 60 L 7 60 C 8 50 10 40 10 26 Z", BOOT_HIDE, "v"),
-    ("s", "M -12 22 L 12 22 L 12 30 L -12 30 Z", BOOT_HIDE.mix("#ffffff", 0.12), "h"),
+    ("s", WRAPS, WRAP, "v"), ("ql", WRAPS, 4.2, "d", 0.7),
+    ("l", "M -10 8 C -4 10 4 10 10 7", ROPE, 1.2),
 ]
-PARTS["humanoid/boot_homespun"] = [("s", "M -9 -4 L 8 -4 C 14 0 23 4 28 10 C 30 14 29 18 26 18 L -10 18 C -12 12 -11 2 -9 -4 Z", BOOT_HIDE, "h"),
-                                   ("s", SOLE, INK, "h")]
-PARTS["humanoid/upper_homespun"] = [("s", "M -11 -2 C -13 18 -12 36 -10 50 L 10 50 C 12 36 13 18 11 -2 C 4 -6 -4 -6 -11 -2 Z", SHIRT, "v")]
-PARTS["humanoid/fore_homespun"] = [("s", "M -7 0 C -7 16 -7 30 -8 46 L 8 46 C 7 30 7 16 7 0 Z", SKIN, "v"),
-                                   ("s", "M -10 -2 C -10 4 -9 8 -9 12 L 9 12 C 9 8 10 4 10 -2 Z", SHIRT, "h")]
-PARTS["humanoid/hand_homespun"] = PARTS["humanoid/hand_leather"]
+PARTS["humanoid/boot_homespun"] = [("s", "M -9 -4 L 8 -4 C 14 0 23 4 28 10 C 30 14 29 18 26 18 L -10 18 C -12 12 -11 2 -9 -4 Z",
+                                    BOOT_HIDE, "h"), ("s", SOLE, INK, "h"), ("l", "M -6 0 C 0 2 6 2 10 0", BOOT_HIDE, 1.0)]
+PARTS["humanoid/upper_homespun"] = [("s", "M -11 -2 C -13 18 -12 36 -10 50 L 10 50 C 12 36 13 18 11 -2 C 4 -6 -4 -6 -11 -2 Z",
+                                     SHIRT, "v"), ("l", "M -2 8 C 0 22 0 34 -2 44", SHIRT, 1.0)]
+PARTS["humanoid/fore_homespun"] = [("sp", "M -7 0 C -7 16 -7 30 -8 46 L 8 46 C 7 30 7 16 7 0 Z", SKIN, "v"),
+                                   ("s", "M -10 -2 C -10 4 -9 8 -9 12 L 9 12 C 9 8 10 4 10 -2 Z", SHIRT, "h"),
+                                   ("l", "M -9 6 L 9 6", SHIRT, 0.9)]
+PARTS["humanoid/hand_homespun"] = [("sp", HAND, SKIN, "v"), ("l", "M -4 7 L 8 7 M -4 11 L 7 12", SKIN, 0.9)]
 
-# Adventurer's cloak: homespun underneath, a long pocketed travelling cloak (trim colour) and a hood mantle on top
+# ---------------------------------------------------------------- the adventurer's cloak (homespun underneath)
 CLOAK = TRIM.mix("#000000", 0.25)
 CLOAK_DARK = TRIM.mix("#000000", 0.5)
 for _j in ["torso", "tabard", "thigh", "shin", "boot", "upper", "fore", "hand"]:
     PARTS["humanoid/%s_cloak" % _j] = PARTS["humanoid/%s_homespun" % _j]
+CLOAK_PATH = ("M 8 -6 C -6 40 -30 110 -50 196 C -40 206 -16 210 6 208 C 16 206 24 202 30 198 C 30 140 28 60 26 2 "
+              "C 22 -8 12 -10 8 -6 Z")
 PARTS["humanoid/cape_cloak"] = [
-    ("s", "M 8 -6 C -6 40 -30 110 -50 196 C -40 206 -16 210 6 208 C 16 206 24 202 30 198 C 30 140 28 60 26 2 "
-          "C 22 -8 12 -10 8 -6 Z", CLOAK_DARK, "v"),
-    ("l", "M 6 26 C -6 80 -20 140 -34 200", CLOAK_DARK, 1.5),
-    ("l", "M 18 30 C 16 90 14 150 12 204", CLOAK_DARK, 1.3),
+    ("s", CLOAK_PATH, CLOAK_DARK, "v"),
+    ("l", "M 6 26 C -6 80 -20 140 -34 200", CLOAK_DARK, 1.4),
+    ("l", "M 18 30 C 16 90 14 150 12 204", CLOAK_DARK, 1.2),
     ("s", "M -30 120 L -12 122 L -14 144 L -32 142 Z", CLOAK, "h"),
-    ("l", "M -30 125 L -12 127", ROPE, 1.1),
+    ("st", "M -30 125 L -12 127", ROPE, 1.1),
     ("s", "M -8 150 L 8 151 L 7 170 L -9 169 Z", CLOAK, "h"),
-    # the hood, down on the back of the neck
     ("s", "M 2 -2 C -6 -14 -4 -30 8 -34 C 18 -36 26 -26 24 -12 C 22 -2 14 4 2 -2 Z", CLOAK, "v"),
 ]
+PARTS["humanoid/cape_cloak_t2"] = [
+    ("s", CLOAK_PATH, CLOAK_DARK, "v"),
+    ("l", "M 6 26 C -6 80 -20 140 -34 200", CLOAK_DARK, 1.4),
+    ("l", "M 18 30 C 16 90 14 150 12 204", CLOAK_DARK, 1.2),
+    ("l", "M -50 196 C -40 206 -16 210 6 208 C 16 206 24 202 30 198", GOLD, 3.2),
+    ("lc", "M -48 194 C -38 203 -16 207 6 205 C 16 203 24 199 29 195", TRIM, 0.9),
+    ("pat", CLOAK_PATH, "cross", GOLD, 22, 2.6),
+    ("s", "M 2 -2 C -6 -14 -4 -30 8 -34 C 18 -36 26 -26 24 -12 C 22 -2 14 4 2 -2 Z", CLOAK, "v"),
+    ("st", "M 4 -4 C -3 -14 -2 -28 8 -31 C 17 -33 23 -25 21 -12", GOLD, 1.1),
+]
 PARTS["humanoid/pauldron_cloak"] = [
-    ("s", "M -20 -4 C -22 -18 -8 -26 6 -24 C 20 -22 26 -12 24 2 C 20 12 8 16 -4 14 C -14 12 -20 6 -20 -4 Z", CLOAK, "v"),
-    ("l", "M -14 6 C -4 10 10 10 20 2", CLOAK_DARK, 1.4),
-    ("e", 14, 8, 3.5, 3.5, ROPE),
+    ("s", "M -17 0 C -18 -10 -8 -16 4 -16 C 16 -16 22 -10 21 0 C 19 8 10 11 0 10 C -9 9 -16 6 -17 0 Z", CLOAK, "v"),
+    ("l", "M -12 4 C -4 8 8 8 18 2", CLOAK_DARK, 1.2),
+    ("e", 13, 6, 3.2, 3.2, ROPE),
+]
+PARTS["humanoid/pauldron_cloak_t2"] = [
+    ("s", "M -17 0 C -18 -10 -8 -16 4 -16 C 16 -16 22 -10 21 0 C 19 8 10 11 0 10 C -9 9 -16 6 -17 0 Z", CLOAK, "v"),
+    ("st", "M -14 3 C -6 9 8 9 18 2", GOLD, 1.1),
+    ("e", 13, 6, 4, 4, GOLD, "metal"), ("e", 13, 6, 1.6, 1.6, TRIM),
 ]
 
-# Head, hair and headgear
-PARTS["humanoid/head"] = [
-    ("s", "M -8 6 L 8 6 L 9 -14 L -7 -14 Z", SKIN, "v"),
-    ("s", "M -16 -36 C -18 -54 -6 -64 6 -62 C 18 -60 24 -50 23 -42 L 28 -36 C 29 -34 27 -32 24 -32 L 23 -27 C 22 -20 18 -15 10 -13 "
-          "C 0 -11 -12 -15 -16 -24 C -18 -28 -17 -32 -16 -36 Z", SKIN, "v"),
-    ("s", "M -4 -40 C -9 -42 -11 -35 -8 -31 C -6 -28 -3 -29 -2 -33 Z", SKIN, "v"),
-    ("dot", 15, -41, 2.4, 1.8, INK),
-    ("l", "M 15 -24 C 18 -23 20 -24 22 -25", SKIN, 1.4),
+# ---------------------------------------------------------------- leather: gambeson (t0), studded jerkin (t1), long coat (t2)
+GAMB_SKIRT = Panel(-18, 20, -22, 25, 0, 40, 3)
+PARTS["humanoid/torso_leather"] = [
+    ("s", TORSO_SLIM, LEATHER_BODY, "v"), ("ql", TORSO_SLIM, 6.5, "v", 0.45),
+    ("ql", TORSO_SLIM, 16, "h", 0.3),
+    ("s", "M -14 -104 C -6 -110 8 -110 16 -104 L 18 -94 C 6 -98 -6 -98 -16 -94 Z", LEATHER_BODY.mix("#000000", 0.15), "h"),
+    ("s", BELT, LEATHER, "h"), ("s", BUCKLE, BRASS, "h", "metal"),
 ]
+PARTS["humanoid/tabard_leather"] = [("s", GAMB_SKIRT.path(), LEATHER_BODY, "v"), ("ql", GAMB_SKIRT.path(), 6.5, "v", 0.45),
+                                    ("l", GAMB_SKIRT.line(30), LEATHER_BODY, 0.9)]
+PARTS["humanoid/upper_leather"] = [("s", "M -10 -2 C -11 18 -10 36 -9 50 L 9 50 C 10 36 11 18 10 -2 C 4 -6 -4 -6 -10 -2 Z",
+                                    LEATHER_BODY, "v"),
+                                   ("ql", "M -10 -2 C -11 18 -10 36 -9 50 L 9 50 C 10 36 11 18 10 -2 C 4 -6 -4 -6 -10 -2 Z", 6, "h", 0.45)]
+PARTS["humanoid/fore_leather"] = [("sp", "M -7 0 C -7 16 -7 30 -8 46 L 8 46 C 7 30 7 16 7 0 Z", SKIN, "v"),
+                                  ("s", "M -9 -2 L 9 -2 L 9 34 L -9 34 Z", LEATHER_BODY, "v"),
+                                  ("ql", "M -9 -2 L 9 -2 L 9 34 L -9 34 Z", 6, "h", 0.45),
+                                  ("s", "M -10 30 L 10 30 L 10 37 L -10 37 Z", LEATHER, "h")]
+PARTS["humanoid/hand_leather"] = [("sp", HAND, SKIN, "v"), ("l", "M -4 7 L 8 7 M -4 11 L 7 12", SKIN, 0.9)]
+PARTS["humanoid/thigh_leather"] = [("s", THIGH, TROUSERS, "v"), ("l", "M 6 4 C 8 24 7 44 5 60", TROUSERS, 1.0)]
+TALL_BOOT = "M -10 8 C -10 26 -8 44 -7 60 L 7 60 C 8 44 11 26 10 8 Z"
+PARTS["humanoid/shin_leather"] = [("s", SHIN, TROUSERS, "v"), ("s", TALL_BOOT, LEATHER, "v"),
+                                  ("s", "M -12 4 L 12 4 L 12 13 L -12 13 Z", LEATHER.mix("#ffffff", 0.12), "h")]
+PARTS["humanoid/boot_leather"] = [("s", "M -9 -4 L 8 -4 C 14 0 24 4 30 10 C 32 14 31 18 28 18 L -10 18 C -12 12 -11 2 -9 -4 Z",
+                                   LEATHER, "h"), ("s", SOLE, INK, "h")]
+PARTS["humanoid/pauldron_leather"] = [
+    ("s", "M -13 -4 C -13 -15 -2 -19 8 -17 C 17 -15 19 -6 17 4 C 10 9 -6 9 -13 4 Z", LEATHER_BODY, "v"),
+    ("ql", "M -13 -4 C -13 -15 -2 -19 8 -17 C 17 -15 19 -6 17 4 C 10 9 -6 9 -13 4 Z", 5, "v", 0.45),
+]
+
+JERKIN_TABS = [quad(-18, -6, -20, -7, 0, 44, 2), quad(-5, 7, -6, 8, 0, 46, 2), quad(8, 20, 9, 24, 0, 44, 2)]
+PARTS["humanoid/torso_leather_t1"] = [
+    ("s", TORSO_SLIM, LEATHER_BODY, "v"),
+    ("s", "M -20 -98 C -27 -84 -27 -56 -23 -34 C -21 -20 -19 -8 -18 0 L -10 0 C -12 -30 -12 -70 -8 -100 C -12 -100 -16 -100 -20 -98 Z",
+     LEATHER_BODY.mix("#000000", 0.25), "v"),
+    ("l", "M 24 -94 L 28 -40", LEATHER_BODY, 1.1),
+    ("l", "M 22 -90 L 29 -84 M 29 -90 L 23 -82 M 23 -78 L 30 -72 M 30 -78 L 24 -70 M 24 -66 L 31 -60 M 31 -66 L 25 -58", ROPE, 1.0),
+    ("s", "M -18 -94 L 26 -40 L 24 -32 L -20 -86 Z", LEATHER, "v"),
+] + studs([(-12, -84), (-4, -74), (4, -64), (12, -54), (20, -44)], 1.4) + [
+    ("s", BELT, LEATHER, "h"), ("s", BUCKLE, BRASS, "h", "metal"),
+    ("s", "M -14 -104 C -6 -110 8 -110 16 -104 L 18 -95 C 6 -99 -6 -99 -16 -95 Z", LEATHER_BODY.mix("#000000", 0.3), "h"),
+]
+PARTS["humanoid/tabard_leather_t1"] = (
+    [("s", t, LEATHER_BODY, "v") for t in JERKIN_TABS]
+    + studs([(-12, 36), (1, 38), (15, 36)], 1.3)
+    + [("s", POUCH, LEATHER, "v"), ("l", "M 22 0 L 32 0", LEATHER, 1.0)]
+)
+PARTS["humanoid/upper_leather_t1"] = [("s", "M -9 -2 C -10 18 -9 36 -8 50 L 8 50 C 9 36 10 18 9 -2 C 4 -6 -4 -6 -9 -2 Z",
+                                       LEATHER_BODY, "v"), ("l", "M 2 4 C 3 20 3 34 2 46", LEATHER_BODY, 0.9)]
+BRACER = "M -9 12 L 9 12 L 10 40 L -10 40 Z"
+PARTS["humanoid/fore_leather_t1"] = [("sp", "M -7 0 C -7 16 -7 30 -8 46 L 8 46 C 7 30 7 16 7 0 Z", SKIN, "v"),
+                                     ("s", BRACER, LEATHER, "v"),
+                                     ("l", "M -6 16 L 6 22 M 6 16 L -6 22 M -6 26 L 6 32 M 6 26 L -6 32", ROPE, 0.9)]
+PARTS["humanoid/hand_leather_t1"] = [("s", HAND, LEATHER, "v"), ("l", "M -4 7 L 8 7 M -4 11 L 7 12", LEATHER, 0.9)]
+PARTS["humanoid/shin_leather_t1"] = [("s", SHIN, TROUSERS, "v"), ("s", TALL_BOOT, LEATHER, "v"),
+                                     ("s", "M -13 0 C -6 -3 6 -3 13 0 L 12 14 C 6 11 -6 11 -12 14 Z", LEATHER.mix("#ffffff", 0.15), "h")]
+PARTS["humanoid/pauldron_leather_t1"] = [
+    ("s", "M -14 2 C -14 -10 -4 -16 8 -14 C 18 -12 20 -4 18 6 C 10 11 -6 11 -14 6 Z", LEATHER, "v"),
+    ("s", "M -16 -6 C -16 -18 -4 -22 8 -20 C 18 -18 20 -10 18 -2 C 10 3 -8 3 -16 -2 Z", LEATHER_BODY, "v"),
+] + studs([(-8, -8), (2, -10), (12, -8)], 1.3)
+
+COAT_SKIRT = Panel(-19, 21, -27, 31, 0, 66, 4)
+PARTS["humanoid/torso_leather_t2"] = [
+    ("s", TORSO_SLIM, LEATHER_BODY, "v"),
+    ("l", "M 20 -98 C 25 -80 27 -50 22 0", LEATHER_BODY, 1.2),
+    ("st", "M 18 -98 C 23 -80 25 -50 20 0", GOLD, 1.1),
+] + [("e", 25 - abs(y + 50) * 0.02, y, 1.8, 1.8, GOLD, "metal") for y in (-86, -72, -58, -44, -30)] + [
+    ("s", "M -18 -94 L 26 -40 L 24 -32 L -20 -86 Z", LEATHER, "v"),
+    ("s", BELT, LEATHER, "h"), ("s", BUCKLE, GOLD, "h", "metal"),
+    ("s", "M -16 -106 C -6 -114 10 -114 18 -106 L 20 -94 C 6 -99 -6 -99 -18 -94 Z", LEATHER_BODY.mix("#000000", 0.3), "h"),
+    ("st", "M -15 -97 C -6 -101 6 -101 19 -97", GOLD, 1.0),
+]
+PARTS["humanoid/tabard_leather_t2"] = [
+    ("s", COAT_SKIRT.path(), LEATHER_BODY, "v"),
+    ("l", "M 10 0 C 12 20 14 44 15 69", LEATHER_BODY, 1.3),
+    ("st", COAT_SKIRT.line(62), GOLD, 1.1),
+    ("st", "M 8 2 C 10 22 12 44 13 66", GOLD, 1.0),
+    ("s", POUCH, LEATHER, "v"), ("e", 27, 3, 1.6, 1.6, GOLD, "metal"),
+]
+PARTS["humanoid/upper_leather_t2"] = PARTS["humanoid/upper_leather_t1"]
+PARTS["humanoid/fore_leather_t2"] = [("sp", "M -7 0 C -7 16 -7 30 -8 46 L 8 46 C 7 30 7 16 7 0 Z", SKIN, "v"),
+                                     ("s", BRACER, LEATHER_BODY, "v"),
+                                     ("st", "M -9 15 L 9 15 M -10 37 L 10 37", GOLD, 1.0)] + studs([(0, 26)], 1.6)
+PARTS["humanoid/pauldron_leather_t2"] = [
+    ("s", "M -14 2 C -14 -10 -4 -16 8 -14 C 18 -12 20 -4 18 6 C 10 11 -6 11 -14 6 Z", LEATHER, "v"),
+    ("s", "M -16 -6 C -16 -18 -4 -22 8 -20 C 18 -18 20 -10 18 -2 C 10 3 -8 3 -16 -2 Z", LEATHER_BODY, "v"),
+    ("st", "M -14 -4 C -6 0 10 0 17 -4", GOLD, 1.0),
+] + studs([(2, -11)], 1.8)
+
+# ---------------------------------------------------------------- cloth: wool robe (t0), bordered (t1), star-strewn with a mantle (t2)
+ROBE_SKIRT = Panel(-20, 21, -32, 35, 0, 128, 4)
+SLEEVE_UP = "M -11 -2 C -13 18 -13 36 -12 50 L 12 50 C 13 36 13 18 11 -2 C 4 -6 -4 -6 -11 -2 Z"
+SLEEVE_BELL = Panel(-10, 10, -18, 18, 0, 44, 4)
+SLEEVE_MOUTH = "M -16 40 C -8 36 8 36 16 40 C 8 46 -8 46 -16 40 Z"
+
+
+def robe(tier):
+    t = {}
+    t["torso"] = [("s", TORSO_ROBE, ROBE, "v"), ("l", "M -4 -90 C -6 -70 -5 -50 -3 -26", ROBE, 1.0)]
+    t["tabard"] = [("s", ROBE_SKIRT.path(), ROBE, "v"),
+                   ("l", "M 6 8 C 8 50 10 90 12 126", ROBE, 1.2), ("l", "M -10 10 C -12 50 -16 90 -18 126", ROBE, 1.2)]
+    t["upper"] = [("s", SLEEVE_UP, ROBE, "v")]
+    t["fore"] = [("sp", "M -6 0 L 6 0 L 6 44 L -6 44 Z", SKIN, "v"), ("s", SLEEVE_BELL.path(), ROBE, "v"),
+                 ("f", SLEEVE_MOUTH, LINING, 0.85)]
+    t["pauldron"] = [("s", "M -16 -6 C -16 -18 -4 -22 8 -20 C 18 -18 22 -10 20 2 L 14 10 L -12 8 C -16 4 -17 0 -16 -6 Z", ROBE, "v")]
+    t["hand"] = PARTS["humanoid/hand_homespun"]
+    if tier == 0:
+        t["torso"] += [("s", "M -20 -10 C -4 -7 10 -7 21 -11 L 21 -5 C 10 -1 -4 -1 -20 -4 Z", ROPE, "h"),
+                       ("ql", "M -20 -10 C -4 -7 10 -7 21 -11 L 21 -5 C 10 -1 -4 -1 -20 -4 Z", 2.4, "d", 0.6),
+                       ("l", "M 17 -6 C 19 4 18 14 16 22", ROPE, 1.5),
+                       ("s", COLLAR, ROBE.mix("#000000", 0.2), "h")]
+        return t
+    border = TRIM if tier == 1 else GOLD
+    if tier == 2:
+        for k in ("torso", "tabard", "upper"):
+            t[k].append(("pat", {"torso": TORSO_ROBE, "tabard": ROBE_SKIRT.path(), "upper": SLEEVE_UP}[k], "star", GOLD, 13, 2.4))
+        t["fore"].insert(2, ("pat", SLEEVE_BELL.path(), "star", GOLD, 13, 2.4))
+    t["torso"] += [("s", "M 12 -98 L 18 -98 L 20 0 L 14 0 Z", border, "v", "metal" if tier == 2 else "cloth"),
+                   ("s", "M -20 -10 C -4 -7 10 -7 21 -11 L 21 -2 C 10 2 -4 2 -20 -1 Z", LEATHER, "h"),
+                   ("s", "M 4 -10 L 11 -10 L 11 0 L 4 0 Z", GOLD, "h", "metal"),
+                   ("s", COLLAR, border, "h", "metal" if tier == 2 else "cloth")]
+    if tier == 1:
+        t["torso"].append(("st", "M 15 -96 L 17 -2", GOLD, 0.9))
+        t["tabard"] += [("s", ROBE_SKIRT.band(118, 128), TRIM, "h"), ("st", ROBE_SKIRT.line(123), GOLD, 1.0),
+                        ("s", "M 12 0 L 18 0 C 22 40 26 90 28 128 L 21 128 C 19 90 16 40 12 0 Z", TRIM, "v")]
+        t["fore"] += [("s", SLEEVE_BELL.band(34, 42), TRIM, "h")]
+    else:
+        t["tabard"] += embroidered(ROBE_SKIRT, 114, 128, GOLD, TRIM)
+        t["tabard"] += [("s", "M 12 0 L 18 0 C 22 40 26 90 28 128 L 21 128 C 19 90 16 40 12 0 Z", GOLD, "v", "metal"),
+                        ("s", "M 24 4 C 30 4 32 14 28 20 C 24 18 22 10 24 4 Z", LEATHER, "v")]
+        t["fore"] += embroidered(SLEEVE_BELL, 32, 42, GOLD, TRIM)
+        t["pauldron"] = [
+            ("s", "M -16 -6 C -16 -18 -4 -22 8 -20 C 18 -18 22 -10 20 2 L 14 10 L -12 8 C -16 4 -17 0 -16 -6 Z", ROBE, "v"),
+            ("pat", "M -16 -6 C -16 -18 -4 -22 8 -20 C 18 -18 22 -10 20 2 L 14 10 L -12 8 C -16 4 -17 0 -16 -6 Z", "star", GOLD, 13, 2.4),
+            ("l", "M -13 7 L 14 9", GOLD, 2.2),
+        ]
+        t["cape"] = [
+            ("s", CLOAK_PATH, ROBE.mix("#000000", 0.35), "v"),
+            ("l", "M 6 26 C -6 80 -20 140 -34 200", ROBE.mix("#000000", 0.35), 1.4),
+            ("l", "M -50 196 C -40 206 -16 210 6 208 C 16 206 24 202 30 198", GOLD, 3.4),
+        ]
+    return t
+
+
+for _tier in range(3):
+    for _j, _shapes in robe(_tier).items():
+        PARTS["humanoid/%s_cloth%s" % (_j, "_t%d" % _tier if _tier else "")] = _shapes
+PARTS["humanoid/thigh_cloth"] = [("s", THIGH, TROUSERS, "v")]
+PARTS["humanoid/shin_cloth"] = [("s", SHIN, TROUSERS, "v")]
+PARTS["humanoid/boot_cloth"] = [("s", "M -8 -2 L 8 -2 C 14 2 22 6 26 11 C 27 15 25 18 22 18 L -9 18 C -11 12 -10 4 -8 -2 Z",
+                                 LEATHER, "h")]
+
+# ---------------------------------------------------------------- plate: mail hauberk (t0), mail, plate and surcoat (t1, t2)
+MAIL_SKIRT = Panel(-18, 20, -22, 26, 0, 42, 2)
+SURCOAT_TOP = ("M -18 -98 C -22 -80 -22 -50 -20 -30 C -19 -18 -18 -8 -17 0 L 18 0 C 21 -10 25 -22 28 -38 "
+               "C 31 -58 30 -82 24 -98 C 14 -96 6 -92 2 -86 C -4 -94 -10 -98 -18 -98 Z")
+SURCOAT_SKIRT = Panel(-18, 20, -25, 29, 0, 58, 4)
+CROSS = xform(MOTIFS["cross"], 10.5, 12.5, -5, -63)
+CROSS_EDGE = xform(MOTIFS["cross"], 12.5, 14.5, -5, -63)
+
+
+def plate(tier):
+    t = {}
+    mail_torso = [("s", TORSO, PLATE, "v"), ("mail", TORSO)]
+    t["upper"] = [("s", UPPER, PLATE, "v"), ("mail", UPPER)]
+    if tier == 0:
+        t["torso"] = mail_torso + [("s", BELT, LEATHER, "h"), ("s", BUCKLE, BRASS, "h", "metal"),
+                                   ("s", COLLAR, PLATE, "h"), ("mail", COLLAR)]
+        t["tabard"] = [("s", MAIL_SKIRT.path(), PLATE, "v"), ("mail", MAIL_SKIRT.path()), ("l", "M 6 10 L 7 44", PLATE, 1.2)]
+        t["fore"] = [("s", "M -8 0 C -8 16 -8 28 -9 36 L 9 36 C 8 28 8 16 8 0 Z", PLATE, "v"),
+                     ("mail", "M -8 0 C -8 16 -8 28 -9 36 L 9 36 C 8 28 8 16 8 0 Z"),
+                     ("s", "M -11 32 L 11 32 L 12 46 L -12 46 Z", LEATHER, "v")]
+        t["hand"] = [("s", HAND, LEATHER, "v"), ("l", "M -4 7 L 8 7 M -4 11 L 7 12", LEATHER, 0.9)]
+        t["thigh"] = [("s", THIGH, TROUSERS, "v"), ("ql", THIGH, 6, "v", 0.35)]
+        t["shin"] = [("s", SHIN, TROUSERS, "v"), ("s", TALL_BOOT, LEATHER, "v"),
+                     ("s", "M -12 4 L 12 4 L 12 12 L -12 12 Z", LEATHER.mix("#ffffff", 0.12), "h")]
+        t["boot"] = [("s", BOOT, LEATHER, "h"), ("s", SOLE, INK, "h")]
+        t["pauldron"] = [("s", "M -13 -2 C -13 -14 -2 -18 8 -16 C 17 -14 19 -6 17 4 C 10 9 -6 9 -13 4 Z", PLATE, "v"),
+                         ("mail", "M -13 -2 C -13 -14 -2 -18 8 -16 C 17 -14 19 -6 17 4 C 10 9 -6 9 -13 4 Z")]
+        return t
+    t["torso"] = mail_torso + [("s", SURCOAT_TOP, SURCOAT, "v")]
+    if tier == 2:
+        t["torso"] += [("s", CROSS_EDGE, GOLD, "v", "metal")]
+    t["torso"] += [("s", CROSS, TRIM, "v"),
+                   ("s", BELT, LEATHER, "h"), ("s", BUCKLE, GOLD if tier == 2 else BRASS, "h", "metal"),
+                   ("s", COLLAR, PLATE, "h"), ("mail", COLLAR)]
+    if tier == 2:
+        t["torso"] += studs([(-14, -2), (-6, -1), (2, -1), (17, -3)], 1.3)
+        t["torso"] += [("l", "M -17 -96 C -10 -96 -4 -92 2 -84 C 8 -92 16 -96 24 -97", GOLD, 2.4)]
+    t["tabard"] = [("s", SURCOAT_SKIRT.path(), SURCOAT, "v"), ("l", "M 6 4 C 7 20 8 40 9 61", SURCOAT, 1.2),
+                   ("l", "M -8 8 C -10 24 -12 40 -13 58", SURCOAT, 0.9)]
+    if tier == 2:
+        t["tabard"] += embroidered(SURCOAT_SKIRT, 48, 58, GOLD, TRIM)
+    else:
+        t["tabard"] += [("s", SURCOAT_SKIRT.band(52, 58), TRIM, "h")]
+    t["upper"] += [("e", 0, 50, 10, 8, PLATE, "metal")]
+    t["fore"] = [("s", FORE, PLATE, "v", "metal")]
+    if tier == 2:
+        t["fore"] += [("s", "M -11 38 L 11 38 L 12 46 L -12 46 Z", GOLD, "h", "metal")]
+    t["hand"] = [("s", FIST, PLATE, "v", "metal"), ("l", "M -5 7 L 9 7", PLATE, 1.1), ("l", "M -5 12 L 9 12", PLATE, 1.1)]
+    t["thigh"] = [("s", THIGH, PLATE, "v"), ("mail", THIGH),
+                  ("s", "M -12 4 C -12 22 -10 40 -9 52 L 10 52 C 11 38 12 22 12 4 C 6 1 -6 1 -12 4 Z", PLATE, "v", "metal")]
+    t["shin"] = [("s", SHIN, PLATE, "v", "metal"), ("s", KNEE, PLATE, "v", "metal"),
+                 ("l", "M -9 -2 C -4 2 4 2 10 -2", PLATE, 1.3)]
+    if tier == 2:
+        t["shin"] += [("e", 1, -1, 2.4, 2.4, GOLD, "metal")]
+    t["boot"] = [("s", BOOT, PLATE, "h", "metal"), ("l", "M 6 -2 L 10 16 M 14 2 L 17 16 M 21 5 L 23 16", PLATE, 1.0),
+                 ("s", SOLE, LEATHER, "h")]
+    t["pauldron"] = [
+        ("s", "M -12 7 L 10 9 C 13 11 14 14 12 18 L -10 16 C -12 13 -13 10 -12 7 Z", PLATE, "h", "metal"),
+        ("s", "M -15 -4 C -15 -16 -4 -21 7 -19 C 17 -17 21 -9 19 2 C 17 8 12 10 7 10 L -11 9 C -14 6 -15 2 -15 -4 Z",
+         PLATE, "v", "metal"),
+    ]
+    if tier == 2:
+        t["pauldron"] += [("l", "M -13 8 C -4 10 4 11 10 11", GOLD, 2.0),
+                          ("l", "M -13 -6 C -12 -15 -3 -19 6 -18", GOLD, 1.8)]
+        t["cape"] = [
+            ("s", "M 4 0 C -4 30 -22 84 -44 150 C -34 160 -12 164 8 160 C 14 120 18 60 20 4 C 16 0 8 -2 4 0 Z", CAPE, "v"),
+            ("l", "M 2 22 C -6 60 -16 110 -28 152", CAPE, 1.4),
+            ("l", "M 12 30 C 10 70 8 110 4 156", CAPE, 1.1),
+            ("l", "M -44 150 C -34 160 -12 164 8 160", GOLD, 3.4),
+            ("s", "M -2 -6 C -2 -12 8 -12 8 -6 C 8 0 -2 0 -2 -6 Z", GOLD, "v", "metal"),
+        ]
+    return t
+
+
+for _tier in range(3):
+    for _j, _shapes in plate(_tier).items():
+        PARTS["humanoid/%s_plate%s" % (_j, "_t%d" % _tier if _tier else "")] = _shapes
+
+# ---------------------------------------------------------------- heads: profile faces in ink
+HEAD_K = 0.88    # heads drawn a little smaller than before, for longer, more heroic figures
+EYE_WHITE = fixed("#f3ead6")
+
+
+def face(f=False):
+    nose = ("L 26 -36 C 27 -34 26 -32.5 24 -32.5 L 23.5 -29" if f else
+            "L 27.5 -34.5 C 28.5 -32.5 27 -31 25 -31 L 24 -28")
+    jaw = ("C 23.5 -26 23.5 -23.5 22.5 -22 C 22 -19 19 -16 14 -15.5 C 7 -15 1 -17 -3 -19"
+           if f else "C 24.5 -26 24 -24.5 23 -23.5 C 24 -21 23 -18.5 21 -17.5 C 20 -14.5 17 -13 12 -13 C 6 -13 1 -15 -3 -18")
+    skull = ("M -12 -20 C -19 -30 -20 -48 -12 -58 C -4 -66 12 -66 19 -57 C 22 -52 23 -47 23 -43 " + nose + " " + jaw +
+             " C -6 -18 -9 -18 -12 -20 Z")
+    out = [
+        ("sp", "M -7 6 L 8 6 L 9 -16 L -6 -16 Z", SKIN, "v"),
+        ("sp", skull, SKIN, "v"),
+        ("sp", "M -3 -41 C -8 -43 -10 -36 -7 -31 C -5 -28 -2 -29 -1 -33 Z", SKIN, "v"),
+        ("l", "M -4 -38 C -6 -37 -6 -34 -4 -33", SKIN, 0.9),
+        ("f", "M 11.5 -41.2 C 13.5 -43.6 17 -43.6 19 -41.6 C 17 -39.6 13.5 -39.4 11.5 -41.2 Z", EYE_WHITE),
+        ("f", ellipse(16.6, -41.4, 1.5, 1.7), INK),
+        ("l", "M 11 -41.6 C 13 -44.6 17 -44.8 19.6 -42", INK, 1.2),
+        ("l", "M 11 -47 C 14 -48.6 18 -48.6 21.5 -46.8" if not f else "M 12 -47.5 C 15 -49 18 -48.8 21 -47.2", INK, 1.5 if not f else 1.0),
+        ("l", "M 22.5 -32.8 C 23.6 -31.8 24.6 -32 25 -32.8" if not f else "M 22 -33.6 C 23 -33 24 -33 24.5 -33.6", INK, 0.9),
+        ("l", "M 6 -22 C 10 -19 14 -17.5 17 -17" if not f else "M 8 -21 C 11 -19 14 -18 16 -18", INK, 0.7),
+    ]
+    if f:
+        out += [("l", "M 19.5 -42 L 21 -43.4 M 18.6 -43 L 19.6 -44.8", INK, 0.8),
+                ("lc", "M 19 -26.6 C 20.5 -27.6 22 -27.4 23.2 -26.8 M 19.4 -25.8 C 21 -24.6 22.4 -24.8 23 -25.6", LIPS, 1.5),
+                ("l", "M 18.8 -26.2 L 23.2 -26.2", INK, 0.7)]
+    else:
+        out += [("l", "M 18.5 -25.5 C 20.5 -25 22.2 -25.4 23.6 -26", INK, 1.1)]
+    return out
+
+
+LIPS = SKIN.mix("#b0464a", 0.35)
+PARTS["humanoid/head"] = face()
+PARTS["humanoid/head_f"] = face(True)
+
+# Hair: a front part (over the head) and, for longer hair, a back part (behind the body). Ink strands follow the hair.
+CAP_PATH = ("M -18 -38 C -21 -56 -8 -67 6 -65 C 17 -63 24 -56 23 -48 C 16 -52 6 -53 -1 -50 C -6 -47 -8 -42 -10 -36 "
+            "L -14 -30 C -17 -32 -18 -35 -18 -38 Z")
+CAP = ("s", CAP_PATH, HAIR, "v")
+STRANDS = ("l", "M -12 -40 C -12 -52 -4 -60 8 -61 M -8 -36 C -8 -46 -2 -54 10 -56 M 0 -52 C 8 -56 14 -56 20 -52", HAIR, 0.9)
+FRINGE = ("l", "M 10 -46 C 14 -48 18 -48 22 -46", HAIR, 2.0)
+
+
+def curls(spec):
+    out = []
+    for x, y, r in spec:
+        out.append(("e", x, y, r, r, HAIR))
+    for x, y, r in spec:
+        out.append(("l", "M %g %g C %g %g %g %g %g %g" % (x - r * 0.5, y + r * 0.2, x - r * 0.4, y - r * 0.6, x + r * 0.5, y - r * 0.5,
+                                                         x + r * 0.3, y + r * 0.1), HAIR, 1.0))
+    return out
+
+
 PARTS["humanoid/hair_short"] = [
     ("s", "M -18 -38 C -22 -56 -8 -68 6 -66 C 18 -64 25 -56 24 -46 C 18 -52 8 -54 0 -50 C -4 -46 -6 -40 -8 -34 L -14 -26 "
-          "C -18 -30 -19 -34 -18 -38 Z", HAIR, "v"),
-    ("l", "M 10 -46 C 14 -48 18 -48 22 -46", HAIR, 2.4),
+          "C -18 -30 -19 -34 -18 -38 Z", HAIR, "v"), STRANDS, FRINGE,
 ]
-PARTS["humanoid/hair_bald"] = [("s", "M -16 -38 C -19 -32 -17 -26 -12 -24 L -9 -34 Z", HAIR, "v"),
-                               ("l", "M 10 -46 C 14 -48 18 -48 22 -46", HAIR, 2.4)]
-# A softer face: rounder chin, smaller nose, lashes and a touch of colour on the lips
-LIPS = SKIN.mix("#b0464a", 0.35)
-PARTS["humanoid/head_f"] = [
-    ("s", "M -7 6 L 7 6 L 8 -14 L -6 -14 Z", SKIN, "v"),
-    ("s", "M -16 -36 C -18 -54 -6 -64 6 -62 C 18 -60 24 -50 23 -42 L 26 -37 C 27 -35 26 -33 24 -33 L 23 -28 "
-          "C 22 -21 17 -16 10 -15 C 2 -14 -10 -16 -15 -24 C -17 -28 -17 -32 -16 -36 Z", SKIN, "v"),
-    ("s", "M -4 -40 C -9 -42 -11 -35 -8 -31 C -6 -28 -3 -29 -2 -33 Z", SKIN, "v"),
-    ("dot", 15, -41, 2.4, 1.8, INK),
-    ("l", "M 12 -44 C 14 -45.5 17 -45.5 19 -43", INK, 1.1),
-    ("l", "M 16 -24 C 18 -23 20 -24 22 -25.5", LIPS, 1.8),
-]
-
-# Hairstyles: a front part (over the head) and, for longer hair, a back part (behind the body)
-CAP = ("s", "M -18 -38 C -21 -56 -8 -67 6 -65 C 17 -63 24 -56 23 -48 C 16 -52 6 -53 -1 -50 C -6 -47 -8 -42 -10 -36 "
-            "L -14 -30 C -17 -32 -18 -35 -18 -38 Z", HAIR, "v")
-FRINGE = ("l", "M 10 -46 C 14 -48 18 -48 22 -46", HAIR, 2.4)
+PARTS["humanoid/hair_bald"] = [("s", "M -16 -38 C -19 -32 -17 -26 -12 -24 L -9 -34 Z", HAIR, "v"), FRINGE]
 PARTS["humanoid/hair_cropped"] = [
     ("s", "M -17 -40 C -19 -55 -8 -65 6 -63 C 16 -61 22 -55 22 -49 C 14 -52 4 -52 -2 -49 C -6 -46 -8 -42 -10 -38 "
           "L -14 -33 C -16 -35 -17 -37 -17 -40 Z", HAIR, "v"),
+    ("l", "M -12 -44 C -10 -54 -2 -59 8 -59", HAIR, 0.8),
 ]
 PARTS["humanoid/hair_long"] = [
     ("s", "M -19 -36 C -24 -58 -8 -70 8 -67 C 20 -65 27 -56 25 -45 C 18 -53 8 -55 0 -51 C -4 -46 -5 -38 -5 -30 "
           "C -6 -22 -8 -14 -12 -8 C -16 -14 -19 -24 -19 -36 Z", HAIR, "v"),
-    ("l", "M -8 -48 C -10 -38 -10 -26 -12 -14", HAIR, 1.4),
+    ("l", "M -8 -48 C -10 -38 -10 -26 -12 -14 M -14 -46 C -16 -34 -16 -24 -15 -14 M -4 -58 C 4 -62 14 -60 20 -54", HAIR, 0.9),
 ]
 PARTS["humanoid/hair_back_long"] = [
     ("s", "M -6 -64 C -22 -60 -28 -40 -27 -20 C -26 0 -24 18 -18 30 C -10 34 -2 30 2 22 C -2 6 -4 -14 -2 -40 Z", HAIR, "v"),
-    ("l", "M -18 -40 C -20 -16 -18 8 -14 26", HAIR, 1.4),
+    ("l", "M -18 -40 C -20 -16 -18 8 -14 26 M -10 -36 C -12 -12 -8 8 -6 24", HAIR, 0.9),
 ]
-PARTS["humanoid/hair_ponytail"] = [CAP, FRINGE, ("e", -18, -46, 4, 4.5, HAIR.mix("#000000", 0.3))]
+PARTS["humanoid/hair_ponytail"] = [CAP, STRANDS, FRINGE, ("e", -18, -46, 4, 4.5, HAIR.mix("#000000", 0.3))]
 PARTS["humanoid/hair_back_ponytail"] = [
     ("s", "M -18 -50 C -30 -46 -34 -30 -32 -12 C -31 0 -28 10 -24 16 C -22 6 -22 -8 -20 -22 C -18 -34 -14 -42 -14 -48 Z",
      HAIR, "v"),
+    ("l", "M -24 -40 C -28 -26 -28 -8 -25 8", HAIR, 0.8),
 ]
-PARTS["humanoid/hair_braid"] = [CAP, FRINGE]
+PARTS["humanoid/hair_braid"] = [CAP, STRANDS, FRINGE]
 PARTS["humanoid/hair_back_braid"] = (
     [("e", -23, -40 + 11 * i, 7 - 0.4 * i, 7, HAIR) for i in range(6)]
-    + [("l", "M -26 %d L -18 %d" % (-37 + 11 * i, -43 + 11 * i), HAIR.mix("#000000", 0.3), 1.0) for i in range(6)]
+    + [("l", "M -26 %d L -18 %d" % (-37 + 11 * i, -43 + 11 * i), HAIR, 1.0) for i in range(6)]
     + [("e", -20, 26, 3, 4, TRIM)]
 )
-PARTS["humanoid/hair_bun"] = [CAP, FRINGE, ("e", -14, -62, 9, 8, HAIR),
-                              ("l", "M -20 -64 C -15 -58 -9 -60 -7 -66", HAIR.mix("#000000", 0.3), 1.2)]
-PARTS["humanoid/hair_curly"] = [
-    ("e", x, y, r, r, HAIR) for x, y, r in
-    [(-16, -40, 8), (-14, -52, 9), (-4, -62, 9), (8, -64, 9), (18, -58, 8), (22, -49, 6), (-18, -30, 6)]
-]
-PARTS["humanoid/hair_braids"] = [CAP, FRINGE]
+PARTS["humanoid/hair_bun"] = [CAP, STRANDS, FRINGE, ("e", -14, -62, 9, 8, HAIR),
+                              ("l", "M -20 -64 C -15 -58 -9 -60 -7 -66", HAIR, 1.1)]
+PARTS["humanoid/hair_curly"] = curls([(-18, -30, 6), (-16, -40, 8), (-14, -52, 9), (-4, -62, 9), (8, -64, 9), (18, -58, 8),
+                                      (22, -49, 6)])
+PARTS["humanoid/hair_braids"] = [CAP, STRANDS, FRINGE]
 PARTS["humanoid/hair_back_braids"] = (
     [("e", -14 + dx, -36 + 10 * i, 5.5, 6, HAIR) for dx in (-10, 0) for i in range(5)]
+    + [("l", "M %g %d L %g %d" % (-17 + dx, -34 + 10 * i, -11 + dx, -38 + 10 * i), HAIR, 0.9) for dx in (-10, 0) for i in range(5)]
     + [("e", -24, 12, 2.5, 3, TRIM), ("e", -14, 12, 2.5, 3, TRIM)]
 )
 
-# Beards and moustaches (in hair colour)
+# Beards and moustaches (in hair colour), with ink strands
 PARTS["humanoid/beard_stubble"] = [
-    ("s", "M -2 -30 C 2 -20 8 -15 12 -14 C 18 -15 22 -20 23 -27 L 20 -26 C 18 -20 14 -18 11 -18 C 6 -19 2 -24 0 -31 Z",
-     HAIR, "v"),
+    ("f", "M -2 -30 C 2 -20 8 -15 12 -14 C 18 -15 22 -20 23 -27 L 20 -26 C 18 -20 14 -18 11 -18 C 6 -19 2 -24 0 -31 Z",
+     HAIR, 0.55),
 ]
 PARTS["humanoid/beard_short"] = [
     ("s", "M -4 -32 C -2 -20 4 -12 12 -10 C 20 -10 25 -18 24 -28 L 20 -27 C 18 -24 15 -23 13 -24 C 8 -26 2 -28 -1 -34 Z",
      HAIR, "v"),
     ("s", "M 15 -31 C 18 -32 23 -32 26 -30 L 25 -27 C 22 -28 18 -28 15 -28 Z", HAIR, "h"),
+    ("l", "M 4 -24 C 6 -18 9 -14 12 -12 M 10 -22 C 12 -17 15 -14 18 -13", HAIR, 0.8),
 ]
 PARTS["humanoid/beard_full"] = [
     ("s", "M -6 -34 C -6 -18 0 -2 12 4 C 20 2 26 -8 26 -24 L 24 -29 C 20 -26 16 -25 13 -26 C 6 -28 0 -30 -3 -36 Z",
      HAIR, "v"),
     ("s", "M 14 -31 C 18 -33 24 -33 28 -30 L 27 -26 C 22 -28 18 -28 14 -27 Z", HAIR, "h"),
-    ("l", "M 8 -20 C 10 -10 12 -4 12 2", HAIR.mix("#000000", 0.25), 1.2),
+    ("l", "M 8 -20 C 10 -10 12 -4 12 2 M 2 -24 C 4 -14 6 -6 8 0 M 16 -20 C 18 -12 18 -6 17 0 M 21 -22 C 22 -16 22 -10 21 -6",
+     HAIR, 0.9),
 ]
 PARTS["humanoid/beard_moustache"] = [
     ("s", "M 14 -31 C 18 -33 24 -33 28 -30 C 29 -27 28 -24 26 -23 C 25 -26 22 -28 18 -28 C 16 -28 14 -27 13 -26 Z", HAIR, "h"),
 ]
 
+# ---------------------------------------------------------------- headgear (tiers follow the armour)
+SPANGEN = "M -20 -40 C -22 -58 -8 -76 4 -80 C 18 -74 28 -60 27 -43 C 18 -47 -8 -47 -20 -40 Z"
+AVENTAIL = "M -21 -42 C -24 -30 -22 -18 -14 -10 L -4 -12 C -10 -20 -12 -30 -10 -40 Z"
 PARTS["humanoid/gear_helm"] = [
-    ("s", "M -21 -40 C -24 -60 -10 -74 5 -74 C 19 -74 29 -62 27 -43 C 18 -48 -8 -48 -21 -40 Z", PLATE, "v", "metal"),
-    ("s", "M -23 -41 C -10 -48 16 -48 29 -44 L 29 -38 C 16 -42 -10 -42 -23 -35 Z", GOLD, "h", "metal"),
-    ("s", "M 19 -44 L 24 -44 L 23 -28 L 20 -28 Z", PLATE, "v", "metal"),
-    ("l", "M -8 -71 C 6 -76 18 -70 24 -56", PLATE, 1.5),
+    ("s", AVENTAIL, PLATE, "v"), ("mail", AVENTAIL),
+    ("s", SPANGEN, PLATE, "v", "metal"),
+    ("l", "M 4 -79 L 4 -46 M -10 -70 C -12 -60 -13 -50 -12 -44 M 18 -70 C 21 -62 22 -52 22 -46", PLATE, 1.2),
+    ("s", "M -22 -42 C -10 -48 16 -48 29 -44 L 29 -38 C 16 -42 -10 -42 -22 -36 Z", PLATE, "h", "metal"),
+    ("s", "M 21 -42 L 26 -42 L 25 -26 L 22 -26 Z", PLATE, "v", "metal"),
+    ("e", -14, -40, 1.1, 1.1, BRASS), ("e", -4, -42.5, 1.1, 1.1, BRASS), ("e", 8, -43, 1.1, 1.1, BRASS),
+]
+SALLET = ("M -30 -30 C -26 -36 -22 -44 -22 -52 C -20 -66 -6 -76 8 -75 C 22 -73 30 -62 30 -48 L 30 -30 C 22 -32 18 -34 14 -36 "
+          "L -12 -36 C -18 -34 -24 -31 -30 -30 Z")
+PARTS["humanoid/gear_helm_t1"] = [
+    ("s", SALLET, PLATE, "v", "metal"),
+    ("f", "M 8 -45 L 31 -45 L 31 -41 L 8 -42 Z", INK, 0.95),
+    ("l", "M -24 -40 C -14 -44 6 -44 30 -42", PLATE, 1.2),
+    ("l", "M -2 -74 C 8 -76 22 -70 27 -56", PLATE, 1.2),
+    ("e", 12, -38, 1.4, 1.4, BRASS),
+]
+PARTS["humanoid/gear_helm_t2"] = [
+    ("s", "M -8 -70 C -20 -82 -34 -84 -46 -74 C -36 -76 -26 -72 -16 -64 C -30 -70 -40 -64 -44 -56 C -32 -64 -20 -62 -10 -58 Z",
+     TRIM, "h"),
+    ("l", "M -10 -66 C -22 -74 -32 -76 -42 -72", TRIM, 0.8),
+    ("s", SALLET, PLATE, "v", "metal"),
+    ("f", "M 8 -45 L 31 -45 L 31 -41 L 8 -42 Z", INK, 0.95),
+    ("l", "M -24 -40 C -14 -44 6 -44 30 -42", GOLD, 2.4),
+    ("l", "M -2 -74 C 8 -76 22 -70 27 -56", GOLD, 2.0),
+    ("e", 12, -38, 1.8, 1.8, GOLD, "metal"), ("e", -8, -72, 3, 3, GOLD, "metal"),
 ]
 PARTS["humanoid/gear_crown_helm"] = [
+    ("s", AVENTAIL, PLATE, "v"), ("mail", AVENTAIL),
     ("s", "M -21 -40 C -24 -60 -10 -74 5 -74 C 19 -74 29 -62 27 -43 C 18 -48 -8 -48 -21 -40 Z", PLATE, "v", "metal"),
-    ("s", "M -22 -32 L -22 -42 C -10 -47 16 -47 28 -43 L 28 -36 C 20 -38 14 -38 10 -34 L 6 -24 L -4 -22 C -10 -24 -16 -28 -22 -32 Z", PLATE, "v", "metal"),
-    ("s", "M -24 -44 L -24 -54 L -17 -49 L -10 -58 L -4 -50 L 3 -60 L 9 -50 L 16 -58 L 21 -49 L 29 -54 L 29 -44 C 16 -48 -10 -48 -24 -44 Z", GOLD, "h", "metal"),
+    ("s", "M -24 -44 L -24 -54 L -17 -49 L -10 -58 L -4 -50 L 3 -60 L 9 -50 L 16 -58 L 21 -49 L 29 -54 L 29 -44 "
+          "C 16 -48 -10 -48 -24 -44 Z", GOLD, "h", "metal"),
     ("e", 3, -51, 2.6, 2.6, TRIM),
 ]
-PARTS["humanoid/gear_hood"] = [
-    ("s", "M -24 -30 C -28 -56 -12 -74 6 -72 C 22 -70 30 -58 28 -44 L 26 -34 C 22 -44 14 -50 4 -50 C -6 -50 -12 -42 -12 -30 "
-          "L -10 -12 L -22 -8 C -26 -14 -26 -22 -24 -30 Z", LEATHER_BODY.mix("#000000", 0.2), "v"),
-    ("s", "M -22 -10 C -14 -4 4 -2 16 -8 L 18 4 C 4 10 -14 8 -24 2 Z", LEATHER_BODY.mix("#000000", 0.2), "h"),
+PARTS["humanoid/gear_crown_helm_t2"] = PARTS["humanoid/gear_crown_helm"] + [
+    ("e", -10, -51, 1.8, 1.8, TRIM), ("e", 16, -51, 1.8, 1.8, TRIM),
+    ("l", "M -21 -42 C -24 -30 -22 -18 -14 -10", GOLD, 1.8),
 ]
+# The Gugel: a hood with a shoulder cape, dagged at the edge, and a long tail (Zipfel) at the back.
+GUGEL = LEATHER_BODY.mix("#000000", 0.2)
+PARTS["humanoid/gear_hood"] = [
+    ("s", "M -14 -60 C -28 -62 -40 -50 -46 -30 C -44 -34 -40 -38 -36 -38 C -34 -48 -26 -54 -18 -54 Z", GUGEL, "h"),
+    ("s", "M -24 -30 C -28 -56 -12 -74 6 -72 C 22 -70 30 -58 28 -44 L 26 -34 C 22 -44 14 -50 4 -50 C -6 -50 -12 -42 -12 -30 "
+          "L -10 -12 L -22 -8 C -26 -14 -26 -22 -24 -30 Z", GUGEL, "v"),
+    ("s", "M -26 -10 C -14 -4 4 -2 20 -8 L 24 8 L 18 4 L 14 10 L 8 5 L 2 11 L -4 5 L -10 10 L -16 4 L -22 8 L -28 2 Z", GUGEL, "h"),
+    ("l", "M 26 -36 C 22 -46 14 -52 4 -52", GUGEL, 1.2),
+]
+PARTS["humanoid/gear_hood_t2"] = PARTS["humanoid/gear_hood"] + [
+    ("st", "M -24 -6 C -12 0 4 2 21 -4", GOLD, 1.1), ("e", 20, -6, 2.2, 2.2, GOLD, "metal"),
+]
+HAT_CONE = "M -18 -48 C -12 -70 -2 -100 -18 -128 C 6 -112 20 -80 25 -48 Z"
 PARTS["humanoid/gear_hat"] = [
-    ("s", "M -18 -48 C -12 -70 -2 -100 -18 -128 C 6 -112 20 -80 25 -48 Z", ROBE, "v"),
+    ("s", HAT_CONE, ROBE, "v"),
     ("s", "M -32 -46 C -14 -53 18 -53 36 -46 C 18 -39 -14 -39 -32 -46 Z", ROBE, "h"),
     ("s", "M -17 -53 C -4 -56 12 -56 24 -53 L 25 -47 C 12 -50 -4 -50 -18 -47 Z", TRIM, "h"),
-    ("e", 6, -66, 2.4, 2.4, GOLD, "metal"),
+]
+PARTS["humanoid/gear_hat_t2"] = [
+    ("s", HAT_CONE, ROBE, "v"), ("pat", HAT_CONE, "star", GOLD, 11, 2.2),
+    ("s", "M -32 -46 C -14 -53 18 -53 36 -46 C 18 -39 -14 -39 -32 -46 Z", ROBE, "h"),
+    ("l", "M -32 -46 C -14 -39 18 -39 36 -46", GOLD, 1.8),
+    ("s", "M -17 -53 C -4 -56 12 -56 24 -53 L 25 -47 C 12 -50 -4 -50 -18 -47 Z", GOLD, "h", "metal"),
+    ("e", 6, -51, 2.2, 2.2, TRIM),
 ]
 PARTS["humanoid/gear_straw"] = [
     ("s", "M -32 -44 C -14 -51 20 -51 38 -44 C 20 -38 -14 -38 -32 -44 Z", STRAW, "h"),
-    ("s", "M -16 -46 C -14 -62 16 -64 22 -46 Z", STRAW, "v"),
+    ("s", "M -16 -46 C -14 -62 16 -64 22 -46 Z", STRAW, "v"), ("ql", "M -16 -46 C -14 -62 16 -64 22 -46 Z", 3.5, "v", 0.5),
     ("s", "M -16 -50 C -2 -53 12 -53 22 -50 L 22 -46 C 12 -49 -2 -49 -16 -46 Z", TRIM, "h"),
 ]
 PARTS["humanoid/gear_scarf"] = [
-    ("s", "M -20 -38 C -24 -58 -8 -70 8 -68 C 20 -66 26 -58 25 -48 C 16 -52 2 -52 -8 -46 L -12 -30 L -24 -22 C -24 -28 -22 -34 -20 -38 Z", TRIM, "v"),
+    ("s", "M -20 -38 C -24 -58 -8 -70 8 -68 C 20 -66 26 -58 25 -48 C 16 -52 2 -52 -8 -46 L -12 -30 L -24 -22 C -24 -28 -22 -34 "
+          "-20 -38 Z", TRIM, "v"),
+    ("pat", "M -20 -38 C -24 -58 -8 -70 8 -68 C 20 -66 26 -58 25 -48 C 16 -52 2 -52 -8 -46 L -12 -30 L -24 -22 C -24 -28 -22 -34 "
+            "-20 -38 Z", "dot", fixed("#f0e0b0"), 7, 1.2),
 ]
 
+for _name in list(PARTS):
+    if _name.split("/")[1].split("_")[0] in ("head", "hair", "beard", "gear"):
+        PARTS[_name] = scaled(PARTS[_name], HEAD_K)
+
+
 # Weapons (grip at (0, 0), pointing up) and off-hands
+SWORD_BLADE = "M -5 -12 L -5 -118 L 0 -132 L 5 -118 L 5 -12 Z"
+GUARD = "M -18 -12 C -18 -16 -14 -16 -12 -13 L 12 -13 C 14 -16 18 -16 18 -12 L 16 -8 L -16 -8 Z"
 PARTS["humanoid/weapon_sword"] = [
-    ("s", "M -5 -12 L -5 -118 L 0 -132 L 5 -118 L 5 -12 Z", MAIN, "v", "metal"),
-    ("l", "M 0 -16 L 0 -112", MAIN, 1.6),
-    ("s", "M -3 -8 L 3 -8 L 3 12 L -3 12 Z", LEATHER, "v"),
-    ("s", "M -18 -12 C -18 -16 -14 -16 -12 -13 L 12 -13 C 14 -16 18 -16 18 -12 L 16 -8 L -16 -8 Z", GOLD, "h", "metal"),
-    ("e", 0, 16, 5, 5, GOLD, "metal"),
+    ("s", SWORD_BLADE, MAIN, "v", "metal"),
+    ("l", "M 0 -16 L 0 -112", MAIN, 1.4),
+    ("s", "M -3 -8 L 3 -8 L 3 12 L -3 12 Z", LEATHER, "v"), ("l", "M -3 -4 L 3 -2 M -3 1 L 3 3 M -3 6 L 3 8", LEATHER, 0.8),
+    ("s", GUARD, STEEL, "h", "metal"),
+    ("e", 0, 16, 5, 5, STEEL, "metal"),
+]
+PARTS["humanoid/weapon_sword_t1"] = [
+    ("s", SWORD_BLADE, MAIN, "v", "metal"),
+    ("l", "M 0 -16 L 0 -112", MAIN, 1.4),
+    ("s", "M -3 -8 L 3 -8 L 3 12 L -3 12 Z", LEATHER, "v"), ("l", "M -3 -4 L 3 -2 M -3 1 L 3 3 M -3 6 L 3 8", LEATHER, 0.8),
+    ("s", GUARD, BRASS, "h", "metal"),
+    ("e", 0, 16, 5, 5, BRASS, "metal"),
+]
+PARTS["humanoid/weapon_sword_t2"] = [
+    ("s", SWORD_BLADE, MAIN, "v", "metal"),
+    ("l", "M 0 -16 L 0 -112", MAIN, 1.4),
+    ("s", "M -3 -24 L 3 -24 L 2 -40 L -2 -40 Z", GOLD, "v", "metal"),
+    ("s", "M -3 -8 L 3 -8 L 3 12 L -3 12 Z", TRIM, "v"), ("lc", "M -3 -4 L 3 -2 M -3 1 L 3 3 M -3 6 L 3 8", GOLD, 0.9),
+    ("s", "M -21 -10 C -22 -16 -17 -18 -14 -14 L 14 -14 C 17 -18 22 -16 21 -10 L 18 -7 L -18 -7 Z", GOLD, "h", "metal"),
+    ("e", 0, -10.5, 2.4, 2.4, TRIM),
+    ("e", 0, 16, 5.5, 5.5, GOLD, "metal"), ("e", 0, 16, 2, 2, TRIM),
 ]
 PARTS["humanoid/weapon_mace"] = [
     ("s", "M -3 -66 L 3 -66 L 3 14 L -3 14 Z", WOOD, "v"),
@@ -590,17 +1092,45 @@ PARTS["humanoid/weapon_staff"] = [
     ("g", 0, -128, 7, 9, MAIN),
     ("s", "M -5 -4 L 5 -4 L 5 10 L -5 10 Z", LEATHER, "v"),
 ]
+PARTS["humanoid/weapon_staff_t2"] = [
+    ("s", "M -3 -118 L 3 -118 L 4 70 L -4 70 Z", WOOD, "v"),
+    ("s", "M -11 -112 C -16 -126 -8 -136 -3 -140 L -2 -124 Z", GOLD, "v", "metal"),
+    ("s", "M 11 -112 C 16 -126 8 -136 3 -140 L 2 -124 Z", GOLD, "v", "metal"),
+    ("s", "M -5 -116 L 5 -116 L 5 -108 L -5 -108 Z", GOLD, "h", "metal"),
+    ("g", 0, -128, 7.5, 9.5, MAIN),
+    ("s", "M -5 -4 L 5 -4 L 5 10 L -5 10 Z", LEATHER, "v"),
+    ("s", "M -5 62 L 5 62 L 4 72 L -4 72 Z", GOLD, "h", "metal"),
+]
 PARTS["humanoid/weapon_wand"] = [
     ("s", "M -2 8 L 2 8 L 3 -40 L -3 -40 Z", WOOD, "v"),
     ("s", "M -4 -40 L 4 -40 L 3 -44 L -3 -44 Z", GOLD, "h", "metal"),
     ("g", 0, -48, 4, 5, MAIN),
 ]
+HEATER = xform("M -22 -46 L 22 -46 C 24 -10 18 22 0 50 C -18 22 -24 -10 -22 -46 Z", 1.15, 1.15)
+ROUND = ellipse(0, 0, 31, 31)
+EAGLE_WING = "M 3 -6 C 8 -12 14 -16 20 -16 L 19 -11 L 22 -9 L 19 -6 L 21 -3 L 17 -1 L 18 3 L 13 2 L 12 6 L 8 3 C 6 2 4 1 3 0 Z"
+EAGLE = " ".join([
+    ellipse(0, 2, 4.5, 11), ellipse(0, -12, 4, 4), "M 3 -13.5 L 8 -11.5 L 3 -9.5 Z",
+    EAGLE_WING, xform(EAGLE_WING, -1, 1), "M -3 10 L -7 20 L -3 18 L 0 22 L 3 18 L 7 20 L 3 10 Z",
+    "M -3 7 L -9 12 L -6 14 L -1 10 Z", "M 3 7 L 9 12 L 6 14 L 1 10 Z",
+])
+# A plank round shield (plain), a heater with a bend (trimmed), a heater with an eagle and a gilt rim (ornate).
 PARTS["humanoid/off_shield"] = [
-    ("s", xform("M -22 -46 L 22 -46 C 24 -10 18 22 0 50 C -18 22 -24 -10 -22 -46 Z", 1.15, 1.15), OFF, "v"),
-    ("s", xform("M -14 -10 L 0 4 L 14 -10 L 14 0 L 0 14 L -14 0 Z", 1.15, 1.15), GOLD, "v", "metal"),
-    ("e", 0, -31, 7, 7, GOLD, "metal"),
-    ("l", xform("M -22 -46 L 22 -46 C 24 -10 18 22 0 50 C -18 22 -24 -10 -22 -46 Z", 1.15, 1.15), GOLD, 4.5),
+    ("s", ROUND, OFF, "v"), ("ql", ROUND, 8.5, "v", 0.6),
+    ("l", ROUND, STEEL, 3.0),
+    ("e", 0, 0, 9, 9, STEEL, "metal"),
+] + [("e", 25 * c, 25 * s_, 1.3, 1.3, STEEL, "metal") for c, s_ in ((0.71, 0.71), (-0.71, 0.71), (0.71, -0.71), (-0.71, -0.71))]
+PARTS["humanoid/off_shield_t1"] = [
+    ("s", HEATER, OFF, "v"),
+    ("s", "M -26 -38 L -18 -53 L 27 22 L 18 34 Z", TRIM, "v"),
+    ("l", HEATER, STEEL, 2.6),
 ]
+PARTS["humanoid/off_shield_t2"] = [
+    ("s", HEATER, OFF, "v"),
+    ("s", xform(EAGLE, 1.25, 1.25, 0, -6), GOLD, "v", "metal"),
+    ("f", ellipse(1.6, -21.6, 0.9, 0.9), INK),
+    ("l", HEATER, GOLD, 4.6),
+] + [("e", x, y, 1.4, 1.4, GOLD, "metal") for x, y in ((-24, -50), (24, -50), (-24, -20), (24, -20), (-15, 22), (15, 22))]
 PARTS["humanoid/off_tome"] = [
     ("s", "M 16 -20 L 20 -18 L 20 22 L 16 24 Z", PARCH, "v"),
     ("s", "M -16 -22 L 16 -22 L 16 24 L -16 24 Z", OFF, "v"),
@@ -721,16 +1251,6 @@ WOLF_BODY = ("M -84 -14 C -88 -34 -72 -48 -48 -48 C -20 -48 8 -56 30 -62 C 48 -7
              "C 74 22 64 34 52 36 C 40 36 32 30 26 22 C 14 12 -6 8 -24 12 C -44 16 -64 20 -76 10 C -82 4 -84 -4 -84 -14 Z")
 WOLF_HEAD = ("M -16 -6 C -18 -26 -4 -38 12 -36 C 22 -34 30 -28 36 -22 L 60 -16 C 66 -14 68 -8 64 -4 L 44 0 "
              "C 36 6 26 10 14 10 C 0 10 -12 6 -16 -6 Z")
-
-
-def scaled(shapes, k):
-    out = []
-    for sh in shapes:
-        if sh[0] in ("e", "g", "dot"):
-            out.append((sh[0], sh[1] * k, sh[2] * k, sh[3] * k, sh[4] * k) + tuple(sh[5:]))
-        else:
-            out.append((sh[0], xform(sh[1], k, k)) + tuple(sh[2:]))
-    return out
 
 
 def canine(prefix, ear, ruff=True, k_leg=1.0, eye=EYE_WOLF):

@@ -235,8 +235,8 @@
       "len": 0.86,
       "hits": [0.42],
       "keys": [
-        {"t": 0.24, "back_upper": -30, "back_fore": -40, "head": -24, "torso": -8},
-        {"t": 0.58, "back_upper": -32, "back_fore": -42, "head": -28, "torso": -9}
+        {"t": 0.24, "back_upper": -30, "back_fore": -40, "offhand": -70, "head": -24, "torso": -8},
+        {"t": 0.58, "back_upper": -32, "back_fore": -42, "offhand": -70, "head": -28, "torso": -9}
       ]
     },
     "evade": {
