@@ -88,7 +88,7 @@ func _build_header() -> void:
 	_xp_bar.custom_minimum_size.x = 300
 	_xp_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	if c.level >= CharacterData.MAX_LEVEL:
-		UiKit.set_bar(_xp_bar, 1, 1, "Max level (V1 cap %d)" % CharacterData.MAX_LEVEL)
+		UiKit.set_bar(_xp_bar, 1, 1, "Max level (%d for now)" % CharacterData.MAX_LEVEL)
 	else:
 		UiKit.set_bar(_xp_bar, c.xp, c.xp_to_next(), "XP %d / %d" % [c.xp, c.xp_to_next()])
 	_header.add_child(_xp_bar)
@@ -266,8 +266,8 @@ func _build_character() -> Control:
 		["Weapon", "%d damage, scales with %s" % [int(s["weapon_damage"]), String(s["weapon_stat"]).capitalize()]],
 		["Armor", "%d  (−%d%% physical)" % [int(s["armor"]), int(armor_pct)]],
 		["Ward", "%d  (−%d%% holy/magic)" % [int(s["ward"]), int(ward_pct)]],
-		["Crit bonus", "+%d%%  (base 5%% ± Focus difference)" % int(s["crit"] + c.talent_mods().get("crit", 0.0))],
-		["Block bonus", "+%d%%  (base 5%% ± Tide vs Iron)" % int(s["block"] + c.talent_mods().get("block", 0.0))],
+		["Crit bonus", "+%d%%  (base 5%% ± your Flame vs their Salt)" % int(s["crit"] + c.talent_mods().get("crit", 0.0))],
+		["Block bonus", "+%d%%  (base 5%% ± your Tide vs their Iron)" % int(s["block"] + c.talent_mods().get("block", 0.0))],
 	]
 	for line in lines:
 		var row := UiKit.hbox(8)
@@ -349,12 +349,13 @@ func _build_equipment() -> Control:
 		name_row.add_child(UiKit.label(item["name"] + (" x%d" % count if count > 1 else ""), 16, UiKit.rarity_color(item)))
 		if c.new_items.has(item_id):
 			name_row.add_child(UiKit.label("NEW", 13, UiKit.GOOD))
-		var cmp := Loot.compare(c, item)
-		if cmp != "":
-			name_row.add_child(UiKit.label("vs yours: " + cmp, 12, UiKit.MUTED))
 		v.add_child(name_row)
 		v.add_child(UiKit.wrap_label(UiKit.item_summary(item), 13, UiKit.TEXT))
-		v.add_child(UiKit.label(UiKit.item_requirements(item), 12, UiKit.MUTED))
+		# Wrapping lines (not one long label): a long comparison must not widen the Journal past the window.
+		var cmp := Loot.compare(c, item)
+		if cmp != "":
+			v.add_child(UiKit.wrap_label("vs yours: " + cmp, 12, UiKit.MUTED))
+		v.add_child(UiKit.wrap_label(UiKit.item_requirements(item), 12, UiKit.MUTED))
 		row.add_child(v)
 		var check := c.can_equip(item_id)
 		var btn := UiKit.button("Equip", _on_equip.bind(item_id))

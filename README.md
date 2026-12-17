@@ -123,6 +123,7 @@ $GODOT --path . -s res://tests/screenshots.gd             # PNGs of every screen
 $GODOT --path . -s res://tests/battle_shots.gd            # combat feedback: intent, wind-up warning, proc glow (SHOT_SPEC=frost, SHOT_GERMAN=2)
 $GODOT --path . -s res://tests/ui_shots.gd                # T (character & talents) and M (the map)
 $GODOT --path . -s res://tests/shop_shots.gd              # the smith, her stock, haggling, selling
+$GODOT --path . -s res://tests/ui_jitter.gd              # hovers every button on every screen: panels that change size, text cut off, off-screen (needs a window; JITTER_SIZE=1280x800, JITTER_SHOTS=dir)
 python3 tools/make_art.py && $GODOT --path . -s res://tests/render_figures.gd   # every battle figure, plus attack/hit/death poses
 python3 tools/make_backdrops.py && $GODOT --path . -s res://tests/backdrop_shots.gd   # a battle on each backdrop
 python3 tools/make_icons.py && $GODOT --path . -s res://tests/render_icons.gd   # every skill icon: large, action-bar size, dimmed, on cooldown

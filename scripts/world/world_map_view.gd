@@ -203,10 +203,18 @@ class Board:
 				for q in e.get("requires", []):
 					if not view.c.quests_done.has(q):
 						open = false
-				draw_line(a, b, Color("#6b5233") if open else Color("#5a2a20"), 6.0, true)
-				draw_line(a, b, Color("#c8a870") if open else Color("#8a4a3a"), 2.0, true)
+				# Neighbours join straight; screens further apart (the barge to Eisenfurt) take an elbow through the
+				# gap between rows, so the path never runs across other cards.
+				var ga: Array = m["grid"]
+				var gb: Array = db.maps[e["to"]]["grid"]
+				var pts := PackedVector2Array([a, b])
+				if absi(int(ga[0]) - int(gb[0])) + absi(int(ga[1]) - int(gb[1])) > 1:
+					var gy := o.y + float(maxi(int(ga[1]), int(gb[1]))) * CELL.y
+					pts = PackedVector2Array([a, Vector2(a.x, gy), Vector2(b.x, gy), b])
+				draw_polyline(pts, Color("#6b5233") if open else Color("#5a2a20"), 6.0, true)
+				draw_polyline(pts, Color("#c8a870") if open else Color("#8a4a3a"), 2.0, true)
 				if not open:
-					var mid := (a + b) / 2.0
+					var mid := (pts[pts.size() / 2 - 1] + pts[pts.size() / 2]) / 2.0
 					draw_rect(Rect2(mid - Vector2(7, 5), Vector2(14, 11)), Color("#8a4a3a"))
 					draw_arc(mid + Vector2(0, -6), 5, PI, TAU, 10, Color("#8a4a3a"), 2.0, true)
 		# Then the cards.

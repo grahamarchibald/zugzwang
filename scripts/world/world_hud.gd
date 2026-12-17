@@ -194,7 +194,7 @@ func refresh() -> void:
 	_journal_btn.tooltip_text = "Journal (J)" + ("  ·  %d new item%s in your bag (Equipment)" % [fresh, "" if fresh == 1 else "s"] if fresh > 0 else "")
 	var objs := c.objectives()
 	if objs.is_empty():
-		_obj_l.text = "[i]The chapter is complete. More to come.[/i]"
+		_obj_l.text = "[i]%s[/i]" % _after_chapter_text()
 	else:
 		var o: Dictionary = objs[0]
 		var more := ("   [color=#a89a86](+%d more in your Journal)[/color]" % (objs.size() - 1)) if objs.size() > 1 else ""
@@ -322,3 +322,14 @@ class RoundButton:
 		var f := UiKit.font("bold")
 		var sz := f.get_string_size(key_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
 		draw_string(f, Vector2((size.x - sz.x) / 2.0, R * 2 + 20), key_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#a89a86"))
+
+
+## The objective line once Chapter 1's quests are done: point at the Duel Hall instead of a dead end.
+func _after_chapter_text() -> String:
+	if not c.quests_done.has("q_venn"):
+		return "The chapter is complete. More to come."
+	if not DuelHall.joined(c):
+		return "Chapter 1 is complete. The barge on Mühlbach Quay sails upriver to Eisenfurt and its Duel Hall."
+	if DuelHall.cleared(c):
+		return "Großmeister of Eisenfurt: the ladder is yours. Chapter 2 is still to come."
+	return "Climb the Duel Hall ladder in Eisenfurt: you are %s." % DuelHall.title(c)

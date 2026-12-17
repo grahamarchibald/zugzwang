@@ -14,6 +14,7 @@ const TEXT := Color("#e8dcc8")
 const MUTED := Color("#a89a86")
 const BONUS := Color("#8fd17f")
 const GOLD := UiKit.GOLD
+const DETAIL_H := 216.0   ## height of the description box under the character
 
 var c: CharacterData
 var editable := false
@@ -58,7 +59,9 @@ func _rebuild() -> void:
 	sb.shadow_color = Color(0, 0, 0, 0.6)
 	sb.shadow_size = 18
 	frame.add_theme_stylebox_override("panel", sb)
-	frame.custom_minimum_size = Vector2(1220, 650)
+	# A fixed size: hovering talents swaps the description text, and the window must not grow or jump with it.
+	var vh := get_viewport_rect().size.y if is_inside_tree() else 720.0
+	frame.custom_minimum_size = Vector2(1220, clampf(vh - 24.0, 640.0, 720.0))
 	center.add_child(frame)
 	var outer := UiKit.vbox(8)
 	frame.add_child(outer)
@@ -79,7 +82,14 @@ func _rebuild() -> void:
 	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	outer.add_child(cols)
 	cols.add_child(_stats_column())
-	cols.add_child(_stage())
+	# Middle: the character, and under it the description of whatever you hover (fixed height, so nothing jumps).
+	var mid := UiKit.vbox(8)
+	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cols.add_child(mid)
+	var stage := _stage()
+	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	mid.add_child(stage)
+	mid.add_child(_detail_box())
 	cols.add_child(_talent_column())
 
 
@@ -176,7 +186,7 @@ func _dark_panel(pad: int) -> PanelContainer:
 func _stage() -> Control:
 	var stage := Stage.new()
 	stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	stage.custom_minimum_size = Vector2(380, 0)
+	stage.custom_minimum_size = Vector2(380, 200)
 	var doll := ArtFigure.humanoid(c.doll_appearance())
 	doll.scale = Vector2(2.4, 2.4)
 	stage.add_child(doll)
@@ -196,7 +206,9 @@ class Stage:
 
 	func _place() -> void:
 		if doll != null:
-			doll.position = Vector2(size.x * 0.5, size.y * 0.86)
+			var k := clampf(size.y / 560.0, 0.55, 1.0)   # a shorter stage (the description box below it) gets a smaller doll
+			doll.scale = Vector2(2.4, 2.4) * k
+			doll.position = Vector2(size.x * 0.5, size.y * 0.9)
 		queue_redraw()
 
 	func _draw() -> void:
@@ -206,7 +218,7 @@ class Stage:
 		for i in 12:
 			var k := 1.0 - i / 12.0
 			draw_circle(c, size.y * 0.55 * k, Color(0.55, 0.4, 0.22, 0.035))
-		var floor_y := size.y * 0.86
+		var floor_y := size.y * 0.9
 		draw_set_transform(Vector2(size.x * 0.5, floor_y), 0.0, Vector2(1.0, 0.22))
 		draw_circle(Vector2.ZERO, size.x * 0.34, Color(0.0, 0.0, 0.0, 0.45))
 		draw_circle(Vector2.ZERO, size.x * 0.26, Color(0.7, 0.55, 0.3, 0.12))
@@ -240,22 +252,30 @@ func _talent_column() -> Control:
 	if not c.spec_def().is_empty():
 		view.custom_minimum_size.y = 290
 		v.add_child(_spec_strip())
-	_detail = RichTextLabel.new()
-	_detail.bbcode_enabled = true
-	_detail.fit_content = true
-	_detail.scroll_active = false
-	_detail.custom_minimum_size = Vector2(360, 120)
-	_detail.add_theme_color_override("default_color", TEXT)
-	_detail.add_theme_font_size_override("normal_font_size", 14)
-	_detail.add_theme_font_size_override("bold_font_size", 15)
-	_detail.text = "[color=#a89a86]Hover a talent for details.%s[/color]" % (" Click to learn it." if editable else "")
-	v.add_child(_detail)
 	if editable:
 		var row := UiKit.hbox(8)
 		row.add_child(UiKit.label("1 point per level from level 2", 13, MUTED))
 		row.add_child(UiKit.spacer())
 		row.add_child(UiKit.button("Reset talents", _reset_talents, 130))
 		v.add_child(row)
+	return p
+
+
+## The description of the hovered talent or spec option. A fixed height (it scrolls if a text is ever longer) so the
+## window never resizes as you move the mouse.
+func _detail_box() -> Control:
+	var p := _dark_panel(10)
+	p.custom_minimum_size.y = DETAIL_H
+	_detail = RichTextLabel.new()
+	_detail.bbcode_enabled = true
+	_detail.fit_content = false
+	_detail.scroll_active = true
+	_detail.add_theme_color_override("default_color", TEXT)
+	_detail.add_theme_font_size_override("normal_font_size", 14)
+	_detail.add_theme_font_size_override("bold_font_size", 15)
+	_detail.add_theme_font_size_override("italics_font_size", 14)
+	_detail.text = "[color=#a89a86]Hover a talent for details.%s[/color]" % (" Click to learn it." if editable else "")
+	p.add_child(_detail)
 	return p
 
 

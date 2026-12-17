@@ -9,7 +9,7 @@ static func abilities(c: CharacterData, fighter: Fighter = null) -> Control:
 	var db := GameDB.get_db()
 	var cd := c.class_def()
 	var res_name: String = cd["resource"]["name"]
-	var ch_name: String = cd.get("charges", {}).get("name", "")
+	var ch_name: String = cd.get("charges", c.spec_def().get("charges", {})).get("name", "")
 	var box := UiKit.vbox(6)
 	for entry in c.skill_schedule():
 		var skill := db.get_skill(entry["id"])
@@ -183,8 +183,9 @@ static func skill_terms(c: CharacterData, sid: String) -> String:
 	if cost.has("resource"):
 		var need := maxi(0, int(cost["resource"]) + int(c.talent_mods().get("skill_cost", {}).get(sid, 0.0)))
 		parts.append("costs %d %s" % [need, c.class_def().get("resource", {}).get("name", "")])
-	elif cost.has("charges"):
-		parts.append("spends %s" % c.class_def().get("charges", {}).get("name", "charges"))
+	elif cost.has("charges"):   # the class's charges (Holy Power), or the spec's (the Hirschfänger's Spoor)
+		var ch: Dictionary = c.class_def().get("charges", c.spec_def().get("charges", {}))
+		parts.append("spends %s" % ch.get("name", "charges"))
 	var cd := maxi(0, int(sk.get("cooldown", 0)) + int(c.talent_mods().get("skill_cooldown", {}).get(sid, 0.0)))
 	if cd > 0:
 		parts.append("cooldown %d turn%s" % [cd, "" if cd == 1 else "s"])
@@ -207,6 +208,8 @@ static func talent_detail(c: CharacterData, node: Dictionary, editable: bool) ->
 	txt += String(node.get("desc", ""))
 	if ability:
 		var terms := skill_terms(c, node["skill"])
+		if String(node.get("desc", "")).to_lower().contains("not use your turn"):   # said once is enough
+			terms = terms.replace(", does not use your turn", "").replace("does not use your turn", "")
 		if terms != "":
 			txt += "  [color=#a89a86](%s)[/color]" % terms
 	txt += "\n[color=#c8b48a][i]Why take it: %s[/i][/color]" % node.get("why", "")
@@ -338,6 +341,8 @@ static func _talent_card(c: CharacterData, node: Dictionary, on_learn: Callable)
 	var desc := String(node.get("desc", ""))
 	if ability:
 		var terms := skill_terms(c, node["skill"])
+		if String(node.get("desc", "")).to_lower().contains("not use your turn"):   # said once is enough
+			terms = terms.replace(", does not use your turn", "").replace("does not use your turn", "")
 		if terms != "":
 			desc += "  (%s)" % terms
 	v.add_child(UiKit.wrap_label(desc, 13, UiKit.TEXT))

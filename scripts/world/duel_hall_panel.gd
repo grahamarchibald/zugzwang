@@ -1,7 +1,7 @@
 class_name DuelHallPanel
 extends Control
 ## The Duel Hall in Eisenfurt (DuelHall): the ladder of chess ranks with its duellists and the rival, the practice
-## ring (rematches), and the quartermaster (Marken). Opened by Hall-Mistress Gerlinde, Quartermaster Bertram or Falk.
+## ring (rematches), and the quartermaster (Marken). Opened by Hall-Mistress Adelheid, Quartermaster Bertram or Falk.
 
 signal closed
 
@@ -107,7 +107,7 @@ func refresh() -> void:
 # --------------------------------------------------------------------------- the ladder
 
 func _ladder() -> void:
-	_note.text = "Hall-Mistress Gerlinde: \"Everyone starts as a Bauer. Beat two of the three challengers of your rank, then its holder, and you move up. Full health in the ring, one potion from the hall, and nobody dies here. Not even you.\""
+	_note.text = "Hall-Mistress Adelheid: \"Everyone starts as a Bauer. Beat two of the three challengers of your rank, then its holder, and you move up. Full health in the ring, one potion from the hall, and nobody dies here. Not even you.\""
 	var r := DuelHall.rank(c)
 	var rb := DuelHall.rival_bout(c)
 	for i in DuelHall.tiers().size():

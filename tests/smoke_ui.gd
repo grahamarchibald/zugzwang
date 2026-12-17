@@ -340,7 +340,7 @@ func _visit_shop() -> void:
 		_errors.append("leaving the shop left the world busy")
 
 
-## Eisenfurt: talk to Gerlinde, fight a Bauer from the ladder board, come back to the hall, buy from Bertram.
+## Eisenfurt: talk to Adelheid, fight a Bauer from the ladder board, come back to the hall, buy from Bertram.
 func _duel_hall() -> void:
 	var c: CharacterData = game.character
 	game.travel("ef_hall")
@@ -351,13 +351,13 @@ func _duel_hall() -> void:
 		if a.data.get("hall", "") == "ladder":
 			gerlinde = a
 	if gerlinde == null:
-		_errors.append("Gerlinde is not in the Duel Hall")
+		_errors.append("Adelheid is not in the Duel Hall")
 		return
 	await _walk_to(world, gerlinde)
 	await _frames(3)
 	var hall := _hall_panel(world)
 	if hall == null:
-		_errors.append("talking to Gerlinde did not open the Duel Hall")
+		_errors.append("talking to Adelheid did not open the Duel Hall")
 		return
 	if DuelHall.title(c) != "Bauer of Eisenfurt":
 		_errors.append("joining the hall did not make the hero a Bauer (%s)" % DuelHall.title(c))

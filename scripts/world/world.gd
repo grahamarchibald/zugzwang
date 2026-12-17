@@ -657,7 +657,7 @@ func _open_shop(which: String) -> void:
 		hud.refresh())
 
 
-## The Duel Hall in Eisenfurt (Gerlinde: ladder, Bertram: quartermaster, Falk: the ladder with his bout).
+## The Duel Hall in Eisenfurt (Adelheid: ladder, Bertram: quartermaster, Falk: the ladder with his bout).
 func _open_hall(tab: String) -> void:
 	if _busy:
 		return

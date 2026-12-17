@@ -534,7 +534,7 @@ Built in 0.29 (`scripts/core/duel_hall.gd`, `scripts/world/duel_hall_panel.gd`, 
   quay once *The Irrlicht* is done (the end of Chapter 1, about level 9–10). Two hooks point at it earlier: a
   travelling duellist at the Tatzelwurm inn (from *Things in the Straw*, about level 6) puts both screens on your
   map, and Two-Knife Jörg, if you take him alive, says he once made Springer there.
-- **People.** *Hall-Mistress Gerlinde* runs the ladder, *Quartermaster Bertram* sells for Marken, and *Falk Treidler*,
+- **People.** *Hall-Mistress Adelheid* runs the ladder, *Quartermaster Bertram* sells for Marken, and *Falk Treidler*,
   the rival, waits by the ring. Sister Ottilie on the quay heals.
 - **The ladder.** Six ranks named after chess pieces: **Bauer** (pawn) → **Springer** (knight) → **Läufer** (bishop) →
   **Turm** (rook) → **Dame** (queen) → **Großmeister** (grandmaster). Each rank has three challengers and a

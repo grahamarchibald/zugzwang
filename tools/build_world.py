@@ -57,7 +57,7 @@ SMITH = look(armor="leather", body="#4a3a2e", trim="#a0622c", main="warhammer", 
              hair="#7a2e1a", build="f", hair_style="bun")
 DUELLIST = look(armor="leather", body="#2a2a30", trim="#e8e4dc", main="sword", main_color="#c8ccd0", skin="#e0b892",
                 hair="#5a3a22", hair_style="ponytail", beard="stubble")
-GERLINDE = look(armor="plate", body="#3a3a42", trim="#e8e4dc", main="sword", main_color="#d0d4d8", skin="#d9b08c", hair="#bcbcbc",
+ADELHEID = look(armor="plate", body="#3a3a42", trim="#e8e4dc", main="sword", main_color="#d0d4d8", skin="#d9b08c", hair="#bcbcbc",
                 build="f", hair_style="bun")
 BERTRAM = look(armor="leather", body="#5a4a3a", trim="#e8e4dc", skin="#c99872", hair="#2a1d14", beard="full")
 FALK = look(armor="leather", body="#4a5a6a", trim="#c0a070", skin="#d9b08c", hair="#5a3a22", hair_style="cropped", beard="stubble")
@@ -210,7 +210,7 @@ screen("ef_quay", "Eisenfurt", "Eisenfurt", "eisenfurt", [2, 0],
                                                           "The hall sends me more patients than the plague did."], heals=True)])
 screen("ef_hall", "The Duel Hall", "Eisenfurt", "eisenfurt", [1, 0],
        [door("ef_quay", [96, 470, 140, 172], "Out to the city")],
-       [npc("Hall-Mistress Gerlinde", 560, 700, "left", GERLINDE, [], hall="ladder"),
+       [npc("Hall-Mistress Adelheid", 560, 700, "left", ADELHEID, [], hall="ladder"),
         npc("Quartermaster Bertram", 1100, 712, "left", BERTRAM, [], hall="quartermaster"),
         npc("Falk Treidler", 860, 724, "left", FALK, [], hall="rival")],
        floor=[150, 650, 1180, 790])

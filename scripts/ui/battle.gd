@@ -71,6 +71,7 @@ func _ready() -> void:
 
 ## Fighters are drawn about twice the dolls' native size, scaled to the room between the nameplates and the action bar.
 const SPRITE_SCALE_MIN := 1.5
+const INFO_H := 44.0   ## the hover description line under the battlefield: two lines, always
 const SPRITE_SCALE_MAX := 2.4
 ## Dark iron-and-gilt combat HUD.
 const IRON := Color("#15100c")
@@ -204,8 +205,9 @@ func _build_ui() -> void:
 	root.add_child(info_panel)
 	_info = RichTextLabel.new()
 	_info.bbcode_enabled = true
-	_info.fit_content = true
+	_info.fit_content = false   # always two lines tall, so hovering actions never pushes the action bar around
 	_info.scroll_active = false
+	_info.custom_minimum_size.y = INFO_H
 	_info.add_theme_color_override("default_color", LIGHT)
 	_info.add_theme_font_size_override("normal_font_size", 15)
 	_info.add_theme_font_size_override("bold_font_size", 15)
@@ -347,6 +349,7 @@ func _make_panel(f: Fighter) -> Control:
 	var intent_text: RichTextLabel = null
 	if not f.is_player:
 		var irow := UiKit.hbox(8)
+		irow.custom_minimum_size.y = 40   # room for a two-line intent ("Winding up: …"), so the nameplate never changes height
 		v.add_child(irow)
 		intent_icon = SkillIcon.new("", 28)
 		irow.add_child(intent_icon)

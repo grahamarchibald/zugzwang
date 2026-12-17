@@ -352,3 +352,29 @@ Six changes from playtesting.
   are dropped, so check your spec rows).
 
 <img src="devnotes/30_hirschfanger.jpg" width="360"> <img src="devnotes/30_berserker.jpg" width="360">
+
+## 0.30.1 · Windows that stay put
+- **The character sheet (T) no longer jumps in height** when you hover a spell or talent. The description now sits
+  in a fixed box under your character (it scrolls if a text is ever too long), and the whole sheet keeps one size
+  in the world and in battle. On a taller window (a MacBook's 16:10) it uses the extra room.
+- **New check, `tests/ui_jitter.gd`**: it opens every screen for three heroes (title, sheet, all journal tabs, map,
+  pause, shops, Duel Hall, a story panel, a battle and ten turns of it), hovers every button and reports panels that
+  change size or move, text that is cut off, and anything off-screen. It needs a window (it can't run headless).
+  What it found, all fixed:
+  - In battle, the hover line under the action bar grew to three lines and pushed the buttons down; it is now a
+    fixed two lines.
+  - An enemy nameplate grew when the intent ("Winding up…") wrapped to two lines.
+  - The Journal's Equipment tab was wider than the screen at level 10 (long "vs yours" lines); they now wrap.
+- **Small fixes found on the way:**
+  - Hirschfänger abilities said "spends charges"; they now say "spends Spoor".
+  - "Does not use your turn" no longer appears twice in a description.
+  - The Journal's stats still talked about "Focus"; crit is your Flame vs their Salt, block your Tide vs their Iron.
+  - "Max level (V1 cap 15)" is now "Max level (15 for now)".
+  - Two women were called Gerlinde: the Hall-Mistress of Eisenfurt is now **Adelheid** (Reeve Gerlinde Brandt in
+    Mühlbach keeps her name).
+  - With every quest done, the objective line said nothing; it now points you to the barge, the Duel Hall ladder
+    (with your rank), or says Chapter 2 is to come.
+  - On the map, the barge line from Mühlbach Quay to Eisenfurt cut diagonally across Dornfeld Lane and Market
+    Square; it now runs along the gap between the rows.
+
+<img src="devnotes/30_1_sheet.jpg" width="560">
