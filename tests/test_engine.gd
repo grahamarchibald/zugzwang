@@ -391,7 +391,7 @@ func test_divine_purpose_heals_as_three_charges() -> void:
 	p.hp = 20
 	eng.act("mending_light")
 	check_eq(p.charges, 0, "no charges spent or gained")
-	check(p.hp > 20 + 3 * 12, "heals like 3 charges (hp=%d)" % p.hp)
+	check(p.hp > 20 + 3 * 10, "heals like 3 charges (hp=%d)" % p.hp)
 	check(not p.has_status("divine_purpose"), "consumed")
 
 

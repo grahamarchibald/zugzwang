@@ -24,6 +24,8 @@ var talents: Dictionary = {}
 var spec_id: String = ""
 ## The spec's pick-one-of-three rows: row level (as a String) -> chosen option id.
 var spec_picks: Dictionary = {}
+## The spec's path, for a spec that has them (the Hunter: "bow" or "blade"); "" is the default path.
+var spec_path: String = ""
 var equipped: Dictionary = {"main_hand": "", "off_hand": "", "armor": "", "trinket": ""}
 ## Unequipped items and consumables: item_id -> count.
 var inventory: Dictionary = {}
@@ -170,6 +172,7 @@ func choose_class(cid: String) -> bool:
 	reset_stats()
 	talents.clear()
 	spec_id = ""
+	spec_path = ""
 	spec_picks.clear()
 	restore()
 	return true
@@ -320,16 +323,25 @@ static func _add_mod(mods: Dictionary, m: Dictionary, v: float) -> void:
 
 # --------------------------------------------------------------------------- specialisation
 
+## The spec, with its path applied (see GameDB.get_spec_variant).
 func spec_def() -> Dictionary:
-	return db().get_spec(spec_id) if spec_id != "" else {}
+	return db().get_spec_variant(spec_key()) if spec_id != "" else {}
 
 
-## Takes up a specialisation of your class. Its row picks start empty.
-func choose_spec(sid: String) -> bool:
-	var sp := db().get_spec(sid)
+## "hunter", "hunter:blade", "frost", ...: the spec and its path ("" before a spec is chosen).
+func spec_key() -> String:
+	return db().spec_key(spec_id, spec_path) if spec_id != "" else ""
+
+
+## Takes up a specialisation of your class: `key` is a spec id, or "spec:path" for a spec with paths (the Hunter's
+## bow or blade). Its row picks start empty.
+func choose_spec(key: String) -> bool:
+	var parts := key.split(":")
+	var sp := db().get_spec(parts[0])
 	if sp.is_empty() or sp.get("class", "") != class_id:
 		return false
-	spec_id = sid
+	spec_id = parts[0]
+	spec_path = parts[1] if parts.size() > 1 and sp.get("paths", {}).has(parts[1]) else ""
 	spec_picks.clear()
 	return true
 
@@ -646,7 +658,7 @@ func to_fighter(p_team: int = 0, fighter_id: String = "p1") -> Fighter:
 	f.is_player = true
 	f.level = level
 	f.class_id = class_id
-	f.spec_id = spec_id
+	f.spec_id = spec_key()
 	f.color = Color(cd.get("color", "#ffffff"))
 	f.stats = {}
 	for k in ["iron", "tide", "flame", "salt", "armor", "ward", "crit", "block", "deflect"]:
@@ -666,6 +678,8 @@ func to_fighter(p_team: int = 0, fighter_id: String = "p1") -> Fighter:
 	f.rage_taken_cap = float(res.get("on_taken_cap", 0))
 	f.defend_gain = float(res.get("defend_gain", 10))
 	var ch: Dictionary = cd.get("charges", {})
+	if ch.is_empty():
+		ch = spec_def().get("charges", {})   # a spec may bring its own (the Hunter's Fährte)
 	f.charges_max = int(ch.get("max", 0))
 	f.charges_name = ch.get("name", "")
 	f.weapon_damage = float(s["weapon_damage"])
@@ -1118,8 +1132,8 @@ func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: Ran
 
 func to_dict() -> Dictionary:
 	return {
-		"version": 10,
-		"name": char_name, "class_id": class_id, "spec_id": spec_id, "spec_picks": spec_picks.duplicate(), "level": level, "xp": xp, "credits": credits,
+		"version": 11,
+		"name": char_name, "class_id": class_id, "spec_id": spec_id, "spec_path": spec_path, "spec_picks": spec_picks.duplicate(), "level": level, "xp": xp, "credits": credits,
 		"stat_alloc": stat_alloc.duplicate(), "talents": talents.duplicate(),
 		"equipped": equipped.duplicate(), "inventory": inventory.duplicate(), "victories": victories.duplicate(),
 		"quest_steps": quest_steps.duplicate(), "quests_done": quests_done.duplicate(), "flags": flags.duplicate(),
@@ -1149,8 +1163,13 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	c.spec_id = String(d.get("spec_id", ""))
 	if c.spec_id != "" and c.db().specs.get(c.spec_id, {}).get("class", "") != c.class_id:
 		c.spec_id = ""
+	c.spec_path = String(d.get("spec_path", "")) if c.spec_id != "" else ""
 	for k in d.get("spec_picks", {}).keys():
 		c.spec_picks[String(k)] = String(d["spec_picks"][k])
+	# Picks the spec no longer offers (0.30 rebuilt the Berserker, Root-witch and Hunter) are dropped: pick again.
+	for r in c.spec_rows():
+		if r["picked"] != "" and not (r["options"] as Array).any(func(o): return o["id"] == r["picked"]):
+			c.spec_picks.erase(str(r["level"]))
 	for id in d.get("rolled", {}).keys():   # before the gear, so rolled ids can be looked up
 		var r: Dictionary = d["rolled"][id]
 		if c.db().items.has(String(r.get("base", ""))):

@@ -33,11 +33,13 @@ func _engine(p: Fighter, e: Fighter, seed_value: int = 7) -> BattleEngine:
 
 func test_every_class_has_three_specs() -> void:
 	for cid in ["warrior", "paladin", "mage"]:
-		check_eq(db.specs_for(cid).size(), 3, "%s specs" % cid)
-	for sid in db.specs.keys():
-		var sp: Dictionary = db.specs[sid]
+		check_eq(db.specs.values().filter(func(x): return x["class"] == cid).size(), 3, "%s specs" % cid)
+	check_eq(db.specs_for("warrior").size(), 4, "the Hunter's two paths are listed apart")
+	check_eq(db.spec_keys().size(), 10, "nine specs, ten spec keys")
+	for sid: String in db.spec_keys():
+		var sp: Dictionary = db.get_spec_variant(sid)
 		check(db.items.has(sp["kit"]), "%s kit exists" % sid)
-		check_eq(db.get_item(sp["kit"]).get("spec", ""), sid, "%s kit is tied to the spec" % sid)
+		check_eq(db.get_item(sp["kit"]).get("spec", ""), sid.get_slice(":", 0), "%s kit is tied to the spec" % sid)
 		check_eq(sp["skills"].size(), 1, "%s has its signature at once" % sid)
 		var granting: Array = []
 		for r in sp["rows"]:
@@ -72,7 +74,7 @@ func test_second_piece_offers_your_class_specs() -> void:
 		while c.current_step("q_kit").get("type", "") != "choice":
 			c.advance_quest("q_kit")
 		var opts := c.visible_options(c.current_step("q_kit"))
-		check_eq(opts.size(), 3, "%s sees three pieces" % cid)
+		check_eq(opts.size(), 4 if cid == "warrior" else 3, "%s sees its pieces (the Hunter's bow and blade apart)" % cid)
 		var shown := c.visible_lines(db.get_quest("q_kit")["steps"][0]["lines"])
 		check_eq(shown.size(), 4, "%s sees one table description" % cid)
 		c.choose_option("q_kit", 2)
@@ -163,25 +165,76 @@ func test_holy_shock_heals_or_strikes() -> void:
 	check_eq(p2.charges, 1, "either way it gives Holy Power")
 
 
-func test_bloodrage_costs_hp_and_never_kills() -> void:
+func test_wergeld_heals_what_you_took() -> void:
 	var p := _specced("warrior", "berserker").to_fighter()
-	p.hp = 3
+	p.resource = 100.0
 	var eng := _engine(p, _dummy())
-	eng.act("bloodrage")
-	check_eq(p.hp, 1, "Bloodrage stops at 1 HP")
-	check(p.has_status("bloodrage"), "Bloodrage buff applied")
-	check(p.resource >= 30.0, "and Rage gained")
+	p.hp = p.max_hp - 120
+	p.taken_log = [80, 40]
+	var before := p.hp
+	eng.act("wergeld")
+	var healed := p.hp - before
+	var floor_heal := int(p.max_hp * 0.06)
+	check(healed >= floor_heal + 30, "Wergeld heals the floor plus 30%% of 120 taken (healed %d)" % healed)
+	var q := _specced("warrior", "berserker").to_fighter()
+	q.resource = 100.0
+	var eng2 := _engine(q, _dummy())
+	q.hp = q.max_hp - 120
+	var b2 := q.hp
+	eng2.act("wergeld")
+	check(q.hp - b2 < healed, "less when nothing was taken")
 
 
-func test_frenzy_hits_harder_when_hurt() -> void:
+func test_damage_taken_is_remembered_two_turns() -> void:
 	var p := _specced("warrior", "berserker").to_fighter()
+	var e := _dummy({"iron": 30})
+	var eng := _engine(p, e)
+	eng.act("defend")
+	eng.advance()
+	eng.act("strike")
+	check(p.recent_taken() > 0, "the enemy's hit is remembered")
+	var taken := p.recent_taken()
+	eng.advance()   # the hero's turn: last turn's damage is the older half now
+	check_eq(p.recent_taken(), taken, "still counted on the next turn")
+
+
+func test_blood_shield_from_overheal() -> void:
+	var c := _specced("warrior", "berserker", 8)
+	var p := c.to_fighter()
+	check(p.mod("overheal_shield") > 0.0 and p.mod("lifesteal") > 0.0, "Wolf's Blood: lifesteal and blood shield")
+	var eng := _engine(p, _dummy())
+	eng._heal(p, p, 100, {})
+	var st := p.get_status("blood_shield")
+	check(not st.is_empty(), "healing at full HP raises a Blood Shield")
+	check(float(st.get("magnitude", 0)) > 40.0 and float(st.get("magnitude", 0)) <= p.max_hp * 0.25, "a share of the overflow, capped")
+
+
+func test_bloodletting_drains() -> void:
+	var c := _specced("warrior", "berserker", 8)
+	check(c.pick_spec_option(8, "be_aderlass"), "Bloodletting is a level 8 choice")
+	var p := c.to_fighter()
+	p.resource = 100.0
+	var e := _dummy()
+	var eng := _engine(p, e)
+	eng.act("aderlass")
+	check(e.has_status("let_blood"), "the enemy bleeds")
+	p.hp = int(p.max_hp * 0.5)
+	var before := p.hp
+	eng.advance()   # the enemy's turn starts: the bleed ticks and drains
+	check(p.hp > before, "the bleed heals the Berserker")
+
+
+func test_red_mist_hits_harder_when_hurt() -> void:
+	var c := _specced("warrior", "berserker", 10)
+	c.pick_spec_option(10, "bz_red_mist")
+	var p := c.to_fighter()
 	var e := _dummy()
 	var eng := BattleEngine.new([p, e], 1)
 	var eff: Dictionary = db.get_skill("heavy_blow")["effects"][0]
 	var full := eng._raw_damage(p, eff, db.get_skill("heavy_blow"), {}, e)
 	p.hp = int(p.max_hp * 0.2)
 	var hurt := eng._raw_damage(p, eff, db.get_skill("heavy_blow"), {}, e)
-	check(hurt > full * 1.2, "Frenzy: %s -> %s" % [full, hurt])
+	check(hurt > full * 1.2, "Red Mist: %s -> %s" % [full, hurt])
 
 
 func test_shatter_and_ice_lance_vs_frozen() -> void:
@@ -233,18 +286,91 @@ func test_freischutz_always_crits_and_cannot_be_blocked() -> void:
 	check(not hits.is_empty() and hits[0]["crit"] and not hits[0]["blocked"], "a true, critical, unblocked shot")
 
 
-func test_thornskin_reflects() -> void:
-	var c := _specced("mage", "rootwitch", 6)
-	c.pick_spec_option(6, "rw_thornskin")
+func test_root_witch_hexes_drain_and_walpurgisnacht() -> void:
+	var c := _specced("mage", "rootwitch", 10)
+	check(c.pick_spec_option(8, "ro_alpdruck") and c.pick_spec_option(10, "ro_walpurgisnacht"), "Nightmare and the capstone")
 	var p := c.to_fighter()
-	var e := _dummy({"iron": 30})
+	p.resource = 200.0
+	p.resource_max = 200.0
+	var e := _dummy()
+	var eng := BattleEngine.new([p, e], 5)
+	var alp: Dictionary = db.get_skill("alpdruck")
+	var bare := eng._raw_damage(p, alp["effects"][0], alp, {}, e)
+	e.statuses.append({"id": "hexed", "turns": 3, "stacks": 1, "magnitude": 10.0, "source": p.id})
+	e.statuses.append({"id": "nettles", "turns": 3, "stacks": 2, "magnitude": 4.0, "source": p.id})
+	check_eq(eng.dot_count(e), 2, "two DoTs on the target")
+	check(eng._raw_damage(p, alp["effects"][0], alp, {}, e) > bare * 1.4, "Nightmare: +25% per DoT")
+	e.statuses.clear()
+	var eng2 := _engine(p, e)
+	eng2.act("hexenschuss")
+	check(e.has_status("hexed"), "Witch-shot hexes")
+	eng2.advance()
+	var hp_e := e.hp
+	p.hp = int(p.max_hp * 0.5)
+	var hp_p := p.hp
+	eng2.act("defend")
+	eng2.advance()   # the hero's turn
+	eng2.act("walpurgisnacht")
+	check(p.has_status("walpurgisnacht"), "Walpurgisnacht on the witch")
+	var tick_before := e.hp
+	eng2.advance()   # the enemy's turn: DoTs tick double
+	check(e.hp < tick_before, "the DoTs tick")
+	check(p.hp > hp_p, "Wild Growth: the DoTs heal the witch")
+	check(e.hp < hp_e, "and hurt the enemy")
+
+
+func test_hunter_blade_path() -> void:
+	var c := _specced("warrior", "hunter:blade", 10)
+	check_eq(c.spec_id, "hunter", "the spec is the Hunter")
+	check_eq(c.spec_key(), "hunter:blade", "on the blade path")
+	check_eq(String(c.spec_def()["kit"]), "hirschfanger", "with the Hirschfänger")
+	check(c.equipped.values().has("hirschfanger"), "in hand")
+	check(c.known_skills().has("fangstoss") and not c.known_skills().has("aimed_shot"), "Killing Thrust, not Aimed Shot")
+	var back := CharacterData.from_dict(c.to_dict())
+	check_eq(back.spec_key(), "hunter:blade", "the path is saved")
+	var bow := _specced("warrior", "hunter", 10)
+	check_eq(bow.spec_key(), "hunter", "the bow is the default path")
+	check(bow.known_skills().has("aimed_shot"), "with Aimed Shot")
+	check_eq(bow.to_fighter().charges_max, 0, "the bow has no Spoor")
+	var p := c.to_fighter()
+	check_eq(p.charges_max, 5, "Spoor up to 5")
+	check(p.mod("evade") > 0.0, "Fleet-foot dodges")
+	var e := _dummy()
 	var eng := _engine(p, e)
-	eng.act("thornskin")
+	p.resource = 100.0
+	eng.act("heavy_blow")
+	check_eq(p.charges, 1, "a hit leaves Spoor")
+	p.charges = 5
+	var thrust: Dictionary = db.get_skill("fangstoss")
+	var five := eng._raw_damage(p, thrust["effects"][0], thrust, {"charges_spent": 5}, e)
+	var one := eng._raw_damage(p, thrust["effects"][0], thrust, {"charges_spent": 1}, e)
+	check(five > one * 4.5, "the Killing Thrust grows with Spoor")
+
+
+func test_wolfsbane_poisons_and_sidestep_dodges() -> void:
+	var c := _specced("warrior", "hunter:blade", 10)
+	check(c.pick_spec_option(8, "hb_wolfsbane"), "Wolfsbane is a level 8 choice")
+	var p := c.to_fighter()
+	p.resource = 100.0
+	var e := _dummy()
+	var eng := _engine(p, e)
+	eng.act("wolfsbane")
+	check(p.has_status("wolfsbane_coat"), "the blade is coated")
 	eng.advance()
-	check(eng.awaiting == e, "enemy turn")
-	var before := e.hp
+	eng.act("defend")
+	eng.advance()
 	eng.act("strike")
-	check(e.hp < before, "the striker is hurt by the thorns")
+	check(e.has_status("poison_wolfsbane"), "a hit poisons")
+	var f := _dummy()
+	f.statuses.append({"id": "sidestep", "turns": 5, "stacks": 1, "magnitude": 0.0, "source": f.id})
+	var hero := CharacterData.create("Hero", "warrior").to_fighter()
+	var eng2 := BattleEngine.new([hero, f], 3)
+	var strike: Dictionary = db.get_skill("strike")
+	var dodged := 0
+	for i in 40:
+		eng2._effect_damage(hero, f, strike["effects"][0], strike, {})
+		dodged += eng2._flush().filter(func(x): return x["type"] == "dodge").size()
+	check(dodged >= 8 and dodged <= 32, "Sidestep dodges about half (%d of 40)" % dodged)
 
 
 func test_dot_mastery_and_longer_burns() -> void:
@@ -276,8 +402,8 @@ func test_unbroken_blocks_everything() -> void:
 
 
 func test_every_spec_fights_with_the_autopilot() -> void:
-	for sid in db.specs.keys():
-		var c := _specced(db.specs[sid]["class"], sid, 10)
+	for sid: String in db.spec_keys():
+		var c := _specced(db.get_spec_variant(sid)["class"], sid, 10)
 		c.auto_allocate()
 		for r in c.spec_rows():
 			c.pick_spec_option(r["level"], r["options"][0]["id"])

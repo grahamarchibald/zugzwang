@@ -35,7 +35,7 @@ const RIG_INFO := {
 	"scarecrow": {"scale": 0.95, "shadow": 38.0},
 }
 ## Weapon and off-hand angles in the hand (degrees), per item.
-const HOLD_MAIN := {"sword": 109.0, "training_sword": 109.0, "branch": 118.0, "mace": 105.0, "club": 105.0, "dagger": 150.0, "scythe": 100.0, "staff": 95.0, "wand": 120.0}
+const HOLD_MAIN := {"sword": 109.0, "training_sword": 109.0, "branch": 118.0, "mace": 105.0, "club": 105.0, "dagger": 150.0, "hirschfanger": 112.0, "scythe": 100.0, "staff": 95.0, "wand": 120.0}
 const HOLD_OFF := {"shield": 80.0, "tome": 85.0, "dagger": 230.0}
 ## Legacy enemy shapes (data/enemies.json "shape") to rigs, for enemies without a "rig".
 const SHAPE_RIGS := {"beast": "wolf", "golem": "golem", "burrowkin": "burrowkin", "scarecrow": "scarecrow"}

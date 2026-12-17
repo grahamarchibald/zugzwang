@@ -110,12 +110,51 @@ func get_spec(id: String) -> Dictionary:
 	return _lookup(specs, id, "spec")
 
 
-## The three specs of a class, in data order.
+## A spec with one of its paths applied. `key` is "spec" or "spec:path" (the Hunter: "hunter" is the bow, its default
+## path, "hunter:blade" the blade). A spec's own keys are its default path; another path's keys replace them.
+func get_spec_variant(key: String) -> Dictionary:
+	var parts := key.split(":")
+	var sp := get_spec(parts[0])
+	var paths: Dictionary = sp.get("paths", {})
+	if paths.is_empty():
+		return sp
+	var pid: String = parts[1] if parts.size() > 1 and paths.has(parts[1]) else String(sp.get("default_path", ""))
+	var out := sp.duplicate()
+	for k in paths.get(pid, {}):
+		out[k] = paths[pid][k]
+	out["path"] = pid
+	out["id"] = spec_key(parts[0], pid)
+	return out
+
+
+## "hunter" for a spec's default path (or a spec without paths), "hunter:blade" for another.
+func spec_key(sid: String, path: String) -> String:
+	var sp: Dictionary = specs.get(sid, {})
+	if path == "" or not sp.get("paths", {}).has(path) or path == String(sp.get("default_path", "")):
+		return sid
+	return "%s:%s" % [sid, path]
+
+
+## Every spec of a class, each path as its own entry (with "id" its key), in data order.
 func specs_for(class_id: String) -> Array:
 	var out: Array = []
 	for sid in specs.keys():
-		if specs[sid].get("class", "") == class_id:
+		if specs[sid].get("class", "") != class_id:
+			continue
+		var paths: Dictionary = specs[sid].get("paths", {})
+		if paths.is_empty():
 			out.append(specs[sid])
+		for pid in paths:
+			out.append(get_spec_variant("%s:%s" % [sid, pid]))
+	return out
+
+
+## The keys of every spec and path ("shieldwall", ..., "hunter", "hunter:blade", ...).
+func spec_keys() -> Array:
+	var out: Array = []
+	for cid in classes:
+		for sp in specs_for(cid):
+			out.append(String(sp["id"]))
 	return out
 
 

@@ -50,6 +50,9 @@ var cooldowns: Dictionary = {}
 var statuses: Array = []
 var used_once: Dictionary = {}
 var turns_taken: int = 0
+## Damage taken (HP lost plus absorbed) since the start of this fighter's turn before last: [older, current].
+## Wergeld (Berserker) heals a share of it.
+var taken_log: Array = [0, 0]
 var consumables: Dictionary = {}
 var consumable_uses: int = 0
 ## How many consumables this fighter may use in one fight (more with a pocketed cloak).
@@ -103,6 +106,14 @@ func get_stat(stat_name: String) -> float:
 			value += float(def.get("per_stack", 0.0)) * int(s["stacks"])
 			pct += float(def.get("pct", 0.0))
 	return maxf(value * (1.0 + pct), 0.0)
+
+
+## Damage taken over the last two of your turns (see taken_log).
+func recent_taken() -> int:
+	var total := 0
+	for v in taken_log:
+		total += int(v)
+	return total
 
 
 func has_status(status_id: String) -> bool:

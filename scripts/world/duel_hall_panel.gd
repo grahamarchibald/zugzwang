@@ -160,7 +160,7 @@ func _duellist_row(bout: Dictionary) -> Control:
 	var v := UiKit.vbox(2)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(v)
-	var spec := GameDB.get_db().get_spec(String(def.get("spec", ""))) if String(def.get("spec", "")) != "" else {}
+	var spec := GameDB.get_db().get_spec_variant(String(def.get("spec", ""))) if String(def.get("spec", "")) != "" else {}
 	var role := "Rival" if rival else ("Rank-holder" if def.get("holder", false) else "Challenger")
 	v.add_child(UiKit.label("%s  ·  %s" % [def["name"], role], 17, UiKit.BAD if rival else (UiKit.ACCENT if def.get("holder", false) else UiKit.TEXT)))
 	v.add_child(UiKit.label("%s%s  ·  %s" % [GameDB.get_db().get_class_def(String(def["class"]))["name"],

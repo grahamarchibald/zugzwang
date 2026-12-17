@@ -321,3 +321,34 @@ Six changes from playtesting.
 - **Not yet:** class trials and hall cosmetics (see ROADMAP).
 
 <img src="devnotes/29_eisenfurt.jpg" width="360"> <img src="devnotes/29_hall.jpg" width="360"> <img src="devnotes/29_ladder.jpg" width="360"> <img src="devnotes/29_quartermaster.jpg" width="360"> <img src="devnotes/29_duel.jpg" width="360">
+
+## 0.30 · Specs redesigned: blood, hex and two kinds of hunter
+- **Berserker is now a blood warrior** (lifesteal and self-healing, in the spirit of a blood knight). Mastery *Wolf's
+  Blood*: lifesteal on every hit, and healing past full health becomes a **Blood Shield** (up to a quarter of your
+  health). Signature **Wergeld**: a hit that heals you for a share of the damage you took in the last two turns, so
+  it is best right after a big blow. New options: **Bloodletting** (Aderlass, a bleed that heals you as it ticks),
+  **Thick Blood**, **Blood Price**, **Red Mist**. Bloodrage (which cost health) is gone.
+- **The Hunter chooses a path** at *The Second Piece*: Benet lays out a fourth piece for warriors.
+  - **Longbow**: Aimed Shot is now instant and pierces half the armour; **Boarhound** (Saupacker) lames the target and
+    a hound worries it (replaces Snare Trap); **Freischütz** never misses, always crits and ignores all armour.
+  - **Hirschfänger** (a short hunting hanger, nimble melee): every hit adds **Spoor** (up to 5);
+    **Killing Thrust** spends it all. **Twin Cuts**, **Wolfsbane** (coats the blade: each hit poisons, stacking),
+    **Sidestep** (dodge half of what comes for 2 turns), **Light Feet**, and once a fight the **Boar Spear**
+    (Saufeder): an unblockable thrust that pins the target and refills Spoor. Fleet-foot: you dodge 12% of hits.
+- **Root-witch is a hexer and moon-caller.** Signature **Witch-shot** (Hexenschuss) lays a Hex; DoTs drain life back
+  to you; **Nightmare** (Alpdruck) hits harder for every DoT on the target and heals you for half; **Crescent Moon**
+  crits hexed targets; **Walpurgisnacht** doubles your DoTs for two turns. Binding Roots is once per fight.
+- **Paladin healing nerfed** (they never lost a story battle): Mending Light and Flash of Light heal less, Divine
+  Shield gives 1 Holy Power (was 3), Hospitaller's Mercy, Holy Shock, Lay on Hands (40%), Dawnlight, First Light and
+  Martyr all trimmed. A Paladin without a spec now loses a fight now and then (Grave Warden 90%).
+- **Mage tweaks:** Absolute Zero and Living Ember weaker, Combustion stronger.
+- **Fixed:** damage-over-time from a weapon-scaled status (the old Snare Trap hound) scaled off nothing.
+- **Duels:** before, warriors won 19% of hero duels and Hospitaller / Root-witch 84–86%. Now (no ring tuning)
+  every spec is 22–77% and warriors 36%; the ring tuning is retuned (warriors +30% health / +20% damage, paladins heal
+  30% less, mages −20% damage, then by spec) so every spec wins 51–54% in the hall. Aurel now picks a Shieldwall
+  against Paladins; Lutz fights with the Hirschfänger.
+- The engine learned recent-damage healing, overheal shields, dodging, weapon coatings, spec charges, armour pierce,
+  DoT amplify and DoT drain (see DESIGN §4–5). Saves move to version 11 (old saves load; picks that no longer exist
+  are dropped, so check your spec rows).
+
+<img src="devnotes/30_hirschfanger.jpg" width="360"> <img src="devnotes/30_berserker.jpg" width="360">

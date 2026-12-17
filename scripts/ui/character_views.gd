@@ -229,7 +229,7 @@ static func spec_panel(c: CharacterData, on_pick: Callable = Callable()) -> Cont
 	var v := UiKit.vbox(8)
 	p.add_child(v)
 	if c.is_wanderer():
-		v.add_child(UiKit.wrap_label("Specialisations come after you choose a class: a second piece of kit, three to choose from.", 14, UiKit.TEXT))
+		v.add_child(UiKit.wrap_label("Specialisations come after you choose a class: a second piece of kit, three to choose from (the Hunter comes with a bow or a blade).", 14, UiKit.TEXT))
 		return p
 	var sp := c.spec_def()
 	if sp.is_empty():

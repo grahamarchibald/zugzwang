@@ -5,7 +5,7 @@ signal action_chosen(skill_id: String)
 
 const EVENT_DELAY := {
 	"damage": 0.32, "heal": 0.32, "status_applied": 0.18, "skip": 0.6, "cast_start": 0.8,
-	"interrupted": 0.6, "phase": 1.4, "defeated": 0.8, "immune": 0.35, "momentum_full": 0.3, "charges": 0.12,
+	"interrupted": 0.6, "phase": 1.4, "defeated": 0.8, "immune": 0.35, "dodge": 0.35, "momentum_full": 0.3, "charges": 0.12,
 	"resource": 0.12, "round_start": 0.15, "proc": 0.45, "cleanse": 0.3,
 }
 ## Action-bar hotkeys, in button order.
@@ -925,6 +925,10 @@ func _play_event(ev: Dictionary) -> void:
 			_float_text(ev["target"], "Interrupted!", Color("#b8f0b0"), 26)
 			Sfx.play("interrupt")
 			_shake(6.0)
+		"dodge":
+			_log_line(ev["text"], LOG_COLORS["gold"])
+			Sfx.play("block", -6.0)
+			_float_text(ev["target"], "Dodged", Color("#e0d4c0"), 22)
 		"immune":
 			_log_line(ev["text"], LOG_COLORS["gold"])
 			Sfx.play("block", -3.0)

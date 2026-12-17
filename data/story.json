@@ -766,7 +766,7 @@
           },
           {
            "speaker": "narrator",
-           "text": "Behind the armoury is a second room, colder, smelling of oil and old incense. Three things wait on the table: a round shield of linden wood, a bearded axe and a hunting bow of yew.",
+           "text": "Behind the armoury is a second room, colder, smelling of oil and old incense. Three things wait on the table: a round shield of linden wood, a bearded axe, and a hunting bow of yew with a forester's short hanger beside it.",
            "if_class": [
             "warrior"
            ]
@@ -843,6 +843,23 @@
             {
              "speaker": "benet",
              "text": "A Jäger. Brother Anselm's dog has already decided it is yours. Feed it, and it will follow you anywhere."
+            }
+           ]
+          },
+          {
+           "text": "The Hirschfänger: Hunter (Tide). Close, quick and poisoned.",
+           "if_class": [
+            "warrior"
+           ],
+           "set_spec": "hunter:blade",
+           "lines": [
+            {
+             "speaker": "narrator",
+             "text": "The hanger is short and heavy in the hand, with a grip of stag-horn. A boar spear leans beside it, its crossbar worn smooth."
+            },
+            {
+             "speaker": "benet",
+             "text": "A forester's blade, for when the boar is too close for arrows. Brother Anselm's dog has already decided it is yours."
             }
            ]
           },

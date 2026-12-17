@@ -23,6 +23,9 @@ const MOMENTUM_ON_TAKEN := 5.0
 const MAX_CONSUMABLE_USES := 2
 ## An enemy's planned move is flagged "heavy" when it is expected to take this share of the target's max HP.
 const HEAVY_INTENT_FRAC := 0.2
+## The Berserker's overheal absorb (statuses from data/specs.json) and its cap as a share of max HP.
+const BLOOD_SHIELD := "blood_shield"
+const BLOOD_SHIELD_CAP := 0.25
 
 var db: GameDB
 var fighters: Array = []
@@ -234,7 +237,7 @@ func estimate_damage(actor: Fighter, target: Fighter, skill_id: String) -> float
 			continue
 		if eff.get("type", "") == "damage":
 			var raw := _raw_damage(actor, eff, skill, {"charges_spent": maxi(actor.charges, 1)}, target)
-			total += _mitigate(raw, eff.get("kind", "physical"), target) * int(eff.get("hits", 1))
+			total += _mitigate(raw, eff.get("kind", "physical"), target, float(eff.get("pierce", 0.0))) * int(eff.get("hits", 1))
 		elif eff.get("type", "") == "apply_status":
 			var sdef := db.get_status(eff.get("status", ""))
 			if sdef.get("kind", "") == "dot":
@@ -262,6 +265,7 @@ func _new_round() -> void:
 ## Returns true if the actor may act this turn.
 func _start_turn(actor: Fighter) -> bool:
 	_emit({"type": "turn_start", "actor": actor.id, "text": ""})
+	actor.taken_log = [int(actor.taken_log[-1]), 0]
 	var regen := actor.resource_regen + actor.mod("resource_regen")
 	if regen > 0.0:
 		_gain_resource(actor, regen, false)
@@ -275,10 +279,17 @@ func _start_turn(actor: Fighter) -> bool:
 			continue
 		# Salt hardens you against poison, bleeding and burns: -1% per 1.5 Salt, at most -30%.
 		var salt_resist := clampf(actor.get_stat("salt") / 150.0, 0.0, 0.3)
-		var amount := int(round(float(s["magnitude"]) * int(s["stacks"]) * (1.0 - salt_resist)))
 		var src := get_fighter(s.get("source", ""))
-		_apply_damage(src, actor, amount, def.get("damage_kind", "physical"),
+		# Walpurgisnacht and the like: the source's DoTs burn harder while it lasts.
+		var amp := 1.0 + (src.status_sum("dot_amp", "pct") if src != null else 0.0)
+		var amount := int(round(float(s["magnitude"]) * int(s["stacks"]) * (1.0 - salt_resist) * amp))
+		var lost := _apply_damage(src, actor, amount, def.get("damage_kind", "physical"),
 			{"source_name": def.get("name", s["id"]), "dot": true})
+		# Draining DoTs (and the Root-witch's mastery) heal their source.
+		if src != null and src != actor and src.is_alive() and lost > 0:
+			var drain := float(def.get("drain", 0.0)) + src.mod("dot_drain")
+			if drain > 0.0:
+				_heal(src, src, int(round(lost * drain)), {"source_name": def.get("name", s["id"])})
 		if not actor.is_alive():
 			return false
 
@@ -495,6 +506,9 @@ func _raw_damage(src: Fighter, eff: Dictionary, skill: Dictionary, ctx: Dictiona
 			mult += src.mod("shatter_pct") * 2.0
 		elif tgt.has_status("chill"):
 			mult += src.mod("shatter_pct")
+		# Alpdruck and the like: stronger for every damage-over-time effect on the target.
+		if eff.has("per_dot_pct"):
+			mult += float(eff["per_dot_pct"]) * dot_count(tgt)
 		var bonus: Dictionary = eff.get("bonus_vs", {})
 		if not bonus.is_empty() and _has_any(tgt, bonus.get("statuses", [])):
 			mult += float(bonus.get("pct", 0.0))
@@ -504,8 +518,14 @@ func _raw_damage(src: Fighter, eff: Dictionary, skill: Dictionary, ctx: Dictiona
 	return raw
 
 
-func _mitigate(amount: float, kind: String, target: Fighter) -> float:
-	var reduction := target.get_stat("armor") if kind == "physical" else target.get_stat("ward")
+## Distinct damage-over-time effects on `f`.
+func dot_count(f: Fighter) -> int:
+	return f.statuses.filter(func(s): return db.get_status(s["id"]).get("kind", "") == "dot").size()
+
+
+## `pierce` (0..1) ignores that share of the armour or ward (the Hunter's broadheads).
+func _mitigate(amount: float, kind: String, target: Fighter, pierce: float = 0.0) -> float:
+	var reduction := (target.get_stat("armor") if kind == "physical" else target.get_stat("ward")) * (1.0 - clampf(pierce, 0.0, 1.0))
 	return amount * 100.0 / (100.0 + maxf(reduction, 0.0)) * (1.0 + float(target.weaknesses.get(kind, 0.0)))
 
 
@@ -516,6 +536,12 @@ func _effect_damage(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictiona
 			return
 		var amount := _raw_damage(src, eff, skill, ctx, tgt) * rng.randf_range(0.9, 1.1)
 		var info := {"source_name": skill.get("name", "")}
+		# Evasion (the Hunter's blade path): a nimble target may dodge a direct hit outright.
+		var evade := tgt.status_sum("evasion", "pct") * 100.0 + tgt.mod("evade")
+		if not eff.get("unblockable", false) and evade > 0.0 and rng.randf() * 100.0 < minf(evade, CHANCE_CAP):
+			_emit({"type": "dodge", "target": tgt.id, "source": src.id,
+				"text": "%s dodges %s." % [tgt.display_name, skill.get("name", "the attack")]})
+			continue
 		# Critical hit.
 		var crit_chance := clampf(5.0 + (src.get_stat("flame") - tgt.get_stat("salt")) / 4.0 + src.get_stat("crit") + src.mod("crit")
 			+ src.status_sum("crit_mod", "crit") + float(eff.get("crit_bonus", 0)), 0.0, CRIT_CAP + float(eff.get("crit_bonus", 0)))
@@ -543,11 +569,16 @@ func _effect_damage(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictiona
 			if rng.randf() * 100.0 < deflect:
 				amount *= DEFLECT_MULT
 				info["deflected"] = true
-		amount = _mitigate(amount, kind, tgt)
+		amount = _mitigate(amount, kind, tgt, float(eff.get("pierce", 0.0)))
 		if defending:
 			amount *= 1.0 - DEFEND_REDUCTION
 		var dealt := _apply_damage(src, tgt, int(round(amount)), kind, info)
 		ctx["hit"] = true
+		# A coated blade (Wolfsbane) poisons with every physical hit.
+		if kind == "physical" and tgt.is_alive():
+			for s in src.statuses_of_kind("imbue"):
+				var idef := db.get_status(s["id"])
+				add_status(tgt, idef.get("apply", ""), int(idef.get("apply_turns", 3)), float(s["magnitude"]), src, 1, false)
 		if info.get("crit", false):
 			ctx["crit"] = true
 		if info.get("blocked", false):
@@ -587,6 +618,7 @@ func _apply_damage(src: Fighter, tgt: Fighter, amount: int, kind: String, info: 
 				"text": "%s's %s shatters." % [tgt.display_name, db.get_status(s["id"]).get("name", "")]})
 	var hp_loss := mini(total_dmg - absorbed, tgt.hp)
 	tgt.hp -= hp_loss
+	tgt.taken_log[-1] = int(tgt.taken_log[-1]) + hp_loss + absorbed
 
 	var tags: Array = []
 	if info.get("crit", false): tags.append("critical")
@@ -615,6 +647,9 @@ func _apply_damage(src: Fighter, tgt: Fighter, amount: int, kind: String, info: 
 
 	# Resources and momentum.
 	if not is_dot and src != null:
+		# Spec charges built by hitting (the Hunter's Fährte).
+		if src != tgt and src.charges_max > 0 and src.mod("charges_on_hit") > 0.0:
+			_gain_charges(src, int(src.mod("charges_on_hit")) + (int(src.mod("charges_on_crit")) if info.get("crit", false) else 0))
 		if src.resource_type == "rage":
 			_gain_resource(src, src.rage_on_hit + src.mod("rage_on_hit"), false)
 		if src.uses_momentum:
@@ -637,6 +672,8 @@ func _apply_damage(src: Fighter, tgt: Fighter, amount: int, kind: String, info: 
 
 func _effect_heal(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictionary, ctx: Dictionary) -> void:
 	var amount := float(eff.get("base", 0)) + tgt.max_hp * float(eff.get("pct_max_hp", 0))
+	# Wergeld: a share of the damage taken over your last two turns comes back.
+	amount += tgt.recent_taken() * float(eff.get("recent_taken_pct", 0))
 	if eff.has("stat"):
 		amount += src.get_stat(eff["stat"]) * float(eff.get("scale", 0))
 	if eff.get("per_charge", false):
@@ -663,13 +700,28 @@ func _heal(src: Fighter, tgt: Fighter, amount: int, info: Dictionary) -> void:
 	var text := "%s restores %d HP to %s%s." % [info.get("source_name", "Heal"), healed, tgt.display_name,
 		" (critical)" if info.get("crit", false) else ""]
 	_emit({"type": "heal", "source": src.id, "target": tgt.id, "amount": healed, "crit": info.get("crit", false), "text": text})
+	# Blood Shield (the Berserker's mastery): healing past full HP hardens into an absorb, up to 25% of max HP.
+	var shield_pct := tgt.mod("overheal_shield") if src == tgt else 0.0
+	if shield_pct > 0.0 and amount > healed and not db.get_status(BLOOD_SHIELD).is_empty():
+		var add := float(amount - healed) * shield_pct
+		var cap := tgt.max_hp * BLOOD_SHIELD_CAP
+		var st := tgt.get_status(BLOOD_SHIELD)
+		if st.is_empty():
+			add_status(tgt, BLOOD_SHIELD, 3, minf(add, cap), tgt, 1, false)
+		else:
+			st["magnitude"] = minf(float(st["magnitude"]) + add, cap)
+			st["turns"] = maxi(int(st["turns"]), 3)
 
 
 func _status_magnitude(src: Fighter, eff: Dictionary, skill: Dictionary) -> float:
 	var magnitude := float(eff.get("base", 0))
 	if eff.has("stat"):
-		magnitude += src.get_stat(eff["stat"]) * float(eff.get("scale", 0))
+		# "weapon" scales with the weapon's own stat (the Hunter's hound bites with Tide, like the bow).
+		var stat_name: String = src.weapon_stat if eff["stat"] == "weapon" else eff["stat"]
+		magnitude += src.get_stat(stat_name) * float(eff.get("scale", 0))
 	var def := db.get_status(eff.get("status", ""))
+	if def.get("kind", "") == "imbue":
+		def = db.get_status(def.get("apply", ""))   # a coated blade: its poison scales like a DoT
 	if def.get("kind", "") == "dot":
 		magnitude *= 1.0 + src.mod("skill_damage_pct", skill.get("id", "")) + src.mod("damage_kind_pct", def.get("damage_kind", "")) \
 			+ src.mod("dot_pct")

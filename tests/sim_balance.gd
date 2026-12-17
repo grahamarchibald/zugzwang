@@ -21,14 +21,14 @@ func _initialize() -> void:
 	if OS.get_environment("SIM_SPECS") != "":
 		var want := OS.get_environment("SIM_SPECS")
 		classes = []
-		for sid in db.specs.keys():
+		for sid: String in db.spec_keys():
 			if want == "all" or sid in want.split(","):
-				classes.append("%s:%s" % [db.specs[sid]["class"], sid])
+				classes.append("%s:%s" % [db.get_spec_variant(sid)["class"], sid])
 	for mode in modes:
 		print("\n=== gear: %s, %d runs each (win%% | avg rounds | avg HP left | avg potions) ===" % [mode, runs])
 		var header := "%-18s" % "enemy (lvl)"
 		for cid in classes:
-			header += " | %-26s" % cid.get_slice(":", cid.get_slice_count(":") - 1)
+			header += " | %-26s" % cid.substr(cid.find(":") + 1)
 		print(header)
 		var battles := story_battles()
 		var only := OS.get_environment("SIM_ONLY").split(",", false)
@@ -56,7 +56,7 @@ static func story_battles() -> Array:
 
 func _make_character(cls: String, lvl: int, battles: Array, battle_index: int, with_drops: bool) -> CharacterData:
 	var cid := cls.get_slice(":", 0)
-	var sid := cls.get_slice(":", 1) if ":" in cls else ""
+	var sid := cls.substr(cid.length() + 1) if ":" in cls else ""   # "warrior:hunter:blade" -> "hunter:blade"
 	var c := CharacterData.create("Sim", cid)
 	c.level = lvl
 	c.auto_allocate()

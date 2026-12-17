@@ -21,9 +21,10 @@ Chosen after a look over the whole game (0.22):
 | S (alongside) ✅ | **Music and ambience**: a generated loop per area, battle and boss, plus surf and gulls | **Built in 0.23** |
 | A ✅ | **Shop and loot**: smith and market in Mühlbach (German prices and haggling), rares with bonus stats, a few effect epics | **Built in 0.24** |
 | A ✅ | **Playtest fixes**: German voice, Rast (heal by vocabulary), Defend/Riposte and free defensives, abilities moved into themed talent trees, map that shows what you know, a loot window | **Built in 0.25** |
-| A ✅ | **Difficulty**: Story / Normal / Hardcore, smarter enemy AI, Normal tuned toward 75–90% wins on bosses | **Built in 0.28** (Paladin still wins every simulated fight: needs its own pass) |
+| A ✅ | **Difficulty**: Story / Normal / Hardcore, smarter enemy AI, Normal tuned toward 75–90% wins on bosses | **Built in 0.28** (Paladin's pass came in 0.30) |
 | A ✅ | **Playtest mode** (F9 on the title screen): any class, level, spec, gear and talents; an arena against any enemy | **Built in 0.28** |
 | A ✅ | **Duel Hall** in Eisenfurt, the first city (after Chapter 1, level 10): chess-rank ladder, rival, weekly modifiers, Marken, quartermaster, practice ring | **Built in 0.29** (class trials and cosmetics still to come; see below) |
+| A ✅ | **Spec redesign and class balance**: blood Berserker, Hunter with a Longbow or Hirschfänger path, hexing Root-witch, Paladin healing cut; duels retuned | **Built in 0.30** (ideas still open: an Eclipse cycle for the Root-witch, Life Tap, more paths) |
 
 ## Gameplay plan: WoW meets EpicDuel
 The aim is combat that feels like WoW (class fantasy, procs, telegraphed boss mechanics, loot chase) inside EpicDuel's
@@ -176,8 +177,8 @@ Hardcore hero back **once** (stored on the character so it can never be used twi
 | Spec | Kit piece | Trait | Fantasy | Signature | Mastery | Later |
 |---|---|---|---|---|---|---|
 | **Shieldwall** | Round shield | Salt | Tank: blocks, counters, outlasting | **Shield Bash**: hit + interrupt, guaranteed block next turn | Block chance and block strength | Shield Wall upgrade, Revenge (counter after a block), Last Stand, capstone **Unbroken** |
-| **Berserker** | Bearded axe | Flame | Frenzy: more damage the more hurt you are | **Bloodrage**: costs 10% HP, +Rage and +crit for 2 turns | Damage grows as your HP falls | Rampage (Rage dump), bleeds on crits, Wolf-coat (heal on kill), capstone **Berserkergang** |
-| **Hunter (Jäger)** | Hunting bow or crossbow | Tide | Ranged: act first, snares and aimed shots | **Aimed Shot**: wind-up, then a big crit-heavy hit | First strike: you act first and your first shot hits harder | Snare Trap (enemy loses its next melee attack), Volley, Hound (a hunting dog bites each turn), capstone **Freischütz** (the marksman's magic bolt never misses) |
+| **Berserker** | Bearded axe | Flame | Blood warrior (0.30): lifesteal, self-healing, a shield from overhealing | **Wergeld**: a hit that heals you for a share of the damage you took in the last two turns | Wolf's Blood: lifesteal; overhealing becomes a Blood Shield | Bloodletting (draining bleed), Thick Blood, Rampage, Red Mist, capstone **Berserkergang** |
+| **Hunter (Jäger)** | Longbow **or** Hirschfänger (two paths, 0.30) | Tide | Longbow: act first, armour-piercing shots, a boarhound. Hirschfänger: nimble melee, dodging, poison, combo points | Longbow **Aimed Shot** (instant, pierces armour); Hirschfänger **Killing Thrust** (spends Spoor) | First Strike / Fleet-foot (every hit adds Spoor; dodge 12%) | Volley, Boarhound, capstone **Freischütz**; Twin Cuts, Wolfsbane, Sidestep, capstone **Boar Spear** |
 
 ### Paladin (shield + club)
 | Spec | Kit piece | Trait | Fantasy | Signature | Mastery | Later |
@@ -189,24 +190,13 @@ Hardcore hero back **once** (stored on the character so it can never be used twi
 ### Mage (staff)
 | Spec | Kit piece | Trait | Fantasy | Signature | Mastery | Later |
 |---|---|---|---|---|---|---|
-| **Root-witch (Moosweib)** | Mandrake root (Alraune) | Salt | Nature and earth: roots that bind, poisons, thorns | **Binding Roots**: the enemy is Rooted (its next attack misses or it loses a turn) | Poison and nettle damage over time | Nettle Sting (stacking poison), Thornskin (reflect), Bark Skin, Mandrake Scream (stun), capstone **Wildwood** |
+| **Root-witch (Moosweib)** | Mandrake root (Alraune) | Salt | Hexer and moon-caller (0.30): curses, draining DoTs, moonfire | **Witch-shot**: a magic hit that lays a Hex | Wild Growth: stronger DoTs that drain life back | Nettle Sting, Binding Roots (once a fight), Crescent Moon, Nightmare, Bark Skin, capstone **Walpurgisnacht** |
 | **Hearthfire** | Ember brazier | Flame | Burst fire and burning | **Pyroblast**: wind-up nuke | Burn damage and crit damage | Ignite (crits spread burns), Living Ember, Combustion, capstone **Phoenix Flame** |
 | ★ **Holle's Frost** | Frau Holle's snow-glass | Tide | Frost Mage: Chill, Freeze, Shatter, safety | **Frost Nova**: Freeze the enemy | Shatter: bonus damage to Chilled and Frozen targets | Ice Lance, Frozen Orb, Glacial Spike, Icy Veins (faster casts), capstone **Absolute Zero** |
 
 ### As built: abilities and rows
-The tables above are the design. What the game has (`data/specs.json`; numbers there):
-
-| Spec | Mastery | Abilities (level) | Row 6 | Row 8 | Row 10 |
-|---|---|---|---|---|---|
-| Shieldwall | Bulwark | Shield Bash (5), Last Stand (7), Unbroken (9) | Iron Rim / Quick Bash / Stout Heart | Vengeance / Hold the Line / Bracing | Last Bastion / Wall of Iron / Grudge |
-| Berserker | Frenzy | Bloodrage (5), Rampage (7), Berserkergang (9) | Deep Cuts / Hot Blood / Keen Edge | Endless Rampage / Savagery / Wolf-coat | Executioner / Bloodthirst / Red Mist |
-| Hunter | First Strike | Aimed Shot (5), Snare Trap (7), Freischütz (9) | Volley / Steady Aim / Fletcher | Good Dog / Ambush / Quick Draw | Silver Bolt / Hunter's Eye / Trapper |
-| Donar's Hammer | Stormcaller | Thunder Verdict (5), Wings of Thunder (7), Donnerkeil (9) | Storm Strike / Heavy Verdict / Zeal | Final Reckoning / Long Wings / Divine Purpose | Thunderhead / Hammer-arm / Eye of the Storm |
-| Hospitaller | Mercy | Holy Shock (5), Lay on Hands (7), Dawnlight (9) | Cleanse / Bright Shock / Devout | Blessed Ward / Deep Mending / Shield-bearer | First Light / Spring of Grace / Martyr |
-| Sun-priest | Midsummer | Smite (5), Searing Light (7), Sunna's Wrath (9) | Penance / Hallowed Smite / Choir | Sunbeam / Long Summer / Brightness | Sunna's Fury / Purging Fire / Halo |
-| Root-witch | Wild Growth | Binding Roots (5), Nettle Sting (7), Wildwood (9) | Thornskin / Deep Roots / Sharper Sting | Bark Skin / Mandrake Scream / Moss-bed | Old Growth / Sap / Heart of Oak |
-| Hearthfire | Kindling | Pyroblast (5), Combustion (7), Phoenix Flame (9) | Ignite / Hot Hands / Scorch | Living Ember / Long Burn / Greater Pyroblast | Rebirth / Inferno / Heat Shimmer |
-| Holle's Frost | Shatter | Frost Nova (5), Ice Lance (7), Absolute Zero (9) | Frozen Orb / Long Winter / Bitter Cold | Glacial Spike / Icy Veins / Splintering Lance | Deep Freeze / Shatterpoint / Snowfall |
+What the game has, generated from `data/specs.json` with every number, is in [CLASSES_REFERENCE.md](CLASSES_REFERENCE.md);
+how each performs is in [BALANCE.md](BALANCE.md).
 
 ### Engine work for specs (done)
 - `spec_id` and `spec_picks` on `CharacterData` (save version 8); `data/specs.json` merged into the game's tables

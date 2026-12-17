@@ -289,7 +289,7 @@ func _show_choice(step: Dictionary) -> void:
 ## Hover text for a specialisation option: what it is, its signature skill and its mastery.
 func _spec_tip(sid: String) -> String:
 	var db := GameDB.get_db()
-	var sp := db.get_spec(sid)
+	var sp := db.get_spec_variant(sid)
 	var sig := db.get_skill(sp.get("skills", [{}])[0].get("id", ""))
 	var ms: Dictionary = sp.get("mastery", {})
 	return "%s\n\nSignature, at once: %s - %s\nMastery: %s - %s" % [sp.get("desc", ""), sig.get("name", ""), sig.get("desc", ""),

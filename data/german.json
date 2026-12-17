@@ -2325,15 +2325,37 @@
    "ipa": "ˈʊnɡəˌbʁɔxən"
   },
   {
-   "en": "Bloodrage",
-   "de": "Blutrausch",
+   "en": "Wergeld",
+   "de": "Wergeld",
+   "g": "n",
+   "cefr": "C1",
+   "at": 8,
+   "gloss": "blood-price, weregild",
+   "cs": true,
+   "freq": 0,
+   "ipa": "ˈvɛʁɡɛlt"
+  },
+  {
+   "en": "Bloodletting",
+   "de": "Aderlass",
+   "g": "m",
+   "cefr": "B2",
+   "at": 9,
+   "gloss": "bloodletting",
+   "cs": true,
+   "freq": 0,
+   "ipa": "ˈadɐˌlas"
+  },
+  {
+   "en": "Blood Shield",
+   "de": "Blutschild",
    "g": "m",
    "cefr": "B1",
    "at": 8,
-   "gloss": "blood rage",
+   "gloss": "blood shield",
    "cs": true,
-   "freq": 48308,
-   "ipa": "ˈbluːtˌʁaʊʃ"
+   "freq": 0,
+   "ipa": "ˈblʊtʃɪlt"
   },
   {
    "en": "Rampage",
@@ -2358,15 +2380,15 @@
    "ipa": "ɡəˈtsiːltɐ ˈʃʊs"
   },
   {
-   "en": "Snare Trap",
-   "de": "Schlingfalle",
-   "g": "f",
-   "cefr": "B1",
+   "en": "Boarhound",
+   "de": "Saupacker",
+   "g": "m",
+   "cefr": "C1",
    "at": 9,
-   "gloss": "snare trap",
+   "gloss": "boarhound",
    "cs": true,
    "freq": 0,
-   "ipa": "ˈʃlɪŋfalə"
+   "ipa": "ˈzaʊpakɐ"
   },
   {
    "en": "Volley",
@@ -2378,6 +2400,94 @@
    "cs": true,
    "freq": 28263,
    "ipa": "ˈzalvə"
+  },
+  {
+   "en": "Killing Thrust",
+   "de": "Fangstoß",
+   "g": "m",
+   "cefr": "C1",
+   "at": 8,
+   "gloss": "the hunter's killing thrust",
+   "cs": true,
+   "freq": 0,
+   "ipa": "ˈfaŋstoːs"
+  },
+  {
+   "en": "Spoor",
+   "de": "Fährte",
+   "g": "f",
+   "cefr": "B2",
+   "at": 8,
+   "gloss": "spoor, track",
+   "cs": true,
+   "freq": 12479,
+   "ipa": "ˈfɛːʁtə"
+  },
+  {
+   "en": "Wolfsbane",
+   "de": "Eisenhut",
+   "g": "m",
+   "cefr": "B2",
+   "at": 9,
+   "gloss": "wolfsbane, monkshood",
+   "cs": true,
+   "freq": 40440,
+   "ipa": "ˈaɪzənˌhuːt"
+  },
+  {
+   "en": "Poison",
+   "de": "Gift",
+   "g": "n",
+   "cefr": "A2",
+   "at": 9,
+   "gloss": "poison",
+   "cs": true,
+   "freq": 2461,
+   "ipa": "ˈɡɪft"
+  },
+  {
+   "en": "Sidestep",
+   "de": "Ausweichschritt",
+   "g": "m",
+   "cefr": "B1",
+   "at": 9,
+   "gloss": "sidestep",
+   "cs": true,
+   "freq": 0,
+   "ipa": "ˈaʊsˌvaɪksçʁɪt"
+  },
+  {
+   "en": "Twin Cuts",
+   "de": "Zwillingsschnitt",
+   "g": "m",
+   "cefr": "B1",
+   "at": 8,
+   "gloss": "twin cut",
+   "cs": true,
+   "freq": 0,
+   "ipa": "ˈtsvɪlɪŋsçˌnɪt"
+  },
+  {
+   "en": "Boar Spear",
+   "de": "Saufeder",
+   "g": "f",
+   "cefr": "C1",
+   "at": 10,
+   "gloss": "boar spear",
+   "cs": true,
+   "freq": 0,
+   "ipa": "ˈzaʊfeːdɐ"
+  },
+  {
+   "en": "Hamstrung",
+   "de": "Gelähmt",
+   "g": "",
+   "cefr": "B1",
+   "at": 9,
+   "gloss": "lamed, hamstrung",
+   "cs": true,
+   "freq": 8657,
+   "ipa": "ɡəˈlɛːmt"
   },
   {
    "en": "Thunder Verdict",
@@ -2556,15 +2666,15 @@
    "ipa": "ˈnɛsəlˌʃtɪç"
   },
   {
-   "en": "Thornskin",
-   "de": "Dornenhaut",
-   "g": "f",
-   "cefr": "B1",
-   "at": 9,
-   "gloss": "skin of thorns",
+   "en": "Witch-shot",
+   "de": "Hexenschuss",
+   "g": "m",
+   "cefr": "B2",
+   "at": 8,
+   "gloss": "witch's shot (also: lumbago)",
    "cs": true,
    "freq": 0,
-   "ipa": "ˈdɔʁnənˌhaʊt"
+   "ipa": "ˈhɛksənˌʃʊs"
   },
   {
    "en": "Bark Skin",
@@ -2578,26 +2688,37 @@
    "ipa": "ˈbɔʁkənˌhaʊt"
   },
   {
-   "en": "Mandrake Scream",
-   "de": "Alraunenschrei",
+   "en": "Nightmare",
+   "de": "Alpdruck",
    "g": "m",
-   "cefr": "B1",
-   "at": 10,
-   "gloss": "mandrake scream",
+   "cefr": "B2",
+   "at": 9,
+   "gloss": "nightmare (an Alp pressing on the sleeper)",
    "cs": true,
    "freq": 0,
-   "ipa": "ˈalʁaʊnənˌʃʁaɪ"
+   "ipa": "ˈalpdʁʊk"
   },
   {
-   "en": "Wildwood",
-   "de": "Wildwald",
+   "en": "Hex",
+   "de": "Fluch",
    "g": "m",
-   "cefr": "A2",
-   "at": 10,
-   "gloss": "wild wood",
+   "cefr": "B1",
+   "at": 8,
+   "gloss": "hex, curse",
+   "cs": true,
+   "freq": 2940,
+   "ipa": "ˈflʊx"
+  },
+  {
+   "en": "Crescent Moon",
+   "de": "Mondsichel",
+   "g": "f",
+   "cefr": "B1",
+   "at": 9,
+   "gloss": "crescent moon",
    "cs": true,
    "freq": 0,
-   "ipa": "ˈvɪldvalt"
+   "ipa": "ˈmɔndzɪçəl"
   },
   {
    "en": "Pyroblast",

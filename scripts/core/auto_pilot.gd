@@ -158,6 +158,13 @@ static func _hinted(engine: BattleEngine, actor: Fighter, target: Fighter, usabl
 			continue
 		if ai.has("target_missing") and (target == null or target.has_status(ai["target_missing"])):
 			continue
+		if ai.has("recent_taken_above") and actor.recent_taken() < float(ai["recent_taken_above"]) * actor.max_hp:
+			continue
+		if ai.has("charges_at_least") and actor.charges < int(ai["charges_at_least"]) \
+				and not (target != null and target.hp_frac() < 0.2 and actor.charges > 0):
+			continue
+		if ai.has("target_dots_at_least") and (target == null or engine.dot_count(target) < int(ai["target_dots_at_least"])):
+			continue
 		if ai.get("self_debuffed", false) and not actor.statuses.any(func(st): return db.get_status(st["id"]).get("debuff", false)):
 			continue
 		return sid

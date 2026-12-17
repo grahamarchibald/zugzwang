@@ -28,6 +28,7 @@ const TINTS := {
 	"missiles": "#c59cf0", "star": "#d6a8ff", "shield": "#d0b58a", "flask": "#e0574a", "magic": "#b48cf0",
 	"fist": "#e3c39c", "tower": "#b9a27a", "holy_bolt": "#f5d76e", "aegis": "#f0d27a", "counter": "#c59cf0",
 	"ice": "#b8e4f5", "rocks": "#a89a8a", "daggers": "#cfd3d6", "pick": "#bfc4c8", "claw": "#ece0c8",
+	"moon": "#dfe6f2", "hex": "#9fe070", "spear": "#cfd3d6",
 }
 
 static var _icons: Dictionary = {}       # glyph -> SVG text from the bundle

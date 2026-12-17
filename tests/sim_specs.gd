@@ -40,7 +40,7 @@ static func combos() -> Array:
 
 
 static func build(spec_id: String, combo: Array, level: int, gear: String, difficulty: String) -> CharacterData:
-	var sp := GameDB.get_db().get_spec(spec_id)
+	var sp := GameDB.get_db().get_spec_variant(spec_id)
 	var c := Playtest.build(String(sp["class"]), level, spec_id, gear, "auto", difficulty, 0)
 	c.spec_picks.clear()
 	var rows: Array = sp["rows"]
@@ -61,7 +61,7 @@ func _pve() -> void:
 	var names: Array = fights.map(func(b): return "%s (%d)" % [b["enemy"], b["level"]])
 	print("\n=== PvE on %s: %s; %d fights per build and enemy ===" % [diff, ", ".join(names), runs])
 	var tally := _Tally.new()
-	for sid: String in db.specs:
+	for sid: String in db.spec_keys():
 		for combo: Array in combos():
 			var w := 0
 			var n := 0
@@ -79,14 +79,14 @@ func _pvp() -> void:
 	var db := GameDB.get_db()
 	var t := 1765152000.0 + 5 * 7 * 86400.0   # a quiet week (Stille Woche)
 	var pool: Array = []
-	for sid: String in db.specs:
+	for sid: String in db.spec_keys():
 		for pk in 3:
 			pool.append(build(sid, [pk, pk, pk], 10, "shop", "normal"))
 	print("\n=== PvP (Duel Hall rules%s), level 10, shop gear; %d builds vs a pool of %d, both sides, %d run(s) ===" % [
-		"" if OS.get_environment("SIM_RING") != "0" else ", ring tuning OFF", 27 * db.specs.size(), pool.size(), runs])
+		"" if OS.get_environment("SIM_RING") != "0" else ", ring tuning OFF", 27 * db.spec_keys().size(), pool.size(), runs])
 	var tally := _Tally.new()
 	var vs := {}
-	for sid: String in db.specs:
+	for sid: String in db.spec_keys():
 		for combo: Array in combos():
 			var c := build(sid, combo, 10, "shop", "normal")
 			DuelHall.join(c)
@@ -98,16 +98,16 @@ func _pvp() -> void:
 						var won := _duel(c, o, side == 0, t, 7000 + r * 2 + side)
 						w += 1 if won else 0
 						n += 1
-						var key := "%s>%s" % [sid, o.spec_id]
+						var key := "%s>%s" % [sid, o.spec_key()]
 						var a: Array = vs.get(key, [0, 0])
 						vs[key] = [a[0] + (1 if won else 0), a[1] + 1]
 			tally.add(sid, combo, 100.0 * w / n)
 		print("  %s done" % sid)
 	tally.report()
-	var specs: Array = db.specs.keys()
+	var specs: Array = db.spec_keys()
 	var head := "%-12s" % "spec vs"
 	for s: String in specs:
-		head += " %6s" % s.substr(0, 6)
+		head += " %6s" % s.replace("hunter:", "hu.").substr(0, 6)
 	print("\nspec × spec (row beats column, %):")
 	print(head)
 	for a: String in specs:
@@ -163,7 +163,7 @@ class _Tally:
 				avg += float(e[1]) / arr.size()
 				lo = minf(lo, e[1])
 				hi = maxf(hi, e[1])
-			var cls := String(db.get_spec(sid)["class"])
+			var cls := String(db.get_spec_variant(sid)["class"])
 			var cv: Array = by_class.get(cls, [0.0, 0])
 			by_class[cls] = [cv[0] + avg, cv[1] + 1]
 			print("  %-12s %-8s %3d%%   (%d .. %d)" % [sid, cls, roundi(avg), roundi(lo), roundi(hi)])
@@ -172,7 +172,7 @@ class _Tally:
 			print("  %-8s %3d%%" % [cls, roundi(by_class[cls][0] / by_class[cls][1])])
 		print("per row option (average over the 9 builds that take it):")
 		for sid: String in per_build:
-			var rows: Array = db.get_spec(sid)["rows"]
+			var rows: Array = db.get_spec_variant(sid)["rows"]
 			for i in rows.size():
 				var line := "  %-12s L%-2d" % [sid, int(rows[i]["level"])]
 				for k in 3:

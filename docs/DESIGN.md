@@ -90,6 +90,13 @@ Statuses are the building blocks of skills. Each has a kind, duration (in turns)
 | `spell_empower` | Arcane Surge | Next N spells cost nothing and deal +50% |
 | `silence` | Silenced | No skills tagged `spell` |
 | `proc` | Revenge, Brain Freeze, ... | Empowers the listed skills once (see §5 Procs), then is consumed |
+| `evasion` | Sidestep (50%) | Chance to dodge a direct hit (with the `evade` modifier; capped at 35% in total). Unblockable hits can't be dodged |
+| `imbue` | Wolfsbane coat | Each of your physical hits applies another status (`apply`, `apply_turns`), e.g. a stacking poison |
+| `dot_amp` | Walpurgisnacht | Your damage-over-time ticks deal +pct |
+| `absorb` (overheal) | Blood Shield | Healing past full health becomes a shield (mod `overheal_shield`), up to 25% of max health, 3 turns |
+
+DoT statuses can carry `drain` (the source heals that share of what the tick takes; plus the `dot_drain` modifier).
+Every fighter remembers the damage taken in its last two turns (`taken_log`), which `recent_taken_pct` heals (Wergeld).
 
 **Wind-up skills** (`"wind_up": true`) spend one turn gathering power and fire at the start of the caster's next turn.
 This is the core of PvE tactics: bosses warn you before big attacks, and you get exactly one turn to answer.
@@ -153,9 +160,9 @@ design are in [ROADMAP.md](ROADMAP.md)).
 
 | Class | Specs (kit piece) |
 |---|---|
-| Warrior | **Shieldwall** (round shield), **Berserker** (bearded axe, two-handed), **Hunter** (hunting bow, two-handed) |
+| Warrior | **Shieldwall** (round shield), **Berserker** (bearded axe, two-handed; blood and lifesteal), **Hunter**, one of two paths: **Longbow** (hunting bow, two-handed) or **Hirschfänger** (hunting hanger, nimble melee) |
 | Paladin | **Donar's Hammer** (warhammer, two-handed), **Hospitaller** (Saint Wendel's reliquary, trinket), **Sun-priest** (Sunna's censer) |
-| Mage | **Root-witch** (mandrake root), **Hearthfire** (ember brazier), **Holle's Frost** (Frau Holle's snow-glass) |
+| Mage | **Root-witch** (mandrake root; hexes, drains and moon), **Hearthfire** (ember brazier), **Holle's Frost** (Frau Holle's snow-glass) |
 
 - **What a spec gives**: its kit piece (equipped at once; only that spec can wear it), the **signature ability** at
   once, and a **mastery** passive worth `value + per_level × (level − 5)`. The spec's second ability and its
@@ -170,6 +177,14 @@ design are in [ROADMAP.md](ROADMAP.md)).
   ({statuses, pct}); status kinds `reflect` and `crit_mod`, and a `lifesteal` field on statuses. Two-handed weapons
   (`two_handed`) take the off-hand slot too. Skills can carry `ai` hints (`hp_below`, `hp_above`, `self_missing`,
   `target_missing`, `self_debuffed`) that the AutoPilot (balance simulator) follows.
+- **Spec paths (0.30)**: a spec can have more than one path (`paths` in specs.json). Each path is its own kit piece
+  and overrides the spec's kit, signature, mastery, charges and rows; the key is `spec:path` (`hunter:blade`), the
+  default path is the bare id (`hunter` is the Longbow). `GameDB.get_spec_variant(key)`, `specs_for(class)` lists each
+  path as an entry, `CharacterData.spec_path` (save version 11).
+- **More engine pieces (0.30)**: modifiers `overheal_shield, dot_drain, evade, charges_on_hit, charges_on_crit`;
+  effect fields `pierce` (0..1 of armour / ward ignored), `per_dot_pct` (+pct per distinct DoT on the target),
+  heal `recent_taken_pct`; spec `charges` (the Hirschfänger's Spoor, spent by `per_charge` finishers); a `dodge`
+  battle event. AI hints `recent_taken_above`, `charges_at_least`, `target_dots_at_least`.
 
 ## 6. Talents
 The tree is where you **build your hero's identity** (0.25). Each point is a decision you can read in full.
@@ -534,14 +549,15 @@ Built in 0.29 (`scripts/core/duel_hall.gd`, `scripts/world/duel_hall_panel.gd`, 
   monsters they show no intent and choose when their turn comes. Each says a German line before the bout (coloured
   reader words, clickable, with the English after it) and a line when they win or lose.
   **Großmeister Aurel studies you and picks his weapon**: a build per
-  hero class (`build_for`: a Hunter Warrior against Warriors, a Berserker against Paladins, a Frost Mage against
+  hero class (`build_for`: a Longbow Hunter against Warriors, a Shieldwall against Paladins, a Frost Mage against
   Mages), chosen with the sim so the last bout is about as hard for everyone.
 - **Rank strength.** A rank scales its duellists' health and damage by its *power* (0.85, 0.88, 0.96, 0.97, 1.0, 1.0;
   holders +0.04, Falk +0.03) and makes the lower ranks careless now and then (Bauer 30% of turns, Springer 18%, Läufer
   8%, Turm 3%). Story difficulty softens duellists like monsters; Normal and Hardcore don't add to them. Simulated on
-  Normal at level 10 (the AutoPilot playing every spec), the hero wins about 90% of bouts at Bauer, 75% at Springer
-  and Läufer, 57% at Turm, 50–70% at Dame depending on class, and 54–71% against the Großmeister; on Story 85–100%
-  throughout. Single matchups still range widely (a Paladin beats Isolde, a Frost Mage, under 10% of the time), which
+  Normal at level 10 (the AutoPilot playing every spec; 0.30), the hero wins 93–99% of bouts at Bauer, 76–86% at
+  Springer, 68–96% at Läufer, 57–78% at Turm, 35–72% at Dame (Paladins lowest: two of its duellists are mages) and
+  61–72% against the Großmeister; on Story 85–100% throughout. Any duellist can carry a `build_for` (Aurel has one per
+  class; the Rote Dame one against Paladins). Single matchups still range widely (a Paladin beats Isolde, a Frost Mage, under 10% of the time), which
   is why two of three challengers are enough.
 - **The rival.** Falk is never your class (Warrior → a Paladin Falk, Paladin → Mage, Mage → Warrior) and has one bout
   per rank, which opens once you have beaten a challenger of that rank and stays open if you are promoted first. Each
@@ -552,8 +568,10 @@ Built in 0.29 (`scripts/core/duel_hall.gd`, `scripts/world/duel_hall_panel.gd`, 
 - **Ring tuning.** Hero against hero plays very differently from hero against monster (a mage's magic goes round a
   warrior's armour; a paladin heals through a duel; Shieldwall and Hospitaller turtles never lose), so the hall adds a
   health / damage / healing adjustment by class (`ring_class`) and by specialisation (`ring_spec`), the same for you and
-  for duellists. Warriors +60% health and +40% damage, Paladins heal 50% less, Mages −25% damage, then per spec (e.g.
-  Hospitaller −41%, Berserker +30%). Tuned with a spec-against-spec sim (27 builds: every spec at each of its three
+  for duellists. Warriors +30% health and +20% damage, Paladins +5% health, +10% damage and heal 30% less, Mages
+  −20% damage, then per spec as health and damage both (0.30: Hearthfire +15%, Donar +19%, Frost +16%, Hunter +5%,
+  Hospitaller +3%, Sun-priest +7%, Shieldwall +1%, Hirschfänger −4%, Root-witch −15%, Berserker −25%). Tuned with a
+  spec-against-spec sim (30 builds: every spec and path at each of its three
   talent picks) until each specialisation wins about half its bouts. Healing reduction is a general `heal_done_pct`
   modifier. Outside the hall nothing changes.
 - **The weekly modifier** changes every Monday (00:00 UTC) by the real date and applies to both sides: *Brandwoche*

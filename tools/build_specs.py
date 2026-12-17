@@ -10,13 +10,23 @@ A spec is chosen in "The Second Piece" (data/story.json, after Two-Knife Jörg).
   - three pick-one-of-three rows at levels 6, 8 and 10 (free picks; an option may grant a skill). The spec's second
     skill is one of the three options at level 8 and its capstone one of the three at level 10, so each is a choice
     against an upgrade, not a gift. (Each is written below with its skills; spec() moves them into the rows.)
+A spec may have paths (path() below): the Hunter's bow (the spec's own content, its default path) and blade (its own
+kit, mastery, charges, signature and rows). The path is chosen with the spec ("hunter:blade"); see
+GameDB.get_spec_variant.
 GameDB merges "skills", "statuses" and "items" from this file into its own tables, so the rest of the game
 treats spec content like any other.
 
 Modifier types are the talent ones (see CharacterData.talent_mods and Fighter.mod) plus these spec ones:
   block_strength, low_hp_damage, low_hp_heal, opening_damage_pct, initiative, dot_pct, dot_turns, crit_damage,
-  shatter_pct. Effect extras: "when" {self_hp_below | self_hp_at_least}, "self_damage" {pct}, damage
-  "crit_bonus", "always_crit", "unblockable", "bonus_vs" {statuses, pct}. Status kinds: reflect, crit_mod.
+  shatter_pct, overheal_shield (healing past full HP becomes a Blood Shield), dot_drain (your DoTs heal you),
+  evade (chance in % to dodge a direct hit), charges_on_hit / charges_on_crit (spec charges such as Spoor).
+Effect extras: "when" {self_hp_below | self_hp_at_least}, "self_damage" {pct}, damage "crit_bonus", "always_crit",
+  "unblockable", "pierce" (share of armour or ward ignored), "bonus_vs" {statuses, pct}, "per_dot_pct" (more per DoT on the target), "lifesteal"; heal
+  "recent_taken_pct" (a share of the damage taken over your last two turns: Wergeld).
+Status kinds: reflect, crit_mod, imbue (each physical hit applies `apply`), evasion (pct), dot_amp (your DoTs deal
+  +pct); a dot may "drain" (heal its source a share of what it deals).
+AI hints ("ai"): hp_below, hp_above, self_missing, target_missing, self_debuffed, recent_taken_above, charges_at_least,
+  target_dots_at_least (see AutoPilot._hinted).
 """
 import json
 import os
@@ -68,7 +78,8 @@ SPECS = {}
 
 # Sounds (tools/make_sounds.py) by icon, for spells; melee skills swing.
 SOUNDS = {"snow": "frost", "ice": "frost", "barrier": "frost", "flame": "fire", "burst": "fire", "sun": "holy",
-          "holy_bolt": "holy", "halo": "holy", "scales": "holy", "aegis": "holy", "mana": "buff"}
+          "holy_bolt": "holy", "halo": "holy", "scales": "holy", "aegis": "holy", "mana": "buff", "moon": "frost",
+          "hex": "buff"}
 
 
 def skill(sid, name, desc, effects, icon, target="enemy", tags=("attack",), cost=None, cooldown=0, ai=None, **kw):
@@ -121,16 +132,43 @@ def spec(sid, cls, name, de, trait, kit, blurb, mastery, skills, rows, pick_text
                   "rows": [{"level": lv, "options": r} for lv, r in zip(ROW_LEVELS, rows)], "pick": pick_text}
 
 
+def path(sid, pid, name, de, skills=None, rows=None, pick_text=None, **kw):
+    """A path of a spec (the Hunter: bow or blade). The spec's own content is its default path (a path given no
+    skills); another path's keys replace the spec's when it is taken (GameDB.get_spec_variant)."""
+    sp = SPECS[sid]
+    p = {"name": name, "de": de}
+    p.update({k: v for k, v in kw.items() if v is not None})
+    if skills:
+        assert len(skills) == 3 and len(rows) == 3 and all(len(r) == 3 for r in rows), (sid, pid)
+        prefix = sid[0] + pid[0]
+        _swap_in(prefix, rows[1], skills[1])
+        _swap_in(prefix, rows[2], skills[2])
+        p["skills"] = [{"id": skills[0], "level": SIGNATURE_LEVEL}]
+        p["rows"] = [{"level": lv, "options": r} for lv, r in zip(ROW_LEVELS, rows)]
+    else:
+        sp["default_path"] = pid
+    if pick_text:
+        p["pick"] = pick_text
+    sp.setdefault("paths", {})[pid] = p
+
+
 # --------------------------------------------------------------------------- shared statuses
 
 stat_def("shield_set", "Shield Set", "guaranteed_block", False, desc="Every physical hit is blocked.")
 stat_def("spiked", "Spiked Rim", "reflect", False, pct=0.3, desc="Reflects 30% of direct damage taken.")
-stat_def("thornskin", "Thornskin", "reflect", False, pct=0.4, desc="Reflects 40% of direct damage taken.")
-stat_def("bloodrage", "Bloodrage", "crit_mod", False, crit=20, desc="+20% critical strike chance.")
-stat_def("berserkergang", "Berserkergang", "damage_dealt_mod", False, pct=0.4, lifesteal=0.15,
-         desc="+40% damage dealt; hits heal you for 15% of the damage.")
-stat_def("snared", "Snared", "damage_dealt_mod", True, pct=-0.4, desc="Deals 40% less damage.")
-stat_def("hounded", "Hound", "dot", True, damage_kind="physical", desc="A hunting hound bites each turn.")
+stat_def("berserkergang", "Berserkergang", "damage_dealt_mod", False, pct=0.35, lifesteal=0.25,
+         desc="+35% damage dealt; hits heal you for 25% of the damage.")
+stat_def("blood_shield", "Blood Shield", "absorb", False, desc="Healing past full HP, hardened: absorbs damage.")
+stat_def("let_blood", "Bloodletting", "dot", True, damage_kind="physical", drain=0.5,
+         desc="Bleeds each turn; the blood heals the one who opened the vein.")
+stat_def("hamstrung", "Hamstrung", "damage_dealt_mod", True, pct=-0.3, desc="Deals 30% less damage.")
+stat_def("hounded", "Boarhound", "dot", True, damage_kind="physical", desc="A boarhound bites each turn.")
+stat_def("wolfsbane_coat", "Wolfsbane", "imbue", False, apply="poison_wolfsbane", apply_turns=3,
+         desc="Every physical hit poisons.")
+stat_def("poison_wolfsbane", "Poison", "dot", True, damage_kind="physical", stacking="stack", max_stacks=5,
+         desc="Wolfsbane poison, stacks up to 5 times.")
+stat_def("sidestep", "Sidestep", "evasion", False, pct=0.5, desc="Dodges half of all direct hits.")
+stat_def("pinned", "Pinned", "skip", True, desc="Pinned by the boar spear: loses the turn.")
 stat_def("wings_of_thunder", "Wings of Thunder", "damage_dealt_mod", False, pct=0.3, desc="+30% damage dealt.")
 stat_def("thunderstruck", "Thunderstruck", "skip", True, desc="Loses the turn.")
 stat_def("blessed_ward", "Blessed Ward", "absorb", False, desc="Absorbs damage.")
@@ -139,10 +177,11 @@ stat_def("dazzled", "Dazzled", "damage_dealt_mod", True, pct=-0.25, desc="Deals 
 stat_def("rooted", "Rooted", "skip", True, desc="Held fast by roots: loses the turn.")
 stat_def("nettles", "Nettles", "dot", True, damage_kind="magic", stacking="stack", max_stacks=5,
          desc="Stinging nettle poison, stacks up to 5 times.")
-stat_def("bark_skin", "Bark Skin", "damage_taken_mod", False, pct=-0.35, desc="Takes 35% less damage.")
-stat_def("combustion", "Combustion", "crit_mod", False, crit=35, desc="+35% critical strike chance.")
+stat_def("hexed", "Hex", "dot", True, damage_kind="magic", desc="A festering hex: magic damage each turn.")
+stat_def("walpurgisnacht", "Walpurgisnacht", "dot_amp", False, pct=0.6, desc="Your damage over time deals 60% more.")
+stat_def("bark_skin", "Bark Skin", "damage_taken_mod", False, pct=-0.3, desc="Takes 30% less damage.")
+stat_def("combustion", "Combustion", "crit_mod", False, crit=50, desc="+50% critical strike chance.")
 stat_def("icy_veins", "Icy Veins", "damage_dealt_mod", False, pct=0.25, desc="+25% damage dealt.")
-stat_def("wildwood", "Wildwood", "damage_taken_mod", False, pct=-0.3, desc="Takes 30% less damage.")
 
 # --------------------------------------------------------------------------- Warrior
 
@@ -178,64 +217,114 @@ spec("shieldwall", "warrior", "Shieldwall", "Schildwall", "salt", "linden_shield
 
 item("bearded_axe", "Bearded Axe", "main_hand", "axe", "warrior", "berserker", "#b8bec6",
      "A long-hafted axe with a hooked beard. Swung two-handed, it is all edge.",
-     damage=19, scaling="iron", two_handed=True, stats={"flame": 3, "crit": 4})
+     damage=19, scaling="iron", two_handed=True, stats={"flame": 3, "crit": 4, "max_hp": 20})
 spec("berserker", "warrior", "Berserker", "Berserker", "flame", "bearded_axe",
-     "The more they hurt you, the harder you hit: Bloodrage, crits and a frenzy at the end.",
-     {"name": "Frenzy", "desc": "Up to +{0} damage as your HP falls (the full bonus near death).",
-      "mods": [mod("low_hp_damage", 0.4, per_level=0.06, fmt="pct")]},
-     [skill("bloodrage", "Bloodrage", "Cut your own arm: lose 10% of your max HP, gain 30 Rage and +20% crit chance for 3 turns.",
-            [{"type": "self_damage", "pct": 0.1}, {"type": "resource", "amount": 30}, status("bloodrage", 3, target="self")],
-            "bleed", target="self", tags=["buff"], cooldown=5, ai={"self_missing": "bloodrage", "hp_above": 0.35}),
-      skill("rampage", "Rampage", "Four furious axe blows, each at 55% weapon damage.",
-            [dmg(weapon=0.55, stat="iron", scale=0.3, hits=4)], "whirl", cost={"resource": 40}, cooldown=2),
-      skill("berserkergang", "Berserkergang", "Capstone. Go berserk: +40% damage for 3 turns, and every hit you land heals you "
-            "for 15% of the damage. Once per fight.",
+     "Blood for blood: every wound they give you, you take back. Wergeld heals, the axe drinks, and what overflows "
+     "hardens into a Blood Shield.",
+     {"name": "Wolf's Blood", "desc": "Your hits heal you for {0} of the damage dealt. Healing past full HP becomes a "
+      "Blood Shield ({1} of the overflow, up to a quarter of your max HP).",
+      "mods": [mod("lifesteal", 0.05, per_level=0.01, fmt="pct"), mod("overheal_shield", 0.5, per_level=0.05, fmt="pct")]},
+     [skill("wergeld", "Wergeld", "The blood-price: a heavy blow, and you heal for 30% of the damage you took over your "
+            "last two turns (at least 6% of your max HP).",
+            [dmg(weapon=1.1, stat="iron", scale=0.6),
+             {"type": "heal", "pct_max_hp": 0.06, "recent_taken_pct": 0.3, "target": "self"}],
+            "scales", cost={"resource": 25}, ai={"recent_taken_above": 0.15}),
+      skill("aderlass", "Bloodletting", "Open a vein: the enemy Bleeds for 4 turns, and the blood is yours - the bleed "
+            "heals you for half of its damage.",
+            [dmg(weapon=0.6, stat="iron", scale=0.3), status("let_blood", 4, base=4, stat="iron", scale=0.4)], "bleed",
+            cost={"resource": 20}, cooldown=3, ai={"target_missing": "let_blood"}),
+      skill("berserkergang", "Berserkergang", "Capstone. Go berserk: +35% damage for 3 turns, every hit you land heals you "
+            "for 25% of the damage, and 40 Rage. Once per fight.",
             [status("berserkergang", 3, target="self"), {"type": "resource", "amount": 40}], "skull", target="self", tags=["buff"],
             once_per_fight=True, ai={"self_missing": "berserkergang"})],
-     [[opt("bz_deep_cut", "Deep Cuts", "Rend and its Bleed deal +40% damage.", [mod("skill_damage_pct", 0.4, "rend")]),
-       opt("bz_hot_blood", "Hot Blood", "Bloodrage cooldown -2.", [mod("skill_cooldown", -2, "bloodrage")]),
-       opt("bz_keen", "Keen Edge", "+6% crit chance.", [mod("crit", 6)])],
-      [opt("bz_rampage", "Endless Rampage", "Rampage costs 10 less Rage.", [mod("skill_cost", -10, "rampage")]),
-       opt("bz_savage", "Savagery", "Critical hits deal +30% more damage.", [mod("crit_damage", 0.3)]),
-       opt("bz_wolfcoat", "Wolf-coat", "+3 Rage for every hit you deal, and Bloodrage cooldown -1.",
-           [mod("rage_on_hit", 3), mod("skill_cooldown", -1, "bloodrage")])],
-      [opt("bz_executioner", "Executioner", "Execute deals +40% damage.", [mod("skill_damage_pct", 0.4, "execute")]),
-       opt("bz_thirst", "Bloodthirst", "Every hit you land heals you for 10% of the damage.", [mod("lifesteal", 0.1)]),
-       opt("bz_red_mist", "Red Mist", "Frenzy grows faster: +20% more damage at low HP.", [mod("low_hp_damage", 0.2, fmt="pct")])]],
-     "The bearded axe: Berserker (Flame). Pain into power.")
+     [[opt("bz_blood_price", "Blood Price", "Wergeld heals 30% more.", [mod("skill_heal_pct", 0.3, "wergeld")]),
+       opt("bz_deep_cut", "Deep Cuts", "Rend and its Bleed deal +60% damage.", [mod("skill_damage_pct", 0.6, "rend")]),
+       opt("bz_wolfpelt", "Wolf-pelt", "+10% max HP.", [mod("stat_pct", 0.1, "max_hp")])],
+      [opt("bz_thick_blood", "Thick Blood", "Blood Shield: +60% of the overflow, and Wergeld heals 10% more.",
+           [mod("overheal_shield", 0.6, fmt="pct"), mod("skill_heal_pct", 0.1, "wergeld")]),
+       opt("bz_rampage", "Rampage", "Learn Rampage: four furious axe blows, each at 55% weapon damage.",
+           skill=skill("rampage", "Rampage", "Four furious axe blows, each at 55% weapon damage.",
+                       [dmg(weapon=0.55, stat="iron", scale=0.3, hits=4)], "whirl", cost={"resource": 40}, cooldown=2)),
+       opt("bz_let_more", "Open Veins", "Bloodletting bleeds 40% harder.", [mod("skill_damage_pct", 0.4, "aderlass")])],
+      [opt("bz_gang", "Long Gang", "Berserkergang lasts...", [mod("skill_damage_pct", 0.0, "berserkergang")]),
+       opt("bz_thirst", "Bloodthirst", "Your hits heal you for 5% more of the damage.", [mod("lifesteal", 0.05)]),
+       opt("bz_red_mist", "Red Mist", "Up to +30% damage as your HP falls (the full bonus near death).",
+           [mod("low_hp_damage", 0.3, fmt="pct")])]],
+     "The bearded axe: Berserker (Flame). Blood for blood.")
 
 item("hunting_bow", "Yew Hunting Bow", "main_hand", "bow", "warrior", "hunter", "#7a5530",
      "A forester's yew bow and a quiver of grey-goose arrows. Draws Tide: quick hands and a steady eye.",
-     damage=18, scaling="tide", two_handed=True, stats={"tide": 6, "crit": 3})
+     damage=18, scaling="tide", two_handed=True, stats={"tide": 6, "crit": 3, "max_hp": 30})
 spec("hunter", "warrior", "Hunter", "Jäger", "tide", "hunting_bow",
-     "Strike first from range: aimed shots, snares and a hound at your heel.",
+     "Strike first from range: aimed shots, a boarhound at your heel and the marksman's magic bolt.",
      {"name": "First Strike", "desc": "+{0} Tide, you act first each round, and your opening turn deals +{1} damage.",
       "mods": [mod("stat_flat", 6, "tide", per_level=1), mod("initiative", 100),
                mod("opening_damage_pct", 0.5, per_level=0.05, fmt="pct")]},
-     [skill("aimed_shot", "Aimed Shot", "Take careful aim (wind-up), then loose a heavy arrow with +30% crit chance.",
-            [dmg(weapon=2.6, stat="weapon", scale=1.2, crit_bonus=30)], "missiles", cost={"resource": 20}, cooldown=2,
-            wind_up=True),
-      skill("snare_trap", "Snare Trap", "Throw down a snare: the enemy is Snared (-40% damage) for 2 turns and the hound "
-            "gets its teeth in (bites each turn for 3 turns).",
-            [status("snared", 2), status("hounded", 3, base=4, stat="weapon", scale=0.45)], "claw", cost={"resource": 15},
-            cooldown=4, ai={"target_missing": "snared"}),
-      skill("freischutz", "Freischütz", "Capstone. The marksman's magic bolt: it cannot be blocked and always strikes true "
-            "(critical). Once per fight.",
-            [dmg(weapon=2.6, stat="weapon", scale=1.3, always_crit=True, unblockable=True)], "charge", cost={"resource": 30},
+     [skill("aimed_shot", "Aimed Shot", "Loose a heavy broadhead: +30% crit chance, and it ignores half the target's armour.",
+            [dmg(weapon=2.3, stat="weapon", scale=1.1, crit_bonus=30, pierce=0.5)], "missiles", cost={"resource": 20}, cooldown=2),
+      skill("saupacker", "Boarhound", "Loose the boarhound: it goes for the legs and bites each turn for 4 turns, and the "
+            "enemy is Hamstrung (-30% damage) for 3 turns.",
+            [status("hamstrung", 3), status("hounded", 4, base=6, stat="weapon", scale=0.5)], "claw", cost={"resource": 15},
+            cooldown=4, ai={"target_missing": "hounded"}),
+      skill("freischutz", "Freischütz", "Capstone. The marksman's magic bolt: it cannot be blocked, ignores armour and "
+            "always strikes true (critical). Once per fight.",
+            [dmg(weapon=2.6, stat="weapon", scale=1.3, always_crit=True, unblockable=True, pierce=1.0)], "charge", cost={"resource": 30},
             once_per_fight=True)],
-     [[opt("hu_volley", "Volley", "Learn Volley: three quick arrows at 60% weapon damage each.",
-           skill=skill("volley", "Volley", "Three quick arrows, each at 60% weapon damage.",
-                       [dmg(weapon=0.6, stat="weapon", scale=0.35, hits=3)], "missiles", cost={"resource": 25}, cooldown=1)),
+     [[opt("hu_volley", "Volley", "Learn Volley: three quick arrows at 75% weapon damage each.",
+           skill=skill("volley", "Volley", "Three quick arrows, each at 75% weapon damage.",
+                       [dmg(weapon=0.75, stat="weapon", scale=0.4, hits=3)], "missiles", cost={"resource": 25}, cooldown=1)),
        opt("hu_steady", "Steady Aim", "Aimed Shot deals +30% damage.", [mod("skill_damage_pct", 0.3, "aimed_shot")]),
        opt("hu_fletcher", "Fletcher", "+3 crit chance and +3 Tide.", [mod("crit", 3), mod("stat_flat", 3, "tide")])],
-      [opt("hu_good_dog", "Good Dog", "The hound bites 50% harder.", [mod("skill_damage_pct", 0.5, "snare_trap")]),
+      [opt("hu_hound", "Hound", "placeholder", [mod("skill_damage_pct", 0.0, "saupacker")]),
        opt("hu_ambush", "Ambush", "Your opening turn deals +40% more damage.", [mod("opening_damage_pct", 0.4, fmt="pct")]),
        opt("hu_quick_draw", "Quick Draw", "Aimed Shot cooldown -1 and costs 10 less Rage.",
            [mod("skill_cooldown", -1, "aimed_shot"), mod("skill_cost", -10, "aimed_shot")])],
       [opt("hu_silver", "Silver Bolt", "Freischütz deals +40% damage.", [mod("skill_damage_pct", 0.4, "freischutz")]),
        opt("hu_hunters_eye", "Hunter's Eye", "Critical hits deal +25% more damage.", [mod("crit_damage", 0.25)]),
-       opt("hu_trapper", "Trapper", "Snare Trap cooldown -2.", [mod("skill_cooldown", -2, "snare_trap")])]],
+       opt("hu_pack_leader", "Pack Leader", "The boarhound bites 60% harder.", [mod("skill_damage_pct", 0.6, "saupacker")])]],
      "The yew bow: Hunter (Tide). Strike first, from range.")
+
+item("hirschfanger", "Hirschfänger", "main_hand", "hirschfanger", "warrior", "hunter", "#c9c2b0",
+     "A forester's short hanger with a stag-horn grip, and a boar spear slung across the back. Close work, and quick.",
+     damage=16, scaling="tide", stats={"tide": 6, "crit": 4, "max_hp": 15})
+path("hunter", "bow", "Hunter: Longbow", "Jäger: Langbogen")
+path("hunter", "blade", "Hunter: Hirschfänger", "Jäger: Hirschfänger", kit="hirschfanger",
+     desc="Close and quick, like a rogue in the woods: every hit leaves Spoor, the Killing Thrust spends it, the blade is "
+          "poisoned and you are hard to hit.",
+     charges={"max": 5, "name": "Spoor"},
+     mastery={"name": "Fleet-foot", "desc": "+{0} Tide, you act first each round, {2}% chance to dodge a direct hit, and "
+              "every hit you land leaves {1} Spoor (up to 5).",
+              "mods": [mod("stat_flat", 6, "tide", per_level=1), mod("charges_on_hit", 1), mod("evade", 12, per_level=1),
+                       mod("initiative", 100)]},
+     skills=[skill("fangstoss", "Killing Thrust", "The hunter's last stab: spend all Spoor for a thrust that deals more "
+                   "damage for every Spoor spent.",
+                   [dmg(weapon=0.85, stat="weapon", scale=0.5, per_charge=True)], "sword",
+                   cost={"resource": 10, "charges": "all", "min_charges": 1}, ai={"charges_at_least": 4}),
+             skill("wolfsbane", "Wolfsbane", "Coat the blade in wolfsbane: for 4 turns every physical hit you land adds a "
+                   "stack of Poison (up to 5, for 3 turns).",
+                   [status("wolfsbane_coat", 4, base=3, stat="tide", scale=0.18)], "flask", target="self", tags=["buff"],
+                   cost={"resource": 15}, cooldown=5, ai={"self_missing": "wolfsbane_coat"}),
+             skill("saufeder", "Boar Spear", "Capstone. Brace the boar spear and lunge: a thrust that cannot be blocked or "
+                   "dodged, heavy damage, and the enemy is Pinned and loses its next turn. 3 Spoor. Once per fight.",
+                   [dmg(weapon=2.4, stat="weapon", scale=1.1, unblockable=True), status("pinned", 1),
+                    {"type": "charges", "amount": 3}], "spear", cost={"resource": 30}, once_per_fight=True)],
+     rows=[[opt("hb_twin", "Twin Cuts", "Learn Twin Cuts: two quick cuts at 55% weapon damage (2 Spoor).",
+                skill=skill("twin_cuts", "Twin Cuts", "Two quick cuts, each at 55% weapon damage.",
+                            [dmg(weapon=0.55, stat="weapon", scale=0.35, hits=2)], "daggers", cost={"resource": 10})),
+            opt("hb_sharp", "Sharp Fang", "The Killing Thrust deals +25% damage.", [mod("skill_damage_pct", 0.25, "fangstoss")]),
+            opt("hb_keen", "Keen Edge", "+6% crit chance.", [mod("crit", 6)])],
+           [opt("hb_poison", "Poison", "placeholder", [mod("skill_damage_pct", 0.0, "wolfsbane")]),
+            opt("hb_sidestep", "Sidestep", "Learn Sidestep: dodge half of all direct hits for 2 turns. Does not use your turn.",
+                skill=skill("sidestep", "Sidestep", "Light on your feet: dodge half of all direct hits for 2 enemy turns. "
+                            "Does not use your turn.", [status("sidestep", 2, target="self")], "counter", target="self",
+                            tags=["defensive"], cost={"resource": 15}, cooldown=6, free_action=True,
+                            ai={"hp_below": 0.75, "self_missing": "sidestep"})),
+            opt("hb_light_feet", "Light Feet", "+6% chance to dodge.", [mod("evade", 6)])],
+           [opt("hb_spear", "Spear", "placeholder", [mod("skill_damage_pct", 0.0, "saufeder")]),
+            opt("hb_bone", "Cut to the Bone", "Critical hits deal +30% more damage, and a critical hit leaves 1 more Spoor.",
+                [mod("crit_damage", 0.3), mod("charges_on_crit", 1)]),
+            opt("hb_venom", "Strong Venom", "Poison and other damage over time deal +50% damage.", [mod("dot_pct", 0.5, fmt="pct")])]],
+     pick_text="The Hirschfänger: Hunter (Tide). Close, quick and poisoned.")
 
 # --------------------------------------------------------------------------- Paladin
 
@@ -276,22 +365,22 @@ spec("donar", "paladin", "Donar's Hammer", "Donars Hammer", "iron", "donars_hamm
 
 item("wendels_reliquary", "Saint Wendel's Reliquary", "trinket", "trinket", "paladin", "hospitaller", "#e0c080",
      "A silver box no bigger than a fist, holding a splinter of the Saint's crook. It is warm on cold nights.",
-     stats={"salt": 5, "max_hp": 30, "resource_regen": 2})
+     stats={"salt": 5, "max_hp": 30, "resource_regen": 1})
 spec("hospitaller", "paladin", "Hospitaller", "Hospitaliter", "salt", "wendels_reliquary",
      "Mend, shield and outlast: Holy Shock strikes the enemy or heals you, whichever is needed.",
      {"name": "Mercy", "desc": "Heals are up to +{0} stronger the lower your HP.",
-      "mods": [mod("low_hp_heal", 0.5, per_level=0.08, fmt="pct")]},
+      "mods": [mod("low_hp_heal", 0.25, per_level=0.03, fmt="pct")]},
      [skill("holy_shock", "Holy Shock", "A burst of holy light: below 60% HP it heals you, otherwise it strikes the enemy. "
             "Grants 1 Holy Power.",
             [dmg("holy", base=16, stat="salt", scale=1.3, when={"self_hp_at_least": 0.6}),
-             {"type": "heal", "base": 10, "stat": "salt", "scale": 1.2, "target": "self", "when": {"self_hp_below": 0.6}},
+             {"type": "heal", "base": 5, "stat": "salt", "scale": 0.7, "target": "self", "when": {"self_hp_below": 0.6}},
              {"type": "charges", "amount": 1}], "holy_bolt", tags=["spell"], cost={"resource": 15}, cooldown=1),
-      skill("lay_on_hands", "Lay on Hands", "Restore 60% of your max HP. Once per fight.",
-            [{"type": "heal", "pct_max_hp": 0.6}], "heal", target="self", tags=["heal"], once_per_fight=True,
+      skill("lay_on_hands", "Lay on Hands", "Restore 40% of your max HP. Once per fight.",
+            [{"type": "heal", "pct_max_hp": 0.4}], "heal", target="self", tags=["heal"], once_per_fight=True,
             ai={"hp_below": 0.3}),
-      skill("dawnlight", "Dawnlight", "Capstone. Dawn breaks over you: heal 30% of your max HP, cleanse every debuff and "
+      skill("dawnlight", "Dawnlight", "Capstone. Dawn breaks over you: heal 25% of your max HP, cleanse every debuff and "
             "raise a Blessed Ward that absorbs damage. Once per fight.",
-            [{"type": "heal", "pct_max_hp": 0.3}, {"type": "cleanse", "what": "debuff"},
+            [{"type": "heal", "pct_max_hp": 0.25}, {"type": "cleanse", "what": "debuff"},
              status("blessed_ward", 4, base=20, stat="salt", scale=1.5)], "sun", target="self", tags=["heal"],
             once_per_fight=True, ai={"hp_below": 0.5})],
      [[opt("ho_cleanse", "Cleanse", "Learn Cleanse: remove every debuff from yourself and heal a little.",
@@ -307,9 +396,9 @@ spec("hospitaller", "paladin", "Hospitaller", "Hospitaliter", "salt", "wendels_r
                        tags=["defensive"], cost={"resource": 20}, cooldown=4, ai={"self_missing": "blessed_ward"})),
        opt("ho_mending", "Deep Mending", "Mending Light heals 25% more.", [mod("skill_heal_pct", 0.25, "mending_light")]),
        opt("ho_plate", "Shield-bearer", "+12% max HP and +3 block.", [mod("stat_pct", 0.12, "max_hp"), mod("block", 3)])],
-      [opt("ho_dawn", "First Light", "Dawnlight heals 50% more.", [mod("skill_heal_pct", 0.5, "dawnlight")]),
+      [opt("ho_dawn", "First Light", "Dawnlight heals 30% more.", [mod("skill_heal_pct", 0.3, "dawnlight")]),
        opt("ho_spring", "Spring of Grace", "+3 Mana each turn.", [mod("resource_regen", 3)]),
-       opt("ho_martyr", "Martyr", "Mercy grows: up to +30% more healing at low HP.", [mod("low_hp_heal", 0.3, fmt="pct")])]],
+       opt("ho_martyr", "Martyr", "Mercy grows: up to +20% more healing at low HP.", [mod("low_hp_heal", 0.2, fmt="pct")])]],
      "The reliquary: Hospitaller (Salt). Mend, shield, outlast.")
 
 item("sunna_censer", "Sunna's Censer", "off_hand", "censer", "paladin", "sunpriest", "#d8a040",
@@ -353,40 +442,48 @@ item("mandrake_root", "Mandrake Root", "off_hand", "root", "mage", "rootwitch", 
      "An Alraune, dug at midnight under a gallows-oak, swaddled in red cloth. It is shaped like a little man, and it mutters.",
      stats={"salt": 4, "flame": 4, "max_hp": 20})
 spec("rootwitch", "mage", "Root-witch", "Moosweib", "salt", "mandrake_root",
-     "The forest's patience: roots that hold, nettles that burn, bark that turns a blade.",
-     {"name": "Wild Growth", "desc": "Poisons and other damage over time deal +{0} damage. +{1} Salt.",
-      "mods": [mod("dot_pct", 0.3, per_level=0.06, fmt="pct"), mod("stat_flat", 3, "salt", per_level=1)]},
-     [skill("binding_roots", "Binding Roots", "Roots burst from the ground: the enemy is Rooted (loses its next turn) and "
-            "poisoned by nettles.",
-            [dmg("magic", base=6, stat="flame", scale=0.4), status("rooted", 1), status("nettles", 3, base=3, stat="flame", scale=0.25)],
-            "claw", tags=["spell"], cost={"resource": 20}, cooldown=4, ai={"target_missing": "rooted"}),
-      skill("nettle_sting", "Nettle Sting", "A lash of stinging nettles: adds a stack of Nettles (up to 5) and refreshes them.",
-            [dmg("magic", base=5, stat="flame", scale=0.35), status("nettles", 4, base=3, stat="flame", scale=0.25)], "bleed",
-            tags=["spell"], cost={"resource": 12}),
-      skill("wildwood", "Wildwood", "Capstone. The Wildwood rises: you take 30% less damage for 4 turns, heal 20% of your max "
-            "HP, and the enemy is drowned in nettles (+3 stacks). Once per fight.",
-            [status("wildwood", 4, target="self"), {"type": "heal", "pct_max_hp": 0.2, "target": "self"},
-             status("nettles", 4, base=3, stat="flame", scale=0.25, stacks=3)], "heal", tags=["spell"],
-            cost={"resource": 30}, once_per_fight=True)],
-     [[opt("rw_thornskin", "Thornskin", "Learn Thornskin: for 3 turns, 40% of the damage you take is thrown back.",
-           skill=skill("thornskin", "Thornskin", "Grow thorns: for 3 turns, 40% of the direct damage you take is thrown back.",
-                       [status("thornskin", 3)], "claw", target="self", tags=["defensive"], cost={"resource": 20}, cooldown=5,
-                       ai={"self_missing": "thornskin"})),
-       opt("rw_deep_roots", "Deep Roots", "Binding Roots cooldown -1.", [mod("skill_cooldown", -1, "binding_roots")]),
-       opt("rw_sting", "Sharper Sting", "Nettle Sting deals +30% damage.", [mod("skill_damage_pct", 0.3, "nettle_sting")])],
-      [opt("rw_bark", "Bark Skin", "Learn Bark Skin: take 35% less damage for 3 turns.",
-           skill=skill("bark_skin", "Bark Skin", "Your skin turns to oak bark: take 35% less damage for 3 turns.",
+     "The forest's patience and the witch's spite: hexes that fester, nettles that sting, moonlight that cuts, and the "
+     "Alp that drinks from the sleeper.",
+     {"name": "Wild Growth", "desc": "Damage over time deals +{0} damage and heals you for {1} of it. +{2} Salt.",
+      "mods": [mod("dot_pct", 0.2, per_level=0.04, fmt="pct"), mod("dot_drain", 0.06, per_level=0.01, fmt="pct"),
+               mod("stat_flat", 3, "salt", per_level=1)]},
+     [skill("hexenschuss", "Witch-shot", "The witch's shot: a stab of magic, and a Hex that festers for 5 turns.",
+            [dmg("magic", base=6, stat="flame", scale=0.45), status("hexed", 5, base=3, stat="flame", scale=0.3)], "hex",
+            tags=["spell"], cost={"resource": 15}, ai={"target_missing": "hexed"}),
+      skill("alpdruck", "Nightmare", "The Alp sits on the enemy's chest and drinks: magic damage, +25% for every damage-over-"
+            "time effect on it, and you heal for half the damage.",
+            [dmg("magic", base=12, stat="flame", scale=0.85, per_dot_pct=0.25, lifesteal=0.5)], "skull", tags=["spell"],
+            cost={"resource": 20}, cooldown=1),
+      skill("walpurgisnacht", "Walpurgisnacht", "Capstone. Witches' night: for 2 turns your damage over time deals 60% more, "
+            "the enemy is Hexed anew and stung by 2 Nettles. Once per fight.",
+            [status("walpurgisnacht", 2, target="self"), status("hexed", 5, base=3, stat="flame", scale=0.3),
+             status("nettles", 4, base=3, stat="flame", scale=0.25, stacks=2)], "star", tags=["spell"],
+            cost={"resource": 30}, once_per_fight=True, ai={"target_missing": "nettles"})],
+     [[opt("rw_nettles", "Nettle Sting", "Learn Nettle Sting: a lash of nettles that stacks (up to 5).",
+           skill=skill("nettle_sting", "Nettle Sting", "A lash of stinging nettles: adds a stack of Nettles (up to 5) and refreshes them.",
+                       [dmg("magic", base=7, stat="flame", scale=0.45), status("nettles", 4, base=3, stat="flame", scale=0.3)], "bleed",
+                       tags=["spell"], cost={"resource": 12})),
+       opt("rw_roots", "Binding Roots", "Learn Binding Roots: once a fight, the enemy is Rooted (loses its next turn) and stung by nettles.",
+           skill=skill("binding_roots", "Binding Roots", "Roots burst from the ground: the enemy is Rooted (loses its next "
+                       "turn) and poisoned by nettles. Once per fight.",
+                       [dmg("magic", base=6, stat="flame", scale=0.4), status("rooted", 1),
+                        status("nettles", 3, base=3, stat="flame", scale=0.25)],
+                       "claw", tags=["spell"], cost={"resource": 20}, once_per_fight=True, ai={"target_missing": "rooted"})),
+       opt("rw_sharp_hex", "Sharper Hex", "Witch-shot and its Hex deal +30% damage.", [mod("skill_damage_pct", 0.3, "hexenschuss")])],
+      [opt("rw_moon", "Crescent Moon", "Learn Crescent Moon: a blade of moonlight (wind-up), always critical on a Hexed enemy.",
+           skill=skill("mondsichel", "Crescent Moon", "Wind up a blade of moonlight: heavy magic damage, always critical "
+                       "against a Hexed enemy.",
+                       [dmg("magic", base=20, stat="flame", scale=1.3, crit_if_target_status=["hexed"])], "moon",
+                       tags=["spell"], cost={"resource": 30}, cooldown=3, wind_up=True)),
+       opt("rw_bark", "Bark Skin", "Learn Bark Skin: take 30% less damage for 3 turns.",
+           skill=skill("bark_skin", "Bark Skin", "Your skin turns to oak bark: take 30% less damage for 3 turns.",
                        [status("bark_skin", 3)], "tower", target="self", tags=["defensive"], cost={"resource": 20}, cooldown=6,
-                       ai={"hp_below": 0.6, "self_missing": "bark_skin"})),
-       opt("rw_scream", "Mandrake Scream", "Learn Mandrake Scream: the root shrieks and the enemy is Stunned.",
-           skill=skill("mandrake_scream", "Mandrake Scream", "Unwrap the root: its scream Stuns the enemy for a turn.",
-                       [dmg("magic", base=6, stat="flame", scale=0.4), status("stun", 1)], "horn", tags=["spell"],
-                       cost={"resource": 25}, cooldown=5, ai={"target_missing": "stun"})),
-       opt("rw_moss", "Moss-bed", "+15% max HP.", [mod("stat_pct", 0.15, "max_hp")])],
-      [opt("rw_old_growth", "Old Growth", "Wild Growth: damage over time +30% more.", [mod("dot_pct", 0.3, fmt="pct")]),
-       opt("rw_sap", "Sap", "+3 Mana each turn.", [mod("resource_regen", 3)]),
-       opt("rw_oak", "Heart of Oak", "Wildwood heals twice as much.", [mod("skill_heal_pct", 1.0, "wildwood")])]],
-     "The mandrake root: Root-witch (Salt). Roots, nettles, bark.")
+                       ai={"hp_below": 0.7, "self_missing": "bark_skin"})),
+       opt("rw_alp", "Alp", "placeholder", [mod("skill_damage_pct", 0.0, "alpdruck")])],
+      [opt("rw_night", "Night", "placeholder", [mod("skill_damage_pct", 0.0, "walpurgisnacht")]),
+       opt("rw_old_growth", "Old Growth", "Damage over time deals +30% more.", [mod("dot_pct", 0.3, fmt="pct")]),
+       opt("rw_blood_moss", "Blood-moss", "Your damage over time heals you for 10% more of it.", [mod("dot_drain", 0.1, fmt="pct")])]],
+     "The mandrake root: Root-witch (Salt). Hexes, nettles, moonlight.")
 
 item("ember_brazier", "Ember Brazier", "off_hand", "brazier", "mage", "hearthfire", "#e06a2a",
      "A little iron brazier on a chain, its coals lit from the Abbey's Easter fire. They have not gone out since.",
@@ -399,9 +496,9 @@ spec("hearthfire", "mage", "Hearthfire", "Herdfeuer", "flame", "ember_brazier",
             "and Burning.",
             [dmg("magic", base=26, stat="flame", scale=1.8), status("burn", 3, base=5, stat="flame", scale=0.35)], "flame",
             tags=["spell"], cost={"resource": 35}, cooldown=2, wind_up=True),
-      skill("combustion", "Combustion", "Your blood runs hot: +35% crit chance for 3 turns and 30 Mana back.",
+      skill("combustion", "Combustion", "Your blood runs hot: +50% crit chance for 3 turns and 30 Mana back.",
             [status("combustion", 3, target="self"), {"type": "resource", "amount": 30}], "burst", target="self", tags=["buff"],
-            cooldown=6, ai={"self_missing": "combustion"}),
+            cooldown=5, ai={"self_missing": "combustion"}),
       skill("phoenix_flame", "Phoenix Flame", "Capstone. A phoenix of fire tears through the enemy, setting it Burning, and "
             "you heal 20% of your max HP. Once per fight.",
             [dmg("magic", base=28, stat="flame", scale=1.8, crit_bonus=20), status("burn", 4, base=6, stat="flame", scale=0.4),
@@ -413,8 +510,8 @@ spec("hearthfire", "mage", "Hearthfire", "Herdfeuer", "flame", "ember_brazier",
        opt("hf_blast", "Scorch", "Fire Blast deals +30% damage.", [mod("skill_damage_pct", 0.3, "fire_blast")])],
       [opt("hf_living_ember", "Living Ember", "Learn Living Ember: a small spirit of fire that burns the enemy for 4 turns.",
            skill=skill("living_ember", "Living Ember", "Release a living ember: the enemy Burns for 4 turns.",
-                       [status("burn", 4, base=7, stat="flame", scale=0.45)], "burst", tags=["spell"], cost={"resource": 15},
-                       cooldown=3, ai={"target_missing": "burn"})),
+                       [status("burn", 4, base=5, stat="flame", scale=0.32)], "burst", tags=["spell"], cost={"resource": 15},
+                       cooldown=4, ai={"target_missing": "burn"})),
        opt("hf_long_burn", "Long Burn", "Combustion cooldown -2.", [mod("skill_cooldown", -2, "combustion")]),
        opt("hf_pyro", "Greater Pyroblast", "Pyroblast deals +25% damage.", [mod("skill_damage_pct", 0.25, "pyroblast")])],
       [opt("hf_phoenix", "Rebirth", "Phoenix Flame deals +40% damage.", [mod("skill_damage_pct", 0.4, "phoenix_flame")]),
@@ -435,9 +532,9 @@ spec("frost", "mage", "Holle's Frost", "Frau Holles Frost", "tide", "holle_snowg
       skill("ice_lance", "Ice Lance", "A quick lance of ice: cheap, and it deals triple damage to Frozen targets.",
             [dmg("magic", base=7, stat="flame", scale=0.5, bonus_vs={"statuses": ["frozen"], "pct": 2.0})], "ice",
             tags=["spell"], cost={"resource": 10}),
-      skill("absolute_zero", "Absolute Zero", "Capstone. The air itself freezes: heavy frost damage, and the enemy is Frozen "
-            "for 2 turns. Once per fight.",
-            [dmg("magic", base=24, stat="flame", scale=1.6), status("frozen", 2)], "snow", tags=["spell"],
+      skill("absolute_zero", "Absolute Zero", "Capstone. The air itself freezes: very heavy frost damage, and the enemy is "
+            "Frozen for a turn. Once per fight.",
+            [dmg("magic", base=30, stat="flame", scale=1.9), status("frozen", 1)], "snow", tags=["spell"],
             cost={"resource": 35}, once_per_fight=True)],
      [[opt("fr_frozen_orb", "Frozen Orb", "Learn Frozen Orb: a rolling orb that hits 3 times and Chills.",
            skill=skill("frozen_orb", "Frozen Orb", "A rolling orb of frost: three hits that Chill the enemy.",
@@ -465,13 +562,19 @@ def check():
         assert s["kit"] in ITEMS, sid
         for e in s["skills"]:
             assert e["id"] in SKILLS, e
-        for r in s["rows"]:
-            for o in r["options"]:
-                assert o.get("skill", "") == "" or o["skill"] in SKILLS, o
+        for v in [s] + list(s.get("paths", {}).values()):
+            assert v.get("kit", s["kit"]) in ITEMS, sid
+            for r in v.get("rows", []):
+                for o in r["options"]:
+                    assert o.get("skill", "") == "" or o["skill"] in SKILLS, o
+                    assert o.get("desc") != "placeholder", (sid, o["id"])
     for k, sk in SKILLS.items():
         for e in sk["effects"]:
             if e["type"] == "apply_status":
                 assert e["status"] in STATUSES or e["status"] in ("judged", "stun", "frozen", "chill", "burn"), (k, e)
+    for k, st in STATUSES.items():
+        if st["kind"] == "imbue":
+            assert st["apply"] in STATUSES, k
     assert len(SPECS) == 9
 
 

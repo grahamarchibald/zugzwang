@@ -260,9 +260,9 @@
     "effects": [
       {
         "type": "heal",
-        "base": 6,
+        "base": 5,
         "stat": "salt",
-        "scale": 0.65,
+        "scale": 0.55,
         "per_charge": true
       }
     ]
@@ -366,15 +366,15 @@
     "effects": [
       {
         "type": "heal",
-        "base": 16,
+        "base": 12,
         "stat": "salt",
-        "scale": 0.9
+        "scale": 0.75
       }
     ]
   },
   "divine_shield": {
     "name": "Divine Shield",
-    "desc": "FINISHER. Become immune to damage and debuffs until your next turn and fill your Holy Power.",
+    "desc": "FINISHER. Become immune to damage and debuffs until your next turn and gain 1 Holy Power.",
     "target": "self",
     "tags": [
       "finisher"
@@ -390,7 +390,7 @@
       },
       {
         "type": "charges",
-        "amount": 3
+        "amount": 1
       }
     ]
   },

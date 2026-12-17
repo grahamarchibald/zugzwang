@@ -256,6 +256,22 @@ ICONS = {
                         ("s", "M 24 12 L 33 8 L 40 14 L 36 23 L 27 23 Z", STONE.mix("#ffffff", 0.12), "v"),
                         ("l", "M 26 26 L 24 34 M 36 26 L 37 34", STONE, 2.0, 0.6),
                         ("e", 46, 26, 3.5, 3, STONE), ("e", 17, 30, 2.6, 2.2, STONE)]),
+    # 0.30 specs: the Root-witch's moon and hex, the Hunter's boar spear.
+    "moon": ("arcane", [("glow", 30, 30, 24, "#e0e8ff"),
+                        ("s", "M 38 9 C 22 11 12 22 12 34 C 12 47 23 56 36 56 C 43 56 49 53 53 48 C 34 50 24 40 24 30 "
+                              "C 24 20 30 12 38 9 Z", fixed("#dfe6f2"), "v", "metal"),
+                        ("e", 44, 18, 1.6, 1.6, fixed("#ffffff")), ("e", 50, 30, 1.2, 1.2, fixed("#ffffff")),
+                        ("e", 40, 40, 1.0, 1.0, fixed("#ffffff"))]),
+    "hex": ("arcane", [("glow", 32, 32, 22, "#c8ff9a"),
+                       ("s", "M 12 12 L 30 26 L 24 30 L 44 44 L 40 47 L 54 54 L 36 50 L 39 47 L 18 34 L 24 31 Z",
+                        fixed("#9fe070"), "v"),
+                       ("l", "M 14 14 L 29 26 L 23 30 L 42 44", fixed("#e8ffc0"), 1.4, 0.6),
+                       ("e", 18, 46, 3.2, 3.2, fixed("#b07cf0")), ("e", 46, 18, 2.4, 2.4, fixed("#b07cf0"))]),
+    "spear": ("steel", turned([("s", "M 30 20 L 34 20 L 34 60 L 30 60 Z", WOOD, "v"),
+                               ("s", "M 32 2 L 39 18 L 34 24 L 30 24 L 25 18 Z", STEEL, "v", "metal"),
+                               ("l", "M 32 5 L 32 21", fixed("#eef4fa"), 1.2, 0.7),
+                               ("s", "M 20 25 L 44 25 L 44 29 L 20 29 Z", fixed("#a8803a"), "h", "metal"),
+                               ("s", "M 30 34 L 34 34 L 34 44 L 30 44 Z", LEATHER, "v")], 35)),
 }
 
 

@@ -36,7 +36,7 @@ func test_data_is_sound() -> void:
 		var d := DuelHall.duellist(id)
 		check(not db.get_class_def(String(d["class"])).is_empty(), "%s: class" % id)
 		if String(d.get("spec", "")) != "":
-			check_eq(String(db.get_spec(String(d["spec"])).get("class", "")), String(d["class"]), "%s: spec of their class" % id)
+			check_eq(String(db.get_spec_variant(String(d["spec"])).get("class", "")), String(d["class"]), "%s: spec of their class" % id)
 		check(String(d["style"]) in DuelHall.STYLES, "%s: style" % id)
 		for k in ["de", "en", "win", "lose"]:
 			check(String(d.get(k, "")) != "", "%s: %s line" % [id, k])
@@ -217,7 +217,7 @@ func test_ring_tuning() -> void:
 	var w := _hero("warrior", 10)
 	check(DuelHall.prepare_player(w, MONDAY).max_hp > w.to_fighter().max_hp, "warriors are sturdier in the ring")
 	for sid in DuelHall.data().get("ring_spec", {}):
-		check(not GameDB.get_db().get_spec(sid).is_empty(), "ring tuning for a real spec: " + sid)
+		check(not GameDB.get_db().get_spec_variant(sid).is_empty(), "ring tuning for a real spec: " + sid)
 	for id in DuelHall.data()["duellists"]:
 		var d := DuelHall.duellist(id)
 		if String(d.get("spec", "")) != "":
@@ -248,8 +248,8 @@ func test_grossmeister_studies_you() -> void:
 	for cls in ["warrior", "paladin", "mage"]:
 		var c := _hero(cls, 10)
 		var d := DuelHall.def_for(c, bout)
-		check(not GameDB.get_db().get_spec(String(d["spec"])).is_empty(), "Aurel has a real spec against a %s" % cls)
-		check_eq(String(GameDB.get_db().get_spec(String(d["spec"]))["class"]), String(d["class"]), "of his class")
+		check(not GameDB.get_db().get_spec_variant(String(d["spec"])).is_empty(), "Aurel has a real spec against a %s" % cls)
+		check_eq(String(GameDB.get_db().get_spec_variant(String(d["spec"]))["class"]), String(d["class"]), "of his class")
 		seen[String(d["spec"])] = true
 		check_eq(DuelHall.make_fighter(c, bout, MONDAY).spec_id, String(d["spec"]), "and fights with it")
 	check(seen.size() > 1, "he picks a different weapon for different heroes")

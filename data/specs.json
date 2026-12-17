@@ -160,22 +160,28 @@
    "de": "Berserker",
    "trait": "flame",
    "kit": "bearded_axe",
-   "desc": "The more they hurt you, the harder you hit: Bloodrage, crits and a frenzy at the end.",
+   "desc": "Blood for blood: every wound they give you, you take back. Wergeld heals, the axe drinks, and what overflows hardens into a Blood Shield.",
    "mastery": {
-    "name": "Frenzy",
-    "desc": "Up to +{0} damage as your HP falls (the full bonus near death).",
+    "name": "Wolf's Blood",
+    "desc": "Your hits heal you for {0} of the damage dealt. Healing past full HP becomes a Blood Shield ({1} of the overflow, up to a quarter of your max HP).",
     "mods": [
      {
-      "type": "low_hp_damage",
-      "value": 0.4,
-      "per_level": 0.06,
+      "type": "lifesteal",
+      "value": 0.05,
+      "per_level": 0.01,
+      "fmt": "pct"
+     },
+     {
+      "type": "overheal_shield",
+      "value": 0.5,
+      "per_level": 0.05,
       "fmt": "pct"
      }
     ]
    },
    "skills": [
     {
-     "id": "bloodrage",
+     "id": "wergeld",
      "level": 5
     }
    ],
@@ -184,37 +190,38 @@
      "level": 6,
      "options": [
       {
+       "id": "bz_blood_price",
+       "name": "Blood Price",
+       "desc": "Wergeld heals 30% more.",
+       "mods": [
+        {
+         "type": "skill_heal_pct",
+         "value": 0.3,
+         "skill": "wergeld"
+        }
+       ]
+      },
+      {
        "id": "bz_deep_cut",
        "name": "Deep Cuts",
-       "desc": "Rend and its Bleed deal +40% damage.",
+       "desc": "Rend and its Bleed deal +60% damage.",
        "mods": [
         {
          "type": "skill_damage_pct",
-         "value": 0.4,
+         "value": 0.6,
          "skill": "rend"
         }
        ]
       },
       {
-       "id": "bz_hot_blood",
-       "name": "Hot Blood",
-       "desc": "Bloodrage cooldown -2.",
+       "id": "bz_wolfpelt",
+       "name": "Wolf-pelt",
+       "desc": "+10% max HP.",
        "mods": [
         {
-         "type": "skill_cooldown",
-         "value": -2,
-         "skill": "bloodrage"
-        }
-       ]
-      },
-      {
-       "id": "bz_keen",
-       "name": "Keen Edge",
-       "desc": "+6% crit chance.",
-       "mods": [
-        {
-         "type": "crit",
-         "value": 6
+         "type": "stat_pct",
+         "value": 0.1,
+         "stat": "max_hp"
         }
        ]
       }
@@ -224,38 +231,35 @@
      "level": 8,
      "options": [
       {
-       "id": "be_rampage",
+       "id": "bz_thick_blood",
+       "name": "Thick Blood",
+       "desc": "Blood Shield: +60% of the overflow, and Wergeld heals 10% more.",
+       "mods": [
+        {
+         "type": "overheal_shield",
+         "value": 0.6,
+         "fmt": "pct"
+        },
+        {
+         "type": "skill_heal_pct",
+         "value": 0.1,
+         "skill": "wergeld"
+        }
+       ]
+      },
+      {
+       "id": "bz_rampage",
        "name": "Rampage",
-       "desc": "Learn Rampage: Four furious axe blows, each at 55% weapon damage.",
+       "desc": "Learn Rampage: four furious axe blows, each at 55% weapon damage.",
        "mods": [],
        "skill": "rampage"
       },
       {
-       "id": "bz_savage",
-       "name": "Savagery",
-       "desc": "Critical hits deal +30% more damage.",
-       "mods": [
-        {
-         "type": "crit_damage",
-         "value": 0.3
-        }
-       ]
-      },
-      {
-       "id": "bz_wolfcoat",
-       "name": "Wolf-coat",
-       "desc": "+3 Rage for every hit you deal, and Bloodrage cooldown -1.",
-       "mods": [
-        {
-         "type": "rage_on_hit",
-         "value": 3
-        },
-        {
-         "type": "skill_cooldown",
-         "value": -1,
-         "skill": "bloodrage"
-        }
-       ]
+       "id": "be_aderlass",
+       "name": "Bloodletting",
+       "desc": "Learn Bloodletting: Open a vein: the enemy Bleeds for 4 turns, and the blood is yours - the bleed heals you for half of its damage.",
+       "mods": [],
+       "skill": "aderlass"
       }
      ]
     },
@@ -263,39 +267,39 @@
      "level": 10,
      "options": [
       {
-       "id": "bz_executioner",
-       "name": "Executioner",
-       "desc": "Execute deals +40% damage.",
-       "mods": [
-        {
-         "type": "skill_damage_pct",
-         "value": 0.4,
-         "skill": "execute"
-        }
-       ]
+       "id": "be_berserkergang",
+       "name": "Berserkergang",
+       "desc": "Learn Berserkergang: Capstone. Go berserk: +35% damage for 3 turns, every hit you land heals you for 25% of the damage, and 40 Rage. Once per fight.",
+       "mods": [],
+       "skill": "berserkergang"
       },
       {
        "id": "bz_thirst",
        "name": "Bloodthirst",
-       "desc": "Every hit you land heals you for 10% of the damage.",
+       "desc": "Your hits heal you for 5% more of the damage.",
        "mods": [
         {
          "type": "lifesteal",
-         "value": 0.1
+         "value": 0.05
         }
        ]
       },
       {
-       "id": "be_berserkergang",
-       "name": "Berserkergang",
-       "desc": "Learn Berserkergang: Capstone. Go berserk: +40% damage for 3 turns, and every hit you land heals you for 15% of the damage. Once per fight.",
-       "mods": [],
-       "skill": "berserkergang"
+       "id": "bz_red_mist",
+       "name": "Red Mist",
+       "desc": "Up to +30% damage as your HP falls (the full bonus near death).",
+       "mods": [
+        {
+         "type": "low_hp_damage",
+         "value": 0.3,
+         "fmt": "pct"
+        }
+       ]
       }
      ]
     }
    ],
-   "pick": "The bearded axe: Berserker (Flame). Pain into power."
+   "pick": "The bearded axe: Berserker (Flame). Blood for blood."
   },
   "hunter": {
    "class": "warrior",
@@ -303,7 +307,7 @@
    "de": "Jäger",
    "trait": "tide",
    "kit": "hunting_bow",
-   "desc": "Strike first from range: aimed shots, snares and a hound at your heel.",
+   "desc": "Strike first from range: aimed shots, a boarhound at your heel and the marksman's magic bolt.",
    "mastery": {
     "name": "First Strike",
     "desc": "+{0} Tide, you act first each round, and your opening turn deals +{1} damage.",
@@ -339,7 +343,7 @@
       {
        "id": "hu_volley",
        "name": "Volley",
-       "desc": "Learn Volley: three quick arrows at 60% weapon damage each.",
+       "desc": "Learn Volley: three quick arrows at 75% weapon damage each.",
        "mods": [],
        "skill": "volley"
       },
@@ -377,11 +381,11 @@
      "level": 8,
      "options": [
       {
-       "id": "hu_snare_trap",
-       "name": "Snare Trap",
-       "desc": "Learn Snare Trap: Throw down a snare: the enemy is Snared (-40% damage) for 2 turns and the hound gets its teeth in (bites each turn for 3 turns).",
+       "id": "hu_saupacker",
+       "name": "Boarhound",
+       "desc": "Learn Boarhound: Loose the boarhound: it goes for the legs and bites each turn for 4 turns, and the enemy is Hamstrung (-30% damage) for 3 turns.",
        "mods": [],
-       "skill": "snare_trap"
+       "skill": "saupacker"
       },
       {
        "id": "hu_ambush",
@@ -420,7 +424,7 @@
       {
        "id": "hu_freischutz",
        "name": "Freischütz",
-       "desc": "Learn Freischütz: Capstone. The marksman's magic bolt: it cannot be blocked and always strikes true (critical). Once per fight.",
+       "desc": "Learn Freischütz: Capstone. The marksman's magic bolt: it cannot be blocked, ignores armour and always strikes true (critical). Once per fight.",
        "mods": [],
        "skill": "freischutz"
       },
@@ -436,21 +440,176 @@
        ]
       },
       {
-       "id": "hu_trapper",
-       "name": "Trapper",
-       "desc": "Snare Trap cooldown -2.",
+       "id": "hu_pack_leader",
+       "name": "Pack Leader",
+       "desc": "The boarhound bites 60% harder.",
        "mods": [
         {
-         "type": "skill_cooldown",
-         "value": -2,
-         "skill": "snare_trap"
+         "type": "skill_damage_pct",
+         "value": 0.6,
+         "skill": "saupacker"
         }
        ]
       }
      ]
     }
    ],
-   "pick": "The yew bow: Hunter (Tide). Strike first, from range."
+   "pick": "The yew bow: Hunter (Tide). Strike first, from range.",
+   "default_path": "bow",
+   "paths": {
+    "bow": {
+     "name": "Hunter: Longbow",
+     "de": "Jäger: Langbogen"
+    },
+    "blade": {
+     "name": "Hunter: Hirschfänger",
+     "de": "Jäger: Hirschfänger",
+     "kit": "hirschfanger",
+     "desc": "Close and quick, like a rogue in the woods: every hit leaves Spoor, the Killing Thrust spends it, the blade is poisoned and you are hard to hit.",
+     "charges": {
+      "max": 5,
+      "name": "Spoor"
+     },
+     "mastery": {
+      "name": "Fleet-foot",
+      "desc": "+{0} Tide, you act first each round, {2}% chance to dodge a direct hit, and every hit you land leaves {1} Spoor (up to 5).",
+      "mods": [
+       {
+        "type": "stat_flat",
+        "value": 6,
+        "stat": "tide",
+        "per_level": 1
+       },
+       {
+        "type": "charges_on_hit",
+        "value": 1
+       },
+       {
+        "type": "evade",
+        "value": 12,
+        "per_level": 1
+       },
+       {
+        "type": "initiative",
+        "value": 100
+       }
+      ]
+     },
+     "skills": [
+      {
+       "id": "fangstoss",
+       "level": 5
+      }
+     ],
+     "rows": [
+      {
+       "level": 6,
+       "options": [
+        {
+         "id": "hb_twin",
+         "name": "Twin Cuts",
+         "desc": "Learn Twin Cuts: two quick cuts at 55% weapon damage (2 Spoor).",
+         "mods": [],
+         "skill": "twin_cuts"
+        },
+        {
+         "id": "hb_sharp",
+         "name": "Sharp Fang",
+         "desc": "The Killing Thrust deals +25% damage.",
+         "mods": [
+          {
+           "type": "skill_damage_pct",
+           "value": 0.25,
+           "skill": "fangstoss"
+          }
+         ]
+        },
+        {
+         "id": "hb_keen",
+         "name": "Keen Edge",
+         "desc": "+6% crit chance.",
+         "mods": [
+          {
+           "type": "crit",
+           "value": 6
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "level": 8,
+       "options": [
+        {
+         "id": "hb_wolfsbane",
+         "name": "Wolfsbane",
+         "desc": "Learn Wolfsbane: Coat the blade in wolfsbane: for 4 turns every physical hit you land adds a stack of Poison (up to 5, for 3 turns).",
+         "mods": [],
+         "skill": "wolfsbane"
+        },
+        {
+         "id": "hb_sidestep",
+         "name": "Sidestep",
+         "desc": "Learn Sidestep: dodge half of all direct hits for 2 turns. Does not use your turn.",
+         "mods": [],
+         "skill": "sidestep"
+        },
+        {
+         "id": "hb_light_feet",
+         "name": "Light Feet",
+         "desc": "+6% chance to dodge.",
+         "mods": [
+          {
+           "type": "evade",
+           "value": 6
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "level": 10,
+       "options": [
+        {
+         "id": "hb_saufeder",
+         "name": "Boar Spear",
+         "desc": "Learn Boar Spear: Capstone. Brace the boar spear and lunge: a thrust that cannot be blocked or dodged, heavy damage, and the enemy is Pinned and loses its next turn. 3 Spoor. Once per fight.",
+         "mods": [],
+         "skill": "saufeder"
+        },
+        {
+         "id": "hb_bone",
+         "name": "Cut to the Bone",
+         "desc": "Critical hits deal +30% more damage, and a critical hit leaves 1 more Spoor.",
+         "mods": [
+          {
+           "type": "crit_damage",
+           "value": 0.3
+          },
+          {
+           "type": "charges_on_crit",
+           "value": 1
+          }
+         ]
+        },
+        {
+         "id": "hb_venom",
+         "name": "Strong Venom",
+         "desc": "Poison and other damage over time deal +50% damage.",
+         "mods": [
+          {
+           "type": "dot_pct",
+           "value": 0.5,
+           "fmt": "pct"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "pick": "The Hirschfänger: Hunter (Tide). Close, quick and poisoned."
+    }
+   }
   },
   "donar": {
    "class": "paladin",
@@ -608,8 +767,8 @@
     "mods": [
      {
       "type": "low_hp_heal",
-      "value": 0.5,
-      "per_level": 0.08,
+      "value": 0.25,
+      "per_level": 0.03,
       "fmt": "pct"
      }
     ]
@@ -687,7 +846,7 @@
       {
        "id": "ho_lay_on_hands",
        "name": "Lay on Hands",
-       "desc": "Learn Lay on Hands: Restore 60% of your max HP. Once per fight.",
+       "desc": "Learn Lay on Hands: Restore 40% of your max HP. Once per fight.",
        "mods": [],
        "skill": "lay_on_hands"
       }
@@ -699,7 +858,7 @@
       {
        "id": "ho_dawnlight",
        "name": "Dawnlight",
-       "desc": "Learn Dawnlight: Capstone. Dawn breaks over you: heal 30% of your max HP, cleanse every debuff and raise a Blessed Ward that absorbs damage. Once per fight.",
+       "desc": "Learn Dawnlight: Capstone. Dawn breaks over you: heal 25% of your max HP, cleanse every debuff and raise a Blessed Ward that absorbs damage. Once per fight.",
        "mods": [],
        "skill": "dawnlight"
       },
@@ -717,11 +876,11 @@
       {
        "id": "ho_martyr",
        "name": "Martyr",
-       "desc": "Mercy grows: up to +30% more healing at low HP.",
+       "desc": "Mercy grows: up to +20% more healing at low HP.",
        "mods": [
         {
          "type": "low_hp_heal",
-         "value": 0.3,
+         "value": 0.2,
          "fmt": "pct"
         }
        ]
@@ -884,15 +1043,21 @@
    "de": "Moosweib",
    "trait": "salt",
    "kit": "mandrake_root",
-   "desc": "The forest's patience: roots that hold, nettles that burn, bark that turns a blade.",
+   "desc": "The forest's patience and the witch's spite: hexes that fester, nettles that sting, moonlight that cuts, and the Alp that drinks from the sleeper.",
    "mastery": {
     "name": "Wild Growth",
-    "desc": "Poisons and other damage over time deal +{0} damage. +{1} Salt.",
+    "desc": "Damage over time deals +{0} damage and heals you for {1} of it. +{2} Salt.",
     "mods": [
      {
       "type": "dot_pct",
-      "value": 0.3,
-      "per_level": 0.06,
+      "value": 0.2,
+      "per_level": 0.04,
+      "fmt": "pct"
+     },
+     {
+      "type": "dot_drain",
+      "value": 0.06,
+      "per_level": 0.01,
       "fmt": "pct"
      },
      {
@@ -905,7 +1070,7 @@
    },
    "skills": [
     {
-     "id": "binding_roots",
+     "id": "hexenschuss",
      "level": 5
     }
    ],
@@ -914,33 +1079,28 @@
      "level": 6,
      "options": [
       {
-       "id": "rw_thornskin",
-       "name": "Thornskin",
-       "desc": "Learn Thornskin: for 3 turns, 40% of the damage you take is thrown back.",
+       "id": "rw_nettles",
+       "name": "Nettle Sting",
+       "desc": "Learn Nettle Sting: a lash of nettles that stacks (up to 5).",
        "mods": [],
-       "skill": "thornskin"
+       "skill": "nettle_sting"
       },
       {
-       "id": "rw_deep_roots",
-       "name": "Deep Roots",
-       "desc": "Binding Roots cooldown -1.",
-       "mods": [
-        {
-         "type": "skill_cooldown",
-         "value": -1,
-         "skill": "binding_roots"
-        }
-       ]
+       "id": "rw_roots",
+       "name": "Binding Roots",
+       "desc": "Learn Binding Roots: once a fight, the enemy is Rooted (loses its next turn) and stung by nettles.",
+       "mods": [],
+       "skill": "binding_roots"
       },
       {
-       "id": "rw_sting",
-       "name": "Sharper Sting",
-       "desc": "Nettle Sting deals +30% damage.",
+       "id": "rw_sharp_hex",
+       "name": "Sharper Hex",
+       "desc": "Witch-shot and its Hex deal +30% damage.",
        "mods": [
         {
          "type": "skill_damage_pct",
          "value": 0.3,
-         "skill": "nettle_sting"
+         "skill": "hexenschuss"
         }
        ]
       }
@@ -950,25 +1110,25 @@
      "level": 8,
      "options": [
       {
+       "id": "rw_moon",
+       "name": "Crescent Moon",
+       "desc": "Learn Crescent Moon: a blade of moonlight (wind-up), always critical on a Hexed enemy.",
+       "mods": [],
+       "skill": "mondsichel"
+      },
+      {
        "id": "rw_bark",
        "name": "Bark Skin",
-       "desc": "Learn Bark Skin: take 35% less damage for 3 turns.",
+       "desc": "Learn Bark Skin: take 30% less damage for 3 turns.",
        "mods": [],
        "skill": "bark_skin"
       },
       {
-       "id": "rw_scream",
-       "name": "Mandrake Scream",
-       "desc": "Learn Mandrake Scream: the root shrieks and the enemy is Stunned.",
+       "id": "ro_alpdruck",
+       "name": "Nightmare",
+       "desc": "Learn Nightmare: The Alp sits on the enemy's chest and drinks: magic damage, +25% for every damage-over-time effect on it, and you heal for half the damage.",
        "mods": [],
-       "skill": "mandrake_scream"
-      },
-      {
-       "id": "ro_nettle_sting",
-       "name": "Nettle Sting",
-       "desc": "Learn Nettle Sting: A lash of stinging nettles: adds a stack of Nettles (up to 5) and refreshes them.",
-       "mods": [],
-       "skill": "nettle_sting"
+       "skill": "alpdruck"
       }
      ]
     },
@@ -976,9 +1136,16 @@
      "level": 10,
      "options": [
       {
+       "id": "ro_walpurgisnacht",
+       "name": "Walpurgisnacht",
+       "desc": "Learn Walpurgisnacht: Capstone. Witches' night: for 2 turns your damage over time deals 60% more, the enemy is Hexed anew and stung by 2 Nettles. Once per fight.",
+       "mods": [],
+       "skill": "walpurgisnacht"
+      },
+      {
        "id": "rw_old_growth",
        "name": "Old Growth",
-       "desc": "Wild Growth: damage over time +30% more.",
+       "desc": "Damage over time deals +30% more.",
        "mods": [
         {
          "type": "dot_pct",
@@ -988,27 +1155,21 @@
        ]
       },
       {
-       "id": "rw_sap",
-       "name": "Sap",
-       "desc": "+3 Mana each turn.",
+       "id": "rw_blood_moss",
+       "name": "Blood-moss",
+       "desc": "Your damage over time heals you for 10% more of it.",
        "mods": [
         {
-         "type": "resource_regen",
-         "value": 3
+         "type": "dot_drain",
+         "value": 0.1,
+         "fmt": "pct"
         }
        ]
-      },
-      {
-       "id": "ro_wildwood",
-       "name": "Wildwood",
-       "desc": "Learn Wildwood: Capstone. The Wildwood rises: you take 30% less damage for 4 turns, heal 20% of your max HP, and the enemy is drowned in nettles (+3 stacks). Once per fight.",
-       "mods": [],
-       "skill": "wildwood"
       }
      ]
     }
    ],
-   "pick": "The mandrake root: Root-witch (Salt). Roots, nettles, bark."
+   "pick": "The mandrake root: Root-witch (Salt). Hexes, nettles, moonlight."
   },
   "hearthfire": {
    "class": "mage",
@@ -1096,7 +1257,7 @@
       {
        "id": "he_combustion",
        "name": "Combustion",
-       "desc": "Learn Combustion: Your blood runs hot: +35% crit chance for 3 turns and 30 Mana back.",
+       "desc": "Learn Combustion: Your blood runs hot: +50% crit chance for 3 turns and 30 Mana back.",
        "mods": [],
        "skill": "combustion"
       },
@@ -1251,7 +1412,7 @@
       {
        "id": "fr_absolute_zero",
        "name": "Absolute Zero",
-       "desc": "Learn Absolute Zero: Capstone. The air itself freezes: heavy frost damage, and the enemy is Frozen for 2 turns. Once per fight.",
+       "desc": "Learn Absolute Zero: Capstone. The air itself freezes: very heavy frost damage, and the enemy is Frozen for a turn. Once per fight.",
        "mods": [],
        "skill": "absolute_zero"
       },
@@ -1379,63 +1540,73 @@
    },
    "once_per_fight": true
   },
-  "bloodrage": {
-   "name": "Bloodrage",
-   "desc": "Cut your own arm: lose 10% of your max HP, gain 30 Rage and +20% crit chance for 3 turns.",
-   "target": "self",
-   "tags": [
-    "buff"
-   ],
-   "cost": {},
-   "cooldown": 5,
-   "effects": [
-    {
-     "type": "self_damage",
-     "pct": 0.1
-    },
-    {
-     "type": "resource",
-     "amount": 30
-    },
-    {
-     "type": "apply_status",
-     "status": "bloodrage",
-     "duration": 3,
-     "target": "self"
-    }
-   ],
-   "icon": "bleed",
-   "ai": {
-    "self_missing": "bloodrage",
-    "hp_above": 0.35
-   }
-  },
-  "rampage": {
-   "name": "Rampage",
-   "desc": "Four furious axe blows, each at 55% weapon damage.",
+  "wergeld": {
+   "name": "Wergeld",
+   "desc": "The blood-price: a heavy blow, and you heal for 30% of the damage you took over your last two turns (at least 6% of your max HP).",
    "target": "enemy",
    "tags": [
     "attack"
    ],
    "cost": {
-    "resource": 40
+    "resource": 25
    },
-   "cooldown": 2,
+   "cooldown": 0,
    "effects": [
     {
      "type": "damage",
      "kind": "physical",
-     "weapon": 0.55,
+     "weapon": 1.1,
      "stat": "iron",
-     "scale": 0.3,
-     "hits": 4
+     "scale": 0.6
+    },
+    {
+     "type": "heal",
+     "pct_max_hp": 0.06,
+     "recent_taken_pct": 0.3,
+     "target": "self"
     }
    ],
-   "icon": "whirl"
+   "icon": "scales",
+   "ai": {
+    "recent_taken_above": 0.15
+   }
+  },
+  "aderlass": {
+   "name": "Bloodletting",
+   "desc": "Open a vein: the enemy Bleeds for 4 turns, and the blood is yours - the bleed heals you for half of its damage.",
+   "target": "enemy",
+   "tags": [
+    "attack"
+   ],
+   "cost": {
+    "resource": 20
+   },
+   "cooldown": 3,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "physical",
+     "weapon": 0.6,
+     "stat": "iron",
+     "scale": 0.3
+    },
+    {
+     "type": "apply_status",
+     "status": "let_blood",
+     "duration": 4,
+     "base": 4,
+     "stat": "iron",
+     "scale": 0.4
+    }
+   ],
+   "icon": "bleed",
+   "ai": {
+    "target_missing": "let_blood"
+   }
   },
   "berserkergang": {
    "name": "Berserkergang",
-   "desc": "Capstone. Go berserk: +40% damage for 3 turns, and every hit you land heals you for 15% of the damage. Once per fight.",
+   "desc": "Capstone. Go berserk: +35% damage for 3 turns, every hit you land heals you for 25% of the damage, and 40 Rage. Once per fight.",
    "target": "self",
    "tags": [
     "buff"
@@ -1460,9 +1631,32 @@
    },
    "once_per_fight": true
   },
+  "rampage": {
+   "name": "Rampage",
+   "desc": "Four furious axe blows, each at 55% weapon damage.",
+   "target": "enemy",
+   "tags": [
+    "attack"
+   ],
+   "cost": {
+    "resource": 40
+   },
+   "cooldown": 2,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "physical",
+     "weapon": 0.55,
+     "stat": "iron",
+     "scale": 0.3,
+     "hits": 4
+    }
+   ],
+   "icon": "whirl"
+  },
   "aimed_shot": {
    "name": "Aimed Shot",
-   "desc": "Take careful aim (wind-up), then loose a heavy arrow with +30% crit chance.",
+   "desc": "Loose a heavy broadhead: +30% crit chance, and it ignores half the target's armour.",
    "target": "enemy",
    "tags": [
     "attack"
@@ -1475,18 +1669,18 @@
     {
      "type": "damage",
      "kind": "physical",
-     "weapon": 2.6,
+     "weapon": 2.3,
      "stat": "weapon",
-     "scale": 1.2,
-     "crit_bonus": 30
+     "scale": 1.1,
+     "crit_bonus": 30,
+     "pierce": 0.5
     }
    ],
-   "icon": "missiles",
-   "wind_up": true
+   "icon": "missiles"
   },
-  "snare_trap": {
-   "name": "Snare Trap",
-   "desc": "Throw down a snare: the enemy is Snared (-40% damage) for 2 turns and the hound gets its teeth in (bites each turn for 3 turns).",
+  "saupacker": {
+   "name": "Boarhound",
+   "desc": "Loose the boarhound: it goes for the legs and bites each turn for 4 turns, and the enemy is Hamstrung (-30% damage) for 3 turns.",
    "target": "enemy",
    "tags": [
     "attack"
@@ -1498,26 +1692,26 @@
    "effects": [
     {
      "type": "apply_status",
-     "status": "snared",
-     "duration": 2
+     "status": "hamstrung",
+     "duration": 3
     },
     {
      "type": "apply_status",
      "status": "hounded",
-     "duration": 3,
-     "base": 4,
+     "duration": 4,
+     "base": 6,
      "stat": "weapon",
-     "scale": 0.45
+     "scale": 0.5
     }
    ],
    "icon": "claw",
    "ai": {
-    "target_missing": "snared"
+    "target_missing": "hounded"
    }
   },
   "freischutz": {
    "name": "Freischütz",
-   "desc": "Capstone. The marksman's magic bolt: it cannot be blocked and always strikes true (critical). Once per fight.",
+   "desc": "Capstone. The marksman's magic bolt: it cannot be blocked, ignores armour and always strikes true (critical). Once per fight.",
    "target": "enemy",
    "tags": [
     "attack"
@@ -1534,7 +1728,8 @@
      "stat": "weapon",
      "scale": 1.3,
      "always_crit": true,
-     "unblockable": true
+     "unblockable": true,
+     "pierce": 1.0
     }
    ],
    "icon": "charge",
@@ -1542,7 +1737,7 @@
   },
   "volley": {
    "name": "Volley",
-   "desc": "Three quick arrows, each at 60% weapon damage.",
+   "desc": "Three quick arrows, each at 75% weapon damage.",
    "target": "enemy",
    "tags": [
     "attack"
@@ -1555,13 +1750,149 @@
     {
      "type": "damage",
      "kind": "physical",
-     "weapon": 0.6,
+     "weapon": 0.75,
      "stat": "weapon",
-     "scale": 0.35,
+     "scale": 0.4,
      "hits": 3
     }
    ],
    "icon": "missiles"
+  },
+  "fangstoss": {
+   "name": "Killing Thrust",
+   "desc": "The hunter's last stab: spend all Spoor for a thrust that deals more damage for every Spoor spent.",
+   "target": "enemy",
+   "tags": [
+    "attack"
+   ],
+   "cost": {
+    "resource": 10,
+    "charges": "all",
+    "min_charges": 1
+   },
+   "cooldown": 0,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "physical",
+     "weapon": 0.85,
+     "stat": "weapon",
+     "scale": 0.5,
+     "per_charge": true
+    }
+   ],
+   "icon": "sword",
+   "ai": {
+    "charges_at_least": 4
+   }
+  },
+  "wolfsbane": {
+   "name": "Wolfsbane",
+   "desc": "Coat the blade in wolfsbane: for 4 turns every physical hit you land adds a stack of Poison (up to 5, for 3 turns).",
+   "target": "self",
+   "tags": [
+    "buff"
+   ],
+   "cost": {
+    "resource": 15
+   },
+   "cooldown": 5,
+   "effects": [
+    {
+     "type": "apply_status",
+     "status": "wolfsbane_coat",
+     "duration": 4,
+     "base": 3,
+     "stat": "tide",
+     "scale": 0.18
+    }
+   ],
+   "icon": "flask",
+   "ai": {
+    "self_missing": "wolfsbane_coat"
+   }
+  },
+  "saufeder": {
+   "name": "Boar Spear",
+   "desc": "Capstone. Brace the boar spear and lunge: a thrust that cannot be blocked or dodged, heavy damage, and the enemy is Pinned and loses its next turn. 3 Spoor. Once per fight.",
+   "target": "enemy",
+   "tags": [
+    "attack"
+   ],
+   "cost": {
+    "resource": 30
+   },
+   "cooldown": 0,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "physical",
+     "weapon": 2.4,
+     "stat": "weapon",
+     "scale": 1.1,
+     "unblockable": true
+    },
+    {
+     "type": "apply_status",
+     "status": "pinned",
+     "duration": 1
+    },
+    {
+     "type": "charges",
+     "amount": 3
+    }
+   ],
+   "icon": "spear",
+   "once_per_fight": true
+  },
+  "twin_cuts": {
+   "name": "Twin Cuts",
+   "desc": "Two quick cuts, each at 55% weapon damage.",
+   "target": "enemy",
+   "tags": [
+    "attack"
+   ],
+   "cost": {
+    "resource": 10
+   },
+   "cooldown": 0,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "physical",
+     "weapon": 0.55,
+     "stat": "weapon",
+     "scale": 0.35,
+     "hits": 2
+    }
+   ],
+   "icon": "daggers"
+  },
+  "sidestep": {
+   "name": "Sidestep",
+   "desc": "Light on your feet: dodge half of all direct hits for 2 enemy turns. Does not use your turn.",
+   "target": "self",
+   "tags": [
+    "defensive"
+   ],
+   "cost": {
+    "resource": 15
+   },
+   "cooldown": 6,
+   "effects": [
+    {
+     "type": "apply_status",
+     "status": "sidestep",
+     "duration": 2,
+     "target": "self"
+    }
+   ],
+   "icon": "counter",
+   "ai": {
+    "hp_below": 0.75,
+    "self_missing": "sidestep"
+   },
+   "free_action": true
   },
   "thunder_verdict": {
    "name": "Thunder Verdict",
@@ -1725,9 +2056,9 @@
     },
     {
      "type": "heal",
-     "base": 10,
+     "base": 5,
      "stat": "salt",
-     "scale": 1.2,
+     "scale": 0.7,
      "target": "self",
      "when": {
       "self_hp_below": 0.6
@@ -1743,7 +2074,7 @@
   },
   "lay_on_hands": {
    "name": "Lay on Hands",
-   "desc": "Restore 60% of your max HP. Once per fight.",
+   "desc": "Restore 40% of your max HP. Once per fight.",
    "target": "self",
    "tags": [
     "heal"
@@ -1753,7 +2084,7 @@
    "effects": [
     {
      "type": "heal",
-     "pct_max_hp": 0.6
+     "pct_max_hp": 0.4
     }
    ],
    "icon": "heal",
@@ -1764,7 +2095,7 @@
   },
   "dawnlight": {
    "name": "Dawnlight",
-   "desc": "Capstone. Dawn breaks over you: heal 30% of your max HP, cleanse every debuff and raise a Blessed Ward that absorbs damage. Once per fight.",
+   "desc": "Capstone. Dawn breaks over you: heal 25% of your max HP, cleanse every debuff and raise a Blessed Ward that absorbs damage. Once per fight.",
    "target": "self",
    "tags": [
     "heal"
@@ -1774,7 +2105,7 @@
    "effects": [
     {
      "type": "heal",
-     "pct_max_hp": 0.3
+     "pct_max_hp": 0.25
     },
     {
      "type": "cleanse",
@@ -2007,9 +2338,43 @@
    "sound": "holy",
    "wind_up": true
   },
-  "binding_roots": {
-   "name": "Binding Roots",
-   "desc": "Roots burst from the ground: the enemy is Rooted (loses its next turn) and poisoned by nettles.",
+  "hexenschuss": {
+   "name": "Witch-shot",
+   "desc": "The witch's shot: a stab of magic, and a Hex that festers for 5 turns.",
+   "target": "enemy",
+   "tags": [
+    "spell"
+   ],
+   "cost": {
+    "resource": 15
+   },
+   "cooldown": 0,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "magic",
+     "base": 6,
+     "stat": "flame",
+     "scale": 0.45
+    },
+    {
+     "type": "apply_status",
+     "status": "hexed",
+     "duration": 5,
+     "base": 3,
+     "stat": "flame",
+     "scale": 0.3
+    }
+   ],
+   "icon": "hex",
+   "sound": "buff",
+   "ai": {
+    "target_missing": "hexed"
+   }
+  },
+  "alpdruck": {
+   "name": "Nightmare",
+   "desc": "The Alp sits on the enemy's chest and drinks: magic damage, +25% for every damage-over-time effect on it, and you heal for half the damage.",
    "target": "enemy",
    "tags": [
     "spell"
@@ -2017,7 +2382,103 @@
    "cost": {
     "resource": 20
    },
-   "cooldown": 4,
+   "cooldown": 1,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "magic",
+     "base": 12,
+     "stat": "flame",
+     "scale": 0.85,
+     "per_dot_pct": 0.25,
+     "lifesteal": 0.5
+    }
+   ],
+   "icon": "skull"
+  },
+  "walpurgisnacht": {
+   "name": "Walpurgisnacht",
+   "desc": "Capstone. Witches' night: for 2 turns your damage over time deals 60% more, the enemy is Hexed anew and stung by 2 Nettles. Once per fight.",
+   "target": "enemy",
+   "tags": [
+    "spell"
+   ],
+   "cost": {
+    "resource": 30
+   },
+   "cooldown": 0,
+   "effects": [
+    {
+     "type": "apply_status",
+     "status": "walpurgisnacht",
+     "duration": 2,
+     "target": "self"
+    },
+    {
+     "type": "apply_status",
+     "status": "hexed",
+     "duration": 5,
+     "base": 3,
+     "stat": "flame",
+     "scale": 0.3
+    },
+    {
+     "type": "apply_status",
+     "status": "nettles",
+     "duration": 4,
+     "base": 3,
+     "stat": "flame",
+     "scale": 0.25,
+     "stacks": 2
+    }
+   ],
+   "icon": "star",
+   "ai": {
+    "target_missing": "nettles"
+   },
+   "once_per_fight": true
+  },
+  "nettle_sting": {
+   "name": "Nettle Sting",
+   "desc": "A lash of stinging nettles: adds a stack of Nettles (up to 5) and refreshes them.",
+   "target": "enemy",
+   "tags": [
+    "spell"
+   ],
+   "cost": {
+    "resource": 12
+   },
+   "cooldown": 0,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "magic",
+     "base": 7,
+     "stat": "flame",
+     "scale": 0.45
+    },
+    {
+     "type": "apply_status",
+     "status": "nettles",
+     "duration": 4,
+     "base": 3,
+     "stat": "flame",
+     "scale": 0.3
+    }
+   ],
+   "icon": "bleed"
+  },
+  "binding_roots": {
+   "name": "Binding Roots",
+   "desc": "Roots burst from the ground: the enemy is Rooted (loses its next turn) and poisoned by nettles. Once per fight.",
+   "target": "enemy",
+   "tags": [
+    "spell"
+   ],
+   "cost": {
+    "resource": 20
+   },
+   "cooldown": 0,
    "effects": [
     {
      "type": "damage",
@@ -2043,41 +2504,12 @@
    "icon": "claw",
    "ai": {
     "target_missing": "rooted"
-   }
-  },
-  "nettle_sting": {
-   "name": "Nettle Sting",
-   "desc": "A lash of stinging nettles: adds a stack of Nettles (up to 5) and refreshes them.",
-   "target": "enemy",
-   "tags": [
-    "spell"
-   ],
-   "cost": {
-    "resource": 12
    },
-   "cooldown": 0,
-   "effects": [
-    {
-     "type": "damage",
-     "kind": "magic",
-     "base": 5,
-     "stat": "flame",
-     "scale": 0.35
-    },
-    {
-     "type": "apply_status",
-     "status": "nettles",
-     "duration": 4,
-     "base": 3,
-     "stat": "flame",
-     "scale": 0.25
-    }
-   ],
-   "icon": "bleed"
+   "once_per_fight": true
   },
-  "wildwood": {
-   "name": "Wildwood",
-   "desc": "Capstone. The Wildwood rises: you take 30% less damage for 4 turns, heal 20% of your max HP, and the enemy is drowned in nettles (+3 stacks). Once per fight.",
+  "mondsichel": {
+   "name": "Crescent Moon",
+   "desc": "Wind up a blade of moonlight: heavy magic damage, always critical against a Hexed enemy.",
    "target": "enemy",
    "tags": [
     "spell"
@@ -2085,58 +2517,26 @@
    "cost": {
     "resource": 30
    },
-   "cooldown": 0,
+   "cooldown": 3,
    "effects": [
     {
-     "type": "apply_status",
-     "status": "wildwood",
-     "duration": 4,
-     "target": "self"
-    },
-    {
-     "type": "heal",
-     "pct_max_hp": 0.2,
-     "target": "self"
-    },
-    {
-     "type": "apply_status",
-     "status": "nettles",
-     "duration": 4,
-     "base": 3,
+     "type": "damage",
+     "kind": "magic",
+     "base": 20,
      "stat": "flame",
-     "scale": 0.25,
-     "stacks": 3
+     "scale": 1.3,
+     "crit_if_target_status": [
+      "hexed"
+     ]
     }
    ],
-   "icon": "heal",
-   "once_per_fight": true
-  },
-  "thornskin": {
-   "name": "Thornskin",
-   "desc": "Grow thorns: for 3 turns, 40% of the direct damage you take is thrown back.",
-   "target": "self",
-   "tags": [
-    "defensive"
-   ],
-   "cost": {
-    "resource": 20
-   },
-   "cooldown": 5,
-   "effects": [
-    {
-     "type": "apply_status",
-     "status": "thornskin",
-     "duration": 3
-    }
-   ],
-   "icon": "claw",
-   "ai": {
-    "self_missing": "thornskin"
-   }
+   "icon": "moon",
+   "sound": "frost",
+   "wind_up": true
   },
   "bark_skin": {
    "name": "Bark Skin",
-   "desc": "Your skin turns to oak bark: take 35% less damage for 3 turns.",
+   "desc": "Your skin turns to oak bark: take 30% less damage for 3 turns.",
    "target": "self",
    "tags": [
     "defensive"
@@ -2154,38 +2554,8 @@
    ],
    "icon": "tower",
    "ai": {
-    "hp_below": 0.6,
+    "hp_below": 0.7,
     "self_missing": "bark_skin"
-   }
-  },
-  "mandrake_scream": {
-   "name": "Mandrake Scream",
-   "desc": "Unwrap the root: its scream Stuns the enemy for a turn.",
-   "target": "enemy",
-   "tags": [
-    "spell"
-   ],
-   "cost": {
-    "resource": 25
-   },
-   "cooldown": 5,
-   "effects": [
-    {
-     "type": "damage",
-     "kind": "magic",
-     "base": 6,
-     "stat": "flame",
-     "scale": 0.4
-    },
-    {
-     "type": "apply_status",
-     "status": "stun",
-     "duration": 1
-    }
-   ],
-   "icon": "horn",
-   "ai": {
-    "target_missing": "stun"
    }
   },
   "pyroblast": {
@@ -2222,13 +2592,13 @@
   },
   "combustion": {
    "name": "Combustion",
-   "desc": "Your blood runs hot: +35% crit chance for 3 turns and 30 Mana back.",
+   "desc": "Your blood runs hot: +50% crit chance for 3 turns and 30 Mana back.",
    "target": "self",
    "tags": [
     "buff"
    ],
    "cost": {},
-   "cooldown": 6,
+   "cooldown": 5,
    "effects": [
     {
      "type": "apply_status",
@@ -2295,15 +2665,15 @@
    "cost": {
     "resource": 15
    },
-   "cooldown": 3,
+   "cooldown": 4,
    "effects": [
     {
      "type": "apply_status",
      "status": "burn",
      "duration": 4,
-     "base": 7,
+     "base": 5,
      "stat": "flame",
-     "scale": 0.45
+     "scale": 0.32
     }
    ],
    "icon": "burst",
@@ -2374,7 +2744,7 @@
   },
   "absolute_zero": {
    "name": "Absolute Zero",
-   "desc": "Capstone. The air itself freezes: heavy frost damage, and the enemy is Frozen for 2 turns. Once per fight.",
+   "desc": "Capstone. The air itself freezes: very heavy frost damage, and the enemy is Frozen for a turn. Once per fight.",
    "target": "enemy",
    "tags": [
     "spell"
@@ -2387,14 +2757,14 @@
     {
      "type": "damage",
      "kind": "magic",
-     "base": 24,
+     "base": 30,
      "stat": "flame",
-     "scale": 1.6
+     "scale": 1.9
     },
     {
      "type": "apply_status",
      "status": "frozen",
-     "duration": 2
+     "duration": 1
     }
    ],
    "icon": "snow",
@@ -2502,46 +2872,79 @@
    "pct": 0.3,
    "desc": "Reflects 30% of direct damage taken."
   },
-  "thornskin": {
-   "name": "Thornskin",
-   "kind": "reflect",
-   "debuff": false,
-   "stacking": "refresh",
-   "pct": 0.4,
-   "desc": "Reflects 40% of direct damage taken."
-  },
-  "bloodrage": {
-   "name": "Bloodrage",
-   "kind": "crit_mod",
-   "debuff": false,
-   "stacking": "refresh",
-   "crit": 20,
-   "desc": "+20% critical strike chance."
-  },
   "berserkergang": {
    "name": "Berserkergang",
    "kind": "damage_dealt_mod",
    "debuff": false,
    "stacking": "refresh",
-   "pct": 0.4,
-   "lifesteal": 0.15,
-   "desc": "+40% damage dealt; hits heal you for 15% of the damage."
+   "pct": 0.35,
+   "lifesteal": 0.25,
+   "desc": "+35% damage dealt; hits heal you for 25% of the damage."
   },
-  "snared": {
-   "name": "Snared",
-   "kind": "damage_dealt_mod",
-   "debuff": true,
+  "blood_shield": {
+   "name": "Blood Shield",
+   "kind": "absorb",
+   "debuff": false,
    "stacking": "refresh",
-   "pct": -0.4,
-   "desc": "Deals 40% less damage."
+   "desc": "Healing past full HP, hardened: absorbs damage."
   },
-  "hounded": {
-   "name": "Hound",
+  "let_blood": {
+   "name": "Bloodletting",
    "kind": "dot",
    "debuff": true,
    "stacking": "refresh",
    "damage_kind": "physical",
-   "desc": "A hunting hound bites each turn."
+   "drain": 0.5,
+   "desc": "Bleeds each turn; the blood heals the one who opened the vein."
+  },
+  "hamstrung": {
+   "name": "Hamstrung",
+   "kind": "damage_dealt_mod",
+   "debuff": true,
+   "stacking": "refresh",
+   "pct": -0.3,
+   "desc": "Deals 30% less damage."
+  },
+  "hounded": {
+   "name": "Boarhound",
+   "kind": "dot",
+   "debuff": true,
+   "stacking": "refresh",
+   "damage_kind": "physical",
+   "desc": "A boarhound bites each turn."
+  },
+  "wolfsbane_coat": {
+   "name": "Wolfsbane",
+   "kind": "imbue",
+   "debuff": false,
+   "stacking": "refresh",
+   "apply": "poison_wolfsbane",
+   "apply_turns": 3,
+   "desc": "Every physical hit poisons."
+  },
+  "poison_wolfsbane": {
+   "name": "Poison",
+   "kind": "dot",
+   "debuff": true,
+   "stacking": "stack",
+   "damage_kind": "physical",
+   "max_stacks": 5,
+   "desc": "Wolfsbane poison, stacks up to 5 times."
+  },
+  "sidestep": {
+   "name": "Sidestep",
+   "kind": "evasion",
+   "debuff": false,
+   "stacking": "refresh",
+   "pct": 0.5,
+   "desc": "Dodges half of all direct hits."
+  },
+  "pinned": {
+   "name": "Pinned",
+   "kind": "skip",
+   "debuff": true,
+   "stacking": "refresh",
+   "desc": "Pinned by the boar spear: loses the turn."
   },
   "wings_of_thunder": {
    "name": "Wings of Thunder",
@@ -2597,21 +3000,37 @@
    "max_stacks": 5,
    "desc": "Stinging nettle poison, stacks up to 5 times."
   },
+  "hexed": {
+   "name": "Hex",
+   "kind": "dot",
+   "debuff": true,
+   "stacking": "refresh",
+   "damage_kind": "magic",
+   "desc": "A festering hex: magic damage each turn."
+  },
+  "walpurgisnacht": {
+   "name": "Walpurgisnacht",
+   "kind": "dot_amp",
+   "debuff": false,
+   "stacking": "refresh",
+   "pct": 0.6,
+   "desc": "Your damage over time deals 60% more."
+  },
   "bark_skin": {
    "name": "Bark Skin",
    "kind": "damage_taken_mod",
    "debuff": false,
    "stacking": "refresh",
-   "pct": -0.35,
-   "desc": "Takes 35% less damage."
+   "pct": -0.3,
+   "desc": "Takes 30% less damage."
   },
   "combustion": {
    "name": "Combustion",
    "kind": "crit_mod",
    "debuff": false,
    "stacking": "refresh",
-   "crit": 35,
-   "desc": "+35% critical strike chance."
+   "crit": 50,
+   "desc": "+50% critical strike chance."
   },
   "icy_veins": {
    "name": "Icy Veins",
@@ -2620,14 +3039,6 @@
    "stacking": "refresh",
    "pct": 0.25,
    "desc": "+25% damage dealt."
-  },
-  "wildwood": {
-   "name": "Wildwood",
-   "kind": "damage_taken_mod",
-   "debuff": false,
-   "stacking": "refresh",
-   "pct": -0.3,
-   "desc": "Takes 30% less damage."
   }
  },
  "items": {
@@ -2667,7 +3078,8 @@
    "two_handed": true,
    "stats": {
     "flame": 3,
-    "crit": 4
+    "crit": 4,
+    "max_hp": 20
    }
   },
   "hunting_bow": {
@@ -2687,7 +3099,28 @@
    "two_handed": true,
    "stats": {
     "tide": 6,
-    "crit": 3
+    "crit": 3,
+    "max_hp": 30
+   }
+  },
+  "hirschfanger": {
+   "name": "Hirschfänger",
+   "slot": "main_hand",
+   "type": "hirschfanger",
+   "rarity": "rare",
+   "level": 4,
+   "classes": [
+    "warrior"
+   ],
+   "spec": "hunter",
+   "color": "#c9c2b0",
+   "desc": "A forester's short hanger with a stag-horn grip, and a boar spear slung across the back. Close work, and quick.",
+   "damage": 16,
+   "scaling": "tide",
+   "stats": {
+    "tide": 6,
+    "crit": 4,
+    "max_hp": 15
    }
   },
   "donars_hammer": {
@@ -2725,7 +3158,7 @@
    "stats": {
     "salt": 5,
     "max_hp": 30,
-    "resource_regen": 2
+    "resource_regen": 1
    }
   },
   "sunna_censer": {

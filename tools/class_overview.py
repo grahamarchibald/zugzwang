@@ -45,7 +45,19 @@ def effect_text(e):
         if e.get("stat") and e.get("scale"):
             parts.append("%s× %s" % (num(e["scale"]), e["stat"].capitalize()))
         hits = (" ×%d hits" % e["hits"]) if e.get("hits", 1) > 1 else ""
-        return "%s dmg (%s)%s" % (e.get("kind", "physical"), " + ".join(parts) or "?", hits)
+        extra = []
+        if e.get("per_charge"):
+            extra.append("per charge spent")
+        if e.get("per_dot_pct"):
+            extra.append("+%s%% per DoT on the target" % num(100 * e["per_dot_pct"]))
+        if e.get("lifesteal"):
+            extra.append("heals %s%% of the damage" % num(100 * e["lifesteal"]))
+        if e.get("unblockable"):
+            extra.append("unblockable")
+        if e.get("pierce"):
+            extra.append("ignores %s%% armour" % num(100 * e["pierce"]))
+        return "%s dmg (%s)%s%s" % (e.get("kind", "physical"), " + ".join(parts) or "?", hits,
+                                    (", " + ", ".join(extra)) if extra else "")
     if t == "heal":
         parts = []
         if e.get("base"):
@@ -57,6 +69,8 @@ def effect_text(e):
             parts.append("%s× %s" % (num(e["scale"]), e["stat"].capitalize()))
         if e.get("per_charge"):
             parts.append("per charge spent")
+        if e.get("recent_taken_pct"):
+            parts.append("%s%% of damage taken in your last 2 turns" % num(100 * e["recent_taken_pct"]))
         return "heal (%s)" % (" + ".join(parts) or ", ".join("%s %s" % (k, num(v)) for k, v in e.items() if k != "type"))
     if t == "charges":
         return "%s+%s charges" % ("" if e.get("amount", 1) >= 0 else "", num(e.get("amount", e.get("value", 1))))
@@ -137,8 +151,14 @@ def class_section(cid):
                         out.append("  - rank %d: %s" % (i, rk.get("text", "")))
             out.append("")
     for sid, sp in SPECS["specs"].items():
-        if sp["class"] == cid:
+        if sp["class"] != cid:
+            continue
+        paths = sp.get("paths", {})
+        if not paths:
             out += spec_section(sid, sp)
+        for pid, pth in paths.items():
+            # A spec's own content is its default path; another path replaces what it lists.
+            out += spec_section(sid if pid == sp.get("default_path") else "%s:%s" % (sid, pid), dict(sp, **pth))
     return out
 
 
@@ -154,6 +174,8 @@ def spec_section(sid, sp):
     for i, v in enumerate(vals):
         desc = desc.replace("{%d}" % i, v)
     out.append("- **Mastery: %s.** %s _(grows each level)_" % (m.get("name", ""), desc))
+    if sp.get("charges"):
+        out.append("- **Charges:** %s, up to %d (this path only)." % (sp["charges"]["name"], sp["charges"]["max"]))
     for s in sp.get("skills", []):
         out.append("- **Signature (level %d):** %s" % (s.get("level", 5), skill_line(s["id"])))
     for r in sp["rows"]:

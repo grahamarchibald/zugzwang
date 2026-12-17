@@ -107,51 +107,55 @@
  "weekly_marken": 20,
  "ring_class": {
   "warrior": {
-   "hp": 0.6,
-   "damage": 0.4
+   "hp": 0.3,
+   "damage": 0.2
   },
   "paladin": {
    "hp": 0.05,
-   "damage": 0.15,
-   "heal": -0.5
+   "damage": 0.1,
+   "heal": -0.3
   },
   "mage": {
    "hp": 0.0,
-   "damage": -0.25
+   "damage": -0.2
   }
  },
  "ring_spec": {
   "shieldwall": {
-   "hp": -0.27,
-   "damage": -0.27
+   "hp": 0.01,
+   "damage": 0.01
   },
   "berserker": {
-   "hp": 0.3,
-   "damage": 0.3
+   "hp": -0.25,
+   "damage": -0.25
   },
   "hunter": {
-   "hp": 0.11,
-   "damage": 0.11
-  },
-  "donar": {
-   "hp": 0.2,
-   "damage": 0.2
-  },
-  "hospitaller": {
-   "hp": -0.41,
-   "damage": -0.41
-  },
-  "sunpriest": {
    "hp": 0.05,
    "damage": 0.05
   },
+  "hunter:blade": {
+   "hp": -0.04,
+   "damage": -0.04
+  },
+  "donar": {
+   "hp": 0.19,
+   "damage": 0.19
+  },
+  "hospitaller": {
+   "hp": 0.03,
+   "damage": 0.03
+  },
+  "sunpriest": {
+   "hp": 0.07,
+   "damage": 0.07
+  },
   "rootwitch": {
-   "hp": -0.29,
-   "damage": -0.29
+   "hp": -0.14,
+   "damage": -0.14
   },
   "hearthfire": {
-   "hp": 0.17,
-   "damage": 0.17
+   "hp": 0.2,
+   "damage": 0.2
   },
   "frost": {
    "hp": 0.16,
@@ -234,14 +238,14 @@
    "en": "The pawns belong to me.",
    "win": "Back to the end of the line, pawn.",
    "lose": "Take the pawns, then. Mind they don't take you.",
-   "pick": 1
+   "pick": 0
   },
   "lutz": {
    "name": "Lutz Haber",
    "tier": 1,
    "holder": false,
    "class": "warrior",
-   "spec": "hunter",
+   "spec": "hunter:blade",
    "style": "aggressive",
    "look": {
     "skin": "#e0b892",
@@ -414,7 +418,7 @@
    "en": "A rook does not fall.",
    "win": "Stone stands. Stone always stands.",
    "lose": "So stone can fall. Who knew.",
-   "pick": 0
+   "pick": 1
   },
   "frieda": {
    "name": "Frieda Asch",
@@ -474,7 +478,7 @@
    "en": "I have stood here for ten years.",
    "win": "Ten years, and you thought you'd move me?",
    "lose": "Ten years. Then you. Take the rook's tower, Warden.",
-   "pick": 1
+   "pick": 0
   },
   "isolde": {
    "name": "Isolde Fahr",
@@ -554,7 +558,14 @@
    "en": "The queen moves wherever she likes.",
    "win": "Anywhere I like. Including over you.",
    "lose": "A queen for a queen. The board is yours.",
-   "pick": 2
+   "pick": 2,
+   "build_for": {
+    "paladin": [
+     "mage",
+     "hearthfire",
+     1
+    ]
+   }
   },
   "aurel": {
    "name": "Großmeister Aurel",
@@ -583,8 +594,8 @@
     ],
     "paladin": [
      "warrior",
-     "berserker",
-     1
+     "shieldwall",
+     0
     ],
     "mage": [
      "mage",

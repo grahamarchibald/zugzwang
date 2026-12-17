@@ -62,7 +62,7 @@ D["greta"] = d("Greta Pfand", 0, "warrior", "berserker", "aggressive", look("#d9
                "Die Bauern gehören mir.", "The pawns belong to me.",
                "Back to the end of the line, pawn.", "Take the pawns, then. Mind they don't take you.", holder=True)
 # ------------------------------------------------------------------ Springer (knights)
-D["lutz"] = d("Lutz Haber", 1, "warrior", "hunter", "aggressive", look("#e0b892", "#5a3a22", beard="stubble"),
+D["lutz"] = d("Lutz Haber", 1, "warrior", "hunter:blade", "aggressive", look("#e0b892", "#5a3a22", beard="stubble"),
               "Ein Sprung, und du liegst.", "One jump, and you're down.",
               "Sideways and over. Every time.", "You saw the jump coming.")
 D["sabine"] = d("Sabine Raue", 1, "mage", "hearthfire", "burst", look("#e8c39e", "#c0803a", "f", "long"),
@@ -170,29 +170,30 @@ MODIFIERS = [
 # ------------------------------------------------------------------ the quartermaster
 # Which option of each specialisation row a duellist took (0..2). Chosen with the ring sim: the pick of each spec
 # whose win rate is nearest the spec's average, so a tier's power alone sets how hard its duellists are.
-PICKS = {"greta": 1, "lutz": 1, "sabine": 2, "otto": 0, "konrad": 1, "agathe": 2, "veit": 1, "imma": 1, "wendt": 1, "arnulf": 0, "frieda": 2, "gunther": 0, "odila": 1, "isolde": 2, "eckhart": 1, "ragna": 2, "rote_dame": 2, "aurel": 0}
+PICKS = {"greta": 0, "lutz": 1, "sabine": 2, "otto": 0, "konrad": 1, "agathe": 2, "veit": 1, "imma": 1, "wendt": 1, "arnulf": 1, "frieda": 2, "gunther": 0, "odila": 0, "isolde": 2, "eckhart": 1, "ragna": 2, "rote_dame": 2, "aurel": 0}
 
 # Ring tuning by class: hero against hero is not hero against monster (a mage's magic goes round a warrior's armour,
 # a paladin heals through a duel), so in the hall each class gets these health / damage / healing adjustments, applied
 # to the hero and to duellists of that class alike. Tuned with a class-against-class sim at level 10 (every spec
 # pairing, both sides played by the AutoPilot): each class wins about half its bouts across all opponents.
 RING_CLASS = {
-    "warrior": {"hp": 0.6, "damage": 0.4},
-    "paladin": {"hp": 0.05, "damage": 0.15, "heal": -0.5},
-    "mage": {"hp": 0.0, "damage": -0.25},
+    "warrior": {"hp": 0.3, "damage": 0.2},
+    "paladin": {"hp": 0.05, "damage": 0.1, "heal": -0.3},
+    "mage": {"hp": 0.0, "damage": -0.2},
 }
 # On top of the class: by specialisation (the turtles, Shieldwall and Hospitaller, would otherwise never lose a duel).
 # Tuned spec against spec (each spec at all three talent picks, 27 builds against 27) until every spec wins about
 # half its bouts.
 RING_SPEC = {
-    "shieldwall": {"hp": -0.27, "damage": -0.27},
-    "berserker": {"hp": 0.3, "damage": 0.3},
-    "hunter": {"hp": 0.11, "damage": 0.11},
-    "donar": {"hp": 0.2, "damage": 0.2},
-    "hospitaller": {"hp": -0.41, "damage": -0.41},
-    "sunpriest": {"hp": 0.05, "damage": 0.05},
-    "rootwitch": {"hp": -0.29, "damage": -0.29},
-    "hearthfire": {"hp": 0.17, "damage": 0.17},
+    "shieldwall": {"hp": 0.01, "damage": 0.01},
+    "berserker": {"hp": -0.25, "damage": -0.25},
+    "hunter": {"hp": 0.05, "damage": 0.05},
+    "hunter:blade": {"hp": -0.04, "damage": -0.04},
+    "donar": {"hp": 0.19, "damage": 0.19},
+    "hospitaller": {"hp": 0.03, "damage": 0.03},
+    "sunpriest": {"hp": 0.07, "damage": 0.07},
+    "rootwitch": {"hp": -0.14, "damage": -0.14},
+    "hearthfire": {"hp": 0.2, "damage": 0.2},
     "frost": {"hp": 0.16, "damage": 0.16},
 }
 
@@ -221,7 +222,9 @@ def build():
         D[k]["pick"] = p
     # The Großmeister studies you and picks his weapon: a build per hero class (class, spec, talent pick), chosen with
     # the ring sim so the last bout is about as hard whichever class you play.
-    D["aurel"]["build_for"] = {"warrior": ["warrior", "hunter", 1], "paladin": ["warrior", "berserker", 1],
+    # The Red Lady burns paladins out with her default build (8% hero wins): against them she trades burst for Long Burn.
+    D["rote_dame"]["build_for"] = {"paladin": ["mage", "hearthfire", 1]}
+    D["aurel"]["build_for"] = {"warrior": ["warrior", "hunter", 1], "paladin": ["warrior", "shieldwall", 0],
                                "mage": ["mage", "frost", 2], "wanderer": ["warrior", "shieldwall", 0]}
     assert len(RIVAL["bouts"]) == len(TIERS)
     out = collections.OrderedDict([

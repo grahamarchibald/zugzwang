@@ -627,6 +627,17 @@ PARTS["humanoid/weapon_bow"] = [
     ("s", "M -2 -98 L 2 -98 L 1 -92 L -3 -92 Z", BRASS, "v", "metal"),
     ("s", "M -2 98 L 2 98 L 1 92 L -3 92 Z", BRASS, "v", "metal"),
 ]
+# The Hunter's blade path: a short, broad hunting hanger with a shell guard and a stag-horn grip.
+HORN = fixed("#8a6a48")
+PARTS["humanoid/weapon_hirschfanger"] = [
+    ("s", "M -4 -10 L -5 -66 C -5 -76 0 -84 7 -88 C 8 -78 7 -60 6 -10 Z", MAIN, "v", "metal"),
+    ("l", "M 4 -14 C 5 -40 5 -64 6 -82", fixed("#eef2f6"), 1.2),
+    ("l", "M -1 -16 L -2 -60", MAIN.mix("#000000", 0.25), 1.0),
+    ("s", "M -11 -12 C -11 -16 -4 -15 0 -13 L 12 -13 C 13 -9 10 -7 6 -7 L -10 -7 Z", BRASS, "h", "metal"),
+    ("s", "M -4 -7 L 4 -7 L 5 13 L -3 14 Z", HORN, "v"),
+    ("l", "M -3 -2 L 4 -1 M -3 4 L 4 5 M -3 9 L 4 10", fixed("#5a4430"), 1.0),
+    ("e", 1, 16, 4, 3.5, BRASS, "metal"),
+]
 PARTS["humanoid/weapon_warhammer"] = [
     ("s", "M -3 -100 L 3 -100 L 4 24 L -4 24 Z", WOOD, "v"),
     ("s", "M -3 6 L 3 6 L 3 20 L -3 20 Z", LEATHER, "v"),

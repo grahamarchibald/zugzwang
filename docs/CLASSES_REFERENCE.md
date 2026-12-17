@@ -94,53 +94,84 @@ Plant your feet and let them break on you: blocks, bashes and outlasting the ene
 
 ### Spec: Berserker (Berserker)
 
-The more they hurt you, the harder you hit: Bloodrage, crits and a frenzy at the end. Trait stat: **Flame**. Kit: bearded_axe. `berserker`
+Blood for blood: every wound they give you, you take back. Wergeld heals, the axe drinks, and what overflows hardens into a Blood Shield. Trait stat: **Flame**. Kit: bearded_axe. `berserker`
 
-- **Mastery: Frenzy.** Up to +40% damage as your HP falls (the full bonus near death). _(grows each level)_
-- **Signature (level 5):** **Bloodrage** (cd 5) · Cut your own arm: lose 10% of your max HP, gain 30 Rage and +20% crit chance for 3 turns.  
-  _self damage; resource; Bloodrage 3t (self)_
+- **Mastery: Wolf's Blood.** Your hits heal you for 5% of the damage dealt. Healing past full HP becomes a Blood Shield (50% of the overflow, up to a quarter of your max HP). _(grows each level)_
+- **Signature (level 5):** **Wergeld** (25 res) · The blood-price: a heavy blow, and you heal for 30% of the damage you took over your last two turns (at least 6% of your max HP).  
+  _physical dmg (1.1× weapon + 0.6× Iron); heal (6% max HP + 30% of damage taken in your last 2 turns)_
 - **Level 6, pick one:**
-  1. **Deep Cuts**: Rend and its Bleed deal +40% damage.
-  2. **Hot Blood**: Bloodrage cooldown -2.
-  3. **Keen Edge**: +6% crit chance.
+  1. **Blood Price**: Wergeld heals 30% more.
+  2. **Deep Cuts**: Rend and its Bleed deal +60% damage.
+  3. **Wolf-pelt**: +10% max HP.
 - **Level 8, pick one:**
-  1. **Rampage**: Learn Rampage: Four furious axe blows, each at 55% weapon damage.
+  1. **Thick Blood**: Blood Shield: +60% of the overflow, and Wergeld heals 10% more.
+  2. **Rampage**: Learn Rampage: four furious axe blows, each at 55% weapon damage.
      - **Rampage** (40 res, cd 2) · Four furious axe blows, each at 55% weapon damage.  
   _physical dmg (0.55× weapon + 0.3× Iron) ×4 hits_
-  2. **Savagery**: Critical hits deal +30% more damage.
-  3. **Wolf-coat**: +3 Rage for every hit you deal, and Bloodrage cooldown -1.
+  3. **Bloodletting**: Learn Bloodletting: Open a vein: the enemy Bleeds for 4 turns, and the blood is yours - the bleed heals you for half of its damage.
+     - **Bloodletting** (20 res, cd 3) · Open a vein: the enemy Bleeds for 4 turns, and the blood is yours - the bleed heals you for half of its damage.  
+  _physical dmg (0.6× weapon + 0.3× Iron); Bloodletting 4t_
 - **Level 10, pick one:**
-  1. **Executioner**: Execute deals +40% damage.
-  2. **Bloodthirst**: Every hit you land heals you for 10% of the damage.
-  3. **Berserkergang**: Learn Berserkergang: Capstone. Go berserk: +40% damage for 3 turns, and every hit you land heals you for 15% of the damage. Once per fight.
-     - **Berserkergang** (no cost) · Capstone. Go berserk: +40% damage for 3 turns, and every hit you land heals you for 15% of the damage. Once per fight.  
+  1. **Berserkergang**: Learn Berserkergang: Capstone. Go berserk: +35% damage for 3 turns, every hit you land heals you for 25% of the damage, and 40 Rage. Once per fight.
+     - **Berserkergang** (no cost) · Capstone. Go berserk: +35% damage for 3 turns, every hit you land heals you for 25% of the damage, and 40 Rage. Once per fight.  
   _Berserkergang 3t (self); resource_
+  2. **Bloodthirst**: Your hits heal you for 5% more of the damage.
+  3. **Red Mist**: Up to +30% damage as your HP falls (the full bonus near death).
 
-### Spec: Hunter (Jäger)
+### Spec: Hunter: Longbow (Jäger: Langbogen)
 
-Strike first from range: aimed shots, snares and a hound at your heel. Trait stat: **Tide**. Kit: hunting_bow. `hunter`
+Strike first from range: aimed shots, a boarhound at your heel and the marksman's magic bolt. Trait stat: **Tide**. Kit: hunting_bow. `hunter`
 
 - **Mastery: First Strike.** +6 Tide, you act first each round, and your opening turn deals +100 damage. _(grows each level)_
-- **Signature (level 5):** **Aimed Shot** (20 res, cd 2, wind-up) · Take careful aim (wind-up), then loose a heavy arrow with +30% crit chance.  
-  _physical dmg (2.6× weapon + 1.2× Weapon)_
+- **Signature (level 5):** **Aimed Shot** (20 res, cd 2) · Loose a heavy broadhead: +30% crit chance, and it ignores half the target's armour.  
+  _physical dmg (2.3× weapon + 1.1× Weapon), ignores 50% armour_
 - **Level 6, pick one:**
-  1. **Volley**: Learn Volley: three quick arrows at 60% weapon damage each.
-     - **Volley** (25 res, cd 1) · Three quick arrows, each at 60% weapon damage.  
-  _physical dmg (0.6× weapon + 0.35× Weapon) ×3 hits_
+  1. **Volley**: Learn Volley: three quick arrows at 75% weapon damage each.
+     - **Volley** (25 res, cd 1) · Three quick arrows, each at 75% weapon damage.  
+  _physical dmg (0.75× weapon + 0.4× Weapon) ×3 hits_
   2. **Steady Aim**: Aimed Shot deals +30% damage.
   3. **Fletcher**: +3 crit chance and +3 Tide.
 - **Level 8, pick one:**
-  1. **Snare Trap**: Learn Snare Trap: Throw down a snare: the enemy is Snared (-40% damage) for 2 turns and the hound gets its teeth in (bites each turn for 3 turns).
-     - **Snare Trap** (15 res, cd 4) · Throw down a snare: the enemy is Snared (-40% damage) for 2 turns and the hound gets its teeth in (bites each turn for 3 turns).  
-  _Snared 2t; Hound 3t_
+  1. **Boarhound**: Learn Boarhound: Loose the boarhound: it goes for the legs and bites each turn for 4 turns, and the enemy is Hamstrung (-30% damage) for 3 turns.
+     - **Boarhound** (15 res, cd 4) · Loose the boarhound: it goes for the legs and bites each turn for 4 turns, and the enemy is Hamstrung (-30% damage) for 3 turns.  
+  _Hamstrung 3t; Boarhound 4t_
   2. **Ambush**: Your opening turn deals +40% more damage.
   3. **Quick Draw**: Aimed Shot cooldown -1 and costs 10 less Rage.
 - **Level 10, pick one:**
-  1. **Freischütz**: Learn Freischütz: Capstone. The marksman's magic bolt: it cannot be blocked and always strikes true (critical). Once per fight.
-     - **Freischütz** (30 res) · Capstone. The marksman's magic bolt: it cannot be blocked and always strikes true (critical). Once per fight.  
-  _physical dmg (2.6× weapon + 1.3× Weapon)_
+  1. **Freischütz**: Learn Freischütz: Capstone. The marksman's magic bolt: it cannot be blocked, ignores armour and always strikes true (critical). Once per fight.
+     - **Freischütz** (30 res) · Capstone. The marksman's magic bolt: it cannot be blocked, ignores armour and always strikes true (critical). Once per fight.  
+  _physical dmg (2.6× weapon + 1.3× Weapon), unblockable, ignores 100% armour_
   2. **Hunter's Eye**: Critical hits deal +25% more damage.
-  3. **Trapper**: Snare Trap cooldown -2.
+  3. **Pack Leader**: The boarhound bites 60% harder.
+
+### Spec: Hunter: Hirschfänger (Jäger: Hirschfänger)
+
+Close and quick, like a rogue in the woods: every hit leaves Spoor, the Killing Thrust spends it, the blade is poisoned and you are hard to hit. Trait stat: **Tide**. Kit: hirschfanger. `hunter:blade`
+
+- **Mastery: Fleet-foot.** +6 Tide, you act first each round, 12% chance to dodge a direct hit, and every hit you land leaves 1 Spoor (up to 5). _(grows each level)_
+- **Charges:** Spoor, up to 5 (this path only).
+- **Signature (level 5):** **Killing Thrust** (10 res, all charges) · The hunter's last stab: spend all Spoor for a thrust that deals more damage for every Spoor spent.  
+  _physical dmg (0.85× weapon + 0.5× Weapon), per charge spent_
+- **Level 6, pick one:**
+  1. **Twin Cuts**: Learn Twin Cuts: two quick cuts at 55% weapon damage (2 Spoor).
+     - **Twin Cuts** (10 res) · Two quick cuts, each at 55% weapon damage.  
+  _physical dmg (0.55× weapon + 0.35× Weapon) ×2 hits_
+  2. **Sharp Fang**: The Killing Thrust deals +25% damage.
+  3. **Keen Edge**: +6% crit chance.
+- **Level 8, pick one:**
+  1. **Wolfsbane**: Learn Wolfsbane: Coat the blade in wolfsbane: for 4 turns every physical hit you land adds a stack of Poison (up to 5, for 3 turns).
+     - **Wolfsbane** (15 res, cd 5) · Coat the blade in wolfsbane: for 4 turns every physical hit you land adds a stack of Poison (up to 5, for 3 turns).  
+  _Wolfsbane 4t_
+  2. **Sidestep**: Learn Sidestep: dodge half of all direct hits for 2 turns. Does not use your turn.
+     - **Sidestep** (15 res, cd 6, free) · Light on your feet: dodge half of all direct hits for 2 enemy turns. Does not use your turn.  
+  _Sidestep 2t (self)_
+  3. **Light Feet**: +6% chance to dodge.
+- **Level 10, pick one:**
+  1. **Boar Spear**: Learn Boar Spear: Capstone. Brace the boar spear and lunge: a thrust that cannot be blocked or dodged, heavy damage, and the enemy is Pinned and loses its next turn. 3 Spoor. Once per fight.
+     - **Boar Spear** (30 res) · Capstone. Brace the boar spear and lunge: a thrust that cannot be blocked or dodged, heavy damage, and the enemy is Pinned and loses its next turn. 3 Spoor. Once per fight.  
+  _physical dmg (2.4× weapon + 1.1× Weapon), unblockable; Pinned 1t; +3 charges_
+  2. **Cut to the Bone**: Critical hits deal +30% more damage, and a critical hit leaves 1 more Spoor.
+  3. **Strong Venom**: Poison and other damage over time deal +50% damage.
 
 ## Paladin
 
@@ -159,9 +190,9 @@ _Before gear, stat points and talents. Growth per level: HP 15.2, Iron 1.8, Salt
   - **Righteous Strike** (10 res) · A blessed weapon strike. Grants 1 Holy Power.  
   _physical dmg (1.4× weapon + 6 + 0.7× Iron); +1 charges_
   - **Mending Light** (all charges) · Spend all Holy Power to heal yourself. Heals more per charge spent.  
-  _heal (6 + 0.65× Salt + per charge spent)_
-- **Finisher (Momentum):** **Divine Shield** (no cost) · FINISHER. Become immune to damage and debuffs until your next turn and fill your Holy Power.  
-  _Divine Shield 1t; +3 charges_
+  _heal (5 + 0.55× Salt + per charge spent)_
+- **Finisher (Momentum):** **Divine Shield** (no cost) · FINISHER. Become immune to damage and debuffs until your next turn and gain 1 Holy Power.  
+  _Divine Shield 1t; +1 charges_
 - **Proc:** Divine Purpose from level 1, 20% on hit (from Righteous Strike)
 - **Proc:** Grand Crusader from level 3, 100% on block/deflect
 
@@ -201,7 +232,7 @@ _Before gear, stat points and talents. Growth per level: HP 15.2, Iron 1.8, Salt
 - T0 · **Devotion** (passive, 3 ranks): +5% max HP per rank.
 - T1 ◆ **Flash of Light** (ability, 2 ranks): A quick heal paid for with Mana.
   - **Flash of Light** (30 res, cd 2) · A quick heal paid for with Mana.  
-  _heal (16 + 0.9× Salt)_
+  _heal (12 + 0.75× Salt)_
   - rank 2: Bright Flash: Flash of Light heals +25%.
 - T1 · **Healing Light** (passive, 2 ranks): Mending Light and Flash of Light heal +15% per rank.
 - T2 · **Wisdom** (passive, 2 ranks): +2 Mana each turn per rank.
@@ -238,9 +269,9 @@ Holy thunder in both hands: build Holy Power, then bring the verdict down. Trait
 
 Mend, shield and outlast: Holy Shock strikes the enemy or heals you, whichever is needed. Trait stat: **Salt**. Kit: wendels_reliquary. `hospitaller`
 
-- **Mastery: Mercy.** Heals are up to +50% stronger the lower your HP. _(grows each level)_
+- **Mastery: Mercy.** Heals are up to +25% stronger the lower your HP. _(grows each level)_
 - **Signature (level 5):** **Holy Shock** (15 res, cd 1) · A burst of holy light: below 60% HP it heals you, otherwise it strikes the enemy. Grants 1 Holy Power.  
-  _holy dmg (16 + 1.3× Salt); heal (10 + 1.2× Salt); +1 charges_
+  _holy dmg (16 + 1.3× Salt); heal (5 + 0.7× Salt); +1 charges_
 - **Level 6, pick one:**
   1. **Cleanse**: Learn Cleanse: remove every debuff from yourself and heal a little.
      - **Cleanse** (15 res, cd 3) · Remove every debuff from yourself and heal a little.  
@@ -252,15 +283,15 @@ Mend, shield and outlast: Holy Shock strikes the enemy or heals you, whichever i
      - **Blessed Ward** (20 res, cd 4) · A shield of light that absorbs damage for 4 turns.  
   _Blessed Ward 4t_
   2. **Deep Mending**: Mending Light heals 25% more.
-  3. **Lay on Hands**: Learn Lay on Hands: Restore 60% of your max HP. Once per fight.
-     - **Lay on Hands** (no cost) · Restore 60% of your max HP. Once per fight.  
-  _heal (60% max HP)_
+  3. **Lay on Hands**: Learn Lay on Hands: Restore 40% of your max HP. Once per fight.
+     - **Lay on Hands** (no cost) · Restore 40% of your max HP. Once per fight.  
+  _heal (40% max HP)_
 - **Level 10, pick one:**
-  1. **Dawnlight**: Learn Dawnlight: Capstone. Dawn breaks over you: heal 30% of your max HP, cleanse every debuff and raise a Blessed Ward that absorbs damage. Once per fight.
-     - **Dawnlight** (no cost) · Capstone. Dawn breaks over you: heal 30% of your max HP, cleanse every debuff and raise a Blessed Ward that absorbs damage. Once per fight.  
-  _heal (30% max HP); cleanse; Blessed Ward 4t_
+  1. **Dawnlight**: Learn Dawnlight: Capstone. Dawn breaks over you: heal 25% of your max HP, cleanse every debuff and raise a Blessed Ward that absorbs damage. Once per fight.
+     - **Dawnlight** (no cost) · Capstone. Dawn breaks over you: heal 25% of your max HP, cleanse every debuff and raise a Blessed Ward that absorbs damage. Once per fight.  
+  _heal (25% max HP); cleanse; Blessed Ward 4t_
   2. **Spring of Grace**: +3 Mana each turn.
-  3. **Martyr**: Mercy grows: up to +30% more healing at low HP.
+  3. **Martyr**: Mercy grows: up to +20% more healing at low HP.
 
 ### Spec: Sun-priest (Sonnenpriester)
 
@@ -358,33 +389,35 @@ _Before gear, stat points and talents. Growth per level: HP 11.2, Iron 0.3, Salt
 
 ### Spec: Root-witch (Moosweib)
 
-The forest's patience: roots that hold, nettles that burn, bark that turns a blade. Trait stat: **Salt**. Kit: mandrake_root. `rootwitch`
+The forest's patience and the witch's spite: hexes that fester, nettles that sting, moonlight that cuts, and the Alp that drinks from the sleeper. Trait stat: **Salt**. Kit: mandrake_root. `rootwitch`
 
-- **Mastery: Wild Growth.** Poisons and other damage over time deal +30% damage. +3 Salt. _(grows each level)_
-- **Signature (level 5):** **Binding Roots** (20 res, cd 4) · Roots burst from the ground: the enemy is Rooted (loses its next turn) and poisoned by nettles.  
-  _magic dmg (6 + 0.4× Flame); Rooted 1t; Nettles 3t_
+- **Mastery: Wild Growth.** Damage over time deals +20% damage and heals you for 6% of it. +3 Salt. _(grows each level)_
+- **Signature (level 5):** **Witch-shot** (15 res) · The witch's shot: a stab of magic, and a Hex that festers for 5 turns.  
+  _magic dmg (6 + 0.45× Flame); Hex 5t_
 - **Level 6, pick one:**
-  1. **Thornskin**: Learn Thornskin: for 3 turns, 40% of the damage you take is thrown back.
-     - **Thornskin** (20 res, cd 5) · Grow thorns: for 3 turns, 40% of the direct damage you take is thrown back.  
-  _Thornskin 3t_
-  2. **Deep Roots**: Binding Roots cooldown -1.
-  3. **Sharper Sting**: Nettle Sting deals +30% damage.
-- **Level 8, pick one:**
-  1. **Bark Skin**: Learn Bark Skin: take 35% less damage for 3 turns.
-     - **Bark Skin** (20 res, cd 6) · Your skin turns to oak bark: take 35% less damage for 3 turns.  
-  _Bark Skin 3t_
-  2. **Mandrake Scream**: Learn Mandrake Scream: the root shrieks and the enemy is Stunned.
-     - **Mandrake Scream** (25 res, cd 5) · Unwrap the root: its scream Stuns the enemy for a turn.  
-  _magic dmg (6 + 0.4× Flame); Stunned 1t_
-  3. **Nettle Sting**: Learn Nettle Sting: A lash of stinging nettles: adds a stack of Nettles (up to 5) and refreshes them.
+  1. **Nettle Sting**: Learn Nettle Sting: a lash of nettles that stacks (up to 5).
      - **Nettle Sting** (12 res) · A lash of stinging nettles: adds a stack of Nettles (up to 5) and refreshes them.  
-  _magic dmg (5 + 0.35× Flame); Nettles 4t_
+  _magic dmg (7 + 0.45× Flame); Nettles 4t_
+  2. **Binding Roots**: Learn Binding Roots: once a fight, the enemy is Rooted (loses its next turn) and stung by nettles.
+     - **Binding Roots** (20 res) · Roots burst from the ground: the enemy is Rooted (loses its next turn) and poisoned by nettles. Once per fight.  
+  _magic dmg (6 + 0.4× Flame); Rooted 1t; Nettles 3t_
+  3. **Sharper Hex**: Witch-shot and its Hex deal +30% damage.
+- **Level 8, pick one:**
+  1. **Crescent Moon**: Learn Crescent Moon: a blade of moonlight (wind-up), always critical on a Hexed enemy.
+     - **Crescent Moon** (30 res, cd 3, wind-up) · Wind up a blade of moonlight: heavy magic damage, always critical against a Hexed enemy.  
+  _magic dmg (20 + 1.3× Flame)_
+  2. **Bark Skin**: Learn Bark Skin: take 30% less damage for 3 turns.
+     - **Bark Skin** (20 res, cd 6) · Your skin turns to oak bark: take 30% less damage for 3 turns.  
+  _Bark Skin 3t_
+  3. **Nightmare**: Learn Nightmare: The Alp sits on the enemy's chest and drinks: magic damage, +25% for every damage-over-time effect on it, and you heal for half the damage.
+     - **Nightmare** (20 res, cd 1) · The Alp sits on the enemy's chest and drinks: magic damage, +25% for every damage-over-time effect on it, and you heal for half the damage.  
+  _magic dmg (12 + 0.85× Flame), +25% per DoT on the target, heals 50% of the damage_
 - **Level 10, pick one:**
-  1. **Old Growth**: Wild Growth: damage over time +30% more.
-  2. **Sap**: +3 Mana each turn.
-  3. **Wildwood**: Learn Wildwood: Capstone. The Wildwood rises: you take 30% less damage for 4 turns, heal 20% of your max HP, and the enemy is drowned in nettles (+3 stacks). Once per fight.
-     - **Wildwood** (30 res) · Capstone. The Wildwood rises: you take 30% less damage for 4 turns, heal 20% of your max HP, and the enemy is drowned in nettles (+3 stacks). Once per fight.  
-  _Wildwood 4t (self); heal (20% max HP); Nettles 4t_
+  1. **Walpurgisnacht**: Learn Walpurgisnacht: Capstone. Witches' night: for 2 turns your damage over time deals 60% more, the enemy is Hexed anew and stung by 2 Nettles. Once per fight.
+     - **Walpurgisnacht** (30 res) · Capstone. Witches' night: for 2 turns your damage over time deals 60% more, the enemy is Hexed anew and stung by 2 Nettles. Once per fight.  
+  _Walpurgisnacht 2t (self); Hex 5t; Nettles 4t_
+  2. **Old Growth**: Damage over time deals +30% more.
+  3. **Blood-moss**: Your damage over time heals you for 10% more of it.
 
 ### Spec: Hearthfire (Herdfeuer)
 
@@ -399,10 +432,10 @@ Burst fire: long wind-ups, huge crits and burns that spread. Trait stat: **Flame
   3. **Scorch**: Fire Blast deals +30% damage.
 - **Level 8, pick one:**
   1. **Living Ember**: Learn Living Ember: a small spirit of fire that burns the enemy for 4 turns.
-     - **Living Ember** (15 res, cd 3) · Release a living ember: the enemy Burns for 4 turns.  
+     - **Living Ember** (15 res, cd 4) · Release a living ember: the enemy Burns for 4 turns.  
   _Burning 4t_
-  2. **Combustion**: Learn Combustion: Your blood runs hot: +35% crit chance for 3 turns and 30 Mana back.
-     - **Combustion** (cd 6) · Your blood runs hot: +35% crit chance for 3 turns and 30 Mana back.  
+  2. **Combustion**: Learn Combustion: Your blood runs hot: +50% crit chance for 3 turns and 30 Mana back.
+     - **Combustion** (cd 5) · Your blood runs hot: +50% crit chance for 3 turns and 30 Mana back.  
   _Combustion 3t (self); resource_
   3. **Greater Pyroblast**: Pyroblast deals +25% damage.
 - **Level 10, pick one:**
@@ -436,9 +469,9 @@ Frau Holle shakes her pillows: Chill, Freeze, then Shatter what is frozen. Trait
      - **Ice Lance** (10 res) · A quick lance of ice: cheap, and it deals triple damage to Frozen targets.  
   _magic dmg (7 + 0.5× Flame)_
 - **Level 10, pick one:**
-  1. **Absolute Zero**: Learn Absolute Zero: Capstone. The air itself freezes: heavy frost damage, and the enemy is Frozen for 2 turns. Once per fight.
-     - **Absolute Zero** (35 res) · Capstone. The air itself freezes: heavy frost damage, and the enemy is Frozen for 2 turns. Once per fight.  
-  _magic dmg (24 + 1.6× Flame); Frozen 2t_
+  1. **Absolute Zero**: Learn Absolute Zero: Capstone. The air itself freezes: very heavy frost damage, and the enemy is Frozen for a turn. Once per fight.
+     - **Absolute Zero** (35 res) · Capstone. The air itself freezes: very heavy frost damage, and the enemy is Frozen for a turn. Once per fight.  
+  _magic dmg (30 + 1.9× Flame); Frozen 1t_
   2. **Shatterpoint**: Shatter bonus +25%.
   3. **Snowfall**: +3 Mana each turn and +4 Tide.
 
