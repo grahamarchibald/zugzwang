@@ -166,6 +166,24 @@ Heroes side by side: [style_heroes.jpg](style_test/style_heroes.jpg).
 Roll-out order for B: battle figures (done) → battle backdrops (done) → the harbour town and overworld (done) → skill
 icons (done) → side-on exploration screens and the HUD bar (done).
 
+## Painted parts (pilot)
+
+Image-generated pieces can stand in for the SVG parts, joint by joint, on the same rig.
+
+1. Generate sheets of separate pieces (side profile, facing right, hanging straight down, rounded joint ends) on a
+   flat pure-green background, and put them in `art/painted/src/`.
+2. In `art/painted/sets.json`, give each piece the sheet it is on, a box around it, its pivot (the joint it hangs
+   from), the pixels per rig unit (`scale`) and the points where child joints attach (`joints`).
+3. Run `python3 tools/cut_parts.py`. It cuts each piece out, keys out the green and writes
+   `assets/art/painted/<set>/*.png` and `<set>.json`.
+4. Show it with the `"painted": "<set>"` appearance key, or `PAINTED=<set>` for the hero. Check it with
+   `CLOSE_SET=painted` in `tests/render_closeup.gd`: drawn and painted, side by side, in four poses.
+
+Roles are joint names without `front_`/`back_`. A missing role falls back to the drawn part. `hide` lists drawn parts
+to leave out (hair under a helm).
+
+<img src="art/painted_pilot.jpg" width="640">
+
 ## How the parts work
 
 - One SVG per part, drawn **with its joint at (0, 0)**: a thigh hangs down from the hip at (0, 0), a sword's grip

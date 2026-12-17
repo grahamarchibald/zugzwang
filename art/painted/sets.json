@@ -1,0 +1,34 @@
+{
+ "_about": [
+  "Painted figure sets: image parts (cut from generated sheets on flat green) hung on the humanoid rig.",
+  "Per part: sheet (art/painted/src/<sheet>.jpg), box [x0, y0, x1, y1] to cut, pivot [x, y] (the joint), scale",
+  "(sheet pixels per art unit) and joints {child joint: [x, y]}: where the children hang, in the same sheet pixels.",
+  "Run python3 tools/cut_parts.py to write assets/art/painted/<set>/*.png and assets/art/painted/<set>.json."
+ ],
+ "paladin": {
+  "hide": ["hair", "hair_back", "beard"],
+  "parts": {
+   "torso": {"sheet": "paladin_body", "box": [140, 120, 650, 705], "pivot": [408, 690], "scale": 5.6,
+             "joints": {"head": [410, 205], "front_upper": [528, 335], "back_upper": [292, 335], "pauldron": [528, 335],
+                        "cape": [330, 230], "tabard": [408, 690]}},
+   "tabard": {"sheet": "paladin_body", "box": [140, 600, 650, 1175], "pivot": [408, 690], "scale": 5.6},
+   "head": {"sheet": "paladin_head", "box": [150, 225, 700, 1035], "pivot": [420, 940], "scale": 11.2},
+   "headgear": {"sheet": "paladin_head", "box": [575, 890, 1165, 1745], "pivot": [915, 1638], "scale": 11.2},
+   "thigh": {"sheet": "paladin_body", "box": [800, 370, 1085, 1155], "pivot": [935, 490], "scale": 9.0,
+             "joints": {"shin": [950, 1067]}},
+   "shin": {"sheet": "paladin_body", "box": [255, 1215, 490, 1920], "pivot": [372, 1300], "scale": 9.2,
+            "joints": {"boot": [350, 1850]}},
+   "boot": {"sheet": "paladin_body", "box": [825, 1435, 1200, 1720], "pivot": [905, 1540], "scale": 9.7, "sole": 1712},
+   "upper": {"sheet": "paladin_arms", "box": [172, 212, 560, 1052], "pivot": [408, 365], "scale": 11.3,
+             "joints": {"fore": [358, 930]}},
+   "fore": {"sheet": "paladin_arms", "box": [812, 370, 1082, 1108], "pivot": [917, 450], "scale": 12.6,
+            "joints": {"hand": [933, 1030]}},
+   "hand": {"sheet": "paladin_arms", "box": [222, 1215, 542, 1815], "pivot": [380, 1500], "scale": 17.0,
+            "joints": {"weapon": [450, 1725], "offhand": [450, 1725]}},
+   "pauldron": {"sheet": "paladin_arms", "box": [757, 1263, 1170, 1770], "pivot": [933, 1440], "scale": 11.0},
+   "weapon": {"sheet": "paladin_gear", "box": [123, 109, 367, 1283], "pivot": [242, 1083], "scale": 8.6},
+   "offhand": {"sheet": "paladin_gear", "box": [433, 330, 900, 1022], "pivot": [666, 640], "scale": 7.0},
+   "cape": {"sheet": "paladin_gear", "box": [745, 757, 1203, 1893], "pivot": [1083, 833], "scale": 7.4}
+  }
+ }
+}

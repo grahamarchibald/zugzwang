@@ -1,7 +1,8 @@
 extends SceneTree
 ## Close-ups of battle figures for art work: a row of heroes at about twice battle size, on paper and on dark ground.
 ## Needs a display (xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 -s ...).
-## SHOT_DIR = output folder (default user://shots). CLOSE_SET = heroes (default) | tiers | foes.
+## SHOT_DIR = output folder (default user://shots). CLOSE_SET = heroes (default) | tiers | painted (the drawn paladin
+## beside the painted pilot set, at rest and mid-swing).
 
 const HEROES := [
 	{"armor": "homespun", "body": "#cdbf9e", "trim": "#d0c080", "helm": "none", "main": "club", "off": "none", "hair_style": "curly", "hair": "#6a4020"},
@@ -56,8 +57,41 @@ func _looks() -> Array:
 	return HEROES
 
 
+func _painted() -> void:
+	var look := {"armor": "plate", "tier": 1, "body": "#c8ccd4", "trim": "#e0b85a", "helm": "crown_helm", "main": "mace",
+		"main_color": "#c8ccd4", "off": "shield", "off_color": "#2a4a8a", "off_tier": 1, "skin": "#d8a882", "hair": "#6a4020"}
+	var poses := [["", 0.0], ["bash", 0.3], ["cast_raise", 0.5], ["hit_heavy", 0.3]]
+	for bg: Color in [Color("#eadcb8"), Color("#1c1814")]:
+		var stage := _stage(bg)
+		var figs: Array = []
+		for row in 2:
+			for i in poses.size():
+				var l := look.duplicate()
+				if row == 1:
+					l["painted"] = "paladin"
+				var fig := ArtFigure.humanoid(l)
+				fig.position = Vector2(150 + i * 320, 340 + row * 350)
+				fig.scale = Vector2(1.9, 1.9)
+				stage.add_child(fig)
+				figs.append([fig, poses[i]])
+		for i in 3:
+			await process_frame
+		for f: Array in figs:
+			var p: Array = f[1]
+			if p[0] != "":
+				var fig: ArtFigure = f[0]
+				fig.set_process(false)
+				fig.pose_clip(p[0], p[1])
+				fig.queue_redraw()
+		await _shot("painted_" + ("paper" if bg.r > 0.5 else "dark"))
+	quit()
+
+
 func _run() -> void:
 	await process_frame
+	if OS.get_environment("CLOSE_SET") == "painted":
+		await _painted()
+		return
 	var looks := _looks()
 	for bg: Color in [Color("#eadcb8"), Color("#1c1814")]:
 		var stage := _stage(bg)

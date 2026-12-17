@@ -208,3 +208,21 @@ func test_gear_tiers_pick_finer_parts() -> void:
 	check_eq(int(c.doll_appearance()["tier"]), 2, "the epic coat is ornate")
 	var foe := Fighter.from_enemy(JSON.parse_string(FileAccess.get_file_as_string("res://data/enemies.json"))["cinder_magus"], 7, "cinder_magus")
 	check_eq(int(foe.appearance["tier"]), 1, "a level-7 foe wears trimmed gear")
+
+
+func test_painted_set_dresses_the_rig() -> void:
+	var ps := ArtFigure.painted_set("paladin")
+	check(not ps.is_empty(), "the painted paladin set loads")
+	for role: String in (ps["parts"] as Dictionary):
+		check(ResourceLoader.exists(String(ps["parts"][role]["png"])), "painted %s has its picture" % role)
+	var fig := ArtFigure.humanoid({"armor": "plate", "painted": "paladin"})
+	fig._build()
+	var painted := 0
+	for it: Dictionary in fig._items:
+		var part := String(it["part"])
+		check(not part.begins_with("humanoid/hair"), "painted set hides the drawn hair")
+		if part.begins_with("painted:"):
+			painted += 1
+	check(painted >= 12, "most of the figure is painted (%d parts)" % painted)
+	fig.free()
+	check(ArtFigure.painted_set("no_such_set").is_empty(), "an unknown set is ignored")

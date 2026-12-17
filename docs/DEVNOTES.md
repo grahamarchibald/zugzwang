@@ -418,3 +418,14 @@ Six changes from playtesting.
 
 <img src="devnotes/32_battle.jpg" width="640">
 
+
+## 0.32.1 · Painted-parts pilot
+- **A test of image-generated art on the existing rig.** Four sheets of separate paladin pieces were painted with
+  Gemini on a flat green background: torso, skirt, head, helm, thigh, shin, boot, upper arm, forearm, gauntlet,
+  pauldron, mace, shield and cape. `tools/cut_parts.py` cuts each piece out, keys out the green, and saves it with its
+  joint points. The game hangs the pieces on the same rig, so every battle move from 0.31 plays unchanged.
+- **Try it:** `PAINTED=paladin godot --path .` dresses your hero in the painted paladin, whatever they wear. Without
+  `PAINTED`, nothing changes.
+- The painted set has one look: it does not recolour or change with gear tiers yet.
+
+<img src="devnotes/32_1_painted.jpg" width="640">

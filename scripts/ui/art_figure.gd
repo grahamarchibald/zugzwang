@@ -16,7 +16,8 @@ extends Node2D
 ##   bun|curly), beard (none|stubble|short|full|moustache), armor (plate|leather|cloth|homespun|cloak), body, trim,
 ##   helm (helm|crown_helm|hood|hat|straw|scarf|bald|none), main (sword|training_sword|mace|club|dagger|scythe|staff|wand|branch|none),
 ##   main_color, main_rarity, off (shield|tome|dagger|none), off_color, tier / main_tier / off_tier (0 plain, 1 trimmed,
-##   2 ornate; see gear_tier()).
+##   2 ornate; see gear_tier()), painted (a painted set from assets/art/painted/: image parts cut by
+##   tools/cut_parts.py replace the drawn ones joint by joint, and the set says where its joints hang).
 
 const DATA_PATH := "res://assets/art/figures.json"
 const SRC_DIR := "res://art/figures/"
@@ -47,6 +48,7 @@ static var _tex_cache: Dictionary = {}
 static var _hex_re: RegEx
 static var _svg_cache: Dictionary = {}   # part -> SVG text as found (file or bundle)
 static var _box_cache: Dictionary = {}   # part -> Rect2 from its viewBox (origin = joint offset)
+static var _painted: Dictionary = {}     # painted set name -> its manifest (assets/art/painted/<set>.json)
 
 var rig_id: String = "humanoid"
 var appearance: Dictionary = {}
@@ -185,11 +187,21 @@ func _build() -> void:
 	_rig.scale = Vector2(_base_scale, _base_scale)
 	add_child(_rig)
 	var depth: Array = []
+	var ps := _painted_data()
+	var pparts: Dictionary = ps.get("parts", {})
 	for j: Dictionary in rig.get("joints", []):
 		var jn: String = j["name"]
 		var n := Node2D.new()
 		n.name = jn
 		n.position = Vector2(j["at"][0], j["at"][1])
+		if not ps.is_empty():
+			# A painted set says where its joints hang (its parts are not drawn to the rig's lengths).
+			var holder: Dictionary = (pparts.get(_role(String(j["parent"])), {}) as Dictionary).get("joints", {})
+			var at: Variant = holder.get(jn, holder.get(_role(jn)))
+			if at is Array:
+				n.position = Vector2(at[0], at[1])
+			elif jn == "pelvis" and ps.has("pelvis_height"):
+				n.position = Vector2(0, -float(ps["pelvis_height"]))
 		var rot := float(j["rot"])
 		if jn == "weapon":
 			rot = float(HOLD_MAIN.get(appearance.get("main", ""), rot))
@@ -201,7 +213,12 @@ func _build() -> void:
 		_joints[jn] = n
 		_rest[jn] = n.rotation
 		var part: String = String(j["part"]) if j.has("part") else _humanoid_part(jn)
-		if part != "" and data()["parts"].has(part):
+		if not ps.is_empty():
+			if _role(jn) in ps.get("hide", []):
+				part = ""
+			elif pparts.has(_role(jn)):
+				part = "painted:%s/%s" % [appearance["painted"], _role(jn)]
+		if part != "" and _has_part(part):
 			depth.append({"joint": n, "part": part, "back": bool(j["back"]), "z": int(j["z"]), "order": depth.size()})
 	depth.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return a["z"] < b["z"] or (a["z"] == b["z"] and a["order"] < b["order"]))
@@ -279,6 +296,41 @@ static func gear_tier(item: Dictionary) -> int:
 	return 0
 
 
+# --------------------------------------------------------------------------- painted sets
+
+## A painted set's manifest ({} if there is none).
+static func painted_set(set_name: String) -> Dictionary:
+	if set_name == "":
+		return {}
+	if not _painted.has(set_name):
+		var path := "res://assets/art/painted/%s.json" % set_name
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+		_painted[set_name] = parsed if parsed is Dictionary else {}
+	return _painted[set_name]
+
+
+func _painted_data() -> Dictionary:
+	return painted_set(String(appearance.get("painted", ""))) if rig_id == "humanoid" else {}
+
+
+## A joint's role in a painted set: front_/back_ limbs share one part.
+static func _role(joint_name: String) -> String:
+	return joint_name.trim_prefix("front_").trim_prefix("back_")
+
+
+static func _is_painted(part: String) -> bool:
+	return part.begins_with("painted:")
+
+
+static func _painted_entry(part: String) -> Dictionary:
+	var bits := part.trim_prefix("painted:").split("/")
+	return (painted_set(bits[0]).get("parts", {}) as Dictionary).get(bits[1], {})
+
+
+static func _has_part(part: String) -> bool:
+	return (not _painted_entry(part).is_empty()) if _is_painted(part) else data()["parts"].has(part)
+
+
 # --------------------------------------------------------------------------- colours
 
 func _slot_colors() -> Dictionary:
@@ -347,12 +399,25 @@ static func part_svg(part: String) -> String:
 
 ## Where the part's image sits relative to its joint, in art units.
 static func part_box(part: String) -> Rect2:
+	if _is_painted(part):
+		var r: Array = _painted_entry(part).get("rect", [0, 0, 1, 1])
+		return Rect2(r[0], r[1], r[2], r[3])
 	if not _box_cache.has(part):
 		part_svg(part)
 	return _box_cache[part]
 
 
 func _texture(part: String, raster: float) -> Texture2D:
+	if _is_painted(part):
+		var png := String(_painted_entry(part).get("png", ""))
+		if not _tex_cache.has(png):
+			var src: Texture2D = load(png) as Texture2D
+			var img: Image = src.get_image() if src != null else Image.create(1, 1, false, Image.FORMAT_RGBA8)
+			if img.is_compressed():
+				img.decompress()
+			img.generate_mipmaps()
+			_tex_cache[png] = ImageTexture.create_from_image(img)
+		return _tex_cache[png]
 	var svg := _recolored(part_svg(part), _recolor)
 	var key := "%d@%.3f" % [svg.hash(), raster]
 	if not _tex_cache.has(key):
