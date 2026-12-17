@@ -120,7 +120,8 @@ func probe(screen: String, base: Node) -> void:
 			if now.has(k) and not (now[k] as Rect2).is_equal_approx(before[k]):
 				var a: Rect2 = before[k]
 				var b: Rect2 = now[k]
-				if absf(a.size.y - b.size.y) > 1.0 or absf(a.size.x - b.size.x) > 1.0 or a.position.distance_to(b.position) > 1.0:
+				# A move of a few pixels with no change in size is screen shake from a battle effect still playing.
+				if absf(a.size.y - b.size.y) > 1.0 or absf(a.size.x - b.size.x) > 1.0 or a.position.distance_to(b.position) > 4.0:
 					_report("JITTER", screen, "%s changes %s -> %s (e.g. hovering %s)" % [k.right(50), a, b, _name(cc, base)], k)
 					break
 	_move(Vector2(2, 2))

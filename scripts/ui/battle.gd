@@ -45,6 +45,8 @@ var _speed_btn: Button
 var _warning: PanelContainer
 var _warning_label: RichTextLabel
 var _hit_stopping := false
+var _fx: Node2D                      # battle effects, over the fighters
+var _self_fx_done: Dictionary = {}   # figure -> true once its skill showed an effect on it this action
 
 
 func _ready() -> void:
@@ -125,6 +127,9 @@ func _build_ui() -> void:
 		var sp := ArtFigure.for_fighter(f)
 		_arena.add_child(sp)
 		_sprites[f.id] = sp
+	_fx = Node2D.new()
+	_fx.name = "Fx"
+	_arena.add_child(_fx)
 	_arena.resized.connect(_place_sprites)
 
 	var margin := MarginContainer.new()
@@ -839,13 +844,13 @@ func _wait(seconds: float) -> void:
 
 
 func _play(events: Array) -> void:
-	for ev in events:
-		_tally(ev)
-		await _play_event(ev)
+	for i in events.size():
+		_tally(events[i])
+		await _play_event(events[i], events, i)
 	_update_all()
 
 
-func _play_event(ev: Dictionary) -> void:
+func _play_event(ev: Dictionary, events: Array = [], idx: int = 0) -> void:
 	var t: String = ev.get("type", "")
 	match t:
 		"round_start":
@@ -861,13 +866,8 @@ func _play_event(ev: Dictionary) -> void:
 			Sfx.play(_skill_sound(ev["skill"], ev.get("melee", false), ev["actor"] == ev["target"]))
 			if ev.get("proc", "") != "":
 				_float_text(ev["actor"], ev["proc"] + "!", Color("#ffd65a"), 22)
-			if ev["actor"] != ev["target"]:
-				if ev.get("melee", false):
-					await _lunge(actor_sp, _sprites[ev["target"]])
-				else:
-					await _projectile(actor_sp, _sprites[ev["target"]], engine.get_fighter(ev["actor"]).color)
-			else:
-				await _self_cast(actor_sp)
+			_self_fx_done.clear()
+			await _skill_visual(ev, events if not events.is_empty() else [ev], idx)
 		"cast_start":
 			_log_line(ev["text"], LOG_COLORS["windup"], true)
 			_sprites[ev["actor"]].casting = true
@@ -894,7 +894,10 @@ func _play_event(ev: Dictionary) -> void:
 				txt += " DEFLECT"
 			var col := Color("#d8b4ff") if ev.get("dot", false) else (Color("#f2c14e") if ev.get("crit", false) else Color("#fff6e4"))
 			_float_text(ev["target"], txt, col, fsize if not ev.get("dot", false) else 20)
-			_hit_flash(_sprites[ev["target"]])
+			if ev.get("dot", false):
+				_dot_visual(ev)
+			else:
+				_hit_reaction(ev)
 			if ev.get("dot", false):
 				Sfx.play("dot", -4.0)
 			elif ev.get("crit", false):
@@ -911,6 +914,11 @@ func _play_event(ev: Dictionary) -> void:
 			_log_line(ev["text"], LOG_COLORS["heal"])
 			Sfx.play("heal", -2.0)
 			_float_text(ev["target"], "+%d" % int(ev["amount"]), Color("#9be08a"), 26)
+			var hsp: ArtFigure = _sprites.get(ev["target"])
+			if hsp != null and not _self_fx_done.has(hsp):
+				BattleFx.on_self(_fx, _fx.to_local(hsp.global_position), _fx.to_local(hsp.chest_point()), "motes",
+					AnimLib.fx("heal"), absf(hsp.scale.y), speed, signf(hsp.scale.x))
+				_self_fx_done[hsp] = true
 		"status_applied":
 			_log_line(ev["text"], LOG_COLORS["debuff"] if ev.get("debuff", false) else LOG_COLORS["buff"])
 			_float_text(ev["target"], _de(GameDB.get_db().get_status(ev["status"]).get("name", "")),
@@ -926,12 +934,18 @@ func _play_event(ev: Dictionary) -> void:
 			_log_line(ev["text"], LOG_COLORS["good"], true)
 			_sprites[ev["target"]].casting = false
 			_float_text(ev["target"], "Interrupted!", Color("#b8f0b0"), 26)
+			var isp: ArtFigure = _sprites.get(ev["target"])
+			if isp != null:
+				BattleFx.impact(_fx, _fx.to_local(isp.head_point()), "stun", {}, absf(isp.scale.y), speed)
 			Sfx.play("interrupt")
 			_shake(6.0)
 		"dodge":
 			_log_line(ev["text"], LOG_COLORS["gold"])
 			Sfx.play("block", -6.0)
 			_float_text(ev["target"], "Dodged", Color("#e0d4c0"), 22)
+			var dsp: ArtFigure = _sprites.get(ev["target"])
+			if dsp != null and not dsp.is_playing():
+				dsp.play_clip(AnimLib.react("evade", dsp.family()), speed)
 		"immune":
 			_log_line(ev["text"], LOG_COLORS["gold"])
 			Sfx.play("block", -3.0)
@@ -953,6 +967,9 @@ func _play_event(ev: Dictionary) -> void:
 		"battle_end":
 			_log_line(ev["text"], LOG_COLORS["good"] if engine.winner_team == 0 else LOG_COLORS["bad"], true)
 			Sfx.play("victory" if engine.winner_team == 0 else "defeat")
+			for f in [player, enemy]:
+				if f.is_alive() and f.team == engine.winner_team:
+					_sprites[f.id].play_clip(AnimLib.react("victory", _sprites[f.id].family()), speed)
 		_:
 			_log_line(ev.get("text", ""))
 	_update_all()
@@ -961,37 +978,184 @@ func _play_event(ev: Dictionary) -> void:
 		await _wait(d)
 
 
-# --------------------------------------------------------------------------- animation helpers
+# --------------------------------------------------------------------------- animation (data/anims.json, BattleFx)
 
-func _lunge(sp, target) -> void:
-	var start: Vector2 = sp.position
-	sp.play_attack(speed)
-	var dir := signf(target.position.x - start.x)
-	var tw := create_tween()
-	tw.tween_property(sp, "position", start + Vector2(dir * 130, -6), 0.12 / speed)
-	tw.tween_property(sp, "position", start, 0.16 / speed)
-	await get_tree().create_timer(0.12 / speed).timeout
+## What followed a skill use: did it hit its target, was it dodged, blocked, a crit; did it heal its user instead.
+func _outcome(events: Array, idx: int, ev: Dictionary) -> Dictionary:
+	var o := {"hit": false, "dodge": false, "block": false, "crit": false, "heal_self": false, "immune": false}
+	for j in range(idx + 1, events.size()):
+		var e: Dictionary = events[j]
+		var ty: String = e.get("type", "")
+		if ty in ["use_skill", "turn_start", "round_start", "cast_start"]:
+			break
+		if e.get("target", "") != ev["target"] and not (ty == "heal" and e.get("target", "") == ev["actor"]):
+			continue
+		match ty:
+			"damage":
+				if not e.get("dot", false) and e.get("source", "") == ev["actor"]:
+					o["hit"] = true
+					o["crit"] = o["crit"] or e.get("crit", false)
+					o["block"] = o["block"] or e.get("blocked", false) or e.get("deflected", false)
+			"dodge":
+				o["dodge"] = true
+			"immune":
+				o["immune"] = true
+			"heal":
+				if e.get("target", "") == ev["actor"]:
+					o["heal_self"] = true
+	return o
 
 
-func _projectile(from, to, color: Color) -> void:
-	from.play_cast(speed)
-	var orb := Projectile.new()
-	orb.color = color.lightened(0.4)
-	orb.position = from.position + Vector2(signf(to.position.x - from.position.x) * 40 * absf(from.scale.y), -75 * absf(from.scale.y))
-	_arena.add_child(orb)
-	var tw := create_tween()
-	tw.tween_property(orb, "position", to.position + Vector2(0, -75 * absf(to.scale.y)), 0.28 / speed)
-	await tw.finished
-	orb.queue_free()
+## Plays a skill: the user's clip, a dash for melee, the weapon trail, the spell's glow, projectiles, beams and strikes,
+## and the impact on the target. Returns once the first blow lands (the damage numbers follow); later hits of a
+## multi-hit skill land while those play.
+func _skill_visual(ev: Dictionary, events: Array, idx: int) -> void:
+	var actor_sp: ArtFigure = _sprites[ev["actor"]]
+	var self_target: bool = ev["actor"] == ev["target"]
+	var target_sp: ArtFigure = _sprites.get(ev["target"], actor_sp)
+	var sid: String = ev["skill"]
+	var skill := GameDB.get_db().get_skill(sid)
+	var look := AnimLib.for_skill(sid, skill, actor_sp.weapon_kind(), actor_sp.rig_id)
+	var fx: Dictionary = look["fx"]
+	var out := _outcome(events, idx, ev)
+	var k := absf(actor_sp.scale.y)
+	var d := signf(target_sp.position.x - actor_sp.position.x) if not self_target else signf(actor_sp.scale.x)
+	if d == 0.0:
+		d = 1.0
+	var info := actor_sp.play_clip(look["clip"], speed)
+	var hits: Array = info["hits"]
+	if hits.is_empty():
+		hits = [float(info["len"]) * 0.4]
+	var first: float = hits[0]
+	# A glow in the hand while a spell gathers (not for arrows, stones and spit).
+	var thrown: bool = String(fx.get("proj", "")) in ["arrow", "rock", "blob", "hammer"]
+	var magic: bool = "spell" in skill.get("tags", [])
+	for e: Dictionary in skill.get("effects", []):
+		magic = magic or String(e.get("kind", "")) in ["magic", "holy"]
+	if magic and not thrown and (fx.has("proj") or fx.has("beam") or fx.has("sky") or fx.has("ground")) and first > 0.08 / speed:
+		BattleFx.hand_glow(_fx, actor_sp, fx, k, speed, first)
+	var trail: Array = info["trail"]
+	if trail.size() == 2:
+		var tc := Color(String(fx.get("color", "#f4ead0")))
+		BattleFx.trail(_fx, actor_sp, trail[0], trail[1], tc.lerp(Color.WHITE, 0.35), k, speed)
+	if bool(info["dash"]) and not self_target:
+		var start := actor_sp.position
+		var gap := 125.0 * k * (1.25 if target_sp.is_boss else 1.0)
+		var reach := maxf(absf(target_sp.position.x - start.x) - gap, 0.0)
+		var last: float = hits[hits.size() - 1]
+		var tw := create_tween()
+		tw.tween_property(actor_sp, "position", start + Vector2(d * reach, 0), maxf(first - 0.03 / speed, 0.04)) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_interval(last - first + 0.14 / speed)
+		tw.tween_property(actor_sp, "position", start, 0.24 / speed).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	# When each release happens: one per clip hit, or more for many projectiles.
+	var releases: Array = []
+	var n := maxi(int(look["count"]), 1) if fx.has("proj") else (hits.size() if fx.has("melee") else 1)
+	for i in n:
+		releases.append(hits[i] if i < hits.size() else float(hits[hits.size() - 1]) + (i - hits.size() + 1) * 0.13 / speed)
+	var state := {"landed": false}
+	for i in releases.size():
+		_release(float(releases[i]), i, actor_sp, target_sp, fx, look, out, info, k, d, self_target, state)
+	var limit := Time.get_ticks_msec() + int((first + 2.0) * 1000.0)
+	while not state["landed"] and Time.get_ticks_msec() < limit and is_inside_tree():
+		await get_tree().process_frame
 
 
-func _self_cast(sp) -> void:
-	sp.play_cast(speed)
-	await get_tree().create_timer(0.3 / speed).timeout
+## One release of a skill after `delay`: a projectile, beam, strike from above, ground effect, aura or melee blow,
+## then the mark it leaves on the target.
+func _release(delay: float, i: int, actor_sp: ArtFigure, target_sp: ArtFigure, fx: Dictionary, look: Dictionary, out: Dictionary,
+		info: Dictionary, k: float, d: float, self_target: bool, state: Dictionary) -> void:
+	if delay > 0.0:
+		await get_tree().create_timer(delay).timeout
+	if not is_inside_tree() or not is_instance_valid(actor_sp) or not is_instance_valid(target_sp):
+		state["landed"] = true
+		return
+	var hand := _fx.to_local(actor_sp.hand_point())
+	var chest := _fx.to_local(target_sp.chest_point())
+	var feet := _fx.to_local(target_sp.global_position)
+	if i == 0 and fx.has("flash"):
+		_screen_flash(Color(Color(String(fx["flash"])), 0.22))
+	if i == 0 and fx.has("ground_at_actor"):
+		BattleFx.ground(_fx, _fx.to_local(actor_sp.global_position), hand, String(fx["ground_at_actor"]), fx, k, speed)
+	if self_target or (out["heal_self"] and not out["hit"] and not out["dodge"]):
+		var style := String(fx.get("self", "motes"))
+		var sfx := fx if fx.has("self") else AnimLib.fx("holy_heal")
+		var node := BattleFx.on_self(_fx, _fx.to_local(actor_sp.global_position), _fx.to_local(actor_sp.chest_point()), style, sfx, k, speed, d)
+		_self_fx_done[actor_sp] = true
+		if style == "gather":
+			await node.arrived
+		state["landed"] = true
+		return
+	if out["dodge"]:
+		chest += Vector2(d * 110.0 * k, -10.0 * k)
+	if fx.has("self"):
+		BattleFx.on_self(_fx, _fx.to_local(actor_sp.global_position), _fx.to_local(actor_sp.chest_point()), String(fx["self"]), fx, k, speed, d)
+	var node: BattleFx = null
+	if fx.has("proj"):
+		node = BattleFx.projectile(_fx, hand, chest, String(fx["proj"]), fx, k, speed)
+	elif fx.has("beam"):
+		node = BattleFx.beam(_fx, hand, chest, String(fx["beam"]), fx, k, speed)
+	if fx.has("sky") and i == 0:
+		var sky := BattleFx.sky(_fx, feet, chest, String(fx["sky"]), fx, k, speed)
+		if node == null:
+			node = sky
+	if fx.has("ground") and i == 0:
+		var gr := BattleFx.ground(_fx, feet, chest, String(fx["ground"]), fx, k, speed)
+		if node == null:
+			node = gr
+	if node != null:
+		await node.arrived
+	if not is_inside_tree() or not is_instance_valid(target_sp):
+		state["landed"] = true
+		return
+	if out["hit"]:
+		var style := String(fx.get("impact", ""))
+		if fx.has("melee"):
+			style = String(fx["melee"])
+			if style == "auto":
+				style = String(look["impact"])
+			if fx.has("impact") and i == 0:
+				BattleFx.impact(_fx, _fx.to_local(target_sp.chest_point()), String(fx["impact"]), fx, k, speed, d)
+		if style != "":
+			BattleFx.impact(_fx, _fx.to_local(target_sp.chest_point()), style, fx, k, speed, d)
+		if i == 0:
+			if float(info["shake"]) > 0.0:
+				_shake(float(info["shake"]))
+			if float(info["stop"]) > 0.0 and not out["crit"]:
+				_hit_stop(float(info["stop"]))
+	elif out["dodge"] and i == 0:
+		target_sp.play_clip(AnimLib.react("evade", target_sp.family()), speed)
+	state["landed"] = true
 
 
-func _hit_flash(sp) -> void:
-	sp.play_hit(speed)
+## The mark a damage-over-time tick leaves (burning embers, poison bubbles, a bleed...).
+func _dot_visual(ev: Dictionary) -> void:
+	var sp: ArtFigure = _sprites.get(ev["target"])
+	if sp == null:
+		return
+	sp.flash_hit(speed, 0.45)
+	var dfx := AnimLib.dot_fx(String(ev.get("status", "")))
+	if dfx.is_empty():
+		return
+	var at := _fx.to_local(sp.chest_point()).lerp(_fx.to_local(sp.global_position), 0.25)
+	BattleFx.impact(_fx, at, String(dfx["impact"]), dfx, absf(sp.scale.y), speed, 1.0)
+
+
+## A target's reaction to a blow: flinch, stagger on a big hit, raise the guard on a block.
+func _hit_reaction(ev: Dictionary) -> void:
+	var sp: ArtFigure = _sprites.get(ev["target"])
+	if sp == null:
+		return
+	if ev.get("blocked", false) or ev.get("deflected", false):
+		sp.play_clip(AnimLib.react("block", sp.family()), speed)
+		sp.flash_hit(speed, 0.3)
+		var d := -signf(sp.scale.x)
+		BattleFx.impact(_fx, _fx.to_local(sp.chest_point()) + Vector2(-d * 26.0, 0) * absf(sp.scale.y), "burst",
+			{"color": "#ffd060", "core": "#fff4c0"}, absf(sp.scale.y), speed, d)
+		return
+	var f := engine.get_fighter(ev["target"])
+	var heavy: bool = ev.get("crit", false) or (f != null and int(ev["amount"]) >= int(f.max_hp * 0.15))
+	sp.play_hit(speed, heavy)
 
 
 func _skill_sound(sid: String, melee: bool, self_target: bool) -> String:
@@ -1247,12 +1411,3 @@ class Glint:
 			draw_line(p - Vector2(r, 0), p + Vector2(r, 0), col, 2.0, true)
 			draw_line(p - Vector2(0, r), p + Vector2(0, r), col, 2.0, true)
 			draw_circle(p, 1.8, Color(1, 1, 1, 0.8 * k))
-
-
-class Projectile:
-	extends Node2D
-	var color := Color.WHITE
-
-	func _draw() -> void:
-		draw_circle(Vector2.ZERO, 14, Color(color, 0.3))
-		draw_circle(Vector2.ZERO, 8, color)

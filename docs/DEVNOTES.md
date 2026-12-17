@@ -378,3 +378,22 @@ Six changes from playtesting.
     Square; it now runs along the gap between the rows.
 
 <img src="devnotes/30_1_sheet.jpg" width="560">
+
+## 0.31 · Battles that move
+- **Every skill has its own motion and effect.** Fighters used to lunge, glow or flinch the same way whatever they
+  did; now each class, spec and talent skill plays a move that fits the weapon in hand and an effect that fits the
+  spell. A sword slashes from over the shoulder, a mace bashes, a dagger stabs, a scythe sweeps; Heavy Blow and the
+  like are two-handed overhead cleaves; Bladestorm spins; the Hunter draws and looses (and Volley arcs three arrows
+  in from the sky); Fireball, Frostbolt and Shadow Bolt fly from the staff's head; Arcane Missiles and Penance are
+  channelled; Consecration glows on the ground; Judgment drops a golden hammer; Donnerkeil is a lightning bolt;
+  Frost Nova rings out from the target's feet; Binding Roots grow up its legs; Ice Block encases you; wolves bite,
+  pounce and howl, and the bear rears up to maul.
+- **Melee fighters close the distance** and strike, with a trail behind the blade, then step back.
+- **Targets react**: a flinch, a stagger on big hits, a raised guard and sparks on a block, a hop back on a dodge,
+  stars on an interrupt. Damage over time shows what it is (embers, poison bubbles, blood, a hex sigil). Heals give off
+  motes. The enemy holds a gathering pose while it winds up, and the winner raises their weapon at the end.
+- All of it is data (`data/anims.json`) on the existing rig, so it carries over to any new art style: see ART.md
+  "Battle animation". New tools: `tests/anim_sheet.gd`, `tests/fx_sheet.gd` and `tests/battle_anim_shots.gd` make
+  contact sheets of the clips, the effects and skills filmed in a battle; `tests/test_anims.gd` checks the data.
+
+<img src="devnotes/31_warrior.jpg" width="640"> <img src="devnotes/31_frost.jpg" width="640">

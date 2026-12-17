@@ -148,6 +148,45 @@ icons (done) → side-on exploration screens and the HUD bar (done).
 Style-test folders: `art/style_test/<variant>/` holds `hero/`, `wolf/`, `icons/`, `backdrop.svg`, `nameplate.svg` and
 `manifest.json`. Godot ignores the folder (`.gdignore`); the style board reads the SVGs directly.
 
+## Battle animation
+
+Combat motion is data, separate from the drawings, so it survives a restyle: redraw the parts and every move still
+works. Three pieces:
+
+- **Clips** (`data/anims.json` → `clips`, played by `ArtFigure.play_clip`): keyframed poses on the rig's joints. A key
+  lists degrees added to joints' rest angles, plus `x` / `y` (a step, a hop), `lean` (the whole body), `flip` (a spin)
+  and `aim` (point the weapon on screen: 0 = up, 90 = forward, whatever its angle in the hand). Clips start and end at
+  rest; `hits` mark when a blow lands or a spell leaves the hand, `dash` runs at the target, `trail` draws the weapon's
+  swoosh. Four-legged rigs use `name@quad` versions.
+  - Weapons: `slash`, `bash`, `cleave` (heavy, overhead), `thrust`, `flurry` (2–4 quick hits), `whirl` (spin), `sweep`
+    (scythe), `kick`, `shield_bash`, `shoot` / `shoot_aimed` / `shoot_volley` (bow).
+  - Spells: `cast_push` (bolts), `point` (wand flicks, hexes), `cast_raise` (big spells from above), `channel`
+    (missiles, beams), `throw`.
+  - Self: `buff` (a roar), `heal` (prayer, then arms up), `guard`, `drink`, `evade`.
+  - Reactions: `hit`, `hit_heavy` (stagger), `block`, `evade`, `charge` (held while winding up), `victory` (held).
+  - Beasts: `bite`, `pounce`, `maul` (the bear rears), `howl`.
+- **Families** map each weapon to its clips (`blade`, `blunt`, `dagger`, `reaper`, `bow`, `staff`, `wand`, `fist`,
+  `quad`): a skill can ask for a role (`@attack`, `@heavy`, `@multi`, `@stab`, `@cast`) and gets the right swing for
+  whatever its user holds. A Mage's Strike bashes with the staff; a Hunter's Strike looses an arrow.
+- **Effects** (`scripts/ui/battle_fx.gd`, presets in `anims.json` → `fx`): projectiles (orb, shard, missile, arrow,
+  blob, rock, hammer, hex sigil, thorn, crescent moon, phoenix), beams (light, drain), strikes from above (pillar,
+  lightning, hammer, rockfall), ground effects (frost nova, consecration glow, roots, ice spikes, dust), impacts (slash,
+  pierce, crush, bite, claw, fire, frost, arcane, holy, shadow, hex, splash, thorns, blood, lightning, stun) and caster
+  effects (motes, aura, bubble, ice block, roar, flames, sparks, gather, pillar). All drawn in code with simple
+  particles: no textures, so they follow whatever palette a restyle picks.
+
+`anims.json` → `skills` gives every class, spec and talent skill its own clip and effect (Fireball: `cast_push` +
+`fire_bolt`; Donnerkeil: `cast_raise` + lightning from the sky). Skills not listed get a default from their tags and
+damage kind. Damage-over-time ticks show their status (`dots`: embers for Burning, bubbles for Poison, drops for a
+bleed). The battle screen sequences it all (`battle.gd` → `_skill_visual`): the clip, a dash for melee, the hand glow
+while a spell gathers, the projectile, the impact on a hit (an evade on a dodge, a raised guard on a block), a stagger
+on big hits, and a held pose while the enemy winds up.
+
+To check motion without playing: `tests/anim_sheet.gd` (every clip as a strip of poses), `tests/fx_sheet.gd` (every
+effect frozen mid-flight) and `tests/battle_anim_shots.gd` (chosen skills filmed in a real battle, four frames each).
+`tests/test_anims.gd` checks the data: every skill resolves to a clip and an effect, every clip's keys and hits are in
+order, the thrust really points the blade at the enemy.
+
 ## How to help with art
 
 1. **References**: put them in `art/reference/` (not committed to git, since they may be copyrighted) or attach them

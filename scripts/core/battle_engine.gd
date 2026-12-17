@@ -284,7 +284,7 @@ func _start_turn(actor: Fighter) -> bool:
 		var amp := 1.0 + (src.status_sum("dot_amp", "pct") if src != null else 0.0)
 		var amount := int(round(float(s["magnitude"]) * int(s["stacks"]) * (1.0 - salt_resist) * amp))
 		var lost := _apply_damage(src, actor, amount, def.get("damage_kind", "physical"),
-			{"source_name": def.get("name", s["id"]), "dot": true})
+			{"source_name": def.get("name", s["id"]), "dot": true, "status": s["id"]})
 		# Draining DoTs (and the Root-witch's mastery) heal their source.
 		if src != null and src != actor and src.is_alive() and lost > 0:
 			var drain := float(def.get("drain", 0.0)) + src.mod("dot_drain")
@@ -636,7 +636,8 @@ func _apply_damage(src: Fighter, tgt: Fighter, amount: int, kind: String, info: 
 		text += "."
 	_emit({"type": "damage", "source": src.id if src != null else "", "target": tgt.id, "amount": total_dmg,
 		"hp_loss": hp_loss, "absorbed": absorbed, "kind": kind, "crit": info.get("crit", false),
-		"blocked": info.get("blocked", false), "deflected": info.get("deflected", false), "dot": is_dot, "text": text})
+		"blocked": info.get("blocked", false), "deflected": info.get("deflected", false), "dot": is_dot,
+		"status": info.get("status", ""), "text": text})
 
 	# Thorns and spiked shields throw part of a direct hit back (never a reflection of a reflection).
 	if not is_dot and src != null and src != tgt and src.is_alive() and total_dmg > 0:

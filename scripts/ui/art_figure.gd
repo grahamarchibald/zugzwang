@@ -55,7 +55,18 @@ var flash: float = 0.0:
 	set(v):
 		flash = v
 		modulate = Color(1.0 + v * 1.5, 1.0 + v * 1.5, 1.0 + v * 1.5, modulate.a)
-var casting: bool = false
+## Winding up a spell: holds the charge pose and draws a pulsing ring.
+var casting: bool = false:
+	set(v):
+		if v == casting:
+			return
+		casting = v
+		if _rig == null or _dead:
+			return
+		if v:
+			play_clip(AnimLib.react("charge", family()), 1.0)
+		else:
+			release_hold()
 ## Exploration: swing the legs and arms in a walk cycle while true (see _walk()).
 var walking: bool = false:
 	set(v):
@@ -78,6 +89,16 @@ var _top: float = -125.0        # native y of the figure's highest point (before
 var _time: float = 0.0
 var _idle_tween: Tween
 var _dead: bool = false
+# Clip player (see play_clip): the playing clip compiled for this figure, the held pose underneath it, and every
+# channel either has touched, so they go back to rest afterwards.
+var _clip: Dictionary = {}
+var _clip_t: float = 0.0
+var _clip_speed: float = 1.0
+var _frozen: bool = false
+var _hold: Dictionary = {}
+var _hold_w: float = 0.0
+var _hold_tween: Tween
+var _touched: Dictionary = {}
 
 
 # --------------------------------------------------------------------------- construction
@@ -153,6 +174,9 @@ func _build() -> void:
 	_tex.clear()
 	_raster = 0.0
 	_dead = false
+	_clip = {}
+	_hold = {}
+	_touched.clear()
 	var rig: Dictionary = data()["rigs"].get(rig_id, {})
 	var info: Dictionary = RIG_INFO.get(rig_id, RIG_INFO["humanoid"])
 	_base_scale = UNIT * float(info["scale"]) * (BOSS_SCALE if is_boss else 1.0)
@@ -163,6 +187,7 @@ func _build() -> void:
 	for j: Dictionary in rig.get("joints", []):
 		var jn: String = j["name"]
 		var n := Node2D.new()
+		n.name = jn
 		n.position = Vector2(j["at"][0], j["at"][1])
 		var rot := float(j["rot"])
 		if jn == "weapon":
@@ -339,6 +364,8 @@ func _process(delta: float) -> void:
 		return
 	if walking:
 		_walk(delta)
+	elif not _dead and (not _clip.is_empty() or not _touched.is_empty()):
+		_step_clip(delta)
 	_ensure_textures()
 	queue_redraw()
 
@@ -433,64 +460,292 @@ func _rest_pose() -> void:
 		_rig.position.y = 0.0
 
 
-func _swing(joint_name: String, wind: float, strike: float, speed: float) -> void:
-	var j := joint(joint_name)
-	if j == null:
-		return
-	var rest: float = _rest[joint_name]
-	var tw := create_tween()
-	tw.tween_property(j, "rotation", rest + deg_to_rad(wind), 0.10 / speed)
-	tw.tween_property(j, "rotation", rest + deg_to_rad(strike), 0.09 / speed)
-	tw.tween_property(j, "rotation", rest, 0.2 / speed)
+## This figure's weapon family for animations ("blade", "bow", "quad", ...; see AnimLib).
+func family() -> String:
+	return AnimLib.family(weapon_kind(), rig_id)
 
+
+## The weapon it holds: the paper-doll main hand, or the rig's own (a burrowkin's pick).
+func weapon_kind() -> String:
+	if rig_id == "humanoid":
+		return String(appearance.get("main", "none"))
+	for j: Dictionary in _rig_data().get("joints", []):
+		if j["name"] == "weapon" and j.has("part"):
+			return String(j["part"]).get_file()
+	return ""
+
+
+## Plays a clip (data/anims.json, by its full name: see AnimLib.clip_name) and returns its timing scaled by speed:
+## {len, hits, dash, trail, shake, stop}. A hold clip stays in its last pose until release_hold().
+func play_clip(clip_name: String, speed: float = 1.0) -> Dictionary:
+	var raw := AnimLib.clip(clip_name)
+	if raw.is_empty() or _dead:
+		return {"len": 0.0, "hits": [], "dash": false, "trail": [], "shake": 0.0, "stop": 0.0}
+	if _rig == null:
+		_build()
+	_clip = _compile(raw)
+	_clip_t = 0.0
+	_clip_speed = maxf(speed, 0.01)
+	_frozen = false
+	var k := 1.0 / _clip_speed
+	var hits: Array = []
+	for h: Variant in raw.get("hits", []):
+		hits.append(float(h) * k)
+	var trail: Array = []
+	for h: Variant in raw.get("trail", []):
+		trail.append(float(h) * k)
+	_step_clip(0.0)
+	return {"len": float(raw["len"]) * k, "hits": hits, "dash": bool(raw.get("dash", false)), "trail": trail,
+		"shake": float(raw.get("shake", 0.0)), "stop": float(raw.get("stop", 0.0))}
+
+
+## Poses the figure at time t (seconds) of a clip and keeps it there: for contact sheets and tests.
+func pose_clip(clip_name: String, t: float) -> void:
+	if _rig == null:
+		_build()
+	var raw := AnimLib.clip(clip_name)
+	if raw.is_empty():
+		return
+	if _idle_tween:
+		_idle_tween.kill()
+	_clip = _compile(raw)
+	_clip_t = t
+	_frozen = true
+	_pose(_sample(_clip, t))
+
+
+## True while a clip plays (not counting a held pose).
+func is_playing() -> bool:
+	return not _clip.is_empty() and not _frozen
+
+
+## Eases out of a held pose (charge, victory) back to rest.
+func release_hold() -> void:
+	if _hold.is_empty():
+		return
+	if _hold_tween:
+		_hold_tween.kill()
+	_hold_tween = create_tween()
+	_hold_tween.tween_property(self, "_hold_w", 0.0, 0.18)
+	_hold_tween.tween_callback(func() -> void: _hold = {})
+
+
+func _step_clip(delta: float) -> void:
+	var off := {}
+	if not _clip.is_empty():
+		if not _frozen:
+			_clip_t += delta * _clip_speed
+		off = _sample(_clip, _clip_t)
+		if _clip_t >= float(_clip["len"]) and not _frozen:
+			if bool(_clip["hold"]):
+				if _hold_tween:
+					_hold_tween.kill()
+				_hold = off
+				_hold_w = 1.0
+				off = {}
+			_clip = {}
+	if not _hold.is_empty() and _hold_w > 0.0:
+		for ch: String in _hold:
+			off[ch] = float(off.get(ch, 0.0)) + float(_hold[ch]) * _hold_w
+	_pose(off)
+	if _clip.is_empty() and _hold.is_empty():
+		_touched.clear()
+
+
+## Sets every channel to rest plus its offset; channels touched before but absent now go back to rest.
+func _pose(off: Dictionary) -> void:
+	for ch: String in off:
+		_touched[ch] = true
+	for ch: String in _touched:
+		var v := float(off.get(ch, 0.0))
+		match ch:
+			"x":
+				_rig.position.x = v
+			"y":
+				_rig.position.y = v
+			"lean":
+				_rig.rotation = deg_to_rad(v)
+			"flip":
+				_rig.scale.x = _base_scale * (-1.0 if v >= 0.5 else 1.0)
+			_:
+				var j: Node2D = _joints.get(ch)
+				if j != null:
+					j.rotation = float(_rest[ch]) + deg_to_rad(v)
+
+
+## A clip's keys for this figure: implicit rest at the start (and the end, unless it holds), joints it lacks dropped,
+## and "aim" turned into the weapon joint's offset that points the weapon that way on screen.
+func _compile(raw: Dictionary) -> Dictionary:
+	var length := float(raw.get("len", 0.5))
+	var hold := bool(raw.get("hold", false))
+	var keys: Array = [{"t": 0.0, "ease": "smooth", "o": {}}]
+	for k: Dictionary in raw.get("keys", []):
+		var o := {}
+		for ch: String in k:
+			if ch in ["t", "ease", "aim"]:
+				continue
+			if ch in ["x", "y", "lean", "flip"] or _joints.has(ch):
+				o[ch] = float(k[ch])
+		if k.has("aim") and _joints.has("weapon"):
+			o["weapon"] = _aim_offset(float(k["aim"]), o)
+		keys.append({"t": float(k["t"]), "ease": String(k.get("ease", "smooth")), "o": o})
+	if not hold:
+		keys.append({"t": length, "ease": "smooth", "o": {}})
+	return {"len": length, "hold": hold, "keys": keys}
+
+
+## The weapon joint's offset (degrees) that points its business end at `aim` (0 = up, 90 = forward) given the other
+## offsets of the pose. The direction is taken within half a turn of where it points at rest, so a weapon swings the
+## short way to and from rest and through the top between a wind-up behind and a strike in front.
+func _aim_offset(aim: float, o: Dictionary) -> float:
+	var weapon: Node2D = _joints["weapon"]
+	var chain := float(o.get("lean", 0.0))
+	var chain_rest := 0.0
+	var n: Node = weapon.get_parent()
+	while n != null and n != _rig:
+		var jn := String(n.name)
+		chain += rad_to_deg(float(_rest.get(jn, 0.0))) + float(o.get(jn, 0.0))
+		chain_rest += rad_to_deg(float(_rest.get(jn, 0.0)))
+		n = n.get_parent()
+	var axis := -90.0
+	var part := _part_at(weapon)
+	if part != "":
+		axis = rad_to_deg(_far_point(part_box(part)).angle())
+	var rest_w := rad_to_deg(float(_rest["weapon"]))
+	var at_rest := chain_rest + rest_w + axis
+	var want := at_rest + wrapf(aim - 90.0 - at_rest, -180.0, 180.0)
+	return want - axis - chain - rest_w
+
+
+func _sample(c: Dictionary, t: float) -> Dictionary:
+	var keys: Array = c["keys"]
+	var out := {}
+	t = clampf(t, 0.0, float(c["len"]))
+	var i := 1
+	while i < keys.size() and float(keys[i]["t"]) < t:
+		i += 1
+	if i >= keys.size():
+		return (keys[keys.size() - 1]["o"] as Dictionary).duplicate()
+	var a: Dictionary = keys[i - 1]
+	var b: Dictionary = keys[i]
+	var span := float(b["t"]) - float(a["t"])
+	var u := 1.0 if span <= 0.0 else clampf((t - float(a["t"])) / span, 0.0, 1.0)
+	match String(b["ease"]):
+		"in":
+			u = u * u
+		"out":
+			u = 1.0 - (1.0 - u) * (1.0 - u)
+		"lin":
+			pass
+		_:
+			u = u * u * (3.0 - 2.0 * u)
+	var ao: Dictionary = a["o"]
+	var bo: Dictionary = b["o"]
+	for ch: String in ao:
+		out[ch] = 0.0
+	for ch: String in bo:
+		out[ch] = 0.0
+	for ch: String in out.keys():
+		var va := float(ao.get(ch, 0.0))
+		var vb := float(bo.get(ch, 0.0))
+		out[ch] = (vb if u >= 0.5 else va) if ch == "flip" else lerpf(va, vb, u)
+	return out
+
+
+func _part_at(j: Node2D) -> String:
+	for it: Dictionary in _items:
+		if it["joint"] == j:
+			return it["part"]
+	return ""
+
+
+## The middle of a part's far end (the end away from its joint): a blade's tip, a staff's head.
+static func _far_point(rect: Rect2) -> Vector2:
+	var far := rect.position if rect.position.length() > rect.end.length() else rect.end
+	if rect.size.y >= rect.size.x:
+		return Vector2(rect.get_center().x, far.y)
+	return Vector2(far.x, rect.get_center().y)
+
+
+# --------------------------------------------------------------------------- points for effects (canvas coordinates)
+
+## The tip of the weapon (a creature's jaws), where trails are drawn from.
+func weapon_tip() -> Vector2:
+	if _rig == null:
+		_build()
+	var j: Node2D = _joints.get("weapon")
+	if j == null or _part_at(j) == "":
+		j = _joints.get("head" if rig_id in QUADRUPEDS else "front_hand", _joints.get("front_fist"))
+	if j == null:
+		return chest_point()
+	var part := _part_at(j)
+	return j.global_transform * (_far_point(part_box(part)) if part != "" else Vector2.ZERO)
+
+
+## The grip: the joint the weapon hangs from.
+func weapon_base() -> Vector2:
+	if _rig == null:
+		_build()
+	var j: Node2D = _joints.get("weapon", _joints.get("head", _joints.get("front_fist")))
+	return j.global_position if j != null else chest_point()
+
+
+## Where a spell leaves from: a staff's or wand's head, a bow, else the front hand (a beast's jaws).
+func hand_point() -> Vector2:
+	if _rig == null:
+		_build()
+	var kind := weapon_kind()
+	if kind in ["staff", "wand", "branch"]:
+		return weapon_tip()
+	var j: Node2D = _joints.get("front_hand", _joints.get("front_fist"))
+	if j == null:
+		return weapon_tip()
+	var part := _part_at(j)
+	return j.global_transform * (part_box(part).get_center() if part != "" else Vector2.ZERO)
+
+
+func chest_point() -> Vector2:
+	return to_global(Vector2(0, _top * 0.52))
+
+
+func head_point() -> Vector2:
+	return to_global(Vector2(0, _top * 0.9))
+
+
+# --------------------------------------------------------------------------- the old one-call animations
 
 func play_attack(speed: float = 1.0) -> void:
-	var atk: Array = _rig_data().get("attack", [])
-	if atk.size() == 3:
-		_swing(atk[0], atk[1], atk[2], speed)
-	if rig_id == "humanoid":
-		_swing("front_fore", 40.0, 30.0, speed)   # straighten the elbow through the swing
-	elif rig_id in QUADRUPEDS:
-		var tw := create_tween()   # lunge
-		tw.tween_property(_rig, "position:x", -6.0, 0.10 / speed)
-		tw.tween_property(_rig, "position:x", 14.0, 0.09 / speed)
-		tw.tween_property(_rig, "position:x", 0.0, 0.2 / speed)
+	play_clip(AnimLib.clip_name("@attack", family()), speed)
 
 
 func play_cast(speed: float = 1.0) -> void:
+	play_clip(AnimLib.clip_name("@cast", family()), speed)
 	var tw := create_tween()
-	var arm := joint("front_upper")
-	if arm != null:
-		var rest: float = _rest["front_upper"]
-		tw.tween_property(arm, "rotation", rest - 1.3, 0.12 / speed)
-		tw.parallel().tween_property(self, "flash", 0.4, 0.12 / speed)
-		tw.tween_property(arm, "rotation", rest, 0.25 / speed)
-		tw.parallel().tween_property(self, "flash", 0.0, 0.25 / speed)
-	else:
-		tw.tween_property(self, "flash", 0.4, 0.12 / speed)
-		tw.tween_property(self, "flash", 0.0, 0.25 / speed)
+	tw.tween_property(self, "flash", 0.4, 0.12 / speed)
+	tw.tween_property(self, "flash", 0.0, 0.25 / speed)
 
 
-func play_hit(speed: float = 1.0) -> void:
+func play_hit(speed: float = 1.0, heavy: bool = false) -> void:
+	play_clip(AnimLib.react("hit_heavy" if heavy else "hit", family()), speed)
+	flash_hit(speed)
+
+
+## Flashes white for a moment (a hit, a damage-over-time tick).
+func flash_hit(speed: float = 1.0, amount: float = 0.8) -> void:
 	var tw := create_tween()
-	var hit: String = _rig_data().get("hit", "")
-	var j := joint(hit) if rig_id == "humanoid" else null
-	if j != null:
-		var rest: float = _rest[hit]
-		tw.tween_property(j, "rotation", rest - 0.18, 0.05 / speed)
-		tw.parallel().tween_property(self, "flash", 0.8, 0.05 / speed)
-		tw.tween_property(j, "rotation", rest, 0.2 / speed)
-	else:
-		# Creatures rock back on their feet.
-		tw.tween_property(_rig, "rotation", -0.08, 0.05 / speed)
-		tw.parallel().tween_property(self, "flash", 0.8, 0.05 / speed)
-		tw.tween_property(_rig, "rotation", 0.0, 0.2 / speed)
-	tw.parallel().tween_property(self, "flash", 0.0, 0.2 / speed)
+	tw.tween_property(self, "flash", amount, 0.05 / speed)
+	tw.tween_property(self, "flash", 0.0, 0.2 / speed)
 
 
 func play_death(speed: float = 1.0) -> void:
 	if _idle_tween:
 		_idle_tween.kill()
+	_clip = {}
+	_hold = {}
+	_hold_w = 0.0
+	if _rig != null:
+		_pose({})
+	_touched.clear()
 	_dead = true
 	var tw := create_tween()
 	if rig_id in QUADRUPEDS:

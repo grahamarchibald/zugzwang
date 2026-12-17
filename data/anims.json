@@ -1,0 +1,613 @@
+{
+  "_about": [
+    "Battle animation data, played by ArtFigure.play_clip() and sequenced by the battle screen (scripts/ui/battle.gd).",
+    "clips: keyframed poses. Each key is {t (seconds), ease (smooth|in|out|lin), offsets}. An offset is degrees added to",
+    "  a joint's rest rotation (any joint name of any rig; joints a rig lacks are skipped), or x / y (native pixels; +x",
+    "  is forward, +y down), lean (degrees, the whole figure about its feet), flip (0/1: mirror, for spins) or aim (the",
+    "  weapon's direction in degrees on screen: 0 = up, 90 = forward). Clips start and end at rest unless hold is set.",
+    "  hits: when the blow lands or the spell leaves the hand. dash: run at the target. trail: [from, to] seconds of",
+    "  weapon trail. A name@quad clip replaces the plain one on four-legged rigs.",
+    "families: per weapon family, which clip plays for each role (@attack, @heavy, @multi, @stab, @cast) and the",
+    "  impact a plain hit makes. weapons / rigs: which family a weapon or creature uses.",
+    "skills: per skill, the clip or role (anim) and the effect preset (fx). Skills not listed get a default by tags.",
+    "fx: effect presets for scripts/ui/battle_fx.gd. proj (a projectile shape), beam, sky (from above), ground (at the",
+    "  feet), melee (marks the hit) or self (on the caster); color, core, impact (at the target), size, time.",
+    "dots: the effect a damage-over-time tick shows, by status."
+  ],
+  "clips": {
+    "slash": {
+      "len": 0.62,
+      "hits": [0.28],
+      "dash": true,
+      "trail": [0.17, 0.36],
+      "keys": [
+        {"t": 0.17, "front_upper": -150, "front_fore": 10, "torso": -8, "lean": -3, "back_upper": 25, "x": -4, "aim": -60},
+        {"t": 0.28, "ease": "in", "front_upper": 30, "front_fore": 55, "torso": 14, "lean": 5, "x": 10, "front_thigh": -24, "front_shin": 18, "back_thigh": 12, "back_upper": -30, "aim": 125},
+        {"t": 0.38, "front_upper": 34, "front_fore": 58, "torso": 15, "lean": 5, "x": 10, "front_thigh": -24, "front_shin": 18, "back_thigh": 12, "back_upper": -30, "aim": 130}
+      ]
+    },
+    "bash": {
+      "len": 0.66,
+      "hits": [0.3],
+      "dash": true,
+      "trail": [0.19, 0.36],
+      "keys": [
+        {"t": 0.19, "front_upper": -168, "front_fore": 0, "torso": -10, "lean": -4, "back_upper": 30, "y": -2, "aim": -45},
+        {"t": 0.3, "ease": "in", "front_upper": 12, "front_fore": 50, "torso": 18, "lean": 6, "x": 10, "y": 3, "front_thigh": -26, "front_shin": 22, "back_thigh": 12, "back_upper": -20, "aim": 115},
+        {"t": 0.4, "front_upper": 14, "front_fore": 52, "torso": 18, "lean": 6, "x": 10, "y": 3, "front_thigh": -26, "front_shin": 22, "back_thigh": 12, "back_upper": -20, "aim": 118}
+      ]
+    },
+    "cleave": {
+      "len": 0.88,
+      "hits": [0.4],
+      "dash": true,
+      "trail": [0.29, 0.46],
+      "shake": 6,
+      "stop": 0.05,
+      "keys": [
+        {"t": 0.29, "front_upper": -178, "front_fore": -6, "back_upper": 20, "back_fore": 0, "torso": -13, "lean": -6, "y": -5, "front_thigh": 6, "aim": -100},
+        {"t": 0.4, "ease": "in", "front_upper": 22, "front_fore": 58, "back_upper": 20, "back_fore": 10, "torso": 24, "lean": 7, "x": 12, "y": 6, "front_thigh": -32, "front_shin": 32, "back_thigh": 16, "aim": 125},
+        {"t": 0.55, "front_upper": 24, "front_fore": 60, "back_upper": 20, "back_fore": 10, "torso": 24, "lean": 7, "x": 12, "y": 6, "front_thigh": -32, "front_shin": 32, "back_thigh": 16, "aim": 125}
+      ]
+    },
+    "thrust": {
+      "len": 0.6,
+      "hits": [0.26],
+      "dash": true,
+      "trail": [0.18, 0.3],
+      "keys": [
+        {"t": 0.16, "front_upper": 34, "front_fore": -40, "torso": -8, "lean": -3, "x": -8, "aim": 90, "back_upper": -20},
+        {"t": 0.26, "ease": "in", "front_upper": -58, "front_fore": 62, "torso": 12, "lean": 6, "x": 14, "aim": 90, "front_thigh": -30, "front_shin": 26, "back_thigh": 16, "back_upper": 30},
+        {"t": 0.36, "front_upper": -58, "front_fore": 62, "torso": 12, "lean": 6, "x": 14, "aim": 90, "front_thigh": -30, "front_shin": 26, "back_thigh": 16, "back_upper": 30}
+      ]
+    },
+    "flurry": {
+      "len": 0.86,
+      "hits": [0.2, 0.36, 0.52],
+      "dash": true,
+      "trail": [0.1, 0.56],
+      "keys": [
+        {"t": 0.11, "front_upper": -130, "front_fore": 10, "torso": -6, "x": -2, "aim": -50},
+        {"t": 0.2, "ease": "in", "front_upper": 26, "front_fore": 50, "torso": 12, "lean": 4, "x": 8, "front_thigh": -20, "front_shin": 16, "aim": 120},
+        {"t": 0.28, "front_upper": 40, "front_fore": -30, "back_upper": -30, "torso": 0, "x": 6, "front_thigh": -20, "front_shin": 16, "aim": -20},
+        {"t": 0.36, "ease": "in", "front_upper": -70, "front_fore": 62, "aim": 90, "back_upper": 30, "torso": 14, "lean": 5, "x": 12, "front_thigh": -24, "front_shin": 20},
+        {"t": 0.44, "front_upper": -150, "front_fore": 0, "torso": -6, "x": 6, "front_thigh": -20, "front_shin": 16, "aim": -60},
+        {"t": 0.52, "ease": "in", "front_upper": 30, "front_fore": 55, "torso": 16, "lean": 6, "x": 12, "front_thigh": -26, "front_shin": 22, "back_thigh": 12, "aim": 125},
+        {"t": 0.6, "front_upper": 32, "front_fore": 56, "torso": 16, "lean": 6, "x": 12, "front_thigh": -26, "front_shin": 22, "back_thigh": 12, "aim": 128}
+      ]
+    },
+    "whirl": {
+      "len": 0.92,
+      "hits": [0.24, 0.42, 0.6],
+      "dash": true,
+      "trail": [0.12, 0.64],
+      "keys": [
+        {"t": 0.12, "front_upper": -90, "front_fore": 50, "back_upper": 10, "torso": -6, "lean": -4},
+        {"t": 0.24, "ease": "in", "front_upper": -90, "front_fore": 60, "aim": 100, "back_upper": 10, "torso": 10, "x": 10, "flip": 1, "front_thigh": -20},
+        {"t": 0.33, "front_upper": -90, "front_fore": 60, "aim": 100, "back_upper": 10, "torso": 10, "x": 10, "flip": 0, "back_thigh": -20},
+        {"t": 0.42, "ease": "in", "front_upper": -90, "front_fore": 60, "aim": 100, "back_upper": 10, "torso": 10, "x": 12, "flip": 1, "front_thigh": -20},
+        {"t": 0.51, "front_upper": -90, "front_fore": 60, "aim": 100, "back_upper": 10, "torso": 10, "x": 12, "flip": 0, "back_thigh": -20},
+        {"t": 0.6, "ease": "in", "front_upper": 24, "front_fore": 55, "torso": 18, "lean": 6, "x": 14, "front_thigh": -28, "front_shin": 24},
+        {"t": 0.68, "front_upper": 26, "front_fore": 56, "torso": 18, "lean": 6, "x": 14, "front_thigh": -28, "front_shin": 24}
+      ]
+    },
+    "sweep": {
+      "len": 0.74,
+      "hits": [0.34],
+      "dash": true,
+      "trail": [0.22, 0.42],
+      "keys": [
+        {"t": 0.22, "front_upper": 30, "front_fore": -20, "back_upper": 20, "torso": -16, "lean": -5, "x": -8, "aim": 200},
+        {"t": 0.34, "ease": "in", "front_upper": -96, "front_fore": 50, "back_upper": -70, "torso": 16, "lean": 5, "x": 12, "aim": 100, "front_thigh": -24, "front_shin": 20},
+        {"t": 0.46, "front_upper": -110, "front_fore": 50, "back_upper": -80, "torso": 16, "lean": 5, "x": 12, "aim": 135, "front_thigh": -24, "front_shin": 20}
+      ]
+    },
+    "kick": {
+      "len": 0.6,
+      "hits": [0.26],
+      "dash": true,
+      "keys": [
+        {"t": 0.15, "front_thigh": -62, "front_shin": 70, "lean": -6, "torso": -6, "back_upper": 30, "front_upper": 20},
+        {"t": 0.26, "ease": "in", "front_thigh": -84, "front_shin": -12, "front_boot": -10, "lean": -12, "torso": -8, "x": 10, "back_upper": 40, "front_upper": 30},
+        {"t": 0.34, "front_thigh": -84, "front_shin": -12, "front_boot": -10, "lean": -12, "torso": -8, "x": 10, "back_upper": 40, "front_upper": 30}
+      ]
+    },
+    "shield_bash": {
+      "len": 0.62,
+      "hits": [0.25],
+      "dash": true,
+      "keys": [
+        {"t": 0.14, "back_upper": 26, "back_fore": -10, "torso": -10, "lean": -3, "x": -8, "front_upper": 20},
+        {"t": 0.25, "ease": "in", "back_upper": -66, "back_fore": 52, "torso": 16, "lean": 8, "x": 16, "front_upper": 30, "front_thigh": -28, "front_shin": 24, "back_thigh": 14},
+        {"t": 0.36, "back_upper": -66, "back_fore": 52, "torso": 16, "lean": 8, "x": 16, "front_upper": 30, "front_thigh": -28, "front_shin": 24, "back_thigh": 14}
+      ]
+    },
+    "shoot": {
+      "len": 0.72,
+      "hits": [0.38],
+      "keys": [
+        {"t": 0.22, "front_upper": -54, "front_fore": 62, "aim": 184, "back_upper": -72, "back_fore": -62, "torso": -4, "head": 4},
+        {"t": 0.34, "front_upper": -54, "front_fore": 62, "aim": 184, "back_upper": -58, "back_fore": -88, "torso": -5, "head": 4},
+        {"t": 0.38, "ease": "out", "front_upper": -54, "front_fore": 62, "aim": 184, "back_upper": -10, "back_fore": -20, "torso": -7, "lean": -2, "head": 2},
+        {"t": 0.5, "front_upper": -54, "front_fore": 62, "aim": 184, "back_upper": -10, "back_fore": -20, "torso": -7, "lean": -2}
+      ]
+    },
+    "shoot_aimed": {
+      "len": 0.98,
+      "hits": [0.62],
+      "keys": [
+        {"t": 0.26, "front_upper": -54, "front_fore": 62, "aim": 184, "back_upper": -72, "back_fore": -62, "torso": -4, "head": 4, "front_thigh": -10, "y": 2},
+        {"t": 0.58, "ease": "lin", "front_upper": -56, "front_fore": 62, "aim": 184, "back_upper": -52, "back_fore": -96, "torso": -6, "head": 6, "front_thigh": -12, "y": 3},
+        {"t": 0.62, "ease": "out", "front_upper": -56, "front_fore": 62, "aim": 184, "back_upper": -6, "back_fore": -16, "torso": -9, "lean": -3, "head": 2, "front_thigh": -12, "y": 3},
+        {"t": 0.74, "front_upper": -56, "front_fore": 62, "aim": 184, "back_upper": -6, "back_fore": -16, "torso": -9, "lean": -3, "front_thigh": -12, "y": 3}
+      ]
+    },
+    "shoot_volley": {
+      "len": 0.95,
+      "hits": [0.3, 0.48, 0.66],
+      "keys": [
+        {"t": 0.18, "front_upper": -88, "front_fore": 62, "aim": 135, "back_upper": -100, "back_fore": -62, "torso": -10, "lean": -4, "head": -14},
+        {"t": 0.3, "ease": "out", "front_upper": -88, "front_fore": 62, "aim": 135, "back_upper": -40, "back_fore": -20, "torso": -12, "lean": -5, "head": -14},
+        {"t": 0.4, "front_upper": -88, "front_fore": 62, "aim": 135, "back_upper": -100, "back_fore": -62, "torso": -10, "lean": -4, "head": -14},
+        {"t": 0.48, "ease": "out", "front_upper": -88, "front_fore": 62, "aim": 135, "back_upper": -40, "back_fore": -20, "torso": -12, "lean": -5, "head": -14},
+        {"t": 0.58, "front_upper": -88, "front_fore": 62, "aim": 135, "back_upper": -100, "back_fore": -62, "torso": -10, "lean": -4, "head": -14},
+        {"t": 0.66, "ease": "out", "front_upper": -88, "front_fore": 62, "aim": 135, "back_upper": -40, "back_fore": -20, "torso": -12, "lean": -5, "head": -14},
+        {"t": 0.76, "front_upper": -88, "front_fore": 62, "aim": 135, "back_upper": -40, "back_fore": -20, "torso": -12, "lean": -5, "head": -14}
+      ]
+    },
+    "cast_push": {
+      "len": 0.72,
+      "hits": [0.3],
+      "keys": [
+        {"t": 0.2, "front_upper": 22, "front_fore": -50, "aim": 20, "back_upper": -40, "back_fore": -30, "torso": -7, "lean": -2},
+        {"t": 0.3, "ease": "in", "front_upper": -60, "front_fore": 62, "aim": 70, "back_upper": 10, "torso": 9, "lean": 3, "x": 5, "front_thigh": -16, "front_shin": 12},
+        {"t": 0.42, "front_upper": -60, "front_fore": 62, "aim": 70, "back_upper": 10, "torso": 9, "lean": 3, "x": 5, "front_thigh": -16, "front_shin": 12}
+      ]
+    },
+    "point": {
+      "len": 0.58,
+      "hits": [0.22],
+      "keys": [
+        {"t": 0.12, "front_upper": 12, "front_fore": -40, "torso": -5, "back_upper": -20},
+        {"t": 0.22, "ease": "in", "front_upper": -64, "front_fore": 62, "aim": 80, "torso": 8, "lean": 3, "x": 4},
+        {"t": 0.34, "front_upper": -64, "front_fore": 62, "aim": 80, "torso": 8, "lean": 3, "x": 4}
+      ]
+    },
+    "cast_raise": {
+      "len": 1.0,
+      "hits": [0.56],
+      "shake": 5,
+      "keys": [
+        {"t": 0.3, "front_upper": -168, "front_fore": -14, "back_upper": -168, "back_fore": -10, "aim": -6, "torso": -12, "head": -12, "lean": -3, "y": -4},
+        {"t": 0.48, "ease": "lin", "front_upper": -172, "front_fore": -16, "back_upper": -172, "back_fore": -12, "aim": -6, "torso": -14, "head": -14, "lean": -4, "y": -5},
+        {"t": 0.56, "ease": "in", "front_upper": -72, "front_fore": 54, "back_upper": -64, "back_fore": 40, "aim": 70, "torso": 14, "head": 4, "lean": 5, "x": 6, "y": 3, "front_thigh": -20, "front_shin": 16},
+        {"t": 0.7, "front_upper": -72, "front_fore": 54, "back_upper": -64, "back_fore": 40, "aim": 70, "torso": 14, "head": 4, "lean": 5, "x": 6, "y": 3, "front_thigh": -20, "front_shin": 16}
+      ]
+    },
+    "channel": {
+      "len": 0.92,
+      "hits": [0.24, 0.4, 0.56],
+      "keys": [
+        {"t": 0.16, "front_upper": -56, "front_fore": 62, "aim": 80, "back_upper": -30, "back_fore": -40, "torso": 6, "lean": 2, "front_thigh": -12},
+        {"t": 0.26, "front_upper": -52, "front_fore": 62, "aim": 80, "back_upper": -32, "back_fore": -40, "torso": 4, "lean": 1, "front_thigh": -12},
+        {"t": 0.38, "front_upper": -58, "front_fore": 62, "aim": 82, "back_upper": -30, "back_fore": -40, "torso": 7, "lean": 2, "front_thigh": -12},
+        {"t": 0.5, "front_upper": -52, "front_fore": 62, "aim": 78, "back_upper": -32, "back_fore": -40, "torso": 4, "lean": 1, "front_thigh": -12},
+        {"t": 0.62, "front_upper": -56, "front_fore": 62, "aim": 80, "back_upper": -30, "back_fore": -40, "torso": 6, "lean": 2, "front_thigh": -12}
+      ]
+    },
+    "throw": {
+      "len": 0.66,
+      "hits": [0.3],
+      "keys": [
+        {"t": 0.19, "front_upper": 70, "front_fore": -30, "torso": -14, "lean": -5, "x": -6, "back_upper": -50},
+        {"t": 0.3, "ease": "in", "front_upper": -130, "front_fore": 40, "torso": 16, "lean": 6, "x": 6, "back_upper": 30, "front_thigh": -22, "front_shin": 16},
+        {"t": 0.4, "front_upper": -100, "front_fore": 50, "torso": 18, "lean": 6, "x": 6, "back_upper": 30, "front_thigh": -22, "front_shin": 16}
+      ]
+    },
+    "buff": {
+      "len": 0.92,
+      "hits": [0.38],
+      "keys": [
+        {"t": 0.18, "torso": 10, "head": 8, "y": 3, "front_upper": 12, "back_upper": 10},
+        {"t": 0.38, "ease": "out", "torso": -14, "head": -16, "front_upper": -150, "front_fore": 30, "back_upper": -30, "back_fore": 50, "y": -2, "lean": -3},
+        {"t": 0.64, "torso": -12, "head": -14, "front_upper": -146, "front_fore": 30, "back_upper": -30, "back_fore": 50, "y": -2, "lean": -3}
+      ]
+    },
+    "heal": {
+      "len": 0.96,
+      "hits": [0.6],
+      "keys": [
+        {"t": 0.24, "front_upper": -40, "front_fore": -56, "back_upper": -20, "back_fore": -30, "head": 12, "torso": 6, "aim": 0},
+        {"t": 0.48, "front_upper": -42, "front_fore": -58, "back_upper": -20, "back_fore": -30, "head": 14, "torso": 7, "aim": 0},
+        {"t": 0.62, "ease": "out", "front_upper": -130, "front_fore": 20, "back_upper": 10, "back_fore": 20, "head": -12, "torso": -6, "aim": -10, "y": -2},
+        {"t": 0.76, "front_upper": -128, "front_fore": 20, "back_upper": 10, "back_fore": 20, "head": -10, "torso": -5, "aim": -10, "y": -2}
+      ]
+    },
+    "guard": {
+      "len": 0.82,
+      "hits": [0.16],
+      "keys": [
+        {"t": 0.16, "ease": "out", "front_upper": -44, "front_fore": -36, "aim": -24, "back_upper": -72, "back_fore": 34, "torso": 6, "y": 5, "lean": -2, "front_thigh": -16, "front_shin": 22, "back_thigh": 8, "back_shin": 10},
+        {"t": 0.6, "front_upper": -44, "front_fore": -36, "aim": -24, "back_upper": -72, "back_fore": 34, "torso": 6, "y": 5, "lean": -2, "front_thigh": -16, "front_shin": 22, "back_thigh": 8, "back_shin": 10}
+      ]
+    },
+    "drink": {
+      "len": 0.86,
+      "hits": [0.42],
+      "keys": [
+        {"t": 0.24, "back_upper": -30, "back_fore": -40, "head": -24, "torso": -8},
+        {"t": 0.58, "back_upper": -32, "back_fore": -42, "head": -28, "torso": -9}
+      ]
+    },
+    "evade": {
+      "len": 0.56,
+      "hits": [0.1],
+      "keys": [
+        {"t": 0.12, "ease": "out", "x": -24, "y": -7, "lean": -10, "torso": -12, "front_thigh": -26, "front_shin": 30, "back_upper": 30, "front_upper": 20},
+        {"t": 0.24, "x": -26, "y": 0, "lean": -6, "torso": -8, "front_thigh": -16, "front_shin": 20}
+      ]
+    },
+    "hit": {
+      "len": 0.34,
+      "keys": [
+        {"t": 0.06, "ease": "out", "torso": -12, "head": -12, "lean": -4, "x": -6, "front_upper": 14, "back_upper": 10}
+      ]
+    },
+    "hit_heavy": {
+      "len": 0.64,
+      "keys": [
+        {"t": 0.08, "ease": "out", "torso": -18, "head": -20, "lean": -9, "x": -16, "y": 2, "front_upper": 30, "back_upper": 26, "front_thigh": -16, "front_shin": 14},
+        {"t": 0.24, "torso": -14, "head": -12, "lean": -6, "x": -18, "y": 2, "front_upper": 22, "back_upper": 20, "front_thigh": -12, "front_shin": 12}
+      ]
+    },
+    "block": {
+      "len": 0.42,
+      "keys": [
+        {"t": 0.07, "ease": "out", "back_upper": -72, "back_fore": 34, "front_upper": -40, "front_fore": -30, "aim": -20, "torso": -6, "x": -7, "y": 3}
+      ]
+    },
+    "charge": {
+      "len": 0.42,
+      "hold": true,
+      "keys": [
+        {"t": 0.42, "front_upper": -150, "front_fore": -10, "back_upper": -130, "back_fore": -10, "aim": -6, "torso": -10, "head": -8, "y": -3, "lean": -2}
+      ]
+    },
+    "victory": {
+      "len": 0.4,
+      "hold": true,
+      "keys": [
+        {"t": 0.4, "ease": "out", "front_upper": -166, "front_fore": 40, "aim": -4, "torso": -6, "head": -10, "back_upper": 20}
+      ]
+    },
+    "bite@quad": {
+      "len": 0.6,
+      "hits": [0.26],
+      "dash": true,
+      "keys": [
+        {"t": 0.15, "head": -16, "x": -10, "y": 3, "lean": -3, "near_front": -8, "far_front": -6},
+        {"t": 0.26, "ease": "in", "head": 24, "x": 24, "y": -5, "lean": 6, "near_front": -30, "far_front": -24, "near_back": 18, "far_back": 14, "tail": -14},
+        {"t": 0.34, "head": 26, "x": 24, "y": -3, "lean": 5, "near_front": -20, "far_front": -18, "near_back": 14, "far_back": 10, "tail": -14}
+      ]
+    },
+    "pounce@quad": {
+      "len": 0.84,
+      "hits": [0.4],
+      "dash": true,
+      "shake": 5,
+      "keys": [
+        {"t": 0.22, "x": -14, "y": 7, "lean": -6, "head": 10, "near_front": 10, "far_front": 8, "near_back": -10, "far_back": -8, "tail": 10},
+        {"t": 0.34, "ease": "out", "x": 28, "y": -22, "lean": 12, "head": -10, "near_front": -50, "far_front": -44, "near_back": 36, "far_back": 30, "tail": -24},
+        {"t": 0.4, "ease": "in", "x": 34, "y": 0, "lean": 4, "head": 26, "near_front": -10, "far_front": -8, "near_back": 10, "far_back": 8},
+        {"t": 0.52, "x": 34, "y": 0, "lean": 3, "head": 22}
+      ]
+    },
+    "maul@quad": {
+      "len": 0.9,
+      "hits": [0.44],
+      "dash": true,
+      "shake": 7,
+      "stop": 0.05,
+      "keys": [
+        {"t": 0.3, "lean": -12, "near_front": -70, "far_front": -50, "head": -10, "x": -8, "tail": 10, "y": -8},
+        {"t": 0.44, "ease": "in", "lean": 10, "near_front": 26, "far_front": 14, "head": 20, "x": 18, "y": 2},
+        {"t": 0.58, "lean": 8, "near_front": 20, "far_front": 10, "head": 18, "x": 18, "y": 2}
+      ]
+    },
+    "howl@quad": {
+      "len": 0.94,
+      "hits": [0.3],
+      "keys": [
+        {"t": 0.26, "ease": "out", "head": -46, "lean": -8, "tail": -24, "y": 2, "near_front": -8},
+        {"t": 0.68, "head": -48, "lean": -8, "tail": -26, "y": 2, "near_front": -8}
+      ]
+    },
+    "hit@quad": {
+      "len": 0.34,
+      "keys": [
+        {"t": 0.06, "ease": "out", "lean": -7, "x": -10, "head": -14, "tail": 12}
+      ]
+    },
+    "hit_heavy@quad": {
+      "len": 0.6,
+      "keys": [
+        {"t": 0.08, "ease": "out", "lean": -12, "x": -18, "head": -20, "tail": 18, "y": 2},
+        {"t": 0.24, "lean": -8, "x": -18, "head": -12, "tail": 12, "y": 2}
+      ]
+    },
+    "evade@quad": {
+      "len": 0.5,
+      "hits": [0.1],
+      "keys": [
+        {"t": 0.12, "ease": "out", "x": -26, "y": -10, "lean": -8, "near_front": -30, "far_front": -26},
+        {"t": 0.24, "x": -26, "y": 0, "lean": -2}
+      ]
+    },
+    "charge@quad": {
+      "len": 0.4,
+      "hold": true,
+      "keys": [
+        {"t": 0.4, "head": 14, "x": -10, "y": 5, "lean": 4, "tail": 16, "near_front": 8, "near_back": -8}
+      ]
+    },
+    "victory@quad": {
+      "len": 0.5,
+      "hold": true,
+      "keys": [
+        {"t": 0.5, "ease": "out", "head": -40, "lean": -6, "tail": -22}
+      ]
+    },
+    "block@quad": {
+      "len": 0.4,
+      "keys": [
+        {"t": 0.07, "ease": "out", "lean": -6, "x": -8, "head": 10}
+      ]
+    }
+  },
+  "families": {
+    "blade": {"@attack": "slash", "@heavy": "cleave", "@multi": "flurry", "@stab": "thrust", "@cast": "cast_push", "impact": "slash"},
+    "blunt": {"@attack": "bash", "@heavy": "cleave", "@multi": "flurry", "@stab": "thrust", "@cast": "cast_push", "impact": "crush"},
+    "dagger": {"@attack": "thrust", "@heavy": "thrust", "@multi": "flurry", "@stab": "thrust", "@cast": "point", "impact": "pierce"},
+    "reaper": {"@attack": "sweep", "@heavy": "sweep", "@multi": "sweep", "@stab": "thrust", "@cast": "cast_push", "impact": "slash"},
+    "bow": {"@attack": "shoot", "@heavy": "shoot_aimed", "@multi": "shoot_volley", "@stab": "thrust", "@cast": "point", "impact": "pierce", "ranged": true},
+    "staff": {"@attack": "bash", "@heavy": "cleave", "@multi": "flurry", "@stab": "thrust", "@cast": "cast_push", "impact": "crush"},
+    "wand": {"@attack": "point", "@heavy": "cast_push", "@multi": "channel", "@stab": "point", "@cast": "point", "impact": "burst", "ranged": true},
+    "fist": {"@attack": "bash", "@heavy": "cleave", "@multi": "flurry", "@stab": "thrust", "@cast": "cast_push", "impact": "crush"},
+    "quad": {"@attack": "bite", "@heavy": "pounce", "@multi": "bite", "@stab": "bite", "@cast": "howl", "impact": "bite"}
+  },
+  "weapons": {
+    "sword": "blade",
+    "training_sword": "blade",
+    "hirschfanger": "blade",
+    "axe": "blade",
+    "branch": "blunt",
+    "mace": "blunt",
+    "club": "blunt",
+    "warhammer": "blunt",
+    "pick": "blunt",
+    "dagger": "dagger",
+    "scythe": "reaper",
+    "bow": "bow",
+    "staff": "staff",
+    "wand": "wand",
+    "none": "fist",
+    "": "fist"
+  },
+  "rigs": {"wolf": "quad", "jackal": "quad", "bear": "quad", "golem": "fist", "warden": "fist"},
+  "skills": {
+    "strike": {"anim": "@attack"},
+    "defend": {"anim": "guard", "fx": "guard"},
+    "use_potion": {"anim": "drink", "fx": "potion"},
+    "charge": {"anim": "shield_bash", "fx": "charge"},
+    "heavy_blow": {"anim": "@heavy", "fx": "heavy"},
+    "rend": {"anim": "@attack", "fx": "rend"},
+    "battle_shout": {"anim": "buff", "fx": "shout"},
+    "execute": {"anim": "@heavy", "fx": "execute"},
+    "intimidating_shout": {"anim": "buff", "fx": "fear"},
+    "bladestorm": {"anim": "whirl", "fx": "steel"},
+    "righteous_strike": {"anim": "@attack", "fx": "holy_strike"},
+    "mending_light": {"anim": "heal", "fx": "holy_heal"},
+    "judgment": {"anim": "cast_push", "fx": "judgment"},
+    "hammer_of_justice": {"anim": "throw", "fx": "hammer"},
+    "consecration": {"anim": "cast_raise", "fx": "consecration"},
+    "flash_of_light": {"anim": "heal", "fx": "holy_heal"},
+    "divine_shield": {"anim": "heal", "fx": "divine_shield"},
+    "fireball": {"anim": "@cast", "fx": "fire_bolt"},
+    "frostbolt": {"anim": "@cast", "fx": "frost_bolt"},
+    "frost_barrier": {"anim": "guard", "fx": "frost_shield"},
+    "fire_blast": {"anim": "point", "fx": "fire_blast"},
+    "evocation": {"anim": "channel", "fx": "evocation"},
+    "arcane_missiles": {"anim": "channel", "fx": "arcane_missiles"},
+    "arcane_surge": {"anim": "cast_raise", "fx": "arcane_surge"},
+    "dirty_kick": {"anim": "kick", "fx": "kick"},
+    "savage_bite": {"anim": "@attack", "fx": "savage_bite"},
+    "howl": {"anim": "howl", "fx": "howl"},
+    "shadow_bolt": {"anim": "@cast", "fx": "shadow_bolt"},
+    "dark_mend": {"anim": "heal", "fx": "dark_heal"},
+    "crushing_blow": {"anim": "@heavy", "fx": "heavy"},
+    "rally": {"anim": "buff", "fx": "shout"},
+    "venom_spit": {"anim": "throw", "fx": "venom"},
+    "maul": {"anim": "maul", "fx": "maul"},
+    "stone_slam": {"anim": "cleave", "fx": "quake"},
+    "harden": {"anim": "guard", "fx": "stone_skin"},
+    "flame_lash": {"anim": "sweep", "fx": "flame_lash"},
+    "pyre": {"anim": "cast_raise", "fx": "pyre"},
+    "grave_cleave": {"anim": "@heavy", "fx": "grave"},
+    "soul_drain": {"anim": "channel", "fx": "soul_drain"},
+    "bone_ward": {"anim": "guard", "fx": "bone_ward"},
+    "doom": {"anim": "cast_raise", "fx": "doom"},
+    "rock_toss": {"anim": "throw", "fx": "rock"},
+    "pick_slam": {"anim": "@heavy", "fx": "quake"},
+    "rouse_the_warren": {"anim": "buff", "fx": "shout"},
+    "twin_slash": {"anim": "@multi", "fx": "steel"},
+    "envenom": {"anim": "@stab", "fx": "envenom"},
+    "blight_touch": {"anim": "point", "fx": "blight"},
+    "scythe_sweep": {"anim": "sweep", "fx": "reap"},
+    "pummel": {"anim": "@stab", "fx": "pummel"},
+    "shield_wall": {"anim": "guard", "fx": "shield_wall"},
+    "rebuke": {"anim": "@stab", "fx": "rebuke"},
+    "divine_protection": {"anim": "guard", "fx": "divine_protection"},
+    "counterspell": {"anim": "point", "fx": "counterspell"},
+    "ice_block": {"anim": "guard", "fx": "ice_block"},
+    "cave_in": {"anim": "cast_raise", "fx": "cave_in"},
+    "knife_flurry": {"anim": "flurry", "fx": "envenom"},
+    "wanderer_bash": {"anim": "@stab", "fx": "pummel"},
+    "catch_breath": {"anim": "heal", "fx": "breath"},
+    "shield_bash": {"anim": "shield_bash", "fx": "pummel"},
+    "last_stand": {"anim": "buff", "fx": "last_stand"},
+    "unbroken": {"anim": "guard", "fx": "shield_wall"},
+    "wergeld": {"anim": "@heavy", "fx": "blood_strike"},
+    "aderlass": {"anim": "@attack", "fx": "rend"},
+    "berserkergang": {"anim": "buff", "fx": "blood_rage"},
+    "rampage": {"anim": "flurry", "fx": "blood_strike"},
+    "aimed_shot": {"anim": "shoot_aimed", "fx": "arrow"},
+    "saupacker": {"anim": "point", "fx": "hound"},
+    "freischutz": {"anim": "shoot_aimed", "fx": "freischutz"},
+    "volley": {"anim": "shoot_volley", "fx": "volley"},
+    "fangstoss": {"anim": "thrust", "fx": "spoor_thrust"},
+    "wolfsbane": {"anim": "buff", "fx": "wolfsbane"},
+    "saufeder": {"anim": "thrust", "fx": "boar_spear"},
+    "twin_cuts": {"anim": "flurry", "fx": "steel"},
+    "sidestep": {"anim": "evade", "fx": "sidestep"},
+    "thunder_verdict": {"anim": "@heavy", "fx": "thunder_strike"},
+    "wings_of_thunder": {"anim": "buff", "fx": "thunder_aura"},
+    "donnerkeil": {"anim": "cast_raise", "fx": "donnerkeil"},
+    "storm_strike": {"anim": "flurry", "fx": "storm_strike"},
+    "final_reckoning": {"anim": "@heavy", "fx": "reckoning"},
+    "holy_shock": {"anim": "point", "fx": "holy_shock"},
+    "lay_on_hands": {"anim": "heal", "fx": "lay_on_hands"},
+    "dawnlight": {"anim": "heal", "fx": "holy_heal"},
+    "cleanse": {"anim": "heal", "fx": "cleanse"},
+    "blessed_ward": {"anim": "guard", "fx": "divine_protection"},
+    "smite": {"anim": "cast_push", "fx": "smite"},
+    "searing_light": {"anim": "point", "fx": "searing_light"},
+    "sunnas_wrath": {"anim": "cast_raise", "fx": "sunbeam"},
+    "penance": {"anim": "channel", "fx": "penance"},
+    "sunbeam": {"anim": "cast_raise", "fx": "sunbeam"},
+    "hexenschuss": {"anim": "point", "fx": "hex"},
+    "alpdruck": {"anim": "cast_push", "fx": "nightmare"},
+    "walpurgisnacht": {"anim": "cast_raise", "fx": "walpurgis"},
+    "nettle_sting": {"anim": "point", "fx": "nettle"},
+    "binding_roots": {"anim": "cast_push", "fx": "roots"},
+    "mondsichel": {"anim": "cast_push", "fx": "crescent"},
+    "bark_skin": {"anim": "guard", "fx": "bark"},
+    "pyroblast": {"anim": "cast_raise", "fx": "pyroblast"},
+    "combustion": {"anim": "buff", "fx": "combustion"},
+    "phoenix_flame": {"anim": "cast_push", "fx": "phoenix"},
+    "living_ember": {"anim": "point", "fx": "ember"},
+    "frost_nova": {"anim": "cast_raise", "fx": "frost_nova"},
+    "ice_lance": {"anim": "point", "fx": "ice_lance"},
+    "absolute_zero": {"anim": "cast_raise", "fx": "absolute_zero"},
+    "frozen_orb": {"anim": "cast_push", "fx": "frozen_orb"},
+    "glacial_spike": {"anim": "cast_raise", "fx": "glacial_spike"},
+    "icy_veins": {"anim": "buff", "fx": "icy_veins"}
+  },
+  "fx": {
+    "melee": {"melee": "auto", "color": "#f4ead0"},
+    "guard": {"self": "flash", "color": "#e8d8a8"},
+    "potion": {"self": "motes", "color": "#e05050", "core": "#ffb0a0"},
+    "charge": {"melee": "crush", "color": "#f4ead0", "ground_at_actor": "dust"},
+    "heavy": {"melee": "auto", "color": "#ffe6b0", "big": true},
+    "rend": {"melee": "slash", "color": "#d83030"},
+    "shout": {"self": "roar", "color": "#ffb050"},
+    "execute": {"melee": "slash", "color": "#ff6040", "big": true},
+    "fear": {"self": "roar", "color": "#b080e0", "impact": "shadow"},
+    "steel": {"melee": "auto", "color": "#f4ead0"},
+    "holy_strike": {"melee": "auto", "color": "#ffd860", "impact": "holy"},
+    "holy_heal": {"self": "motes", "color": "#ffe080", "core": "#fffbe0"},
+    "judgment": {"sky": "hammer", "color": "#ffd050", "core": "#fff6c8", "impact": "holy"},
+    "hammer": {"proj": "hammer", "color": "#ffd050", "core": "#fff6c8", "impact": "holy", "time": 0.32},
+    "consecration": {"ground": "glow", "color": "#ffd050", "core": "#fff4c0", "impact": "holy"},
+    "divine_shield": {"self": "bubble", "color": "#ffd860", "core": "#fff6d0"},
+    "fire_bolt": {"proj": "orb", "color": "#ff7a20", "core": "#fff0b0", "impact": "fire", "time": 0.3},
+    "frost_bolt": {"proj": "shard", "color": "#7cc8ff", "core": "#e8f8ff", "impact": "frost", "time": 0.32},
+    "frost_shield": {"self": "bubble", "color": "#8ad0ff", "core": "#e8f8ff"},
+    "fire_blast": {"impact": "fire", "color": "#ff7a20", "core": "#fff0b0", "big": true, "flash": "#ff9040"},
+    "evocation": {"self": "gather", "color": "#a78bff", "core": "#f0e8ff"},
+    "arcane_missiles": {"proj": "missile", "color": "#b48cff", "core": "#f4ecff", "impact": "arcane", "time": 0.28},
+    "arcane_surge": {"self": "gather", "color": "#b48cff", "core": "#f4ecff", "ring": true},
+    "kick": {"melee": "crush", "color": "#f4ead0"},
+    "savage_bite": {"melee": "bite", "color": "#d83030", "big": true},
+    "howl": {"self": "roar", "color": "#c0c8d8"},
+    "shadow_bolt": {"proj": "orb", "color": "#7a3cc0", "core": "#2a0e40", "impact": "shadow", "time": 0.32},
+    "dark_heal": {"self": "motes", "color": "#9a5ad0", "core": "#e0c8ff"},
+    "venom": {"proj": "blob", "color": "#7ac040", "core": "#d8ff90", "impact": "splash", "time": 0.34},
+    "maul": {"melee": "claw", "color": "#d83030", "big": true},
+    "quake": {"melee": "crush", "color": "#c8b090", "ground": "dust", "big": true},
+    "stone_skin": {"self": "bubble", "color": "#a89a80", "core": "#e0d8c8"},
+    "flame_lash": {"melee": "slash", "color": "#ff7a20", "impact": "fire"},
+    "pyre": {"sky": "pillar", "color": "#ff6a18", "core": "#ffe090", "impact": "fire"},
+    "grave": {"melee": "slash", "color": "#80e0c0", "impact": "shadow", "big": true},
+    "soul_drain": {"beam": "drain", "color": "#80e0a0", "core": "#e8fff0", "impact": "shadow", "time": 0.5},
+    "bone_ward": {"self": "bubble", "color": "#e8e0c8", "core": "#ffffff"},
+    "doom": {"sky": "pillar", "color": "#5a2a90", "core": "#c090ff", "impact": "shadow"},
+    "rock": {"proj": "rock", "color": "#8a7a64", "core": "#c8b8a0", "impact": "crush", "time": 0.36},
+    "envenom": {"melee": "pierce", "color": "#7ac040", "impact": "splash"},
+    "blight": {"proj": "blob", "color": "#8a9a30", "core": "#e0f080", "impact": "splash", "time": 0.3},
+    "reap": {"melee": "slash", "color": "#c8d0b0", "big": true},
+    "pummel": {"melee": "crush", "color": "#ffe6b0", "impact": "stun"},
+    "shield_wall": {"self": "bubble", "color": "#d8c090", "core": "#fff0d0"},
+    "rebuke": {"melee": "crush", "color": "#ffd860", "impact": "holy"},
+    "divine_protection": {"self": "bubble", "color": "#ffe080", "core": "#fffbe0"},
+    "counterspell": {"proj": "missile", "color": "#80b0ff", "core": "#ffffff", "impact": "stun", "time": 0.2},
+    "ice_block": {"self": "ice", "color": "#9ad8ff", "core": "#f0fbff"},
+    "cave_in": {"sky": "rockfall", "color": "#8a7a64", "core": "#c8b8a0", "impact": "crush"},
+    "breath": {"self": "motes", "color": "#c8e0a0", "core": "#ffffff"},
+    "last_stand": {"self": "roar", "color": "#ff9040"},
+    "blood_strike": {"melee": "auto", "color": "#d02828", "impact": "blood"},
+    "blood_rage": {"self": "flames", "color": "#d02828", "core": "#ff9070"},
+    "arrow": {"proj": "arrow", "color": "#e8dcc0", "core": "#ffffff", "impact": "pierce", "time": 0.22},
+    "hound": {"impact": "bite", "color": "#c03020", "ground": "dust"},
+    "freischutz": {"proj": "arrow", "color": "#ffd860", "core": "#ffffff", "impact": "pierce", "time": 0.14, "big": true, "flash": "#ffe9a0"},
+    "volley": {"proj": "arrow", "color": "#e8dcc0", "core": "#ffffff", "impact": "pierce", "time": 0.26, "arc": 70},
+    "spoor_thrust": {"melee": "pierce", "color": "#f4ead0", "big": true},
+    "wolfsbane": {"self": "motes", "color": "#8ac040", "core": "#e0ffb0"},
+    "boar_spear": {"melee": "pierce", "color": "#ffe6b0", "big": true},
+    "sidestep": {"self": "flash", "color": "#e0d8c8"},
+    "thunder_strike": {"melee": "auto", "color": "#c8e0ff", "impact": "lightning", "big": true},
+    "thunder_aura": {"self": "sparks", "color": "#a8d0ff", "core": "#ffffff"},
+    "donnerkeil": {"sky": "lightning", "color": "#a8d0ff", "core": "#ffffff", "impact": "lightning", "flash": "#e0f0ff"},
+    "storm_strike": {"melee": "auto", "color": "#c8e0ff", "impact": "lightning"},
+    "reckoning": {"melee": "auto", "color": "#ffd860", "impact": "holy", "big": true, "sky": "pillar", "core": "#fff6c8"},
+    "holy_shock": {"proj": "orb", "color": "#ffd860", "core": "#ffffff", "impact": "holy", "time": 0.22},
+    "lay_on_hands": {"self": "pillar", "color": "#ffe080", "core": "#ffffff"},
+    "cleanse": {"self": "motes", "color": "#b0f0ff", "core": "#ffffff"},
+    "smite": {"sky": "pillar", "color": "#ffd860", "core": "#fff6c8", "impact": "holy", "thin": true},
+    "searing_light": {"beam": "light", "color": "#ffc040", "core": "#fff6c8", "impact": "holy", "time": 0.3},
+    "sunbeam": {"sky": "pillar", "color": "#ffc840", "core": "#fffbe0", "impact": "holy"},
+    "penance": {"proj": "orb", "color": "#ffd860", "core": "#ffffff", "impact": "holy", "time": 0.24, "size": 0.7},
+    "hex": {"proj": "sigil", "color": "#a050d0", "core": "#f0c8ff", "impact": "hex", "time": 0.3},
+    "nightmare": {"proj": "orb", "color": "#40206a", "core": "#a070e0", "impact": "shadow", "time": 0.36, "size": 1.3},
+    "walpurgis": {"self": "gather", "color": "#a050d0", "core": "#f0c8ff", "impact": "hex", "ring": true},
+    "nettle": {"proj": "thorn", "color": "#6aa040", "core": "#d0f0a0", "impact": "thorns", "time": 0.26},
+    "roots": {"ground": "roots", "color": "#6a5030", "core": "#8ab050", "impact": "thorns"},
+    "crescent": {"proj": "crescent", "color": "#c8d8ff", "core": "#ffffff", "impact": "arcane", "time": 0.32},
+    "bark": {"self": "bubble", "color": "#8a6a40", "core": "#c8a870"},
+    "pyroblast": {"proj": "orb", "color": "#ff5a10", "core": "#fff0a0", "impact": "fire", "time": 0.4, "size": 1.8, "big": true},
+    "combustion": {"self": "flames", "color": "#ff7a20", "core": "#fff0b0"},
+    "phoenix": {"proj": "phoenix", "color": "#ff7a20", "core": "#fff0b0", "impact": "fire", "time": 0.38, "big": true},
+    "ember": {"proj": "orb", "color": "#ff9a40", "core": "#fff0b0", "impact": "fire", "time": 0.3, "size": 0.6},
+    "frost_nova": {"ground": "nova", "color": "#8ad0ff", "core": "#f0fbff", "impact": "frost"},
+    "ice_lance": {"proj": "shard", "color": "#9ad8ff", "core": "#ffffff", "impact": "frost", "time": 0.2, "size": 1.2},
+    "absolute_zero": {"ground": "spikes", "color": "#8ad0ff", "core": "#f0fbff", "impact": "frost", "big": true, "flash": "#d0f0ff"},
+    "frozen_orb": {"proj": "orb", "color": "#8ad0ff", "core": "#f0fbff", "impact": "frost", "time": 0.5, "size": 1.4, "spin": true},
+    "glacial_spike": {"proj": "shard", "color": "#8ad0ff", "core": "#ffffff", "impact": "frost", "time": 0.34, "size": 2.2, "big": true},
+    "icy_veins": {"self": "sparks", "color": "#8ad0ff", "core": "#ffffff"},
+    "holy_bolt": {"proj": "orb", "color": "#ffd860", "core": "#ffffff", "impact": "holy", "time": 0.28},
+    "arcane_bolt": {"proj": "orb", "color": "#b48cff", "core": "#f4ecff", "impact": "arcane", "time": 0.28},
+    "buff": {"self": "aura", "color": "#ffd080"},
+    "heal": {"self": "motes", "color": "#9be08a", "core": "#f0ffe0"}
+  },
+  "dots": {
+    "bleed": {"impact": "blood", "color": "#c02020"},
+    "let_blood": {"impact": "blood", "color": "#c02020"},
+    "burn": {"impact": "embers", "color": "#ff7a20"},
+    "poison": {"impact": "bubbles", "color": "#7ac040"},
+    "poison_wolfsbane": {"impact": "bubbles", "color": "#8ac040"},
+    "consecrated": {"impact": "embers", "color": "#ffd860"},
+    "sun_burn": {"impact": "embers", "color": "#ffc840"},
+    "nettles": {"impact": "thorns", "color": "#6aa040"},
+    "hexed": {"impact": "hex", "color": "#a050d0"},
+    "hounded": {"impact": "bite", "color": "#c03020"}
+  }
+}
