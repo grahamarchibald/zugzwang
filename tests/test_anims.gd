@@ -226,3 +226,26 @@ func test_painted_set_dresses_the_rig() -> void:
 	check(painted >= 12, "most of the figure is painted (%d parts)" % painted)
 	fig.free()
 	check(ArtFigure.painted_set("no_such_set").is_empty(), "an unknown set is ignored")
+
+
+func test_paint_templates_match_drawn_parts() -> void:
+	var dir := DirAccess.open("res://art/painted/templates")
+	check(dir != null, "template folder exists")
+	if dir == null:
+		return
+	var sheets := 0
+	for f: String in dir.get_files():
+		if not f.ends_with(".json"):
+			continue
+		sheets += 1
+		var t: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art/painted/templates/" + f))
+		for part: String in (t["parts"] as Dictionary):
+			var p: Dictionary = t["parts"][part]
+			check(ArtFigure.data()["parts"].has("humanoid/" + part), "%s: %s is a drawn part" % [f, part])
+			for alias: String in p.get("also", []):
+				check(ArtFigure.data()["parts"].has("humanoid/" + alias), "%s stands in for a drawn part" % alias)
+			var b: Array = p["tbox"]
+			var sd: Array = p["seed"]
+			check(sd[0] >= b[0] and sd[0] < b[2] and sd[1] >= b[1] and sd[1] < b[3], "%s seed lies in its outline" % part)
+	check(sheets >= 12, "phase-1 sheets: %d" % sheets)
+	check(not ArtFigure.use_library or not ArtFigure._library().is_empty(), "the library is off unless asked for")

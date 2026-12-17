@@ -730,7 +730,7 @@ func doll_appearance() -> Dictionary:
 	look["trim"] = {"warrior": "#c05030", "paladin": "#e0b85a", "mage": "#c0d0ff"}.get(class_id, "#d0c080")
 	# Art pilot: PAINTED=<set> (e.g. paladin) dresses the hero in a painted set (assets/art/painted/), whatever the gear.
 	var painted := OS.get_environment("PAINTED")
-	if painted != "":
+	if painted != "" and painted != "lib":
 		look["painted"] = painted
 	return look
 

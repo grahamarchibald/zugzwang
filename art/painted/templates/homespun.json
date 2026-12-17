@@ -1,0 +1,161 @@
+{
+ "size": [
+  1200,
+  1800
+ ],
+ "scale": 6.22,
+ "parts": {
+  "torso_homespun": {
+   "tbox": [
+    86,
+    172,
+    452,
+    924
+   ],
+   "pivot": [
+    259.0,
+    815.8
+   ],
+   "seed": [
+    269,
+    498
+   ],
+   "also": [
+    "torso_cloak"
+   ]
+  },
+  "thigh_homespun": {
+   "tbox": [
+    562,
+    170,
+    739,
+    630
+   ],
+   "pivot": [
+    650.9,
+    224.9
+   ],
+   "seed": [
+    650,
+    391
+   ],
+   "also": [
+    "thigh_cloak"
+   ]
+  },
+  "shin_homespun": {
+   "tbox": [
+    830,
+    163,
+    970,
+    548
+   ],
+   "pivot": [
+    899.7,
+    168.9
+   ],
+   "seed": [
+    900,
+    344
+   ],
+   "also": [
+    "shin_cloak"
+   ]
+  },
+  "upper_homespun": {
+   "tbox": [
+    84,
+    1055,
+    247,
+    1409
+   ],
+   "pivot": [
+    165.7,
+    1092.4
+   ],
+   "seed": [
+    165,
+    1233
+   ],
+   "also": [
+    "upper_cloak"
+   ]
+  },
+  "fore_homespun": {
+   "tbox": [
+    345,
+    1048,
+    483,
+    1360
+   ],
+   "pivot": [
+    414.6,
+    1067.5
+   ],
+   "seed": [
+    413,
+    1196
+   ],
+   "also": [
+    "fore_cloak"
+   ]
+  },
+  "boot_homespun": {
+   "tbox": [
+    582,
+    1049,
+    861,
+    1198
+   ],
+   "pivot": [
+    657.2,
+    1079.9
+   ],
+   "seed": [
+    700,
+    1132
+   ],
+   "also": [
+    "boot_cloak"
+   ]
+  },
+  "hand_homespun": {
+   "tbox": [
+    962,
+    1048,
+    1093,
+    1182
+   ],
+   "pivot": [
+    1024.2,
+    1061.3
+   ],
+   "seed": [
+    1025,
+    1113
+   ],
+   "also": [
+    "hand_cloak"
+   ]
+  },
+  "tabard_homespun": {
+   "tbox": [
+    80,
+    1536,
+    355,
+    1658
+   ],
+   "pivot": [
+    209.3,
+    1543.1
+   ],
+   "seed": [
+    218,
+    1593
+   ],
+   "also": [
+    "tabard_cloak"
+   ]
+  }
+ }
+}

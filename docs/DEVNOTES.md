@@ -429,3 +429,11 @@ Six changes from playtesting.
 - The painted set has one look: it does not recolour or change with gear tiers yet.
 
 <img src="devnotes/32_1_painted.jpg" width="640">
+
+## 0.32.2 · Templates for painted parts
+- **Template sheets for Gemini.** Each one shows every piece of an outfit as a grey outline at its real size.
+  Gemini paints over the outline, so all pieces share one scale, and `tools/cut_parts.py --templates` fits them to
+  the rig without hand measuring. There are 12 sheets for phase 1: five outfits, heads, beards, hair and helmets.
+  The prompts are in `art/painted/PROMPTS.md`.
+- **A painted part library.** `PAINTED=lib` swaps any drawn part that has a painted twin. It stays empty until the
+  sheets come back.

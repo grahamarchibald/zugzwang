@@ -182,6 +182,21 @@ Image-generated pieces can stand in for the SVG parts, joint by joint, on the sa
 Roles are joint names without `front_`/`back_`. A missing role falls back to the drawn part. `hide` lists drawn parts
 to leave out (hair under a helm).
 
+**Template sheets (phase 1 on).** Measuring every piece by hand does not scale, so the painter paints over a
+template instead:
+
+- `python3 tools/make_templates.py` writes `art/painted/templates/<sheet>.png`: every drawn part as a grey
+  silhouette at one scale on flat green, labelled. Guides are dark green, so they key out with the background.
+- The prompts are in `art/painted/PROMPTS.md`.
+- `python3 tools/cut_parts.py --templates` cuts each painted sheet in `art/painted/src/`. It finds each piece from a
+  seed inside its outline and stretches it onto the silhouette's box, so the rig's own joints fit it. Each piece goes
+  into the part library: `assets/art/painted/lib/<drawn part>.png` and `lib.json`.
+- With `PAINTED=lib`, any drawn humanoid part that has a painted twin is swapped for it. That covers gear tiers,
+  hairstyles and foes too.
+- Recolour keys: MAIN cloth is cobalt blue (#2050E0), ACCENT trim is magenta (#E020C0), hair and beards are grey.
+
+<img src="art/paint_templates.jpg" width="640">
+
 <img src="art/painted_pilot.jpg" width="640">
 
 ## How the parts work

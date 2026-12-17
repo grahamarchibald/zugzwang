@@ -218,6 +218,8 @@ func _build() -> void:
 				part = ""
 			elif pparts.has(_role(jn)):
 				part = "painted:%s/%s" % [appearance["painted"], _role(jn)]
+		if use_library and part.begins_with("humanoid/") and _library().has(part.trim_prefix("humanoid/")):
+			part = "painted:lib/" + part.trim_prefix("humanoid/")
 		if part != "" and _has_part(part):
 			depth.append({"joint": n, "part": part, "back": bool(j["back"]), "z": int(j["z"]), "order": depth.size()})
 	depth.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
@@ -299,6 +301,15 @@ static func gear_tier(item: Dictionary) -> int:
 # --------------------------------------------------------------------------- painted sets
 
 ## A painted set's manifest ({} if there is none).
+## Painted part library (assets/art/painted/lib.json, cut from template sheets by tools/cut_parts.py --templates):
+## when on, any drawn humanoid part with a painted twin is swapped for it. PAINTED=lib turns it on for now.
+static var use_library: bool = OS.get_environment("PAINTED") == "lib"
+
+
+static func _library() -> Dictionary:
+	return painted_set("lib").get("parts", {})
+
+
 static func painted_set(set_name: String) -> Dictionary:
 	if set_name == "":
 		return {}
