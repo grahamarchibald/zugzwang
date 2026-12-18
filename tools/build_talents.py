@@ -38,6 +38,12 @@ def ability(nid, skill, theme, tier, why, upgrades, requires=()):
             "max_rank": len(ranks), "requires": list(requires), "desc": SKILLS[skill]["desc"], "why": why, "ranks": ranks}
 
 
+def keystone(nid, name, theme, text, mods, why):
+    """A level-10 keystone (tier IV): one rank, one per hero, changes how the class plays."""
+    return {"id": nid, "name": name, "kind": "passive", "keystone": True, "min_level": 10, "theme": theme, "tier": 3,
+            "max_rank": 1, "requires": [], "desc": text, "why": why, "ranks": [{"text": text, "mods": list(mods)}]}
+
+
 def passive(nid, name, theme, tier, max_rank, per_rank, mods, why, requires=()):
     """A passive: `per_rank` is a format string for the running total, e.g. "+{0}% max HP" with {0} = 5 x rank."""
     ranks = []
@@ -53,7 +59,7 @@ TREES = {}
 # --------------------------------------------------------------------------- Warrior
 TREES["warrior"] = {
     "name": "Warrior Talents",
-    "tier_requirements": [0, 3, 6],
+    "tier_requirements": [0, 2, 4, 6],
     "themes": [
         {"id": "bulwark", "name": "Bulwark", "de": "Bollwerk",
          "blurb": "Stand in the gap: block, brace and outlast whatever comes."},
@@ -74,6 +80,10 @@ TREES["warrior"] = {
                 "Cheap damage that keeps working: put it up early on anything with a lot of HP and renew it when the "
                 "Bleed fades. Not worth it on a foe about to fall.",
                 [("Deep Wounds: Rend and its Bleed deal +40% damage.", [m("skill_damage_pct", 0.4, "rend")])]),
+        ability("w_charge", "charge", "warlord", 0,
+                "Free, first turn only: a hit, 20 Rage and a chance to stun. The opener that lets Heavy Blow land on "
+                "turn two.",
+                [("Thundering Charge: stun chance 30% to 60%.", [m("skill_status_chance", 0.3, "charge")])]),
         ability("w_pummel", "pummel", "warlord", 0,
                 "Your answer to wind-ups: when an enemy 'begins' a big move, Pummel stops it and locks it out for two "
                 "more turns. Against casters and bosses, keep 10 Rage for it.",
@@ -112,7 +122,7 @@ TREES["warrior"] = {
 # --------------------------------------------------------------------------- Paladin
 TREES["paladin"] = {
     "name": "Paladin Talents",
-    "tier_requirements": [0, 3, 6],
+    "tier_requirements": [0, 2, 4, 6],
     "themes": [
         {"id": "crusader", "name": "Crusader", "de": "Kreuzritter",
          "blurb": "Holy steel: hit harder, set the ground alight, crit."},
@@ -128,7 +138,7 @@ TREES["paladin"] = {
         ability("p_judgment", "judgment", "justicar", 0,
                 "A ranged hit that gives Holy Power and marks the target: the next hit it takes deals +15%. Open with "
                 "it, then follow with your biggest strike.",
-                [("Swift Judgment: cooldown 2 turns to 1.", [m("skill_cooldown", -1, "judgment")])]),
+                [("Swift Judgment: cooldown 3 turns to 2.", [m("skill_cooldown", -1, "judgment")])]),
         ability("p_rebuke", "rebuke", "justicar", 0,
                 "Stops a wind-up and locks the move out for two more turns. Keep 10 Mana for it against casters and "
                 "bosses.",
@@ -137,6 +147,10 @@ TREES["paladin"] = {
                 "Does not use your turn: press it when a heavy hit is announced or when you are Burning or Bleeding "
                 "(it washes damage-over-time away), then act as normal.",
                 [("Guardian's Grace: cooldown 6 turns to 4.", [m("skill_cooldown", -2, "divine_protection")])]),
+        ability("p_mending_light", "mending_light", "lightbearer", 0,
+                "Spends your Holy Power on a heal instead of a Verdict: the Paladin's real choice. Take it if you "
+                "fight long or alone.",
+                [("Deep Mending: Mending Light heals +20%.", [m("skill_heal_pct", 0.2, "mending_light")])]),
         passive("p_devotion", "Devotion", "lightbearer", 0, 3, lambda r: "+%d%% max HP" % (5 * r),
                 [m("stat_pct", 0.05, "max_hp")],
                 "More HP for every heal to work on. Pure safety, no damage."),
@@ -171,7 +185,7 @@ TREES["paladin"] = {
 # --------------------------------------------------------------------------- Mage
 TREES["mage"] = {
     "name": "Mage Talents",
-    "tier_requirements": [0, 3, 6],
+    "tier_requirements": [0, 2, 4, 6],
     "themes": [
         {"id": "frost", "name": "Frost", "de": "Frost",
          "blurb": "Slow, freeze and shrug off blows behind ice."},
@@ -188,6 +202,10 @@ TREES["mage"] = {
         passive("m_arcane_fortitude", "Arcane Fortitude", "frost", 0, 3, lambda r: "+%d%% max HP" % (6 * r),
                 [m("stat_pct", 0.06, "max_hp")],
                 "Mages are fragile: this is the cheapest way to survive one more hit."),
+        ability("m_fireball", "fireball", "fire", 0,
+                "Big fire damage that sets the target Burning. Slower to pay for than Frostbolt: open with it, then "
+                "keep Frostbolt going.",
+                [("Pyroblast: Fireball deals +20% damage.", [m("skill_damage_pct", 0.2, "fireball")])]),
         ability("m_fire_blast", "fire_blast", "fire", 0,
                 "Instant fire, and always a critical hit on a Burning target. Fireball sets them Burning, then Fire "
                 "Blast cashes it in.",
@@ -227,6 +245,45 @@ TREES["mage"] = {
                 [("Arcane Barrage: Arcane Missiles deal +25% damage.", [m("skill_damage_pct", 0.25, "arcane_missiles")])]),
     ],
 }
+
+# --------------------------------------------------------------------------- Keystones (0.36)
+# One per theme at level 10 (tier IV); a hero takes only one. Each changes how the class plays, not just its numbers.
+TREES["warrior"]["nodes"] += [
+    keystone("wk_unbroken", "Unbroken Wall", "bulwark", "+10% block, and every Defend heals 8% of your max HP.",
+             [m("block", 10), m("defend_heal", 0.08)],
+             "Blocking becomes your offence: you outlast anything, and Defend is never a wasted turn."),
+    keystone("wk_red_harvest", "Red Harvest", "bloodletter", "Heal for 8% of all damage you deal; crits deal +25% more.",
+             [m("lifesteal", 0.08), m("crit_damage", 0.25)],
+             "Every hit is a heal: fight on through what would make others Defend."),
+    keystone("wk_simmering", "Simmering Rage", "warlord", "Start every fight with 30 Rage.",
+             [m("start_resource", 30)],
+             "Heavy Blow on turn one, and Pummel ready for the first wind-up."),
+]
+TREES["paladin"]["nodes"] += [
+    keystone("pk_final_verdict", "Final Verdict", "crusader",
+             "Verdict deals +15% damage, and on a Judged target the mark counts four times (+60%).",
+             [m("skill_damage_pct", 0.15, "verdict"), m("mark_mult", 2.0, "verdict")],
+             "Judgment, build to 3, then Verdict into the mark: the Crusader's whole fight in one rhythm."),
+    keystone("pk_iron_law", "Iron Law", "justicar",
+             "Judgment, Rebuke and Hammer of Justice come back a turn sooner.",
+             [m("skill_cooldown", -1, "judgment"), m("skill_cooldown", -1, "rebuke"), m("skill_cooldown", -1, "hammer_of_justice")],
+             "Stop every wind-up and keep the enemy Judged almost all the time."),
+    keystone("pk_dawn_ward", "Dawn Ward", "lightbearer",
+             "Heals are 20% stronger, and half of any overhealing becomes a shield.",
+             [m("heal_done_pct", 0.2), m("overheal_shield", 0.5)],
+             "Heal early without wasting it: the extra becomes armour for the next hit."),
+]
+TREES["mage"]["nodes"] += [
+    keystone("mk_deep_winter", "Deep Winter", "frost", "Every third Frostbolt freezes the target for a turn.",
+             [m("freeze_every", 3, "frostbolt")],
+             "Count your bolts: the third one buys a free turn for Fireball or a heal."),
+    keystone("mk_firestorm", "Firestorm", "fire", "+5% crit, and critical hits set the target Burning.",
+             [m("crit", 5), m("burn_on_crit", 0.2)],
+             "Fire feeds itself: crits light the target, Fire Blast cashes it in."),
+    keystone("mk_ley_well", "Ley Well", "arcane", "+4 Mana each turn and +15% magic damage.",
+             [m("resource_regen", 4), m("damage_kind_pct", 0.15, "magic")],
+             "Never run dry: Arcane Missiles every time it is ready."),
+]
 
 
 def main() -> None:

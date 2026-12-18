@@ -1958,8 +1958,8 @@
    "at": 1,
    "gloss": "shot",
    "cs": true,
-   "freq": 2400,
-   "ipa": "ʃʊs"
+   "freq": 1620,
+   "ipa": "ˈʃʊs"
   },
   {
    "en": "Defend",
@@ -2158,6 +2158,17 @@
    "cs": true,
    "freq": 2923,
    "ipa": "ˈʊʁtaɪl"
+  },
+  {
+   "en": "Verdict",
+   "de": "Richtspruch",
+   "g": "m",
+   "cefr": "B1",
+   "at": 6,
+   "gloss": "verdict",
+   "cs": true,
+   "freq": 0,
+   "ipa": "ˈʁɪçtˌʃpʁʊx"
   },
   {
    "en": "Hammer of Justice",

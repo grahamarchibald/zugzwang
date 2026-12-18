@@ -223,7 +223,7 @@
   },
   "bandit_captain": {
     "name": "Red Lantern Captain",
-    "level": 4,
+    "level": 3,
     "shape": "humanoid",
     "color": "#a33b3b",
     "description": "Leads the gang's wagon raids. Heavily armored and hits hard when rallied.",
@@ -307,7 +307,7 @@
   },
   "stone_golem": {
     "name": "Stone Golem",
-    "level": 6,
+    "level": 5,
     "shape": "golem",
     "rig": "golem",
     "color": "#7f7a6e",
@@ -377,7 +377,7 @@
   },
   "cinder_magus": {
     "name": "Cinder Magus",
-    "level": 7,
+    "level": 6,
     "shape": "robed",
     "appearance": {
       "skin": "#b98a68",
@@ -453,6 +453,11 @@
         "class": "mage"
       },
       {
+        "item": "ember_mantle",
+        "chance": 0.35,
+        "class": "mage"
+      },
+      {
         "item": "health_potion",
         "chance": 0.7
       },
@@ -465,7 +470,7 @@
   },
   "dire_bear": {
     "name": "Dire Bear",
-    "level": 8,
+    "level": 7,
     "shape": "beast",
     "rig": "bear",
     "color": "#5a3f2b",
@@ -529,6 +534,10 @@
         "chance": 0.3
       },
       {
+        "item": "bearfur_mantle",
+        "chance": 0.35
+      },
+      {
         "item": "bear_totem",
         "chance": 0.3
       },
@@ -544,13 +553,13 @@
   },
   "grave_warden": {
     "name": "The Draugr",
-    "level": 9,
+    "level": 8,
     "shape": "golem",
     "rig": "warden",
     "color": "#3d4a5c",
     "boss": true,
     "description": "BOSS. An undying knight bound to guard the Choir's crypt. Wields steel and death magic - and it gets worse when its armor breaks.",
-    "hp": 625,
+    "hp": 540,
     "iron": 30,
     "tide": 12,
     "flame": 25,
@@ -558,7 +567,7 @@
     "armor": 32,
     "ward": 28,
     "weapon": {
-      "damage": 22,
+      "damage": 20,
       "stat": "iron"
     },
     "resource": {
@@ -650,6 +659,21 @@
       {
         "item": "wardens_staff",
         "chance": 1.0,
+        "class": "mage"
+      },
+      {
+        "item": "gravewatch_helm",
+        "chance": 0.5,
+        "class": "warrior"
+      },
+      {
+        "item": "sunward_helm",
+        "chance": 0.5,
+        "class": "paladin"
+      },
+      {
+        "item": "cinder_hat",
+        "chance": 0.5,
         "class": "mage"
       },
       {
@@ -811,7 +835,7 @@
   },
   "two_knife_jory": {
     "name": "\"Two-Knife\" Jörg",
-    "level": 4,
+    "level": 3,
     "shape": "humanoid",
     "color": "#4a2a2a",
     "boss": true,
@@ -906,7 +930,7 @@
   },
   "dust_jackal": {
     "name": "Dust Jackal",
-    "level": 5,
+    "level": 4,
     "shape": "beast",
     "rig": "jackal",
     "color": "#b09060",
@@ -971,7 +995,7 @@
   },
   "blighted_hollowman": {
     "name": "Blighted Hollowman",
-    "level": 6,
+    "level": 5,
     "shape": "scarecrow",
     "rig": "scarecrow",
     "color": "#a08a50",
@@ -1035,7 +1059,7 @@
   },
   "dustreach_raider": {
     "name": "Dustreach Raider",
-    "level": 6,
+    "level": 5,
     "shape": "humanoid",
     "color": "#8a6a3a",
     "description": "A farmer with nothing left but a scythe and a starving family.",
@@ -1118,7 +1142,7 @@
   },
   "pit_bat": {
     "name": "Pit Bat",
-    "level": 5,
+    "level": 4,
     "shape": "beast",
     "rig": "bat",
     "color": "#5a4a48",
@@ -1171,7 +1195,7 @@
   },
   "copper_king": {
     "name": "The Copper King",
-    "level": 8,
+    "level": 7,
     "shape": "burrowkin",
     "rig": "burrowkin",
     "color": "#c87a30",
@@ -1245,6 +1269,10 @@
       {
         "item": "kupfer_sling",
         "chance": 0.5
+      },
+      {
+        "item": "kupfer_spaulders",
+        "chance": 0.4
       },
       {
         "item": "storm_crossbow",

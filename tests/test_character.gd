@@ -6,7 +6,7 @@ func test_create_has_starting_kit() -> void:
 	var c := CharacterData.create("Ana", "warrior")
 	check_eq(c.equipped["main_hand"], "worn_longsword", "a warrior made directly starts with the armoury sword")
 	check_eq(int(c.inventory.get("health_potion", 0)), 3, "starting potions")
-	check(c.known_skills().has("charge") and c.known_skills().has("heavy_blow"), "level 1 kit")
+	check(c.known_skills().has("heavy_blow") and not c.known_skills().has("charge"), "one core ability; Charge is a talent")
 	check(not c.known_skills().has("rend"), "rend unlocks at 2")
 
 
@@ -14,7 +14,7 @@ func test_wanderer_start() -> void:
 	var c := CharacterData.create("Ana", CharacterData.WANDERER)
 	check(c.is_wanderer(), "a new game starts as a Wanderer")
 	check_eq(c.equipped["main_hand"], "knotted_club", "with a knotted club")
-	check_eq(c.equipped["armor"], "homespun_clothes", "and homespun clothes")
+	check_eq(c.equipped["chest"], "homespun_clothes", "and homespun clothes")
 	check_eq(c.equipped["off_hand"], "", "and nothing else")
 	check(c.known_skills().has("wanderer_bash"), "Bash from level 1")
 	check_eq(c.doll_appearance()["main"], "club", "the club shows on the figure")
@@ -41,12 +41,12 @@ func test_choosing_a_path() -> void:
 		c.choose_option("q_path", i)
 		check_eq(c.class_id, cid, "option %d makes a %s" % [i, cid])
 		check_eq(c.stat_points_unspent(), c.stat_points_total(), "%s: attribute points come back to spend again" % cid)
-		check_eq(c.talent_points_unspent(), 2, "%s: banked talent points open up" % cid)
+		check_eq(c.talent_points_unspent(), 1, "%s: one talent point on choosing a class, no backlog" % cid)
 		var res := c.claim_reward("q_path")
 		check(res["loot"].has(picks[cid][0]), "%s takes up the %s" % [cid, picks[cid][0]])
 		check_eq(c.equipped[picks[cid][1]], picks[cid][0], "%s wears it at once" % cid)
-		check_eq(c.equipped["armor"], "adventurers_cloak", "%s: the pocketed cloak goes on, no plate" % cid)
-		check_eq(c.doll_appearance()["armor"], "cloak", "%s: the cloak shows on the figure" % cid)
+		check_eq(c.equipped["back"], "adventurers_cloak", "%s: the pocketed cloak goes on the back" % cid)
+		check_eq(c.doll_appearance()["cape"], "cloak", "%s: the cloak shows on the figure" % cid)
 		check_eq(c.to_fighter().consumable_max, BattleEngine.MAX_CONSUMABLE_USES + 1, "%s: the cloak's pockets hold one more potion" % cid)
 		check_eq(c.quest_status("q_keeper"), "available", "%s: the story goes on to Möwenspitz" % cid)
 		if cid == "paladin":
@@ -64,7 +64,7 @@ func test_leveling_grants_points() -> void:
 	check_eq(gained, 2, "two levels")
 	check_eq(c.level, 3, "level 3")
 	check_eq(c.stat_points_unspent(), 6, "3 stat points per level")
-	check_eq(c.talent_points_unspent(), 2, "1 talent point per level")
+	check_eq(c.talent_points_unspent(), 1, "one point until level 4, then one per level")
 	check(c.allocate_stat("flame"), "allocate works")
 	check_eq(c.stat_points_unspent(), 5, "point spent")
 
@@ -119,7 +119,7 @@ func test_old_saves_get_their_points_back() -> void:
 	d["talents"] = {"w_toughness": 3, "w_deep_wounds": 2}
 	var back := CharacterData.from_dict(d)
 	check_eq(back.talent_points_spent(), 0, "every point is refunded")
-	check_eq(back.talent_points_unspent(), 5, "five to spend")
+	check_eq(back.talent_points_unspent(), 3, "level 6: three to spend")
 
 
 func test_talents_affect_stats() -> void:
@@ -147,7 +147,7 @@ func test_kit_on_the_way() -> void:
 	var w := CharacterData.create("Ana", CharacterData.WANDERER)
 	w.quest_steps["q_letter"] = w.db().get_quest("q_letter")["steps"].size() - 1
 	w.claim_reward("q_letter")
-	check_eq(w.equipped["armor"], "watch_gambeson", "the Reeve's gambeson goes straight on")
+	check_eq(w.equipped["chest"], "watch_gambeson", "the Reeve's gambeson goes straight on")
 	check_eq(w.doll_appearance()["helm"], "none", "no hood on the Wanderer")
 	for cid in ["warrior", "paladin", "mage"]:
 		var c := CharacterData.create("Ana", cid)

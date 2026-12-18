@@ -28,6 +28,11 @@ func _run() -> void:
 	for id in ["wardens_greatblade", "iron_shield", "bearded_axe", "moewenfeder", "hunting_shortbow", "worn_longsword"]:
 		c.add_item(id)
 	c.equipped["off_hand"] = "wooden_shield"
+	c.equipped["back"] = "adventurers_cloak"
+	c.add_item("kupfer_spaulders")
+	c.add_item("gravewatch_helm")
+	for t in ["w_shield_wall", "w_rend", "w_charge", "w_brutal_swings"]:
+		c.learn_talent(t)
 	game.character = c
 	c.map_id = "mb_quay"
 	c.map_pos = Vector2(560, 740)
@@ -36,7 +41,7 @@ func _run() -> void:
 	var world := current_scene
 	world._toggle_journal()
 	await _frames(4)
-	for pair in [[1, "35_character"], [3, "35_equipment"], [6, "35_settings"]]:
+	for pair in [[1, "35_character"], [2, "36_talents"], [3, "35_equipment"], [6, "35_settings"]]:
 		world._journal._tabs.current_tab = pair[0]
 		await _frames(5)
 		root.get_texture().get_image().save_png(out_dir.path_join(String(pair[1]) + ".png"))

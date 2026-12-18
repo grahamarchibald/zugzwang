@@ -116,8 +116,8 @@ static func base_of(item_id: String) -> String:
 
 # --------------------------------------------------------------------------- battle drops
 
-const DROP_CHANCE := 0.3        # a fight sometimes leaves a piece of gear the hero could use
-const BOSS_DROP_CHANCE := 0.75
+const DROP_CHANCE := 0.2        # a fight sometimes leaves a piece of gear the hero could use
+const BOSS_DROP_CHANCE := 0.6
 const DROP_WEIGHTS := {"common": 6, "uncommon": 3, "rare": 1}
 
 
@@ -195,8 +195,8 @@ static func stock(c: CharacterData, shop: String) -> Array:
 
 static func _order(id: String) -> String:
 	var item := db().get_item(id)
-	var slot_rank := {"consumable": 0, "main_hand": 1, "off_hand": 2, "armor": 3, "trinket": 4}
-	return "%d%03d%s" % [int(slot_rank.get(item.get("slot", ""), 5)), int(item.get("level", 1)), id]
+	var slot_rank := {"consumable": 0, "main_hand": 1, "off_hand": 2, "ranged": 3, "head": 4, "shoulder": 5, "chest": 6, "back": 7, "trinket": 8}
+	return "%d%03d%s" % [int(slot_rank.get(item.get("slot", ""), 9)), int(item.get("level", 1)), id]
 
 
 ## The price the hero pays for an offer now (after a won haggle).

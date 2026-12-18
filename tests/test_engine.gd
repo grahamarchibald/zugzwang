@@ -15,6 +15,10 @@ func _dummy(overrides: Dictionary = {}) -> Fighter:
 func _hero(class_id: String, lvl: int = 1) -> Fighter:
 	var c := CharacterData.create("Hero", class_id)
 	c.level = lvl
+	# The second ability each class had before 0.36 is now its first talent; engine tests use it.
+	var first: String = {"warrior": "w_charge", "paladin": "p_mending_light", "mage": "m_fireball"}.get(class_id, "")
+	if first != "":
+		c.talents[first] = 1
 	var f := c.to_fighter()
 	f.stats["tide"] = 100.0  # always acts first
 	return f
@@ -298,9 +302,12 @@ func test_procs_unlock_by_level() -> void:
 	check(not ids.call().has("sudden_death"), "no Sudden Death without Execute")
 	c.talents["w_execute"] = 1
 	check(ids.call().has("sudden_death"), "Sudden Death once Execute is learned")
+	var first := {"warrior": "", "paladin": "p_mending_light", "mage": "m_fireball"}
 	for cid in ["warrior", "paladin", "mage"]:
 		var cc := CharacterData.create("Hero", cid)
-		check(not cc.to_fighter().procs.is_empty(), "%s starts with a proc" % cid)
+		if first[cid] != "":
+			cc.talents[first[cid]] = 1   # Divine Purpose / Brain Freeze come with the heal / Fireball they empower
+		check(not cc.to_fighter().procs.is_empty(), "%s has a proc with its first talent" % cid)
 
 
 func test_revenge_procs_on_block() -> void:

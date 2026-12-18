@@ -102,7 +102,7 @@ def stat_def(sid, name, kind, debuff, **kw):
 
 
 def item(iid, name, slot, typ, cls, spec, color, desc, **kw):
-    d = {"name": name, "slot": slot, "type": typ, "rarity": "rare", "level": 4, "classes": [cls], "spec": spec,
+    d = {"name": name, "slot": slot, "type": typ, "rarity": "rare", "level": 3, "classes": [cls], "spec": spec,
          "color": color, "desc": desc}
     d.update(kw)
     ITEMS[iid] = d
@@ -257,9 +257,11 @@ item("hunting_bow", "Yew Hunting Bow", "main_hand", "bow", "warrior", "hunter", 
      damage=18, scaling="tide", two_handed=True, stats={"tide": 6, "crit": 3, "max_hp": 30})
 spec("hunter", "warrior", "Hunter", "Jäger", "tide", "hunting_bow",
      "Strike first from range: aimed shots, a boarhound at your heel and the marksman's magic bolt.",
-     {"name": "First Strike", "desc": "+{0} Tide, you act first each round, and your opening turn deals +{1} damage.",
+     {"name": "First Strike", "desc": "+{0} Tide, you act first each round, and your opening turn deals +{1} damage. "
+              "A Hunter carries one more Shot per fight and looses a harder opening volley (+{4}).",
       "mods": [mod("stat_flat", 6, "tide", per_level=1), mod("initiative", 100),
-               mod("opening_damage_pct", 0.5, per_level=0.05, fmt="pct")]},
+               mod("opening_damage_pct", 0.5, per_level=0.05, fmt="pct"), mod("shots", 1),
+               mod("volley_pct", 0.25, fmt="pct")]},
      [skill("aimed_shot", "Aimed Shot", "Loose a heavy broadhead: +30% crit chance, and it ignores half the target's armour.",
             [dmg(weapon=2.3, stat="weapon", scale=1.1, crit_bonus=30, pierce=0.5)], "missiles", cost={"resource": 20}, cooldown=2),
       skill("saupacker", "Boarhound", "Loose the boarhound: it goes for the legs and bites each turn for 4 turns, and the "
@@ -333,11 +335,11 @@ item("donars_hammer", "Donar's Hammer", "main_hand", "warhammer", "paladin", "do
      damage=22, scaling="iron", two_handed=True, stats={"iron": 4, "crit": 2})
 spec("donar", "paladin", "Donar's Hammer", "Donars Hammer", "iron", "donars_hammer",
      "Holy thunder in both hands: build Holy Power, then bring the verdict down.",
-     {"name": "Stormcaller", "desc": "+{0} holy damage and Judgment deals +{1} damage.",
+     {"name": "Stormcaller", "desc": "+{0} holy damage and Thunder Verdict deals +{1} damage.",
       "mods": [mod("damage_kind_pct", 0.15, "holy", per_level=0.03, fmt="pct"),
-               mod("skill_damage_pct", 0.2, "judgment", per_level=0.04, fmt="pct")]},
-     [skill("thunder_verdict", "Thunder Verdict", "Spend 3 Holy Power: a thunderclap of holy power on the enemy.",
-            [dmg("holy", base=20, weapon=1.8, stat="iron", scale=1.2)], "hammer", cost={"charges": 3}),
+               mod("skill_damage_pct", 0.2, "thunder_verdict", per_level=0.04, fmt="pct")]},
+     [skill("thunder_verdict", "Thunder Verdict", "Donar's Verdict: at 3 Holy Power your Righteous Strike becomes this thunderclap, harder than a plain Verdict (the Judged mark counts double too).",
+            [dmg("holy", base=24, weapon=2.2, stat="iron", scale=1.5, mark_mult=2.0)], "hammer", cost={"charges": 3}),
       skill("wings_of_thunder", "Wings of Thunder", "Storm-wings of light: +30% damage for 3 turns and 2 Holy Power.",
             [status("wings_of_thunder", 3, target="self"), {"type": "charges", "amount": 2}], "halo", target="self",
             tags=["buff"], cost={"resource": 20}, cooldown=6, ai={"self_missing": "wings_of_thunder"}),

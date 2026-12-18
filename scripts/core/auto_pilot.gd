@@ -19,6 +19,9 @@ static func spend_talents(c: CharacterData) -> void:
 			s = 300 - 10 * int(n.get("tier", 0))
 			if INTERRUPTS.has(n["skill"]) or DEFENSIVES.has(n["skill"]) or "defensive" in skill.get("tags", []):
 				s += 50
+			if "heal" in skill.get("tags", []) and not c.known_skills().any(func(k: String) -> bool:
+					return "heal" in GameDB.get_db().get_skill(k).get("tags", [])):
+				s += 60   # the first heal matters most over a long run
 		else:
 			s = 100 + 10 * int(n.get("tier", 0)) - 5 * rank
 		return s
@@ -65,7 +68,7 @@ static func choose(engine: BattleEngine, actor: Fighter) -> String:
 	if actor.statuses.any(func(st): return GameDB.get_db().get_status(st["id"]).get("kind", "") == "dot") \
 			and hp < 0.5 and usable.call("divine_protection"):
 		return "divine_protection"
-	if hp < 0.6 and actor.charges >= 3 and usable.call("mending_light"):
+	if hp < 0.45 and actor.charges >= 3 and usable.call("mending_light"):   # else Verdict (0.36)
 		return "mending_light"
 	if hp < 0.35:
 		if actor.charges >= 2 and usable.call("mending_light"):
@@ -86,7 +89,7 @@ static func choose(engine: BattleEngine, actor: Fighter) -> String:
 	for sid in actor.action_ids():
 		if engine.proc_for(actor, sid).is_empty() or not usable.call(sid):
 			continue
-		if sid == "mending_light" and actor.hp_frac() > 0.75:
+		if sid == "mending_light" and actor.hp_frac() > 0.5:
 			continue
 		return sid
 

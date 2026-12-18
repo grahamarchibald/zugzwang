@@ -20,14 +20,12 @@ _Before gear, stat points and talents. Growth per level: HP 19.6, Iron 2, Salt 0
 - **Starting abilities:**
   - **Heavy Blow** (30 res) · A crushing swing for 160% weapon damage.  
   _physical dmg (1.6× weapon + 0.9× Iron)_
-  - **Charge** (no cost) · Opening move: rush the enemy for a hit, gain 20 Rage and a 30% chance to stun. First turn only.  
-  _physical dmg (0.8× weapon + 0.4× Iron); resource; Stunned 1t_
 - **Finisher (Momentum):** **Bladestorm** (no cost) · FINISHER. Become a whirlwind of steel: 3 rapid strikes.  
   _physical dmg (0.9× weapon + 0.55× Iron) ×3 hits_
 - **Proc:** Revenge from level 1, 100% on block
-- **Proc:** Sudden Death from level 6, 10% on hit
+- **Proc:** Sudden Death from level 5, 10% on hit
 
-### Talent tree (tiers open at 0, 3, 6 points)
+### Talent tree (tiers open at 0, 2, 4, 6 points)
 
 **Bulwark** (Bollwerk): Stand in the gap: block, brace and outlast whatever comes.
 
@@ -41,6 +39,7 @@ _Before gear, stat points and talents. Growth per level: HP 19.6, Iron 2, Salt 0
   - **Intimidating Shout** (15 res, cd 5) · Terrify the enemy: it deals 30% less damage for 2 turns.  
   _Intimidated 2t_
   - rank 2: Dread: cooldown 5 turns to 3.
+- T3 · **Unbroken Wall** (passive, 1 rank): +10% block, and every Defend heals 8% of your max HP.
 
 **Bloodletter** (Aderlasser): Open wounds and keep the Rage flowing; finish what bleeds.
 
@@ -55,9 +54,14 @@ _Before gear, stat points and talents. Growth per level: HP 19.6, Iron 2, Salt 0
   _physical dmg (2.5× weapon + 1.5× Iron)_
   - rank 2: Headsman: Execute deals +30% damage.
 - T2 · **Battle Trance** (passive, 1 rank): Heavy Blow costs 10 less Rage.
+- T3 · **Red Harvest** (passive, 1 rank): Heal for 8% of all damage you deal; crits deal +25% more.
 
 **Warlord** (Heerführer): Command the fight: shouts, interrupts and Momentum for Bladestorm.
 
+- T0 ◆ **Charge** (ability, 2 ranks): Opening move: rush the enemy for a hit, gain 20 Rage and a 30% chance to stun. First turn only.
+  - **Charge** (no cost) · Opening move: rush the enemy for a hit, gain 20 Rage and a 30% chance to stun. First turn only.  
+  _physical dmg (0.8× weapon + 0.4× Iron); resource; Stunned 1t_
+  - rank 2: Thundering Charge: stun chance 30% to 60%.
 - T0 ◆ **Pummel** (ability, 2 ranks): A quick pommel strike that interrupts a wind-up. The interrupted move is locked out for 2 extra turns.
   - **Pummel** (10 res, cd 4) · A quick pommel strike that interrupts a wind-up. The interrupted move is locked out for 2 extra turns.  
   _physical dmg (0.5× weapon + 0.3× Iron); interrupt_
@@ -67,6 +71,7 @@ _Before gear, stat points and talents. Growth per level: HP 19.6, Iron 2, Salt 0
   _Battle Shout 3t_
   - rank 2: Rallying Cry: cooldown 5 turns to 3.
 - T2 · **Unstoppable** (passive, 2 ranks): Momentum fills 20% faster per rank.
+- T3 · **Simmering Rage** (passive, 1 rank): Start every fight with 30 Rage.
 
 ### Spec: Shieldwall (Schildwall)
 
@@ -122,7 +127,7 @@ Blood for blood: every wound they give you, you take back. Wergeld heals, the ax
 
 Strike first from range: aimed shots, a boarhound at your heel and the marksman's magic bolt. Trait stat: **Tide**. Kit: hunting_bow. `hunter`
 
-- **Mastery: First Strike.** +6 Tide, you act first each round, and your opening turn deals +100 damage. _(grows each level)_
+- **Mastery: First Strike.** +6 Tide, you act first each round, and your opening turn deals +100 damage. A Hunter carries one more Shot per fight and looses a harder opening volley (+25%). _(grows each level)_
 - **Signature (level 5):** **Aimed Shot** (20 res, cd 2) · Loose a heavy broadhead: +30% crit chance, and it ignores half the target's armour.  
   _physical dmg (2.3× weapon + 1.1× Weapon), ignores 50% armour_
 - **Level 6, pick one:**
@@ -185,18 +190,16 @@ A holy knight who mixes heavy blows with healing light. Strikes build Holy Power
 
 _Before gear, stat points and talents. Growth per level: HP 15.2, Iron 1.8, Salt 1.4, Flame 0.5, Tide 0.8._
 
-- **Resource:** Mana (max 100, start 100; regen/turn 8, from Defend 30)
+- **Resource:** Mana (max 100, start 100; regen/turn 7, from Defend 30)
 - **Starting abilities:**
-  - **Righteous Strike** (10 res) · A blessed weapon strike. Grants 1 Holy Power.  
-  _physical dmg (1.4× weapon + 6 + 0.7× Iron); +1 charges_
-  - **Mending Light** (all charges) · Spend all Holy Power to heal yourself. Heals more per charge spent.  
-  _heal (5 + 0.55× Salt + per charge spent)_
+  - **Righteous Strike** (10 res) · Your core blow: a blessed weapon strike that grants 1 Holy Power. At 3 Holy Power it becomes Verdict.  
+  _physical dmg (1.25× weapon + 4 + 0.6× Iron); +1 charges_
 - **Finisher (Momentum):** **Divine Shield** (no cost) · FINISHER. Become immune to damage and debuffs until your next turn and gain 1 Holy Power.  
   _Divine Shield 1t; +1 charges_
 - **Proc:** Divine Purpose from level 1, 20% on hit (from Righteous Strike)
 - **Proc:** Grand Crusader from level 3, 100% on block/deflect
 
-### Talent tree (tiers open at 0, 3, 6 points)
+### Talent tree (tiers open at 0, 2, 4, 6 points)
 
 **Crusader** (Kreuzritter): Holy steel: hit harder, set the ground alight, crit.
 
@@ -207,13 +210,14 @@ _Before gear, stat points and talents. Growth per level: HP 15.2, Iron 1.8, Salt
   _holy dmg (6 + 0.4× Iron); Consecrated 3t_
   - rank 2: Hallowed Ground: Consecration deals +30% damage.
 - T2 · **Sanctified Light** (passive, 1 rank): +5% critical strike chance.
+- T3 · **Final Verdict** (passive, 1 rank): Verdict deals +15% damage, and on a Judged target the mark counts four times (+60%).
 
 **Justicar** (Richter): Judge and stop the enemy: marks, interrupts and stuns.
 
 - T0 ◆ **Judgment** (ability, 2 ranks): Hurl holy judgment at the enemy. Grants 1 Holy Power and marks the target: the next hit it takes deals +15% damage.
-  - **Judgment** (15 res, cd 2) · Hurl holy judgment at the enemy. Grants 1 Holy Power and marks the target: the next hit it takes deals +15% damage.  
+  - **Judgment** (20 res, cd 3) · Hurl holy judgment at the enemy. Grants 1 Holy Power and marks the target: the next hit it takes deals +15% damage.  
   _holy dmg (14 + 0.9× Iron); Judged 2t; +1 charges_
-  - rank 2: Swift Judgment: cooldown 2 turns to 1.
+  - rank 2: Swift Judgment: cooldown 3 turns to 2.
 - T0 ◆ **Rebuke** (ability, 2 ranks): A burst of holy force that interrupts a wind-up. The interrupted move is locked out for 2 extra turns.
   - **Rebuke** (10 res, cd 4) · A burst of holy force that interrupts a wind-up. The interrupted move is locked out for 2 extra turns.  
   _holy dmg (4 + 0.35× Iron); interrupt_
@@ -222,6 +226,7 @@ _Before gear, stat points and talents. Growth per level: HP 15.2, Iron 1.8, Salt
   - **Hammer of Justice** (20 res, cd 5) · Stun the enemy for 1 turn. Interrupts spells being wound up.  
   _holy dmg (5 + 0.3× Iron); Stunned 1t_
   - rank 2: Heavy Hammer: cooldown 5 turns to 4, and it costs 5 less Mana.
+- T3 · **Iron Law** (passive, 1 rank): Judgment, Rebuke and Hammer of Justice come back a turn sooner.
 
 **Lightbearer** (Lichtträger): Heal through anything: wards, quick light and deep mana.
 
@@ -229,6 +234,10 @@ _Before gear, stat points and talents. Growth per level: HP 15.2, Iron 1.8, Salt
   - **Divine Protection** (15 res, cd 6, free) · Take 40% less damage for 2 enemy turns and wash away damage-over-time effects. Does not use your turn.  
   _cleanse; Divine Protection 2t_
   - rank 2: Guardian's Grace: cooldown 6 turns to 4.
+- T0 ◆ **Mending Light** (ability, 2 ranks): Spend all Holy Power to heal yourself. Heals more per charge spent.
+  - **Mending Light** (all charges) · Spend all Holy Power to heal yourself. Heals more per charge spent.  
+  _heal (5 + 0.55× Salt + per charge spent)_
+  - rank 2: Deep Mending: Mending Light heals +20%.
 - T0 · **Devotion** (passive, 3 ranks): +5% max HP per rank.
 - T1 ◆ **Flash of Light** (ability, 2 ranks): A quick heal paid for with Mana.
   - **Flash of Light** (30 res, cd 2) · A quick heal paid for with Mana.  
@@ -236,14 +245,15 @@ _Before gear, stat points and talents. Growth per level: HP 15.2, Iron 1.8, Salt
   - rank 2: Bright Flash: Flash of Light heals +25%.
 - T1 · **Healing Light** (passive, 2 ranks): Mending Light and Flash of Light heal +15% per rank.
 - T2 · **Wisdom** (passive, 2 ranks): +2 Mana each turn per rank.
+- T3 · **Dawn Ward** (passive, 1 rank): Heals are 20% stronger, and half of any overhealing becomes a shield.
 
 ### Spec: Donar's Hammer (Donars Hammer)
 
 Holy thunder in both hands: build Holy Power, then bring the verdict down. Trait stat: **Iron**. Kit: donars_hammer. `donar`
 
-- **Mastery: Stormcaller.** +15% holy damage and Judgment deals +20% damage. _(grows each level)_
-- **Signature (level 5):** **Thunder Verdict** (3 charges) · Spend 3 Holy Power: a thunderclap of holy power on the enemy.  
-  _holy dmg (1.8× weapon + 20 + 1.2× Iron)_
+- **Mastery: Stormcaller.** +15% holy damage and Thunder Verdict deals +20% damage. _(grows each level)_
+- **Signature (level 5):** **Thunder Verdict** (3 charges) · Donar's Verdict: at 3 Holy Power your Righteous Strike becomes this thunderclap, harder than a plain Verdict (the Judged mark counts double too).  
+  _holy dmg (2.2× weapon + 24 + 1.5× Iron)_
 - **Level 6, pick one:**
   1. **Storm Strike**: Learn Storm Strike: two quick hammer blows and 1 Holy Power.
      - **Storm Strike** (15 res, cd 2) · Two quick hammer blows (70% weapon damage each). Grants 1 Holy Power.  
@@ -327,25 +337,23 @@ A scholar of fire, frost and arcane power. Devastating spells and crowd control,
 
 | | HP | Iron | Salt | Flame | Tide |
 |---|---|---|---|---|---|
-| Level 1 | 82 | 3 | 8 | 13 | 7 |
-| Level 5 | 127 | 4.2 | 12 | 22.6 | 10.2 |
-| Level 10 | 183 | 5.7 | 17 | 34.6 | 14.2 |
+| Level 1 | 92 | 3 | 8 | 13 | 7 |
+| Level 5 | 142 | 4.2 | 12 | 22.6 | 10.2 |
+| Level 10 | 204 | 5.7 | 17 | 34.6 | 14.2 |
 
-_Before gear, stat points and talents. Growth per level: HP 11.2, Iron 0.3, Salt 1, Flame 2.4, Tide 0.8._
+_Before gear, stat points and talents. Growth per level: HP 12.4, Iron 0.3, Salt 1, Flame 2.4, Tide 0.8._
 
 - **Resource:** Mana (max 150, start 150; regen/turn 7, from Defend 45)
 - **Starting abilities:**
   - **Frostbolt** (15 res) · A shard of ice that Chills the target (-3 Tide per stack). At 3 stacks the target is Frozen and loses a turn.  
-  _magic dmg (8 + 0.65× Flame); Chilled 3t_
-  - **Fireball** (20 res) · Hurl a ball of fire. 25% chance to set the target Burning for 3 turns.  
-  _magic dmg (14 + 0.9× Flame); Burning 3t_
+  _magic dmg (11 + 0.8× Flame); Chilled 3t_
 - **Finisher (Momentum):** **Arcane Surge** (no cost) · FINISHER. Your next 2 spells cost no Mana and deal 50% more damage.  
   _Arcane Surge 4t_
 - **Proc:** Brain Freeze from level 1, 25% on hit (from Frostbolt)
-- **Proc:** Heating Up from level 4, 15% on hit (from Fireball)
-- **Proc:** Clearcasting from level 8, 12% on hit
+- **Proc:** Heating Up from level 3, 15% on hit (from Fireball)
+- **Proc:** Clearcasting from level 7, 12% on hit
 
-### Talent tree (tiers open at 0, 3, 6 points)
+### Talent tree (tiers open at 0, 2, 4, 6 points)
 
 **Frost** (Frost): Slow, freeze and shrug off blows behind ice.
 
@@ -360,15 +368,21 @@ _Before gear, stat points and talents. Growth per level: HP 11.2, Iron 0.3, Salt
   _cleanse; Ice Block 1t_
   - rank 2: Glacial Ward: cooldown 7 turns to 5.
 - T2 · **Cold Snap** (passive, 1 rank): Frost Barrier and Ice Block cooldowns -1 turn.
+- T3 · **Deep Winter** (passive, 1 rank): Every third Frostbolt freezes the target for a turn.
 
 **Fire** (Feuer): Burn and blast: crits, flames and fast kills.
 
+- T0 ◆ **Fireball** (ability, 2 ranks): Hurl a ball of fire. 25% chance to set the target Burning for 3 turns.
+  - **Fireball** (20 res) · Hurl a ball of fire. 25% chance to set the target Burning for 3 turns.  
+  _magic dmg (14 + 0.9× Flame); Burning 3t_
+  - rank 2: Pyroblast: Fireball deals +20% damage.
 - T0 ◆ **Fire Blast** (ability, 2 ranks): An instant blast of flame. Always critical against Burning targets.
   - **Fire Blast** (20 res, cd 3) · An instant blast of flame. Always critical against Burning targets.  
   _magic dmg (10 + 0.9× Flame)_
   - rank 2: Searing Blast: Fire Blast deals +30% damage.
 - T1 · **Ignite** (passive, 2 ranks): Fireball's Burn chance +20% per rank.
 - T2 · **Critical Mass** (passive, 1 rank): +6% critical strike chance.
+- T3 · **Firestorm** (passive, 1 rank): +5% crit, and critical hits set the target Burning.
 
 **Arcane** (Arkan): Master the Mana: counterspells, Evocation and missiles.
 
@@ -386,6 +400,7 @@ _Before gear, stat points and talents. Growth per level: HP 11.2, Iron 0.3, Salt
   - **Arcane Missiles** (30 res, cd 2) · Launch 3 arcane missiles at the enemy.  
   _magic dmg (5 + 0.45× Flame) ×3 hits_
   - rank 2: Arcane Barrage: Arcane Missiles deal +25% damage.
+- T3 · **Ley Well** (passive, 1 rank): +4 Mana each turn and +15% magic damage.
 
 ### Spec: Root-witch (Moosweib)
 

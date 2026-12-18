@@ -44,7 +44,7 @@ def wp(en, de, g, en_pl, de_pl, cefr="A1", at=0, **kw):
 # Names in combat: (English, German, gender, CEFR, quests done when it starts, gloss).
 COMBAT_NAMES = [
     # Everyone
-    ("Strike", "Schlag", "m", "A1", 1, "strike, blow"), ("Defend", "Abwehr", "f", "A2", 2, "defend, guard"),
+    ("Strike", "Schlag", "m", "A1", 1, "strike, blow"), ("Shot", "Schuss", "m", "A2", 1, "shot"), ("Defend", "Abwehr", "f", "A2", 2, "defend, guard"),
     ("Health Potion", "Heiltrank", "m", "A2", 1, "health potion"), ("Bash", "Hieb", "m", "A2", 1, "bash, blow"),
     ("Catch Your Breath", "Durchatmen", "n", "A2", 2, "catching your breath"),
     # Warrior
@@ -56,7 +56,7 @@ COMBAT_NAMES = [
     # Paladin
     ("Righteous Strike", "Gerechter Schlag", "m", "A2", 5, "righteous strike"), ("Mending Light", "Heilendes Licht", "n", "A2", 5, "mending light"),
     ("Rebuke", "Zurechtweisung", "f", "B1", 5, "rebuke"), ("Divine Protection", "Göttlicher Schutz", "m", "A2", 5, "divine protection"),
-    ("Judgment", "Urteil", "n", "A2", 5, "judgment"), ("Hammer of Justice", "Hammer der Gerechtigkeit", "m", "B1", 6, "hammer of justice"),
+    ("Judgment", "Urteil", "n", "A2", 5, "judgment"), ("Verdict", "Richtspruch", "m", "B1", 6, "verdict"), ("Hammer of Justice", "Hammer der Gerechtigkeit", "m", "B1", 6, "hammer of justice"),
     ("Consecration", "Weihe", "f", "B1", 7, "consecration"), ("Flash of Light", "Lichtblitz", "m", "A2", 9, "flash of light"),
     ("Divine Shield", "Göttlicher Schild", "m", "A2", 7, "divine shield"),
     # Mage
@@ -834,7 +834,7 @@ def tidy_ipa(ipa):
 # Where espeak-ng gets it wrong (mostly compounds, loanwords and long o in Kloster): dictionary pronunciations.
 IPA_FIX = {
     # Combat names
-    "Durchatmen": "ˈdʊʁçˌʔaːtmən", "Ansturm": "ˈanˌʃtʊʁm", "Klingensturm": "ˈklɪŋənˌʃtʊʁm", "Urteil": "ˈʊʁtaɪl",
+    "Durchatmen": "ˈdʊʁçˌʔaːtmən", "Ansturm": "ˈanˌʃtʊʁm", "Klingensturm": "ˈklɪŋənˌʃtʊʁm", "Urteil": "ˈʊʁtaɪl", "Richtspruch": "ˈʁɪçtˌʃpʁʊx",
     "Donnerurteil": "ˈdɔnɐˌʔʊʁtaɪl", "Sturmschlag": "ˈʃtʊʁmˌʃlaːk", "Bindende Wurzeln": "ˈbɪndəndə ˈvʊʁtsəln",
     "Turm": "tʊʁm", "Steinwurf": "ˈʃtaɪnˌvʊʁf", "Einsturz": "ˈaɪnˌʃtʊʁts", "verwurzelt": "fɛʁˈvʊʁtsəlt",
     "Steingolem": "ˈʃtaɪnˌɡoːləm", "Gegenzauber": "ˈɡeːɡənˌtsaʊbɐ", "Drohschrei": "ˈdʁoːˌʃʁaɪ",

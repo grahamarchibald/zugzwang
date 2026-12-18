@@ -247,7 +247,7 @@
   },
   "righteous_strike": {
     "name": "Righteous Strike",
-    "desc": "A blessed weapon strike. Grants 1 Holy Power.",
+    "desc": "Your core blow: a blessed weapon strike that grants 1 Holy Power. At 3 Holy Power it becomes Verdict.",
     "target": "enemy",
     "tags": [
       "attack"
@@ -260,16 +260,23 @@
       {
         "type": "damage",
         "kind": "physical",
-        "base": 6,
-        "weapon": 1.4,
+        "base": 4,
+        "weapon": 1.25,
         "stat": "iron",
-        "scale": 0.7
+        "scale": 0.6
       },
       {
         "type": "charges",
         "amount": 1
       }
-    ]
+    ],
+    "becomes": {
+      "skill": "verdict",
+      "at_charges": 3,
+      "prefer": [
+        "thunder_verdict"
+      ]
+    }
   },
   "mending_light": {
     "name": "Mending Light",
@@ -301,9 +308,9 @@
       "attack"
     ],
     "cost": {
-      "resource": 15
+      "resource": 20
     },
-    "cooldown": 2,
+    "cooldown": 3,
     "effects": [
       {
         "type": "damage",
@@ -465,9 +472,9 @@
       {
         "type": "damage",
         "kind": "magic",
-        "base": 8,
+        "base": 11,
         "stat": "flame",
-        "scale": 0.65
+        "scale": 0.8
       },
       {
         "type": "apply_status",
@@ -1423,6 +1430,29 @@
         "type": "apply_status",
         "status": "dazzled",
         "duration": 2
+      }
+    ]
+  },
+  "verdict": {
+    "name": "Verdict",
+    "desc": "Spend 3 Holy Power on one great holy blow. On a Judged target the mark counts double (+30%).",
+    "target": "enemy",
+    "tags": [
+      "attack"
+    ],
+    "cost": {
+      "charges": 3
+    },
+    "cooldown": 0,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "holy",
+        "base": 20,
+        "weapon": 2.0,
+        "stat": "iron",
+        "scale": 1.4,
+        "mark_mult": 2.0
       }
     ]
   }

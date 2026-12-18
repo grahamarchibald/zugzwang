@@ -120,15 +120,15 @@
    },
    "png": "res://assets/art/painted/lib/cape_cloak.png",
    "rect": [
-    -68.17,
-    -35.24,
-    116.33,
-    244.83
+    -42.0,
+    -26.0,
+    82.0,
+    232.0
    ],
    "sheet": "cloak",
    "slots": {
     "accent": "body",
-    "main": "trim"
+    "main": "cape"
    }
   },
   "fore_cloak": {

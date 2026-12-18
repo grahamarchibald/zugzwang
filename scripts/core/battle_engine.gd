@@ -64,6 +64,8 @@ func start() -> Array:
 		names.append(f.display_name)
 	_emit({"type": "battle_start", "text": "The battle begins: %s." % " vs ".join(names)})
 	for f in fighters:
+		if f.mod("start_resource") > 0.0:   # Simmering Rage (keystone)
+			f.resource = minf(f.resource_max, f.resource + f.mod("start_resource"))
 		_plan_intent(f)
 	return _flush()
 
@@ -107,6 +109,7 @@ func act(skill_id: String, target_id: String = "") -> Array:
 	var actor := awaiting
 	if actor == null or over:
 		return _flush()
+	skill_id = actor.resolve_skill(skill_id)   # Righteous Strike at 3 Holy Power is Verdict
 	var check := can_use(actor, skill_id)
 	if not check["ok"]:
 		push_warning("%s cannot use %s: %s" % [actor.display_name, skill_id, check["reason"]])
@@ -161,6 +164,7 @@ func proc_for(actor: Fighter, skill_id: String) -> Dictionary:
 
 ## Returns { ok: bool, reason: String } describing whether `actor` may use `skill_id` right now.
 func can_use(actor: Fighter, skill_id: String) -> Dictionary:
+	skill_id = actor.resolve_skill(skill_id)
 	var skill := db.get_skill(skill_id)
 	if skill.is_empty():
 		return _no("Unknown skill")
@@ -237,6 +241,7 @@ func first_opponent(f: Fighter) -> Fighter:
 
 ## Expected (average, non-crit, unblocked) damage of a skill: used by the AI and the AutoPilot.
 func estimate_damage(actor: Fighter, target: Fighter, skill_id: String) -> float:
+	skill_id = actor.resolve_skill(skill_id)
 	var skill := db.get_skill(skill_id)
 	if target == null or skill.is_empty():
 		return 0.0
@@ -479,6 +484,13 @@ func _execute(actor: Fighter, skill: Dictionary, target: Fighter, ctx: Dictionar
 				push_warning("Unknown effect type: %s" % eff.get("type", ""))
 	if "ranged" in skill.get("tags", []):
 		actor.used_once["volley"] = true
+	# Deep Winter (keystone): every n-th use of a skill freezes the target.
+	var every := int(actor.mod("freeze_every", skill.get("id", "")))
+	if every > 0 and target != actor and target.is_alive():
+		var n := int(actor.used_once.get("count_" + String(skill.get("id", "")), 0)) + 1
+		actor.used_once["count_" + String(skill.get("id", ""))] = n
+		if n % every == 0:
+			add_status(target, "frozen", 1, 0.0, actor)
 	# Salt 15 (Brine-cured): Defend also heals.
 	if skill.get("id", "") == "defend" and actor.mod("defend_heal") > 0.0 and actor.is_alive():
 		_heal(actor, actor, int(round(actor.max_hp * actor.mod("defend_heal"))), {"source_name": "Brine-cured"})
@@ -578,7 +590,8 @@ func _effect_damage(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictiona
 		if not tgt.is_alive() or over:
 			return
 		var amount := _raw_damage(src, eff, skill, ctx, tgt) * rng.randf_range(0.9, 1.1)
-		var info := {"source_name": skill.get("name", ""), "ranged": ranged}
+		var info := {"source_name": skill.get("name", ""), "ranged": ranged,
+			"mark_mult": float(eff.get("mark_mult", 1.0)) + src.mod("mark_mult", skill.get("id", ""))}
 		# Evasion (the Hunter's blade path): a nimble target may dodge a direct hit outright.
 		var evade := tgt.status_sum("evasion", "pct") * 100.0 + tgt.mod("evade")
 		if not eff.get("unblockable", false) and evade > 0.0 and rng.randf() * 100.0 < minf(evade, CHANCE_CAP):
@@ -653,7 +666,7 @@ func _apply_damage(src: Fighter, tgt: Fighter, amount: int, kind: String, info: 
 	var amt := float(amount)
 	if not is_dot:
 		for s in tgt.statuses_of_kind("vulnerable"):
-			amt *= 1.0 + float(db.get_status(s["id"]).get("pct", 0.0))
+			amt *= 1.0 + float(db.get_status(s["id"]).get("pct", 0.0)) * float(info.get("mark_mult", 1.0))
 			tgt.remove_status(s["id"])
 			info["exposed"] = true
 	for s in tgt.statuses_of_kind("damage_taken_mod"):

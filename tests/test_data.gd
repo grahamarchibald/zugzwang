@@ -90,7 +90,7 @@ func test_every_class_can_interrupt_and_defend() -> void:
 	for cid in db.classes.keys():
 		if not db.classes[cid].get("choosable", true):
 			continue
-		check_eq(db.classes[cid]["skills"].size(), 2, "class %s starts with two abilities" % cid)
+		check_eq(db.classes[cid]["skills"].size(), 1, "class %s starts with one core ability" % cid)
 		check(db.classes[cid].get("finisher", "") != "", "class %s has a finisher" % cid)
 		var has_interrupt := false
 		var has_defensive := false

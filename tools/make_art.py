@@ -551,31 +551,42 @@ PARTS["humanoid/fore_homespun"] = [("sp", "M -7 0 C -7 16 -7 30 -8 46 L 8 46 C 7
 PARTS["humanoid/hand_homespun"] = [("sp", HAND, SKIN, "v"), ("l", "M -4 7 L 8 7 M -4 11 L 7 12", SKIN, 0.9)]
 
 # ---------------------------------------------------------------- the adventurer's cloak (homespun underneath)
-CLOAK = TRIM.mix("#000000", 0.25)
-CLOAK_DARK = TRIM.mix("#000000", 0.5)
+# Its own recolour slot (0.36): the back slot's cloak colour ("cape_color"), not the class trim.
+CLOAK = slot("cape", "#5e3b2c")
+CLOAK_DARK = CLOAK.mix("#000000", 0.35)
+CLOAK_LIGHT = CLOAK.mix("#ffffff", 0.18)
 for _j in ["torso", "tabard", "thigh", "shin", "boot", "upper", "fore", "hand"]:
     PARTS["humanoid/%s_cloak" % _j] = PARTS["humanoid/%s_homespun" % _j]
-CLOAK_PATH = ("M 8 -6 C -6 40 -30 110 -50 196 C -40 206 -16 210 6 208 C 16 206 24 202 30 198 C 30 140 28 60 26 2 "
-              "C 22 -8 12 -10 8 -6 Z")
+# Drapes close to the back (0.36: it used to flare 50 units out like a sail): shoulder line at the top, a gentle
+# flare to mid-shin, the front edge hidden behind the body.
+CLOAK_PATH = ("M 2 -4 C -12 28 -18 100 -36 186 C -24 196 0 198 18 194 C 24 192 28 190 30 186 C 30 130 28 60 26 2 "
+              "C 22 -8 10 -8 2 -4 Z")
 PARTS["humanoid/cape_cloak"] = [
     ("s", CLOAK_PATH, CLOAK_DARK, "v"),
-    ("l", "M 6 26 C -6 80 -20 140 -34 200", CLOAK_DARK, 1.4),
-    ("l", "M 18 30 C 16 90 14 150 12 204", CLOAK_DARK, 1.2),
-    ("s", "M -30 120 L -12 122 L -14 144 L -32 142 Z", CLOAK, "h"),
-    ("st", "M -30 125 L -12 127", ROPE, 1.1),
-    ("s", "M -8 150 L 8 151 L 7 170 L -9 169 Z", CLOAK, "h"),
-    ("s", "M 2 -2 C -6 -14 -4 -30 8 -34 C 18 -36 26 -26 24 -12 C 22 -2 14 4 2 -2 Z", CLOAK, "v"),
+    ("l", "M 4 26 C -6 80 -14 130 -24 190", CLOAK_DARK, 1.4),
+    ("l", "M 14 30 C 12 90 10 150 8 194", CLOAK_DARK, 1.2),
+    ("s", "M -16 120 L -2 122 L -4 142 L -18 140 Z", CLOAK_LIGHT, "h"),
+    ("st", "M -16 125 L -2 127", ROPE, 1.1),
+    ("s", "M 4 -2 C 0 -10 2 -20 10 -22 C 18 -23 24 -16 23 -8 C 22 -1 14 3 4 -2 Z", CLOAK, "v"),
 ]
 PARTS["humanoid/cape_cloak_t2"] = [
     ("s", CLOAK_PATH, CLOAK_DARK, "v"),
-    ("l", "M 6 26 C -6 80 -20 140 -34 200", CLOAK_DARK, 1.4),
-    ("l", "M 18 30 C 16 90 14 150 12 204", CLOAK_DARK, 1.2),
-    ("l", "M -50 196 C -40 206 -16 210 6 208 C 16 206 24 202 30 198", GOLD, 3.2),
-    ("lc", "M -48 194 C -38 203 -16 207 6 205 C 16 203 24 199 29 195", TRIM, 0.9),
+    ("l", "M 4 26 C -6 80 -14 130 -24 190", CLOAK_DARK, 1.4),
+    ("l", "M 14 30 C 12 90 10 150 8 194", CLOAK_DARK, 1.2),
+    ("l", "M -36 186 C -24 196 0 198 18 194 C 24 192 28 190 30 186", GOLD, 3.2),
+    ("lc", "M -34 184 C -23 193 0 195 18 191 C 23 189 27 188 29 184", TRIM, 0.9),
     ("pat", CLOAK_PATH, "cross", GOLD, 22, 2.6),
-    ("s", "M 2 -2 C -6 -14 -4 -30 8 -34 C 18 -36 26 -26 24 -12 C 22 -2 14 4 2 -2 Z", CLOAK, "v"),
-    ("st", "M 4 -4 C -3 -14 -2 -28 8 -31 C 17 -33 23 -25 21 -12", GOLD, 1.1),
+    ("s", "M 4 -2 C 0 -10 2 -20 10 -22 C 18 -23 24 -16 23 -8 C 22 -1 14 3 4 -2 Z", CLOAK, "v"),
+    ("st", "M 6 -4 C 3 -11 4 -18 10 -20 C 17 -21 21 -15 21 -8", GOLD, 1.1),
 ]
+# The collar in front of the throat with its brooch: shows the cloak is pinned on, not hanging in the air.
+PARTS["humanoid/collar_cloak"] = [
+    ("s", "M -13 -4 C -8 -9 4 -9 12 -4 C 13 0 12 4 10 6 C 2 2 -6 2 -12 4 C -14 2 -14 -1 -13 -4 Z", CLOAK, "v"),
+    ("l", "M -11 2 C -4 -1 4 -1 10 3", CLOAK_DARK, 1.0),
+    ("e", 9, 2, 3.6, 3.6, ROPE, "metal"),
+]
+PARTS["humanoid/collar_cloak_t2"] = PARTS["humanoid/collar_cloak"][:2] + [("e", 9, 2, 4.2, 4.2, GOLD, "metal"),
+                                                                          ("e", 9, 2, 1.7, 1.7, TRIM)]
 PARTS["humanoid/pauldron_cloak"] = [
     ("s", "M -17 0 C -18 -10 -8 -16 4 -16 C 16 -16 22 -10 21 0 C 19 8 10 11 0 10 C -9 9 -16 6 -17 0 Z", CLOAK, "v"),
     ("l", "M -12 4 C -4 8 8 8 18 2", CLOAK_DARK, 1.2),
@@ -1219,6 +1230,7 @@ HUMANOID_JOINTS = [
     ("torso", "pelvis", [0, 0], 3, 10, False),
     ("cape", "torso", [-14, -100], 0, 0, False),
     ("tabard", "torso", [0, 2], 0, 16, False),
+    ("collar", "torso", [4, -99], 0, 17, False),
     ("head", "torso", [2, -104], -3, 20, False),
     ("hair", "head", [0, 0], 0, 21, False),
     ("hair_back", "head", [0, 0], 0, 9, False),

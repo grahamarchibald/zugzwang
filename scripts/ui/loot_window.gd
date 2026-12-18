@@ -142,6 +142,6 @@ class ItemSwatch:
 		draw_rect(r.grow(-3), Color(col, 0.35))
 		draw_rect(r, col, false, 2.0)
 		var f := UiKit.font("title")
-		var glyph: String = {"main_hand": "⚔", "off_hand": "⛨", "armor": "♜", "trinket": "✦"}.get(item.get("slot", ""), "?")
+		var glyph: String = {"main_hand": "⚔", "off_hand": "⛨", "ranged": "➶", "head": "♜", "shoulder": "♜", "chest": "♜", "back": "♜", "trinket": "✦"}.get(item.get("slot", ""), "?")
 		var sz := f.get_string_size(glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
 		draw_string(f, r.get_center() + Vector2(-sz.x / 2.0, 7), glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("#f0e0c0"))

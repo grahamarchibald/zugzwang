@@ -56,7 +56,7 @@ func _build() -> void:
 		b.pressed.connect(func(): if editable: learned.emit(node["id"]))
 		var rank := c.talent_rank(node["id"])
 		var max_rank := int(node.get("max_rank", 1))
-		var open: bool = c.talent_points_spent() >= c.tier_requirement(int(node.get("tier", 0)))
+		var open: bool = c.talent_open(node["id"])
 		var icon := SkillIcon.new(String(node.get("skill", "")), int(NODE) - 6)
 		if String(node.get("skill", "")) == "":
 			icon.glyph_override = glyph_for(node)

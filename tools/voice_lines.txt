@@ -244,6 +244,7 @@ Reinigung
 Reißen
 Rekrut
 Rest
+Richtspruch
 Rohling
 Rote Laterne
 Rote Laternen
@@ -586,6 +587,7 @@ der Pfennig
 der Plan
 der Rekrut
 der Rest
+der Richtspruch
 der Rohling
 der Sack
 der Salbei

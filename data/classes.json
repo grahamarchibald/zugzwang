@@ -32,10 +32,6 @@
       {
         "id": "heavy_blow",
         "level": 1
-      },
-      {
-        "id": "charge",
-        "level": 1
       }
     ],
     "procs": [
@@ -48,7 +44,7 @@
       },
       {
         "id": "sudden_death",
-        "level": 6,
+        "level": 5,
         "on": "hit",
         "tags": [
           "attack"
@@ -63,7 +59,7 @@
     "finisher": "bladestorm",
     "starting_gear": {
       "main_hand": "worn_longsword",
-      "armor": "homespun_clothes",
+      "chest": "homespun_clothes",
       "ranged": "shepherds_sling"
     },
     "stat_priority": [
@@ -95,7 +91,7 @@
       "name": "Mana",
       "max": 100,
       "start": 100,
-      "regen": 8,
+      "regen": 7,
       "defend_gain": 30
     },
     "charges": {
@@ -105,10 +101,6 @@
     "skills": [
       {
         "id": "righteous_strike",
-        "level": 1
-      },
-      {
-        "id": "mending_light",
         "level": 1
       }
     ],
@@ -138,7 +130,7 @@
     "starting_gear": {
       "main_hand": "knotted_club",
       "off_hand": "wooden_shield",
-      "armor": "homespun_clothes",
+      "chest": "homespun_clothes",
       "ranged": "shepherds_sling"
     },
     "stat_priority": [
@@ -152,14 +144,14 @@
     "description": "A scholar of fire, frost and arcane power. Devastating spells and crowd control, but fragile: manage your Mana and never let the enemy get comfortable.",
     "color": "#5a7fd6",
     "base": {
-      "hp": 82,
+      "hp": 92,
       "iron": 3,
       "tide": 7,
       "flame": 13,
       "salt": 8
     },
     "growth": {
-      "hp": 11.2,
+      "hp": 12.4,
       "iron": 0.3,
       "tide": 0.8,
       "flame": 2.4,
@@ -177,10 +169,6 @@
       {
         "id": "frostbolt",
         "level": 1
-      },
-      {
-        "id": "fireball",
-        "level": 1
       }
     ],
     "procs": [
@@ -196,7 +184,7 @@
       },
       {
         "id": "heating_up",
-        "level": 4,
+        "level": 3,
         "on": "hit",
         "from": [
           "fireball"
@@ -207,7 +195,7 @@
       },
       {
         "id": "clearcasting",
-        "level": 8,
+        "level": 7,
         "on": "hit",
         "tags": [
           "spell"
@@ -222,7 +210,7 @@
     "finisher": "arcane_surge",
     "starting_gear": {
       "main_hand": "apprentice_staff",
-      "armor": "homespun_clothes",
+      "chest": "homespun_clothes",
       "ranged": "hazel_wand"
     },
     "stat_priority": [
@@ -274,7 +262,7 @@
     "finisher": "",
     "starting_gear": {
       "main_hand": "knotted_club",
-      "armor": "homespun_clothes",
+      "chest": "homespun_clothes",
       "ranged": "shepherds_sling"
     },
     "stat_priority": [

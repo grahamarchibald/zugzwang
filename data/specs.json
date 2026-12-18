@@ -629,7 +629,7 @@
    "desc": "Holy thunder in both hands: build Holy Power, then bring the verdict down.",
    "mastery": {
     "name": "Stormcaller",
-    "desc": "+{0} holy damage and Judgment deals +{1} damage.",
+    "desc": "+{0} holy damage and Thunder Verdict deals +{1} damage.",
     "mods": [
      {
       "type": "damage_kind_pct",
@@ -641,7 +641,7 @@
      {
       "type": "skill_damage_pct",
       "value": 0.2,
-      "skill": "judgment",
+      "skill": "thunder_verdict",
       "per_level": 0.04,
       "fmt": "pct"
      }
@@ -1905,7 +1905,7 @@
   },
   "thunder_verdict": {
    "name": "Thunder Verdict",
-   "desc": "Spend 3 Holy Power: a thunderclap of holy power on the enemy.",
+   "desc": "Donar's Verdict: at 3 Holy Power your Righteous Strike becomes this thunderclap, harder than a plain Verdict (the Judged mark counts double too).",
    "target": "enemy",
    "tags": [
     "attack"
@@ -1918,10 +1918,11 @@
     {
      "type": "damage",
      "kind": "holy",
-     "base": 20,
-     "weapon": 1.8,
+     "base": 24,
+     "weapon": 2.2,
      "stat": "iron",
-     "scale": 1.2
+     "scale": 1.5,
+     "mark_mult": 2.0
     }
    ],
    "icon": "hammer"
@@ -3056,7 +3057,7 @@
    "slot": "off_hand",
    "type": "shield",
    "rarity": "rare",
-   "level": 4,
+   "level": 3,
    "classes": [
     "warrior"
    ],
@@ -3075,7 +3076,7 @@
    "slot": "main_hand",
    "type": "axe",
    "rarity": "rare",
-   "level": 4,
+   "level": 3,
    "classes": [
     "warrior"
    ],
@@ -3096,7 +3097,7 @@
    "slot": "main_hand",
    "type": "bow",
    "rarity": "rare",
-   "level": 4,
+   "level": 3,
    "classes": [
     "warrior"
    ],
@@ -3117,7 +3118,7 @@
    "slot": "main_hand",
    "type": "hirschfanger",
    "rarity": "rare",
-   "level": 4,
+   "level": 3,
    "classes": [
     "warrior"
    ],
@@ -3137,7 +3138,7 @@
    "slot": "main_hand",
    "type": "warhammer",
    "rarity": "rare",
-   "level": 4,
+   "level": 3,
    "classes": [
     "paladin"
    ],
@@ -3157,7 +3158,7 @@
    "slot": "trinket",
    "type": "trinket",
    "rarity": "rare",
-   "level": 4,
+   "level": 3,
    "classes": [
     "paladin"
    ],
@@ -3175,7 +3176,7 @@
    "slot": "off_hand",
    "type": "censer",
    "rarity": "rare",
-   "level": 4,
+   "level": 3,
    "classes": [
     "paladin"
    ],
@@ -3193,7 +3194,7 @@
    "slot": "off_hand",
    "type": "root",
    "rarity": "rare",
-   "level": 4,
+   "level": 3,
    "classes": [
     "mage"
    ],
@@ -3211,7 +3212,7 @@
    "slot": "off_hand",
    "type": "brazier",
    "rarity": "rare",
-   "level": 4,
+   "level": 3,
    "classes": [
     "mage"
    ],
@@ -3228,7 +3229,7 @@
    "slot": "off_hand",
    "type": "snowglass",
    "rarity": "rare",
-   "level": 4,
+   "level": 3,
    "classes": [
     "mage"
    ],

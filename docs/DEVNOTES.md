@@ -492,3 +492,30 @@ Six changes from playtesting.
   The title screen's Sound button is now Settings too.
 
   ![Comparison in the bag](devnotes/35_compare.jpg)
+
+## 0.36 · Slower, deeper progression; head, shoulders, back
+- **One talent point at class choice.** Levels before the Abbey no longer bank points: you get 1 point on choosing a
+  class (level 4), then 1 per level, so 7 by level 10 against some 30 on offer. Every point is a decision.
+- **One core ability per class.** Warrior starts with Heavy Blow, Paladin with Righteous Strike, Mage with Frostbolt.
+  Charge, Mending Light and Fireball (and everything else) now come from tier I talents, each with a second rank.
+- **Paladin: no more Urteil / Gerechter Schlag spam.** Righteous Strike builds Holy Power; at 3 it *becomes*
+  **Verdict** (Richtspruch) on the same button, glowing: one big holy blow, and a Judged target's mark counts double.
+  Judgment costs more and waits 3 turns; Paladin mana regen is lower. Donar's Hammer turns Righteous Strike into its
+  own, harder Thunder Verdict instead.
+- **Tiers follow the column.** A tier II talent needs a tier I talent in the same column (and so on), for every class.
+  Tiers open at 2 / 4 points spent; the tree labels say what is missing.
+- **Keystones (tier IV, level 10, pick one).** Warrior: Unbroken, Red Harvest, Simmering Rage. Paladin: Final
+  Verdict, Iron Law, Dawn Ward. Mage: Deep Winter (every 3rd Frostbolt freezes), Firestorm, Ley Well. Rows at 15 and 20
+  will come with later chapters.
+- **New gear slots: Head, Shoulders, Chest, Back.** "Armor" is now Chest; cloaks have their own Back slot. Shoulders
+  first drop around level 7 (Copper King, Dire Bear, Cinder Magus), helms at 8 (the Draugr, one per class); none
+  are sold in shops. The doll and battle figures wear them.
+- **Cloaks no longer float.** Drawn cloaks hang from a collar at the shoulders and drape close to the back; painted
+  cloaks are cut tighter and take the item's colour.
+- **Slower pace.** Levels need 40% more XP; story foes, items and the Kupferberg (now level 6) moved down a level
+  from level 4 on, to match; drops are thinner (20% per fight, 60% from bosses).
+- **Equipment tab** fits all eight slots; **old saves** keep their gear (armor → Chest, cloak → Back) and get their
+  talent points back to spend under the new rules.
+- Balance: the sim's autopilot now values a first heal; Mage HP up slightly; the Draugr a little softer.
+
+  ![Talents with column gating](devnotes/36_talents.jpg)

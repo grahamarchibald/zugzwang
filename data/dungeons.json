@@ -1,8 +1,8 @@
 {
   "kupferberg": {
     "name": "The Deep Kupferberg",
-    "level": 7,
-    "min_level": 6,
+    "level": 6,
+    "min_level": 5,
     "map": "mine_vein",
     "scene": "mine_vein",
     "intro": "Below the Deep Vein the old miners' ladder goes down into the dark. Four galleries lie between you and the Copper King's throne. Health and mana carry from fight to fight; you may climb out after any of them, but the delve then starts again.",

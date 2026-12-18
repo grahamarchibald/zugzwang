@@ -255,8 +255,21 @@ func _humanoid_part(joint: String) -> String:
 	match joint:
 		"pelvis":
 			return ""
-		"torso", "tabard", "pauldron", "cape":
+		"torso", "tabard":
 			return _tiered("humanoid/%s_%s" % [joint, armor], tier)
+		"pauldron":   # a hero shows what the shoulder slot holds (0.36); others keep the armour's own
+			if appearance.has("pauldron"):
+				var pa := String(appearance["pauldron"])
+				return "" if pa == "none" else _tiered("humanoid/pauldron_" + pa, int(appearance.get("pauldron_tier", 0)))
+			return _tiered("humanoid/pauldron_" + armor, tier)
+		"cape":   # likewise the back slot: a cloak pinned at the collar
+			if appearance.has("cape"):
+				var ca := String(appearance["cape"])
+				return "" if ca == "none" else _tiered("humanoid/cape_" + ca, int(appearance.get("cape_tier", 0)))
+			return _tiered("humanoid/cape_" + armor, tier)
+		"collar":   # the drawn cloak's clasp; the painted cloak has its own knot at the throat
+			var cl := String(appearance.get("cape", "cloak" if armor == "cloak" else "none"))
+			return "" if cl == "none" or use_library else _tiered("humanoid/collar_" + cl, int(appearance.get("cape_tier", tier)))
 		"head":
 			return "humanoid/head_f" if appearance.get("build", "m") == "f" else "humanoid/head"
 		"hair":
@@ -267,7 +280,7 @@ func _humanoid_part(joint: String) -> String:
 			var beard := String(appearance.get("beard", "none"))
 			return "" if beard == "none" else "humanoid/beard_" + beard
 		"headgear":
-			return _tiered("humanoid/gear_" + helm, tier)
+			return _tiered("humanoid/gear_" + helm, int(appearance.get("helm_tier", tier)))
 		"back_thigh", "front_thigh":
 			return _tiered("humanoid/thigh_" + armor, tier)
 		"back_shin", "front_shin":
@@ -392,7 +405,8 @@ func _slot_colors() -> Dictionary:
 	if rig_id != "humanoid":
 		return {"body": body_color}
 	var out := {}
-	for pair: Array in [["skin", "skin"], ["hair", "hair"], ["body", "body"], ["trim", "trim"], ["main", "main_color"], ["off", "off_color"]]:
+	for pair: Array in [["skin", "skin"], ["hair", "hair"], ["body", "body"], ["trim", "trim"], ["main", "main_color"], ["off", "off_color"],
+			["cape", "cape_color"]]:
 		var v: Variant = appearance.get(pair[1])
 		if v is Color:
 			out[pair[0]] = v
@@ -490,7 +504,7 @@ static func _png_texture(png: String) -> Texture2D:
 
 
 ## Default slot colours for painted tone layers when the look names none (the drawn parts' defaults).
-const PAINT_DEFAULTS := {"body": "#cdbf9e", "trim": "#7e2420", "hair": "#4a2d1b", "skin": "#cc946e"}
+const PAINT_DEFAULTS := {"body": "#cdbf9e", "trim": "#7e2420", "hair": "#4a2d1b", "skin": "#cc946e", "cape": "#5e3b2c"}
 const PAINT_SLOTS := {"main": "body", "accent": "trim", "hair": "hair", "skin": "skin"}
 
 

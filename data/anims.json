@@ -407,6 +407,7 @@
     "intimidating_shout": {"anim": "buff", "fx": "fear"},
     "bladestorm": {"anim": "whirl", "fx": "steel"},
     "righteous_strike": {"anim": "@attack", "fx": "holy_strike"},
+    "verdict": {"anim": "@attack", "fx": "judgment"},
     "mending_light": {"anim": "heal", "fx": "holy_heal"},
     "judgment": {"anim": "cast_push", "fx": "judgment"},
     "hammer_of_justice": {"anim": "throw", "fx": "hammer"},

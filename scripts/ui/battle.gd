@@ -719,9 +719,12 @@ func _update_buttons() -> void:
 	var db := GameDB.get_db()
 	var enemy_casting := _caster() != null
 	for b in _buttons:
-		var sid: String = b.get_meta("skill_id")
+		var base_id: String = b.get_meta("skill_id")
+		# Righteous Strike at 3 Holy Power shows (and is) Verdict: same button, new name and icon, glowing.
+		var sid := player.resolve_skill(base_id)
 		var skill := db.get_skill(sid)
 		var check := engine.can_use(player, sid)
+		var turned := sid != base_id
 		var sub := ""
 		var cd := player.cooldown_left(sid)
 		if cd > 0:
@@ -744,6 +747,9 @@ func _update_buttons() -> void:
 		b.disabled = not usable
 		b.tooltip_text = skill.get("desc", "") + ("" if check["ok"] else "\n(%s)" % check["reason"])
 		var icon: SkillIcon = b.get_meta("icon")
+		if icon.skill_id != sid:
+			icon.skill_id = sid
+			(b.get_meta("name_label") as Label).text = _de(skill.get("name", sid))
 		icon.cooldown = cd
 		icon.dim = not check["ok"]
 		(b.get_meta("sub_label") as Label).text = sub
@@ -753,7 +759,7 @@ func _update_buttons() -> void:
 			name_l.add_theme_color_override("font_color", UiKit.GOLD)
 		var glow: ProcGlow = b.get_meta("glow")
 		var interrupts: bool = skill.get("effects", []).any(func(e): return e.get("type", "") == "interrupt")
-		if check["ok"] and not engine.proc_for(player, sid).is_empty():
+		if check["ok"] and (turned or not engine.proc_for(player, sid).is_empty()):
 			glow.mode = "proc"
 		elif check["ok"] and enemy_casting and interrupts:
 			glow.mode = "interrupt"
@@ -761,7 +767,8 @@ func _update_buttons() -> void:
 			glow.mode = ""
 
 
-func _show_skill_info(sid: String) -> void:
+func _show_skill_info(base_id: String) -> void:
+	var sid := player.resolve_skill(base_id)
 	var skill := GameDB.get_db().get_skill(sid)
 	var check := engine.can_use(player, sid)
 	var shown := _de(skill.get("name", sid))

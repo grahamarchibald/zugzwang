@@ -3,7 +3,8 @@
   "name": "Warrior Talents",
   "tier_requirements": [
    0,
-   3,
+   2,
+   4,
    6
   ],
   "themes": [
@@ -121,6 +122,34 @@
         "type": "skill_damage_pct",
         "value": 0.4,
         "skill": "rend"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "w_charge",
+    "name": "Charge",
+    "kind": "ability",
+    "skill": "charge",
+    "theme": "warlord",
+    "tier": 0,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Opening move: rush the enemy for a hit, gain 20 Rage and a 30% chance to stun. First turn only.",
+    "why": "Free, first turn only: a hit, 20 Rage and a chance to stun. The opener that lets Heavy Blow land on turn two.",
+    "ranks": [
+     {
+      "text": "Learn Charge.",
+      "mods": []
+     },
+     {
+      "text": "Thundering Charge: stun chance 30% to 60%.",
+      "mods": [
+       {
+        "type": "skill_status_chance",
+        "value": 0.3,
+        "skill": "charge"
        }
       ]
      }
@@ -403,6 +432,86 @@
       ]
      }
     ]
+   },
+   {
+    "id": "wk_unbroken",
+    "name": "Unbroken Wall",
+    "kind": "passive",
+    "keystone": true,
+    "min_level": 10,
+    "theme": "bulwark",
+    "tier": 3,
+    "max_rank": 1,
+    "requires": [],
+    "desc": "+10% block, and every Defend heals 8% of your max HP.",
+    "why": "Blocking becomes your offence: you outlast anything, and Defend is never a wasted turn.",
+    "ranks": [
+     {
+      "text": "+10% block, and every Defend heals 8% of your max HP.",
+      "mods": [
+       {
+        "type": "block",
+        "value": 10
+       },
+       {
+        "type": "defend_heal",
+        "value": 0.08
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "wk_red_harvest",
+    "name": "Red Harvest",
+    "kind": "passive",
+    "keystone": true,
+    "min_level": 10,
+    "theme": "bloodletter",
+    "tier": 3,
+    "max_rank": 1,
+    "requires": [],
+    "desc": "Heal for 8% of all damage you deal; crits deal +25% more.",
+    "why": "Every hit is a heal: fight on through what would make others Defend.",
+    "ranks": [
+     {
+      "text": "Heal for 8% of all damage you deal; crits deal +25% more.",
+      "mods": [
+       {
+        "type": "lifesteal",
+        "value": 0.08
+       },
+       {
+        "type": "crit_damage",
+        "value": 0.25
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "wk_simmering",
+    "name": "Simmering Rage",
+    "kind": "passive",
+    "keystone": true,
+    "min_level": 10,
+    "theme": "warlord",
+    "tier": 3,
+    "max_rank": 1,
+    "requires": [],
+    "desc": "Start every fight with 30 Rage.",
+    "why": "Heavy Blow on turn one, and Pummel ready for the first wind-up.",
+    "ranks": [
+     {
+      "text": "Start every fight with 30 Rage.",
+      "mods": [
+       {
+        "type": "start_resource",
+        "value": 30
+       }
+      ]
+     }
+    ]
    }
   ]
  },
@@ -410,7 +519,8 @@
   "name": "Paladin Talents",
   "tier_requirements": [
    0,
-   3,
+   2,
+   4,
    6
   ],
   "themes": [
@@ -494,7 +604,7 @@
       "mods": []
      },
      {
-      "text": "Swift Judgment: cooldown 2 turns to 1.",
+      "text": "Swift Judgment: cooldown 3 turns to 2.",
       "mods": [
        {
         "type": "skill_cooldown",
@@ -556,6 +666,34 @@
         "type": "skill_cooldown",
         "value": -2,
         "skill": "divine_protection"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "p_mending_light",
+    "name": "Mending Light",
+    "kind": "ability",
+    "skill": "mending_light",
+    "theme": "lightbearer",
+    "tier": 0,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Spend all Holy Power to heal yourself. Heals more per charge spent.",
+    "why": "Spends your Holy Power on a heal instead of a Verdict: the Paladin's real choice. Take it if you fight long or alone.",
+    "ranks": [
+     {
+      "text": "Learn Mending Light.",
+      "mods": []
+     },
+     {
+      "text": "Deep Mending: Mending Light heals +20%.",
+      "mods": [
+       {
+        "type": "skill_heal_pct",
+        "value": 0.2,
+        "skill": "mending_light"
        }
       ]
      }
@@ -823,6 +961,99 @@
       ]
      }
     ]
+   },
+   {
+    "id": "pk_final_verdict",
+    "name": "Final Verdict",
+    "kind": "passive",
+    "keystone": true,
+    "min_level": 10,
+    "theme": "crusader",
+    "tier": 3,
+    "max_rank": 1,
+    "requires": [],
+    "desc": "Verdict deals +15% damage, and on a Judged target the mark counts four times (+60%).",
+    "why": "Judgment, build to 3, then Verdict into the mark: the Crusader's whole fight in one rhythm.",
+    "ranks": [
+     {
+      "text": "Verdict deals +15% damage, and on a Judged target the mark counts four times (+60%).",
+      "mods": [
+       {
+        "type": "skill_damage_pct",
+        "value": 0.15,
+        "skill": "verdict"
+       },
+       {
+        "type": "mark_mult",
+        "value": 2.0,
+        "skill": "verdict"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "pk_iron_law",
+    "name": "Iron Law",
+    "kind": "passive",
+    "keystone": true,
+    "min_level": 10,
+    "theme": "justicar",
+    "tier": 3,
+    "max_rank": 1,
+    "requires": [],
+    "desc": "Judgment, Rebuke and Hammer of Justice come back a turn sooner.",
+    "why": "Stop every wind-up and keep the enemy Judged almost all the time.",
+    "ranks": [
+     {
+      "text": "Judgment, Rebuke and Hammer of Justice come back a turn sooner.",
+      "mods": [
+       {
+        "type": "skill_cooldown",
+        "value": -1,
+        "skill": "judgment"
+       },
+       {
+        "type": "skill_cooldown",
+        "value": -1,
+        "skill": "rebuke"
+       },
+       {
+        "type": "skill_cooldown",
+        "value": -1,
+        "skill": "hammer_of_justice"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "pk_dawn_ward",
+    "name": "Dawn Ward",
+    "kind": "passive",
+    "keystone": true,
+    "min_level": 10,
+    "theme": "lightbearer",
+    "tier": 3,
+    "max_rank": 1,
+    "requires": [],
+    "desc": "Heals are 20% stronger, and half of any overhealing becomes a shield.",
+    "why": "Heal early without wasting it: the extra becomes armour for the next hit.",
+    "ranks": [
+     {
+      "text": "Heals are 20% stronger, and half of any overhealing becomes a shield.",
+      "mods": [
+       {
+        "type": "heal_done_pct",
+        "value": 0.2
+       },
+       {
+        "type": "overheal_shield",
+        "value": 0.5
+       }
+      ]
+     }
+    ]
    }
   ]
  },
@@ -830,7 +1061,8 @@
   "name": "Mage Talents",
   "tier_requirements": [
    0,
-   3,
+   2,
+   4,
    6
   ],
   "themes": [
@@ -920,6 +1152,34 @@
         "type": "stat_pct",
         "value": 0.06,
         "stat": "max_hp"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "m_fireball",
+    "name": "Fireball",
+    "kind": "ability",
+    "skill": "fireball",
+    "theme": "fire",
+    "tier": 0,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Hurl a ball of fire. 25% chance to set the target Burning for 3 turns.",
+    "why": "Big fire damage that sets the target Burning. Slower to pay for than Frostbolt: open with it, then keep Frostbolt going.",
+    "ranks": [
+     {
+      "text": "Learn Fireball.",
+      "mods": []
+     },
+     {
+      "text": "Pyroblast: Fireball deals +20% damage.",
+      "mods": [
+       {
+        "type": "skill_damage_pct",
+        "value": 0.2,
+        "skill": "fireball"
        }
       ]
      }
@@ -1252,6 +1512,88 @@
         "type": "skill_damage_pct",
         "value": 0.25,
         "skill": "arcane_missiles"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "mk_deep_winter",
+    "name": "Deep Winter",
+    "kind": "passive",
+    "keystone": true,
+    "min_level": 10,
+    "theme": "frost",
+    "tier": 3,
+    "max_rank": 1,
+    "requires": [],
+    "desc": "Every third Frostbolt freezes the target for a turn.",
+    "why": "Count your bolts: the third one buys a free turn for Fireball or a heal.",
+    "ranks": [
+     {
+      "text": "Every third Frostbolt freezes the target for a turn.",
+      "mods": [
+       {
+        "type": "freeze_every",
+        "value": 3,
+        "skill": "frostbolt"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "mk_firestorm",
+    "name": "Firestorm",
+    "kind": "passive",
+    "keystone": true,
+    "min_level": 10,
+    "theme": "fire",
+    "tier": 3,
+    "max_rank": 1,
+    "requires": [],
+    "desc": "+5% crit, and critical hits set the target Burning.",
+    "why": "Fire feeds itself: crits light the target, Fire Blast cashes it in.",
+    "ranks": [
+     {
+      "text": "+5% crit, and critical hits set the target Burning.",
+      "mods": [
+       {
+        "type": "crit",
+        "value": 5
+       },
+       {
+        "type": "burn_on_crit",
+        "value": 0.2
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "mk_ley_well",
+    "name": "Ley Well",
+    "kind": "passive",
+    "keystone": true,
+    "min_level": 10,
+    "theme": "arcane",
+    "tier": 3,
+    "max_rank": 1,
+    "requires": [],
+    "desc": "+4 Mana each turn and +15% magic damage.",
+    "why": "Never run dry: Arcane Missiles every time it is ready.",
+    "ranks": [
+     {
+      "text": "+4 Mana each turn and +15% magic damage.",
+      "mods": [
+       {
+        "type": "resource_regen",
+        "value": 4
+       },
+       {
+        "type": "damage_kind_pct",
+        "value": 0.15,
+        "kind": "magic"
        }
       ]
      }

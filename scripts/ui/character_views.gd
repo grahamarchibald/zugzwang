@@ -122,7 +122,7 @@ static func talents(c: CharacterData, on_learn: Callable = Callable(), on_reset:
 	var box := UiKit.vbox(10)
 	var head := UiKit.hbox(12)
 	head.add_child(UiKit.label(tree.get("name", "Talents"), 22, UiKit.ACCENT))
-	head.add_child(UiKit.label("Points: %d unspent / %d total (1 per level from level 2)" % [c.talent_points_unspent(), c.talent_points_total()], 15,
+	head.add_child(UiKit.label("Points: %d unspent / %d total (1 on choosing a class, then 1 per level from 5)" % [c.talent_points_unspent(), c.talent_points_total()], 15,
 		UiKit.GOOD if c.talent_points_unspent() > 0 else UiKit.MUTED))
 	head.add_child(UiKit.spacer())
 	if editable and on_reset.is_valid():
@@ -137,8 +137,9 @@ static func talents(c: CharacterData, on_learn: Callable = Callable(), on_reset:
 		return box
 	var who := c.identity()
 	box.add_child(UiKit.wrap_label(("Your path so far: %s.  " % who if who != "" else "") +
-		"Each point teaches an ability or makes one stronger. You cannot have everything: about 9 points by level 10 against "
-		+ "some 25 on offer, so choose the fighter you want to be. Tier II opens after 3 points, tier III after 6.", 14, UiKit.TEXT))
+		"Each point teaches an ability or makes one stronger. You cannot have everything: 7 points by level 10 against "
+		+ "some 30 on offer, so choose the fighter you want to be. A column's next tier opens once you hold a talent in the "
+		+ "tier above it (and 2 / 4 points in the tree); tier IV is the keystones, one only, at level 10.", 14, UiKit.TEXT))
 	var cols := UiKit.hbox(10)
 	box.add_child(cols)
 	var pts := c.theme_points()
@@ -166,8 +167,16 @@ static func talents(c: CharacterData, on_learn: Callable = Callable(), on_reset:
 			if nodes.is_empty():
 				continue
 			var req := c.tier_requirement(tier)
-			var open := c.talent_points_spent() >= req
-			col.add_child(UiKit.label("Tier %s%s" % [["I", "II", "III", "IV"][mini(tier, 3)], "" if open else "  (after %d points)" % req], 14,
+			var open := c.talent_open(String(nodes[0]["id"]))
+			var why := ""
+			if not open:
+				if c.talent_points_spent() < req:
+					why = "  (after %d points)" % req
+				elif tier > 0 and c.column_points(String(theme["id"]), tier - 1) <= 0:
+					why = "  (needs a tier %s %s talent)" % [["I", "II", "III"][tier - 1], theme["name"]]
+				else:
+					why = "  (level %d)" % CharacterData.KEYSTONE_LEVEL
+			col.add_child(UiKit.label("Tier %s%s%s" % [["I", "II", "III", "IV"][mini(tier, 3)], " · Keystone" if tier == 3 else "", why], 14,
 				UiKit.TEXT if open else UiKit.MUTED))
 			for node in nodes:
 				col.add_child(_talent_card(c, node, on_learn))

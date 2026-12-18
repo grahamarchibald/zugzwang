@@ -8,8 +8,10 @@ const STAT_POINTS_PER_LEVEL := 3
 ## Specialisations are chosen around this level; masteries grow from here (see tools/build_specs.py).
 const SPEC_LEVEL := 5
 const CORE_STATS := ["iron", "salt", "flame", "tide"]
-const SLOTS := ["main_hand", "off_hand", "ranged", "armor", "trinket"]
-const SLOT_NAMES := {"main_hand": "Main Hand", "off_hand": "Off Hand", "ranged": "Ranged", "armor": "Armor", "trinket": "Trinket"}
+## 0.36: armour split into head, shoulders, chest and back (cloaks). Head and shoulders come late (levels 6-8, from bosses).
+const SLOTS := ["main_hand", "off_hand", "ranged", "head", "shoulder", "chest", "back", "trinket"]
+const SLOT_NAMES := {"main_hand": "Main Hand", "off_hand": "Off Hand", "ranged": "Ranged", "head": "Head", "shoulder": "Shoulders",
+	"chest": "Chest", "back": "Back", "trinket": "Trinket"}
 ## Shots per fight with a ranged weapon (Tide 15, the Hunter and some epics add more).
 const BASE_SHOTS := 3
 const UNIVERSAL_SKILLS := ["strike", "defend", "use_potion"]
@@ -28,7 +30,7 @@ var spec_id: String = ""
 var spec_picks: Dictionary = {}
 ## The spec's path, for a spec that has them (the Hunter: "bow" or "blade"); "" is the default path.
 var spec_path: String = ""
-var equipped: Dictionary = {"main_hand": "", "off_hand": "", "ranged": "", "armor": "", "trinket": ""}
+var equipped: Dictionary = {"main_hand": "", "off_hand": "", "ranged": "", "head": "", "shoulder": "", "chest": "", "back": "", "trinket": ""}
 ## Unequipped items and consumables: item_id -> count.
 var inventory: Dictionary = {}
 ## Rolled items (Loot): instance id "<base>#<hex>" -> {"base", "bonus": {stat: amount}, "suffix"}.
@@ -98,8 +100,12 @@ func class_def() -> Dictionary:
 
 # --------------------------------------------------------------------------- XP and levels
 
+## XP to go from `lvl` to the next. 0.36 slowed the pace by 40% (and moved every content level from 4 up one down to
+## match), so Chapter 1 ends around level 8-9 and each level, talent point and gear step counts for more.
+const XP_PACE := 1.4
+
 static func xp_for_level(lvl: int) -> int:
-	return 60 * lvl + 20 * lvl * lvl
+	return int(round((60 * lvl + 20 * lvl * lvl) * XP_PACE))
 
 
 func xp_to_next() -> int:
@@ -188,8 +194,13 @@ func talent_tree() -> Dictionary:
 	return db().get_talent_tree(class_id)
 
 
+## Talent points (0.36): none while a Wanderer; one the moment a class is chosen (level 4 or earlier), then one per level
+## from level 5, so level 10 has 7. Each point is a decision, not a backlog.
+const TALENT_FREE_LEVELS := 3
+const KEYSTONE_LEVEL := 10
+
 func talent_points_total() -> int:
-	return level - 1
+	return maxi(1, level - TALENT_FREE_LEVELS)
 
 
 func talent_points_spent() -> int:
@@ -229,13 +240,47 @@ func can_learn_talent(node_id: String) -> Dictionary:
 		return {"ok": false, "reason": "Max rank"}
 	if talent_points_unspent() <= 0:
 		return {"ok": false, "reason": "No talent points"}
-	var need := tier_requirement(int(node.get("tier", 0)))
+	var tier := int(node.get("tier", 0))
+	var need := tier_requirement(tier)
 	if talent_points_spent() < need:
 		return {"ok": false, "reason": "Spend %d points in the tree first" % need}
+	if tier > 0 and column_points(String(node.get("theme", "")), tier - 1) <= 0:
+		return {"ok": false, "reason": "Needs a %s talent from the row above" % theme_name(String(node.get("theme", "")))}
+	if int(node.get("min_level", 0)) > level:
+		return {"ok": false, "reason": "Requires level %d" % int(node["min_level"])}
+	if node.get("keystone", false):
+		for n: Dictionary in talent_tree().get("nodes", []):
+			if n.get("keystone", false) and n["id"] != node_id and talent_rank(n["id"]) > 0:
+				return {"ok": false, "reason": "Only one keystone: you chose %s" % n.get("name", n["id"])}
 	for req in node.get("requires", []):
 		if talent_rank(req) <= 0:
 			return {"ok": false, "reason": "Requires %s" % talent_node(req).get("name", req)}
 	return {"ok": true, "reason": ""}
+
+
+## Points spent in one theme's nodes at one tier (a column's row).
+func column_points(theme_id: String, tier: int) -> int:
+	var n := 0
+	for node: Dictionary in talent_tree().get("nodes", []):
+		if node.get("theme", "") == theme_id and int(node.get("tier", 0)) == tier:
+			n += talent_rank(node["id"])
+	return n
+
+
+func theme_name(theme_id: String) -> String:
+	for t: Dictionary in talent_tree().get("themes", []):
+		if t["id"] == theme_id:
+			return String(t["name"])
+	return theme_id.capitalize()
+
+
+## Whether a node's row is open to this hero (tree points spent, the row above in its column, level) — its rank and
+## free points aside. The tree view draws closed nodes as locked.
+func talent_open(node_id: String) -> bool:
+	var node := talent_node(node_id)
+	var tier := int(node.get("tier", 0))
+	return talent_points_spent() >= tier_requirement(tier) and int(node.get("min_level", 0)) <= level \
+		and (tier == 0 or column_points(String(node.get("theme", "")), tier - 1) > 0)
 
 
 func learn_talent(node_id: String) -> bool:
@@ -718,19 +763,23 @@ func doll_appearance() -> Dictionary:
 		"beard": appearance.get("beard", "none"),
 		"armor": "homespun", "body": "#cdbf9e", "trim": "#d0c080",
 		"helm": "none", "main": "none", "main_color": "#c0c0c0", "off": "none", "off_color": "#7a5530"}
-	var armor := db().get_item(equipped.get("armor", ""))
+	var armor := db().get_item(equipped.get("chest", ""))
 	if not armor.is_empty():
 		look["armor"] = armor.get("type", "cloth")
-		if look["armor"] == "cloak":
-			look["trim"] = armor.get("color", look["trim"])   # the cloak takes the trim slot; homespun shows beneath
-		else:
-			look["body"] = armor.get("color", look["body"])
+		look["body"] = armor.get("color", look["body"])
 		look["tier"] = ArtFigure.gear_tier(armor)
-		look["helm"] = {"plate": "helm", "cloth": "hat" if class_id == "mage" else "none", "leather": "hood"}.get(look["armor"], "none")
-		if class_id == "paladin" and look["armor"] == "plate":
-			look["helm"] = "crown_helm"
-		if class_id == WANDERER:
-			look["helm"] = "none"   # a borrowed jacket, no hood
+	# Head, shoulders and back show only what is worn there (0.36): a helm or a pauldron is a step up you can see.
+	var head := db().get_item(equipped.get("head", ""))
+	look["helm"] = String(head.get("type", "none")) if not head.is_empty() else "none"
+	look["helm_tier"] = ArtFigure.gear_tier(head) if not head.is_empty() else 0
+	var shoulder := db().get_item(equipped.get("shoulder", ""))
+	look["pauldron"] = String(shoulder.get("type", "plate")) if not shoulder.is_empty() else "none"
+	look["pauldron_tier"] = ArtFigure.gear_tier(shoulder) if not shoulder.is_empty() else 0
+	var back := db().get_item(equipped.get("back", ""))
+	look["cape"] = "cloak" if not back.is_empty() else "none"
+	look["cape_tier"] = ArtFigure.gear_tier(back) if not back.is_empty() else 0
+	if not back.is_empty():
+		look["cape_color"] = back.get("color", "#5a6b4a")
 	var main := db().get_item(equipped.get("main_hand", ""))
 	if not main.is_empty():
 		look["main"] = main.get("type", "sword")
@@ -1154,7 +1203,7 @@ func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: Ran
 
 func to_dict() -> Dictionary:
 	return {
-		"version": 12,
+		"version": 13,
 		"name": char_name, "class_id": class_id, "spec_id": spec_id, "spec_path": spec_path, "spec_picks": spec_picks.duplicate(), "level": level, "xp": xp, "credits": credits,
 		"stat_alloc": stat_alloc.duplicate(), "talents": talents.duplicate(),
 		"equipped": equipped.duplicate(), "inventory": inventory.duplicate(), "victories": victories.duplicate(),
@@ -1206,8 +1255,17 @@ static func from_dict(d: Dictionary) -> CharacterData:
 			"haggled": {}}
 		for k in st.get("haggled", {}):
 			c.shop_state["haggled"][String(k)] = String(st["haggled"][k])
+	var eq: Dictionary = (d.get("equipped", {}) as Dictionary).duplicate()
+	if eq.has("armor"):   # before 0.36 there was one armour slot: it is the chest now (a cloak goes on the back)
+		var old := String(eq["armor"])
+		if String(c.db().get_item(old).get("slot", "")) == "back":
+			eq["back"] = old
+			eq["chest"] = "homespun_clothes"
+		else:
+			eq["chest"] = old
+		eq.erase("armor")
 	for slot in SLOTS:
-		c.equipped[slot] = d.get("equipped", {}).get(slot, "")
+		c.equipped[slot] = eq.get(slot, "")
 		if not c.db().items.has(c.equipped[slot]):
 			c.equipped[slot] = ""   # a rolled item whose base no longer exists
 	for k in d.get("inventory", {}).keys():
@@ -1263,6 +1321,10 @@ static func from_dict(d: Dictionary) -> CharacterData:
 		c.difficulty = Difficulty.DEFAULT
 	c.fallen = (d.get("fallen", {}) as Dictionary).duplicate()
 	c.duel = (d.get("duel", {}) as Dictionary).duplicate(true)
+	if int(d.get("version", 1)) < 13:
+		# 0.36: one talent point on choosing a class, then one per level, and new trees (core ability + talents):
+		# every point comes back to spend again.
+		c.talents.clear()
 	if int(d.get("version", 1)) < 10:
 		# Before 0.25 talents were passives and abilities came with levels: the new trees teach abilities, so every
 		# point comes back to spend again (and spec rows that changed lose a pick that no longer exists).

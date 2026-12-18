@@ -119,7 +119,7 @@
     "slot": "main_hand",
     "type": "mace",
     "rarity": "rare",
-    "level": 4,
+    "level": 3,
     "classes": [
       "paladin",
       "warrior"
@@ -137,7 +137,7 @@
     "slot": "main_hand",
     "type": "staff",
     "rarity": "rare",
-    "level": 6,
+    "level": 5,
     "classes": [
       "mage"
     ],
@@ -155,7 +155,7 @@
     "slot": "main_hand",
     "type": "sword",
     "rarity": "rare",
-    "level": 7,
+    "level": 6,
     "classes": [
       "warrior",
       "paladin"
@@ -174,7 +174,7 @@
     "slot": "main_hand",
     "type": "sword",
     "rarity": "epic",
-    "level": 9,
+    "level": 8,
     "classes": [
       "warrior"
     ],
@@ -198,7 +198,7 @@
     "slot": "main_hand",
     "type": "mace",
     "rarity": "epic",
-    "level": 9,
+    "level": 8,
     "classes": [
       "paladin"
     ],
@@ -226,7 +226,7 @@
     "slot": "main_hand",
     "type": "staff",
     "rarity": "epic",
-    "level": 9,
+    "level": 8,
     "classes": [
       "mage"
     ],
@@ -287,7 +287,7 @@
     "slot": "off_hand",
     "type": "shield",
     "rarity": "rare",
-    "level": 4,
+    "level": 3,
     "classes": [
       "warrior",
       "paladin"
@@ -305,7 +305,7 @@
     "slot": "off_hand",
     "type": "tome",
     "rarity": "rare",
-    "level": 5,
+    "level": 4,
     "classes": [
       "mage"
     ],
@@ -319,7 +319,7 @@
   },
   "homespun_clothes": {
     "name": "Homespun Shirt and Britches",
-    "slot": "armor",
+    "slot": "chest",
     "type": "homespun",
     "rarity": "common",
     "level": 1,
@@ -337,7 +337,7 @@
   },
   "watch_gambeson": {
     "name": "Watchman's Gambeson",
-    "slot": "armor",
+    "slot": "chest",
     "type": "leather",
     "rarity": "common",
     "level": 1,
@@ -357,7 +357,7 @@
   },
   "adventurers_cloak": {
     "name": "Adventurer's Cloak",
-    "slot": "armor",
+    "slot": "back",
     "type": "cloak",
     "rarity": "uncommon",
     "level": 1,
@@ -366,19 +366,19 @@
       "paladin",
       "mage"
     ],
-    "armor": 18,
-    "ward": 14,
+    "armor": 8,
+    "ward": 6,
     "stats": {
       "salt": 1,
       "tide": 1
     },
     "pockets": 1,
     "color": "#5a6b4a",
-    "desc": "A long travelling cloak lined with pockets. Room for one more potion in every fight."
+    "desc": "A long travelling cloak lined with pockets, pinned at the throat. Room for one more potion in every fight."
   },
   "squires_plate": {
     "name": "Squire's Plate",
-    "slot": "armor",
+    "slot": "chest",
     "type": "plate",
     "rarity": "common",
     "level": 1,
@@ -394,7 +394,7 @@
   },
   "apprentice_robes": {
     "name": "Apprentice Robes",
-    "slot": "armor",
+    "slot": "chest",
     "type": "cloth",
     "rarity": "common",
     "level": 1,
@@ -409,7 +409,7 @@
   },
   "acolyte_robe": {
     "name": "Choir Initiate's Robe",
-    "slot": "armor",
+    "slot": "chest",
     "type": "cloth",
     "rarity": "rare",
     "level": 3,
@@ -426,10 +426,10 @@
   },
   "lurkerhide_vest": {
     "name": "Harvestman's Vest",
-    "slot": "armor",
+    "slot": "chest",
     "type": "leather",
     "rarity": "rare",
-    "level": 5,
+    "level": 4,
     "classes": [
       "warrior",
       "paladin",
@@ -446,10 +446,10 @@
   },
   "golemstone_plate": {
     "name": "Golemstone Plate",
-    "slot": "armor",
+    "slot": "chest",
     "type": "plate",
     "rarity": "rare",
-    "level": 6,
+    "level": 5,
     "classes": [
       "warrior",
       "paladin"
@@ -480,7 +480,7 @@
     "slot": "trinket",
     "type": "trinket",
     "rarity": "rare",
-    "level": 6,
+    "level": 5,
     "classes": [],
     "armor": 5,
     "stats": {
@@ -492,7 +492,7 @@
     "slot": "trinket",
     "type": "trinket",
     "rarity": "rare",
-    "level": 8,
+    "level": 7,
     "classes": [],
     "stats": {
       "iron": 3,
@@ -515,10 +515,10 @@
   },
   "jorys_cloak": {
     "name": "Jörg's Cloak",
-    "slot": "armor",
+    "slot": "chest",
     "type": "leather",
     "rarity": "rare",
-    "level": 4,
+    "level": 3,
     "classes": [
       "warrior",
       "paladin",
@@ -537,7 +537,7 @@
     "slot": "trinket",
     "type": "trinket",
     "rarity": "epic",
-    "level": 5,
+    "level": 4,
     "classes": [],
     "stats": {
       "tide": 3
@@ -561,7 +561,7 @@
     "slot": "off_hand",
     "type": "shield",
     "rarity": "epic",
-    "level": 7,
+    "level": 6,
     "classes": [
       "warrior",
       "paladin"
@@ -587,7 +587,7 @@
     "slot": "off_hand",
     "type": "tome",
     "rarity": "epic",
-    "level": 7,
+    "level": 6,
     "classes": [
       "mage"
     ],
@@ -612,10 +612,10 @@
   },
   "wreckers_coat": {
     "name": "Wrecker-King's Coat",
-    "slot": "armor",
+    "slot": "chest",
     "type": "leather",
     "rarity": "epic",
-    "level": 8,
+    "level": 7,
     "classes": [
       "warrior",
       "paladin",
@@ -642,7 +642,7 @@
     "slot": "trinket",
     "type": "trinket",
     "rarity": "rare",
-    "level": 5,
+    "level": 4,
     "classes": [],
     "stats": {
       "max_hp": 45,
@@ -657,7 +657,7 @@
     "slot": "trinket",
     "type": "trinket",
     "rarity": "rare",
-    "level": 7,
+    "level": 6,
     "classes": [],
     "stats": {
       "crit": 6,
@@ -672,7 +672,7 @@
     "slot": "trinket",
     "type": "trinket",
     "rarity": "rare",
-    "level": 8,
+    "level": 7,
     "classes": [],
     "stats": {
       "salt": 6,
@@ -687,7 +687,7 @@
     "slot": "off_hand",
     "type": "shield",
     "rarity": "rare",
-    "level": 8,
+    "level": 7,
     "classes": [
       "warrior",
       "paladin"
@@ -707,7 +707,7 @@
     "slot": "main_hand",
     "type": "staff",
     "rarity": "epic",
-    "level": 9,
+    "level": 8,
     "classes": [
       "mage"
     ],
@@ -731,20 +731,20 @@
   },
   "grossmeistermantel": {
     "name": "Grandmaster's Cloak",
-    "slot": "armor",
+    "slot": "back",
     "type": "cloak",
     "rarity": "epic",
-    "level": 9,
+    "level": 8,
     "classes": [
       "warrior",
       "paladin",
       "mage"
     ],
-    "armor": 30,
-    "ward": 26,
+    "armor": 14,
+    "ward": 12,
     "stats": {
-      "max_hp": 40,
-      "salt": 3,
+      "max_hp": 30,
+      "salt": 2,
       "tide": 2
     },
     "pockets": 1,
@@ -860,7 +860,7 @@
     "slot": "ranged",
     "type": "thrown",
     "rarity": "rare",
-    "level": 4,
+    "level": 3,
     "classes": [
       "warrior",
       "paladin"
@@ -879,7 +879,7 @@
     "slot": "ranged",
     "type": "wand",
     "rarity": "rare",
-    "level": 4,
+    "level": 3,
     "classes": [
       "mage"
     ],
@@ -897,7 +897,7 @@
     "slot": "ranged",
     "type": "bow",
     "rarity": "rare",
-    "level": 5,
+    "level": 4,
     "classes": [
       "mage"
     ],
@@ -924,7 +924,7 @@
     "slot": "ranged",
     "type": "crossbow",
     "rarity": "rare",
-    "level": 6,
+    "level": 5,
     "classes": [
       "warrior",
       "paladin"
@@ -944,7 +944,7 @@
     "slot": "ranged",
     "type": "sling",
     "rarity": "rare",
-    "level": 6,
+    "level": 5,
     "classes": [
       "wanderer",
       "warrior",
@@ -965,7 +965,7 @@
     "slot": "ranged",
     "type": "crossbow",
     "rarity": "epic",
-    "level": 9,
+    "level": 8,
     "classes": [
       "warrior",
       "paladin"
@@ -992,7 +992,7 @@
     "slot": "ranged",
     "type": "bow",
     "rarity": "epic",
-    "level": 9,
+    "level": 8,
     "classes": [
       "warrior"
     ],
@@ -1028,7 +1028,7 @@
     "slot": "ranged",
     "type": "wand",
     "rarity": "epic",
-    "level": 9,
+    "level": 8,
     "classes": [
       "mage"
     ],
@@ -1055,5 +1055,108 @@
     },
     "desc": "A will-o'-the-wisp caught in a glass tip. One more shot per fight, and each one sets the target burning.",
     "effect": "Wisp-fire: one more Shot per fight, and every shot sets the target burning."
+  },
+  "kupfer_spaulders": {
+    "name": "Copper-riveted Spaulders",
+    "slot": "shoulder",
+    "type": "plate",
+    "rarity": "rare",
+    "level": 6,
+    "classes": [
+      "warrior",
+      "paladin"
+    ],
+    "armor": 10,
+    "stats": {
+      "iron": 2,
+      "max_hp": 15
+    },
+    "color": "#b0703a",
+    "desc": "Hammered from the Copper King's own ore, rivets green with age. The first real armour on your shoulders."
+  },
+  "bearfur_mantle": {
+    "name": "Bearfur Mantle",
+    "slot": "shoulder",
+    "type": "leather",
+    "rarity": "rare",
+    "level": 7,
+    "classes": [],
+    "armor": 8,
+    "ward": 4,
+    "stats": {
+      "tide": 2,
+      "salt": 2
+    },
+    "color": "#5a4030",
+    "desc": "The dire bear's hide over both shoulders, claws still on. Warm, heavy, and nobody argues with you."
+  },
+  "ember_mantle": {
+    "name": "Ember-stitched Mantle",
+    "slot": "shoulder",
+    "type": "cloth",
+    "rarity": "rare",
+    "level": 7,
+    "classes": [
+      "mage"
+    ],
+    "ward": 10,
+    "stats": {
+      "flame": 3
+    },
+    "color": "#8a3020",
+    "desc": "The Cinder Magus' shoulder-cape, its hem still smouldering. It hums when you cast."
+  },
+  "gravewatch_helm": {
+    "name": "Helm of the Grave Watch",
+    "slot": "head",
+    "type": "helm",
+    "rarity": "rare",
+    "level": 8,
+    "classes": [
+      "warrior"
+    ],
+    "armor": 14,
+    "stats": {
+      "iron": 3,
+      "max_hp": 25
+    },
+    "color": "#8a8f9a",
+    "desc": "The Grave Warden's own helm, cold to the touch. Few living heads have worn it."
+  },
+  "sunward_helm": {
+    "name": "Sun-crowned Helm",
+    "slot": "head",
+    "type": "crown_helm",
+    "rarity": "rare",
+    "level": 8,
+    "classes": [
+      "paladin"
+    ],
+    "armor": 12,
+    "ward": 6,
+    "stats": {
+      "salt": 2,
+      "iron": 2,
+      "max_hp": 15
+    },
+    "color": "#d8c890",
+    "desc": "A watchman's helm with a crown of gilt rays: taken from the Warden's hoard, blessed again at the Abbey."
+  },
+  "cinder_hat": {
+    "name": "Wide Hat of the Last Lamp",
+    "slot": "head",
+    "type": "hat",
+    "rarity": "rare",
+    "level": 8,
+    "classes": [
+      "mage"
+    ],
+    "ward": 14,
+    "stats": {
+      "flame": 3,
+      "tide": 1
+    },
+    "color": "#2e2a4a",
+    "desc": "Broad-brimmed and soot-black, a lamp-wick for a feather. The Warden kept it on a hook by the door."
   }
 }

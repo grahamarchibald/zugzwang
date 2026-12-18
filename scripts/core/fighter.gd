@@ -179,13 +179,33 @@ func mod(mod_type: String, key: String = "") -> float:
 	return 0.0
 
 
+## A skill that turns into another with enough charges (Righteous Strike becomes Verdict at 3 Holy Power).
+func resolve_skill(skill_id: String) -> String:
+	var b: Dictionary = GameDB.get_db().get_skill(skill_id).get("becomes", {})
+	if not b.is_empty() and charges >= int(b.get("at_charges", 99)):
+		for alt: String in b.get("prefer", []):   # a spec's own spender replaces the default (Donar: Thunder Verdict)
+			if skills.has(alt):
+				return alt
+		return String(b["skill"])
+	return skill_id
+
+
+## A spender that a known skill turns into (see resolve_skill) gets no button of its own.
+func _is_turn_target(sid: String) -> bool:
+	for k: String in skills:
+		var b: Dictionary = GameDB.get_db().get_skill(k).get("becomes", {})
+		if (b.get("prefer", []) as Array).has(sid):
+			return true
+	return false
+
+
 func cooldown_left(skill_id: String) -> int:
 	return int(cooldowns.get(skill_id, 0))
 
 
 ## All actions this fighter could pick: skills plus the finisher.
 func action_ids() -> Array:
-	var out: Array = skills.duplicate()
+	var out: Array = skills.filter(func(k: String) -> bool: return not _is_turn_target(k))
 	if finisher != "" and not out.has(finisher):
 		out.append(finisher)
 	return out

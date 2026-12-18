@@ -322,29 +322,36 @@ func _build_equipment() -> Control:
 	doll.scale = Vector2(1.3, 1.3)
 	holder.add_child(doll)
 	cols.add_child(preview)
-	var left := UiKit.vbox(8)
+	var left := UiKit.vbox(4)
 	left.custom_minimum_size.x = 440
 	cols.add_child(left)
 	left.add_child(UiKit.label("Equipped", 20, UiKit.ACCENT))
+	# Eight slots (0.36): compact rows, the slot name to the left; empty ones a single thin line.
 	for slot in CharacterData.SLOTS:
 		var item := db.get_item(c.equipped.get(slot, ""))
-		var p := UiKit.panel(UiKit.PANEL_LIGHT, 10)
-		var row := UiKit.hbox(10)
+		var p := UiKit.panel(UiKit.PANEL_LIGHT if not item.is_empty() else UiKit.PANEL, 6)
+		var row := UiKit.hbox(8)
 		p.add_child(row)
-		var v := UiKit.vbox(2)
+		var slot_l := UiKit.label(CharacterData.SLOT_NAMES[slot], 13, UiKit.MUTED)
+		slot_l.custom_minimum_size.x = 78
+		row.add_child(slot_l)
+		var v := UiKit.vbox(0)
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		v.add_child(UiKit.label(CharacterData.SLOT_NAMES[slot], 13, UiKit.MUTED))
 		if item.is_empty():
-			v.add_child(UiKit.label("— empty —", 16, UiKit.MUTED))
+			v.add_child(UiKit.label("— empty —", 14, UiKit.MUTED))
 		else:
 			var eq_row := UiKit.hbox(8)
-			eq_row.add_child(UiKit.label(item["name"], 17, UiKit.rarity_color(item)))
-			eq_row.add_child(UiKit.label("iLvl %d" % Loot.item_level(item), 13, UiKit.MUTED))
+			eq_row.add_child(UiKit.label(item["name"], 15, UiKit.rarity_color(item)))
+			eq_row.add_child(UiKit.label("iLvl %d" % Loot.item_level(item), 12, UiKit.MUTED))
 			v.add_child(eq_row)
-			v.add_child(UiKit.wrap_label(UiKit.item_summary(item), 13, UiKit.TEXT))
+			v.add_child(UiKit.wrap_label(UiKit.item_summary(item).replace("\n", " · "), 12, UiKit.TEXT))
 		row.add_child(v)
 		if not item.is_empty():
-			row.add_child(UiKit.button("Unequip", _on_unequip.bind(slot)))
+			var un := UiKit.button("Unequip", _on_unequip.bind(slot), 84)
+			un.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			un.custom_minimum_size.y = 30
+			un.add_theme_font_size_override("font_size", 13)
+			row.add_child(un)
 		left.add_child(p)
 
 	var right := UiKit.vbox(8)
