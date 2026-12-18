@@ -169,7 +169,7 @@ icons (done) → side-on exploration screens and the HUD bar (done).
 ## Painted parts
 
 Humanoid figures are painted pieces, generated with Gemini and hung on the same rig as the SVG parts, so every
-animation plays unchanged. Settings → Sound → "Painted figures" switches back to the drawn figures. `PAINTED=lib`
+animation plays unchanged. Settings → Visuals → "Painted figures" switches back to the drawn figures. `PAINTED=lib`
 or `PAINTED=off` overrides the setting for one run.
 
 <img src="art/painted_library.jpg" width="640">

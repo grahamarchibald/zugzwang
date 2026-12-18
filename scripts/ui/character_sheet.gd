@@ -159,11 +159,7 @@ func _stats_column() -> Control:
 
 ## Tooltip lines for a stat's thresholds: those reached and the next one.
 func _threshold_tip(stat: String, value: float) -> String:
-	var out := "\n\nThresholds (15 / 30 / 45):"
-	for t: Dictionary in StatThresholds.TABLE[stat]:
-		var got := value >= float(t["at"])
-		out += "\n%s %d %s: %s" % ["◆" if got else "◇", int(t["at"]), t["name"], t["desc"]]
-	return out
+	return "\n\n" + StatThresholds.tip(stat, value)
 
 
 func _gear_bonus() -> Dictionary:

@@ -8,7 +8,7 @@ One line per note is enough. Tag each note so it can be sorted:
 - Pull and play: `git pull --autostash`, then `godot --path .`
 - Playtest mode: `F9` on the title screen (any class, level, spec and gear; an arena against any enemy). `F9` in the
   world opens the test tools.
-- Painted or drawn figures: Settings → Sound → *Painted figures*. Compare both if something looks wrong.
+- Painted or drawn figures: Settings → Visuals → *Painted figures*. Compare both if something looks wrong.
 - Version and date:
 
 ## Run 1: story from a new hero (Chapter 1)

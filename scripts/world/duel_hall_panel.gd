@@ -239,8 +239,10 @@ func _quartermaster() -> void:
 		if item.has("desc") and summary != "":
 			v.add_child(UiKit.wrap_label(String(item["desc"]), 12, UiKit.MUTED))
 		if item.get("slot", "") != "consumable":
-			var cmp := Loot.compare(c, item)
-			v.add_child(UiKit.label(UiKit.item_requirements(item) + ("   ·   vs yours: " + cmp if cmp != "" else ""), 12, UiKit.MUTED))
+			v.add_child(UiKit.label(UiKit.item_requirements(item), 12, UiKit.MUTED))
+			var cmp := UiKit.compare_label(c, item, 12)
+			if cmp != null:
+				v.add_child(cmp)
 		var side := UiKit.vbox(4)
 		side.custom_minimum_size.x = 140
 		row.add_child(side)

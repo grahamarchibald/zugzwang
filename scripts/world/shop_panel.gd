@@ -116,9 +116,10 @@ func _row(item: Dictionary, title_suffix: String, bg: Color = UiKit.PANEL_LIGHT)
 		summary = String(item["desc"])
 	v.add_child(UiKit.wrap_label(summary, 13, UiKit.TEXT))
 	if item.get("slot", "") != "consumable":
-		var req := UiKit.item_requirements(item)
-		var cmp := Loot.compare(c, item)
-		v.add_child(UiKit.label(req + ("   ·   vs yours: " + cmp if cmp != "" else ""), 12, UiKit.MUTED))
+		v.add_child(UiKit.label(UiKit.item_requirements(item), 12, UiKit.MUTED))
+		var cmp := UiKit.compare_label(c, item, 12)
+		if cmp != null:
+			v.add_child(cmp)
 	return [p, row]
 
 

@@ -345,8 +345,39 @@ static func num(v: float) -> String:
 static func item_requirements(item: Dictionary) -> String:
 	var classes: Array = item.get("classes", [])
 	var who := "All classes" if classes.is_empty() else ", ".join(classes.map(func(c): return String(c).capitalize()))
-	return "Lv %d · %s · %s %s" % [int(item.get("level", 1)), who, String(item.get("rarity", "common")).capitalize(),
+	var il := Loot.item_level(item)
+	return "%sLv %d · %s · %s %s" % ["iLvl %d · " % il if il > 0 else "", int(item.get("level", 1)), who, String(item.get("rarity", "common")).capitalize(),
 		String(item.get("type", "")).capitalize()]
+
+
+## A coloured comparison box (Loot.compare_bbcode) that wraps to its width; null when there is nothing to compare.
+static func compare_label(c: CharacterData, item: Dictionary, size: int = 13) -> RichTextLabel:
+	var code := Loot.compare_bbcode(c, item)
+	if code == "":
+		return null
+	var r := RichTextLabel.new()
+	r.bbcode_enabled = true
+	r.fit_content = true
+	r.scroll_active = false
+	r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	r.custom_minimum_size.x = 200
+	r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	r.mouse_filter = Control.MOUSE_FILTER_PASS
+	r.add_theme_font_size_override("normal_font_size", size)
+	r.add_theme_color_override("default_color", TEXT)
+	r.text = code
+	return r
+
+
+## ▲ / ▼ beside an item's name (Loot.upgrade_sign); null for neither.
+static func upgrade_mark(c: CharacterData, item: Dictionary) -> Label:
+	var sgn := Loot.upgrade_sign(c, item)
+	if sgn == 0:
+		return null
+	var l := label("▲" if sgn > 0 else "▼", 20, GOOD if sgn > 0 else BAD)
+	l.tooltip_text = "Higher item level than what you wear" if sgn > 0 else "Lower item level than what you wear"
+	l.mouse_filter = Control.MOUSE_FILTER_PASS
+	return l
 
 
 static func skill_cost_text(skill: Dictionary, resource_name: String, charges_name: String) -> String:

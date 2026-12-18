@@ -66,3 +66,20 @@ static func apply(mods: Dictionary, stats: Dictionary) -> void:
 	for t: Dictionary in reached(stats):
 		for m: Dictionary in t["mods"]:
 			CharacterData._add_mod(mods, m, float(m.get("value", 0)))
+
+
+## "◆◆◇": thresholds reached for one stat, out of three.
+static func pips(stat: String, value: float) -> String:
+	var n := 0
+	for t: Dictionary in TABLE[stat]:
+		if value >= float(t["at"]):
+			n += 1
+	return "◆".repeat(n) + "◇".repeat(3 - n)
+
+
+## Hover text: the three thresholds for one stat, reached ones marked ◆.
+static func tip(stat: String, value: float) -> String:
+	var out := "Thresholds (15 / 30 / 45):"
+	for t: Dictionary in TABLE[stat]:
+		out += "\n%s %d %s: %s" % ["◆" if value >= float(t["at"]) else "◇", int(t["at"]), t["name"], t["desc"]]
+	return out

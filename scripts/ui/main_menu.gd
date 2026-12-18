@@ -74,9 +74,13 @@ func _ready() -> void:
 	_new_btn = UiKit.button("New Game", func(): _show_new_game(), 360)
 	_new_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_menu_box.add_child(_new_btn)
-	var sound := SoundSettings.new()
+	var sound := UiKit.vbox(8)
 	sound.visible = false
-	_menu_box.add_child(UiKit.button("Sound", func(): sound.visible = not sound.visible, 360))
+	sound.add_child(UiKit.label("Sound", 18, UiKit.ACCENT))
+	sound.add_child(SoundSettings.new())
+	sound.add_child(UiKit.label("Visuals", 18, UiKit.ACCENT))
+	sound.add_child(VisualSettings.new())
+	_menu_box.add_child(UiKit.button("Settings", func(): sound.visible = not sound.visible, 360))
 	_menu_box.add_child(sound)
 	_menu_box.add_child(UiKit.button("Quit", func(): get_tree().quit(), 360))
 	for b in _menu_box.get_children():

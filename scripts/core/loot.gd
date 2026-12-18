@@ -277,29 +277,117 @@ static func haggle(c: CharacterData, offer_id: String, right: bool) -> void:
 	c.shop_state["haggled"][offer_id] = "won" if right else "lost"
 
 
-## How an item compares with what the hero wears in its slot: "+4 Damage, +6 Armor, -2 Salt" ("" if nothing changes
+## Item level (0.35): one number for how strong a piece of gear is, like WoW's. 5 per required level, plus rarity
+## (uncommon +2, rare +4, epic +8) and +2 for each rolled bonus stat. 0 for anything that is not gear.
+const RARITY_ILVL := {"common": 0, "uncommon": 2, "rare": 4, "epic": 8}
+
+static func item_level(item: Dictionary) -> int:
+	if not String(item.get("slot", "")) in CharacterData.SLOTS:
+		return 0
+	return 5 * int(item.get("level", 1)) + int(RARITY_ILVL.get(String(item.get("rarity", "common")), 0)) \
+		+ 2 * (item.get("bonus", {}) as Dictionary).size()
+
+
+## What equipping an item would take off: the piece in its slot, and the off-hand too for a two-handed weapon.
+static func replaced(c: CharacterData, item: Dictionary) -> Array:
+	var slot := String(item.get("slot", ""))
+	var out: Array = []
+	var cur := db().get_item(c.equipped.get(slot, ""))
+	if not cur.is_empty():
+		out.append(cur)
+	if slot == "main_hand" and bool(item.get("two_handed", false)):
+		var off := db().get_item(c.equipped.get("off_hand", ""))
+		if not off.is_empty():
+			out.append(off)
+	return out
+
+
+## Stat changes from equipping an item instead of what it replaces: [[label, delta]] in a fixed order (damage,
+## armor, ward, then stats), zero changes left out. Empty if it is not gear.
+static func compare_rows(c: CharacterData, item: Dictionary) -> Array:
+	if not String(item.get("slot", "")) in CharacterData.SLOTS:
+		return []
+	var diffs := {}
+	var order: Array = ["damage", "armor", "ward"]
+	var add := func(it: Dictionary, mul: float) -> void:
+		for k in ["damage", "armor", "ward"]:
+			diffs[k] = float(diffs.get(k, 0.0)) + mul * float(it.get(k, 0))
+		var st: Dictionary = it.get("stats", {})
+		for k in st:
+			if not k in order:
+				order.append(k)
+			diffs[k] = float(diffs.get(k, 0.0)) + mul * float(st[k])
+	add.call(item, 1.0)
+	for r: Dictionary in replaced(c, item):
+		add.call(r, -1.0)
+	var out: Array = []
+	for k in order:
+		var v := float(diffs.get(k, 0.0))
+		if absf(v) >= 0.01:
+			out.append([{"damage": "Damage", "armor": "Armor", "ward": "Ward"}.get(k, UiKit.stat_nice(k)), v])
+	return out
+
+
+## How an item compares with what the hero wears in its slot: "+4 Damage, +6 Armor, −2 Salt" ("" if nothing changes
 ## or it is not gear).
 static func compare(c: CharacterData, item: Dictionary) -> String:
-	var slot := String(item.get("slot", ""))
-	if not slot in CharacterData.SLOTS:
-		return ""
-	var cur := db().get_item(c.equipped.get(slot, ""))
-	var diffs := {}
-	for k in ["damage", "armor", "ward"]:
-		diffs[k] = float(item.get(k, 0)) - float(cur.get(k, 0))
-	var a: Dictionary = item.get("stats", {})
-	var b: Dictionary = cur.get("stats", {})
-	for k in a:
-		diffs[k] = float(diffs.get(k, 0.0)) + float(a[k])
-	for k in b:
-		diffs[k] = float(diffs.get(k, 0.0)) - float(b[k])
 	var parts: Array = []
-	for k in diffs:
-		var v: float = diffs[k]
-		if absf(v) < 0.01:
-			continue
-		var nice: String = {"damage": "Damage", "armor": "Armor", "ward": "Ward"}.get(k, UiKit.stat_nice(k))
-		parts.append("%s%s %s" % ["+" if v > 0 else "−", UiKit.num(absf(v)), nice])
-	if item.has("effect") and not cur.has("effect"):
+	for r: Array in compare_rows(c, item):
+		parts.append("%s%s %s" % ["+" if float(r[1]) > 0 else "−", UiKit.num(absf(float(r[1]))), r[0]])
+	var reps := replaced(c, item)
+	if item.has("effect") and not reps.any(func(x: Dictionary) -> bool: return x.has("effect")):
 		parts.append("an effect")
 	return ", ".join(parts)
+
+
+## The same comparison as BBCode for a RichTextLabel, WoW-style: what it replaces and its item level, then each
+## change green (gain) or red (loss), and an Upgrade / Downgrade verdict by item level.
+static func compare_bbcode(c: CharacterData, item: Dictionary) -> String:
+	if not String(item.get("slot", "")) in CharacterData.SLOTS:
+		return ""
+	var good := UiKit.GOOD.to_html(false)
+	var bad := UiKit.BAD.to_html(false)
+	var muted := UiKit.MUTED.to_html(false)
+	var reps := replaced(c, item)
+	var il := item_level(item)
+	var out := ""
+	if reps.is_empty():
+		out = "[color=#%s]Slot empty[/color]  [color=#%s][font_size=17]▲[/font_size] fills it[/color]" % [muted, good]
+	else:
+		var names: Array = reps.map(func(r: Dictionary) -> String: return "%s (iLvl %d)" % [r["name"], item_level(r)])
+		var cur_il := 0
+		for r: Dictionary in reps:
+			cur_il = maxi(cur_il, item_level(r))
+		var d := il - cur_il
+		var verdict := "[color=#%s]= same level[/color]" % muted
+		if d > 0:
+			verdict = "[color=#%s][font_size=17]▲[/font_size] Upgrade +%d iLvl[/color]" % [good, d]
+		elif d < 0:
+			verdict = "[color=#%s][font_size=17]▼[/font_size] %d iLvl[/color]" % [bad, d]
+		out = "[color=#%s]vs %s[/color]  %s" % [muted, " + ".join(names), verdict]
+	var parts: Array = []
+	for r: Array in compare_rows(c, item):
+		var v := float(r[1])
+		parts.append("[color=#%s]%s%s %s[/color]" % [good if v > 0 else bad, "+" if v > 0 else "−", UiKit.num(absf(v)), r[0]])
+	if item.has("effect") and not reps.any(func(x: Dictionary) -> bool: return x.has("effect")):
+		parts.append("[color=#%s]+ an effect[/color]" % good)
+	elif not item.has("effect") and reps.any(func(x: Dictionary) -> bool: return x.has("effect")):
+		parts.append("[color=#%s]− loses an effect[/color]" % bad)
+	if not parts.is_empty():
+		out += "\n" + "   ".join(parts)
+	elif not reps.is_empty():
+		out += "\n[color=#%s]No stat change[/color]" % muted
+	return out
+
+
+## A rough ▲ / ▼ for a bag or loot row: 1 better item level (or an empty slot), -1 worse, 0 same or not gear.
+static func upgrade_sign(c: CharacterData, item: Dictionary) -> int:
+	if not String(item.get("slot", "")) in CharacterData.SLOTS:
+		return 0
+	var reps := replaced(c, item)
+	if reps.is_empty():
+		return 1
+	var cur_il := 0
+	for r: Dictionary in reps:
+		cur_il = maxi(cur_il, item_level(r))
+	return signi(item_level(item) - cur_il)

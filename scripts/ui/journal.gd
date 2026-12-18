@@ -36,7 +36,7 @@ func _ready() -> void:
 	_tabs = TabContainer.new()
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(_tabs)
-	for tab_name in ["Quests", "Character", "Talents", "Equipment", "Abilities", "Words", "Sound"]:
+	for tab_name in ["Quests", "Character", "Talents", "Equipment", "Abilities", "Words", "Settings"]:
 		var scroll := ScrollContainer.new()
 		scroll.name = tab_name
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -60,7 +60,7 @@ func refresh() -> void:
 	_fill_tab("Equipment", _build_equipment())
 	_fill_tab("Abilities", _build_abilities())
 	_fill_tab("Words", _build_words())
-	_fill_tab("Sound", _build_sound())
+	_fill_tab("Settings", _build_settings())
 	var stat_pts := c.stat_points_unspent()
 	var tal_pts := c.talent_points_unspent()
 	_tabs.set_tab_title(1, "Character (%d)" % stat_pts if stat_pts > 0 else "Character")
@@ -240,14 +240,31 @@ func _build_character() -> Control:
 		var val := UiKit.label("%d" % int(s[stat]), 17, UiKit.ACCENT)
 		val.custom_minimum_size.x = 44
 		row.add_child(val)
+		# Thresholds at 15 / 30 / 45 (StatThresholds): gilt pips, hover for the list; the next one shows below.
+		var pips := UiKit.label(StatThresholds.pips(stat, float(s[stat])), 20,
+			UiKit.WARN if float(s[stat]) >= 15.0 else UiKit.MUTED)
+		pips.custom_minimum_size.x = 64
+		pips.tooltip_text = StatThresholds.tip(stat, float(s[stat]))
+		pips.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.add_child(pips)
 		var plus := UiKit.button("+", _on_allocate.bind(stat), 36)
 		plus.disabled = c.stat_points_unspent() <= 0
 		row.add_child(plus)
 		var alloc := int(c.stat_alloc.get(stat, 0))
 		row.add_child(UiKit.label("(+%d)" % alloc if alloc > 0 else "", 13, UiKit.MUTED))
-		var info := UiKit.wrap_label(UiKit.STAT_INFO[stat], 13)
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(info)
+		var info_box := UiKit.vbox(1)
+		info_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info_box.add_child(UiKit.wrap_label(UiKit.STAT_INFO[stat], 13))
+		var nxt := StatThresholds.next_for(stat, float(s[stat]))
+		var got := StatThresholds.reached(s).filter(func(t: Dictionary) -> bool: return t["stat"] == stat)
+		var th := ""
+		if not got.is_empty():
+			th = "Have: " + ", ".join(got.map(func(t: Dictionary) -> String: return String(t["name"])))
+		if not nxt.is_empty():
+			th += ("   ·   " if th != "" else "") + "Next at %d, %s: %s" % [int(nxt["at"]), nxt["name"], nxt["desc"]]
+		info_box.add_child(UiKit.wrap_label(th, 12, UiKit.WARN))
+		info_box.tooltip_text = StatThresholds.tip(stat, float(s[stat]))
+		row.add_child(info_box)
 		left.add_child(row)
 	left.add_child(UiKit.button("Reset attribute points (free)", _on_reset_stats))
 	left.add_child(UiKit.label("Class", 20, UiKit.ACCENT))
@@ -320,7 +337,10 @@ func _build_equipment() -> Control:
 		if item.is_empty():
 			v.add_child(UiKit.label("— empty —", 16, UiKit.MUTED))
 		else:
-			v.add_child(UiKit.label(item["name"], 17, UiKit.rarity_color(item)))
+			var eq_row := UiKit.hbox(8)
+			eq_row.add_child(UiKit.label(item["name"], 17, UiKit.rarity_color(item)))
+			eq_row.add_child(UiKit.label("iLvl %d" % Loot.item_level(item), 13, UiKit.MUTED))
+			v.add_child(eq_row)
 			v.add_child(UiKit.wrap_label(UiKit.item_summary(item), 13, UiKit.TEXT))
 		row.add_child(v)
 		if not item.is_empty():
@@ -332,8 +352,18 @@ func _build_equipment() -> Control:
 	cols.add_child(right)
 	right.add_child(UiKit.label("Bag", 20, UiKit.ACCENT))
 	var any := false
+	# Sorted like the Equipped column (by slot), best item level first within a slot.
 	var ids: Array = c.inventory.keys()
-	ids.sort()
+	var order := func(id: String) -> int:
+		return CharacterData.SLOTS.find(String(db.get_item(id).get("slot", "")))
+	ids.sort_custom(func(a: String, b: String) -> bool:
+		var sa: int = order.call(a)
+		var sb: int = order.call(b)
+		if sa != sb:
+			return sa < sb
+		var la := Loot.item_level(db.get_item(a))
+		var lb := Loot.item_level(db.get_item(b))
+		return la > lb if la != lb else a < b)
 	for item_id in ids:
 		var item := db.get_item(item_id)
 		if item.is_empty() or item.get("slot", "") == "consumable":
@@ -347,15 +377,18 @@ func _build_equipment() -> Control:
 		var count := int(c.inventory[item_id])
 		var name_row := UiKit.hbox(8)
 		name_row.add_child(UiKit.label(item["name"] + (" x%d" % count if count > 1 else ""), 16, UiKit.rarity_color(item)))
+		var mark := UiKit.upgrade_mark(c, item)
+		if mark != null:
+			name_row.add_child(mark)
 		if c.new_items.has(item_id):
 			name_row.add_child(UiKit.label("NEW", 13, UiKit.GOOD))
 		v.add_child(name_row)
 		v.add_child(UiKit.wrap_label(UiKit.item_summary(item), 13, UiKit.TEXT))
-		# Wrapping lines (not one long label): a long comparison must not widen the Journal past the window.
-		var cmp := Loot.compare(c, item)
-		if cmp != "":
-			v.add_child(UiKit.wrap_label("vs yours: " + cmp, 12, UiKit.MUTED))
 		v.add_child(UiKit.wrap_label(UiKit.item_requirements(item), 12, UiKit.MUTED))
+		# WoW-style: what it replaces, item levels, each stat change green or red. Wraps, so it never widens the Journal.
+		var cmp := UiKit.compare_label(c, item, 13)
+		if cmp != null:
+			v.add_child(cmp)
 		row.add_child(v)
 		var check := c.can_equip(item_id)
 		var btn := UiKit.button("Equip", _on_equip.bind(item_id))
@@ -382,15 +415,20 @@ var _word_lists: Array = []   # [RichTextLabel, keys] per column, redrawn in pla
 var _word_legend: RichTextLabel
 
 
-func _build_sound() -> Control:
-	var v := UiKit.vbox(12)
-	v.add_child(UiKit.label("Sound", 22, UiKit.ACCENT))
-	var s := SoundSettings.new()
-	s.custom_minimum_size.x = 420
-	s.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	v.add_child(s)
-	v.add_child(UiKit.wrap_label("Each area has its own tune and sounds: surf and gulls on the quay and the cliffs, birds in the fields and woods, the fire in the Tatzelwurm, dripping water underground. Fights have their own music, and bosses louder.", 13, UiKit.MUTED))
-	return v
+func _build_settings() -> Control:
+	var cols := UiKit.hbox(40)
+	var snd := UiKit.vbox(10)
+	snd.custom_minimum_size.x = 420
+	cols.add_child(snd)
+	snd.add_child(UiKit.label("Sound", 22, UiKit.ACCENT))
+	snd.add_child(SoundSettings.new())
+	snd.add_child(UiKit.wrap_label("Each area has its own tune and sounds: surf and gulls on the quay and the cliffs, birds in the fields and woods, the fire in the Tatzelwurm, dripping water underground. Fights have their own music, and bosses louder.", 13, UiKit.MUTED))
+	var vis := UiKit.vbox(10)
+	vis.custom_minimum_size.x = 380
+	cols.add_child(vis)
+	vis.add_child(UiKit.label("Visuals", 22, UiKit.ACCENT))
+	vis.add_child(VisualSettings.new())
+	return cols
 
 
 func _build_words() -> Control:

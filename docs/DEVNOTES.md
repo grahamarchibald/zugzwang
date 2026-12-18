@@ -474,4 +474,21 @@ Six changes from playtesting.
 ## 0.34.1 · Heads on shoulders
 - **No more floating heads.** The painted heads were drawn with longer necks than the rig expects, so a strip of bare
   neck showed between collar and chin. They now sit 10 units lower (with their hair, beards and helmets). The drawn
-  figures (Settings → Sound → *Painted figures* off) are unchanged.
+  figures (Settings → Visuals → *Painted figures* off) are unchanged.
+
+## 0.35 · Item level, gear comparison, Settings
+- **Item level.** Every piece of gear has an *iLvl*, one number for how strong it is: 5 per required level, plus
+  rarity (uncommon +2, rare +4, epic +8) and +2 for each rolled bonus stat. It shows next to what you wear and in every
+  item's details line.
+- **Clearer comparison, WoW-style.** In the bag, the loot window, the shops and the Duel Hall quartermaster, each
+  piece says what it would replace (with its iLvl), gives a verdict (▲ Upgrade +N iLvl, ▼ −N, or same level), and
+  lists every stat change in green (gain) or red (loss). A two-handed weapon counts the shield or tome it would take
+  off too. A ▲ / ▼ beside the name shows at a glance.
+- **Bag sorted** like the Equipped column (by slot), best item level first.
+- **Thresholds on the Character tab.** Each stat now shows its pips (◆◆◇), what it has reached and the next one (for
+  example *Next at 30, Salt-crust: …*). Hover for all three.
+- **Settings tab** (was Sound): *Sound* (volumes, German voice) and *Visuals*: painted or drawn figures, fullscreen,
+  screen shake on or off, and the battle speed fights start at (the Speed button in a fight remembers your choice).
+  The title screen's Sound button is now Settings too.
+
+  ![Comparison in the bag](devnotes/35_compare.jpg)

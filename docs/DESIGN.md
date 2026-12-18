@@ -569,7 +569,7 @@ head, `hair_back_<style>` behind the body (a `hair_back` joint) and `beard_<styl
 - **Ambience**: *surf* (waves and gulls), *wind*, *drips* (caves), *birds*, *hearth* (the inn's fire). Each screen
   picks a tune, an ambience and its loudness (`Music.MAPS`); battles play the battle or boss tune over the place's
   ambience at half loudness. Tunes crossfade between areas and keep playing between screens of the same area.
-- **Volumes**: music, ambience and effects sliders on the main menu (Sound) and in the Journal's Sound tab, saved
+- **Volumes**: music, ambience and effects sliders on the main menu (Settings) and in the Journal's Settings tab, saved
   in `user://settings.cfg` (not in the hero's save).
 
 ## 16. The Duel Hall (Eisenfurt)

@@ -27,7 +27,7 @@ var enemy: Fighter
 var enemies: Array = []
 var enemy_id: String
 var _target_mark: Label
-var speed := 1.0
+var speed := VisualSettings.battle_speed()
 
 var _arena: Control
 var _sprites: Dictionary = {}   # fighter id -> ArtFigure
@@ -287,7 +287,7 @@ func _build_ui() -> void:
 	var side := UiKit.vbox(6)
 	side.custom_minimum_size.x = 132
 	bar_row.add_child(side)
-	for pair in [["Spellbook (K)", _toggle_spellbook], ["Character (T)", _toggle_sheet], ["Speed: 1x", _cycle_speed], ["Flee", _flee]]:
+	for pair in [["Spellbook (K)", _toggle_spellbook], ["Character (T)", _toggle_sheet], ["Speed: %dx" % int(speed), _cycle_speed], ["Flee", _flee]]:
 		var b := UiKit.button(Deutsch.ui(Game.character, pair[0]), pair[1], 132)
 		b.custom_minimum_size.y = 37
 		b.add_theme_font_size_override("font_size", 15)
@@ -320,6 +320,7 @@ func _build_ui() -> void:
 func _cycle_speed() -> void:
 	speed = 2.0 if speed == 1.0 else (4.0 if speed == 2.0 else 1.0)
 	_speed_btn.text = "Speed: %dx" % int(speed)
+	VisualSettings.set_value("battle_speed", speed)
 
 
 ## A corner nameplate: level badge, name, health and resource bars, statuses, and (for the enemy) its next move.
@@ -1293,6 +1294,8 @@ func _skill_sound(sid: String, melee: bool, self_target: bool) -> String:
 
 ## Rattles the whole battle screen.
 func _shake(strength: float) -> void:
+	if not VisualSettings.shake_on():
+		return
 	var tw := create_tween()
 	for i in 5:
 		var k := strength * (1.0 - i / 5.0)

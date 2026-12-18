@@ -75,13 +75,20 @@ func _row(item: Variant, text: String, color: Color, tip: String, what: String) 
 	h.add_child(icon)
 	var v := UiKit.vbox(1)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_child(UiKit.label(text, 17, color))
+	var name_row := UiKit.hbox(6)
+	name_row.add_child(UiKit.label(text, 17, color))
+	v.add_child(name_row)
 	if item != null:
-		var sub: String = "%s · %s" % [String(item.get("rarity", "common")).capitalize(), CharacterData.SLOT_NAMES.get(item.get("slot", ""), "")]
-		var cmp := Loot.compare(c, item)
-		if cmp != "":
-			sub += " · vs yours: " + cmp
+		var mark := UiKit.upgrade_mark(c, item)
+		if mark != null:
+			name_row.add_child(mark)
+		var il := Loot.item_level(item)
+		var sub: String = "%s%s · %s" % ["iLvl %d · " % il if il > 0 else "", String(item.get("rarity", "common")).capitalize(),
+			CharacterData.SLOT_NAMES.get(item.get("slot", ""), "")]
 		v.add_child(UiKit.wrap_label(sub, 12, UiKit.MUTED))
+		var cmp := UiKit.compare_label(c, item, 12)
+		if cmp != null:
+			v.add_child(cmp)
 	else:
 		v.add_child(UiKit.label(tip, 12, UiKit.MUTED))
 	h.add_child(v)
