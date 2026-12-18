@@ -470,3 +470,8 @@ Six changes from playtesting.
   Old Hartmut at the Deep Vein lowers you into the **Deep Kupferberg**: four rooms back to back with a breather between,
   Pit Bats that fly, and the Copper King, who grows frantic from round 15. First clear: coins and a Copper-weighted Sling.
   ![The Bat Roost](devnotes/34_dungeon.jpg)
+
+## 0.34.1 · Heads on shoulders
+- **No more floating heads.** The painted heads were drawn with longer necks than the rig expects, so a strip of bare
+  neck showed between collar and chin. They now sit 10 units lower (with their hair, beards and helmets). The drawn
+  figures (Settings → Sound → *Painted figures* off) are unchanged.

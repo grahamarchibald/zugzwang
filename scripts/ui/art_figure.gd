@@ -43,6 +43,8 @@ const HOLD_OFF := {"shield": 80.0, "tome": 85.0, "dagger": 230.0}
 ## Legacy enemy shapes (data/enemies.json "shape") to rigs, for enemies without a "rig".
 const SHAPE_RIGS := {"beast": "wolf", "golem": "golem", "burrowkin": "burrowkin", "scarecrow": "scarecrow"}
 const QUADRUPEDS := ["wolf", "jackal", "bear"]
+## How far the painted head sits lower than the drawn one, in rig units.
+const PAINTED_HEAD_DROP := 10.0
 
 static var _data: Dictionary = {}
 static var _tex_cache: Dictionary = {}
@@ -205,6 +207,10 @@ func _build() -> void:
 				n.position = Vector2(at[0], at[1])
 			elif jn == "pelvis" and ps.has("pelvis_height"):
 				n.position = Vector2(0, -float(ps["pelvis_height"]))
+		# Painted heads (the Gemini sheets) were drawn with a longer neck than the drawn rig: sit them lower on the
+		# shoulders so no bare neck shows between collar and chin. Hair, beards and helmets ride on the head joint.
+		if use_library and rig_id == "humanoid" and jn == "head":
+			n.position.y += PAINTED_HEAD_DROP
 		var rot := float(j["rot"])
 		if jn == "weapon":
 			rot = float(HOLD_MAIN.get(appearance.get("main", ""), rot))
