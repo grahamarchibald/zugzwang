@@ -13,6 +13,7 @@ const TALK_GAP := 96.0
 ## Clicks this close to a screen edge (inside the floor) use that edge's exit.
 const EDGE_ZONE := 60.0
 const KEY_SPEED := 300.0
+const AGGRO_GRACE := 2.5
 
 var c: CharacterData
 var map_id := ""
@@ -39,6 +40,8 @@ var _rast: Uebung = null
 var _mapview: Control = null
 var _menu: Control = null
 var _tick := 0.0
+## Seconds after arriving (or coming back from a fight) before roaming foes can notice the hero.
+var _grace := AGGRO_GRACE
 
 
 func _ready() -> void:
@@ -58,6 +61,7 @@ func _ready() -> void:
 	var fl: Array = map.get("floor", [40, 640, 1240, 790])
 	floor_rect = Rect2(float(fl[0]), float(fl[1]), float(fl[2]) - float(fl[0]), float(fl[3]) - float(fl[1]))
 
+	ScreenActor.scene_tint = Scenery.light_tint(map_id)
 	stage = Node2D.new()
 	add_child(stage)
 	_backdrop = Backdrop.new()
@@ -155,6 +159,55 @@ func _rebuild_actors() -> void:
 	_update_markers()
 
 
+func _aggro_range(a: ScreenActor) -> float:
+	var r := float(Aggro.CON[Aggro.con(int(a.data["level"]), c.level)]["range"])
+	return r * {"story": 0.7, "hardcore": 1.3}.get(c.difficulty, 1.0)
+
+
+func _overlay_open() -> bool:
+	return _busy or _story_open() or _journal != null or _sheet != null or _menu != null or _mapview != null or _rast != null
+
+
+## Roaming foes notice a hero who comes too close: green ones only if you walk into them, yellow ones chase for a
+## moment, orange and red ones until they catch you. Each foe shows its range as a faint ring while you are near.
+func _update_aggro(delta: float) -> void:
+	_grace = maxf(0.0, _grace - delta)
+	for a: ScreenActor in _foes.values():
+		if not is_instance_valid(a) or a.is_queued_for_deletion():
+			continue
+		var cn := Aggro.con(int(a.data["level"]), c.level)
+		var rule: Dictionary = Aggro.CON[cn]
+		var rng := _aggro_range(a)
+		var d := Aggro.aware_dist(a.position, player.position)
+		a.aggro_range = rng
+		a.ring_alpha = clampf(1.0 - (d - rng) / maxf(rng, 1.0), 0.0, 1.0) if rng > 0.0 and a.chasing == 0.0 else 0.0
+		a.cooldown = maxf(0.0, a.cooldown - delta)
+		if a.chasing != 0.0:
+			if d < 46.0:
+				_interact(a)
+				return
+			a.goal = player.position
+			if float(rule["leash"]) > 0.0:
+				a.chasing -= delta
+				if a.chasing <= 0.0:   # gave up: back home, and a moment before it looks again
+					a.chasing = 0.0
+					a.marker = ""
+					a.speed = 70.0
+					a.goal = a.home
+					a.cooldown = 4.0
+			continue
+		if rng <= 0.0 or _grace > 0.0 or a.cooldown > 0.0 or d > rng:
+			continue
+		if not bool(rule["chase"]):
+			_interact(a)   # walked straight into it
+			return
+		a.chasing = float(rule["leash"]) if float(rule["leash"]) > 0.0 else -1.0
+		a.marker = "!foe"
+		a.speed = float(rule["speed"])
+		a.face_towards(player.position)
+		Sfx.play("hit", -10.0)
+
+
 func _foe_figure(enemy_id: String, level: int) -> ArtFigure:
 	return ArtFigure.for_fighter(Fighter.from_enemy(GameDB.get_db().get_enemy(enemy_id), 1, "e", level))
 
@@ -185,8 +238,9 @@ func _sync_foes() -> void:
 				Vector2(float(at[0]), float(at[1])))
 			a.data = f.duplicate()
 			a.data["key"] = key
-			a.name_color = Color("#ff8a6a")
-			a.sub_text = "Level %d" % int(f["level"])
+			var cn := Aggro.con(int(f["level"]), c.level)
+			a.name_color = Color(String(Aggro.CON[cn]["color"]))
+			a.sub_text = "Level %d%s" % [int(f["level"]), "  ·  won't bother you" if cn == "grey" else ""]
 			a.wander = float(f.get("wander", 70))
 			a.speed = 70.0
 			_actors_node.add_child(a)
@@ -275,8 +329,15 @@ func _process(delta: float) -> void:
 		_tick = 0.0
 		hud.refresh_vitals()
 		_sync_foes()
+		for tag in _tags_node.get_children():   # an exit sign fades while the hero stands in front of it
+			var near := absf((tag as Node2D).position.x - player.position.x) < 120.0
+			(tag as Node2D).modulate.a = lerpf((tag as Node2D).modulate.a, 0.28 if near else 1.0, 0.5)
 	if _busy:
 		return
+	if not _overlay_open():
+		_update_aggro(delta)
+		if _busy:
+			return
 	var key := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
 	if Input.is_physical_key_pressed(KEY_A):
 		key.x = -1

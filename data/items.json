@@ -1158,5 +1158,151 @@
     },
     "color": "#2e2a4a",
     "desc": "Broad-brimmed and soot-black, a lamp-wick for a feather. The Warden kept it on a hook by the door."
+  },
+  "torn_pelt": {
+    "name": "Torn Pelt",
+    "slot": "junk",
+    "type": "junk",
+    "rarity": "poor",
+    "level": 1,
+    "classes": [],
+    "price": 3,
+    "desc": "A strip of hide, too ragged for a tanner's pride but not for his purse. Junk: sell it to any trader."
+  },
+  "yellowed_fang": {
+    "name": "Yellowed Fang",
+    "slot": "junk",
+    "type": "junk",
+    "rarity": "poor",
+    "level": 1,
+    "classes": [],
+    "price": 2,
+    "desc": "Children in Mühlbach trade these for sweets. Junk: sell it to any trader."
+  },
+  "frayed_rope": {
+    "name": "Frayed Rope",
+    "slot": "junk",
+    "type": "junk",
+    "rarity": "poor",
+    "level": 1,
+    "classes": [],
+    "price": 1,
+    "desc": "Good for nothing but tying up other bits of rope. Junk: sell it to any trader."
+  },
+  "chipped_dice": {
+    "name": "Chipped Dice",
+    "slot": "junk",
+    "type": "junk",
+    "rarity": "poor",
+    "level": 1,
+    "classes": [],
+    "price": 4,
+    "desc": "Loaded, by the weight of them. Udo will pretend not to notice. Junk: sell it to any trader."
+  },
+  "bent_spoon": {
+    "name": "Bent Spoon",
+    "slot": "junk",
+    "type": "junk",
+    "rarity": "poor",
+    "level": 1,
+    "classes": [],
+    "price": 2,
+    "desc": "Someone ate their last stew with this. Junk: sell it to any trader."
+  },
+  "rusty_pick_head": {
+    "name": "Rusty Pick-head",
+    "slot": "junk",
+    "type": "junk",
+    "rarity": "poor",
+    "level": 1,
+    "classes": [],
+    "price": 4,
+    "desc": "Burrowkin iron: soft, pitted, and still worth melting down. Junk: sell it to any trader."
+  },
+  "stub_of_candle": {
+    "name": "Stub of Candle",
+    "slot": "junk",
+    "type": "junk",
+    "rarity": "poor",
+    "level": 1,
+    "classes": [],
+    "price": 1,
+    "desc": "Tallow and grit from deep under the hill. Junk: sell it to any trader."
+  },
+  "cracked_runestone": {
+    "name": "Cracked Runestone",
+    "slot": "junk",
+    "type": "junk",
+    "rarity": "poor",
+    "level": 1,
+    "classes": [],
+    "price": 9,
+    "desc": "The rune has gone dark. Scholars in Eisenfurt still pay for the curiosity. Junk: sell it to any trader."
+  },
+  "ash_stained_rag": {
+    "name": "Ash-stained Rag",
+    "slot": "junk",
+    "type": "junk",
+    "rarity": "poor",
+    "level": 1,
+    "classes": [],
+    "price": 2,
+    "desc": "It smells of the Choir's fires. Junk: sell it to any trader."
+  },
+  "cracked_vial": {
+    "name": "Cracked Vial",
+    "slot": "junk",
+    "type": "junk",
+    "rarity": "poor",
+    "level": 1,
+    "classes": [],
+    "price": 5,
+    "desc": "A little of something glittering still clings to the glass. Junk: sell it to any trader."
+  },
+  "rotten_straw": {
+    "name": "Rotten Straw",
+    "slot": "junk",
+    "type": "junk",
+    "rarity": "poor",
+    "level": 1,
+    "classes": [],
+    "price": 1,
+    "desc": "Stuffing from a thing that should not have walked. Junk: sell it to any trader."
+  },
+  "leather_satchel": {
+    "name": "Leather Satchel",
+    "slot": "bag",
+    "type": "bag",
+    "rarity": "uncommon",
+    "level": 1,
+    "classes": [],
+    "bag_slots": 20,
+    "price": 60,
+    "shop": "market",
+    "desc": "A sturdy satchel with a brass buckle: 20 bag slots."
+  },
+  "travellers_pack": {
+    "name": "Traveller's Pack",
+    "slot": "bag",
+    "type": "bag",
+    "rarity": "uncommon",
+    "level": 5,
+    "classes": [],
+    "bag_slots": 24,
+    "price": 200,
+    "shop": "market",
+    "desc": "A framed pack with side pouches: 24 bag slots."
+  },
+  "merchants_pack": {
+    "name": "Merchant's Pack",
+    "slot": "bag",
+    "type": "bag",
+    "rarity": "rare",
+    "level": 8,
+    "classes": [],
+    "bag_slots": 28,
+    "price": 520,
+    "shop": "market",
+    "desc": "Oiled canvas over a willow frame, pockets in pockets: 28 bag slots."
   }
 }

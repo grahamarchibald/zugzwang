@@ -33,6 +33,10 @@ var spec_path: String = ""
 var equipped: Dictionary = {"main_hand": "", "off_hand": "", "ranged": "", "head": "", "shoulder": "", "chest": "", "back": "", "trinket": ""}
 ## Unequipped items and consumables: item_id -> count.
 var inventory: Dictionary = {}
+## How many slots the bag has (BAG_START; bigger bags are bought at Udo's and in Eisenfurt).
+var bag_slots: int = BAG_START
+## Talent resets paid for so far (the first reset is free; see talent_reset_cost).
+var talent_resets: int = 0
 ## Rolled items (Loot): instance id "<base>#<hex>" -> {"base", "bonus": {stat: amount}, "suffix"}.
 var rolled: Dictionary = {}
 ## Mühlbach shops: {"restock": quests done when stocked, "sold": [special ids bought], "haggled": {offer id: "won"/"lost"}}.
@@ -292,6 +296,26 @@ func learn_talent(node_id: String) -> bool:
 
 func reset_talents() -> void:
 	talents.clear()
+
+
+## What resetting talents costs now: the first is free, then 6 credits a level, more each time (capped at 5x).
+func talent_reset_cost() -> int:
+	if talents.is_empty() or talent_resets == 0:
+		return 0
+	return 6 * level * mini(talent_resets, 5)
+
+
+## Pays for and resets the talents. Returns "" or why not.
+func pay_talent_reset() -> String:
+	if talents.is_empty():
+		return "No talents to reset"
+	var cost := talent_reset_cost()
+	if credits < cost:
+		return "Needs %d credits" % cost
+	credits -= cost
+	talent_resets += 1
+	reset_talents()
+	return ""
 
 
 ## Points spent in each of the tree's themes: {"bulwark": 3, "warlord": 2, ...} (every theme listed).
@@ -600,7 +624,47 @@ func gain_item(base_id: String, rng: RandomNumberGenerator, to_bag: bool = true)
 	return id
 
 
-## Takes one thing from the fallen enemy: "coins" or an item id. Returns false if it is not there.
+# --------------------------------------------------------------------------- the bag
+
+const BAG_START := 16
+## Things of these kinds stack: one bag slot holds this many.
+const STACKS := {"consumable": 20, "junk": 10}
+
+
+## Bag slots one kind of item takes at this count.
+func slots_for(item_id: String, count: int) -> int:
+	if count <= 0:
+		return 0
+	var st := int(STACKS.get(String(db().get_item(item_id).get("slot", "")), 1))
+	return int(ceil(float(count) / float(st)))
+
+
+func bag_used() -> int:
+	var n := 0
+	for id in inventory:
+		n += slots_for(id, int(inventory[id]))
+	return n
+
+
+func bag_free() -> int:
+	return bag_slots - bag_used()
+
+
+## Whether count more of an item fit (into a stack with room, or a free slot).
+func has_room_for(item_id: String, count: int = 1) -> bool:
+	var have := int(inventory.get(item_id, 0))
+	return bag_used() - slots_for(item_id, have) + slots_for(item_id, have + count) <= bag_slots
+
+
+## Throws an item away (from the bag, never from the hero). Rolled instances are forgotten.
+func drop_item(item_id: String, count: int = 1) -> void:
+	remove_item(item_id, count)
+	if not inventory.has(item_id) and rolled.has(item_id) and not equipped.values().has(item_id):
+		rolled.erase(item_id)
+	new_items.erase(item_id)
+
+
+## Takes one thing from the fallen enemy: "coins" or an item id. Returns false if it is not there (or the bag is full).
 func take_loot(what: String) -> bool:
 	if unclaimed.is_empty():
 		return false
@@ -611,7 +675,7 @@ func take_loot(what: String) -> bool:
 		unclaimed["coins"] = 0
 	else:
 		var items: Array = unclaimed.get("items", [])
-		if not items.has(what):
+		if not items.has(what) or not has_room_for(what):
 			return false
 		items.erase(what)
 		add_item(what)
@@ -622,14 +686,20 @@ func take_loot(what: String) -> bool:
 	return true
 
 
-## Takes everything still lying there (Take all, or going on without looting: nothing is ever lost).
-func take_all_loot() -> void:
+## Takes everything still lying there that fits (Take all, or going on without looting). Returns the item ids left
+## behind because the bag was full (they are gone).
+func take_all_loot() -> Array:
 	if unclaimed.is_empty():
-		return
+		return []
 	take_loot("coins")
 	for id in (unclaimed.get("items", []) as Array).duplicate():
 		take_loot(id)
+	var left: Array = (unclaimed.get("items", []) as Array).duplicate()
+	for id: String in left:
+		if rolled.has(id) and not inventory.has(id) and not equipped.values().has(id):
+			rolled.erase(id)
 	unclaimed = {}
+	return left
 
 
 func add_item(item_id: String, count: int = 1) -> void:
@@ -1193,6 +1263,8 @@ func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: Ran
 	var extra := Loot.battle_drop(self, enemy_level, bool(enemy.get("boss", false)), rng)
 	if extra != "":
 		result["loot"].append(gain_item(extra, rng, false))
+	for junk: String in Loot.junk_drop(enemy, rng):   # bits to sell: they fill the bag and the purse
+		result["loot"].append(junk)
 	unclaimed = {"coins": result["credits"], "items": result["loot"].duplicate()}
 	result["levels_gained"] = add_xp(result["xp"])
 	result["new_level"] = level
@@ -1214,6 +1286,7 @@ func to_dict() -> Dictionary:
 		"rolled": rolled.duplicate(true), "shop_state": shop_state.duplicate(true),
 		"explored": explored.duplicate(), "heard_of": heard_of.duplicate(),
 		"unclaimed": unclaimed.duplicate(true), "new_items": new_items.duplicate(),
+		"bag_slots": bag_slots, "talent_resets": talent_resets,
 		"difficulty": difficulty, "fallen": fallen.duplicate(), "duel": duel.duplicate(true),
 	}
 
@@ -1248,6 +1321,8 @@ static func from_dict(d: Dictionary) -> CharacterData:
 			for k in r.get("bonus", {}):
 				bonus[String(k)] = int(r["bonus"][k])
 			c.rolled[String(id)] = {"base": String(r["base"]), "bonus": bonus, "suffix": String(r.get("suffix", ""))}
+			if int(r.get("hone", 0)) > 0:
+				c.rolled[String(id)]["hone"] = int(r["hone"])
 	Loot.register(c.rolled)
 	var st: Dictionary = d.get("shop_state", {})
 	if not st.is_empty():
@@ -1320,6 +1395,8 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	if not Difficulty.DEFS.has(c.difficulty):
 		c.difficulty = Difficulty.DEFAULT
 	c.fallen = (d.get("fallen", {}) as Dictionary).duplicate()
+	c.bag_slots = maxi(BAG_START, int(d.get("bag_slots", BAG_START)))
+	c.talent_resets = int(d.get("talent_resets", 0))
 	c.duel = (d.get("duel", {}) as Dictionary).duplicate(true)
 	if int(d.get("version", 1)) < 13:
 		# 0.36: one talent point on choosing a class, then one per level, and new trees (core ability + talents):

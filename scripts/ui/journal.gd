@@ -117,7 +117,8 @@ func _on_reset_stats() -> void:
 
 
 func _on_reset_talents() -> void:
-	c.reset_talents()
+	if c.pay_talent_reset() == "":
+		Game.save()
 	refresh()
 
 
@@ -357,12 +358,18 @@ func _build_equipment() -> Control:
 	var right := UiKit.vbox(8)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cols.add_child(right)
-	right.add_child(UiKit.label("Bag", 20, UiKit.ACCENT))
+	var bag_head := UiKit.hbox(10)
+	bag_head.add_child(UiKit.label("Bag", 20, UiKit.ACCENT))
+	var full := c.bag_free() <= 0
+	bag_head.add_child(UiKit.label("%d / %d slots%s" % [c.bag_used(), c.bag_slots, "  · full" if full else ""], 15,
+		UiKit.BAD if full else UiKit.MUTED))
+	right.add_child(bag_head)
 	var any := false
 	# Sorted like the Equipped column (by slot), best item level first within a slot.
 	var ids: Array = c.inventory.keys()
 	var order := func(id: String) -> int:
-		return CharacterData.SLOTS.find(String(db.get_item(id).get("slot", "")))
+		var i := CharacterData.SLOTS.find(String(db.get_item(id).get("slot", "")))
+		return i if i >= 0 else 99   # junk last
 	ids.sort_custom(func(a: String, b: String) -> bool:
 		var sa: int = order.call(a)
 		var sb: int = order.call(b)
@@ -397,11 +404,22 @@ func _build_equipment() -> Control:
 		if cmp != null:
 			v.add_child(cmp)
 		row.add_child(v)
-		var check := c.can_equip(item_id)
-		var btn := UiKit.button("Equip", _on_equip.bind(item_id))
-		btn.disabled = not check["ok"]
-		btn.tooltip_text = check["reason"]
-		row.add_child(btn)
+		var btns := UiKit.vbox(4)
+		btns.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(btns)
+		if String(item.get("slot", "")) in CharacterData.SLOTS:
+			var check := c.can_equip(item_id)
+			var btn := UiKit.button("Equip", _on_equip.bind(item_id))
+			btn.disabled = not check["ok"]
+			btn.tooltip_text = check["reason"]
+			btns.add_child(btn)
+		var drop := UiKit.button("Drop", func():
+			c.drop_item(item_id, count if item.get("slot", "") == "junk" else 1)
+			Game.save()
+			refresh(), 70)
+		drop.add_theme_font_size_override("font_size", 13)
+		drop.tooltip_text = "Throw it away (sell it at a shop instead for credits)"
+		btns.add_child(drop)
 		right.add_child(p)
 	if not any:
 		right.add_child(UiKit.wrap_label("Your bag is empty. Enemies drop gear when defeated.", 14))

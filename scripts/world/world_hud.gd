@@ -230,6 +230,9 @@ func _draw_level_badge() -> void:
 func show_banner(title: String, sub: String) -> void:
 	_banner_title.text = title
 	_banner_sub.text = sub
+	# Placed by hand each time: a container sized while empty can otherwise sit too high and clip the title.
+	_banner.reset_size()
+	_banner.position = Vector2((size.x - _banner.size.x) / 2.0, 70.0)
 	if _banner_tw != null:
 		_banner_tw.kill()
 	_banner_tw = create_tween()

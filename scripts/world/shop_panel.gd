@@ -75,10 +75,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func refresh() -> void:
-	_credits.text = "%d credits" % c.credits
+	_credits.text = "%d credits   ·   Bag %d / %d" % [c.credits, c.bag_used(), c.bag_slots]
 	for ch in _tabs_row.get_children():
 		ch.queue_free()
-	for t: Array in [["buy", "Buy"], ["sell", "Sell"]]:
+	var tabs: Array = [["buy", "Buy"], ["sell", "Sell"]]
+	if shop == "smith":
+		tabs.append(["forge", "Hone & Reforge"])
+	for t: Array in tabs:
 		_tabs_row.add_child(UiKit.button(("✓ " if _tab == t[0] else "") + t[1], func():
 			_tab = t[0]
 			refresh(), 110))
@@ -88,8 +91,21 @@ func refresh() -> void:
 		_note.text = "Two specials with bonus stats, new after every quest. Haggle once per item: %s names a lower price in German; pick the number you heard." % Loot.SHOPS[shop]["keeper"]
 		for offer in Loot.stock(c, shop):
 			_list.add_child(_offer_row(offer))
+	elif _tab == "forge":
+		_build_forge()
 	else:
-		_note.text = "%s pays %d%% of what a thing is worth." % [Loot.SHOPS[shop]["keeper"], int(Loot.SELL_SHARE * 100)]
+		_note.text = "%s pays %d%% of what a thing is worth (junk: all of it)." % [Loot.SHOPS[shop]["keeper"], int(Loot.SELL_SHARE * 100)]
+		var junk := 0
+		for id: String in c.inventory:
+			var it := GameDB.get_db().get_item(id)
+			if it.get("slot", "") == "junk":
+				junk += Loot.sell_value(it) * int(c.inventory[id])
+		if junk > 0:
+			_list.add_child(UiKit.button("Sell all junk  (+%d credits)" % junk, func():
+				Loot.sell_junk(c)
+				Sfx.play("coin", -4.0)
+				Game.save()
+				refresh(), 260))
 		var any := false
 		var ids: Array = c.inventory.keys()
 		ids.sort()
@@ -103,7 +119,7 @@ func refresh() -> void:
 			_list.add_child(UiKit.wrap_label("Nothing in your bag to sell. (Gear you wear isn't for sale: take it off in the Journal first.)", 15, UiKit.MUTED))
 
 
-func _row(item: Dictionary, title_suffix: String, bg: Color = UiKit.PANEL_LIGHT) -> Array:
+func _row(item: Dictionary, title_suffix: String, bg: Color = UiKit.PANEL_LIGHT, compare := true) -> Array:
 	var p := UiKit.panel(bg, 10)
 	var row := UiKit.hbox(12)
 	p.add_child(row)
@@ -117,7 +133,7 @@ func _row(item: Dictionary, title_suffix: String, bg: Color = UiKit.PANEL_LIGHT)
 	v.add_child(UiKit.wrap_label(summary, 13, UiKit.TEXT))
 	if item.get("slot", "") != "consumable":
 		v.add_child(UiKit.label(UiKit.item_requirements(item), 12, UiKit.MUTED))
-		var cmp := UiKit.compare_label(c, item, 12)
+		var cmp := UiKit.compare_label(c, item, 12) if compare else null
 		if cmp != null:
 			v.add_child(cmp)
 	return [p, row]
@@ -145,9 +161,13 @@ func _offer_row(offer: Dictionary) -> Control:
 	var btns := UiKit.vbox(4)
 	row.add_child(btns)
 	var buy := UiKit.button("Buy", _buy.bind(offer), 110)
-	buy.disabled = c.credits < price
-	if buy.disabled:
+	var full: bool = item.get("slot", "") != "bag" and not c.has_room_for(Loot.base_of(String(offer["id"])))
+	buy.disabled = c.credits < price or full
+	if c.credits < price:
 		buy.tooltip_text = "Not enough credits"
+	elif full:
+		buy.text = "Bag full"
+		buy.tooltip_text = "Sell something or buy a bigger bag first"
 	btns.add_child(buy)
 	if hag == "" and int(offer["price"]) >= 20:
 		btns.add_child(UiKit.button("Haggle", _haggle.bind(offer), 110))
@@ -175,6 +195,51 @@ func _sell_row(id: String, item: Dictionary) -> Control:
 	sb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(sb)
 	return r[0]
+
+
+## Hiltrud's services: hone a piece (up to +3: more damage / armour and a little of its stat) or reforge a rare or
+## epic's bonus stats. Worn gear first, then the bag.
+func _build_forge() -> void:
+	_note.text = "Hone: +10%% damage or armour and a little more stat per step, up to +%d (+2 iLvl each). Reforge: new bonus stats for a rare or epic." % Loot.MAX_HONE
+	var ids: Array = []
+	for slot: String in CharacterData.SLOTS:
+		if String(c.equipped.get(slot, "")) != "":
+			ids.append(c.equipped[slot])
+	var bag: Array = c.inventory.keys().filter(func(id: String) -> bool:
+		return String(GameDB.get_db().get_item(id).get("slot", "")) in CharacterData.SLOTS)
+	bag.sort()
+	ids.append_array(bag)
+	for id: String in ids:
+		var item := GameDB.get_db().get_item(id)
+		var worn := c.equipped.values().has(id)
+		var r := _row(item, "   (worn)" if worn else "", UiKit.PANEL_LIGHT if worn else UiKit.PANEL, false)
+		var row: HBoxContainer = r[1]
+		var btns := UiKit.vbox(4)
+		row.add_child(btns)
+		var hc := Loot.hone_cost(item)
+		var hb := UiKit.button("Hone +%d  (%d)" % [int(item.get("hone", 0)) + 1, hc] if hc > 0 else "Fully honed", func():
+			var why := Loot.hone(c, id)
+			_note.text = why if why != "" else "Hiltrud works the edge. \"Better. Don't waste it.\""
+			if why == "":
+				Sfx.play("buff", -4.0)
+				Game.save()
+				refresh(), 180)
+		hb.disabled = hc <= 0 or c.credits < hc
+		btns.add_child(hb)
+		var rc := Loot.reforge_cost(item)
+		if rc > 0:
+			var rb := UiKit.button("Reforge  (%d)" % rc, func():
+				var rng := RandomNumberGenerator.new()
+				rng.randomize()
+				var why := Loot.reforge(c, id, rng)
+				_note.text = why if why != "" else "New bonus: %s" % UiKit.item_summary(GameDB.get_db().get_item(id)).get_slice("Bonus: ", 1)
+				if why == "":
+					Sfx.play("buff", -4.0)
+					Game.save()
+					refresh(), 180)
+			rb.disabled = c.credits < rc
+			btns.add_child(rb)
+		_list.add_child(r[0])
 
 
 func _buy(offer: Dictionary) -> void:

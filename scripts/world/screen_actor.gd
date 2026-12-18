@@ -39,8 +39,20 @@ var goal: Variant = null
 var home := Vector2.ZERO
 var wander := 0.0
 var _rest := 0.0
+## Roaming foes (World._update_aggro): how far they notice the hero, how strongly to show that ring (0-1), seconds of
+## chase left (-1 = no leash, 0 = not chasing), and a pause before they look again.
+var aggro_range := 0.0
+var ring_alpha := 0.0:
+	set(v):
+		if absf(ring_alpha - v) > 0.01:
+			ring_alpha = v
+			queue_redraw()
+var chasing := 0.0
+var cooldown := 0.0
 var _time := 0.0
 var _rng := RandomNumberGenerator.new()
+## The light of the screen everyone stands in (Scenery.light_tint), set by the World before it places anyone.
+static var scene_tint := Color.WHITE
 
 
 static func create(p_kind: String, p_name: String, fig: ArtFigure, at: Vector2) -> ScreenActor:
@@ -59,6 +71,7 @@ func _ready() -> void:
 	if figure != null:
 		add_child(figure)
 		figure.show_behind_parent = true
+		figure.modulate = scene_tint
 	_apply_scale()
 
 
@@ -112,7 +125,7 @@ func _process(delta: float) -> void:
 		_apply_scale()
 	if figure != null:
 		figure.walking = goal != null
-	if kind == "foe" and wander > 0.0 and goal == null:
+	if kind == "foe" and wander > 0.0 and goal == null and chasing == 0.0:
 		_rest -= delta
 		if _rest <= 0.0:
 			_rest = _rng.randf_range(1.5, 4.5)
@@ -122,6 +135,11 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if ring_alpha > 0.0 and aggro_range > 0.0:   # the foe's notice range, flattened like the floor (depth x3)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 1.0 / 3.0))
+		draw_arc(Vector2.ZERO, aggro_range, 0, TAU, 64, Color(name_color, 0.45 * ring_alpha), 3.0, true)
+		draw_circle(Vector2.ZERO, aggro_range, Color(name_color, 0.07 * ring_alpha))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var font := UiKit.font("bold")
 	var size := 17
 	var w := font.get_string_size(display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
@@ -155,7 +173,7 @@ func _draw_marker(p: Vector2) -> void:
 	# "!" new quest and "?" ready to hand in are gold; "?-" (a quest still under way) is a grey "?".
 	var font := UiKit.font("title")
 	var shown := marker.substr(0, 1)
-	var col := Color("#9a9a9a") if marker == "?-" else UiKit.GOLD
+	var col := Color("#9a9a9a") if marker == "?-" else (Color("#ff5a3a") if marker == "!foe" else UiKit.GOLD)
 	var sz := 40
 	var w := font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
 	draw_string_outline(font, p + Vector2(-w / 2.0, 14), shown, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 8, Color("#2a1f15"))

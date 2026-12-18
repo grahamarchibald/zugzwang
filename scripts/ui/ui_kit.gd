@@ -19,7 +19,7 @@ const BUTTON_TEXT := Color("#f6ead0")
 const HP_COLOR := Color("#b5362c")
 const MOMENTUM_COLOR := Color("#d9a441")
 const RESOURCE_COLORS := {"rage": Color("#c4501c"), "mana": Color("#3a6fb0"), "energy": Color("#c9a227")}
-const RARITY_COLORS := {"common": Color("#3d3226"), "rare": Color("#2a5e9e"), "epic": Color("#7a3a9e")}
+const RARITY_COLORS := {"poor": Color("#7d756a"), "common": Color("#3d3226"), "uncommon": Color("#2f7a2a"), "rare": Color("#2a5e9e"), "epic": Color("#7a3a9e")}
 const STAT_INFO := {
 	"iron": "Weapon damage, +0.5 armour per point, and it pierces enemy blocks.",
 	"salt": "+3 max health per point, stronger heals, resists critical hits, poison and bleeding, faster recovery.",
@@ -343,6 +343,10 @@ static func num(v: float) -> String:
 
 
 static func item_requirements(item: Dictionary) -> String:
+	if String(item.get("slot", "")) == "junk":
+		return "Junk · sells for %d credits" % Loot.sell_value(item)
+	if String(item.get("slot", "")) == "bag":
+		return "Bag · %d slots" % int(item.get("bag_slots", 0))
 	var classes: Array = item.get("classes", [])
 	var who := "All classes" if classes.is_empty() else ", ".join(classes.map(func(c): return String(c).capitalize()))
 	var il := Loot.item_level(item)

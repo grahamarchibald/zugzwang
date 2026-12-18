@@ -519,3 +519,46 @@ Six changes from playtesting.
 - Balance: the sim's autopilot now values a first heal; Mage HP up slightly; the Draugr a little softer.
 
   ![Talents with column gating](devnotes/36_talents.jpg)
+
+## 0.37 · A bag with a bottom, things to buy, foes that notice you
+- **The bag holds 16 slots.** Gear takes a slot each; potions stack 20 to a slot, junk 10. The Journal shows
+  *Bag 13 / 16*, and every bag item has a **Drop** button.
+- **Bigger bags at Udo's:** Leather Satchel (20 slots, 60 credits), Traveller's Pack (24, from level 5, 200), Merchant's
+  Pack (28, from level 8, 520). You wear the bag; it doesn't take a slot itself.
+- **A full bag matters.** In the loot window a piece that doesn't fit says *Bag full*, and *Make room* lists your
+  cheapest things to drop. Going on the first time opens the window to warn you; after that, what doesn't fit is
+  left behind. Shops and the Duel Hall quartermaster won't sell into a full bag. (Old saves keep everything, but can't
+  loot until there is room again.)
+- **Junk.** Most foes leave a bit of something to sell: pelts and fangs from beasts, dice and rope from bandits, a
+  cracked runestone from golems. Junk sells for its full worth; any trader has *Sell all junk*.
+- **Hiltrud's Hone & Reforge** (new tab at the smith):
+  - **Hone** any piece, worn or carried, up to +3. Each step gives +10% damage or armour/ward, +1 of the weapon's stat
+    (or +5 max HP on armour) and +2 item level. Each step costs more.
+  - **Reforge** re-rolls a rare or epic's bonus stats; the honing stays.
+- **Talent resets cost money** after the first free one: 6 credits a level, more each time (up to five times that).
+- **Roaming foes notice you, by level** (their name is coloured like WoW's):
+
+  | Colour | Level | Behaviour |
+  |---|---|---|
+  | grey | 3+ below | never bothers you |
+  | green | 1–2 below | only if you walk into it |
+  | yellow | same level | notices you close by, chases for a moment |
+  | orange | one above | notices you from further, chases until it catches you |
+  | red | two+ above | the same as orange, from further still |
+
+  - Close to a foe, a faint ring on the ground shows how near you can go; depth counts triple, so walking along the
+    back of the field is a real way past.
+  - A "!" shows when it has seen you.
+  - You get 2.5 seconds' grace on arriving or after a fight. Story difficulty shrinks the rings, Hardcore widens them.
+  - Roamers now take 3 minutes to come back.
+- **Look fixes.**
+  - Figures take on the light of the scene they stand in.
+  - Exit signs fade while you stand in front of them.
+  - The place name at the top no longer gets cut off.
+  - Foes stay clear of the HUD bar.
+  - The orchard's two scarecrows are two different scarecrows now.
+- **Painted scenes, next:** `docs/art/GEMINI_DORNFELD.md` has the Gemini prompts for a trial of the Eschbach Orchard
+  in three styles.
+
+  ![A yellow jackal's notice ring](devnotes/37_aggro_ring.jpg)
+  ![Loot with a full bag](devnotes/37_loot_full.jpg)

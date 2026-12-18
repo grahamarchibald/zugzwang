@@ -74,8 +74,9 @@ def npc(who, x, y, face="left", lk=None, chatter=(), **kw):
     return d
 
 
-def foe(enemy, level, x, y, wander=70, respawn=90):
-    return {"enemy": enemy, "level": level, "at": [x, y], "wander": wander, "respawn": respawn}
+def foe(enemy, level, x, y, wander=70, respawn=180):
+    # Kept off the very front of the floor so the name plate stays clear of the HUD bar.
+    return {"enemy": enemy, "level": level, "at": [x, min(y, 735)], "wander": wander, "respawn": respawn}
 
 
 def door(to, rect, label, **kw):

@@ -272,9 +272,12 @@ func _talent_column() -> Control:
 		v.add_child(_spec_strip())
 	if editable:
 		var row := UiKit.hbox(8)
-		row.add_child(UiKit.label("1 point per level from level 2", 13, MUTED))
+		row.add_child(UiKit.label("1 point at class choice, then 1 per level", 13, MUTED))
 		row.add_child(UiKit.spacer())
-		row.add_child(UiKit.button("Reset talents", _reset_talents, 130))
+		var cost := c.talent_reset_cost()
+		var rb := UiKit.button("Reset talents" + (" (%d cr)" % cost if cost > 0 else " (free)"), _reset_talents, 170)
+		rb.disabled = c.talents.is_empty() or c.credits < cost
+		row.add_child(rb)
 		v.add_child(row)
 	return p
 
@@ -370,8 +373,8 @@ func _reset_stats() -> void:
 
 
 func _reset_talents() -> void:
-	c.reset_talents()
-	_changed()
+	if c.pay_talent_reset() == "":
+		_changed()
 
 
 func _changed() -> void:

@@ -2,7 +2,8 @@ class_name LootWindow
 extends PopupPanel
 ## What the fallen enemy left (after a won fight, from the Loot button): coins and gear, one row each. Take a row, or
 ## Take all. Everything goes into the bag (never onto the hero) and is marked NEW there; hover a piece to see it
-## against what you wear. Whatever you leave is gathered up when you go on, so nothing is lost.
+## against what you wear. The bag has room for so much (CharacterData.bag_slots): when it is full, Make room lists
+## what you carry, cheapest first, to drop. Whatever still fits is gathered up when you go on; the rest is lost.
 
 signal changed
 
@@ -11,6 +12,7 @@ var enemy_name := ""
 var _list: VBoxContainer
 var _head: Label
 var _take_all: Button
+var _room: VBoxContainer
 
 
 static func open(parent: Node, p_c: CharacterData, p_enemy_name: String) -> LootWindow:
@@ -33,6 +35,8 @@ func _init() -> void:
 	v.add_child(_head)
 	_list = UiKit.vbox(6)
 	v.add_child(_list)
+	_room = UiKit.vbox(4)
+	v.add_child(_room)
 	var row := UiKit.hbox(10)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(row)
@@ -42,8 +46,8 @@ func _init() -> void:
 
 
 func refresh() -> void:
-	_head.text = "Loot: %s" % enemy_name
-	for ch in _list.get_children():
+	_head.text = "Loot: %s      Bag %d / %d" % [enemy_name, c.bag_used(), c.bag_slots]
+	for ch in _list.get_children() + _room.get_children():
 		ch.queue_free()
 	var coins := int(c.unclaimed.get("coins", 0))
 	if coins > 0:
@@ -61,7 +65,38 @@ func refresh() -> void:
 	if c.unclaimed.is_empty():
 		_list.add_child(UiKit.label("Nothing left.", 15, UiKit.MUTED))
 	_take_all.disabled = c.unclaimed.is_empty()
+	var blocked := (c.unclaimed.get("items", []) as Array).filter(func(id: String) -> bool: return not c.has_room_for(id))
+	if not blocked.is_empty():
+		_build_room()
 	reset_size()
+
+
+## The bag is full: the cheapest things you carry, junk first, each with Drop.
+func _build_room() -> void:
+	_room.add_child(UiKit.wrap_label("Your bag is full. Drop something to make room; whatever doesn't fit when you go on is left behind.",
+		13, UiKit.BAD))
+	var ids: Array = c.inventory.keys().filter(func(id: String) -> bool:
+		return GameDB.get_db().get_item(id).get("slot", "") != "consumable")
+	ids.sort_custom(func(a: String, b: String) -> bool:
+		return Loot.sell_value(GameDB.get_db().get_item(a)) < Loot.sell_value(GameDB.get_db().get_item(b)))
+	for id: String in ids.slice(0, 5):
+		var item := GameDB.get_db().get_item(id)
+		var h := UiKit.hbox(8)
+		var n := int(c.inventory[id])
+		var l := UiKit.label("%s%s  ·  worth %d" % [item.get("name", id), " x%d" % n if n > 1 else "", Loot.sell_value(item)], 14,
+			UiKit.rarity_color(item))
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(l)
+		h.add_child(UiKit.button("Drop", _drop.bind(id), 80))
+		_room.add_child(h)
+
+
+func _drop(id: String) -> void:
+	c.drop_item(id, int(c.inventory.get(id, 0)) if GameDB.get_db().get_item(id).get("slot", "") == "junk" else 1)
+	Sfx.play("click", -6.0)
+	Game.save()
+	changed.emit()
+	refresh()
 
 
 func _row(item: Variant, text: String, color: Color, tip: String, what: String) -> Control:
@@ -85,6 +120,8 @@ func _row(item: Variant, text: String, color: Color, tip: String, what: String) 
 		var il := Loot.item_level(item)
 		var sub: String = "%s%s · %s" % ["iLvl %d · " % il if il > 0 else "", String(item.get("rarity", "common")).capitalize(),
 			CharacterData.SLOT_NAMES.get(item.get("slot", ""), "")]
+		if item.get("slot", "") == "junk":
+			sub = "Junk · sells for %d" % Loot.sell_value(item)
 		v.add_child(UiKit.wrap_label(sub, 12, UiKit.MUTED))
 		var cmp := UiKit.compare_label(c, item, 12)
 		if cmp != null:
@@ -92,7 +129,9 @@ func _row(item: Variant, text: String, color: Color, tip: String, what: String) 
 	else:
 		v.add_child(UiKit.label(tip, 12, UiKit.MUTED))
 	h.add_child(v)
-	var take := UiKit.button("Take", take.bind(what), 90)
+	var fits := item == null or c.has_room_for(what)
+	var take := UiKit.button("Take" if fits else "Bag full", take.bind(what), 90)
+	take.disabled = not fits
 	take.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(take)
 	return p
@@ -111,11 +150,15 @@ func take(what: String) -> void:
 func take_all() -> void:
 	if c.unclaimed.is_empty():
 		return
-	c.take_all_loot()
+	var left := c.take_all_loot()
 	Sfx.play("coin", -4.0)
 	Game.save()
 	changed.emit()
 	refresh()
+	if not left.is_empty():
+		_room.add_child(UiKit.wrap_label("Left behind (bag full): %s" % ", ".join(left.map(func(id: String) -> String:
+			return String(GameDB.get_db().get_item(id).get("name", id)))), 13, UiKit.BAD))
+		return
 	hide()
 
 
@@ -142,6 +185,6 @@ class ItemSwatch:
 		draw_rect(r.grow(-3), Color(col, 0.35))
 		draw_rect(r, col, false, 2.0)
 		var f := UiKit.font("title")
-		var glyph: String = {"main_hand": "⚔", "off_hand": "⛨", "ranged": "➶", "head": "♜", "shoulder": "♜", "chest": "♜", "back": "♜", "trinket": "✦"}.get(item.get("slot", ""), "?")
+		var glyph: String = {"main_hand": "⚔", "off_hand": "⛨", "ranged": "➶", "head": "♜", "shoulder": "♜", "chest": "♜", "back": "♜", "trinket": "✦", "junk": "•", "bag": "◫"}.get(item.get("slot", ""), "?")
 		var sz := f.get_string_size(glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
 		draw_string(f, r.get_center() + Vector2(-sz.x / 2.0, 7), glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("#f0e0c0"))

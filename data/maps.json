@@ -852,17 +852,17 @@
       720
      ],
      "wander": 70,
-     "respawn": 90
+     "respawn": 180
     },
     {
      "enemy": "burrowkin_digger",
      "level": 2,
      "at": [
       1120,
-      740
+      735
      ],
      "wander": 70,
-     "respawn": 90
+     "respawn": 180
     }
    ],
    "dark": false
@@ -917,17 +917,17 @@
       710
      ],
      "wander": 70,
-     "respawn": 90
+     "respawn": 180
     },
     {
      "enemy": "burrowkin_digger",
      "level": 3,
      "at": [
       930,
-      750
+      735
      ],
      "wander": 70,
-     "respawn": 90
+     "respawn": 180
     }
    ],
    "dark": true
@@ -988,10 +988,10 @@
      "level": 3,
      "at": [
       420,
-      740
+      735
      ],
      "wander": 70,
-     "respawn": 90
+     "respawn": 180
     }
    ],
    "dark": true
@@ -1037,10 +1037,10 @@
      "level": 3,
      "at": [
       1000,
-      740
+      735
      ],
      "wander": 70,
-     "respawn": 90
+     "respawn": 180
     }
    ],
    "dark": false
@@ -1245,10 +1245,10 @@
      "level": 4,
      "at": [
       700,
-      760
+      735
      ],
      "wander": 70,
-     "respawn": 90
+     "respawn": 180
     }
    ],
    "dark": false
@@ -1294,10 +1294,10 @@
      "level": 4,
      "at": [
       820,
-      760
+      735
      ],
      "wander": 90,
-     "respawn": 90
+     "respawn": 180
     }
    ],
    "dark": false
@@ -1343,10 +1343,10 @@
      "level": 5,
      "at": [
       300,
-      740
+      735
      ],
      "wander": 70,
-     "respawn": 90
+     "respawn": 180
     }
    ],
    "dark": false
@@ -1383,10 +1383,10 @@
      "level": 6,
      "at": [
       380,
-      740
+      735
      ],
      "wander": 70,
-     "respawn": 90
+     "respawn": 180
     }
    ],
    "dark": false
@@ -1467,10 +1467,10 @@
      "level": 3,
      "at": [
       660,
-      750
+      735
      ],
      "wander": 70,
-     "respawn": 90
+     "respawn": 180
     }
    ],
    "dark": false
@@ -1526,10 +1526,10 @@
      "level": 6,
      "at": [
       560,
-      750
+      735
      ],
      "wander": 70,
-     "respawn": 90
+     "respawn": 180
     }
    ],
    "dark": true

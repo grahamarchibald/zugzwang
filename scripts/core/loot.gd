@@ -37,11 +37,14 @@ static func value(item: Dictionary) -> int:
 	var base := float(RARITY_VALUE.get(String(item.get("rarity", "common")), 6))
 	var v := base * (int(item.get("level", 1)) + 3)
 	v *= 1.0 + BONUS_VALUE * (item.get("bonus", {}) as Dictionary).size()
+	v *= 1.0 + 0.25 * int(item.get("hone", 0))
 	return int(round(v))
 
 
-## What a shop pays for an item.
+## What a shop pays for an item (junk: its full worth, that is what it is for).
 static func sell_value(item: Dictionary) -> int:
+	if String(item.get("slot", "")) == "junk":
+		return int(item.get("price", 1))
 	return maxi(1, int(round(value(item) * SELL_SHARE)))
 
 
@@ -95,12 +98,25 @@ static func new_id(base_id: String, rng: RandomNumberGenerator) -> String:
 static func merged(inst: Dictionary) -> Dictionary:
 	var item := db().get_item(String(inst["base"])).duplicate(true)
 	var stats: Dictionary = item.get("stats", {}).duplicate()
-	for k in inst["bonus"]:
+	for k in inst.get("bonus", {}):
 		stats[k] = float(stats.get(k, 0)) + float(inst["bonus"][k])
+	var hone := int(inst.get("hone", 0))
+	if hone > 0:   # Hiltrud's honing: +10% damage / armour / ward a step, and a little of the right stat
+		for k in ["damage", "armor", "ward"]:
+			if item.has(k) and float(item[k]) > 0.0:
+				var v0 := float(item[k])
+				item[k] = int(maxf(v0 + hone, round(v0 * (1.0 + 0.1 * hone))))
+		if item.has("damage"):
+			var st := String(item.get("scaling", "iron"))
+			stats[st] = float(stats.get(st, 0)) + hone
+		else:
+			stats["max_hp"] = float(stats.get("max_hp", 0)) + 5 * hone
+		item["hone"] = hone
 	item["stats"] = stats
-	item["bonus"] = inst["bonus"].duplicate()
+	item["bonus"] = (inst.get("bonus", {}) as Dictionary).duplicate()
 	item["base"] = inst["base"]
-	item["name"] = "%s %s" % [item["name"], inst["suffix"]]
+	var suffix := String(inst.get("suffix", ""))
+	item["name"] = String(item["name"]) + (" " + suffix if suffix != "" else "") + (" +%d" % hone if hone > 0 else "")
 	return item
 
 
@@ -132,7 +148,7 @@ static func battle_drop(c: CharacterData, enemy_level: int, boss: bool, rng: Ran
 	ids.sort()
 	for id: String in ids:
 		var item: Dictionary = db().items[id]
-		if id.contains("#") or String(item.get("shop", "")) == "" or item.get("slot", "") == "consumable":
+		if id.contains("#") or String(item.get("shop", "")) == "" or not String(item.get("slot", "")) in CharacterData.SLOTS:
 			continue
 		var classes: Array = item.get("classes", [])
 		if c.is_wanderer() or (not classes.is_empty() and not classes.has(c.class_id)):
@@ -154,6 +170,121 @@ static func battle_drop(c: CharacterData, enemy_level: int, boss: bool, rng: Ran
 	return ""
 
 
+# --------------------------------------------------------------------------- junk
+
+## What a kind of foe leaves to sell (items with slot "junk"): by enemy shape, or the enemy's own "junk" list.
+const JUNK_BY_SHAPE := {
+	"beast": ["torn_pelt", "yellowed_fang"], "humanoid": ["frayed_rope", "chipped_dice", "bent_spoon"],
+	"burrowkin": ["rusty_pick_head", "stub_of_candle"], "golem": ["cracked_runestone"],
+	"robed": ["ash_stained_rag", "cracked_vial"], "scarecrow": ["rotten_straw"],
+}
+const JUNK_CHANCE := 0.65
+
+
+## Junk from a beaten foe: usually one bit, a boss two.
+static func junk_drop(enemy: Dictionary, rng: RandomNumberGenerator) -> Array:
+	var pool: Array = enemy.get("junk", JUNK_BY_SHAPE.get(String(enemy.get("shape", "")), []))
+	var out: Array = []
+	if pool.is_empty():
+		return out
+	for i in (2 if enemy.get("boss", false) else 1):
+		if rng.randf() < JUNK_CHANCE:
+			var id: String = pool[rng.randi_range(0, pool.size() - 1)]
+			if db().items.has(id):
+				out.append(id)
+	return out
+
+
+## Sells every piece of junk in the bag. Returns the credits gained.
+static func sell_junk(c: CharacterData) -> int:
+	var gain := 0
+	for id: String in c.inventory.keys():
+		var item := db().get_item(id)
+		if String(item.get("slot", "")) == "junk":
+			gain += sell_value(item) * int(c.inventory[id])
+			c.inventory.erase(id)
+			c.new_items.erase(id)
+	c.credits += gain
+	return gain
+
+
+# --------------------------------------------------------------------------- Hiltrud's services
+
+const MAX_HONE := 3
+
+
+static func can_service(item: Dictionary) -> bool:
+	return String(item.get("slot", "")) in CharacterData.SLOTS and not item.is_empty()
+
+
+## What honing an item one step more costs (0 if it can't be honed further).
+static func hone_cost(item: Dictionary) -> int:
+	var h := int(item.get("hone", 0))
+	if not can_service(item) or h >= MAX_HONE:
+		return 0
+	var base := db().get_item(String(item.get("base", ""))) if item.has("base") else item
+	return maxi(15, int(round(value(base) * 0.6 * (h + 1))))
+
+
+## Hones an item (worn or in the bag) one step: it becomes (or stays) an instance with "hone". Returns "" or why not.
+static func hone(c: CharacterData, item_id: String) -> String:
+	var item := db().get_item(item_id)
+	var cost := hone_cost(item)
+	if cost <= 0:
+		return "It can't be honed any further"
+	if c.credits < cost:
+		return "Needs %d credits" % cost
+	var slot := ""
+	for s: String in c.equipped:
+		if c.equipped[s] == item_id:
+			slot = s
+	if slot == "" and int(c.inventory.get(item_id, 0)) <= 0:
+		return "You don't have it"
+	c.credits -= cost
+	if c.rolled.has(item_id) and int(c.inventory.get(item_id, 0)) <= 1:
+		c.rolled[item_id]["hone"] = int(c.rolled[item_id].get("hone", 0)) + 1
+		register({item_id: c.rolled[item_id]})
+		return ""
+	# A plain item (or one of several): a new instance replaces it.
+	var inst: Dictionary = (c.rolled[item_id] as Dictionary).duplicate(true) if c.rolled.has(item_id) \
+		else {"base": item_id, "bonus": {}, "suffix": ""}
+	inst["hone"] = int(inst.get("hone", 0)) + 1
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var id := new_id(String(inst["base"]), rng)
+	c.rolled[id] = inst
+	register({id: inst})
+	if slot != "":
+		c.equipped[slot] = id
+	else:
+		c.remove_item(item_id)
+		c.add_item(id)
+	return ""
+
+
+## Reforging re-rolls a rare or epic's bonus stats (its honing stays).
+static func reforge_cost(item: Dictionary) -> int:
+	if not is_rollable(db().get_item(String(item.get("base", "")))) or (item.get("bonus", {}) as Dictionary).is_empty():
+		return 0
+	return maxi(20, int(round(value(item) * 0.5)))
+
+
+static func reforge(c: CharacterData, item_id: String, rng: RandomNumberGenerator) -> String:
+	var item := db().get_item(item_id)
+	var cost := reforge_cost(item)
+	if cost <= 0 or not c.rolled.has(item_id):
+		return "Only rare and epic pieces with bonus stats can be reforged"
+	if c.credits < cost:
+		return "Needs %d credits" % cost
+	c.credits -= cost
+	var fresh := roll(String(item["base"]), rng)
+	var inst: Dictionary = c.rolled[item_id]
+	inst["bonus"] = fresh["bonus"]
+	inst["suffix"] = fresh["suffix"]
+	register({item_id: inst})
+	return ""
+
+
 # --------------------------------------------------------------------------- shops
 
 ## A shop's offers for this hero: [{id, price, special, rolled (instance dict, for specials)}].
@@ -166,6 +297,8 @@ static func stock(c: CharacterData, shop: String) -> Array:
 	for id in db().items:
 		var item: Dictionary = db().items[id]
 		if String(item.get("shop", "")) != shop or String(id).contains("#"):
+			continue
+		if String(item.get("slot", "")) == "bag" and int(item.get("bag_slots", 0)) <= c.bag_slots:
 			continue
 		var classes: Array = item.get("classes", [])
 		if not classes.is_empty() and not classes.has(c.class_id):
@@ -195,7 +328,7 @@ static func stock(c: CharacterData, shop: String) -> Array:
 
 static func _order(id: String) -> String:
 	var item := db().get_item(id)
-	var slot_rank := {"consumable": 0, "main_hand": 1, "off_hand": 2, "ranged": 3, "head": 4, "shoulder": 5, "chest": 6, "back": 7, "trinket": 8}
+	var slot_rank := {"bag": -1, "consumable": 0, "main_hand": 1, "off_hand": 2, "ranged": 3, "head": 4, "shoulder": 5, "chest": 6, "back": 7, "trinket": 8}
 	return "%d%03d%s" % [int(slot_rank.get(item.get("slot", ""), 9)), int(item.get("level", 1)), id]
 
 
@@ -221,6 +354,13 @@ static func buy(c: CharacterData, offer: Dictionary) -> String:
 	var price := price_for(c, offer)
 	if c.credits < price:
 		return "Not enough credits"
+	var bought := db().get_item(base_of(String(offer["id"])))
+	if String(bought.get("slot", "")) == "bag":   # a bigger bag: the hero swaps to it at once
+		c.credits -= price
+		c.bag_slots = maxi(c.bag_slots, int(bought.get("bag_slots", c.bag_slots)))
+		return ""
+	if not c.has_room_for(base_of(String(offer["id"]))):
+		return "Your bag is full"
 	_touch_state(c)
 	c.credits -= price
 	if offer.get("special", false):
@@ -285,7 +425,7 @@ static func item_level(item: Dictionary) -> int:
 	if not String(item.get("slot", "")) in CharacterData.SLOTS:
 		return 0
 	return 5 * int(item.get("level", 1)) + int(RARITY_ILVL.get(String(item.get("rarity", "common")), 0)) \
-		+ 2 * (item.get("bonus", {}) as Dictionary).size()
+		+ 2 * (item.get("bonus", {}) as Dictionary).size() + 2 * int(item.get("hone", 0))
 
 
 ## What equipping an item would take off: the piece in its slot, and the off-hand too for a two-handed weapon.

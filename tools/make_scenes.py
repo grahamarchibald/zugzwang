@@ -703,12 +703,28 @@ def tf_orchard(c, rng):
         oak(c, rng, x0, 612, 54, "#2a3a1e", "#44582a", "#8a9a4a")
         dots(c, rng, 470, 560, 10, ["#c03a2a", "#e05a3a"], (4, 6), x0 - 50, x0 + 50, 1)
     # Scarecrows on their posts at the back of the field.
-    for sx in (780, 980):
-        c.obj(rect(sx - 4, 470, 8, 160), "#5a4030", "v", "wood")
-        c.obj(rect(sx - 50, 520, 100, 8), "#5a4030", "h", "wood")
-        c.obj(poly([(sx - 30, 520), (sx + 30, 520), (sx + 24, 590), (sx - 24, 590)]), "#6a5a40", "v")
-        c.obj(ellipse(sx, 500, 18, 20), "#c0a870", "v")
-        c.obj(poly([(sx - 26, 488), (sx, 462), (sx + 26, 488)]), "#3a3024", "v")
+    # Two different scarecrows: an upright one in a pointed hat and a crow perched on its arm, and an older one
+    # leaning on its post in a wide-brimmed hat, coat ragged, straw poking out.
+    sx = 760
+    c.obj(rect(sx - 4, 470, 8, 160), "#5a4030", "v", "wood")
+    c.obj(rect(sx - 50, 520, 100, 8), "#5a4030", "h", "wood")
+    c.obj(poly([(sx - 30, 520), (sx + 30, 520), (sx + 24, 590), (sx - 24, 590)]), "#6a5a40", "v")
+    c.obj(poly([(sx - 24, 590), (sx - 16, 604), (sx - 10, 590), (sx - 2, 606), (sx + 6, 590), (sx + 14, 602), (sx + 24, 590)]), "#6a5a40", "v")
+    c.obj(ellipse(sx, 500, 18, 20), "#c0a870", "v")
+    c.obj(poly([(sx - 26, 488), (sx, 462), (sx + 26, 488)]), "#3a3024", "v")
+    c.obj(ellipse(sx + 44, 512, 9, 6), "#1c1a1e", "v")          # the crow on the arm
+    c.obj(poly([(sx + 50, 510), (sx + 58, 508), (sx + 51, 513)]), "#c8a040", "v")
+    sx, tilt = 1010, 9
+    def lean(pts):
+        return [(x + (520 - y) * tilt / 100.0, y) for x, y in pts]
+    c.obj(poly(lean([(sx - 4, 480), (sx + 4, 480), (sx + 4, 630), (sx - 4, 630)])), "#4e3828", "v", "wood")
+    c.obj(poly(lean([(sx - 46, 528), (sx + 46, 532), (sx + 46, 539), (sx - 46, 535)])), "#4e3828", "h", "wood")
+    c.obj(poly(lean([(sx - 28, 528), (sx + 28, 530), (sx + 30, 584), (sx + 8, 576), (sx - 6, 590), (sx - 26, 580)])), "#4a5a5a", "v")
+    for dx in (-44, 44):
+        c.stroke("M %s %s l %s 9 M %s %s l %s 7" % (f(sx + dx + 1), f(533), "-6" if dx < 0 else "6", f(sx + dx + 2), f(531), "-2" if dx < 0 else "3"), "#c8a860", 2)
+    c.obj(ellipse(sx + 3, 508, 17, 18), "#b49c66", "v")
+    c.obj(ellipse(sx + 5, 492, 32, 6), "#5a4a2a", "v")           # wide brim
+    c.obj(poly(lean([(sx - 12, 492), (sx + 14, 490), (sx + 10, 474), (sx - 10, 476)])), "#5a4a2a", "v")
     # Pumpkins across the floor.
     for _ in range(22):
         px, py = rng.uniform(380, 1250), rng.choice([rng.uniform(640, 660), rng.uniform(770, 800)])

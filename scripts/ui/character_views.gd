@@ -126,7 +126,11 @@ static func talents(c: CharacterData, on_learn: Callable = Callable(), on_reset:
 		UiKit.GOOD if c.talent_points_unspent() > 0 else UiKit.MUTED))
 	head.add_child(UiKit.spacer())
 	if editable and on_reset.is_valid():
-		head.add_child(UiKit.button("Reset talents (free)", on_reset))
+		var cost := c.talent_reset_cost()
+		var rb := UiKit.button("Reset talents" + (" (%d credits)" % cost if cost > 0 else " (free)"), on_reset)
+		rb.disabled = c.talents.is_empty() or c.credits < cost
+		rb.tooltip_text = "The first reset is free; after that each costs more (6 credits a level, up to x5)."
+		head.add_child(rb)
 	elif not editable:
 		head.add_child(UiKit.label("View only during battle", 15, UiKit.WARN))
 	box.add_child(head)

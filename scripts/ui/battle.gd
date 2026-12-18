@@ -1497,7 +1497,21 @@ func _loot_changed() -> void:
 
 
 ## Dungeon: on to the next room, loot gathered, health and mana as they are.
+## True (and the loot window opens) the first time going on would leave loot behind for want of bag room.
+var _warned_full := false
+func _bag_check() -> bool:
+	var c := Game.character
+	var blocked := (c.unclaimed.get("items", []) as Array).filter(func(id: String) -> bool: return not c.has_room_for(id))
+	if blocked.is_empty() or _warned_full:
+		return false
+	_warned_full = true
+	_open_loot()
+	return true
+
+
 func _press_on() -> void:
+	if _bag_check():
+		return
 	Game.character.take_all_loot()
 	Game.save()
 	Game.start_room()
@@ -1511,7 +1525,9 @@ func _rule_line(parent: Control) -> void:
 
 
 func _continue() -> void:
-	Game.character.take_all_loot()   # nothing is lost by going on
+	if _bag_check():
+		return
+	Game.character.take_all_loot()   # what doesn't fit in the bag is left behind
 	Game.save()
 	if not Game.duel.is_empty():
 		Game.back_to_hall()

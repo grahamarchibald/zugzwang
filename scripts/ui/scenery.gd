@@ -112,6 +112,37 @@ static func painting_svg(scene_name: String) -> String:
 
 
 ## The painting rasterized at `raster` pixels per canvas pixel (cached), or null.
+static var _tint_cache: Dictionary = {}
+
+
+## The light of a painting, to tint the figures standing in it: the average colour of its upper part (sky and
+## middle distance), pulled mostly back to white, a little darker in dim scenes (mines, cellars, night).
+static func light_tint(scene_name: String) -> Color:
+	if _tint_cache.has(scene_name):
+		return _tint_cache[scene_name]
+	var out := Color.WHITE
+	var svg := painting_svg(scene_name)
+	var img := Image.new()
+	if svg != "" and img.load_svg_from_string(svg, 0.0625) == OK:
+		var sum := Vector3.ZERO
+		var n := 0
+		for y in int(img.get_height() * 0.65):
+			for x in img.get_width():
+				var px := img.get_pixel(x, y)
+				sum += Vector3(px.r, px.g, px.b)
+				n += 1
+		if n > 0:
+			var avg := sum / float(n)
+			var m := maxf(maxf(avg.x, avg.y), maxf(avg.z, 0.001))
+			var hue := Color(avg.x / m, avg.y / m, avg.z / m)
+			var lum := 0.3 * avg.x + 0.59 * avg.y + 0.11 * avg.z
+			var v := clampf(0.55 + lum * 0.9, 0.78, 1.0)
+			out = Color.WHITE.lerp(hue, 0.22) * Color(v, v, v)
+			out.a = 1.0
+	_tint_cache[scene_name] = out
+	return out
+
+
 static func painting_texture(scene_name: String, raster: float) -> Texture2D:
 	var svg := painting_svg(scene_name)
 	if svg == "":

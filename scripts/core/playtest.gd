@@ -112,8 +112,16 @@ static func build(class_id: String, level: int, spec_id: String = "", gear: Stri
 			c.pick_spec_option(r["level"], r["options"][clampi(pick, 0, r["options"].size() - 1)]["id"])
 	if talents == "auto":
 		AutoPilot.spend_talents(c)
+	# Keep the bag sensible: one of each thing the hero's class could use, nothing for other classes.
+	for id: String in c.inventory.keys():
+		var cls: Array = GameDB.get_db().get_item(id).get("classes", [])
+		if not cls.is_empty() and not cls.has(c.class_id):
+			c.inventory.erase(id)
+		else:
+			c.inventory[id] = 1
 	c.inventory["health_potion"] = maxi(int(c.inventory.get("health_potion", 0)), 5)
 	c.credits = 500
+	c.bag_slots = 28   # a playtest hero carries the biggest bag
 	c.map_id = "mb_square"
 	c.map_pos = Vector2(600, 730)
 	return c

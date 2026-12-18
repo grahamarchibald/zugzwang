@@ -323,6 +323,8 @@ static func stock(c: CharacterData) -> Array:
 			why = "Not enough Marken."
 		elif String(s["item"]) != "health_potion" and (c.inventory.has(s["item"]) or c.equipped.values().has(s["item"])):
 			why = "You have one."
+		elif not c.has_room_for(String(s["item"])):
+			why = "Your bag is full."
 		e["ok"] = why == ""
 		e["why"] = why
 		out.append(e)
