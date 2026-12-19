@@ -1304,5 +1304,199 @@
     "price": 520,
     "shop": "market",
     "desc": "Oiled canvas over a willow frame, pockets in pockets: 28 bag slots."
+  },
+  "sorrel_sachet": {
+    "rarity": "uncommon",
+    "classes": [],
+    "stats": {
+      "salt": 2,
+      "max_hp": 8
+    },
+    "name": "Sorrel Sachet",
+    "slot": "trinket",
+    "type": "charm",
+    "level": 1,
+    "color": "#8aa060",
+    "desc": "Dried sorrel and nettle sewn into linen by Sister Walburga. It smells of the Abbey garden."
+  },
+  "singed_prayerbook": {
+    "rarity": "uncommon",
+    "classes": [
+      "mage"
+    ],
+    "stats": {
+      "flame": 2
+    },
+    "name": "Singed Prayerbook",
+    "slot": "off_hand",
+    "type": "tome",
+    "level": 2,
+    "ward": 4,
+    "color": "#7a4a2a",
+    "desc": "Brother Anselm's, rescued from the lamp-oil fire. The margins are full of better spells than the pages."
+  },
+  "oilblack_buckler": {
+    "rarity": "uncommon",
+    "classes": [
+      "warrior",
+      "paladin"
+    ],
+    "stats": {
+      "block": 3
+    },
+    "name": "Oil-black Buckler",
+    "slot": "off_hand",
+    "type": "shield",
+    "level": 2,
+    "armor": 12,
+    "color": "#3a3430",
+    "desc": "Tarred against the damp of the Abbey cellar. Kobold claws slide off it."
+  },
+  "roadwarden_hatchet": {
+    "rarity": "uncommon",
+    "classes": [
+      "warrior"
+    ],
+    "stats": {
+      "tide": 1
+    },
+    "name": "Roadwarden's Hatchet",
+    "slot": "main_hand",
+    "type": "axe",
+    "level": 3,
+    "damage": 14,
+    "scaling": "iron",
+    "color": "#9a9aa0",
+    "desc": "Issued to Mühlbach's road wardens. Hale says it has never once been returned clean."
+  },
+  "roadwarden_mace": {
+    "rarity": "uncommon",
+    "classes": [
+      "paladin"
+    ],
+    "stats": {
+      "salt": 1
+    },
+    "name": "Roadwarden's Mace",
+    "slot": "main_hand",
+    "type": "mace",
+    "level": 3,
+    "damage": 14,
+    "scaling": "iron",
+    "color": "#9a9aa0",
+    "desc": "A flanged watch mace with the town's mill-wheel stamped on the head."
+  },
+  "roadwarden_rod": {
+    "rarity": "uncommon",
+    "classes": [
+      "mage"
+    ],
+    "stats": {
+      "flame": 2
+    },
+    "name": "Roadwarden's Rod",
+    "slot": "main_hand",
+    "type": "wand",
+    "level": 3,
+    "damage": 10,
+    "scaling": "flame",
+    "color": "#a07a4a",
+    "desc": "A warden's signal rod. Someone at the Abbey taught it to do more than glow."
+  },
+  "roadwarden_badge": {
+    "rarity": "uncommon",
+    "classes": [],
+    "stats": {
+      "iron": 1,
+      "tide": 1,
+      "crit": 1
+    },
+    "name": "Roadwarden's Badge",
+    "slot": "trinket",
+    "type": "charm",
+    "level": 3,
+    "color": "#c0a050",
+    "desc": "Pewter, a little bent. It gets you a free ale at the Tatzelwurm. Once."
+  },
+  "fishwife_shawl": {
+    "rarity": "uncommon",
+    "classes": [],
+    "stats": {
+      "tide": 1
+    },
+    "name": "Fishwife's Shawl",
+    "slot": "back",
+    "type": "cloak",
+    "level": 2,
+    "armor": 4,
+    "ward": 6,
+    "color": "#5a6a8a",
+    "desc": "Grete's second-best shawl, knitted from net twine. Warmer than it looks."
+  },
+  "miners_lamp": {
+    "rarity": "rare",
+    "classes": [],
+    "stats": {
+      "flame": 2,
+      "salt": 1
+    },
+    "name": "Miner's Lamp",
+    "slot": "trinket",
+    "type": "lantern",
+    "level": 3,
+    "color": "#d0a040",
+    "desc": "Gruff's own lamp, brass gone green. It has seen the Deep Vein and come back."
+  },
+  "copperstud_jerkin": {
+    "rarity": "uncommon",
+    "classes": [
+      "warrior",
+      "paladin",
+      "mage"
+    ],
+    "stats": {
+      "iron": 1
+    },
+    "name": "Copper-stud Jerkin",
+    "slot": "chest",
+    "type": "leather",
+    "level": 3,
+    "armor": 18,
+    "ward": 8,
+    "color": "#8a5a3a",
+    "desc": "Leather riveted with Kupferberg copper. Gruff swears it stopped a pick."
+  },
+  "greyjaw_pelt": {
+    "rarity": "rare",
+    "classes": [],
+    "stats": {
+      "salt": 2,
+      "max_hp": 10
+    },
+    "name": "Greyjaw's Pelt",
+    "slot": "back",
+    "type": "cloak",
+    "level": 3,
+    "armor": 8,
+    "ward": 6,
+    "color": "#8a8478",
+    "desc": "The hide of the old wolf of Kupferberg, scarred grey from a hundred fights."
+  },
+  "kupferknopf_cap": {
+    "rarity": "rare",
+    "classes": [],
+    "stats": {
+      "iron": 1,
+      "flame": 1,
+      "tide": 1
+    },
+    "name": "Kupferknopf's Cap",
+    "slot": "head",
+    "type": "hat",
+    "level": 6,
+    "armor": 6,
+    "ward": 6,
+    "color": "#b07040",
+    "desc": "A burrowkin foreman's copper-studded leather cap. It still fits a human, just."
   }
 }

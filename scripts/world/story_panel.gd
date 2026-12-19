@@ -303,10 +303,27 @@ func _choose(i: int) -> void:
 	_show_lines(lines, _play_current_step)
 
 
-func _show_reward() -> void:
+func _show_reward(pick: String = "") -> void:
 	_showed_anything = true
 	_lines = []
-	var result := c.claim_reward(quest["id"])
+	var choices := c.reward_choices(quest["id"])
+	if pick == "" and choices.size() > 1:   # WoW-style: choose one of the rewards
+		_set_portrait("narrator")
+		_box_name.text = "%s: %s" % [Deutsch.ui(c, "Choose your reward"), Deutsch.weave(c, quest["name"], false)]
+		_box_name.add_theme_color_override("font_color", UiKit.GOOD)
+		_fmt = ""
+		_box_text.text = "Pick one. Hover to compare with what you wear."
+		_box_text.visible_ratio = 1.0
+		_clear_buttons()
+		for id: String in choices:
+			var item := GameDB.get_db().get_item(id)
+			var b := UiKit.button(String(item.get("name", id)), _show_reward.bind(id), 200)
+			b.add_theme_color_override("font_color", UiKit.rarity_color(item).lightened(0.5))
+			var cmp := Loot.compare(c, item)
+			b.tooltip_text = UiKit.item_summary(item) + ("\nAgainst what you wear: " + cmp if cmp != "" else "")
+			_buttons.add_child(b)
+		return
+	var result := c.claim_reward(quest["id"], pick)
 	Game.save()
 	_set_portrait("narrator")
 	_box_name.text = "%s: %s" % [Deutsch.ui(c, "Quest complete"), Deutsch.weave(c, quest["name"], false)]

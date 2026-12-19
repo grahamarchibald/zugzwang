@@ -562,3 +562,25 @@ Six changes from playtesting.
 
   ![A yellow jackal's notice ring](devnotes/37_aggro_ring.jpg)
   ![Loot with a full bag](devnotes/37_loot_full.jpg)
+
+## 0.38 · Quest hubs, rares, the carter and the hearth stone
+- **Quest engine.**
+  - Quests can have goals: kill N of a foe, collect drops (a chance per kill, optionally only on certain maps),
+    search glinting spots, or visit a place.
+  - Several quests run at once. The tracker shows up to three, main story first.
+  - Finished goals send you back to the giver, who shows a gold **?**.
+  - Some rewards let you pick one item. Hover a choice to compare it with what you wear.
+- **Hubs.**
+  - **Saint Wendel's Abbey:** after the cellar, Sister Walburga (wild sorrel) and Brother Anselm (stolen lamp oil)
+    offer side quests next to the wolves.
+  - **Mühlbach:** after the letter, Captain Hale (road bounty), Fishwife Grete (lost nets) and Miner Gruff (copper
+    nuggets) offer side quests beside the main road to Kupferberg. Take them all, go out, hand them in together.
+  - More foes roam the mine mouth, the gallery and the cliffs, and they come back faster.
+- **Rare named foes.** Old Greyjaw (mine mouth) and Kupferknopf (mine gallery) sometimes appear instead of an
+  ordinary foe. Their names are violet. Each always drops its own piece, and each counts as its kind for quests.
+- **Konrad the Carter** waits at the Abbey, Mühlbach, Dornfeld and Eisenfurt. He drives you to any stop you have
+  seen, for 4 + 2 × level credits.
+- **Hearth stone (H, or the Esc menu).** It takes you back to the last healer you spoke to, once every 5 minutes.
+
+  ![Three quests in the tracker, search glints in the garden](devnotes/38_tracker_search.jpg)
+  ![Pick one reward](devnotes/38_reward_choice.jpg)

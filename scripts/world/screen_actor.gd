@@ -157,12 +157,23 @@ func _draw() -> void:
 		var w2 := f2.get_string_size(sub_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 		draw_string_outline(f2, Vector2(-w2 / 2.0, y + 15), sub_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0.08, 0.05, 0.03, 0.9))
 		draw_string(f2, Vector2(-w2 / 2.0, y + 15), sub_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#d8c8a8"))
-	if marker != "":
+	if marker == "search":
+		_draw_marker(Vector2.ZERO)
+	elif marker != "":
 		var top := -figure_height() - 26.0 + sin(_time * 3.0) * 4.0
 		_draw_marker(Vector2(0, top))
 
 
 func _draw_marker(p: Vector2) -> void:
+	if marker == "search":   # a quest search spot: a soft gold glint on the ground
+		var g := Vector2(0, -18)
+		var pulse := 0.6 + 0.4 * sin(_time * 4.0)
+		draw_circle(g, 22, Color(1.0, 0.85, 0.4, 0.18 * pulse))
+		for k in 4:
+			var ang := k * PI / 2.0 + _time * 0.8
+			draw_line(g, g + Vector2(cos(ang), sin(ang)) * (14 + 6 * pulse), Color("#fff2c0"), 2.0, true)
+		draw_circle(g, 4, Color("#fff8e0"))
+		return
 	if marker == "fight":
 		draw_circle(p, 17, Color(0.1, 0.05, 0.03, 0.75))
 		draw_arc(p, 17, 0, TAU, 32, Color("#e05a3a"), 2.0, true)

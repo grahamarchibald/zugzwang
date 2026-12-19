@@ -1291,5 +1291,132 @@
         "chance": 1.0
       }
     ]
+  },
+  "old_greyjaw": {
+    "name": "Old Greyjaw",
+    "level": 3,
+    "shape": "beast",
+    "rig": "wolf",
+    "color": "#7d8590",
+    "description": "RARE. The oldest wolf on the Kupferberg slopes, grey from snout to tail and too clever for traps.",
+    "hp": 263,
+    "iron": 14,
+    "tide": 13,
+    "flame": 2,
+    "salt": 6,
+    "armor": 8,
+    "ward": 6,
+    "weapon": {
+      "damage": 15,
+      "stat": "iron"
+    },
+    "resource": {
+      "name": "Energy",
+      "max": 60,
+      "start": 40,
+      "regen": 10
+    },
+    "skills": [
+      "strike",
+      "savage_bite",
+      "howl"
+    ],
+    "ai": [
+      {
+        "use": "howl",
+        "if": [
+          {
+            "cond": "self_lacks_status",
+            "status": "enraged"
+          },
+          {
+            "cond": "chance",
+            "value": 0.5
+          }
+        ]
+      },
+      {
+        "use": "savage_bite",
+        "if": []
+      }
+    ],
+    "xp": 198,
+    "credits": 30,
+    "loot": [
+      {
+        "item": "greyjaw_pelt",
+        "chance": 1.0
+      }
+    ],
+    "rare": true,
+    "base_enemy": "grey_wolf"
+  },
+  "kupferknopf": {
+    "name": "Kupferknopf",
+    "level": 4,
+    "shape": "burrowkin",
+    "rig": "burrowkin",
+    "color": "#8a7a5a",
+    "description": "RARE. A burrowkin foreman in a copper-studded cap. The others scatter when he whistles.",
+    "hp": 247,
+    "iron": 11,
+    "tide": 9,
+    "flame": 2,
+    "salt": 4,
+    "armor": 8,
+    "ward": 5,
+    "weapon": {
+      "damage": 12,
+      "stat": "iron"
+    },
+    "resource": {
+      "name": "Energy",
+      "max": 60,
+      "start": 60,
+      "regen": 10
+    },
+    "skills": [
+      "strike",
+      "defend",
+      "rock_toss"
+    ],
+    "ai": [
+      {
+        "use": "rock_toss",
+        "if": [
+          {
+            "cond": "target_lacks_status",
+            "status": "stun"
+          },
+          {
+            "cond": "chance",
+            "value": 0.45
+          }
+        ]
+      },
+      {
+        "use": "defend",
+        "if": [
+          {
+            "cond": "self_hp_below",
+            "value": 0.3
+          },
+          {
+            "cond": "chance",
+            "value": 0.3
+          }
+        ]
+      }
+    ],
+    "xp": 180,
+    "credits": 35,
+    "loot": [
+      {
+        "item": "kupferknopf_cap",
+        "chance": 1.0
+      }
+    ],
+    "rare": true,
+    "base_enemy": "burrowkin_digger"
   }
 }

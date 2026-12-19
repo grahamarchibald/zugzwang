@@ -84,6 +84,9 @@ func _ready() -> void:
 	_build_ui()
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+	if not c.progress_notes.is_empty():
+		hud.toast("\n".join(c.progress_notes), 4.0)
+		c.progress_notes.clear()
 	if Game.arrived:
 		Game.arrived = false
 		hud.show_banner(Deutsch.weave(c, String(map.get("name", "")), false), _place_sub())
@@ -155,6 +158,14 @@ func _rebuild_actors() -> void:
 		a.marker = "fight"
 		_actors_node.add_child(a)
 		a.face_towards(player.position)
+		_actors.append(a)
+	for s: Dictionary in c.search_spots(map_id):   # quest search spots: a glint to click
+		var at: Array = s["at"]
+		var a := ScreenActor.create("search", Deutsch.weave(c, String(s["label"]), false), null, Vector2(float(at[0]), float(at[1])))
+		a.data = s
+		a.name_color = Color("#f0e0a0")
+		a.marker = "search"
+		_actors_node.add_child(a)
 		_actors.append(a)
 	_update_markers()
 
@@ -232,6 +243,9 @@ func _sync_foes() -> void:
 			_foes[key].queue_free()
 			_foes.erase(key)
 		elif not beaten and not _foes.has(key):
+			if f.has("rare_chance") and randf() >= float(f["rare_chance"]):
+				Game.defeated_roamers[key] = Game.now()   # not out today: try again after its respawn time
+				continue
 			var enemy := GameDB.get_db().get_enemy(f["enemy"])
 			var at: Array = f["at"]
 			var a := ScreenActor.create("foe", Deutsch.weave(c, String(enemy.get("name", f["enemy"])), false), _foe_figure(f["enemy"], int(f["level"])),
@@ -240,7 +254,9 @@ func _sync_foes() -> void:
 			a.data["key"] = key
 			var cn := Aggro.con(int(f["level"]), c.level)
 			a.name_color = Color(String(Aggro.CON[cn]["color"]))
-			a.sub_text = "Level %d%s" % [int(f["level"]), "  ·  won't bother you" if cn == "grey" else ""]
+			a.sub_text = "%sLevel %d%s" % ["Rare  ·  " if enemy.get("rare", false) else "", int(f["level"]), "  ·  won't bother you" if cn == "grey" else ""]
+			if enemy.get("rare", false):
+				a.name_color = Color("#d0b0ff")
 			a.wander = float(f.get("wander", 70))
 			a.speed = 70.0
 			_actors_node.add_child(a)
@@ -380,6 +396,65 @@ func _arrive() -> void:
 
 # --------------------------------------------------------------------------- input
 
+## Fast travel by cart between the hub towns you have walked into (credits), and the hearth stone home.
+const STOPS := {"abbey_yard": "Saint Wendel's Abbey", "mb_square": "Mühlbach", "tf_tull": "Dornfeld", "ef_quay": "Eisenfurt"}
+const HEARTH_COOLDOWN := 300.0
+static var _hearth_used := -99999.0
+
+
+func travel_cost() -> int:
+	return 4 + 2 * c.level
+
+
+func _open_travel(who: String) -> void:
+	var pop := PopupPanel.new()
+	pop.add_theme_stylebox_override("panel", UiKit._box(UiKit.PANEL, UiKit.BORDER, 10, 16, 2))
+	var v := UiKit.vbox(8)
+	pop.add_child(v)
+	v.add_child(UiKit.label("%s: \"Where to? %d credits, any stop.\"" % [who, travel_cost()], 17, UiKit.ACCENT))
+	for sid: String in STOPS:
+		if sid == map_id or not c.explored.has(sid):
+			continue
+		var b := UiKit.button(String(STOPS[sid]), func():
+			pop.hide()
+			if c.credits < travel_cost():
+				hud.toast("Not enough credits for the cart.")
+				return
+			c.credits -= travel_cost()
+			Sfx.play("coin", -4.0)
+			_go_to(sid), 260)
+		b.disabled = c.credits < travel_cost()
+		v.add_child(b)
+	if v.get_child_count() == 1:
+		v.add_child(UiKit.wrap_label("You haven't been anywhere else with a cart stop yet.", 14, UiKit.MUTED))
+	v.add_child(UiKit.button("Never mind", pop.hide, 160))
+	_ui.add_child(pop)
+	pop.popup_centered()
+
+
+func _go_to(sid: String) -> void:
+	_busy = true
+	player.goal = null
+	var tw := create_tween()
+	tw.tween_property(_fade, "color:a", 1.0, 0.4)
+	tw.tween_callback(Game.travel.bind(sid, []))
+
+
+func use_hearth() -> void:
+	if _overlay_open():
+		return
+	var left := HEARTH_COOLDOWN - (Game.now() - _hearth_used)
+	if left > 0.0:
+		hud.toast("Your hearth stone is still cold (%d:%02d)." % [int(left) / 60, int(left) % 60])
+		return
+	if c.home_map == map_id:
+		hud.toast("You are already home.")
+		return
+	_hearth_used = Game.now()
+	Sfx.play("cast", -4.0)
+	_go_to(c.home_map)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	var ke := event as InputEventKey
 	if ke != null and ke.pressed and not ke.echo:
@@ -403,6 +478,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				if Game.playtest and (_tools != null or not _busy):
 					_toggle_tools()
 					get_viewport().set_input_as_handled()
+				return
+			KEY_H:
+				use_hearth()
+				get_viewport().set_input_as_handled()
 				return
 			KEY_R:
 				if not _busy:
@@ -522,6 +601,16 @@ func _interact(a: ScreenActor) -> void:
 	match a.kind:
 		"spot":
 			_open_story(String(a.data["quest"]), "@spot")
+		"search":
+			c.progress_notes.clear()
+			c.search(String(a.data["quest"]), int(a.data["goal"]), int(a.data["spot"]))
+			var t := String(a.data.get("text", ""))
+			hud.toast((t + "\n" if t != "" else "") + "\n".join(c.progress_notes))
+			c.progress_notes.clear()
+			Sfx.play("coin", -6.0)
+			Game.save()
+			_rebuild_actors()
+			hud.refresh()
 		"foe":
 			a.face_towards(player.position)
 			_start_battle(String(a.data["enemy"]), int(a.data["level"]), "", map_id, String(a.data["key"]))
@@ -541,6 +630,9 @@ func _interact(a: ScreenActor) -> void:
 			if a.data.has("dungeon"):
 				_open_dungeon(String(a.data["dungeon"]), a.display_name)
 				return
+			if a.data.get("travel", false):
+				_open_travel(a.display_name)
+				return
 			var lines: Array = a.data.get("chatter", [])
 			var text: String = String(lines[randi() % lines.size()]) if not lines.is_empty() else "..."
 			# Townsfolk who know the way tell you about places you haven't heard of; they go on your map.
@@ -554,6 +646,9 @@ func _interact(a: ScreenActor) -> void:
 					Game.save()
 			text = text.replace("{name}", c.char_name)
 			if a.data.get("heals", false):
+				if c.home_map != map_id:
+					c.home_map = map_id
+					text += "\n[i]Your hearth stone is bound here now: press H (or Esc → Hearth) to come back.[/i]"
 				if c.is_rested():
 					text += "\n[i]You're already rested.[/i]"
 				else:
@@ -846,6 +941,7 @@ func _toggle_menu() -> void:
 	v.add_child(UiKit.label("%s  ·  %s" % [c.char_name, map.get("name", "")], 15, UiKit.MUTED))
 	v.add_child(UiKit.button("Resume", _toggle_menu, 260))
 	v.add_child(UiKit.button("Journal", func(): _toggle_menu(); _toggle_journal(), 260))
+	v.add_child(UiKit.button("Hearth stone (H)", func(): _toggle_menu(); use_hearth(), 260))
 	v.add_child(UiKit.button("Save & Main Menu", _save_and_quit, 260))
 	if c.difficulty == "hardcore":
 		v.add_child(UiKit.label("Difficulty: Hardcore (death is permanent)", 14, UiKit.BAD))

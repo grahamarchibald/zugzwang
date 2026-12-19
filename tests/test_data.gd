@@ -198,6 +198,8 @@ func test_story() -> void:
 					check(st.get("options", []).size() >= 2, "choice in %s needs 2+ options" % q["id"])
 				"dialogue":
 					pass
+				"goals":
+					check(st.get("goals", []).size() >= 1, "goals step in %s needs goals" % q["id"])
 				_:
 					check(false, "quest %s has unknown step type %s" % [q["id"], st["type"]])
 			var lines: Array = st.get("lines", [])

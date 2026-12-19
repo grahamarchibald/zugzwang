@@ -71,6 +71,18 @@
   "warden": {
    "name": "The Draugr",
    "color": "#8fe6ff"
+  },
+  "anselm": {
+   "name": "Brother Anselm",
+   "color": "#c08a5a"
+  },
+  "grete": {
+   "name": "Fishwife Grete",
+   "color": "#6a8aa0"
+  },
+  "gruff": {
+   "name": "Miner Gruff",
+   "color": "#8a6a4a"
   }
  },
  "chapters": [
@@ -141,6 +153,155 @@
          "xp": 60,
          "credits": 10,
          "items": [
+          "health_potion"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "sq_sorrel",
+       "name": "Bitter Herbs",
+       "level": 1,
+       "requires": [
+        "q_cellar"
+       ],
+       "giver": "wenna",
+       "side": true,
+       "summary": "Sister Walburga needs wild sorrel for her salves before the frost takes it.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "wenna",
+           "text": "Before you go running off to fight things: help an old woman with her salves?"
+          },
+          {
+           "speaker": "wenna",
+           "text": "Wild sorrel. Two clumps grow by the beehives here, and one by the well in the yard. Pick them before the frost does."
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "where": "Abbey garden and yard",
+         "goals": [
+          {
+           "kind": "search",
+           "name": "Wild sorrel",
+           "spots": [
+            {
+             "map": "abbey_garden",
+             "at": [
+              380,
+              735
+             ],
+             "label": "Wild sorrel",
+             "text": "You pick a fistful of sorrel. It smells of lemons and rain."
+            },
+            {
+             "map": "abbey_garden",
+             "at": [
+              1080,
+              760
+             ],
+             "label": "Wild sorrel",
+             "text": "Sorrel, half hidden under a bee skep. The bees allow it."
+            },
+            {
+             "map": "abbey_yard",
+             "at": [
+              560,
+              760
+             ],
+             "label": "Wild sorrel",
+             "text": "The last clump grows in the damp by the well."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "wenna",
+           "text": "Lovely. That's three salves, or one very good soup."
+          },
+          {
+           "speaker": "wenna",
+           "text": "Take this for your trouble. Either one; I'm not greedy, and neither should you be."
+          }
+         ],
+         "npc": "wenna"
+        },
+        {
+         "type": "reward",
+         "xp": 70,
+         "credits": 6,
+         "choose": [
+          "sorrel_sachet",
+          "health_potion"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "sq_oil",
+       "name": "The Stolen Oil",
+       "level": 2,
+       "requires": [
+        "q_cellar"
+       ],
+       "giver": "anselm",
+       "side": true,
+       "summary": "The burrowkin carried off the Abbey's lamp oil. Brother Anselm wants it back.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "anselm",
+           "text": "You chased one out of the cellar, I hear. It didn't leave empty-handed. Three jugs of lamp oil!"
+          },
+          {
+           "speaker": "anselm",
+           "text": "The diggers come and go by the Kupferberg track, off the road to Mühlbach. Bring the jugs back and I'll stop setting fire to my eyebrows trying to read by candle."
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "where": "burrowkin by Kupferberg",
+         "goals": [
+          {
+           "kind": "collect",
+           "name": "Jugs of lamp oil",
+           "count": 3,
+           "from": [
+            "burrowkin_digger"
+           ],
+           "chance": 0.6
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "anselm",
+           "text": "Oil! Real oil! I could kiss you. I won't. But I could."
+          }
+         ],
+         "npc": "anselm"
+        },
+        {
+         "type": "reward",
+         "xp": 90,
+         "credits": 10,
+         "choose": [
+          "singed_prayerbook",
+          "oilblack_buckler",
           "health_potion"
          ]
         }
@@ -283,6 +444,227 @@
            "watch_gambeson"
           ]
          }
+        }
+       ]
+      },
+      {
+       "id": "sq_bounty",
+       "name": "The Road Wardens' Bounty",
+       "level": 3,
+       "requires": [
+        "q_letter"
+       ],
+       "giver": "hale",
+       "side": true,
+       "summary": "Sergeant Hale pays a bounty on wolves and road thugs around Mühlbach.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "hale",
+           "text": "Reeve's put a bounty on the road. Wolves from the hills, thugs from the cliffs. Both bad for trade."
+          },
+          {
+           "speaker": "hale",
+           "text": "Four wolves and two of the cliff thugs. Wolves are up by the Kupferberg track; the thugs hang about Möwenspitz. Come back with proof."
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "where": "Kupferberg track and Möwenspitz",
+         "goals": [
+          {
+           "kind": "kill",
+           "enemy": "grey_wolf",
+           "count": 4
+          },
+          {
+           "kind": "kill",
+           "enemy": "bandit_thug",
+           "count": 2
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "hale",
+           "text": "Four and two. Clean work, recruit. Pick something from the warden's chest. Don't tell the Reeve what it cost."
+          }
+         ],
+         "npc": "hale"
+        },
+        {
+         "type": "reward",
+         "xp": 150,
+         "credits": 20,
+         "choose": [
+          "roadwarden_hatchet",
+          "roadwarden_mace",
+          "roadwarden_rod",
+          "roadwarden_badge"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "sq_nets",
+       "name": "Nets in the Wind",
+       "level": 2,
+       "requires": [
+        "q_letter"
+       ],
+       "giver": "grete",
+       "side": true,
+       "summary": "Last night's gale scattered Grete's drying nets along the quay and the cliff path.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "grete",
+           "text": "Gale took my nets right off the racks, love. Four of them! Two on the quay, I'd wager, and two blown up the cliff path to Möwenspitz."
+          },
+          {
+           "speaker": "grete",
+           "text": "Bring them back and I'll see you right. Mind the gulls."
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "where": "Mühlbach Quay and Möwenspitz",
+         "goals": [
+          {
+           "kind": "search",
+           "name": "Lost nets",
+           "spots": [
+            {
+             "map": "mb_quay",
+             "at": [
+              600,
+              760
+             ],
+             "label": "Tangled net",
+             "text": "A net, wrapped round a bollard like a sulking eel."
+            },
+            {
+             "map": "mb_quay",
+             "at": [
+              1140,
+              740
+             ],
+             "label": "Tangled net",
+             "text": "This one's full of seaweed and one very offended crab."
+            },
+            {
+             "map": "gp_cliffs",
+             "at": [
+              420,
+              760
+             ],
+             "label": "Tangled net",
+             "text": "Snagged on the gorse, flapping like a flag."
+            },
+            {
+             "map": "gp_cliffs",
+             "at": [
+              960,
+              745
+             ],
+             "label": "Tangled net",
+             "text": "The last net, weighted down with a stone. Someone hid it here on purpose."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "grete",
+           "text": "All four! And one weighed down with a stone, you say? Hm. Someone up on the Point doesn't want boats fishing."
+          }
+         ],
+         "npc": "grete"
+        },
+        {
+         "type": "reward",
+         "xp": 110,
+         "credits": 14,
+         "choose": [
+          "fishwife_shawl",
+          "health_potion"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "sq_ore",
+       "name": "Copper for the Miners",
+       "level": 3,
+       "requires": [
+        "q_letter"
+       ],
+       "giver": "gruff",
+       "side": true,
+       "summary": "The burrowkin have been hoarding the miners' copper. Miner Gruff wants some of it back.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "gruff",
+           "text": "Those little devils dig our copper and hoard it in their pouches. Every one of them's carrying."
+          },
+          {
+           "speaker": "gruff",
+           "text": "Five nuggets. Take them off the diggers in the mine. Do that and I'll give you something that's kept me alive down there."
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "where": "Kupferberg mine",
+         "goals": [
+          {
+           "kind": "collect",
+           "name": "Copper nuggets",
+           "count": 5,
+           "from": [
+            "burrowkin_digger"
+           ],
+           "chance": 0.55,
+           "maps": [
+            "mine_mouth",
+            "mine_gallery",
+            "mine_vein"
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "gruff",
+           "text": "Five. Good copper, too. You've a miner's luck, Warden. Here: take your pick."
+          }
+         ],
+         "npc": "gruff"
+        },
+        {
+         "type": "reward",
+         "xp": 160,
+         "credits": 18,
+         "choose": [
+          "miners_lamp",
+          "copperstud_jerkin"
+         ]
         }
        ]
       },

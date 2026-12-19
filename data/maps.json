@@ -150,7 +150,29 @@
      }
     },
     {
-     "name": "Brother Anselm",
+     "name": "Konrad the Carter",
+     "at": [
+      900,
+      726
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "leather",
+      "body": "#6a5238",
+      "trim": "#b09060",
+      "helm": "straw",
+      "skin": "#d9a882",
+      "hair": "#6a4a2a",
+      "beard": "full"
+     },
+     "chatter": [
+      "Cart leaves when you're on it.",
+      "Mind the wheel. It bites."
+     ],
+     "travel": true
+    },
+    {
+     "speaker": "anselm",
      "at": [
       1040,
       712
@@ -418,6 +440,28 @@
      }
     },
     {
+     "name": "Konrad the Carter",
+     "at": [
+      640,
+      760
+     ],
+     "facing": "right",
+     "look": {
+      "armor": "leather",
+      "body": "#6a5238",
+      "trim": "#b09060",
+      "helm": "straw",
+      "skin": "#d9a882",
+      "hair": "#6a4a2a",
+      "beard": "full"
+     },
+     "chatter": [
+      "Cart leaves when you're on it.",
+      "Mind the wheel. It bites."
+     ],
+     "travel": true
+    },
+    {
      "name": "Udo the Peddler",
      "at": [
       420,
@@ -439,7 +483,7 @@
      "shop": "market"
     },
     {
-     "name": "Fishwife Grete",
+     "speaker": "grete",
      "at": [
       260,
       716
@@ -814,7 +858,7 @@
    ],
    "npcs": [
     {
-     "name": "Miner Gruff",
+     "speaker": "gruff",
      "at": [
       300,
       712
@@ -852,7 +896,7 @@
       720
      ],
      "wander": 70,
-     "respawn": 180
+     "respawn": 60
     },
     {
      "enemy": "burrowkin_digger",
@@ -862,7 +906,28 @@
       735
      ],
      "wander": 70,
-     "respawn": 180
+     "respawn": 60
+    },
+    {
+     "enemy": "grey_wolf",
+     "level": 2,
+     "at": [
+      760,
+      700
+     ],
+     "wander": 70,
+     "respawn": 60
+    },
+    {
+     "enemy": "old_greyjaw",
+     "level": 3,
+     "at": [
+      940,
+      700
+     ],
+     "wander": 50,
+     "respawn": 300,
+     "rare_chance": 0.35
     }
    ],
    "dark": false
@@ -917,7 +982,7 @@
       710
      ],
      "wander": 70,
-     "respawn": 180
+     "respawn": 60
     },
     {
      "enemy": "burrowkin_digger",
@@ -927,7 +992,18 @@
       735
      ],
      "wander": 70,
-     "respawn": 180
+     "respawn": 60
+    },
+    {
+     "enemy": "kupferknopf",
+     "level": 4,
+     "at": [
+      760,
+      690
+     ],
+     "wander": 50,
+     "respawn": 300,
+     "rare_chance": 0.3
     }
    ],
    "dark": true
@@ -1100,6 +1176,28 @@
       "The Eschbachs? Don't talk to me about the Eschbachs.",
       "Grain's grain. Can't eat a grudge."
      ]
+    },
+    {
+     "name": "Konrad the Carter",
+     "at": [
+      860,
+      740
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "leather",
+      "body": "#6a5238",
+      "trim": "#b09060",
+      "helm": "straw",
+      "skin": "#d9a882",
+      "hair": "#6a4a2a",
+      "beard": "full"
+     },
+     "chatter": [
+      "Cart leaves when you're on it.",
+      "Mind the wheel. It bites."
+     ],
+     "travel": true
     },
     {
      "name": "Farmhand",
@@ -1470,7 +1568,17 @@
       735
      ],
      "wander": 70,
-     "respawn": 180
+     "respawn": 75
+    },
+    {
+     "enemy": "bandit_thug",
+     "level": 3,
+     "at": [
+      860,
+      700
+     ],
+     "wander": 70,
+     "respawn": 75
     }
    ],
    "dark": false
@@ -1610,6 +1718,28 @@
     }
    ],
    "npcs": [
+    {
+     "name": "Konrad the Carter",
+     "at": [
+      1120,
+      740
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "leather",
+      "body": "#6a5238",
+      "trim": "#b09060",
+      "helm": "straw",
+      "skin": "#d9a882",
+      "hair": "#6a4a2a",
+      "beard": "full"
+     },
+     "chatter": [
+      "Cart leaves when you're on it.",
+      "Mind the wheel. It bites."
+     ],
+     "travel": true
+    },
     {
      "name": "Hall Crier",
      "at": [

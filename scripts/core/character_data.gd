@@ -46,6 +46,12 @@ var victories: Dictionary = {}
 ## Story progress: quest_id -> index of the next step to play; finished quest ids; story flags.
 var quest_steps: Dictionary = {}
 var quests_done: Array = []
+## Quest goals ("goals" steps: kill / collect / search / visit): quest id -> {"counts": [per goal], "found": ["g:s"]}.
+var quest_progress: Dictionary = {}
+## Quest progress from the last fight, for the world to show ("Wolf pelts 2/3"); not saved.
+var progress_notes: Array = []
+## The screen your hearth stone (Herdstein) takes you back to: the last inn or healer you rested with.
+var home_map: String = "abbey_garden"
 var flags: Dictionary = {}
 ## Paper-doll customisation (skin / hair colour hex strings).
 var appearance: Dictionary = {"skin": "#e8c39e", "hair": "#5a3a22"}
@@ -1006,10 +1012,17 @@ func choose_option(quest_id: String, option_index: int) -> Array:
 
 
 ## Claims a reward step and completes the quest. Returns a summary like apply_battle_result().
-func claim_reward(quest_id: String) -> Dictionary:
+func claim_reward(quest_id: String, pick: String = "") -> Dictionary:
 	var step := current_step(quest_id)
 	var result := {"xp": int(step.get("xp", 0)), "credits": int(step.get("credits", 0)), "loot": [], "levels_gained": 0}
 	credits += result["credits"]
+	var choices := reward_choices(quest_id)
+	if not choices.is_empty():   # pick one (WoW-style); none picked: the first
+		var chosen := pick if choices.has(pick) else String(choices[0])
+		add_item(chosen)
+		result["loot"].append(chosen)
+		if chosen != "health_potion" and not new_items.has(chosen):
+			new_items.append(chosen)
 	for item_id in step.get("items", []):
 		add_item(item_id)
 		result["loot"].append(item_id)
@@ -1036,11 +1049,144 @@ func claim_reward(quest_id: String) -> Dictionary:
 	return result
 
 
+## A reward step's pick-one items that suit this hero (by class), or [].
+func reward_choices(quest_id: String) -> Array:
+	var step := current_step(quest_id)
+	return (step.get("choose", []) as Array).filter(func(id: String) -> bool:
+		var cls: Array = db().get_item(id).get("classes", [])
+		return cls.is_empty() or cls.has(class_id) or is_wanderer())
+
+
 # --------------------------------------------------------------------------- the map: explored and heard of
 
 func visit(p_map_id: String) -> void:
 	if p_map_id != "" and not explored.has(p_map_id):
 		explored.append(p_map_id)
+	for qid: String in _goal_quests():
+		var goals: Array = current_step(qid).get("goals", [])
+		for gi in goals.size():
+			if String(goals[gi].get("kind", "")) == "visit" and String(goals[gi].get("map", "")) == p_map_id:
+				_bump(qid, gi, 1)
+
+
+# --------------------------------------------------------------------------- quest goals
+
+## Quests now on a "goals" step.
+func _goal_quests() -> Array:
+	var out: Array = []
+	for q in db().quests:
+		if quest_status(q["id"]) == "in_progress" and current_step(q["id"]).get("type", "") == "goals":
+			out.append(q["id"])
+	return out
+
+
+static func goal_target(g: Dictionary) -> int:
+	match String(g.get("kind", "")):
+		"search":
+			return (g.get("spots", []) as Array).size()
+		"visit":
+			return 1
+	return int(g.get("count", 1))
+
+
+func goal_count(qid: String, gi: int) -> int:
+	var counts: Array = quest_progress.get(qid, {}).get("counts", [])
+	return int(counts[gi]) if gi < counts.size() else 0
+
+
+func goals_done(qid: String) -> bool:
+	var goals: Array = current_step(qid).get("goals", [])
+	for gi in goals.size():
+		if goal_count(qid, gi) < goal_target(goals[gi]):
+			return false
+	return true
+
+
+## Adds to a goal (capped); finishing the last goal moves the quest on (to its hand-in).
+func _bump(qid: String, gi: int, n: int) -> String:
+	var goals: Array = current_step(qid).get("goals", [])
+	var target := goal_target(goals[gi])
+	if goal_count(qid, gi) >= target:
+		return ""
+	if not quest_progress.has(qid):
+		quest_progress[qid] = {"counts": [], "found": []}
+	var counts: Array = quest_progress[qid]["counts"]
+	while counts.size() < goals.size():
+		counts.append(0)
+	counts[gi] = mini(target, int(counts[gi]) + n)
+	var note := "%s %d/%d" % [goal_name(goals[gi]), int(counts[gi]), target]
+	if goals_done(qid):
+		advance_quest(qid)
+		note += "  ·  %s: return to %s" % [db().get_quest(qid).get("name", qid), db().get_speaker(hand_in_npc(qid)).get("name", "town")]
+	progress_notes.append(note)
+	return note
+
+
+func goal_name(g: Dictionary) -> String:
+	if g.has("name"):
+		return String(g["name"])
+	match String(g.get("kind", "")):
+		"kill":
+			return "%s slain" % db().get_enemy(String(g.get("enemy", ""))).get("name", g.get("enemy", ""))
+		"visit":
+			return "Reach %s" % db().get_map(String(g.get("map", ""))).get("name", g.get("map", ""))
+	return "Done"
+
+
+## A won fight against enemy_id on map_id: kill goals count it (a rare counts as its base kind), collect goals may
+## take a quest drop from it. Returns the notes.
+func credit_kill(enemy_id: String, on_map: String, rng: RandomNumberGenerator) -> Array:
+	var kinds: Array = [enemy_id, String(db().get_enemy(enemy_id).get("base_enemy", enemy_id))]
+	var notes: Array = []
+	for qid: String in _goal_quests():
+		var goals: Array = current_step(qid).get("goals", [])
+		for gi in goals.size():
+			var g: Dictionary = goals[gi]
+			var maps: Array = g.get("maps", [])
+			if not maps.is_empty() and not maps.has(on_map):
+				continue
+			var note := ""
+			if String(g.get("kind", "")) == "kill" and kinds.has(String(g.get("enemy", ""))):
+				note = _bump(qid, gi, 1)
+			elif String(g.get("kind", "")) == "collect" and (g.get("from", []) as Array).any(func(e): return kinds.has(String(e))) \
+					and rng.randf() < float(g.get("chance", 0.6)):
+				note = _bump(qid, gi, 1)
+			if note != "":
+				notes.append(note)
+			if current_step(qid).get("type", "") != "goals":
+				break   # that finished it
+	return notes
+
+
+## Search spots still to find on a screen: [{quest, goal, spot, at, label, text}].
+func search_spots(p_map_id: String) -> Array:
+	var out: Array = []
+	for qid: String in _goal_quests():
+		var goals: Array = current_step(qid).get("goals", [])
+		var found: Array = quest_progress.get(qid, {}).get("found", [])
+		for gi in goals.size():
+			var g: Dictionary = goals[gi]
+			if String(g.get("kind", "")) != "search":
+				continue
+			var spots: Array = g.get("spots", [])
+			for si in spots.size():
+				var sp: Dictionary = spots[si]
+				if String(sp.get("map", "")) == p_map_id and not found.has("%d:%d" % [gi, si]):
+					out.append({"quest": qid, "goal": gi, "spot": si, "at": sp["at"], "label": String(sp.get("label", g.get("name", "Search"))),
+						"text": String(sp.get("text", ""))})
+	return out
+
+
+func search(qid: String, gi: int, si: int) -> String:
+	if not _goal_quests().has(qid):
+		return ""
+	if not quest_progress.has(qid):
+		quest_progress[qid] = {"counts": [], "found": []}
+	var key := "%d:%d" % [gi, si]
+	if (quest_progress[qid]["found"] as Array).has(key):
+		return ""
+	(quest_progress[qid]["found"] as Array).append(key)
+	return _bump(qid, gi, 1)
 
 
 ## Marks screens as heard of; returns the ones that were new.
@@ -1071,6 +1217,13 @@ func quest_places(quest_id: String) -> Array:
 		var places: Array = []
 		if steps[i].get("type", "") == "battle":
 			places = [steps[i].get("map", "")]
+		elif steps[i].get("type", "") == "goals":
+			for g: Dictionary in steps[i].get("goals", []):
+				places.append_array(g.get("maps", []))
+				if g.has("map"):
+					places.append(g["map"])
+				for sp: Dictionary in g.get("spots", []):
+					places.append(sp.get("map", ""))
 		else:
 			places = _speaker_maps.get(step_npc(q, i), [])
 		for p in places:
@@ -1099,7 +1252,7 @@ static func step_npc(q: Dictionary, i: int) -> String:
 	if i < 0 or i >= steps.size():
 		return ""
 	var st: Dictionary = steps[i]
-	if st.get("type", "") == "battle":
+	if st.get("type", "") in ["battle", "goals"]:
 		return ""
 	if st.has("npc"):
 		return st["npc"]
@@ -1203,7 +1356,17 @@ func objectives() -> Array:
 		var st := quest_status(q["id"])
 		if st != "available" and st != "in_progress":
 			continue
-		out.append({"quest": q["id"], "name": q["name"], "text": objective_text(q["id"]), "status": st})
+		out.append({"quest": q["id"], "name": q["name"], "text": objective_text(q["id"]), "status": st, "side": q.get("side", false)})
+	# The main story first, then side quests: begun ones before ones not yet taken.
+	var rank := func(o: Dictionary) -> int:
+		return (2 if o["side"] else 0) + (1 if o["status"] == "available" and o["side"] else 0)
+	var idx := {}
+	for i in out.size():
+		idx[out[i]["quest"]] = i
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var ra: int = rank.call(a)
+		var rb: int = rank.call(b)
+		return ra < rb if ra != rb else int(idx[a["quest"]]) < int(idx[b["quest"]]))
 	return out
 
 
@@ -1217,6 +1380,13 @@ func objective_text(qid: String) -> String:
 	if who == "@spot":
 		i += 1
 		who = ""
+	if i < steps.size() and steps[i].get("type", "") == "goals":
+		var parts: Array = []
+		var goals: Array = steps[i].get("goals", [])
+		for gi in goals.size():
+			parts.append("%s %d/%d" % [goal_name(goals[gi]), goal_count(qid, gi), goal_target(goals[gi])])
+		var where := String(steps[i].get("where", ""))
+		return " · ".join(parts) + ((" (%s)" % where) if where != "" else "")
 	if i < steps.size() and steps[i].get("type", "") == "battle":
 		var b: Dictionary = steps[i]
 		var place: String = db().get_map(b.get("map", "")).get("name", "") if b.get("map", "") != "" else ""
@@ -1250,6 +1420,7 @@ func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: Ran
 	result["xp"] = int(round(float(rewards["xp"]) * factor))
 	result["credits"] = int(rewards["credits"])
 	victories[enemy_id] = int(victories.get(enemy_id, 0)) + 1
+	result["quest_notes"] = credit_kill(enemy_id, map_id, rng)
 	# The loot stays on the enemy until you take it (take_loot / take_all_loot).
 	take_all_loot()   # anything left from the fight before
 	for entry in enemy.get("loot", []):
@@ -1286,7 +1457,7 @@ func to_dict() -> Dictionary:
 		"rolled": rolled.duplicate(true), "shop_state": shop_state.duplicate(true),
 		"explored": explored.duplicate(), "heard_of": heard_of.duplicate(),
 		"unclaimed": unclaimed.duplicate(true), "new_items": new_items.duplicate(),
-		"bag_slots": bag_slots, "talent_resets": talent_resets,
+		"bag_slots": bag_slots, "talent_resets": talent_resets, "quest_progress": quest_progress.duplicate(true), "home_map": home_map,
 		"difficulty": difficulty, "fallen": fallen.duplicate(), "duel": duel.duplicate(true),
 	}
 
@@ -1397,6 +1568,8 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	c.fallen = (d.get("fallen", {}) as Dictionary).duplicate()
 	c.bag_slots = maxi(BAG_START, int(d.get("bag_slots", BAG_START)))
 	c.talent_resets = int(d.get("talent_resets", 0))
+	c.quest_progress = (d.get("quest_progress", {}) as Dictionary).duplicate(true)
+	c.home_map = String(d.get("home_map", "abbey_garden"))
 	c.duel = (d.get("duel", {}) as Dictionary).duplicate(true)
 	if int(d.get("version", 1)) < 13:
 		# 0.36: one talent point on choosing a class, then one per level, and new trees (core ability + talents):

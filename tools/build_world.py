@@ -50,6 +50,7 @@ GUARD = look(armor="plate", body="#8a9098", trim="#3d6b9a", helm="helm", main="s
              skin="#c99872", hair="#2a1d14")
 SAILOR = look(armor="leather", body="#3a4a6a", trim="#d0c8b0", helm="scarf", skin="#9a6a46", hair="#d0d0d0", beard="full")
 TRADER = look(armor="cloth", body="#7a6a8a", trim="#c0a070", skin="#f1d2b6", hair="#a0622c", build="f", hair_style="ponytail")
+CARTER = look(armor="leather", body="#6a5238", trim="#b09060", helm="straw", skin="#d9a882", hair="#6a4a2a", beard="full")
 FARMER = look(armor="leather", body="#5a6a4a", trim="#a08050", helm="straw", skin="#9a6a46", hair="#2a1d14")
 MINER = look(armor="leather", body="#5a4a3a", trim="#a08050", helm="hood", main="club", skin="#d9b08c", hair="#2a1d14",
              beard="stubble")
@@ -77,6 +78,13 @@ def npc(who, x, y, face="left", lk=None, chatter=(), **kw):
 def foe(enemy, level, x, y, wander=70, respawn=180):
     # Kept off the very front of the floor so the name plate stays clear of the HUD bar.
     return {"enemy": enemy, "level": level, "at": [x, min(y, 735)], "wander": wander, "respawn": respawn}
+
+
+def rare(enemy, level, x, y, chance, respawn=300):
+    """A rare named foe: out only some of the time (rolled each time it could respawn)."""
+    d = foe(enemy, level, x, y, wander=50, respawn=respawn)
+    d["rare_chance"] = chance
+    return d
 
 
 def door(to, rect, label, **kw):
@@ -108,7 +116,8 @@ screen("abbey_yard", "Saint Wendel's Abbey", "Saint Wendel's Abbey", "abbey_shor
         edge("right", "mb_road", "Mühlbach")],
        [npc("benet", 720, 690, "left", BENET, ["The Abbey has stood on this cliff for four hundred years, {name}. It will stand a while longer.",
                                                "Sister Walburga in the garden will patch you up if you need it."], tells={"maps": ["mb_road"], "line": "Mühlbach is just east along the cliff road, {name}: a gate, a market, a quay, and more gossip than fish."}),
-        npc("Brother Anselm", 1040, 712, "left", ALDO, ["I'm fine. They'll grow back.", "Have you ever smelled burnt eyebrow? Don't."])])
+        npc("Konrad the Carter", 900, 726, "left", CARTER, ["Cart leaves when you're on it.", "Mind the wheel. It bites."], travel=True),
+        npc("anselm", 1040, 712, "left", ALDO, ["I'm fine. They'll grow back.", "Have you ever smelled burnt eyebrow? Don't."])])
 screen("abbey_cellar", "Abbey Cellar", "Saint Wendel's Abbey", "abbey_shore", [1, 2],
        [door("abbey_yard", [96, 470, 140, 172], "Up to the yard")], floor=[150, 650, 1180, 790], dark=True)
 
@@ -125,8 +134,9 @@ screen("mb_square", "Market Square", "Mühlbach", "abbey_shore", [3, 1],
         edge("right", "mb_quay", "The quay")],
        [npc("maren", 880, 700, "left", MAREN, ["Mühlbach runs on fish, salt and gossip, {name}. Mostly gossip.",
                                                "If you see Ubbo, tell him the harbour dues are late. Again."], tells={"maps": ["mb_quay", "mb_inn"], "line": "Down on the quay you'll find the Tatzelwurm. Dobbs keeps a warm fire and asks for nothing."}),
+        npc("Konrad the Carter", 640, 760, "right", CARTER, ["Cart leaves when you're on it.", "Mind the wheel. It bites."], travel=True),
         npc("Udo the Peddler", 420, 724, "right", PEDDLER, ["Charms, potions, sticks that go bang."], shop="market"),
-        npc("Fishwife Grete", 260, 716, "right", TRADER, ["Herring! Fresh herring! Well. Fresh-ish.", "Mind the gulls, love. They steal."], tells={"maps": ["tf_lane"], "line": "My brother farms up the north road in Dornfeld. Turnips, mostly. And complaining."}),
+        npc("grete", 260, 716, "right", TRADER, ["Herring! Fresh herring! Well. Fresh-ish.", "Mind the gulls, love. They steal."], tells={"maps": ["tf_lane"], "line": "My brother farms up the north road in Dornfeld. Turnips, mostly. And complaining."}),
         npc("tamsin", 1010, 720, "left", TAMSIN, ["We did it, Warden! Married at the harbour chapel!"], if_flag="feud_eloped"),
         npc("rob", 1080, 712, "left", ROB, ["Hedwig's furious. Worth it."], if_flag="feud_eloped")])
 screen("mb_quay", "Mühlbach Quay", "Mühlbach", "abbey_shore", [4, 1],
@@ -151,12 +161,15 @@ screen("mb_inn", "The Tatzelwurm", "Mühlbach", "abbey_shore", [4, 2],
 # ------------------------------------------------------------------ Kupferberg
 screen("mine_mouth", "Kupferberg", "Kupferberg", "abbey_shore", [2, 2],
        [edge("left", "mb_road", "Mühlbach"), door("mine_gallery", [830, 470, 170, 172], "Into the mine")],
-       [npc("Miner Gruff", 300, 712, "right", MINER, ["I'm not going back in there. Not for double pay.",
+       [npc("gruff", 300, 712, "right", MINER, ["I'm not going back in there. Not for double pay.",
                                                       "The little devils took my lunch. Every day. For a month."], tells={"maps": ["mine_gallery", "mine_vein"], "line": "The gallery runs on to the Deep Vein. That's where the little devils nest."})],
-       [foe("grey_wolf", 2, 560, 720), foe("burrowkin_digger", 2, 1120, 740)])
+       [foe("grey_wolf", 2, 560, 720, respawn=60), foe("burrowkin_digger", 2, 1120, 740, respawn=60),
+        foe("grey_wolf", 2, 760, 700, respawn=60),
+        rare("old_greyjaw", 3, 940, 700, 0.35)])
 screen("mine_gallery", "Kupferberg Gallery", "Kupferberg", "abbey_shore", [2, 3],
        [door("mine_mouth", [70, 470, 150, 172], "Out of the mine"), edge("right", "mine_vein", "The Deep Vein")],
-       [], [foe("burrowkin_digger", 3, 560, 710), foe("burrowkin_digger", 3, 930, 750)], dark=True)
+       [], [foe("burrowkin_digger", 3, 560, 710, respawn=60), foe("burrowkin_digger", 3, 930, 735, respawn=60),
+            rare("kupferknopf", 4, 760, 690, 0.3)], dark=True)
 screen("mine_vein", "The Deep Vein", "Kupferberg", "abbey_shore", [3, 3],
        [edge("left", "mine_gallery", "Gallery")],
        [npc("Old Hartmut", 980, 712, "left", MINER, ["Down there's the deep Kupferberg. Nobody's been to the bottom since the Copper King moved in.",
@@ -170,7 +183,7 @@ screen("tf_lane", "Dornfeld Lane", "Dornfeld", "thornfield", [3, 0],
 screen("tf_tull", "Acker Farm", "Dornfeld", "thornfield", [4, 0],
        [edge("left", "tf_lane", "Dornfeld Lane"), edge("right", "tf_orchard", "Eschbach Orchard")],
        [npc("tull", 560, 700, "right", TULL, ["The Eschbachs? Don't talk to me about the Eschbachs.", "Grain's grain. Can't eat a grudge."]),
-        npc("Farmhand", 300, 730, "right", FARMER, ["Morning.", "Lovely weather for mud."], tells={"maps": ["tf_orchard"], "line": "Eschbach orchard's just past the fence. Don't mention the fence."})])
+        npc("Konrad the Carter", 860, 740, "left", CARTER, ["Cart leaves when you're on it.", "Mind the wheel. It bites."], travel=True), npc("Farmhand", 300, 730, "right", FARMER, ["Morning.", "Lovely weather for mud."], tells={"maps": ["tf_orchard"], "line": "Eschbach orchard's just past the fence. Don't mention the fence."})])
 screen("tf_orchard", "Eschbach Orchard", "Dornfeld", "thornfield", [5, 0],
        [edge("left", "tf_tull", "Acker Farm"), edge("right", "lw_path", "Eichwald")],
        [npc("hester", 260, 700, "right", HESTER, ["Three feet of fence, Warden. Three feet. Sixty years of sulking."], tells={"maps": ["lw_path"], "line": "Past my trees the Eichwald begins. Wolves in there. Bigger than the fence, and twice as stubborn."}),
@@ -195,7 +208,7 @@ screen("gp_cliffs", "Möwenspitz", "Möwenspitz", "wild_coast", [5, 1],
              locked="The tide is in. Find out where the Hold is first.")],
        [npc("corrie", 520, 700, "right", CORRIE, ["She's burning bright, Warden. Bright as a new penny.",
                                                   "Every night I light her, I think of you."], requires=["q_lamp"])],
-       [foe("bandit_thug", 3, 660, 750)])
+       [foe("bandit_thug", 3, 660, 735, respawn=75), foe("bandit_thug", 3, 860, 700, respawn=75)])
 screen("gp_cave", "The Sea Cave", "Möwenspitz", "wild_coast", [5, 2],
        [door("gp_cliffs", [70, 450, 150, 192], "Up to the Point"),
         edge("right", "gp_hold", "The Hold", requires=["q_lamp"], locked="The Red Lanterns guard the way. Free the keeper first.")],
@@ -207,7 +220,7 @@ screen("gp_hold", "The Wreckers' Hold", "Möwenspitz", "wild_coast", [6, 2],
 # ------------------------------------------------------------------ Eisenfurt (Chapter 2's city; for now the Duel Hall)
 screen("ef_quay", "Eisenfurt", "Eisenfurt", "eisenfurt", [2, 0],
        [door("mb_quay", [70, 500, 190, 140], "Barge to Mühlbach"), door("ef_hall", [900, 470, 150, 172], "The Duel Hall")],
-       [npc("Hall Crier", 760, 712, "left", BARGEMAN, ["Duels today! Pawns at noon, Queens at dusk!",
+       [npc("Konrad the Carter", 1120, 740, "left", CARTER, ["Cart leaves when you're on it.", "Mind the wheel. It bites."], travel=True), npc("Hall Crier", 760, 712, "left", BARGEMAN, ["Duels today! Pawns at noon, Queens at dusk!",
                                                        "Everyone starts as a Bauer. Most of them stay one."]),
         npc("Bargewoman Wilma", 330, 724, "right", TRADER, ["Mühlbach whenever you like. The river does the work."]),
         npc("Sister Ottilie", 600, 700, "right", OTTILIE, ["Bruised from the ring? Sit a moment.",
