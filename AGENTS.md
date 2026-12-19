@@ -126,17 +126,13 @@ hand them in together. Every enemy a goal needs must roam (or be fought) on the 
 7. If something is unfinished, say so in DEVNOTES under "Not done yet" so the next agent can pick it up.
 
 ## What's next (plan agreed with the owner)
-The current version is **0.38**: the quest engine plus the Abbey and Mühlbach hubs, rares, Konrad the Carter and the
-hearth stone.
+The current version is **0.39**: the Journal Equipment screen with the hero surrounded by the 8 gear slots,
+click-a-slot equip picker with comparison tooltips, and a 16–28 square bag grid.
 
-1. **0.39: WoW-*like* equipment screen (our own design).**
-   - The hero's figure sits in the middle, with the **current 8 gear slots** around it (`SLOTS` in
-     `character_data.gd`: main_hand, off_hand, ranged, head, shoulder, chest, back, trinket); keep exactly these 8.
-   - Click a slot to list the bag items that fit it, and click one to equip it, with the comparison tooltip.
-   - The bag becomes a grid of squares (it has 16–28 slots).
-   - Look at `scripts/ui/character_sheet.gd`, `character_views.gd` and the slot list in `character_data.gd`.
-2. **0.40: rebuild Dornfeld/Thornfield (farms) and the Wild Coast as hubs,** the same way as the Abbey and Mühlbach.
+- **0.39 (done):** equipment screen (`scripts/ui/equipment_view.gd`, wired into `scripts/ui/journal.gd`) and bag/equip
+  helpers in `scripts/core/character_data.gd`.
+1. **0.40: rebuild Dornfeld/Thornfield (farms) and the Wild Coast as hubs,** the same way as the Abbey and Mühlbach.
    Keep the plot; turn single "go fight X" quests into a hub of main and side quests with kill, collect and search
    goals. Add pick-one rewards and one rare per area.
-3. **Art:** `docs/art/GEMINI_DORNFELD.md` holds image prompts for a trial of painted scenes. Integration (cutting
+2. **Art:** `docs/art/GEMINI_DORNFELD.md` holds image prompts for a trial of painted scenes. Integration (cutting
    images into layers) is not started.

@@ -11,6 +11,9 @@ var _xp_bar: ProgressBar
 var c: CharacterData
 ## True once the Equipment tab (the bag) has been looked at: closing the Journal then clears the NEW marks.
 var saw_bag := false
+var _equip_slot: String = ""
+var _equip_bag_id: String = ""
+var equipment_view: Control = null
 
 
 func _ready() -> void:
@@ -53,6 +56,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func refresh() -> void:
+	var vp: Viewport = get_viewport()
+	var focus_owner: Control = vp.gui_get_focus_owner() if vp != null else null
+	var cur_tab: Control = _tabs.get_current_tab_control() if _tabs != null else null
+	var restore_equip_focus: bool = cur_tab != null and cur_tab.name == "Equipment" \
+		and equipment_view != null and focus_owner != null \
+		and (focus_owner == equipment_view or equipment_view.is_ancestor_of(focus_owner))
 	_build_header()
 	_fill_tab("Quests", _build_story())
 	_fill_tab("Character", _build_character())
@@ -67,6 +76,8 @@ func refresh() -> void:
 	_tabs.set_tab_title(2, "Talents (%d)" % tal_pts if tal_pts > 0 else "Talents")
 	var fresh := c.new_items.filter(func(id): return c.inventory.has(id)).size()
 	_tabs.set_tab_title(3, "Equipment (%d new)" % fresh if fresh > 0 else "Equipment")
+	if restore_equip_focus and equipment_view != null:
+		equipment_view.focus_selected_slot()
 	Game.save()
 
 
@@ -139,6 +150,15 @@ func _on_unequip(slot: String) -> void:
 
 func _on_equip(item_id: String) -> void:
 	c.equip(item_id)
+	refresh()
+
+
+func _on_drop(item_id: String) -> void:
+	var item: Dictionary = GameDB.get_db().get_item(item_id)
+	var count: int = int(c.inventory.get(item_id, 0))
+	if count <= 0:
+		return
+	c.drop_item(item_id, count if String(item.get("slot", "")) == "junk" else 1)
 	refresh()
 
 
@@ -311,120 +331,12 @@ func _build_talents() -> Control:
 # --------------------------------------------------------------------------- Equipment
 
 func _build_equipment() -> Control:
-	var db := GameDB.get_db()
-	var cols := UiKit.hbox(20)
-	var preview := UiKit.panel(Color("#cfdcd3"), 8)
-	preview.custom_minimum_size = Vector2(220, 300)
-	var holder := Control.new()
-	holder.custom_minimum_size = Vector2(200, 280)
-	preview.add_child(holder)
-	var doll := ArtFigure.humanoid(c.doll_appearance())
-	doll.position = Vector2(100, 262)
-	doll.scale = Vector2(1.3, 1.3)
-	holder.add_child(doll)
-	cols.add_child(preview)
-	var left := UiKit.vbox(4)
-	left.custom_minimum_size.x = 440
-	cols.add_child(left)
-	left.add_child(UiKit.label("Equipped", 20, UiKit.ACCENT))
-	# Eight slots (0.36): compact rows, the slot name to the left; empty ones a single thin line.
-	for slot in CharacterData.SLOTS:
-		var item := db.get_item(c.equipped.get(slot, ""))
-		var p := UiKit.panel(UiKit.PANEL_LIGHT if not item.is_empty() else UiKit.PANEL, 6)
-		var row := UiKit.hbox(8)
-		p.add_child(row)
-		var slot_l := UiKit.label(CharacterData.SLOT_NAMES[slot], 13, UiKit.MUTED)
-		slot_l.custom_minimum_size.x = 78
-		row.add_child(slot_l)
-		var v := UiKit.vbox(0)
-		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if item.is_empty():
-			v.add_child(UiKit.label("— empty —", 14, UiKit.MUTED))
-		else:
-			var eq_row := UiKit.hbox(8)
-			eq_row.add_child(UiKit.label(item["name"], 15, UiKit.rarity_color(item)))
-			eq_row.add_child(UiKit.label("iLvl %d" % Loot.item_level(item), 12, UiKit.MUTED))
-			v.add_child(eq_row)
-			v.add_child(UiKit.wrap_label(UiKit.item_summary(item).replace("\n", " · "), 12, UiKit.TEXT))
-		row.add_child(v)
-		if not item.is_empty():
-			var un := UiKit.button("Unequip", _on_unequip.bind(slot), 84)
-			un.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			un.custom_minimum_size.y = 30
-			un.add_theme_font_size_override("font_size", 13)
-			row.add_child(un)
-		left.add_child(p)
-
-	var right := UiKit.vbox(8)
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cols.add_child(right)
-	var bag_head := UiKit.hbox(10)
-	bag_head.add_child(UiKit.label("Bag", 20, UiKit.ACCENT))
-	var full := c.bag_free() <= 0
-	bag_head.add_child(UiKit.label("%d / %d slots%s" % [c.bag_used(), c.bag_slots, "  · full" if full else ""], 15,
-		UiKit.BAD if full else UiKit.MUTED))
-	right.add_child(bag_head)
-	var any := false
-	# Sorted like the Equipped column (by slot), best item level first within a slot.
-	var ids: Array = c.inventory.keys()
-	var order := func(id: String) -> int:
-		var i := CharacterData.SLOTS.find(String(db.get_item(id).get("slot", "")))
-		return i if i >= 0 else 99   # junk last
-	ids.sort_custom(func(a: String, b: String) -> bool:
-		var sa: int = order.call(a)
-		var sb: int = order.call(b)
-		if sa != sb:
-			return sa < sb
-		var la := Loot.item_level(db.get_item(a))
-		var lb := Loot.item_level(db.get_item(b))
-		return la > lb if la != lb else a < b)
-	for item_id in ids:
-		var item := db.get_item(item_id)
-		if item.is_empty() or item.get("slot", "") == "consumable":
-			continue
-		any = true
-		var p := UiKit.panel(UiKit.PANEL, 10)
-		var row := UiKit.hbox(10)
-		p.add_child(row)
-		var v := UiKit.vbox(2)
-		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var count := int(c.inventory[item_id])
-		var name_row := UiKit.hbox(8)
-		name_row.add_child(UiKit.label(item["name"] + (" x%d" % count if count > 1 else ""), 16, UiKit.rarity_color(item)))
-		var mark := UiKit.upgrade_mark(c, item)
-		if mark != null:
-			name_row.add_child(mark)
-		if c.new_items.has(item_id):
-			name_row.add_child(UiKit.label("NEW", 13, UiKit.GOOD))
-		v.add_child(name_row)
-		v.add_child(UiKit.wrap_label(UiKit.item_summary(item), 13, UiKit.TEXT))
-		v.add_child(UiKit.wrap_label(UiKit.item_requirements(item), 12, UiKit.MUTED))
-		# WoW-style: what it replaces, item levels, each stat change green or red. Wraps, so it never widens the Journal.
-		var cmp := UiKit.compare_label(c, item, 13)
-		if cmp != null:
-			v.add_child(cmp)
-		row.add_child(v)
-		var btns := UiKit.vbox(4)
-		btns.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(btns)
-		if String(item.get("slot", "")) in CharacterData.SLOTS:
-			var check := c.can_equip(item_id)
-			var btn := UiKit.button("Equip", _on_equip.bind(item_id))
-			btn.disabled = not check["ok"]
-			btn.tooltip_text = check["reason"]
-			btns.add_child(btn)
-		var drop := UiKit.button("Drop", func():
-			c.drop_item(item_id, count if item.get("slot", "") == "junk" else 1)
-			Game.save()
-			refresh(), 70)
-		drop.add_theme_font_size_override("font_size", 13)
-		drop.tooltip_text = "Throw it away (sell it at a shop instead for credits)"
-		btns.add_child(drop)
-		right.add_child(p)
-	if not any:
-		right.add_child(UiKit.wrap_label("Your bag is empty. Enemies drop gear when defeated.", 14))
-	right.add_child(UiKit.label("Health Potions: %d  (max 2 per fight)" % int(c.inventory.get("health_potion", 0)), 15, UiKit.GOOD))
-	return cols
+	var view := EquipmentView.new(c, _on_equip, _on_unequip, _on_drop, _equip_slot, _equip_bag_id)
+	view.selection_changed.connect(func(slot: String, bag_id: String) -> void:
+		_equip_slot = slot
+		_equip_bag_id = bag_id)
+	equipment_view = view
+	return view
 
 
 # --------------------------------------------------------------------------- Abilities

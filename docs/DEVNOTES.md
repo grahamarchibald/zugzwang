@@ -584,3 +584,18 @@ Six changes from playtesting.
 
   ![Three quests in the tracker, search glints in the garden](devnotes/38_tracker_search.jpg)
   ![Pick one reward](devnotes/38_reward_choice.jpg)
+
+## 0.39 · Equipment screen and bag grid
+- **Equipment screen (Journal → Equipment).**
+  - Your hero stands in the middle with all 8 gear slots arranged around them: Head, Shoulders, Chest and Back on the
+    left; Main Hand, Off Hand, Ranged and Trinket on the right. Each slot shows an inked item icon and a rarity border,
+    or a dimmed silhouette when empty.
+  - Click any gear slot to list the items in your bag that fit it, click one to equip it (the slot stays selected), or
+    unequip what you wear.
+- **Bag grid.**
+  - Your bag is now a grid of square cells (16–28 slots, matching your bag size), showing stack counts, upgrade
+    arrows, NEW marks and dimmed icons for gear you cannot equip yet.
+  - Click any bag square to inspect, equip or drop it. One-for-one swaps work even with a full bag; equipping a
+    two-handed weapon over main hand + off hand or unequipping explains when you need a free slot.
+- **Rich comparison tooltips.** Hover any gear slot, bag square or slot-list item for its stats, requirements and a
+  coloured comparison against what you wear.

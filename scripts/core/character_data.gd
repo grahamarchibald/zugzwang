@@ -662,6 +662,91 @@ func has_room_for(item_id: String, count: int = 1) -> bool:
 	return bag_used() - slots_for(item_id, have) + slots_for(item_id, have + count) <= bag_slots
 
 
+## One {"id": String, "count": int} cell per occupied bag slot; size always equals bag_used().
+## Order: gear by SLOTS order (best Loot.item_level first, ties by id), then everything else by id.
+func bag_cells() -> Array[Dictionary]:
+	var ids: Array[String] = []
+	for raw_id: Variant in inventory.keys():
+		var item_id: String = String(raw_id)
+		if int(inventory[raw_id]) > 0:
+			ids.append(item_id)
+	ids.sort_custom(func(a: String, b: String) -> bool:
+		var ia: Dictionary = db().get_item(a)
+		var ib: Dictionary = db().get_item(b)
+		var sa: int = SLOTS.find(String(ia.get("slot", "")))
+		var sb: int = SLOTS.find(String(ib.get("slot", "")))
+		var gear_a: bool = sa >= 0
+		var gear_b: bool = sb >= 0
+		if gear_a != gear_b:
+			return gear_a
+		if gear_a:
+			if sa != sb:
+				return sa < sb
+			var la: int = Loot.item_level(ia)
+			var lb: int = Loot.item_level(ib)
+			return la > lb if la != lb else a < b
+		return a < b)
+	var cells: Array[Dictionary] = []
+	for item_id: String in ids:
+		var item: Dictionary = db().get_item(item_id)
+		var stack_max: int = int(STACKS.get(String(item.get("slot", "")), 1))
+		var rem: int = int(inventory[item_id])
+		while rem > 0:
+			var take: int = mini(rem, stack_max)
+			cells.append({"id": item_id, "count": take})
+			rem -= take
+	return cells
+
+
+## Distinct item ids in the bag that fit `slot`, best Loot.item_level first, ties by id.
+## Includes items the hero cannot equip yet; empty for an unknown slot.
+func bag_items_for(slot: String) -> Array[String]:
+	var out: Array[String] = []
+	if not SLOTS.has(slot):
+		return out
+	for raw_id: Variant in inventory.keys():
+		var item_id: String = String(raw_id)
+		if int(inventory[raw_id]) <= 0:
+			continue
+		if String(db().get_item(item_id).get("slot", "")) == slot:
+			out.append(item_id)
+	out.sort_custom(func(a: String, b: String) -> bool:
+		var la: int = Loot.item_level(db().get_item(a))
+		var lb: int = Loot.item_level(db().get_item(b))
+		return la > lb if la != lb else a < b)
+	return out
+
+
+## Whether `slot` can be unequipped without overflowing the bag: {"ok": bool, "reason": String}.
+func can_unequip(slot: String) -> Dictionary:
+	if not SLOTS.has(slot):
+		return {"ok": false, "reason": "Unknown slot"}
+	var cur_id: String = String(equipped.get(slot, ""))
+	if cur_id == "":
+		return {"ok": false, "reason": "Nothing equipped"}
+	if not has_room_for(cur_id, 1):
+		return {"ok": false, "reason": "Your bag is full"}
+	return {"ok": true, "reason": ""}
+
+
+## Like can_equip, plus a bag-room check (e.g. a two-handed weapon replacing main hand + off hand).
+func equip_check(item_id: String) -> Dictionary:
+	var base: Dictionary = can_equip(item_id)
+	if not bool(base["ok"]):
+		return base
+	var item: Dictionary = db().get_item(item_id)
+	var slot: String = String(item["slot"])
+	var returned: int = 0
+	if String(equipped.get(slot, "")) != "":
+		returned += 1
+	if bool(item.get("two_handed", false)) and slot != "off_hand" and String(equipped.get("off_hand", "")) != "":
+		returned += 1
+	var delta: int = returned - 1
+	if delta > 0 and bag_used() + delta > bag_slots:
+		return {"ok": false, "reason": "Need 1 free bag slot to unequip your off-hand"}
+	return {"ok": true, "reason": ""}
+
+
 ## Throws an item away (from the bag, never from the hero). Rolled instances are forgotten.
 func drop_item(item_id: String, count: int = 1) -> void:
 	remove_item(item_id, count)

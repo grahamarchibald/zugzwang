@@ -77,7 +77,7 @@ func _playtest() -> void:
 	var menu: Node = root.get_tree().current_scene
 	menu.toggle_playtest()
 	await _frames(3)
-	var panel: PlaytestPanel = menu._playtest
+	var panel: Control = menu._playtest
 	if panel == null or panel.hero == null:
 		_errors.append("playtest: the F9 screen did not open")
 		return
@@ -103,12 +103,16 @@ func _playtest() -> void:
 	print("playtest: ok")
 
 
+func _has_script(n: Node, suffix: String) -> bool:
+	return n != null and n.get_script() != null and String(n.get_script().resource_path).ends_with(suffix)
+
+
 func _is_world(n: Node) -> bool:
-	return n != null and n.get_script() != null and String(n.get_script().resource_path).ends_with("world/world.gd")
+	return _has_script(n, "world/world.gd")
 
 
 func _is_battle(n: Node) -> bool:
-	return n != null and n.get_script() != null and String(n.get_script().resource_path).ends_with("ui/battle.gd")
+	return _has_script(n, "ui/battle.gd")
 
 
 func _panel(world: Node) -> Node:
@@ -317,14 +321,15 @@ func _visit_shop() -> void:
 		return
 	await _walk_to(world, smith)
 	await _frames(3)
-	var shop: ShopPanel = null
+	var shop: Control = null
 	for ch in world._ui.get_children():
-		if ch is ShopPanel:
+		if _has_script(ch, "world/shop_panel.gd"):
 			shop = ch
 	if shop == null:
 		_errors.append("talking to the smith did not open her shop")
 		return
 	c.credits += 500
+	_ensure_bag_room(c, 2)
 	var special: Dictionary = Loot.stock(c, "smith").filter(func(o): return o["special"])[0]
 	shop._buy(special)
 	if not c.inventory.has(special["id"]):
@@ -406,9 +411,9 @@ func _duel_hall() -> void:
 	print("duel hall: ok, %s, %d Marken" % [DuelHall.title(c), DuelHall.marken(c)])
 
 
-func _hall_panel(world: Node) -> DuelHallPanel:
+func _hall_panel(world: Node) -> Control:
 	for ch in world._ui.get_children():
-		if ch is DuelHallPanel and not ch.is_queued_for_deletion():
+		if _has_script(ch, "world/duel_hall_panel.gd") and not ch.is_queued_for_deletion():
 			return ch
 	return null
 
@@ -459,7 +464,7 @@ func _drive_battle(battle: Node) -> void:
 			await _frames(3)
 			var lw: Node = null
 			for ch in battle.get_children():
-				if ch is LootWindow:
+				if _has_script(ch, "ui/loot_window.gd"):
 					lw = ch
 			if lw == null:
 				_errors.append("loot window did not open vs %s" % battle.enemy_id)
@@ -510,7 +515,14 @@ func _journal_and_menu(cid: String) -> void:
 	while world._busy and _panel(world) != null:
 		_press_last_button(_panel(world))
 		await _frames(2)
+	_ensure_bag_room(c, 4)
 	c.add_item("iron_shield")
+	if c.equipped.get("back", "") == "adventurers_cloak":
+		c.equipped["back"] = ""
+	if not c.inventory.has("adventurers_cloak"):
+		c.add_item("adventurers_cloak")
+	if not c.new_items.has("adventurers_cloak"):
+		c.new_items.append("adventurers_cloak")
 	world._toggle_journal()
 	await _frames(3)
 	var j: Node = world._journal
@@ -521,11 +533,73 @@ func _journal_and_menu(cid: String) -> void:
 	j._on_learn(c.talent_tree()["nodes"][0]["id"])
 	j._on_equip("iron_shield")
 	j._on_unequip("trinket")
+	j._tabs.current_tab = 3   # Equipment
+	await _frames(2)
+	var ev: Node = j.equipment_view
+	if ev == null or not _has_script(ev, "ui/equipment_view.gd"):
+		_errors.append("%s: equipment view missing" % cid)
+	else:
+		var want_sq: int = maxi(c.bag_slots, c.bag_used())
+		if (ev.bag_buttons as Array).size() != want_sq:
+			_errors.append("%s: bag grid had %d squares, expected %d" % [cid, (ev.bag_buttons as Array).size(), want_sq])
+		(ev.slot_buttons["back"] as Button).pressed.emit()
+		await _frames(2)
+		var eq_scroll: ScrollContainer = j._tabs.get_node("Equipment")
+		if ev.get_combined_minimum_size().y > eq_scroll.size.y + 0.5:
+			_errors.append("%s: equipment tab needs vertical scroll at 1280x720 (min %.1f > %.1f)" % [
+				cid, ev.get_combined_minimum_size().y, eq_scroll.size.y])
+		if not (ev.detail_list_buttons as Dictionary).has("adventurers_cloak"):
+			_errors.append("%s: adventurers_cloak missing from back slot list" % cid)
+		else:
+			var eq_btn: Button = ev.detail_list_buttons["adventurers_cloak"]
+			eq_btn.grab_focus()
+			eq_btn.pressed.emit()
+			await _frames(2)
+			ev = j.equipment_view
+			if c.equipped.get("back", "") != "adventurers_cloak":
+				_errors.append("%s: clicking list item did not equip adventurers_cloak" % cid)
+			if String(ev.selected_slot) != "back":
+				_errors.append("%s: selected slot did not survive refresh (%s)" % [cid, String(ev.selected_slot)])
+			if j.get_viewport().gui_get_focus_owner() != ev.slot_buttons["back"]:
+				_errors.append("%s: focus did not return to selected slot after equip" % cid)
+			if ev.unequip_button == null or (ev.unequip_button as Button).disabled:
+				_errors.append("%s: unequip button missing or disabled" % cid)
+			else:
+				var un_btn: Button = ev.unequip_button
+				un_btn.grab_focus()
+				un_btn.pressed.emit()
+				await _frames(2)
+				ev = j.equipment_view
+				if c.equipped.get("back", "") != "" or not c.inventory.has("adventurers_cloak"):
+					_errors.append("%s: unequip button did not return cloak to bag" % cid)
+				if j.get_viewport().gui_get_focus_owner() != ev.slot_buttons["back"]:
+					_errors.append("%s: focus did not return to selected slot after unequip" % cid)
+				var want_sq2: int = maxi(c.bag_slots, c.bag_used())
+				if (ev.bag_buttons as Array).size() != want_sq2:
+					_errors.append("%s: bag grid had %d squares after unequip, expected %d" % [cid, (ev.bag_buttons as Array).size(), want_sq2])
+		# Never steal focus when refreshing from another tab.
+		j._tabs.current_tab = 0
+		await _frames(2)
+		var hdr_btn: Button = null
+		for ch in j._header.get_children():
+			if ch is Button:
+				hdr_btn = ch
+		if hdr_btn != null:
+			hdr_btn.grab_focus()
+			j.refresh()
+			await _frames(2)
+			var owner_after: Control = j.get_viewport().gui_get_focus_owner()
+			if owner_after != null and (owner_after == j.equipment_view or j.equipment_view.is_ancestor_of(owner_after)):
+				_errors.append("%s: refresh from another tab stole focus into equipment view" % cid)
 	for i in j._tabs.get_tab_count():
 		j._tabs.current_tab = i
 		await _frames(2)
+	if not j.saw_bag:
+		_errors.append("%s: journal.saw_bag not set after visiting Equipment" % cid)
 	j.closed.emit()
 	await _frames(2)
+	if not c.new_items.is_empty():
+		_errors.append("%s: closing journal did not clear NEW marks" % cid)
 	if world._journal != null or world._busy:
 		_errors.append("%s: journal did not close" % cid)
 	world._toggle_map()
@@ -540,6 +614,21 @@ func _journal_and_menu(cid: String) -> void:
 	await _frames(2)
 	if world._busy:
 		_errors.append("%s: menu left the world busy" % cid)
+
+
+## Makes sure the test hero has at least `need` free bag slots (random loot can otherwise fill the bag).
+func _ensure_bag_room(c: CharacterData, need: int) -> void:
+	Loot.sell_junk(c)
+	while c.bag_free() < need:
+		var victim: String = ""
+		for raw_id: Variant in c.inventory.keys():
+			var item_id: String = String(raw_id)
+			if item_id != "health_potion" and int(c.inventory[raw_id]) > 0:
+				victim = item_id
+				break
+		if victim == "":
+			break
+		c.drop_item(victim, int(c.inventory[victim]))
 
 
 func _frames(n: int) -> void:
