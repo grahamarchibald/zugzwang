@@ -1,0 +1,142 @@
+# AGENTS.md: how to work on Zugzwang
+
+Read this file in full before you change anything. It applies to every AI coding agent (Gemini/Antigravity, Codex,
+Claude) and to people. `GEMINI.md` points here.
+
+## What the game is
+Zugzwang is an original 2D, turn-based PvE duel RPG made in **Godot 4 with GDScript**. You walk painted side-on
+screens, take quests and fight 1v1 battles, and German is woven in as you play. Start with `README.md`. Further detail:
+- `docs/DESIGN.md`: the design.
+- `docs/ROADMAP.md`: plans and priorities.
+- `docs/DEVNOTES.md`: what changed in each version (newest at the bottom).
+- `docs/CLASSES_REFERENCE.md`: every class and specialisation (generated).
+- `docs/BALANCE.md`: how the classes balance.
+- `docs/ART.md`: art direction.
+
+## Rules that must never be broken
+- **No premium currency**, ever. Credits and Marken are earned in play only.
+- **Everything original.** Never copy names, characters, art, music, text or UI layouts from EpicDuel, World of
+  Warcraft or any other game. Mechanics may be *inspired* by WoW, such as quest hubs, rares or a hearth, but every
+  name is our own.
+- **Names have a Germanic or folklore flavour:** Mühlbach, Kupferberg, Donar, Frau Holle, Konrad the Carter.
+- **German reader mode:** player-facing English text may be partly replaced by German at run time. Write clear, plain
+  English sentences.
+- **Do not delete or rewrite git history.** Do not force-push.
+
+## Setup (macOS)
+- Godot **4.7** (the owner uses 4.7.2), with `godot` on the PATH.
+- Python 3 for the generators in `tools/`. Some need `numpy` and `pillow`, installed with
+  `pip3 install numpy pillow`.
+- `.godot/` (Godot's class cache) is gitignored. After a pull that adds a new `class_name` script, run
+  `godot --headless --path . --import` once. Otherwise you get `Identifier "X" not declared`.
+
+## Commands (run from the repo root)
+| What | Command |
+|---|---|
+| Re-import (after new class_name scripts) | `godot --headless --path . --import` |
+| **All tests** (must end `N tests, 0 failure(s)`) | `godot --headless --path . -s res://tests/run_tests.gd` |
+| UI smoke test (must print `smoke test: OK`) | `godot --headless --path . -s res://tests/smoke_ui.gd` |
+| Play | `godot --path .` |
+| Balance sims (only after balance changes) | `godot --headless --path . -s res://tests/sim_balance.gd` (also `sim_specs.gd`, `sim_dungeon.gd`) |
+
+In `-s` (script) mode the `Game` autoload is not compiled into scripts, so you will see harmless
+`Identifier not found: Game` lines from world/UI scripts. Only failures reported by the test runner count.
+
+## Project layout
+- `scripts/core/`: pure game logic with no UI. Examples: `character_data.gd` (the hero, quests, bag, gear, save
+  data), `battle_engine.gd`, `fighter.gd`, `loot.gd`, `aggro.gd`, `game_db.gd` (loads `data/*.json`),
+  `deutsch.gd` (German weave), `duel_hall.gd`, `playtest.gd`. **Put new logic here** so tests can reach it.
+- `scripts/world/`: the walkable world. Includes `world.gd` (screens, actors, interact, travel, hearth),
+  `world_hud.gd` (bottom bar and quest tracker), `story_panel.gd` (dialogue, choices, rewards),
+  `screen_actor.gd` and `shop_panel.gd`.
+- `scripts/ui/`: menus, battle screen, character sheet, journal, loot window, figures, music and sound.
+- `scripts/game_state.gd`: the `Game` autoload (current character, travel, save).
+- `data/*.json`: all content. `scenes/`, `assets/`, `art/`: scenes and generated art.
+- `tests/`: `test_*.gd` suites run by `run_tests.gd`. Files named `*_shots.gd` and `render_*.gd` are screenshot
+  scripts that need a display.
+
+## Data files: generated vs. hand-edited
+**Generated: edit the Python script, run it, and commit both. Never hand-edit the output.**
+
+| Script | Writes |
+|---|---|
+| `tools/build_world.py` | `data/maps.json`: screens, NPCs, roaming foes, exits, carters, rares |
+| `tools/build_specs.py` | `data/specs.json` |
+| `tools/build_talents.py` | `data/talents.json` |
+| `tools/build_duel_hall.py` | `data/duel_hall.json` |
+| `tools/build_german.py` | `data/german.json`: the German vocabulary |
+| `tools/class_overview.py` | `docs/CLASSES_REFERENCE.md` (rerun after class, skill or talent changes) |
+| `tools/make_scenes.py <name>` | painted scene SVGs and `assets/art/scenes.json` |
+| `tools/make_art.py`, `make_icons.py`, `make_backdrops.py` | figure, icon and backdrop art |
+
+**Hand-edited JSON:** `data/items.json`, `enemies.json` and `skills.json` (written with 2-space indent and
+`ensure_ascii=False`, trailing newline), `data/story.json` (1-space indent) and `data/classes.json` (edit as text and
+keep its layout). If you edit them with a script, keep these formats so diffs stay small.
+
+## GDScript conventions (warnings are errors here)
+- Type everything that could be a Variant: `var full: bool = x > 3`, `for f: Dictionary in foes:`. If the type
+  cannot be inferred, `:=` fails to compile.
+- Don't shadow built-ins or class members (`name`, `size`, `position`, and so on) with locals.
+- Tabs for indentation. Small functions, with a `##` doc comment on new classes.
+- New `class_name` script: run the import step, or other scripts can't see it.
+- Logic that tests must reach must not reference the `Game` autoload. Pass the character in instead.
+- Inside `-s` test scripts, load world/UI scripts at run time with `load("res://...")` and reach the autoload with
+  `root.get_node("Game")`.
+
+## The quest system (as of 0.38)
+Quests live in `data/story.json` under `chapters[].zones[]`. A zone lists quests in order. Each quest has `id`,
+`name`, `level`, `requires` (quest ids), `giver` (speaker id), optional `"side": true`, `summary` and `steps`.
+
+Step types:
+- `dialogue`: `lines` of `{speaker, text}`, plus optional `npc` (the speaker you must talk to).
+- `choice`: two or more `options`.
+- `battle`: one fight.
+- `goals`: several objectives at once.
+- `reward`: `xp`, `credits`, `items`, or `choose`, a list of items where the player picks one; class-unusable items
+  are hidden.
+
+`goals` step example (Miner Gruff, `sq_ore`):
+```json
+{"type": "goals", "where": "Kupferberg mine", "goals": [
+  {"kind": "collect", "name": "Copper nuggets", "count": 5, "from": ["burrowkin_digger"], "chance": 0.55,
+   "maps": ["mine_mouth", "mine_gallery", "mine_vein"]}]}
+```
+Goal kinds:
+- `kill`: `enemy`, `count`, optional `maps`.
+- `collect`: drops from the `from` foes at `chance`.
+- `search`: `spots: [{map, at:[x,y]}]`, which show as a gold glint.
+- `visit`: `map`.
+
+A rare foe counts as its `base_enemy`. The engine is in `scripts/core/character_data.gd`: see `credit_kill`,
+`search`, `goal_count`, `objectives`, `reward_choices` and `claim_reward`. A **hub** is a town where, once one main
+quest is done, the main quest plus 2–4 side quests are offered together, so the player can take them all, go out, and
+hand them in together. Every enemy a goal needs must roam (or be fought) on the goal's maps; set that up in
+`tools/build_world.py`. Rares use `rare(enemy, level, x, y, chance)` there.
+
+## Workflow for every change
+1. `git pull` first: other agents also push to `main`.
+2. Make the change in small steps. After each step, run the **tests** (and the smoke test if you touched UI).
+3. Add tests for new behaviour in a new suite, `tests/test_vNN.gd` (NN is the version; copy the shape of
+   `tests/test_v38.gd`), and add it to `SUITES` in `tests/run_tests.gd`.
+4. Play-check anything visual with `godot --path .`. Describe what you checked.
+5. Add a section to the bottom of `docs/DEVNOTES.md`: `## 0.NN · Title`, with short player-facing bullets. Update
+   `README.md` only for big features.
+6. Commit with a message starting with the version, e.g. `0.39: equipment screen with 8 slots around the hero`.
+   Push to `main` only when all tests pass.
+7. If something is unfinished, say so in DEVNOTES under "Not done yet" so the next agent can pick it up.
+
+## What's next (plan agreed with the owner)
+The current version is **0.38**: the quest engine plus the Abbey and Mühlbach hubs, rares, Konrad the Carter and the
+hearth stone.
+
+1. **0.39: WoW-*like* equipment screen (our own design).**
+   - The hero's figure sits in the middle, with the **current 8 gear slots** around it (`SLOTS` in
+     `character_data.gd`: main_hand, off_hand, ranged, head, shoulder, chest, back, trinket); keep exactly these 8.
+   - Click a slot to list the bag items that fit it, and click one to equip it, with the comparison tooltip.
+   - The bag becomes a grid of squares (it has 16–28 slots).
+   - Look at `scripts/ui/character_sheet.gd`, `character_views.gd` and the slot list in `character_data.gd`.
+2. **0.40: rebuild Dornfeld/Thornfield (farms) and the Wild Coast as hubs,** the same way as the Abbey and Mühlbach.
+   Keep the plot; turn single "go fight X" quests into a hub of main and side quests with kill, collect and search
+   goals. Add pick-one rewards and one rare per area.
+3. **Art:** `docs/art/GEMINI_DORNFELD.md` holds image prompts for a trial of painted scenes. Integration (cutting
+   images into layers) is not started.
