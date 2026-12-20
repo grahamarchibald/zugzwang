@@ -13,6 +13,8 @@ var spec_id: String = ""
 var shape: String = "humanoid"
 var color: Color = Color.WHITE
 var is_boss: bool = false
+## Whether early-game difficulty ramping applies to this enemy (normal foes and early mini-bosses, not real bosses).
+var early_ramp: bool = true
 
 ## Base values before status effects: might, finesse, arcana, focus, armor, ward, crit, block, deflect.
 var stats: Dictionary = {}
@@ -231,6 +233,7 @@ static func from_enemy(def: Dictionary, p_team: int, fighter_id: String, at_leve
 	f.shape = def.get("shape", "humanoid")
 	f.color = Color(def.get("color", "#999999"))
 	f.is_boss = bool(def.get("boss", false))
+	f.early_ramp = bool(def.get("early_ramp", not f.is_boss))
 	f.rig = def.get("rig", "")
 	f.stats = {"crit": 0.0, "block": 0.0, "deflect": 0.0}
 	for k in ["iron", "tide", "flame", "salt", "armor", "ward"]:

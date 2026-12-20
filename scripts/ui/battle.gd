@@ -66,14 +66,14 @@ func _ready() -> void:
 	else:
 		player = Game.character.to_fighter(0, "p1")
 		enemy = Fighter.from_enemy(GameDB.get_db().get_enemy(enemy_id), 1, "e1", Game.current_enemy_level)
-		Difficulty.apply(enemy, Game.character.difficulty)
+		Difficulty.apply(enemy, Game.character.difficulty, not Game.dungeon.is_empty())
 	enemies = [enemy]
 	if Game.duel.is_empty():
 		for i in Game.current_adds.size():
 			var add: Array = Game.current_adds[i]
 			var f := Fighter.from_enemy(GameDB.get_db().get_enemy(String(add[0])), 1, "e%d" % (i + 2), int(add[1]))
 			f.make_minion()
-			Difficulty.apply(f, Game.character.difficulty)
+			Difficulty.apply(f, Game.character.difficulty, not Game.dungeon.is_empty())
 			enemies.append(f)
 	engine = BattleEngine.new([player] + enemies, Game.rng.randi())
 	Music.for_battle(enemies.any(func(f: Fighter) -> bool: return f.is_boss), _battle_scene())

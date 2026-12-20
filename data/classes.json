@@ -73,14 +73,14 @@
     "description": "A holy knight who mixes heavy blows with healing light. Strikes build Holy Power, which can be released as powerful heals.",
     "color": "#d9b44a",
     "base": {
-      "hp": 108,
+      "hp": 122,
       "iron": 10,
       "tide": 6,
       "flame": 5,
       "salt": 9
     },
     "growth": {
-      "hp": 15.2,
+      "hp": 13.7,
       "iron": 1.8,
       "tide": 0.8,
       "flame": 0.5,
@@ -144,14 +144,14 @@
     "description": "A scholar of fire, frost and arcane power. Devastating spells and crowd control, but fragile: manage your Mana and never let the enemy get comfortable.",
     "color": "#5a7fd6",
     "base": {
-      "hp": 92,
+      "hp": 112,
       "iron": 3,
       "tide": 7,
       "flame": 13,
       "salt": 8
     },
     "growth": {
-      "hp": 12.4,
+      "hp": 10.2,
       "iron": 0.3,
       "tide": 0.8,
       "flame": 2.4,

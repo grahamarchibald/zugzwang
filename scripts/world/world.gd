@@ -13,7 +13,7 @@ const TALK_GAP := 96.0
 ## Clicks this close to a screen edge (inside the floor) use that edge's exit.
 const EDGE_ZONE := 60.0
 const KEY_SPEED := 300.0
-const AGGRO_GRACE := 2.5
+const AGGRO_GRACE := 0.4
 
 var c: CharacterData
 var map_id := ""
@@ -156,6 +156,10 @@ func _rebuild_actors() -> void:
 		a.name_color = Color("#ffb070")
 		a.sub_text = "Level %d%s" % [int(s["level"]), "  ·  Boss" if enemy.get("boss", false) else ""]
 		a.marker = "fight"
+		var rng := Aggro.notice_range(int(s["level"]), c.level, c.difficulty)
+		a.aggro_range = rng
+		a.calm = Aggro.should_start_calm(a.position, player.position, rng)
+		a.ring_alpha = Aggro.ring_alpha(Aggro.aware_dist(a.position, player.position), rng, false, a.calm)
 		_actors_node.add_child(a)
 		a.face_towards(player.position)
 		_actors.append(a)
@@ -171,52 +175,59 @@ func _rebuild_actors() -> void:
 
 
 func _aggro_range(a: ScreenActor) -> float:
-	var r := float(Aggro.CON[Aggro.con(int(a.data["level"]), c.level)]["range"])
-	return r * {"story": 0.7, "hardcore": 1.3}.get(c.difficulty, 1.0)
+	return Aggro.notice_range(int(a.data["level"]), c.level, c.difficulty)
 
 
 func _overlay_open() -> bool:
 	return _busy or _story_open() or _journal != null or _sheet != null or _menu != null or _mapview != null or _rast != null
 
 
-## Roaming foes notice a hero who comes too close: green ones only if you walk into them, yellow ones chase for a
-## moment, orange and red ones until they catch you. Each foe shows its range as a faint ring while you are near.
+## Roaming foes and story battle spots notice a hero who comes too close (rules in Aggro.step).
 func _update_aggro(delta: float) -> void:
-	_grace = maxf(0.0, _grace - delta)
+	var blocked := _overlay_open()
+	if not blocked:
+		_grace = maxf(0.0, _grace - delta)
+	var watchers: Array = []
 	for a: ScreenActor in _foes.values():
-		if not is_instance_valid(a) or a.is_queued_for_deletion():
-			continue
-		var cn := Aggro.con(int(a.data["level"]), c.level)
-		var rule: Dictionary = Aggro.CON[cn]
-		var rng := _aggro_range(a)
-		var d := Aggro.aware_dist(a.position, player.position)
-		a.aggro_range = rng
-		a.ring_alpha = clampf(1.0 - (d - rng) / maxf(rng, 1.0), 0.0, 1.0) if rng > 0.0 and a.chasing == 0.0 else 0.0
-		a.cooldown = maxf(0.0, a.cooldown - delta)
-		if a.chasing != 0.0:
-			if d < 46.0:
+		if is_instance_valid(a) and not a.is_queued_for_deletion():
+			watchers.append(a)
+	for a: ScreenActor in _actors:
+		if is_instance_valid(a) and not a.is_queued_for_deletion() and a.kind == "spot":
+			watchers.append(a)
+	for a: ScreenActor in watchers:
+		var is_spot: bool = a.kind == "spot"
+		var res: Dictionary = Aggro.step(
+			{"chasing": a.chasing, "cooldown": a.cooldown, "calm": a.calm},
+			{"foe_pos": a.position, "home": a.home, "hero_pos": player.position,
+			"foe_level": int(a.data["level"]), "hero_level": c.level,
+			"difficulty": c.difficulty, "is_spot": is_spot,
+			"grace": _grace, "overlay_open": blocked},
+			delta)
+		var st: Dictionary = res["state"]
+		a.chasing = float(st["chasing"])
+		a.cooldown = float(st["cooldown"])
+		a.calm = bool(st["calm"])
+		a.aggro_range = float(res["range"])
+		a.ring_alpha = float(res["ring_alpha"])
+		match String(res["action"]):
+			"engage":
+				a.goal = null
+				a.marker = "fight" if is_spot else ""
 				_interact(a)
 				return
-			a.goal = player.position
-			if float(rule["leash"]) > 0.0:
-				a.chasing -= delta
-				if a.chasing <= 0.0:   # gave up: back home, and a moment before it looks again
-					a.chasing = 0.0
-					a.marker = ""
-					a.speed = 70.0
-					a.goal = a.home
-					a.cooldown = 4.0
-			continue
-		if rng <= 0.0 or _grace > 0.0 or a.cooldown > 0.0 or d > rng:
-			continue
-		if not bool(rule["chase"]):
-			_interact(a)   # walked straight into it
-			return
-		a.chasing = float(rule["leash"]) if float(rule["leash"]) > 0.0 else -1.0
-		a.marker = "!foe"
-		a.speed = float(rule["speed"])
-		a.face_towards(player.position)
-		Sfx.play("hit", -10.0)
+			"notice":
+				a.marker = "!foe"
+				a.speed = float(res["speed"])
+				a.goal = player.position
+				a.face_towards(player.position)
+				Sfx.play("hit", -10.0)
+			"chase":
+				a.speed = float(res["speed"])
+				a.goal = player.position
+			"give_up":
+				a.marker = "fight" if is_spot else ""
+				a.speed = float(res["speed"])
+				a.goal = a.home
 
 
 func _foe_figure(enemy_id: String, level: int) -> ArtFigure:
@@ -259,6 +270,10 @@ func _sync_foes() -> void:
 				a.name_color = Color("#d0b0ff")
 			a.wander = float(f.get("wander", 70))
 			a.speed = 70.0
+			var frng := Aggro.notice_range(int(f["level"]), c.level, c.difficulty)
+			a.aggro_range = frng
+			a.calm = Aggro.should_start_calm(a.position, player.position, frng)
+			a.ring_alpha = Aggro.ring_alpha(Aggro.aware_dist(a.position, player.position), frng, false, a.calm)
 			_actors_node.add_child(a)
 			a.set_facing(-1)
 			_foes[key] = a
@@ -348,12 +363,9 @@ func _process(delta: float) -> void:
 		for tag in _tags_node.get_children():   # an exit sign fades while the hero stands in front of it
 			var near := absf((tag as Node2D).position.x - player.position.x) < 120.0
 			(tag as Node2D).modulate.a = lerpf((tag as Node2D).modulate.a, 0.28 if near else 1.0, 0.5)
+	_update_aggro(delta)
 	if _busy:
 		return
-	if not _overlay_open():
-		_update_aggro(delta)
-		if _busy:
-			return
 	var key := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
 	if Input.is_physical_key_pressed(KEY_A):
 		key.x = -1

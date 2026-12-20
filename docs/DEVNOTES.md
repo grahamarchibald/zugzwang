@@ -624,3 +624,24 @@ Six changes from playtesting.
   exits and search glints clear of one another.
 - **Save safety:** mid-quest saves keep their step positions on changed quests, and out-of-range indices or mismatched
   goal progress are repaired on load without touching completed quests.
+
+## 0.41 · A fair early game
+- **Early-game difficulty ramp.** On Normal and Hardcore, non-boss foes (plus the Kupferberg Tunnel-boss and Dornfeld
+  bandit captain) at levels 1–4 now ease smoothly up to full Normal numbers at level 5. Level 5+ foes, real bosses,
+  dungeons and the Duel Hall are unchanged, and Story remains gentler at every level.
+- **Second wind before choosing a path.** While a Wanderer, winning a fight restores 40% of your max health so early
+  chains such as **Wolves at the Wall** can be fought back to back without stopping.
+- **Fair retries.** Pressing **Retry** after losing a world or story fight now starts from full health and mana. The
+  Duel Hall, dungeons and Hardcore permadeath keep their existing rules.
+- **Balanced first boss.** Two-Knife Jörg and early Paladin/Mage stats and starting gear (`Squire's Mace`,
+  `Apprentice Staff`, `Novice's Tome`) are tuned so every class has a fair fight before Jörg and a genuine test against
+  him.
+- **Foes that notice you.**
+  - Story battle foes now show their notice ring and **!** and step toward you to start their fight (without chasing
+    across the screen or skipping any intro text).
+  - Green foes now have a modest, usable notice range; grey foes still ignore you.
+  - No loops or traps: after a loss, flight, return or decline, a foe stays calm until you step out of its range once,
+    and no foe notices you while a panel or dialogue is open.
+- **Sea Cave and Wreckers' Camp polish.** Separated the rare **Ashen Cantor** from the **Stone Golem** spot in the Sea
+  Cave, kept story battle spots clear of exits, NPCs and roamers, and raised low search spots so their labels stay above
+  the bottom bar.

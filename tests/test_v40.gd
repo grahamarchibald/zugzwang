@@ -111,13 +111,23 @@ func test_all_goal_foes_maps_and_spots() -> void:
 						check(false, "%s: unknown goal kind %s" % [qid, kind])
 
 
-## General check across EVERY map: roaming foes (rares included) keep clear horizontal spacing from each other,
-## stay clear of exits (edge signs and doors), and never cover a search spot or trap it inside a yellow aggro ring.
+## General check across EVERY map: roaming foes (rares included) and story battle spots keep clear horizontal
+## spacing from each other, stay clear of exits (edge signs and doors), and never cover a search spot or trap it
+## inside a yellow aggro ring.
 func test_roamer_spacing_exits_and_search_spots() -> void:
 	var db := GameDB.get_db()
 	var spots_by_map := {}   # map_id -> Array[{quest, pos}]
+	var battles_by_map := {} # map_id -> Array[{quest, enemy, pos}]
 	for q: Dictionary in db.quests:
 		for st: Dictionary in q.get("steps", []):
+			if String(st.get("type", "")) == "battle":
+				var bmid: String = String(st.get("map", ""))
+				var bat: Array = st.get("at", [])
+				if bmid != "" and bat.size() == 2:
+					if not battles_by_map.has(bmid):
+						battles_by_map[bmid] = []
+					(battles_by_map[bmid] as Array).append({"quest": String(q["id"]), "enemy": String(st["enemy"]), "pos": Vector2(float(bat[0]), float(bat[1]))})
+				continue
 			if String(st.get("type", "")) != "goals":
 				continue
 			for g: Dictionary in st.get("goals", []):
@@ -134,29 +144,37 @@ func test_roamer_spacing_exits_and_search_spots() -> void:
 		var m: Dictionary = db.maps[mid]
 		var fl := _floor_rect(m)
 		var foes: Array = m.get("foes", [])
-		for i: int in foes.size():
-			var fi: Dictionary = foes[i]
-			var pi := Vector2(float(fi["at"][0]), float(fi["at"][1]))
-			for j: int in range(i + 1, foes.size()):
-				var fj: Dictionary = foes[j]
-				var pj := Vector2(float(fj["at"][0]), float(fj["at"][1]))
+		var battles: Array = battles_by_map.get(mid, [])
+		var actors: Array = []   # roamers + story battle spots
+		for fi: Dictionary in foes:
+			actors.append({"label": String(fi["enemy"]), "quest": "", "pos": Vector2(float(fi["at"][0]), float(fi["at"][1]))})
+		for bi: Dictionary in battles:
+			actors.append({"label": "%s(%s)" % [String(bi["enemy"]), String(bi["quest"])], "quest": String(bi["quest"]), "pos": bi["pos"]})
+		for i: int in actors.size():
+			var ai: Dictionary = actors[i]
+			var pi: Vector2 = ai["pos"]
+			for j: int in range(i + 1, actors.size()):
+				var aj: Dictionary = actors[j]
+				if String(ai["quest"]) != "" and String(ai["quest"]) == String(aj["quest"]):
+					continue   # sequential steps of the same quest are never on screen together
+				var pj: Vector2 = aj["pos"]
 				check(absf(pi.x - pj.x) >= 150.0,
-					"%s: %s (%s) and %s (%s) overlap horizontally (dx=%.0f)" % [mid, fi["enemy"], str(fi["at"]), fj["enemy"], str(fj["at"]), absf(pi.x - pj.x)])
+					"%s: %s (%s) and %s (%s) overlap horizontally (dx=%.0f)" % [mid, ai["label"], str(pi), aj["label"], str(pj), absf(pi.x - pj.x)])
 			for e: Dictionary in m.get("exits", []):
 				var side: String = String(e["side"])
 				if side == "left":
-					check(pi.x >= fl.position.x + 220.0, "%s: %s too close to left exit (%s)" % [mid, fi["enemy"], str(fi["at"])])
+					check(pi.x >= fl.position.x + 220.0, "%s: %s too close to left exit (%s)" % [mid, ai["label"], str(pi)])
 				elif side == "right":
-					check(pi.x <= fl.end.x - 220.0, "%s: %s too close to right exit (%s)" % [mid, fi["enemy"], str(fi["at"])])
+					check(pi.x <= fl.end.x - 220.0, "%s: %s too close to right exit (%s)" % [mid, ai["label"], str(pi)])
 				elif side == "door" and not DOOR_SPACING_EXCEPTIONS.has(mid):
 					var foot := _door_foot(e, fl)
-					check(pi.distance_to(foot) >= 160.0, "%s: %s too close to door %s (dist=%.0f)" % [mid, fi["enemy"], e["to"], pi.distance_to(foot)])
+					check(pi.distance_to(foot) >= 160.0, "%s: %s too close to door %s (dist=%.0f)" % [mid, ai["label"], e["to"], pi.distance_to(foot)])
 			for s: Dictionary in spots_by_map.get(mid, []):
 				var sp: Vector2 = s["pos"]
 				var dist: float = pi.distance_to(sp)
 				var aware: float = Aggro.aware_dist(pi, sp)
 				check(dist >= 105.0 and aware >= 150.0,
-					"%s: %s (%s) overlaps or aggros search spot %s of %s (dist=%.0f, aware=%.0f)" % [mid, fi["enemy"], str(fi["at"]), str(sp), s["quest"], dist, aware])
+					"%s: %s (%s) overlaps or aggros search spot %s of %s (dist=%.0f, aware=%.0f)" % [mid, ai["label"], str(pi), str(sp), s["quest"], dist, aware])
 
 
 ## General check across EVERY zone: every choose reward offers >=1 usable item for every choosable class,

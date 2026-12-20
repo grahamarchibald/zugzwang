@@ -49,6 +49,8 @@ var ring_alpha := 0.0:
 			queue_redraw()
 var chasing := 0.0
 var cooldown := 0.0
+## True after a loss, flight, return or decline while inside range: stays calm until the hero leaves range once.
+var calm := false
 var _time := 0.0
 var _rng := RandomNumberGenerator.new()
 ## The light of the screen everyone stands in (Scenery.light_tint), set by the World before it places anyone.

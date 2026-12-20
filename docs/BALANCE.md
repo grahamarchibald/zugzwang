@@ -31,6 +31,12 @@ Raw duel spread went from **8–86%** to **22–77%**. With the ring tuning ever
 51–52%. The Normal PvE target is **75–90% wins against bosses**: most specs now sit at 100% with about half their
 health left, so Normal has room to get harder (next difficulty pass).
 
+**Early-game ramp (0.41):** On Normal and Hardcore, non-boss foes (plus the Tunnel-boss and Dornfeld captain) ramp
+smoothly across foe levels 1–4 (`0.84–1.01×` HP, `0.82–1.22×` damage) to full `1.1× / 1.5×` at level 5+; dungeons, the
+Duel Hall and real bosses are unchanged. Targets on Normal with average play: ≥97% on every story and on-level roaming
+fight before Two-Knife Jörg (≥90% with unspent stats, ≥95% for `q_wolves` back to back with Wanderer second wind), and
+55–80% average / ≥85% AutoPilot against Jörg for each class.
+
 ## PvE: the story on Normal
 
 **Classes without a specialisation** (40 fights per cell; win % · health left). The late rows are fought with a spec

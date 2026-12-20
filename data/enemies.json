@@ -758,6 +758,7 @@
     "rig": "burrowkin",
     "color": "#a0763a",
     "boss": true,
+    "early_ramp": true,
     "description": "MINI-BOSS. The biggest digger in the Kupferberg mine, armored in scavenged pots and pans.",
     "hp": 155,
     "iron": 16,
@@ -840,15 +841,15 @@
     "color": "#4a2a2a",
     "boss": true,
     "description": "MINI-BOSS. A Red Lantern lieutenant with a price on his head. Fast, and his knives are poisoned.",
-    "hp": 230,
+    "hp": 225,
     "iron": 15,
     "tide": 17,
     "flame": 4,
     "salt": 12,
-    "armor": 14,
-    "ward": 10,
+    "armor": 20,
+    "ward": 4,
     "weapon": {
-      "damage": 12,
+      "damage": 11,
       "stat": "iron"
     },
     "resource": {
@@ -1299,7 +1300,7 @@
     "rig": "wolf",
     "color": "#7d8590",
     "description": "RARE. The oldest wolf on the Kupferberg slopes, grey from snout to tail and too clever for traps.",
-    "hp": 263,
+    "hp": 230,
     "iron": 14,
     "tide": 13,
     "flame": 2,
@@ -1307,7 +1308,7 @@
     "armor": 8,
     "ward": 6,
     "weapon": {
-      "damage": 15,
+      "damage": 13,
       "stat": "iron"
     },
     "resource": {

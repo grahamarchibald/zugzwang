@@ -172,7 +172,7 @@ screen("mine_gallery", "Kupferberg Gallery", "Kupferberg", "abbey_shore", [2, 3]
             rare("kupferknopf", 4, 760, 690, 0.3)], dark=True)
 screen("mine_vein", "The Deep Vein", "Kupferberg", "abbey_shore", [3, 3],
        [edge("left", "mine_gallery", "Gallery")],
-       [npc("Old Hartmut", 980, 712, "left", MINER, ["Down there's the deep Kupferberg. Nobody's been to the bottom since the Copper King moved in.",
+       [npc("Old Hartmut", 1040, 712, "left", MINER, ["Down there's the deep Kupferberg. Nobody's been to the bottom since the Copper King moved in.",
              "Four galleries, and you won't rest between them. Take potions. Take a sling."], dungeon="kupferberg")],
        [foe("burrowkin_digger", 3, 420, 740)], dark=True)
 
@@ -184,25 +184,25 @@ screen("tf_lane", "Dornfeld Lane", "Dornfeld", "thornfield", [3, 0],
 screen("tf_tull", "Acker Farm", "Dornfeld", "thornfield", [4, 0],
        [edge("left", "tf_lane", "Dornfeld Lane"), edge("right", "tf_orchard", "Eschbach Orchard")],
        [npc("tull", 560, 700, "right", TULL, ["The Eschbachs? Don't talk to me about the Eschbachs.", "Grain's grain. Can't eat a grudge."]),
-        npc("Konrad the Carter", 860, 740, "left", CARTER, ["Cart leaves when you're on it.", "Mind the wheel. It bites."], travel=True),
+        npc("Konrad the Carter", 730, 745, "left", CARTER, ["Cart leaves when you're on it.", "Mind the wheel. It bites."], travel=True),
         npc("henning", 300, 730, "right", FARMER, ["Morning.", "Lovely weather for mud."], tells={"maps": ["tf_orchard"], "line": "Eschbach orchard's just past the fence. Don't mention the fence."})])
 screen("tf_orchard", "Eschbach Orchard", "Dornfeld", "thornfield", [5, 0],
        [edge("left", "tf_tull", "Acker Farm"), edge("right", "lw_path", "Eichwald")],
-       [npc("hester", 260, 700, "right", HESTER, ["Three feet of fence, Warden. Three feet. Sixty years of sulking."], tells={"maps": ["lw_path"], "line": "Past my trees the Eichwald begins. Wolves in there. Bigger than the fence, and twice as stubborn."}),
+       [npc("hester", 240, 730, "right", HESTER, ["Three feet of fence, Warden. Three feet. Sixty years of sulking."], tells={"maps": ["lw_path"], "line": "Past my trees the Eichwald begins. Wolves in there. Bigger than the fence, and twice as stubborn."}),
         npc("tamsin", 1010, 716, "left", TAMSIN, ["Please don't tell Father you saw me here."], unless=["q_feud"]),
         npc("rob", 1090, 706, "left", ROB, ["Hello. I'm just... picking apples. With Liesl. Separately."], unless=["q_feud"])],
-       [foe("dust_jackal", 4, 560, 705, respawn=60), foe("dust_jackal", 4, 820, 710, respawn=60)])
+       [foe("dust_jackal", 4, 680, 700, respawn=60), foe("dust_jackal", 4, 850, 705, respawn=60)])
 
 # ------------------------------------------------------------------ Eichwald
 screen("lw_path", "Eichwald", "Eichwald", "thornfield", [6, 0],
        [edge("left", "tf_orchard", "Eschbach Orchard"), edge("right", "lw_camp", "Deeper in")],
-       [], [foe("grey_wolf", 4, 460, 705, 60, respawn=45),
-            rare("dornfell", 5, 720, 685, 0.35),
-            foe("bandit_thug", 5, 930, 725, 60, respawn=45)])
+       [], [foe("grey_wolf", 4, 480, 700, 60, respawn=45),
+            rare("dornfell", 5, 800, 685, 0.35),
+            foe("bandit_thug", 5, 970, 720, 60, respawn=45)])
 screen("lw_camp", "The Wreckers' Camp", "Eichwald", "wild_coast", [7, 0],
        [edge("left", "lw_path", "The wood road"), edge("right", "lw_den", "The old den")],
-       [], [foe("bandit_thug", 5, 380, 700, respawn=60), foe("bandit_thug", 5, 650, 715, respawn=60),
-            foe("bandit_thug", 6, 920, 700, respawn=60)])
+       [], [foe("bandit_thug", 5, 370, 700, respawn=60), foe("bandit_thug", 5, 570, 710, respawn=60),
+            foe("bandit_thug", 6, 770, 700, respawn=60)])
 screen("lw_den", "Old Bruin's Den", "Eichwald", "wild_coast", [8, 0],
        [edge("left", "lw_camp", "The camp")], [],
        [foe("grey_wolf", 6, 420, 705, respawn=60), foe("grey_wolf", 6, 980, 710, respawn=60)])
@@ -214,13 +214,13 @@ screen("gp_cliffs", "Möwenspitz", "Möwenspitz", "wild_coast", [5, 1],
              locked="The tide is in. Find out where the Hold is first.")],
        [npc("corrie", 520, 700, "right", CORRIE, ["She's burning bright, Warden. Bright as a new penny.",
                                                   "Every night I light her, I think of you."], requires=["q_lamp"])],
-       [foe("bandit_thug", 3, 660, 735, respawn=75), foe("bandit_thug", 3, 860, 700, respawn=75)])
+       [foe("bandit_thug", 3, 660, 725, respawn=75), foe("bandit_thug", 3, 820, 700, respawn=75)])
 screen("gp_cave", "The Sea Cave", "Möwenspitz", "wild_coast", [5, 2],
        [door("gp_cliffs", [70, 450, 150, 192], "Up to the Point"),
         edge("right", "gp_hold", "The Hold", requires=["q_lamp"], locked="The Red Lanterns guard the way. Free the keeper first.")],
-       [], [foe("cult_acolyte", 6, 400, 705, respawn=60),
-            rare("aschekantor", 7, 660, 685, 0.35),
-            foe("cult_acolyte", 7, 920, 710, respawn=60)], dark=True)
+       [], [foe("cult_acolyte", 6, 350, 700, respawn=60),
+            rare("aschekantor", 7, 700, 685, 0.35),
+            foe("cult_acolyte", 7, 860, 710, respawn=60)], dark=True)
 screen("gp_hold", "The Wreckers' Hold", "Möwenspitz", "wild_coast", [6, 2],
        [edge("left", "gp_cave", "The sea cave")], [], [], dark=True)
 

@@ -21,6 +21,14 @@ const DEFS := {
 	"hardcore": {"name": "Hardcore", "hp": 1.1, "damage": 1.5, "smart": true, "careless": 0.0, "permadeath": true,
 		"blurb": "Normal's fights, but death is permanent. Lose once and the hero's story ends. Fleeing still saves you."},
 }
+## Early-game ramp for Normal and Hardcore non-boss foes (and early mini-bosses) at levels 1-4, easing smoothly to
+## full Normal numbers at level 5+. Story stays at least as gentle; real bosses, dungeons and the Duel Hall do not ramp.
+const EARLY_RAMP := {
+	1: {"hp": 0.84, "damage": 0.82},
+	2: {"hp": 0.88, "damage": 0.88},
+	3: {"hp": 0.92, "damage": 0.94},
+	4: {"hp": 1.01, "damage": 1.22},
+}
 
 
 static func def(id: String) -> Dictionary:
@@ -35,11 +43,26 @@ static func permadeath(id: String) -> bool:
 	return bool(def(id)["permadeath"])
 
 
-## Makes an enemy fit the difficulty: health, damage and how well it plays.
-static func apply(f: Fighter, id: String) -> void:
+## Effective {hp, damage} multipliers for a foe of `level` on difficulty `id`.
+static func multipliers(id: String, level: int, early_ramp: bool = true, in_dungeon: bool = false) -> Dictionary:
 	var d := def(id)
-	f.max_hp = maxi(1, roundi(f.max_hp * float(d["hp"])))
+	var hp_mult := float(d["hp"])
+	var dmg_mult := float(d["damage"])
+	if id != "story" and early_ramp and not in_dungeon:
+		var clamped := clampi(level, 1, 5)
+		if EARLY_RAMP.has(clamped):
+			var r: Dictionary = EARLY_RAMP[clamped]
+			hp_mult = float(r["hp"])
+			dmg_mult = float(r["damage"])
+	return {"hp": hp_mult, "damage": dmg_mult}
+
+
+## Makes an enemy fit the difficulty: health, damage and how well it plays.
+static func apply(f: Fighter, id: String, in_dungeon: bool = false) -> void:
+	var d := def(id)
+	var m := multipliers(id, f.level, f.early_ramp, in_dungeon)
+	f.max_hp = maxi(1, roundi(f.max_hp * float(m["hp"])))
 	f.hp = f.max_hp
-	f.mods["difficulty_damage_pct"] = float(d["damage"]) - 1.0
+	f.mods["difficulty_damage_pct"] = float(m["damage"]) - 1.0
 	f.ai_smart = bool(d["smart"])
 	f.ai_careless = float(d["careless"])

@@ -191,7 +191,7 @@ static func dungeon_sim(c: CharacterData, dungeon_id: String, difficulty: String
 				var e := Fighter.from_enemy(db.get_enemy(String(list[j][0])), 1, "e%d" % (j + 1), int(list[j][1]))
 				if j > 0:
 					e.make_minion()
-				Difficulty.apply(e, difficulty)
+				Difficulty.apply(e, difficulty, true)
 				foes.append(e)
 			var eng := BattleEngine.new([p] + foes, seed_base + r * 17 + i)
 			eng.start()

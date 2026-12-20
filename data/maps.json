@@ -1037,7 +1037,7 @@
     {
      "name": "Old Hartmut",
      "at": [
-      980,
+      1040,
       712
      ],
      "facing": "left",
@@ -1200,8 +1200,8 @@
     {
      "name": "Konrad the Carter",
      "at": [
-      860,
-      740
+      730,
+      745
      ],
      "facing": "left",
      "look": {
@@ -1287,8 +1287,8 @@
     {
      "speaker": "hester",
      "at": [
-      260,
-      700
+      240,
+      730
      ],
      "facing": "right",
      "look": {
@@ -1362,8 +1362,8 @@
      "enemy": "dust_jackal",
      "level": 4,
      "at": [
-      560,
-      705
+      680,
+      700
      ],
      "wander": 70,
      "respawn": 60
@@ -1372,8 +1372,8 @@
      "enemy": "dust_jackal",
      "level": 4,
      "at": [
-      820,
-      710
+      850,
+      705
      ],
      "wander": 70,
      "respawn": 60
@@ -1421,8 +1421,8 @@
      "enemy": "grey_wolf",
      "level": 4,
      "at": [
-      460,
-      705
+      480,
+      700
      ],
      "wander": 60,
      "respawn": 45
@@ -1431,7 +1431,7 @@
      "enemy": "dornfell",
      "level": 5,
      "at": [
-      720,
+      800,
       685
      ],
      "wander": 50,
@@ -1442,8 +1442,8 @@
      "enemy": "bandit_thug",
      "level": 5,
      "at": [
-      930,
-      725
+      970,
+      720
      ],
      "wander": 60,
      "respawn": 45
@@ -1491,7 +1491,7 @@
      "enemy": "bandit_thug",
      "level": 5,
      "at": [
-      380,
+      370,
       700
      ],
      "wander": 70,
@@ -1501,8 +1501,8 @@
      "enemy": "bandit_thug",
      "level": 5,
      "at": [
-      650,
-      715
+      570,
+      710
      ],
      "wander": 70,
      "respawn": 60
@@ -1511,7 +1511,7 @@
      "enemy": "bandit_thug",
      "level": 6,
      "at": [
-      920,
+      770,
       700
      ],
      "wander": 70,
@@ -1646,7 +1646,7 @@
      "level": 3,
      "at": [
       660,
-      735
+      725
      ],
      "wander": 70,
      "respawn": 75
@@ -1655,7 +1655,7 @@
      "enemy": "bandit_thug",
      "level": 3,
      "at": [
-      860,
+      820,
       700
      ],
      "wander": 70,
@@ -1714,8 +1714,8 @@
      "enemy": "cult_acolyte",
      "level": 6,
      "at": [
-      400,
-      705
+      350,
+      700
      ],
      "wander": 70,
      "respawn": 60
@@ -1724,7 +1724,7 @@
      "enemy": "aschekantor",
      "level": 7,
      "at": [
-      660,
+      700,
       685
      ],
      "wander": 50,
@@ -1735,7 +1735,7 @@
      "enemy": "cult_acolyte",
      "level": 7,
      "at": [
-      920,
+      860,
       710
      ],
      "wander": 70,

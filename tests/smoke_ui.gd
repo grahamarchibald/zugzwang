@@ -177,13 +177,44 @@ func _play_quest(qid: String) -> void:
 			_errors.append("%s: nowhere to go for step %d (%s)" % [qid, c._step_index(qid), who])
 			return
 		if want_map != world.map_id:
-			game.travel(want_map)
+			if want_map == "abbey_cellar":
+				game.travel(want_map, [166, 660])   # arrive at the cellar door, as a player walking down does
+			else:
+				game.travel(want_map)
 			await _frames(4)
 			continue
 		if target == null:
 			_errors.append("%s: target for step %d not on %s" % [qid, c._step_index(qid), want_map])
 			return
-		await _walk_to(world, target)
+		if qid == "q_cellar" and _want_class == "warrior" and target.kind == "spot":
+			await _walk_up_to_spot(world, target)
+		else:
+			await _walk_to(world, target)
+
+
+## Walks toward a story battle spot without clicking it, checking that the foe notices and opens its intro panel.
+func _walk_up_to_spot(world: Node, target: Node2D) -> void:
+	world._pending = {}
+	world.player.goal = target.position
+	var saw_ring := false
+	var frames := 0
+	while frames < 4000:
+		await process_frame
+		frames += 1
+		if current_scene != world:
+			return
+		if target.ring_alpha > 0.0:
+			saw_ring = true
+		if world._busy:
+			var panel := _panel(world)
+			if panel == null:
+				_errors.append("walking up to %s did not open its battle intro panel" % target.display_name)
+			elif not saw_ring:
+				_errors.append("%s never showed its notice ring while walking up" % target.display_name)
+			return
+		if world.player.goal == null:
+			break
+	_errors.append("walking up to %s on %s did not start its fight without a click" % [target.display_name, world.map_id])
 
 
 func _spot_map(qid: String) -> String:

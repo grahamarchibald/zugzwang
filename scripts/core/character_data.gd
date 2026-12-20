@@ -1014,14 +1014,34 @@ func is_rested() -> bool:
 	return hp_frac >= 1.0 and (mana_frac >= 1.0 or not uses_mana())
 
 
+## Second wind (0.41): before choosing a path, a won fight gives back this share of max health.
+const SECOND_WIND := 0.4
+
+
 ## Keeps what a battle left: health and mana as they ended (a loss leaves you at a quarter of your health).
+## Until a class is chosen, winning also restores SECOND_WIND of max health.
 func keep_after_battle(f: Fighter, won: bool) -> void:
 	if won:
 		hp_frac = clampf(float(f.hp) / float(maxi(f.max_hp, 1)), 0.05, 1.0)
+		if is_wanderer():
+			hp_frac = minf(1.0, hp_frac + SECOND_WIND)
 	else:
 		hp_frac = maxf(0.25, minf(hp_frac, float(f.hp) / float(maxi(f.max_hp, 1))))
 	if f.resource_type == "mana":
 		mana_frac = clampf(f.resource / maxf(f.resource_max, 1.0), 0.0, 1.0)
+
+
+## Sets health and mana for a Retry after a loss: full health and mana for normal/story world fights,
+## unchanged battle-start values for Duel Hall bouts and dungeons, and disallowed on Hardcore outside duels.
+func prepare_retry(battle_start: Vector2, in_duel: bool = false, in_dungeon: bool = false) -> bool:
+	if not in_duel and Difficulty.permadeath(difficulty):
+		return false
+	if in_duel or in_dungeon:
+		hp_frac = battle_start.x
+		mana_frac = battle_start.y
+	else:
+		restore()
+	return true
 
 
 # --------------------------------------------------------------------------- battle results

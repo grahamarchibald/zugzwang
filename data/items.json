@@ -53,10 +53,11 @@
     "classes": [
       "paladin"
     ],
-    "damage": 9,
+    "damage": 14,
     "scaling": "iron",
     "stats": {
-      "salt": 1
+      "iron": 3,
+      "salt": 3
     },
     "color": "#b0b4ba",
     "shop": "smith"
@@ -70,10 +71,10 @@
     "classes": [
       "mage"
     ],
-    "damage": 7,
+    "damage": 12,
     "scaling": "flame",
     "stats": {
-      "flame": 3
+      "flame": 5
     },
     "color": "#8fd0ff",
     "shop": "market"
@@ -275,8 +276,11 @@
     "classes": [
       "mage"
     ],
+    "armor": 12,
+    "ward": 8,
     "stats": {
-      "flame": 2,
+      "flame": 4,
+      "max_hp": 25,
       "resource_max": 20
     },
     "color": "#6a3d8a",

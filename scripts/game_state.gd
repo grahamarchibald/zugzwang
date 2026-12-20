@@ -162,9 +162,10 @@ func back_to_hall() -> void:
 
 
 func retry_battle() -> void:
-	character.hp_frac = _battle_start.x
-	character.mana_frac = _battle_start.y
-	if not duel.is_empty():
+	var in_duel := not duel.is_empty()
+	if not character.prepare_retry(_battle_start, in_duel, not dungeon.is_empty()):
+		return
+	if in_duel:
 		start_duel(duel)
 		return
 	start_battle(current_enemy_id, current_enemy_level, current_quest_id, current_scene, current_roamer)

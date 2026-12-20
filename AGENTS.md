@@ -127,14 +127,18 @@ now follow this hub layout. Every enemy a goal needs must roam (or be fought) on
 7. If something is unfinished, say so in DEVNOTES under "Not done yet" so the next agent can pick it up.
 
 ## What's next (plan agreed with the owner)
-The current version is **0.40**: all three Chapter 1 zones (`abbey_shore`, `thornfield` and `wild_coast`) rebuilt as
-quest hubs with kill/collect/search/visit goals, pick-one rewards, rare foes (`dornfell`, `aschekantor`) and save
-repair for changed quests.
+The current version is **0.41**: a fair early game (early-level Difficulty ramp, Wanderer second wind, full-health
+world Retry, balanced Two-Knife Jörg), story-foe and green-foe aggro rules with no-loop safety in `scripts/core/aggro.gd`,
+and Sea Cave / Wreckers' Camp spot spacing fixes.
 
 - **0.39 (done):** equipment screen (`scripts/ui/equipment_view.gd`, wired into `scripts/ui/journal.gd`) and bag/equip
   helpers in `scripts/core/character_data.gd`.
 - **0.40 (done):** Dornfeld/Eichwald (`thornfield`) and Wild Coast (`wild_coast`) hubs in `data/story.json` and
   `tools/build_world.py`, rare foes `dornfell` and `aschekantor`, save migration/repair in `character_data.gd`, and
   general hub/spacing/level-curve tests in `tests/test_v40.gd`.
+- **0.41 (done):** early Difficulty ramp (`scripts/core/difficulty.gd`), Wanderer second wind and Retry health
+  (`scripts/core/character_data.gd`, `scripts/game_state.gd`), Jörg and early class/gear tuning, story-foe & green-foe
+  aggro state machine (`scripts/core/aggro.gd`, `scripts/world/world.gd`), `gp_cave`/`lw_camp` spot fixes, and
+  `tests/test_v41.gd` + `tests/v41_shots.gd`.
 1. **Art:** `docs/art/GEMINI_DORNFELD.md` holds image prompts for a trial of painted scenes. Integration (cutting
    images into layers) is not started.
