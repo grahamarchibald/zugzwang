@@ -16,8 +16,8 @@ static func abilities(c: CharacterData, fighter: Fighter = null) -> Control:
 		var known := int(entry["level"]) <= c.level
 		if entry["id"] == cd.get("finisher", "") and not c.finisher_unlocked():
 			known = false
-		if entry.get("spec", false) or entry.has("talent"):
-			known = c.known_skills().has(entry["id"])   # learned in the tree, or the spec signature / a row pick
+		if entry.get("spec", false) or entry.has("talent") or entry.has("weapon"):
+			known = c.known_skills().has(entry["id"])   # learned in the tree, granted by gear, or the spec signature / a row pick
 		var p := UiKit.panel(UiKit.PANEL_LIGHT if known else UiKit.PANEL, 8)
 		var row := UiKit.hbox(12)
 		p.add_child(row)
@@ -26,8 +26,9 @@ static func abilities(c: CharacterData, fighter: Fighter = null) -> Control:
 		if fighter != null and known:
 			icon.cooldown = fighter.cooldown_left(entry["id"])
 		row.add_child(icon)
-		var lvl := UiKit.label("Tree" if entry.has("talent") else "Lv %d" % int(entry["level"]), 15, UiKit.ACCENT if known else UiKit.MUTED)
-		lvl.custom_minimum_size.x = 44
+		var badge_txt := "Weapon" if entry.has("weapon") else ("Tree" if entry.has("talent") else "Lv %d" % int(entry["level"]))
+		var lvl := UiKit.label(badge_txt, 15, UiKit.ACCENT if known else UiKit.MUTED)
+		lvl.custom_minimum_size.x = 58
 		lvl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(lvl)
 		var v := UiKit.vbox(1)
@@ -40,6 +41,9 @@ static func abilities(c: CharacterData, fighter: Fighter = null) -> Control:
 		title.add_child(UiKit.label(UiKit.skill_cost_text(skill, res_name, ch_name), 14, UiKit.MUTED))
 		if entry.get("spec", false):
 			title.add_child(UiKit.label(c.spec_def().get("name", ""), 14, UiKit.GOOD))
+		elif entry.has("weapon"):
+			var witem := db.get_item(String(entry["weapon"]))
+			title.add_child(UiKit.label("From %s" % witem.get("name", "weapon"), 14, UiKit.rarity_color(witem)))
 		if not known and entry.has("talent"):
 			var tn := c.talent_node(entry["talent"])
 			var tier := int(tn.get("tier", 0))
@@ -112,11 +116,158 @@ static func proc_trigger_text(pr: Dictionary) -> String:
 	return txt + ")"
 
 
+## Three saved build slots (Save, Load, Rename, Clear) with an inline feedback/refusal banner.
+static func saved_builds(c: CharacterData, editable: bool = true, on_changed: Callable = Callable(),
+		state: Dictionary = {}, context: Dictionary = {}) -> Control:
+	var ctx := context.duplicate()
+	if not editable and not ctx.has("in_battle"):
+		ctx["in_battle"] = true
+	var wrap := UiKit.panel(UiKit.PANEL_LIGHT, 10)
+	wrap.name = "SavedBuilds"
+	var outer := UiKit.vbox(6)
+	wrap.add_child(outer)
+
+	var top := UiKit.hbox(10)
+	var heading := UiKit.label("Saved Builds", 19, UiKit.ACCENT)
+	heading.add_theme_font_override("font", UiKit.font("title"))
+	top.add_child(heading)
+	top.add_child(UiKit.label("Save up to three loadouts (talents, row choices, attributes and gear). Loading a saved build out of combat is free.",
+		13, UiKit.MUTED))
+	outer.add_child(top)
+
+	var notice := PanelContainer.new()
+	notice.name = "BuildNotice"
+	var notice_lbl := UiKit.wrap_label("", 13, UiKit.TEXT)
+	notice_lbl.name = "BuildNoticeLabel"
+	notice.add_child(notice_lbl)
+	outer.add_child(notice)
+	var apply_notice := func() -> void:
+		var msg := String(state.get("msg", ""))
+		notice.visible = msg != ""
+		if msg == "":
+			return
+		var kind := String(state.get("kind", "ok"))
+		var col: Color = UiKit.BAD if kind == "bad" else (UiKit.WARN if kind == "warn" else UiKit.GOOD)
+		var bg: Color = Color("#f7dfd8") if kind == "bad" else (Color("#f7ecd2") if kind == "warn" else Color("#e4efd9"))
+		notice.add_theme_stylebox_override("panel", UiKit._box(bg, col, 4, 8, 2))
+		notice_lbl.text = msg
+		notice_lbl.add_theme_color_override("font_color", col)
+		if kind == "bad":
+			notice_lbl.add_theme_font_override("font", UiKit.font("bold"))
+		else:
+			notice_lbl.add_theme_font_override("font", UiKit.font("body"))
+	apply_notice.call()
+
+	var cards := UiKit.hbox(10)
+	outer.add_child(cards)
+	for i: int in CharacterData.BUILD_SLOTS:
+		var b := c.build_slot(i)
+		var filled := not b.is_empty()
+		var card := UiKit.panel(Color("#f7eedb") if filled else UiKit.PANEL, 8)
+		card.name = "BuildSlot%d" % (i + 1)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var cv := UiKit.vbox(5)
+		card.add_child(cv)
+
+		var name_row := UiKit.hbox(6)
+		var slot_lbl := UiKit.label("Slot %d" % (i + 1), 13, UiKit.ACCENT if filled else UiKit.MUTED)
+		slot_lbl.add_theme_font_override("font", UiKit.font("bold"))
+		name_row.add_child(slot_lbl)
+		var name_edit := LineEdit.new()
+		name_edit.name = "BuildName%d" % (i + 1)
+		name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_edit.max_length = 28
+		name_edit.placeholder_text = c.default_build_name(i)
+		name_edit.text = String(b.get("name", "")) if filled else ""
+		name_edit.editable = editable
+		name_row.add_child(name_edit)
+		cv.add_child(name_row)
+
+		var summary_txt := c.describe_build(i) if filled else "Empty — saves talents, row picks, attributes and worn gear."
+		var summary_lbl := UiKit.wrap_label(summary_txt, 12, UiKit.TEXT if filled else UiKit.MUTED)
+		summary_lbl.custom_minimum_size.y = 32
+		cv.add_child(summary_lbl)
+
+		var btns := UiKit.hbox(6)
+		cv.add_child(btns)
+		if filled:
+			var b_name := String(b.get("name", "Build %d" % (i + 1)))
+			var load_btn := UiKit.button("Load", func() -> void:
+				var res := c.load_build(i, ctx)
+				if bool(res["ok"]):
+					var missing: Array = res.get("missing_gear", [])
+					if missing.is_empty():
+						state["msg"] = "Loaded '%s'." % b_name
+						state["kind"] = "ok"
+					else:
+						state["msg"] = "Loaded '%s'. Missing or unusable gear (kept current): %s." % [b_name, ", ".join(missing)]
+						state["kind"] = "warn"
+					if on_changed.is_valid():
+						on_changed.call()
+					else:
+						apply_notice.call()
+				else:
+					state["msg"] = "Cannot load '%s': %s" % [b_name, String(res["reason"])]
+					state["kind"] = "bad"
+					apply_notice.call()
+					if on_changed.is_valid():
+						on_changed.call(), 72)
+			load_btn.name = "LoadBuild%d" % (i + 1)
+			btns.add_child(load_btn)
+
+			var save_btn := UiKit.button("Save", func() -> void:
+				if c.save_build(i, name_edit.text):
+					state["msg"] = "Saved '%s' in slot %d." % [String(c.build_slot(i).get("name", "")), i + 1]
+					state["kind"] = "ok"
+					if on_changed.is_valid():
+						on_changed.call(), 68)
+			save_btn.name = "SaveBuild%d" % (i + 1)
+			save_btn.disabled = not editable
+			btns.add_child(save_btn)
+
+			var do_rename := func(_submitted: String = "") -> void:
+				if not editable:
+					return
+				if c.rename_build(i, name_edit.text):
+					state["msg"] = "Renamed slot %d to '%s'." % [i + 1, String(c.build_slot(i).get("name", ""))]
+					state["kind"] = "ok"
+					if on_changed.is_valid():
+						on_changed.call()
+			name_edit.text_submitted.connect(do_rename)
+			var ren_btn := UiKit.button("Rename", func() -> void: do_rename.call(""), 80)
+			ren_btn.name = "RenameBuild%d" % (i + 1)
+			ren_btn.disabled = not editable
+			btns.add_child(ren_btn)
+
+			var clr_btn := UiKit.button("Clear", func() -> void:
+				if c.clear_build(i):
+					state["msg"] = "Cleared slot %d." % (i + 1)
+					state["kind"] = "ok"
+					if on_changed.is_valid():
+						on_changed.call(), 68)
+			clr_btn.name = "ClearBuild%d" % (i + 1)
+			clr_btn.disabled = not editable
+			btns.add_child(clr_btn)
+		else:
+			var save_empty := UiKit.button("Save build", func() -> void:
+				if c.save_build(i, name_edit.text):
+					state["msg"] = "Saved '%s' in slot %d." % [String(c.build_slot(i).get("name", "")), i + 1]
+					state["kind"] = "ok"
+					if on_changed.is_valid():
+						on_changed.call(), 110)
+			save_empty.name = "SaveBuild%d" % (i + 1)
+			save_empty.disabled = not editable
+			btns.add_child(save_empty)
+		cards.add_child(card)
+	return wrap
+
+
 ## The class talent tree in three themed columns (each a way to play the class), tier by tier. Every node says what
 ## it does, when it is worth taking and what each rank adds, and the header says which way the points lean.
 ## Pass `on_learn` / `on_reset` to make it editable; leave them out for a read-only view.
 static func talents(c: CharacterData, on_learn: Callable = Callable(), on_reset: Callable = Callable(),
-		on_pick: Callable = Callable()) -> Control:
+		on_pick: Callable = Callable(), on_build_changed: Callable = Callable(), build_state: Dictionary = {},
+		load_context: Dictionary = {}) -> Control:
 	var editable := on_learn.is_valid()
 	var tree := c.talent_tree()
 	var box := UiKit.vbox(10)
@@ -128,12 +279,13 @@ static func talents(c: CharacterData, on_learn: Callable = Callable(), on_reset:
 	if editable and on_reset.is_valid():
 		var cost := c.talent_reset_cost()
 		var rb := UiKit.button("Reset talents" + (" (%d credits)" % cost if cost > 0 else " (free)"), on_reset)
-		rb.disabled = c.talents.is_empty() or c.credits < cost
+		rb.disabled = not c.has_talents_to_reset() or c.credits < cost
 		rb.tooltip_text = "The first reset is free; after that each costs more (6 credits a level, up to x5)."
 		head.add_child(rb)
 	elif not editable:
 		head.add_child(UiKit.label("View only during battle", 15, UiKit.WARN))
 	box.add_child(head)
+	box.add_child(saved_builds(c, editable, on_build_changed, build_state, load_context))
 	if c.is_wanderer():
 		box.add_child(UiKit.wrap_label("A Wanderer has no talent tree: your points wait for you. Choose a class at the Abbey and "
 			+ "spend them on its first abilities.", 15, UiKit.TEXT))
@@ -199,6 +351,11 @@ static func skill_terms(c: CharacterData, sid: String) -> String:
 	elif cost.has("charges"):   # the class's charges (Holy Power), or the spec's (the Hirschfänger's Spoor)
 		var ch: Dictionary = c.class_def().get("charges", c.spec_def().get("charges", {}))
 		parts.append("spends %s" % ch.get("name", "charges"))
+	elif cost.has("shots"):
+		var ns := int(cost["shots"])
+		parts.append("uses %d Shot%s" % [ns, "" if ns == 1 else "s"])
+	if sk.has("momentum_cost"):
+		parts.append("spends %d Momentum" % int(sk["momentum_cost"]))
 	var cd := maxi(0, int(sk.get("cooldown", 0)) + int(c.talent_mods().get("skill_cooldown", {}).get(sid, 0.0)))
 	if cd > 0:
 		parts.append("cooldown %d turn%s" % [cd, "" if cd == 1 else "s"])

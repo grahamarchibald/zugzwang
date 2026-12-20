@@ -8,9 +8,11 @@ const EVENT_DELAY := {
 	"interrupted": 0.6, "phase": 1.4, "defeated": 0.8, "immune": 0.35, "dodge": 0.35, "momentum_full": 0.3, "charges": 0.12,
 	"resource": 0.12, "round_start": 0.15, "proc": 0.45, "cleanse": 0.3,
 }
-## Action-bar hotkeys, in button order.
-const HOTKEYS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0, KEY_MINUS, KEY_EQUAL]
-const HOTKEY_LABELS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="]
+## Action-bar hotkeys, in button order (up to 20 actions: 1-= then QWER / ASDF).
+const HOTKEYS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0, KEY_MINUS, KEY_EQUAL,
+	KEY_Q, KEY_W, KEY_E, KEY_R, KEY_A, KEY_S, KEY_D, KEY_F]
+const HOTKEY_LABELS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=",
+	"Q", "W", "E", "R", "A", "S", "D", "F"]
 ## Sound played when a skill is used, by skill id (see tools/make_sounds.py); others fall back by type.
 const SKILL_SOUNDS := {
 	"fireball": "fire", "fire_blast": "fire", "flame_lash": "fire", "pyre": "fire", "frostbolt": "frost",
@@ -67,6 +69,11 @@ func _ready() -> void:
 		player = Game.character.to_fighter(0, "p1")
 		enemy = Fighter.from_enemy(GameDB.get_db().get_enemy(enemy_id), 1, "e1", Game.current_enemy_level)
 		Difficulty.apply(enemy, Game.character.difficulty, not Game.dungeon.is_empty())
+	if player == null or enemy == null:
+		push_error("Battle: missing fighter.")
+		Game.duel = {}
+		Game.goto_world()
+		return
 	enemies = [enemy]
 	if Game.duel.is_empty():
 		for i in Game.current_adds.size():
@@ -110,6 +117,8 @@ var _spellbook: Control
 var _turn_label: Label
 var _bottom: Control
 var _hero_slot: Control
+var _log_panel: PanelContainer
+var _side_col: VBoxContainer
 var _momentum_bar: ProgressBar
 
 
@@ -260,6 +269,7 @@ func _build_ui() -> void:
 	log_panel.add_theme_stylebox_override("panel", UiKit._box(Color("#0e0a07", 0.85), IRON_EDGE, 3, 6, 1))
 	log_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	log_panel.custom_minimum_size = Vector2(220, SLOT * 2 + SLOT_GAP)
+	_log_panel = log_panel
 	bar_row.add_child(log_panel)
 	var lv := UiKit.vbox(2)
 	log_panel.add_child(lv)
@@ -286,6 +296,7 @@ func _build_ui() -> void:
 	bar_row.add_child(_actions)
 	var side := UiKit.vbox(6)
 	side.custom_minimum_size.x = 132
+	_side_col = side
 	bar_row.add_child(side)
 	for pair in [["Spellbook (K)", _toggle_spellbook], ["Character (T)", _toggle_sheet], ["Speed: %dx" % int(speed), _cycle_speed], ["Flee", _flee]]:
 		var b := UiKit.button(Deutsch.ui(Game.character, pair[0]), pair[1], 132)
@@ -471,23 +482,40 @@ func _build_action_buttons() -> void:
 			order.append(sid)
 	order.append_array(["defend", "use_potion"])
 	var rest := order.size() - 1
-	_actions.columns = maxi(5, ceili(rest / 2.0))
+	var cols := maxi(5, ceili(rest / 2.0))
+	var gap := 5 if cols >= 9 else SLOT_GAP
+	# Fit 1280x720 even at 9-10 columns (18-20 buttons): 1240 inner bar width - 220 log - 132 side - 36 bar_row gaps = 852.
+	var slot_px := SLOT if cols <= 8 else clampi(floori((852.0 - cols * gap) / float(cols + 2)), 60, SLOT)
+	var bar_h := slot_px * 2 + gap
+	_hero_slot.custom_minimum_size = Vector2(bar_h, bar_h)
+	if _log_panel != null:
+		_log_panel.custom_minimum_size = Vector2(220, bar_h)
+	if _side_col != null:
+		var side_sep := 5 if slot_px < SLOT else 6
+		_side_col.add_theme_constant_override("separation", side_sep)
+		var btn_h := floori((bar_h - 3 * side_sep) / 4.0)
+		for ch in _side_col.get_children():
+			if ch is Button:
+				(ch as Button).custom_minimum_size.y = btn_h
+	_actions.columns = cols
+	_actions.add_theme_constant_override("h_separation", gap)
+	_actions.add_theme_constant_override("v_separation", gap)
 	for i in order.size():
-		var b := _make_action_button(order[i], i, i == 0)
+		var b := _make_action_button(order[i], i, i == 0, slot_px, gap)
 		(_hero_slot if i == 0 else _actions).add_child(b)
 		_buttons.append(b)
 	# Empty sockets fill out the two rows, so the bar keeps its shape at low level.
 	for i in _actions.columns * 2 - rest:
 		var slot := Panel.new()
-		slot.custom_minimum_size = Vector2(SLOT, SLOT)
+		slot.custom_minimum_size = Vector2(slot_px, slot_px)
 		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		slot.add_theme_stylebox_override("panel", UiKit._box(Color("#0e0a07", 0.7), IRON_EDGE, 4, 0, 1))
 		_actions.add_child(slot)
 
 
 ## A square action button: icon, name, hotkey (top left) and cost (top right). The first action gets a double-size one.
-func _make_action_button(sid: String, i: int, big: bool) -> Button:
-	var side := SLOT * 2 + SLOT_GAP if big else SLOT
+func _make_action_button(sid: String, i: int, big: bool, slot_px: int = SLOT, gap: int = SLOT_GAP) -> Button:
+	var side := slot_px * 2 + gap if big else slot_px
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(side, side)
 	b.set_meta("skill_id", sid)
@@ -503,14 +531,14 @@ func _make_action_button(sid: String, i: int, big: bool) -> Button:
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	b.pressed.connect(_on_action_pressed.bind(sid))
 	b.mouse_entered.connect(_show_skill_info.bind(sid))
-	var icon_px := 96 if big else 38
+	var icon_px := roundi(slot_px * 1.2) if big else roundi(slot_px * 0.475)
 	var icon := SkillIcon.new(sid, icon_px)
-	icon.position = Vector2((side - icon_px) / 2.0, 22.0 if big else 15.0)
+	icon.position = Vector2((side - icon_px) / 2.0, roundf(side * (0.132 if big else 0.19)))
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(icon)
 	var skill_name: String = _de(GameDB.get_db().get_skill(sid).get("name", sid))
 	# One line under the icon, shrunk until it fits the square.
-	var fsz := 20 if big else 12
+	var fsz := 20 if big else (11 if slot_px < SLOT else 12)
 	while fsz > 8 and UiKit.font("body").get_string_size(skill_name, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x > side - 8:
 		fsz -= 1
 	var name_l := UiKit.label(skill_name, fsz, UiKit.BUTTON_TEXT)
@@ -522,8 +550,9 @@ func _make_action_button(sid: String, i: int, big: bool) -> Button:
 	name_l.add_theme_constant_override("outline_size", 3)
 	name_l.clip_text = true
 	name_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	name_l.position = Vector2(2, 124 if big else 56)
-	name_l.size = Vector2(side - 4, 30 if big else 20)
+	var name_h := 28 if (big and slot_px < SLOT) else (30 if big else (19 if slot_px < SLOT else 20))
+	name_l.position = Vector2(2, side - name_h - (10 if big else 3))
+	name_l.size = Vector2(side - 4, name_h)
 	b.add_child(name_l)
 	var sub_l := UiKit.label("", 14 if big else 10, UiKit.GOLD)
 	sub_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -739,8 +768,12 @@ func _update_buttons() -> void:
 				sub = "%d %s" % [int(engine.resource_cost(player, skill)), player.resource_name]
 			elif cost.has("charges"):
 				sub = player.charges_name
+			elif cost.has("shots"):
+				var ns := int(cost["shots"])
+				sub = "%d Shot%s" % [ns, "" if ns == 1 else "s"]
 			elif skill.has("momentum_cost"):
-				sub = "Finisher"
+				var mc := int(skill["momentum_cost"])
+				sub = "Finisher" if mc >= 100 else "%d Mom." % mc
 			else:
 				sub = "Free"
 		var usable: bool = _waiting_input and check["ok"]
@@ -929,11 +962,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_set_target(living[(living.find(enemy) + 1) % living.size()])
 		get_viewport().set_input_as_handled()
 		return
-	for b in _buttons:
-		if b.get_meta("hotkey") == ke.keycode and not b.disabled:
-			_on_action_pressed(b.get_meta("skill_id"))
-			get_viewport().set_input_as_handled()
-			return
+	if not (ke.ctrl_pressed or ke.meta_pressed or ke.alt_pressed):
+		for b in _buttons:
+			if b.get_meta("hotkey") == ke.keycode and not b.disabled:
+				_on_action_pressed(b.get_meta("skill_id"))
+				get_viewport().set_input_as_handled()
+				return
 
 
 func _flee() -> void:
@@ -1132,7 +1166,7 @@ func _skill_visual(ev: Dictionary, events: Array, idx: int) -> void:
 	var sid: String = ev["skill"]
 	var skill := GameDB.get_db().get_skill(sid)
 	var look := AnimLib.for_skill(sid, skill, actor_sp.weapon_kind(), actor_sp.rig_id)
-	if sid == "shot":
+	if "ranged" in skill.get("tags", []) and String(ev.get("ranged_type", "")) != "":
 		look = AnimLib.shot_look(String(ev.get("ranged_type", "")), look)
 	var fx: Dictionary = look["fx"]
 	var out := _outcome(events, idx, ev)

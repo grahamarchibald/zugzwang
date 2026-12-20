@@ -53,7 +53,7 @@ Throughout: sound and game feel (hit sounds, spell cues, screen shake, hit-stop,
 |---|---|---|
 | 0 | Playtest the current version; tune numbers and maps | Fights feel fair at the recommended level |
 | **1 ✓** | Procs and button glow; enemy intent display; an interrupt and a defensive cooldown per class; telegraphed boss moves; first sound effects and hit feedback | Every boss has at least one telegraphed move with a real counter. **Done**: see below |
-| 2 (part ✓) | Ranged slot and weapon skills; talent choice rows; stat thresholds; saved builds | Two players of the same class can play noticeably differently. **0.34: ranged slot, Shot and stat thresholds built**; weapon-granted skills and saved builds still open |
+| **2 ✓** | Ranged slot and weapon skills; talent choice rows; stat thresholds; saved builds | Two players of the same class can play noticeably differently. **0.34: ranged slot, Shot and stat thresholds; 0.43: 12 weapon-granted skills and 3 saved build slots. Done** |
 | 3 | Loot: item level, bonus stats, effect epics, sets, shop | Bosses are worth re-fighting |
 | 4 (started) | Duel Hall ladder; the Kupferberg mine as the first dungeon (1-vs-several battles) | Replayable after the story ends. **0.29: Duel Hall; 0.34: packs, targeting and the Deep Kupferberg (4 rooms, boss with an enrage timer)**. Next: adds a boss calls in mid-fight, phases, more dungeons, a dungeon map |
 | 5 | Specializations at level 10, level cap raised, Chapter 2 | |
@@ -206,7 +206,8 @@ how each performs is in [BALANCE.md](BALANCE.md).
   always-crit, crit against a status, bonus against statuses; statuses that reflect damage or add crit.
 - Two-handed weapons (the axe, bow and warhammer take the off-hand too).
 - Still open: `heal_reduction`, `buff_strip`, `ally_or_enemy` targeting (co-op), dual-wield, and an action-bar
-  loadout limit (8) once kits grow past what fits on screen (the worst case now is 17 buttons, which still fit).
+  loadout limit (8) once kits grow past what fits on screen (the worst case now is 19 buttons, which still fit at
+  1280×720).
 
 ## Co-op notes (V3+)
 - The engine already stores teams as arrays and orders turns per round; it needs target selection in the UI and AI target

@@ -1455,5 +1455,452 @@
         "mark_mult": 2.0
       }
     ]
+  },
+  "strandrecht": {
+    "name": "Strandrecht",
+    "desc": "Wrecker's cut: light weapon damage that cracks the foe's guard, leaving it Sundered (-25% Armor for 2 turns) and Bleeding for 2 turns.",
+    "icon": "daggers",
+    "target": "enemy",
+    "tags": [
+      "attack"
+    ],
+    "cost": {},
+    "cooldown": 4,
+    "ai": {
+      "target_missing": "sundered"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "physical",
+        "weapon": 0.85,
+        "stat": "weapon",
+        "scale": 0.45
+      },
+      {
+        "type": "apply_status",
+        "status": "sundered",
+        "duration": 2
+      },
+      {
+        "type": "apply_status",
+        "status": "bleed",
+        "duration": 2,
+        "base": 2,
+        "stat": "weapon",
+        "scale": 0.25
+      }
+    ]
+  },
+  "sturmglocke": {
+    "name": "Sturmglocke",
+    "desc": "Ring the foe's helm: light weapon damage that interrupts a wind-up (2-turn lockout). Catching a wind-up hits harder and Dazzles the foe (-25% damage for 2 turns).",
+    "icon": "hammer",
+    "target": "enemy",
+    "tags": [
+      "attack",
+      "interrupt"
+    ],
+    "cost": {},
+    "cooldown": 4,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "physical",
+        "weapon": 0.7,
+        "stat": "weapon",
+        "scale": 0.35
+      },
+      {
+        "type": "damage",
+        "kind": "physical",
+        "weapon": 0.65,
+        "stat": "weapon",
+        "scale": 0.35,
+        "when": {
+          "target_casting": true
+        }
+      },
+      {
+        "type": "apply_status",
+        "status": "dazzled",
+        "duration": 2,
+        "when": {
+          "target_casting": true
+        }
+      },
+      {
+        "type": "interrupt",
+        "lockout": 2
+      }
+    ]
+  },
+  "eisenborke": {
+    "name": "Eisenborke",
+    "desc": "Strike from behind an oak-hard guard: weapon damage, Bark Skin (-30% damage taken for 2 turns), and Riposte (your next attack deals +40% damage and builds double Momentum).",
+    "icon": "shield",
+    "target": "enemy",
+    "tags": [
+      "attack",
+      "defensive"
+    ],
+    "cost": {},
+    "cooldown": 5,
+    "ai": {
+      "hp_below": 0.6,
+      "self_missing": "bark_skin"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "physical",
+        "weapon": 0.85,
+        "stat": "weapon",
+        "scale": 0.45
+      },
+      {
+        "type": "apply_status",
+        "status": "bark_skin",
+        "duration": 2,
+        "target": "self"
+      },
+      {
+        "type": "apply_status",
+        "status": "riposte",
+        "duration": 2,
+        "target": "self"
+      }
+    ]
+  },
+  "aschenzoll": {
+    "name": "Aschenzoll",
+    "desc": "Pay 8% of your max HP as the Choir's tithe: hurl a bolt of shadow-fire and restore 25 Mana.",
+    "icon": "mana",
+    "sound": "spell_hit",
+    "target": "enemy",
+    "tags": [
+      "spell"
+    ],
+    "cost": {},
+    "cooldown": 4,
+    "ai": {
+      "hp_above": 0.7
+    },
+    "effects": [
+      {
+        "type": "self_damage",
+        "pct": 0.08
+      },
+      {
+        "type": "damage",
+        "kind": "magic",
+        "base": 12,
+        "stat": "flame",
+        "scale": 0.85
+      },
+      {
+        "type": "resource",
+        "amount": 25
+      }
+    ]
+  },
+  "glutzeichen": {
+    "name": "Glutzeichen",
+    "desc": "Brand the foe with a cinder-rune: light magic damage, sets it Burning for 3 turns, and marks it Judged (+15% damage on the next direct hit).",
+    "icon": "flame",
+    "sound": "fire",
+    "target": "enemy",
+    "tags": [
+      "spell"
+    ],
+    "cost": {
+      "resource": 20
+    },
+    "cooldown": 4,
+    "ai": {
+      "target_missing": "burn"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "magic",
+        "base": 7,
+        "stat": "flame",
+        "scale": 0.5
+      },
+      {
+        "type": "apply_status",
+        "status": "burn",
+        "duration": 3,
+        "base": 3,
+        "stat": "flame",
+        "scale": 0.25
+      },
+      {
+        "type": "apply_status",
+        "status": "judged",
+        "duration": 2
+      }
+    ]
+  },
+  "totenstreich": {
+    "name": "Totenstreich",
+    "desc": "Pay 7% of your max HP to cleave with the Draugr's cold fury: weapon damage that is always a critical hit against a Bleeding or Sundered foe.",
+    "icon": "skull",
+    "target": "enemy",
+    "tags": [
+      "attack"
+    ],
+    "cost": {
+      "resource": 20
+    },
+    "cooldown": 3,
+    "ai": {
+      "hp_above": 0.55
+    },
+    "effects": [
+      {
+        "type": "self_damage",
+        "pct": 0.07
+      },
+      {
+        "type": "damage",
+        "kind": "physical",
+        "weapon": 1.35,
+        "stat": "iron",
+        "scale": 0.75,
+        "crit_if_target_status": [
+          "bleed",
+          "let_blood",
+          "sundered"
+        ]
+      }
+    ]
+  },
+  "bannstrahl": {
+    "name": "Bannstrahl",
+    "desc": "Spend 35 Momentum on a searing beam of Abbey light: holy weapon damage, cleanses damage-over-time effects from you, and grants 1 Holy Power.",
+    "icon": "sun",
+    "sound": "holy",
+    "target": "enemy",
+    "tags": [
+      "attack"
+    ],
+    "cost": {},
+    "momentum_cost": 35,
+    "cooldown": 4,
+    "ai": {
+      "self_debuffed": true
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "holy",
+        "base": 12,
+        "weapon": 1.1,
+        "stat": "iron",
+        "scale": 0.7
+      },
+      {
+        "type": "cleanse",
+        "what": "dot",
+        "target": "self"
+      },
+      {
+        "type": "charges",
+        "amount": 1
+      }
+    ]
+  },
+  "grabeshauch": {
+    "name": "Grabeshauch",
+    "desc": "Breathe crypt-rot onto the foe: Poisons it for 3 turns and deals magic damage (+30% per damage-over-time effect on the target), healing you for 40% of the hit.",
+    "icon": "hex",
+    "sound": "spell_hit",
+    "target": "enemy",
+    "tags": [
+      "spell"
+    ],
+    "cost": {
+      "resource": 20
+    },
+    "cooldown": 4,
+    "ai": {
+      "target_missing": "poison"
+    },
+    "effects": [
+      {
+        "type": "apply_status",
+        "status": "poison",
+        "duration": 3,
+        "base": 4,
+        "stat": "flame",
+        "scale": 0.3
+      },
+      {
+        "type": "damage",
+        "kind": "magic",
+        "base": 10,
+        "stat": "flame",
+        "scale": 0.65,
+        "per_dot_pct": 0.3,
+        "lifesteal": 0.4
+      }
+    ]
+  },
+  "schachgebot": {
+    "name": "Schachgebot",
+    "desc": "Spend 40 Momentum to call Check: undeflectable magic damage that interrupts a wind-up (Silencing for 1 turn) and grants Sidestep (50% dodge for 1 turn).",
+    "icon": "star",
+    "sound": "proc",
+    "target": "enemy",
+    "tags": [
+      "spell",
+      "interrupt"
+    ],
+    "cost": {},
+    "momentum_cost": 40,
+    "cooldown": 5,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "magic",
+        "base": 14,
+        "stat": "flame",
+        "scale": 0.95,
+        "unblockable": true
+      },
+      {
+        "type": "interrupt",
+        "lockout": 2,
+        "silence": 1
+      },
+      {
+        "type": "apply_status",
+        "status": "sidestep",
+        "duration": 1,
+        "target": "self"
+      }
+    ]
+  },
+  "donnerbolzen": {
+    "name": "Donnerbolzen",
+    "desc": "Spend 1 Shot to loose a thunder-bolt: ranged damage that ignores half of Armor, leaves the target Sundered (-25% Armor for 2 turns), and interrupts a wind-up.",
+    "icon": "charge",
+    "target": "enemy",
+    "tags": [
+      "attack",
+      "ranged",
+      "interrupt"
+    ],
+    "cost": {
+      "shots": 1
+    },
+    "requires": {
+      "ranged": true
+    },
+    "cooldown": 4,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "ranged",
+        "ranged": true,
+        "weapon": 1.15,
+        "stat": "ranged",
+        "scale": 0.65,
+        "pierce": 0.5
+      },
+      {
+        "type": "apply_status",
+        "status": "sundered",
+        "duration": 2
+      },
+      {
+        "type": "interrupt",
+        "lockout": 1
+      }
+    ]
+  },
+  "hetzpfeil": {
+    "name": "Hetzpfeil",
+    "desc": "Spend 1 Shot on a harrying arrow of the Wild Hunt: ranged damage (applying the bow's Bleed) that leaves the foe Hamstrung (-30% damage for 2 turns) and Judged (+15% on the next hit).",
+    "icon": "spear",
+    "target": "enemy",
+    "tags": [
+      "attack",
+      "ranged"
+    ],
+    "cost": {
+      "shots": 1
+    },
+    "requires": {
+      "ranged": true
+    },
+    "cooldown": 4,
+    "ai": {
+      "target_missing": "hamstrung"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "ranged",
+        "ranged": true,
+        "weapon": 1.1,
+        "stat": "ranged",
+        "scale": 0.6
+      },
+      {
+        "type": "apply_status",
+        "status": "hamstrung",
+        "duration": 2
+      },
+      {
+        "type": "apply_status",
+        "status": "judged",
+        "duration": 2
+      }
+    ]
+  },
+  "sumpflicht": {
+    "name": "Sumpflicht",
+    "desc": "Spend 1 Shot to flare the trapped wisp: ranged magic damage (applying Wisp-fire's Burn) that Dazzles the foe (-25% damage for 2 turns) and applies 2 stacks of Chill.",
+    "icon": "moon",
+    "sound": "frost",
+    "target": "enemy",
+    "tags": [
+      "attack",
+      "ranged"
+    ],
+    "cost": {
+      "shots": 1
+    },
+    "requires": {
+      "ranged": true
+    },
+    "cooldown": 4,
+    "ai": {
+      "target_missing": "dazzled"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "ranged",
+        "ranged": true,
+        "weapon": 1.0,
+        "stat": "ranged",
+        "scale": 0.6
+      },
+      {
+        "type": "apply_status",
+        "status": "dazzled",
+        "duration": 2
+      },
+      {
+        "type": "apply_status",
+        "status": "chill",
+        "duration": 3,
+        "stacks": 2
+      }
+    ]
   }
 }

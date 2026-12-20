@@ -660,3 +660,25 @@ Six changes from playtesting.
   and scarves so nothing pokes through, while long hair continues to trail naturally beneath the rim.
 - **Breathing room after fights.** Raised the post-arrival/post-battle notice grace (`AGGRO_GRACE`) from 0.4s to 1.5s so
   a wounded hero returning to a screen has a moment before a nearby roaming foe notices them.
+
+## 0.43 · Weapon skills and saved builds
+- **Twelve rare and epic weapons now grant their own combat skill while worn.** Common and uncommon weapons stay plain so
+  finding a rare or epic blade, staff, bow or wand changes how your hero fights:
+  - **Main hand:** **Bandit Cutlass** (*Strandrecht*), **Captain's Ironshod Mace** (*Sturmglocke*), **Ironbark Blade**
+    (*Eisenborke*), **Ash-Choir Wand** (*Aschenzoll*), **Staff of the Cinder Magus** (*Glutzeichen*), **Warden's
+    Greatblade** (*Totenstreich*), **Lightbringer** (*Bannstrahl*), **Gravewhisper Staff** (*Grabeshauch*) and **Queen's
+    Staff** (*Schachgebot*).
+  - **Ranged:** **Storm Crossbow** (*Donnerbolzen*), **Bow of the Wild Hunt** (*Hetzpfeil*) and **Irrlicht Wand**
+    (*Sumpflicht*).
+- **Clear weapon-skill tooltips and action bar fit.** Bag, shop, loot and equipment panels show `Grants: <skill>` and its
+  effect in item summaries and comparisons; the Abilities tab marks weapon skills with their source item; and the combat
+  action bar scales cleanly to fit up to 19 buttons with hotkeys at 1280×720.
+- **Saved builds (three slots per hero).** Save, load, rename and clear up to three loadouts (talents, specialisation
+  row picks, spent attributes and worn gear) from the Journal's Talents tab or the Character Sheet.
+  - Swapping between already-saved builds out of battle, dungeons and duels is free, while changing talents by hand still
+    respects the normal reset cost.
+  - Loading validates against your current level, specialisation and talent tree all-or-nothing, leaves newly gained
+    points unspent, keeps current pieces when a saved item is missing, never loses or duplicates gear (even with a full
+    bag or a two-handed swap), and clamps health and mana to the new maximum without refilling them.
+- **Battle safety.** `BattleEngine` and `DuelHall.quick_duel` now reject missing fighters immediately with a single clear
+  error instead of looping.

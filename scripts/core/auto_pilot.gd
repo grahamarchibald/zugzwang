@@ -53,6 +53,9 @@ static func choose(engine: BattleEngine, actor: Fighter) -> String:
 		for sid in INTERRUPTS:
 			if usable.call(sid):
 				return sid
+		for sid: String in actor.action_ids():
+			if "interrupt" in GameDB.get_db().get_skill(sid).get("tags", []) and usable.call(sid):
+				return sid
 		if target.get_status("chill").get("stacks", 0) == 2 and usable.call("frostbolt"):
 			return "frostbolt"  # third stack freezes and interrupts
 		var cast := GameDB.get_db().get_skill(target.casting["skill"])
@@ -131,11 +134,15 @@ static func choose(engine: BattleEngine, actor: Fighter) -> String:
 		if target.airborne or target.has_status_kind("reflect") or (not actor.used_once.has("volley") and ratio >= 0.8):
 			return "shot"
 
-	# 6. Interrupts are wasted as plain attacks; keep them for wind-ups.
+	# 6. Interrupts and Momentum side-skills are wasted as plain attacks; keep them for wind-ups or their hint.
 	var best := EnemyAI.best_damage_skill(engine, actor, target)
-	if best in INTERRUPTS:
-		for sid in actor.action_ids():
-			if sid not in INTERRUPTS and engine.estimate_damage(actor, target, sid) > 0.0 and usable.call(sid):
+	var db := GameDB.get_db()
+	var hold := func(sid: String) -> bool:
+		var sk := db.get_skill(sid)
+		return sid in INTERRUPTS or "interrupt" in sk.get("tags", []) or (sk.has("momentum_cost") and sid != actor.finisher)
+	if hold.call(best):
+		for sid: String in actor.action_ids():
+			if not hold.call(sid) and engine.estimate_damage(actor, target, sid) > 0.0 and usable.call(sid):
 				return sid
 	return best
 

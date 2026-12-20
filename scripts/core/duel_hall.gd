@@ -175,10 +175,15 @@ static func power(def: Dictionary, rival: bool) -> float:
 
 ## A duellist as a hero: their class, spec, gear for their tier and talents, at the hero's level plus the tier's.
 static func make_hero(c: CharacterData, def: Dictionary) -> CharacterData:
+	if c == null or def.is_empty():
+		return null
+	var cls := String(def.get("class", ""))
+	if cls == "" or GameDB.get_db().get_class_def(cls).is_empty():
+		return null
 	var t := tier(int(def.get("tier", 0)))
 	var lvl := clampi(c.level + int(t["level"]), 1, CharacterData.MAX_LEVEL)
 	var pick := int(def["pick"]) if def.has("pick") else absi(hash(String(def.get("name", "")))) % 3
-	var h := Playtest.build(String(def["class"]), lvl, String(def.get("spec", "")), String(t["gear"]), "auto", c.difficulty, pick)
+	var h := Playtest.build(cls, lvl, String(def.get("spec", "")), String(t["gear"]), "auto", c.difficulty, pick)
 	h.char_name = String(def.get("name", "Duellist"))
 	for k in (def.get("look", {}) as Dictionary).keys():
 		h.appearance[k] = def["look"][k]
@@ -188,9 +193,14 @@ static func make_hero(c: CharacterData, def: Dictionary) -> CharacterData:
 ## The duellist's battle fighter: team 1, played by DuelHall.ai_choose, scaled by power and the hero's difficulty,
 ## with one potion and this week's modifier.
 static func make_fighter(c: CharacterData, bout: Dictionary, unix_time: float = -1.0) -> Fighter:
+	if c == null:
+		return null
 	var def := def_for(c, bout)
+	var hero := make_hero(c, def)
+	if hero == null:
+		return null
 	var rival := String(bout.get("kind", "")) == "rival" or String(bout.get("id", "")) == RIVAL_ID
-	var f := make_hero(c, def).to_fighter(1, "e1")
+	var f := hero.to_fighter(1, "e1")
 	f.is_player = false
 	f.ai_style = String(def.get("style", "balanced"))
 	var t := tier(int(def.get("tier", 0)))
@@ -211,6 +221,8 @@ static func make_fighter(c: CharacterData, bout: Dictionary, unix_time: float = 
 
 ## The hero's fighter for a bout: full health and resource, one potion from the hall, this week's modifier.
 static func prepare_player(c: CharacterData, unix_time: float = -1.0) -> Fighter:
+	if c == null:
+		return null
 	var keep := Vector2(c.hp_frac, c.mana_frac)
 	c.hp_frac = 1.0
 	c.mana_frac = 1.0
@@ -402,13 +414,22 @@ static func taunt(def: Dictionary) -> Dictionary:
 
 ## Plays a bout out with the AutoPilot for the hero (balance checks and tests). {"wins", "runs", "rounds"}
 static func quick_duel(c: CharacterData, bout: Dictionary, runs: int = 20, seed_base: int = 2000, unix_time: float = -1.0) -> Dictionary:
+	var p0 := prepare_player(c, unix_time)
+	var e0 := make_fighter(c, bout, unix_time)
+	if p0 == null or e0 == null:
+		var who := "hero" if p0 == null else "duellist '%s'" % String(bout.get("id", ""))
+		var err := "DuelHall.quick_duel: missing fighter (%s)." % who
+		push_error(err)
+		return {"wins": 0, "runs": 0, "rounds": 0.0, "error": err}
 	var wins := 0
 	var rounds := 0
 	for r in runs:
-		var p := prepare_player(c, unix_time)
-		var e := make_fighter(c, bout, unix_time)
+		var p := p0 if r == 0 else prepare_player(c, unix_time)
+		var e := e0 if r == 0 else make_fighter(c, bout, unix_time)
 		var eng := BattleEngine.new([p, e], seed_base + r)
 		eng.start()
+		if eng.over:
+			break
 		var guard := 0
 		while not eng.over and guard < 1000:
 			eng.advance()

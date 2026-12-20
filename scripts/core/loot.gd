@@ -477,6 +477,15 @@ static func compare(c: CharacterData, item: Dictionary) -> String:
 	var reps := replaced(c, item)
 	if item.has("effect") and not reps.any(func(x: Dictionary) -> bool: return x.has("effect")):
 		parts.append("an effect")
+	var sid := String(item.get("skill", ""))
+	if sid != "" and not reps.any(func(x: Dictionary) -> bool: return String(x.get("skill", "")) == sid):
+		var sk := db().get_skill(sid)
+		if not sk.is_empty():
+			parts.append("Grants: %s — %s" % [sk.get("name", sid), sk.get("desc", "")])
+	for rep: Dictionary in reps:
+		var rsid := String(rep.get("skill", ""))
+		if rsid != "" and rsid != sid and db().skills.has(rsid):
+			parts.append("loses %s" % db().get_skill(rsid).get("name", rsid))
 	return ", ".join(parts)
 
 
@@ -513,10 +522,22 @@ static func compare_bbcode(c: CharacterData, item: Dictionary) -> String:
 		parts.append("[color=#%s]+ an effect[/color]" % good)
 	elif not item.has("effect") and reps.any(func(x: Dictionary) -> bool: return x.has("effect")):
 		parts.append("[color=#%s]− loses an effect[/color]" % bad)
+	var sid := String(item.get("skill", ""))
+	var extra_lines: Array[String] = []
+	if sid != "" and not reps.any(func(x: Dictionary) -> bool: return String(x.get("skill", "")) == sid):
+		var sk := db().get_skill(sid)
+		if not sk.is_empty():
+			extra_lines.append("[color=#%s]+ Grants: %s[/color] [color=#%s]— %s[/color]" % [good, sk.get("name", sid), muted, sk.get("desc", "")])
+	for rep: Dictionary in reps:
+		var rsid := String(rep.get("skill", ""))
+		if rsid != "" and rsid != sid and db().skills.has(rsid):
+			parts.append("[color=#%s]− loses %s[/color]" % [bad, db().get_skill(rsid).get("name", rsid)])
 	if not parts.is_empty():
 		out += "\n" + "   ".join(parts)
-	elif not reps.is_empty():
+	elif not reps.is_empty() and extra_lines.is_empty():
 		out += "\n[color=#%s]No stat change[/color]" % muted
+	for line: String in extra_lines:
+		out += "\n" + line
 	return out
 
 

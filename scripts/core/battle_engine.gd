@@ -57,13 +57,41 @@ func _init(p_fighters: Array, seed_value: int = 0) -> void:
 
 # --------------------------------------------------------------------------- public API
 
+func _invalid_fighters_reason() -> String:
+	if fighters.size() < 2:
+		return "BattleEngine: missing fighter (need at least 2, got %d)." % fighters.size()
+	var teams: Dictionary = {}
+	for i: int in fighters.size():
+		var entry: Variant = fighters[i]
+		if entry == null or not (entry is Fighter):
+			return "BattleEngine: fighter %d is missing." % i
+		if (entry as Fighter).is_alive():
+			teams[(entry as Fighter).team] = true
+	if teams.size() < 2:
+		return "BattleEngine: battle needs two living opposing sides."
+	return ""
+
+
+func _abort_battle(reason: String) -> void:
+	push_error(reason)
+	over = true
+	awaiting = null
+	turn_queue.clear()
+	winner_team = -1
+	_emit({"type": "battle_end", "winner_team": -1, "error": reason, "text": reason})
+
+
 func start() -> Array:
 	_events = []
+	var bad := _invalid_fighters_reason()
+	if bad != "":
+		_abort_battle(bad)
+		return _flush()
 	var names: Array = []
-	for f in fighters:
+	for f: Fighter in fighters:
 		names.append(f.display_name)
 	_emit({"type": "battle_start", "text": "The battle begins: %s." % " vs ".join(names)})
-	for f in fighters:
+	for f: Fighter in fighters:
 		if f.mod("start_resource") > 0.0:   # Simmering Rage (keystone)
 			f.resource = minf(f.resource_max, f.resource + f.mod("start_resource"))
 		_plan_intent(f)
@@ -82,9 +110,25 @@ func advance() -> Array:
 	awaiting = null
 	if over:
 		return _flush()
-	while not over:
+	for i: int in fighters.size():
+		var entry: Variant = fighters[i]
+		if entry == null or not (entry is Fighter):
+			_abort_battle("BattleEngine: fighter %d is missing." % i)
+			return _flush()
+	_check_end()
+	if over:
+		return _flush()
+	var steps := 0
+	var max_steps := maxi(8, fighters.size() * 2 + 4)
+	while not over and steps < max_steps:
+		steps += 1
 		if turn_queue.is_empty():
 			_new_round()
+			if turn_queue.is_empty():
+				_check_end()
+				if not over:
+					_abort_battle("BattleEngine: no living fighters able to act.")
+				break
 		var actor: Fighter = turn_queue.pop_front()
 		if actor == null or not actor.is_alive():
 			continue
@@ -224,14 +268,16 @@ func resource_cost(actor: Fighter, skill: Dictionary) -> float:
 
 
 func get_fighter(fid: String) -> Fighter:
-	for f in fighters:
-		if f.id == fid:
-			return f
+	for f: Variant in fighters:
+		if f is Fighter and (f as Fighter).id == fid:
+			return f as Fighter
 	return null
 
 
 func opponents_of(f: Fighter) -> Array:
-	return fighters.filter(func(o): return o.team != f.team and o.is_alive())
+	if f == null:
+		return []
+	return fighters.filter(func(o: Variant) -> bool: return o is Fighter and (o as Fighter).team != f.team and (o as Fighter).is_alive())
 
 
 func first_opponent(f: Fighter) -> Fighter:
@@ -247,7 +293,7 @@ func estimate_damage(actor: Fighter, target: Fighter, skill_id: String) -> float
 		return 0.0
 	var total := 0.0
 	for eff in skill.get("effects", []):
-		if not effect_applies(actor, eff):
+		if not effect_applies(actor, eff, target):
 			continue
 		if eff.get("type", "") == "damage":
 			var raw := _raw_damage(actor, eff, skill, {"charges_spent": maxi(actor.charges, 1)}, target)
@@ -265,7 +311,7 @@ func estimate_damage(actor: Fighter, target: Fighter, skill_id: String) -> float
 
 func _new_round() -> void:
 	round_num += 1
-	var alive := fighters.filter(func(f): return f.is_alive())
+	var alive := fighters.filter(func(f: Variant) -> bool: return f is Fighter and (f as Fighter).is_alive())
 	alive.sort_custom(func(a, b):
 		var fa: float = a.get_stat("tide") + a.mod("initiative") + (1000.0 if round_num == 1 and a.mod("first_wave") > 0.0 else 0.0)
 		var fb: float = b.get_stat("tide") + b.mod("initiative") + (1000.0 if round_num == 1 and b.mod("first_wave") > 0.0 else 0.0)
@@ -381,9 +427,9 @@ func _check_end() -> void:
 	if over:
 		return
 	var teams_alive := {}
-	for f in fighters:
-		if f.is_alive():
-			teams_alive[f.team] = true
+	for f: Variant in fighters:
+		if f is Fighter and (f as Fighter).is_alive():
+			teams_alive[(f as Fighter).team] = true
 	if teams_alive.size() <= 1:
 		over = true
 		awaiting = null
@@ -453,10 +499,11 @@ func _execute(actor: Fighter, skill: Dictionary, target: Fighter, ctx: Dictionar
 	_emit({"type": "use_skill", "actor": actor.id, "target": target.id, "skill": skill.get("id", ""), "proc": ctx.get("proc", ""),
 		"melee": "attack" in skill.get("tags", []) and not "ranged" in skill.get("tags", []) and skill.get("target", "enemy") == "enemy",
 		"ranged_type": actor.ranged_type if "ranged" in skill.get("tags", []) else "", "text": text})
+	var applied_riposte := false
 	for eff in skill.get("effects", []):
 		if over:
 			break
-		if not effect_applies(actor, eff):
+		if not effect_applies(actor, eff, target):
 			continue
 		var eff_target := actor if (skill.get("target", "enemy") == "self" or eff.get("target", "") == "self") else target
 		match eff.get("type", ""):
@@ -466,6 +513,8 @@ func _execute(actor: Fighter, skill: Dictionary, target: Fighter, ctx: Dictionar
 				_effect_heal(actor, eff_target, eff, skill, ctx)
 			"apply_status":
 				_effect_status(actor, eff_target, eff, skill)
+				if eff_target == actor and db.get_status(String(eff.get("status", ""))).get("kind", "") == "riposte":
+					applied_riposte = true
 			"resource":
 				_gain_resource(actor, float(eff.get("amount", 0)), true)
 			"resource_pct":
@@ -497,16 +546,18 @@ func _execute(actor: Fighter, skill: Dictionary, target: Fighter, ctx: Dictionar
 	_check_end()
 	if ctx.get("hit", false):
 		_trigger_procs(actor, "hit", skill, ctx.get("crit", false))
-		if actor.has_status_kind("riposte") and skill.get("id", "") != "defend":
+		if actor.has_status_kind("riposte") and not applied_riposte and skill.get("id", "") != "defend":
 			actor.remove_status("riposte")
 
 
 ## An effect's "when" condition (Holy Shock heals below 60% HP and strikes above it): true if it applies now.
-func effect_applies(actor: Fighter, eff: Dictionary) -> bool:
+func effect_applies(actor: Fighter, eff: Dictionary, tgt: Fighter = null) -> bool:
 	var w: Dictionary = eff.get("when", {})
 	if w.has("self_hp_below") and actor.hp_frac() >= float(w["self_hp_below"]):
 		return false
 	if w.has("self_hp_at_least") and actor.hp_frac() < float(w["self_hp_at_least"]):
+		return false
+	if w.has("target_casting") and (tgt == null or tgt.casting.is_empty() == bool(w["target_casting"])):
 		return false
 	return true
 

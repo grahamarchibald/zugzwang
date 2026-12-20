@@ -330,7 +330,22 @@ static func item_summary(item: Dictionary) -> String:
 		out += "\nBonus: " + ", ".join(bonus.keys().map(func(k): return "+%s %s" % [num(float(bonus[k])), stat_nice(k)]))
 	if item.has("effect"):
 		out += "\n" + String(item["effect"])
+	var grant := item_skill_text(item)
+	if grant != "":
+		out += ("\n" if out != "" else "") + grant
 	return out
+
+
+static func item_skill_text(item: Dictionary) -> String:
+	var sid := String(item.get("skill", ""))
+	if sid == "":
+		return ""
+	var sk := GameDB.get_db().get_skill(sid)
+	if sk.is_empty():
+		return ""
+	var cd := int(sk.get("cooldown", 0))
+	var cd_txt := " (CD %d)" % cd if cd > 0 else ""
+	return "Grants: %s%s — %s" % [sk.get("name", sid), cd_txt, sk.get("desc", "")]
 
 
 static func stat_nice(k: String) -> String:
@@ -391,6 +406,9 @@ static func skill_cost_text(skill: Dictionary, resource_name: String, charges_na
 		parts.append("%d %s" % [int(cost["resource"]), resource_name])
 	if cost.has("charges"):
 		parts.append("all %s" % charges_name if cost["charges"] is String else "%d %s" % [int(cost["charges"]), charges_name])
+	if cost.has("shots"):
+		var n_shots := int(cost["shots"])
+		parts.append("%d Shot%s" % [n_shots, "" if n_shots == 1 else "s"])
 	if skill.has("momentum_cost"):
 		parts.append("%d Momentum" % int(skill["momentum_cost"]))
 	if skill.has("consumable"):

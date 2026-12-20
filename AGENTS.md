@@ -128,9 +128,10 @@ now follow this hub layout. Every enemy a goal needs must roam (or be fought) on
 7. If something is unfinished, say so in DEVNOTES under "Not done yet" so the next agent can pick it up.
 
 ## What's next (plan agreed with the owner)
-The current version is **0.42**: distinct Masculine/Feminine humanoid body silhouettes (`ArtFigure.BUILD_SHAPES`), ten
-new hairstyles (18 total, with composed painted parts via `tools/make_hair.py`, drawn counterparts via
-`tools/make_art.py`, flat-under-helm handling and NPC variety), and `AGGRO_GRACE` raised to 1.5s.
+The current version is **0.43**: weapon-granted skills on 12 rare/epic main-hand and ranged weapons (`"skill"` in
+`data/items.json`, `data/skills.json`), three saved build slots per hero (`CharacterData.saved_builds`, UI in
+`scripts/ui/character_views.gd`), 19-button 1280×720 action-bar fit, and missing-fighter guards in `BattleEngine` and
+`DuelHall`.
 
 - **0.39 (done):** equipment screen (`scripts/ui/equipment_view.gd`, wired into `scripts/ui/journal.gd`) and bag/equip
   helpers in `scripts/core/character_data.gd`.
@@ -145,5 +146,11 @@ new hairstyles (18 total, with composed painted parts via `tools/make_hair.py`, 
   hairstyles composed in `tools/make_hair.py` with drawn equivalents in `tools/make_art.py`, flat-under-helm rule,
   `main_menu.gd` STYLES, NPC hair variety in `tools/build_world.py`, `AGGRO_GRACE = 1.5`, and `tests/test_v42.gd` +
   `tests/v42_shots.gd`.
+- **0.43 (done):** 12 rare/epic weapon-granted skills (`data/items.json`, `data/skills.json`, `when.target_casting` in
+  `scripts/core/battle_engine.gd`), `Grants: <name>` item summaries/comparisons (`scripts/ui/ui_kit.gd`,
+  `scripts/core/loot.gd`, `scripts/ui/character_views.gd`), 19-button 1280×720 action bar (`scripts/ui/battle.gd`),
+  3 saved build slots with reset-cost lineage protection (`scripts/core/character_data.gd`,
+  `scripts/ui/character_views.gd`, `scripts/ui/journal.gd`, `scripts/ui/character_sheet.gd`), missing-fighter guards in
+  `BattleEngine`/`DuelHall`, and `tests/test_v43.gd` + `tests/v43_shots.gd`.
 1. **Art:** `docs/art/GEMINI_DORNFELD.md` holds image prompts for a trial of painted scenes. Integration (cutting
    images into layers) is not started.

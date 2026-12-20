@@ -14,6 +14,7 @@ var saw_bag := false
 var _equip_slot: String = ""
 var _equip_bag_id: String = ""
 var equipment_view: Control = null
+var _build_state: Dictionary = {}
 
 
 func _ready() -> void:
@@ -325,7 +326,8 @@ func _build_character() -> Control:
 # --------------------------------------------------------------------------- Talents
 
 func _build_talents() -> Control:
-	return CharacterViews.talents(c, _on_learn, _on_reset_talents, _on_pick_spec)
+	var ctx := {"in_dungeon": not Game.dungeon.is_empty(), "in_duel": not Game.duel.is_empty()}
+	return CharacterViews.talents(c, _on_learn, _on_reset_talents, _on_pick_spec, refresh, _build_state, ctx)
 
 
 # --------------------------------------------------------------------------- Equipment

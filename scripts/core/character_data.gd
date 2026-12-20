@@ -16,6 +16,7 @@ const SLOT_NAMES := {"main_hand": "Main Hand", "off_hand": "Off Hand", "ranged":
 const BASE_SHOTS := 3
 const UNIVERSAL_SKILLS := ["strike", "defend", "use_potion"]
 const STARTING_POTIONS := 3
+const BUILD_SLOTS := 3
 
 var char_name: String = "Hero"
 var class_id: String = "warrior"
@@ -86,6 +87,11 @@ var difficulty: String = Difficulty.DEFAULT
 var duel: Dictionary = {}
 ## Hardcore only: how the hero fell ({"enemy", "level", "place", "date"}); empty while alive. A fallen hero can't be played.
 var fallen: Dictionary = {}
+## Three saved builds per hero (0.43): each {} when empty, or {"name", "talents", "spec_picks", "stat_alloc", "equipped"}.
+var saved_builds: Array = [{}, {}, {}]
+## Talent allocations paid for so far (starts with one blank {}; pay_talent_reset adds another {}), so swapping saved
+## builds is free while changing spent talents by hand still requires paying talent_reset_cost().
+var paid_trees: Array = [{}]
 static var _speaker_maps: Dictionary = {}
 
 
@@ -189,6 +195,7 @@ func choose_class(cid: String) -> bool:
 	class_id = cid
 	reset_stats()
 	talents.clear()
+	paid_trees = [{}]
 	spec_id = ""
 	spec_path = ""
 	spec_picks.clear()
@@ -265,6 +272,8 @@ func can_learn_talent(node_id: String) -> Dictionary:
 	for req in node.get("requires", []):
 		if talent_rank(req) <= 0:
 			return {"ok": false, "reason": "Requires %s" % talent_node(req).get("name", req)}
+	if not _can_commit_talent(node_id):
+		return {"ok": false, "reason": "Reset talents first to change already-spent points"}
 	return {"ok": true, "reason": ""}
 
 
@@ -297,31 +306,102 @@ func learn_talent(node_id: String) -> bool:
 	if not can_learn_talent(node_id)["ok"]:
 		return false
 	talents[node_id] = talent_rank(node_id) + 1
+	_commit_talent(node_id)
 	return true
 
 
 func reset_talents() -> void:
 	talents.clear()
+	paid_trees = [{}]
+
+
+## True if the hero has spent talents (now or committed earlier without an unused paid reset).
+func has_talents_to_reset() -> bool:
+	_sync_direct_talents()
+	return not talents.is_empty() or not _has_blank_paid_tree()
 
 
 ## What resetting talents costs now: the first is free, then 6 credits a level, more each time (capped at 5x).
 func talent_reset_cost() -> int:
-	if talents.is_empty() or talent_resets == 0:
+	if not has_talents_to_reset() or talent_resets == 0:
 		return 0
 	return 6 * level * mini(talent_resets, 5)
 
 
 ## Pays for and resets the talents. Returns "" or why not.
 func pay_talent_reset() -> String:
-	if talents.is_empty():
+	if not has_talents_to_reset():
 		return "No talents to reset"
 	var cost := talent_reset_cost()
 	if credits < cost:
 		return "Needs %d credits" % cost
 	credits -= cost
 	talent_resets += 1
-	reset_talents()
+	talents.clear()
+	if not _has_blank_paid_tree():
+		paid_trees.append({})
 	return ""
+
+
+static func _talents_subset(sub: Dictionary, sup: Dictionary) -> bool:
+	for raw_k: Variant in sub.keys():
+		var r: int = int(sub[raw_k])
+		if r > 0 and int(sup.get(String(raw_k), 0)) < r:
+			return false
+	return true
+
+
+static func _talents_equal(a: Dictionary, b: Dictionary) -> bool:
+	return _talents_subset(a, b) and _talents_subset(b, a)
+
+
+func _has_blank_paid_tree() -> bool:
+	for entry: Variant in paid_trees:
+		if entry is Dictionary and _talents_subset(entry as Dictionary, {}):
+			return true
+	return false
+
+
+func _sync_direct_talents() -> void:
+	if paid_trees.is_empty():
+		paid_trees = [talents.duplicate()]
+	elif paid_trees.size() == 1 and _talents_subset(paid_trees[0] as Dictionary, {}) and not talents.is_empty():
+		var clean: Dictionary = {}
+		for raw_k: Variant in talents.keys():
+			if int(talents[raw_k]) > 0:
+				clean[String(raw_k)] = int(talents[raw_k])
+		paid_trees[0] = clean
+
+
+func _can_commit_talent(node_id: String) -> bool:
+	_sync_direct_talents()
+	var next_t: Dictionary = talents.duplicate()
+	next_t[node_id] = talent_rank(node_id) + 1
+	for entry: Variant in paid_trees:
+		if not (entry is Dictionary):
+			continue
+		var tree: Dictionary = entry
+		if _talents_subset(next_t, tree) or _talents_equal(tree, talents):
+			return true
+	return false
+
+
+func _commit_talent(node_id: String) -> void:
+	var prev_t: Dictionary = talents.duplicate()
+	prev_t[node_id] = talent_rank(node_id) - 1
+	if int(prev_t[node_id]) <= 0:
+		prev_t.erase(node_id)
+	for entry: Variant in paid_trees:
+		if entry is Dictionary and _talents_subset(talents, entry as Dictionary):
+			return
+	for i: int in paid_trees.size():
+		if paid_trees[i] is Dictionary and _talents_equal(paid_trees[i] as Dictionary, prev_t):
+			var clean: Dictionary = {}
+			for raw_k: Variant in talents.keys():
+				if int(talents[raw_k]) > 0:
+					clean[String(raw_k)] = int(talents[raw_k])
+			paid_trees[i] = clean
+			return
 
 
 ## Points spent in each of the tree's themes: {"bulwark": 3, "warlord": 2, ...} (every theme listed).
@@ -526,6 +606,25 @@ func known_skills() -> Array:
 		if (first or int(entry["level"]) <= level) and not out.has(entry["id"]):
 			out.append(entry["id"])
 		first = false
+	for entry: Dictionary in equipped_skills():
+		if not out.has(entry["id"]):
+			out.append(entry["id"])
+	return out
+
+
+## Skills granted by currently equipped gear, in SLOTS order, without duplicates: [{id, slot, item}].
+func equipped_skills() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var seen: Dictionary = {}
+	for slot: String in SLOTS:
+		var item_id: String = String(equipped.get(slot, ""))
+		if item_id == "":
+			continue
+		var item: Dictionary = db().get_item(item_id)
+		var sid: String = String(item.get("skill", ""))
+		if sid != "" and db().skills.has(sid) and not seen.has(sid):
+			seen[sid] = true
+			out.append({"id": sid, "slot": slot, "item": item_id})
 	return out
 
 
@@ -571,7 +670,381 @@ func skill_schedule() -> Array:
 		out.append({"id": class_def()["finisher"], "level": 1})
 	for entry in spec_skill_schedule():
 		out.append({"id": entry["id"], "level": entry["level"], "spec": true})
+	for entry: Dictionary in equipped_skills():
+		if not out.any(func(e: Dictionary) -> bool: return e["id"] == entry["id"]):
+			out.append({"id": entry["id"], "level": 0, "weapon": entry["item"], "slot": entry["slot"]})
 	return out
+
+
+# --------------------------------------------------------------------------- saved builds
+
+func _ensure_saved_build_slots() -> void:
+	while saved_builds.size() < BUILD_SLOTS:
+		saved_builds.append({})
+	if saved_builds.size() > BUILD_SLOTS:
+		saved_builds.resize(BUILD_SLOTS)
+	for i: int in BUILD_SLOTS:
+		if not (saved_builds[i] is Dictionary):
+			saved_builds[i] = {}
+
+
+func build_slot(slot_index: int) -> Dictionary:
+	_ensure_saved_build_slots()
+	if slot_index < 0 or slot_index >= BUILD_SLOTS:
+		return {}
+	return (saved_builds[slot_index] as Dictionary).duplicate(true)
+
+
+func is_build_empty(slot_index: int) -> bool:
+	_ensure_saved_build_slots()
+	return slot_index < 0 or slot_index >= BUILD_SLOTS or (saved_builds[slot_index] as Dictionary).is_empty()
+
+
+## Default name for a saved build: identity() ("Bulwark", "Frost-Arcane"), else spec name, else "Build N".
+func default_build_name(slot_index: int = 0) -> String:
+	var who := identity()
+	if who != "":
+		return who
+	var sp_name := String(spec_def().get("name", ""))
+	if sp_name != "":
+		return sp_name
+	return "Build %d" % (slot_index + 1)
+
+
+## Short plain-English summary of a saved build slot for the UI.
+func describe_build(slot_index: int) -> String:
+	var b := build_slot(slot_index)
+	if b.is_empty():
+		return "Empty slot"
+	var parts: Array[String] = []
+	var tal: Dictionary = b.get("talents", {})
+	var tal_pts := 0
+	for raw_k: Variant in tal.keys():
+		tal_pts += int(tal[raw_k])
+	parts.append("%d talent%s" % [tal_pts, "" if tal_pts == 1 else "s"])
+	var picks: Dictionary = b.get("spec_picks", {})
+	if not picks.is_empty():
+		parts.append("%d row%s" % [picks.size(), "" if picks.size() == 1 else "s"])
+	var alloc: Dictionary = b.get("stat_alloc", {})
+	var stat_parts: Array[String] = []
+	for st: String in CORE_STATS:
+		var v := int(alloc.get(st, 0))
+		if v > 0:
+			stat_parts.append("+%d %s" % [v, st.capitalize()])
+	if not stat_parts.is_empty():
+		parts.append(", ".join(stat_parts))
+	var eq: Dictionary = b.get("equipped", {})
+	var gear_count := 0
+	var mh_name := ""
+	for s: String in SLOTS:
+		var iid := String(eq.get(s, ""))
+		if iid != "":
+			gear_count += 1
+			if s == "main_hand":
+				mh_name = _saved_item_name(iid)
+	if mh_name != "":
+		parts.append("%s (%d gear)" % [mh_name, gear_count])
+	elif gear_count > 0:
+		parts.append("%d gear" % gear_count)
+	return " · ".join(parts)
+
+
+## Saves the hero's current talents, spec option picks, spent stat points and equipped gear ids into `slot_index`.
+func save_build(slot_index: int, p_name: String = "") -> bool:
+	_ensure_saved_build_slots()
+	if slot_index < 0 or slot_index >= BUILD_SLOTS:
+		return false
+	_sync_direct_talents()
+	var clean_name := p_name.strip_edges().substr(0, 28)
+	if clean_name == "":
+		clean_name = default_build_name(slot_index)
+	var tal_copy: Dictionary = {}
+	for raw_k: Variant in talents.keys():
+		var rk := int(talents[raw_k])
+		if rk > 0:
+			tal_copy[String(raw_k)] = rk
+	var picks_copy: Dictionary = {}
+	for raw_k: Variant in spec_picks.keys():
+		var pv := String(spec_picks[raw_k])
+		if pv != "":
+			picks_copy[String(raw_k)] = pv
+	var stats_copy: Dictionary = {}
+	for st: String in CORE_STATS:
+		stats_copy[st] = int(stat_alloc.get(st, 0))
+	var eq_copy: Dictionary = {}
+	for s: String in SLOTS:
+		eq_copy[s] = String(equipped.get(s, ""))
+	saved_builds[slot_index] = {
+		"name": clean_name,
+		"talents": tal_copy,
+		"spec_picks": picks_copy,
+		"stat_alloc": stats_copy,
+		"equipped": eq_copy,
+	}
+	return true
+
+
+func rename_build(slot_index: int, new_name: String) -> bool:
+	_ensure_saved_build_slots()
+	if slot_index < 0 or slot_index >= BUILD_SLOTS or (saved_builds[slot_index] as Dictionary).is_empty():
+		return false
+	var clean := new_name.strip_edges().substr(0, 28)
+	(saved_builds[slot_index] as Dictionary)["name"] = clean if clean != "" else default_build_name(slot_index)
+	return true
+
+
+func clear_build(slot_index: int) -> bool:
+	_ensure_saved_build_slots()
+	if slot_index < 0 or slot_index >= BUILD_SLOTS:
+		return false
+	saved_builds[slot_index] = {}
+	return true
+
+
+func _saved_item_name(item_id: String) -> String:
+	if item_id == "":
+		return ""
+	if db().items.has(item_id):
+		return String(db().get_item(item_id).get("name", item_id))
+	var base := Loot.base_of(item_id)
+	if db().items.has(base):
+		return String(db().get_item(base).get("name", item_id))
+	return item_id
+
+
+func _spec_name_for_option(option_id: String) -> String:
+	for sid: String in db().spec_keys():
+		var sp: Dictionary = db().get_spec_variant(sid)
+		for r: Dictionary in sp.get("rows", []):
+			for o: Dictionary in r.get("options", []):
+				if String(o.get("id", "")) == option_id:
+					return String(sp.get("name", sid))
+	return ""
+
+
+func _live_restriction(context: Dictionary) -> String:
+	var in_battle: bool = bool(context.get("in_battle", false))
+	var in_dungeon: bool = bool(context.get("in_dungeon", false))
+	var in_duel: bool = bool(context.get("in_duel", false))
+	var loop: MainLoop = Engine.get_main_loop()
+	if loop is SceneTree:
+		var tree: SceneTree = loop
+		var game_node: Node = tree.root.get_node_or_null("Game") if tree.root != null else null
+		if game_node != null and game_node.get("character") == self:
+			var dg: Variant = game_node.get("dungeon")
+			if dg is Dictionary and not (dg as Dictionary).is_empty():
+				in_dungeon = true
+			var dl: Variant = game_node.get("duel")
+			if dl is Dictionary and not (dl as Dictionary).is_empty():
+				in_duel = true
+			var sc: Node = tree.current_scene
+			if sc != null and sc.get_script() != null and String(sc.get_script().resource_path).ends_with("ui/battle.gd"):
+				in_battle = true
+	if in_battle:
+		return "Cannot load a build during battle."
+	if in_dungeon:
+		return "Cannot load a build during a dungeon run."
+	if in_duel:
+		return "Cannot load a build during a duel."
+	return ""
+
+
+## Validates and loads `slot_index` all-or-nothing. Free out of battle, dungeon runs and duels.
+## Returns {"ok": bool, "reason": String, "missing_gear": Array[String]}.
+func load_build(slot_index: int, context: Dictionary = {}) -> Dictionary:
+	_ensure_saved_build_slots()
+	var none: Array[String] = []
+	if slot_index < 0 or slot_index >= BUILD_SLOTS:
+		return {"ok": false, "reason": "Choose a valid build slot.", "missing_gear": none}
+	var b: Dictionary = saved_builds[slot_index]
+	if b.is_empty():
+		return {"ok": false, "reason": "That build slot is empty.", "missing_gear": none}
+	var blocked := _live_restriction(context)
+	if blocked != "":
+		return {"ok": false, "reason": blocked, "missing_gear": none}
+
+	# 1. Validate attribute points.
+	var raw_stats: Variant = b.get("stat_alloc", {})
+	if not (raw_stats is Dictionary):
+		return {"ok": false, "reason": "Saved attribute points are unreadable.", "missing_gear": none}
+	var clean_stats: Dictionary = {"iron": 0, "salt": 0, "flame": 0, "tide": 0}
+	var spent_stats := 0
+	for raw_k: Variant in (raw_stats as Dictionary).keys():
+		var st := String(raw_k)
+		if not CORE_STATS.has(st):
+			return {"ok": false, "reason": "Unknown attribute '%s' in saved build." % st, "missing_gear": none}
+		var v := int((raw_stats as Dictionary)[raw_k])
+		if v < 0:
+			return {"ok": false, "reason": "Negative attribute points in saved build.", "missing_gear": none}
+		clean_stats[st] = v
+		spent_stats += v
+	if spent_stats > stat_points_total():
+		return {"ok": false, "reason": "Needs %d attribute points, and you only have %d at level %d." % [
+			spent_stats, stat_points_total(), level], "missing_gear": none}
+
+	# 2. Validate specialisation row picks against today's spec and level.
+	var raw_picks: Variant = b.get("spec_picks", {})
+	if not (raw_picks is Dictionary):
+		return {"ok": false, "reason": "Saved specialisation choices are unreadable.", "missing_gear": none}
+	var clean_picks: Dictionary = {}
+	for raw_k: Variant in (raw_picks as Dictionary).keys():
+		var opt_id := String((raw_picks as Dictionary)[raw_k])
+		if opt_id == "":
+			continue
+		var row_str := String(raw_k)
+		if not row_str.is_valid_int():
+			return {"ok": false, "reason": "Invalid specialisation row '%s'." % row_str, "missing_gear": none}
+		var row_lv := int(row_str)
+		var pchk := can_pick_spec_option(row_lv, opt_id)
+		if not bool(pchk["ok"]):
+			var owner_spec := _spec_name_for_option(opt_id)
+			var cur_spec := String(spec_def().get("name", spec_id))
+			if spec_id == "":
+				var need_who := owner_spec if owner_spec != "" else "a specialisation"
+				return {"ok": false, "reason": "This build uses choices for %s, and you have no specialisation." % need_who,
+					"missing_gear": none}
+			if owner_spec != "" and owner_spec != cur_spec:
+				return {"ok": false, "reason": "This build is for %s (you are %s)." % [owner_spec, cur_spec],
+					"missing_gear": none}
+			if level < row_lv:
+				return {"ok": false, "reason": "This build uses a level %d specialisation choice (you are level %d)." % [
+					row_lv, level], "missing_gear": none}
+			return {"ok": false, "reason": "Specialisation changed: choice '%s' is no longer available." % opt_id,
+				"missing_gear": none}
+		clean_picks[str(row_lv)] = opt_id
+
+	# 3. Validate talents against today's talent tree, points available and level.
+	var raw_talents: Variant = b.get("talents", {})
+	if not (raw_talents is Dictionary):
+		return {"ok": false, "reason": "Saved talents are unreadable.", "missing_gear": none}
+	var clean_talents: Dictionary = {}
+	var need_talents := 0
+	for raw_k: Variant in (raw_talents as Dictionary).keys():
+		var nid := String(raw_k)
+		var rk := int((raw_talents as Dictionary)[raw_k])
+		if rk < 0:
+			return {"ok": false, "reason": "Invalid talent rank in saved build.", "missing_gear": none}
+		if rk == 0:
+			continue
+		if not db().talents.has(class_id):
+			return {"ok": false, "reason": "Your class has no talent tree yet.", "missing_gear": none}
+		var node := talent_node(nid)
+		if node.is_empty():
+			return {"ok": false, "reason": "Talent tree changed: '%s' no longer exists." % nid, "missing_gear": none}
+		var max_rk := int(node.get("max_rank", 1))
+		if rk > max_rk:
+			return {"ok": false, "reason": "Talent tree changed: %s only has %d rank%s now." % [
+				node.get("name", nid), max_rk, "" if max_rk == 1 else "s"], "missing_gear": none}
+		if int(node.get("min_level", 0)) > level:
+			return {"ok": false, "reason": "%s requires level %d (you are level %d)." % [
+				node.get("name", nid), int(node["min_level"]), level], "missing_gear": none}
+		clean_talents[nid] = rk
+		need_talents += rk
+	var avail_talents := talent_points_total() if db().talents.has(class_id) else 0
+	if need_talents > avail_talents:
+		return {"ok": false, "reason": "Needs %d talent points, and you only have %d at level %d." % [
+			need_talents, avail_talents, level], "missing_gear": none}
+	if not clean_talents.is_empty():
+		var probe := CharacterData.new()
+		probe.class_id = class_id
+		probe.level = level
+		probe.paid_trees = [clean_talents.duplicate()]
+		var guard := 0
+		while not _talents_equal(probe.talents, clean_talents) and guard < 64:
+			guard += 1
+			var progressed := false
+			for raw_k: Variant in clean_talents.keys():
+				var nid := String(raw_k)
+				if probe.talent_rank(nid) < int(clean_talents[nid]) and bool(probe.can_learn_talent(nid)["ok"]):
+					probe.learn_talent(nid)
+					progressed = true
+			if not progressed:
+				for raw_k: Variant in clean_talents.keys():
+					var nid := String(raw_k)
+					if probe.talent_rank(nid) < int(clean_talents[nid]):
+						var why := String(probe.can_learn_talent(nid)["reason"])
+						return {"ok": false, "reason": "Talent tree changed: cannot learn %s (%s)." % [
+							talent_node(nid).get("name", nid), why], "missing_gear": none}
+				break
+		if not _talents_equal(probe.talents, clean_talents):
+			return {"ok": false, "reason": "Talent tree changed: saved ranks no longer fit.", "missing_gear": none}
+
+	var raw_eq: Variant = b.get("equipped", {})
+	if not (raw_eq is Dictionary):
+		return {"ok": false, "reason": "Saved equipment list is unreadable.", "missing_gear": none}
+	var want_eq: Dictionary = raw_eq
+
+	# 4. All validation passed: preserve current HP and Mana (clamped to new maximums after swap, never refilled).
+	_sync_direct_talents()
+	var old_stats := final_stats()
+	var cur_hp := float(maxi(1, int(old_stats["max_hp"]))) * clampf(hp_frac, 0.0, 1.0)
+	var cur_mana := maxf(1.0, float(old_stats["resource_max"])) * clampf(mana_frac, 0.0, 1.0)
+
+	talents = clean_talents.duplicate()
+	spec_picks = clean_picks.duplicate()
+	stat_alloc = clean_stats.duplicate()
+
+	# 5. Equip owned and allowed gear safely without ever losing, duplicating, or overflowing a full bag.
+	var missing_gear: Array[String] = []
+	for s: String in ["ranged", "head", "shoulder", "chest", "back", "trinket"]:
+		_swap_build_slot(s, String(want_eq.get(s, "")), missing_gear)
+	_swap_build_main_hand(String(want_eq.get("main_hand", "")), missing_gear)
+	_swap_build_slot("off_hand", String(want_eq.get("off_hand", "")), missing_gear)
+	for s: String in SLOTS:
+		if want_eq.has(s) and String(want_eq.get(s, "")) == "" and String(equipped.get(s, "")) != "":
+			if bool(can_unequip(s)["ok"]):
+				unequip(s)
+
+	var new_stats := final_stats()
+	var new_max_hp := float(maxi(1, int(new_stats["max_hp"])))
+	hp_frac = clampf(cur_hp, 0.0, new_max_hp) / new_max_hp
+	if uses_mana():
+		var new_max_res := maxf(1.0, float(new_stats["resource_max"]))
+		mana_frac = clampf(cur_mana, 0.0, new_max_res) / new_max_res
+	return {"ok": true, "reason": "", "missing_gear": missing_gear}
+
+
+func _swap_build_slot(s: String, want_id: String, missing_gear: Array[String]) -> void:
+	if want_id == "" or want_id == String(equipped.get(s, "")):
+		return
+	if not db().items.has(want_id) or int(inventory.get(want_id, 0)) <= 0:
+		missing_gear.append(_saved_item_name(want_id))
+		return
+	var item := db().get_item(want_id)
+	if String(item.get("slot", "")) != s or not bool(can_equip(want_id)["ok"]):
+		missing_gear.append(_saved_item_name(want_id))
+		return
+	var cur_id := String(equipped.get(s, ""))
+	remove_item(want_id, 1)
+	if cur_id != "":
+		add_item(cur_id, 1)
+	equipped[s] = want_id
+
+
+func _swap_build_main_hand(want_mh: String, missing_gear: Array[String]) -> void:
+	var cur_mh := String(equipped.get("main_hand", ""))
+	if want_mh == "" or want_mh == cur_mh:
+		return
+	if not db().items.has(want_mh) or int(inventory.get(want_mh, 0)) <= 0:
+		missing_gear.append(_saved_item_name(want_mh))
+		return
+	var item := db().get_item(want_mh)
+	if String(item.get("slot", "")) != "main_hand" or not bool(can_equip(want_mh)["ok"]):
+		missing_gear.append(_saved_item_name(want_mh))
+		return
+	var two_h := bool(item.get("two_handed", false))
+	var cur_oh := String(equipped.get("off_hand", ""))
+	var bag_delta := (1 if cur_mh != "" else 0) + (1 if two_h and cur_oh != "" else 0) - 1
+	if bag_delta > 0 and bag_used() + bag_delta > bag_slots:
+		missing_gear.append("%s (bag full)" % _saved_item_name(want_mh))
+		return
+	remove_item(want_mh, 1)
+	if cur_mh != "":
+		add_item(cur_mh, 1)
+	if two_h and cur_oh != "":
+		add_item(cur_oh, 1)
+		equipped["off_hand"] = ""
+	equipped["main_hand"] = want_mh
 
 
 # --------------------------------------------------------------------------- equipment
@@ -1550,8 +2023,10 @@ func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: Ran
 # --------------------------------------------------------------------------- save format
 
 func to_dict() -> Dictionary:
+	_ensure_saved_build_slots()
+	_sync_direct_talents()
 	return {
-		"version": 14,
+		"version": 15,
 		"name": char_name, "class_id": class_id, "spec_id": spec_id, "spec_path": spec_path, "spec_picks": spec_picks.duplicate(), "level": level, "xp": xp, "credits": credits,
 		"stat_alloc": stat_alloc.duplicate(), "talents": talents.duplicate(),
 		"equipped": equipped.duplicate(), "inventory": inventory.duplicate(), "victories": victories.duplicate(),
@@ -1564,6 +2039,7 @@ func to_dict() -> Dictionary:
 		"unclaimed": unclaimed.duplicate(true), "new_items": new_items.duplicate(),
 		"bag_slots": bag_slots, "talent_resets": talent_resets, "quest_progress": quest_progress.duplicate(true), "home_map": home_map,
 		"difficulty": difficulty, "fallen": fallen.duplicate(), "duel": duel.duplicate(true),
+		"saved_builds": saved_builds.duplicate(true), "paid_trees": paid_trees.duplicate(true),
 	}
 
 
@@ -1687,6 +2163,53 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	for k in c.talents.keys():
 		if c.talent_node(String(k)).is_empty():
 			c.talents.erase(k)
+	c.saved_builds = [{}, {}, {}]
+	var raw_builds: Variant = d.get("saved_builds", [])
+	if raw_builds is Array:
+		for i: int in mini(BUILD_SLOTS, (raw_builds as Array).size()):
+			var entry: Variant = (raw_builds as Array)[i]
+			if entry is Dictionary and not (entry as Dictionary).is_empty():
+				var src: Dictionary = entry
+				var sb_tal: Dictionary = {}
+				if src.get("talents", {}) is Dictionary:
+					for raw_k: Variant in (src["talents"] as Dictionary).keys():
+						var rk := int((src["talents"] as Dictionary)[raw_k])
+						if rk > 0:
+							sb_tal[String(raw_k)] = rk
+				var sb_picks: Dictionary = {}
+				if src.get("spec_picks", {}) is Dictionary:
+					for raw_k: Variant in (src["spec_picks"] as Dictionary).keys():
+						var pv := String((src["spec_picks"] as Dictionary)[raw_k])
+						if pv != "":
+							sb_picks[String(raw_k)] = pv
+				var sb_stats: Dictionary = {}
+				var src_st: Dictionary = src.get("stat_alloc", {}) if src.get("stat_alloc", {}) is Dictionary else {}
+				for st_name: String in CORE_STATS:
+					sb_stats[st_name] = int(src_st.get(st_name, 0))
+				var sb_eq: Dictionary = {}
+				var src_eq: Dictionary = src.get("equipped", {}) if src.get("equipped", {}) is Dictionary else {}
+				for s_name: String in SLOTS:
+					sb_eq[s_name] = String(src_eq.get(s_name, ""))
+				c.saved_builds[i] = {
+					"name": String(src.get("name", "Build %d" % (i + 1))),
+					"talents": sb_tal,
+					"spec_picks": sb_picks,
+					"stat_alloc": sb_stats,
+					"equipped": sb_eq,
+				}
+	c.paid_trees = []
+	var raw_paid: Variant = d.get("paid_trees", [])
+	if int(d.get("version", 1)) >= 13 and raw_paid is Array:
+		for entry: Variant in (raw_paid as Array):
+			if entry is Dictionary:
+				var clean_pt: Dictionary = {}
+				for raw_k: Variant in (entry as Dictionary).keys():
+					var rk := int((entry as Dictionary)[raw_k])
+					if rk > 0 and not c.talent_node(String(raw_k)).is_empty():
+						clean_pt[String(raw_k)] = rk
+				c.paid_trees.append(clean_pt)
+	if c.paid_trees.is_empty():
+		c.paid_trees = [c.talents.duplicate()]
 	if int(d.get("version", 1)) < 12 and c.equipped.get("ranged", "") == "":
 		# 0.34 added the ranged slot: every hero gets a sling (a Mage a hazel wand) to try it.
 		c.equipped["ranged"] = "hazel_wand" if c.class_id == "mage" else "shepherds_sling"

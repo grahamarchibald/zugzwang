@@ -20,6 +20,8 @@ var c: CharacterData
 var editable := false
 var _body: Control
 var _detail: RichTextLabel
+var _builds_open := false
+var _build_state: Dictionary = {}
 
 
 func _init(p_char: CharacterData, p_editable: bool = true) -> void:
@@ -36,9 +38,15 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var ke := event as InputEventKey
-	if ke != null and ke.pressed and not ke.echo and ke.keycode in [KEY_T, KEY_ESCAPE]:
-		closed.emit()
-		get_viewport().set_input_as_handled()
+	if ke != null and ke.pressed and not ke.echo:
+		if ke.keycode == KEY_ESCAPE and _builds_open:
+			_builds_open = false
+			_rebuild()
+			get_viewport().set_input_as_handled()
+			return
+		if ke.keycode in [KEY_T, KEY_ESCAPE]:
+			closed.emit()
+			get_viewport().set_input_as_handled()
 
 
 func _rebuild() -> void:
@@ -76,6 +84,7 @@ func _rebuild() -> void:
 	head.add_child(UiKit.spacer())
 	if not editable:
 		head.add_child(UiKit.label("View only during battle", 14, UiKit.WARN))
+	head.add_child(UiKit.button("Saved Builds", _toggle_builds, 136))
 	head.add_child(UiKit.button("Close (T)", func(): closed.emit(), 120))
 
 	var cols := UiKit.hbox(14)
@@ -91,6 +100,8 @@ func _rebuild() -> void:
 	mid.add_child(stage)
 	mid.add_child(_detail_box())
 	cols.add_child(_talent_column())
+	if _builds_open:
+		_body.add_child(_builds_modal())
 
 
 # --------------------------------------------------------------------------- left: stats
@@ -276,7 +287,7 @@ func _talent_column() -> Control:
 		row.add_child(UiKit.spacer())
 		var cost := c.talent_reset_cost()
 		var rb := UiKit.button("Reset talents" + (" (%d cr)" % cost if cost > 0 else " (free)"), _reset_talents, 170)
-		rb.disabled = c.talents.is_empty() or c.credits < cost
+		rb.disabled = not c.has_talents_to_reset() or c.credits < cost
 		row.add_child(rb)
 		v.add_child(row)
 	return p
@@ -375,6 +386,32 @@ func _reset_stats() -> void:
 func _reset_talents() -> void:
 	if c.pay_talent_reset() == "":
 		_changed()
+
+
+func _toggle_builds() -> void:
+	_builds_open = not _builds_open
+	_rebuild()
+
+
+func _builds_modal() -> Control:
+	var shade := ColorRect.new()
+	shade.color = Color(0.04, 0.03, 0.02, 0.72)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.add_child(center)
+	var p := UiKit.framed_panel(16)
+	p.custom_minimum_size.x = 1100
+	center.add_child(p)
+	var v := UiKit.vbox(10)
+	p.add_child(v)
+	v.add_child(CharacterViews.saved_builds(c, editable, _changed, _build_state, {"in_battle": not editable}))
+	var foot := UiKit.hbox(10)
+	foot.alignment = BoxContainer.ALIGNMENT_END
+	foot.add_child(UiKit.button("Done", _toggle_builds, 120))
+	v.add_child(foot)
+	return shade
 
 
 func _changed() -> void:

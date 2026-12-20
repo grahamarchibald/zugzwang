@@ -95,7 +95,8 @@
       "tide": 2
     },
     "color": "#d8c890",
-    "shop": "smith"
+    "shop": "smith",
+    "skill": "strandrecht"
   },
   "acolyte_wand": {
     "name": "Choir Initiate's Wand",
@@ -113,7 +114,8 @@
       "salt": 1
     },
     "color": "#c080ff",
-    "shop": "market"
+    "shop": "market",
+    "skill": "aschenzoll"
   },
   "captains_mace": {
     "name": "Captain's Flanged Mace",
@@ -131,7 +133,8 @@
       "salt": 3
     },
     "color": "#c8cdd4",
-    "shop": "smith"
+    "shop": "smith",
+    "skill": "sturmglocke"
   },
   "magus_staff": {
     "name": "Staff of the Cinder Magus",
@@ -149,7 +152,8 @@
       "salt": 2
     },
     "color": "#ff9040",
-    "shop": "market"
+    "shop": "market",
+    "skill": "glutzeichen"
   },
   "ironbark_blade": {
     "name": "Ironbark Blade",
@@ -168,7 +172,8 @@
       "tide": 2
     },
     "color": "#a8b9a0",
-    "shop": "smith"
+    "shop": "smith",
+    "skill": "eisenborke"
   },
   "wardens_greatblade": {
     "name": "Warden's Greatblade",
@@ -192,7 +197,8 @@
         "value": 0.3
       }
     ],
-    "effect": "Heartseeker: critical hits deal +30% damage."
+    "effect": "Heartseeker: critical hits deal +30% damage.",
+    "skill": "totenstreich"
   },
   "wardens_lightbringer": {
     "name": "Lightbringer",
@@ -220,7 +226,8 @@
         "value": 0.3
       }
     ],
-    "effect": "Lightwell: heal for 6% of the damage you deal; heals grow up to +30% as your health falls."
+    "effect": "Lightwell: heal for 6% of the damage you deal; heals grow up to +30% as your health falls.",
+    "skill": "bannstrahl"
   },
   "wardens_staff": {
     "name": "Gravewhisper Staff",
@@ -248,7 +255,8 @@
         "value": 1
       }
     ],
-    "effect": "Gravefire: burns, bleeds and poisons deal +25% and last a turn longer."
+    "effect": "Gravefire: burns, bleeds and poisons deal +25% and last a turn longer.",
+    "skill": "grabeshauch"
   },
   "wooden_shield": {
     "name": "Wooden Shield",
@@ -731,7 +739,8 @@
         "type": "opening_damage_pct",
         "value": 0.3
       }
-    ]
+    ],
+    "skill": "schachgebot"
   },
   "grossmeistermantel": {
     "name": "Grandmaster's Cloak",
@@ -989,7 +998,8 @@
       }
     ],
     "desc": "Its bolts crack like thunder. One more shot per fight.",
-    "effect": "Thunderhead: one more Shot per fight."
+    "effect": "Thunderhead: one more Shot per fight.",
+    "skill": "donnerbolzen"
   },
   "wild_hunt_bow": {
     "name": "Bow of the Wild Hunt",
@@ -1025,7 +1035,8 @@
       "scale": 0.15
     },
     "desc": "Strung with hair from the Wild Hunt's horses. Its opening volley hits +50% harder and every shot draws blood.",
-    "effect": "The Wild Hunt: opening volley +50%, and every shot makes the target bleed."
+    "effect": "The Wild Hunt: opening volley +50%, and every shot makes the target bleed.",
+    "skill": "hetzpfeil"
   },
   "irrlicht_wand": {
     "name": "Irrlicht Wand",
@@ -1058,7 +1069,8 @@
       "scale": 0.1
     },
     "desc": "A will-o'-the-wisp caught in a glass tip. One more shot per fight, and each one sets the target burning.",
-    "effect": "Wisp-fire: one more Shot per fight, and every shot sets the target burning."
+    "effect": "Wisp-fire: one more Shot per fight, and every shot sets the target burning.",
+    "skill": "sumpflicht"
   },
   "kupfer_spaulders": {
     "name": "Copper-riveted Spaulders",

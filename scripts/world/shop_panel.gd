@@ -232,7 +232,7 @@ func _build_forge() -> void:
 				var rng := RandomNumberGenerator.new()
 				rng.randomize()
 				var why := Loot.reforge(c, id, rng)
-				_note.text = why if why != "" else "New bonus: %s" % UiKit.item_summary(GameDB.get_db().get_item(id)).get_slice("Bonus: ", 1)
+				_note.text = why if why != "" else "New bonus: %s" % UiKit.item_summary(GameDB.get_db().get_item(id)).get_slice("Bonus: ", 1).get_slice("\n", 0)
 				if why == "":
 					Sfx.play("buff", -4.0)
 					Game.save()

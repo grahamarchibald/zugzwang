@@ -223,6 +223,16 @@ Modifier types (`talents.json` → `CharacterData.talent_mods()` → engine):
 `stat_flat, stat_pct, crit, block, deflect, rage_on_hit, resource_max, resource_regen, momentum_pct, potion_pct,
 skill_damage_pct, skill_heal_pct, skill_cost, skill_cooldown, skill_status_chance, damage_kind_pct, proc_chance`.
 
+**Saved builds (0.43)**: each hero has **three build slots** (`CharacterData.saved_builds`, save version 15; UI in the
+Journal's Talents tab and the Character Sheet). A slot stores an editable `name` (defaulting to `identity()`), `talents`,
+`spec_picks`, `stat_alloc` and `equipped` gear ids — never the specialisation itself, level, credits, quests or bag
+contents. Loading is free out of battle, dungeon runs and duels, and is validated all-or-nothing against the current
+talent tree, level, points available and specialisation (points gained since saving stay unspent; incompatible builds
+explain why in plain words and change nothing). Owned, allowed gear is equipped safely without losing or duplicating
+items (including two-handed swaps and full bags), while missing pieces are listed and the current piece in that slot
+stays. Current HP and Mana are clamped to the new maximum and never refilled. Committed talent trees (`paid_trees`) are
+tracked so swapping saved builds is free without bypassing `talent_reset_cost()` for manual respecs.
+
 ## 7. Equipment
 Slots: **Main Hand** (powers Strike and weapon skills), **Off Hand** (shield = armor/block and enables shield skills;
 tome = Flame/Mana), **Armor** (plate: Warrior/Paladin; cloth: Mage; some drops wearable by all), **Trinket**.
@@ -247,6 +257,18 @@ the character (`rolled`) and registered in the item table under that id; quest r
 time), the **Gull Feather** trinket (act first, +40% on your first hit; Udo, 360 credits), the **Lindworm Scale**
 shield (blocked hits softened a further 15%; Hiltrud), **Nixie's Mirror** (mage off-hand; Cinder Magus) and the
 **Wrecker-King's Coat** (up to +30% damage as your health falls; Dire Bear).
+
+**Weapon-granted skills (0.43)**: rare and epic weapons may carry `"skill": "<id>"` in `data/items.json` (common and
+uncommon weapons carry none). While equipped (including rolled `<base>#<hex>` instances), the skill appears once in
+`known_skills()` and on the combat action bar with no talent required; unequipping removes it. All twelve rare/epic
+weapons grant tactical sidegrades (3–5 turn cooldowns, costs compatible with every class/spec allowed to wield them):
+*Strandrecht* (`bandit_cutlass`), *Sturmglocke* (`captains_mace`, bonus damage and Dazzle on `when.target_casting`),
+*Eisenborke* (`ironbark_blade`), *Aschenzoll* (`acolyte_wand`), *Glutzeichen* (`magus_staff`), *Totenstreich*
+(`wardens_greatblade`), *Bannstrahl* (`wardens_lightbringer`), *Grabeshauch* (`wardens_staff`), *Schachgebot*
+(`damenstab`), *Donnerbolzen* (`storm_crossbow`), *Hetzpfeil* (`wild_hunt_bow`) and *Sumpflicht* (`irrlicht_wand`).
+Item summaries and comparisons in the bag, shop, loot window and equipment screen show `Grants: <name> — <desc>`, the
+Abilities tab marks them `Weapon` (`From <item>`), and the action bar scales square buttons to fit the 19-button worst
+case at 1280×720 with 20 hotkeys (`1–0, -, =, Q, W, E, R, A, S, D, F`).
 
 **Humble beginnings.** A new game starts as a classless **Wanderer** in homespun clothes (a linen shirt, leather
 britches and boots) with a Knotted Club: Strike, Defend, **Bash** (150% weapon damage, interrupts, 25% stun), **Catch

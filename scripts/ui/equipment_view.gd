@@ -340,6 +340,11 @@ func _build_slot_detail(slot: String) -> Control:
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(list)
 
+	if cur_id != "":
+		var cur_sum: String = UiKit.item_summary(db.get_item(cur_id))
+		if cur_sum != "":
+			list.add_child(UiKit.wrap_label(cur_sum.replace("\n", " · "), 13, UiKit.TEXT))
+
 	var fits: Array[String] = c.bag_items_for(slot)
 	if fits.is_empty():
 		list.add_child(UiKit.label("Nothing in your bag fits here.", 14, UiKit.MUTED))
