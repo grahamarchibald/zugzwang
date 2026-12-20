@@ -68,6 +68,7 @@ In `-s` (script) mode the `Game` autoload is not compiled into scripts, so you w
 | `tools/class_overview.py` | `docs/CLASSES_REFERENCE.md` (rerun after class, skill or talent changes) |
 | `tools/make_scenes.py <name>` | painted scene SVGs and `assets/art/scenes.json` |
 | `tools/make_art.py`, `make_icons.py`, `make_backdrops.py` | figure, icon and backdrop art |
+| `tools/make_hair.py` | composed painted hair PNGs in `assets/art/painted/lib/` and `sheet = "composed"` entries in `lib.json` |
 
 **Hand-edited JSON:** `data/items.json`, `enemies.json` and `skills.json` (written with 2-space indent and
 `ensure_ascii=False`, trailing newline), `data/story.json` (1-space indent) and `data/classes.json` (edit as text and
@@ -127,9 +128,9 @@ now follow this hub layout. Every enemy a goal needs must roam (or be fought) on
 7. If something is unfinished, say so in DEVNOTES under "Not done yet" so the next agent can pick it up.
 
 ## What's next (plan agreed with the owner)
-The current version is **0.41**: a fair early game (early-level Difficulty ramp, Wanderer second wind, full-health
-world Retry, balanced Two-Knife Jörg), story-foe and green-foe aggro rules with no-loop safety in `scripts/core/aggro.gd`,
-and Sea Cave / Wreckers' Camp spot spacing fixes.
+The current version is **0.42**: distinct Masculine/Feminine humanoid body silhouettes (`ArtFigure.BUILD_SHAPES`), ten
+new hairstyles (18 total, with composed painted parts via `tools/make_hair.py`, drawn counterparts via
+`tools/make_art.py`, flat-under-helm handling and NPC variety), and `AGGRO_GRACE` raised to 1.5s.
 
 - **0.39 (done):** equipment screen (`scripts/ui/equipment_view.gd`, wired into `scripts/ui/journal.gd`) and bag/equip
   helpers in `scripts/core/character_data.gd`.
@@ -140,5 +141,9 @@ and Sea Cave / Wreckers' Camp spot spacing fixes.
   (`scripts/core/character_data.gd`, `scripts/game_state.gd`), Jörg and early class/gear tuning, story-foe & green-foe
   aggro state machine (`scripts/core/aggro.gd`, `scripts/world/world.gd`), `gp_cave`/`lw_camp` spot fixes, and
   `tests/test_v41.gd` + `tests/v41_shots.gd`.
+- **0.42 (done):** per-build body proportions and height-warped torso/tabard/cape in `scripts/ui/art_figure.gd`, ten new
+  hairstyles composed in `tools/make_hair.py` with drawn equivalents in `tools/make_art.py`, flat-under-helm rule,
+  `main_menu.gd` STYLES, NPC hair variety in `tools/build_world.py`, `AGGRO_GRACE = 1.5`, and `tests/test_v42.gd` +
+  `tests/v42_shots.gd`.
 1. **Art:** `docs/art/GEMINI_DORNFELD.md` holds image prompts for a trial of painted scenes. Integration (cutting
    images into layers) is not started.

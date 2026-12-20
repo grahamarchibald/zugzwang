@@ -3459,6 +3459,120 @@
     -41
    ]
   },
+  "humanoid/hair_flat_sleek": {
+   "origin": [
+    -22,
+    -63
+   ]
+  },
+  "humanoid/hair_scalp": {
+   "origin": [
+    -22,
+    -63
+   ]
+  },
+  "humanoid/hair_scalp_f": {
+   "origin": [
+    -22,
+    -63
+   ]
+  },
+  "humanoid/hair_bob": {
+   "origin": [
+    -25,
+    -63
+   ]
+  },
+  "humanoid/hair_back_bob": {
+   "origin": [
+    -27,
+    -56
+   ]
+  },
+  "humanoid/hair_low_bun": {
+   "origin": [
+    -29,
+    -63
+   ]
+  },
+  "humanoid/hair_topknot": {
+   "origin": [
+    -29,
+    -64
+   ]
+  },
+  "humanoid/hair_half_up": {
+   "origin": [
+    -24,
+    -65
+   ]
+  },
+  "humanoid/hair_back_half_up": {
+   "origin": [
+    -28,
+    -60
+   ]
+  },
+  "humanoid/hair_crown_braid": {
+   "origin": [
+    -24,
+    -63
+   ]
+  },
+  "humanoid/hair_warrior_braids": {
+   "origin": [
+    -22,
+    -63
+   ]
+  },
+  "humanoid/hair_back_warrior_braids": {
+   "origin": [
+    -29,
+    -60
+   ]
+  },
+  "humanoid/hair_waves": {
+   "origin": [
+    -25,
+    -65
+   ]
+  },
+  "humanoid/hair_back_waves": {
+   "origin": [
+    -35,
+    -55
+   ]
+  },
+  "humanoid/hair_long_curls": {
+   "origin": [
+    -25,
+    -68
+   ]
+  },
+  "humanoid/hair_back_long_curls": {
+   "origin": [
+    -32,
+    -49
+   ]
+  },
+  "humanoid/hair_swept_back": {
+   "origin": [
+    -25,
+    -63
+   ]
+  },
+  "humanoid/hair_back_swept_back": {
+   "origin": [
+    -26,
+    -44
+   ]
+  },
+  "humanoid/hair_tousled": {
+   "origin": [
+    -26,
+    -65
+   ]
+  },
   "humanoid/beard_stubble": {
    "origin": [
     -3,

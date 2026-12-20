@@ -350,7 +350,7 @@
       "skin": "#d9b08c",
       "hair": "#7a2e1a",
       "build": "f",
-      "hair_style": "bun"
+      "hair_style": "warrior_braids"
      },
      "chatter": [
       "Steel for the road?"
@@ -425,7 +425,7 @@
       "skin": "#e8c39e",
       "hair": "#8a8a8a",
       "build": "f",
-      "hair_style": "bun"
+      "hair_style": "low_bun"
      },
      "chatter": [
       "M\u00fchlbach runs on fish, salt and gossip, {name}. Mostly gossip.",
@@ -496,7 +496,7 @@
       "skin": "#f1d2b6",
       "hair": "#a0622c",
       "build": "f",
-      "hair_style": "ponytail"
+      "hair_style": "bob"
      },
      "chatter": [
       "Herring! Fresh herring! Well. Fresh-ish.",
@@ -523,7 +523,7 @@
       "skin": "#f1d2b6",
       "hair": "#c08040",
       "build": "f",
-      "hair_style": "braids"
+      "hair_style": "half_up"
      },
      "chatter": [
       "We did it, Warden! Married at the harbour chapel!"
@@ -543,7 +543,7 @@
       "trim": "#c0a070",
       "skin": "#d9b08c",
       "hair": "#2a1d14",
-      "hair_style": "curly"
+      "hair_style": "tousled"
      },
      "chatter": [
       "Hedwig's furious. Worth it."
@@ -638,7 +638,7 @@
       "skin": "#c99872",
       "hair": "#d0d0d0",
       "beard": "full",
-      "hair_style": "cropped"
+      "hair_style": "swept_back"
      },
      "chatter": [
       "Every ship that sinks off the Point is a ship that doesn't pay harbour dues.",
@@ -768,7 +768,7 @@
       "main_color": "#c8ccd0",
       "skin": "#e0b892",
       "hair": "#5a3a22",
-      "hair_style": "ponytail",
+      "hair_style": "topknot",
       "beard": "stubble"
      },
      "chatter": [
@@ -1325,7 +1325,7 @@
       "skin": "#f1d2b6",
       "hair": "#c08040",
       "build": "f",
-      "hair_style": "braids"
+      "hair_style": "half_up"
      },
      "chatter": [
       "Please don't tell Father you saw me here."
@@ -1347,7 +1347,7 @@
       "trim": "#c0a070",
       "skin": "#d9b08c",
       "hair": "#2a1d14",
-      "hair_style": "curly"
+      "hair_style": "tousled"
      },
      "chatter": [
       "Hello. I'm just... picking apples. With Liesl. Separately."
@@ -1877,7 +1877,7 @@
       "skin": "#f1d2b6",
       "hair": "#a0622c",
       "build": "f",
-      "hair_style": "ponytail"
+      "hair_style": "bob"
      },
      "chatter": [
       "M\u00fchlbach whenever you like. The river does the work."
@@ -1958,7 +1958,7 @@
       "skin": "#d9b08c",
       "hair": "#bcbcbc",
       "build": "f",
-      "hair_style": "bun"
+      "hair_style": "crown_braid"
      },
      "chatter": [],
      "hall": "ladder"
@@ -1976,6 +1976,7 @@
       "trim": "#e8e4dc",
       "skin": "#c99872",
       "hair": "#2a1d14",
+      "hair_style": "long_curls",
       "beard": "full"
      },
      "chatter": [],

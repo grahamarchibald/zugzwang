@@ -255,6 +255,19 @@
    ],
    "sheet": "headgear"
   },
+  "hair_back_bob": {
+   "gain": 1.6667,
+   "layers": {
+    "hair": "res://assets/art/painted/lib/hair_back_bob_hair.png"
+   },
+   "rect": [
+    -28.17,
+    -45.5,
+    36.83,
+    45.17
+   ],
+   "sheet": "composed"
+  },
   "hair_back_braid": {
    "gain": 1.6667,
    "layers": {
@@ -281,6 +294,19 @@
    ],
    "sheet": "hair_b"
   },
+  "hair_back_half_up": {
+   "gain": 1.6667,
+   "layers": {
+    "hair": "res://assets/art/painted/lib/hair_back_half_up_hair.png"
+   },
+   "rect": [
+    -29.33,
+    -46.0,
+    37.5,
+    73.17
+   ],
+   "sheet": "composed"
+  },
   "hair_back_long": {
    "gain": 1.6667,
    "layers": {
@@ -294,6 +320,19 @@
    ],
    "sheet": "hair_a"
   },
+  "hair_back_long_curls": {
+   "gain": 1.6667,
+   "layers": {
+    "hair": "res://assets/art/painted/lib/hair_back_long_curls_hair.png"
+   },
+   "rect": [
+    -26.5,
+    -46.0,
+    31.5,
+    76.83
+   ],
+   "sheet": "composed"
+  },
   "hair_back_ponytail": {
    "gain": 1.6667,
    "layers": {
@@ -306,6 +345,58 @@
     60.0
    ],
    "sheet": "hair_b"
+  },
+  "hair_back_swept_back": {
+   "gain": 1.6667,
+   "layers": {
+    "hair": "res://assets/art/painted/lib/hair_back_swept_back_hair.png"
+   },
+   "rect": [
+    -23.67,
+    -43.5,
+    31.0,
+    45.17
+   ],
+   "sheet": "composed"
+  },
+  "hair_back_warrior_braids": {
+   "gain": 1.6667,
+   "layers": {
+    "hair": "res://assets/art/painted/lib/hair_back_warrior_braids_hair.png"
+   },
+   "rect": [
+    -28.33,
+    -44.5,
+    35.5,
+    82.5
+   ],
+   "sheet": "composed"
+  },
+  "hair_back_waves": {
+   "gain": 1.6667,
+   "layers": {
+    "hair": "res://assets/art/painted/lib/hair_back_waves_hair.png"
+   },
+   "rect": [
+    -35.5,
+    -45.5,
+    51.33,
+    84.0
+   ],
+   "sheet": "composed"
+  },
+  "hair_bob": {
+   "gain": 1.6667,
+   "layers": {
+    "hair": "res://assets/art/painted/lib/hair_bob_hair.png"
+   },
+   "rect": [
+    -18.17,
+    -60.83,
+    41.83,
+    46.67
+   ],
+   "sheet": "composed"
   },
   "hair_braid": {
    "gain": 1.6667,
@@ -359,6 +450,19 @@
    ],
    "sheet": "hair_a"
   },
+  "hair_crown_braid": {
+   "gain": 1.6667,
+   "layers": {
+    "hair": "res://assets/art/painted/lib/hair_crown_braid_hair.png"
+   },
+   "rect": [
+    -17.33,
+    -58.67,
+    38.83,
+    41.17
+   ],
+   "sheet": "composed"
+  },
   "hair_curly": {
    "gain": 1.6667,
    "layers": {
@@ -371,6 +475,32 @@
     44.6
    ],
    "sheet": "hair_a"
+  },
+  "hair_flat_sleek": {
+   "gain": 1.6667,
+   "layers": {
+    "hair": "res://assets/art/painted/lib/hair_flat_sleek_hair.png"
+   },
+   "rect": [
+    -16.83,
+    -57.17,
+    36.17,
+    37.0
+   ],
+   "sheet": "composed"
+  },
+  "hair_half_up": {
+   "gain": 1.6667,
+   "layers": {
+    "hair": "res://assets/art/painted/lib/hair_half_up_hair.png"
+   },
+   "rect": [
+    -21.5,
+    -62.83,
+    43.17,
+    41.0
+   ],
+   "sheet": "composed"
   },
   "hair_long": {
    "gain": 1.6667,
@@ -385,6 +515,32 @@
    ],
    "sheet": "hair_a"
   },
+  "hair_long_curls": {
+   "gain": 1.6667,
+   "layers": {
+    "hair": "res://assets/art/painted/lib/hair_long_curls_hair.png"
+   },
+   "rect": [
+    -22.33,
+    -65.5,
+    48.33,
+    45.33
+   ],
+   "sheet": "composed"
+  },
+  "hair_low_bun": {
+   "gain": 1.6667,
+   "layers": {
+    "hair": "res://assets/art/painted/lib/hair_low_bun_hair.png"
+   },
+   "rect": [
+    -21.83,
+    -61.5,
+    41.5,
+    41.67
+   ],
+   "sheet": "composed"
+  },
   "hair_ponytail": {
    "gain": 1.6667,
    "layers": {
@@ -398,6 +554,32 @@
    ],
    "sheet": "hair_b"
   },
+  "hair_scalp": {
+   "gain": 1.6667,
+   "layers": {
+    "hair": "res://assets/art/painted/lib/hair_scalp_hair.png"
+   },
+   "rect": [
+    -16.83,
+    -56.67,
+    18.0,
+    37.5
+   ],
+   "sheet": "composed"
+  },
+  "hair_scalp_f": {
+   "gain": 1.6667,
+   "layers": {
+    "hair": "res://assets/art/painted/lib/hair_scalp_f_hair.png"
+   },
+   "rect": [
+    -17.0,
+    -56.67,
+    18.17,
+    37.5
+   ],
+   "sheet": "composed"
+  },
   "hair_short": {
    "gain": 1.6667,
    "layers": {
@@ -410,6 +592,71 @@
     37.36
    ],
    "sheet": "hair_a"
+  },
+  "hair_swept_back": {
+   "gain": 1.6667,
+   "layers": {
+    "hair": "res://assets/art/painted/lib/hair_swept_back_hair.png"
+   },
+   "rect": [
+    -18.83,
+    -61.5,
+    38.5,
+    46.0
+   ],
+   "sheet": "composed"
+  },
+  "hair_topknot": {
+   "gain": 1.6667,
+   "layers": {
+    "hair": "res://assets/art/painted/lib/hair_topknot_hair.png"
+   },
+   "rect": [
+    -18.0,
+    -66.67,
+    38.67,
+    46.0
+   ],
+   "sheet": "composed"
+  },
+  "hair_tousled": {
+   "gain": 1.6667,
+   "layers": {
+    "hair": "res://assets/art/painted/lib/hair_tousled_hair.png"
+   },
+   "rect": [
+    -20.5,
+    -64.67,
+    45.5,
+    47.67
+   ],
+   "sheet": "composed"
+  },
+  "hair_warrior_braids": {
+   "gain": 1.6667,
+   "layers": {
+    "hair": "res://assets/art/painted/lib/hair_warrior_braids_hair.png"
+   },
+   "rect": [
+    -17.5,
+    -58.83,
+    39.17,
+    52.0
+   ],
+   "sheet": "composed"
+  },
+  "hair_waves": {
+   "gain": 1.6667,
+   "layers": {
+    "hair": "res://assets/art/painted/lib/hair_waves_hair.png"
+   },
+   "rect": [
+    -19.0,
+    -60.83,
+    42.67,
+    51.0
+   ],
+   "sheet": "composed"
   },
   "hand_cloak": {
    "gain": 1.6667,

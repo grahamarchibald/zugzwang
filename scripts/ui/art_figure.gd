@@ -12,8 +12,10 @@ extends Node2D
 ##
 ## Origin = feet. Drawn facing right; set scale.x = -1 to face left. Native height ~125 px for a humanoid.
 ##
-## Humanoid appearance keys: skin, hair, build (m|f: the face), hair_style (short|cropped|long|ponytail|braid|braids|
-##   bun|curly), beard (none|stubble|short|full|moustache), armor (plate|leather|cloth|homespun|cloak), body, trim,
+## Humanoid appearance keys: skin, hair, build (m|f: face and body proportions), hair_style (short|cropped|long|
+##   ponytail|braid|braids|bun|curly|bob|low_bun|topknot|half_up|crown_braid|warrior_braids|waves|long_curls|
+##   swept_back|tousled; unknown falls back to short), beard (none|stubble|short|full|moustache),
+##   armor (plate|leather|cloth|homespun|cloak), body, trim,
 ##   helm (helm|crown_helm|hood|hat|straw|scarf|bald|none), main (sword|training_sword|mace|club|dagger|scythe|staff|wand|branch|none),
 ##   main_color, main_rarity, off (shield|tome|dagger|none), off_color, tier / main_tier / off_tier (0 plain, 1 trimmed,
 ##   2 ornate; see gear_tier()), painted (a painted set from assets/art/painted/: image parts cut by
@@ -45,6 +47,79 @@ const SHAPE_RIGS := {"beast": "wolf", "golem": "golem", "burrowkin": "burrowkin"
 const QUADRUPEDS := ["wolf", "jackal", "bear"]
 ## How far the painted head sits lower than the drawn one, in rig units.
 const PAINTED_HEAD_DROP := 10.0
+## Horizontal slices used when drawing a height-warped part (torso, tabard, cape).
+const WARP_STRIPS := 12
+## Per-build body proportions for humanoids (drawn and painted parts alike; skipped for creatures and custom painted sets).
+## `height` scales the whole rig uniformly about the feet (y = 0); `offsets` nudge joints in art units; `scale` scales a
+## part's drawn rect in local space without scaling child joints; `warp` maps joint-local y -> width scale around `cx`.
+const BUILD_SHAPES := {
+	"m": {
+		"height": 1.0,
+		"offsets": {
+			"back_upper": Vector2(-2.2, 0.0),
+			"front_upper": Vector2(1.8, 0.0),
+			"pauldron": Vector2(2.0, -0.5),
+			"back_thigh": Vector2(-0.5, 0.0),
+			"front_thigh": Vector2(0.5, 0.0),
+		},
+		"scale": {
+			"pauldron": Vector2(1.14, 1.04),
+			"collar": Vector2(1.06, 1.0),
+			"front_upper": Vector2(1.10, 1.0),
+			"back_upper": Vector2(1.10, 1.0),
+			"front_fore": Vector2(1.08, 1.0),
+			"back_fore": Vector2(1.08, 1.0),
+			"front_thigh": Vector2(1.04, 1.0),
+			"back_thigh": Vector2(1.04, 1.0),
+			"front_shin": Vector2(1.04, 1.0),
+			"back_shin": Vector2(1.04, 1.0),
+		},
+		"warp": {
+			"torso": {"cx": 0.0, "pts": [[-110.0, 1.04], [-86.0, 1.15], [-60.0, 1.11], [-22.0, 0.97], [0.0, 0.96], [20.0, 0.96]]},
+			"tabard": {"cx": 0.0, "pts": [[-10.0, 0.96], [24.0, 0.97], [70.0, 0.98], [140.0, 1.0]]},
+			"cape": {"cx": 14.0, "pts": [[-30.0, 1.05], [10.0, 1.14], [80.0, 1.02], [200.0, 1.05]]},
+		},
+	},
+	"f": {
+		"height": 0.97,
+		"offsets": {
+			"back_upper": Vector2(2.0, 0.0),
+			"front_upper": Vector2(-1.7, 0.0),
+			"pauldron": Vector2(-1.7, 0.5),
+			"back_thigh": Vector2(0.5, 0.0),
+			"front_thigh": Vector2(-0.4, 0.0),
+		},
+		"scale": {
+			"pauldron": Vector2(0.82, 0.94),
+			"collar": Vector2(0.92, 1.0),
+			"front_upper": Vector2(0.84, 1.0),
+			"back_upper": Vector2(0.84, 1.0),
+			"front_fore": Vector2(0.84, 1.0),
+			"back_fore": Vector2(0.84, 1.0),
+			"front_thigh": Vector2(0.88, 1.0),
+			"back_thigh": Vector2(0.88, 1.0),
+			"front_shin": Vector2(0.86, 1.0),
+			"back_shin": Vector2(0.86, 1.0),
+		},
+		"warp": {
+			"torso": {"cx": 0.0, "pts": [[-110.0, 0.93], [-86.0, 0.82], [-62.0, 0.87], [-24.0, 0.77], [0.0, 0.92], [20.0, 0.98]]},
+			"tabard": {"cx": 0.0, "pts": [[-10.0, 0.92], [22.0, 1.03], [70.0, 1.04], [140.0, 1.02]]},
+			"cape": {"cx": 14.0, "pts": [[-30.0, 0.92], [10.0, 0.83], [80.0, 0.86], [200.0, 0.94]]},
+		},
+	},
+}
+## Styles with crown height switch to a flat front under any headgear so nothing pokes through.
+const FLAT_UNDER_HELM := {
+	"topknot": "cropped",
+	"bun": "flat_sleek",
+	"half_up": "flat_sleek",
+	"curly": "cropped",
+	"long_curls": "cropped",
+	"tousled": "cropped",
+	"crown_braid": "flat_sleek",
+}
+## Styles whose low nape knot would poke through closed helms/hoods flatten under those too.
+const CLOSED_HELMS := ["helm", "crown_helm", "hood"]
 
 static var _data: Dictionary = {}
 static var _tex_cache: Dictionary = {}
@@ -187,12 +262,17 @@ func _build() -> void:
 	_touched.clear()
 	var rig: Dictionary = data()["rigs"].get(rig_id, {})
 	var info: Dictionary = RIG_INFO.get(rig_id, RIG_INFO["humanoid"])
-	_base_scale = UNIT * float(info["scale"]) * (BOSS_SCALE if is_boss else 1.0)
+	var ps := _painted_data()
+	var profile := _build_profile(ps)
+	var build_h := float(profile.get("height", 1.0))
+	var offsets: Dictionary = profile.get("offsets", {})
+	var scales: Dictionary = profile.get("scale", {})
+	var warps: Dictionary = profile.get("warp", {})
+	_base_scale = UNIT * float(info["scale"]) * (BOSS_SCALE if is_boss else 1.0) * build_h
 	_rig = Node2D.new()
 	_rig.scale = Vector2(_base_scale, _base_scale)
 	add_child(_rig)
 	var depth: Array = []
-	var ps := _painted_data()
 	var pparts: Dictionary = ps.get("parts", {})
 	for j: Dictionary in rig.get("joints", []):
 		var jn: String = j["name"]
@@ -207,6 +287,8 @@ func _build() -> void:
 				n.position = Vector2(at[0], at[1])
 			elif jn == "pelvis" and ps.has("pelvis_height"):
 				n.position = Vector2(0, -float(ps["pelvis_height"]))
+		elif offsets.has(jn):
+			n.position += offsets[jn] as Vector2
 		# Painted heads (the Gemini sheets) were drawn with a longer neck than the drawn rig: sit them lower on the
 		# shoulders so no bare neck shows between collar and chin. Hair, beards and helmets ride on the head joint.
 		if use_library and rig_id == "humanoid" and jn == "head":
@@ -230,7 +312,16 @@ func _build() -> void:
 		if use_library and part.begins_with("humanoid/") and library_twin(part) != "":
 			part = "painted:lib/" + library_twin(part)
 		if part != "" and _has_part(part):
-			depth.append({"joint": n, "part": part, "back": bool(j["back"]), "z": int(j["z"]), "order": depth.size()})
+			# Painted rear-scalp underlay above head (z=20) and below front hair (z=21) so no bare scalp strip
+			# shows between front hair and hair_back on either old or new long/braided styles.
+			if jn == "hair" and use_library and ps.is_empty() and String(appearance.get("helm", "none")) != "bald":
+				var back_part := _humanoid_part("hair_back")
+				var scalp_part := "painted:lib/hair_scalp_f" if appearance.get("build", "m") == "f" else "painted:lib/hair_scalp"
+				if back_part != "" and _has_part(back_part) and _has_part(scalp_part):
+					depth.append({"name": "hair_scalp", "joint": n, "part": scalp_part, "back": false,
+						"z": int(j["z"]), "order": depth.size(), "scale": Vector2.ONE, "warp": {}})
+			depth.append({"name": jn, "joint": n, "part": part, "back": bool(j["back"]), "z": int(j["z"]),
+				"order": depth.size(), "scale": scales.get(jn, Vector2.ONE), "warp": warps.get(jn, {})})
 	depth.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return a["z"] < b["z"] or (a["z"] == b["z"] and a["order"] < b["order"]))
 	_items = depth
@@ -240,8 +331,72 @@ func _build() -> void:
 		var xf: Transform2D = _rig.transform * (it["joint"] as Node2D).get_relative_transform_to_parent(_rig)
 		var r := part_box(it["part"])
 		for corner: Vector2 in [r.position, r.position + Vector2(r.size.x, 0), r.end, r.position + Vector2(0, r.size.y)]:
-			_top = minf(_top, (xf * corner).y)
+			_top = minf(_top, (xf * _item_point(it, corner)).y)
 	queue_redraw()
+
+
+func _build_profile(ps: Dictionary) -> Dictionary:
+	if rig_id != "humanoid" or not ps.is_empty():
+		return {}
+	var key := String(appearance.get("build", "m"))
+	return BUILD_SHAPES.get(key, BUILD_SHAPES["m"])
+
+
+static func _sample_warp(pts: Array, y: float) -> float:
+	if pts.is_empty():
+		return 1.0
+	if y <= float(pts[0][0]):
+		return float(pts[0][1])
+	for i in range(1, pts.size()):
+		var y1 := float(pts[i][0])
+		if y <= y1:
+			var y0 := float(pts[i - 1][0])
+			var t := 0.0 if is_equal_approx(y1, y0) else (y - y0) / (y1 - y0)
+			return lerpf(float(pts[i - 1][1]), float(pts[i][1]), t)
+	return float(pts[pts.size() - 1][1])
+
+
+static func _item_point(it: Dictionary, p: Vector2) -> Vector2:
+	var warp: Dictionary = it.get("warp", {})
+	if not warp.is_empty():
+		var cx := float(warp.get("cx", 0.0))
+		var sx := _sample_warp(warp.get("pts", []), p.y)
+		return Vector2(cx + (p.x - cx) * sx, p.y)
+	var sc: Vector2 = it.get("scale", Vector2.ONE)
+	return Vector2(p.x * sc.x, p.y * sc.y)
+
+
+## Horizontal drawn width of a joint's part at joint-local y (in native figure pixels), or 0 if absent.
+func drawn_width_at(joint_name: String, local_y: float) -> float:
+	if _rig == null:
+		_build()
+	for it: Dictionary in _items:
+		if String(it["name"]) == joint_name:
+			var rect := part_box(it["part"])
+			var a := _item_point(it, Vector2(rect.position.x, local_y))
+			var b := _item_point(it, Vector2(rect.end.x, local_y))
+			var xf: Transform2D = _rig.transform * (it["joint"] as Node2D).get_relative_transform_to_parent(_rig)
+			return absf((xf * b).x - (xf * a).x)
+	return 0.0
+
+
+## Lowest drawn y of the figure in native pixels (feet rest near 0.0).
+func bottom() -> float:
+	if _rig == null:
+		_build()
+	var low := -INF
+	for it: Dictionary in _items:
+		var xf: Transform2D = _rig.transform * (it["joint"] as Node2D).get_relative_transform_to_parent(_rig)
+		var r := part_box(it["part"])
+		for corner: Vector2 in [r.position, r.position + Vector2(r.size.x, 0), r.end, r.position + Vector2(0, r.size.y)]:
+			low = maxf(low, (xf * _item_point(it, corner)).y)
+	return 0.0 if low == -INF else low
+
+
+## Resolved hair style id: unknown or missing styles fall back to "short".
+func _hair_style() -> String:
+	var st := String(appearance.get("hair_style", "short"))
+	return st if data()["parts"].has("humanoid/hair_" + st) else "short"
 
 
 ## Which part a humanoid joint shows for this appearance ("" = nothing). Armour, headgear, weapons and off-hands come in
@@ -273,9 +428,19 @@ func _humanoid_part(joint: String) -> String:
 		"head":
 			return "humanoid/head_f" if appearance.get("build", "m") == "f" else "humanoid/head"
 		"hair":
-			return "humanoid/hair_bald" if helm == "bald" else "humanoid/hair_" + String(appearance.get("hair_style", "short"))
+			if helm == "bald":
+				return "humanoid/hair_bald"
+			var st := _hair_style()
+			if helm != "none":
+				if FLAT_UNDER_HELM.has(st):
+					st = String(FLAT_UNDER_HELM[st])
+				elif st == "low_bun" and helm in CLOSED_HELMS:
+					st = "flat_sleek"
+				elif helm == "straw" and st in ["bob", "waves", "swept_back", "low_bun"]:
+					st = "flat_sleek"
+			return "humanoid/hair_" + st
 		"hair_back":
-			return "" if helm == "bald" else "humanoid/hair_back_" + String(appearance.get("hair_style", "short"))
+			return "" if helm == "bald" else "humanoid/hair_back_" + _hair_style()
 		"beard":
 			var beard := String(appearance.get("beard", "none"))
 			return "" if beard == "none" else "humanoid/beard_" + beard
@@ -588,10 +753,42 @@ func _draw() -> void:
 			draw_circle(c, r * 0.6, Color(col, 0.10))
 		var tint: Color = BACK_TINT if it["back"] else Color.WHITE
 		if tex != null:
-			draw_texture_rect(tex, rect, false, tint)
+			_draw_part(tex, rect, tint, it)
 		for layer: Array in layers:
-			draw_texture_rect(layer[0], rect, false, (layer[1] as Color) * tint)
+			_draw_part(layer[0], rect, (layer[1] as Color) * tint, it)
 	draw_set_transform_matrix(Transform2D())
+
+
+func _draw_part(tex: Texture2D, rect: Rect2, tint: Color, it: Dictionary) -> void:
+	var warp: Dictionary = it.get("warp", {})
+	if not warp.is_empty():
+		var cx := float(warp.get("cx", 0.0))
+		var wpts: Array = warp.get("pts", [])
+		var cols := PackedColorArray([tint, tint, tint, tint])
+		for i in WARP_STRIPS:
+			var v0 := float(i) / float(WARP_STRIPS)
+			var v1 := float(i + 1) / float(WARP_STRIPS)
+			var y0 := rect.position.y + rect.size.y * v0
+			var y1 := rect.position.y + rect.size.y * v1
+			var s0 := _sample_warp(wpts, y0)
+			var s1 := _sample_warp(wpts, y1)
+			var pts := PackedVector2Array([
+				Vector2(cx + (rect.position.x - cx) * s0, y0),
+				Vector2(cx + (rect.end.x - cx) * s0, y0),
+				Vector2(cx + (rect.end.x - cx) * s1, y1),
+				Vector2(cx + (rect.position.x - cx) * s1, y1),
+			])
+			var uvs := PackedVector2Array([
+				Vector2(0.0, v0),
+				Vector2(1.0, v0),
+				Vector2(1.0, v1),
+				Vector2(0.0, v1),
+			])
+			draw_polygon(pts, cols, uvs, tex)
+		return
+	var sc: Vector2 = it.get("scale", Vector2.ONE)
+	var dst := rect if sc == Vector2.ONE else Rect2(rect.position.x * sc.x, rect.position.y * sc.y, rect.size.x * sc.x, rect.size.y * sc.y)
+	draw_texture_rect(tex, dst, false, tint)
 
 
 # --------------------------------------------------------------------------- animation

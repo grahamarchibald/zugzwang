@@ -25,7 +25,11 @@ const SKINS := ["#f1d2b6", "#e8c39e", "#d9b08c", "#c99872", "#9a6a46", "#7a5236"
 const HAIRS := ["#2a1d14", "#5a3a22", "#7a4a2a", "#a0622c", "#c0803a", "#d8b468", "#ecd9a0", "#8a2a1e", "#9a9a9a", "#e8e4dc"]
 const BUILDS := [["m", "Masculine"], ["f", "Feminine"]]
 const STYLES := [["short", "Short"], ["cropped", "Cropped"], ["long", "Long"], ["ponytail", "Ponytail"], ["braid", "Braid"],
-	["braids", "Two braids"], ["bun", "Bun"], ["curly", "Curly"]]
+	["braids", "Two braids"], ["bun", "Bun"], ["curly", "Curly"],
+	["bob", "Shoulder bob"], ["low_bun", "Low bun"], ["topknot", "Topknot"], ["half_up", "Half-up"],
+	["crown_braid", "Crown braid"], ["warrior_braids", "Warrior braids"], ["waves", "Loose waves"],
+	["long_curls", "Long curls"], ["swept_back", "Swept back"], ["tousled", "Tousled"]]
+const DEFAULT_STYLE := {"m": "short", "f": "long"}
 const BEARDS := [["none", "None"], ["stubble", "Stubble"], ["short", "Short beard"], ["full", "Full beard"], ["moustache", "Moustache"]]
 ## Option rows: label, appearance key, choices ([value, name] pairs or colours).
 const LOOK_ROWS := [["Build", "build", BUILDS], ["Hairstyle", "hair_style", STYLES], ["Hair colour", "hair", HAIRS],
@@ -149,7 +153,7 @@ func _build_new_game(root: Control) -> void:
 		r.add_child(l)
 		r.add_child(UiKit.button("<", _cycle_look.bind(spec[1], -1), 36))
 		var v := UiKit.label("", 15)
-		v.custom_minimum_size.x = 120
+		v.custom_minimum_size.x = 132
 		r.add_child(v)
 		_value_labels[spec[1]] = v
 		r.add_child(UiKit.button(">", _cycle_look.bind(spec[1], 1), 36))
@@ -204,9 +208,17 @@ func _cycle_look(which: String, dir: int) -> void:
 	_pick[which] = posmod(int(_pick[which]) + dir, choices.size())
 	if which == "build":
 		# A sensible start for the new build; both can still pick any hairstyle or beard.
-		_pick["hair_style"] = 2 if _pick["build"] == 1 else 0
+		var bid: String = String(BUILDS[int(_pick["build"])][0])
+		_pick["hair_style"] = _style_index(String(DEFAULT_STYLE.get(bid, "short")))
 		_pick["beard"] = 0
 	_update_preview()
+
+
+static func _style_index(style_id: String) -> int:
+	for i in STYLES.size():
+		if String(STYLES[i][0]) == style_id:
+			return i
+	return 0
 
 
 func _choice(which: String) -> Variant:

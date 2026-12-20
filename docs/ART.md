@@ -180,7 +180,7 @@ or `PAINTED=off` overrides the setting for one run.
 - the homespun clothes, which the traveller's cloak outfit also wears
 - the cloak
 - the trimmed robe, studded leather, and surcoat over plate
-- both heads, all eight hairstyles, the four beards
+- both heads, all 18 hairstyles (8 original plus 10 composed by `tools/make_hair.py`), the four beards
 - the sallet, the crown helm, the hood and the wizard's hat
 
 Plain and ornate gear borrow the trimmed pieces, so styles don't mix. Weapons, shields and creatures are still
@@ -202,7 +202,10 @@ drawn.
    - `slots` picks which look colour tints a key.
 4. `python3 tools/cut_parts.py --library` cuts everything into `assets/art/painted/lib/` and `lib.json`. ArtFigure
    swaps a drawn part for its painted twin (`ArtFigure.library_twin`).
-5. Check it with `CLOSE_SET=library` in `tests/render_closeup.gd`: drawn above painted, then painted mid-move.
+5. `python3 tools/make_hair.py` composes painted parts for the ten additional hairstyles (`sheet = "composed"`) directly
+   from the 12 original painted hair PNGs by cropping, strand-edge masking with inked cut contours, warping, scaling,
+   rotating, mirroring and layering, and updates only its own entries in `lib.json` (repeatable; never alters originals).
+6. Check it with `CLOSE_SET=library` in `tests/render_closeup.gd`: drawn above painted, then painted mid-move.
 
 **Recolouring:**
 - Gemini paints dyeable cloth cobalt blue (MAIN), trim magenta (ACCENT), and hair and beards grey. Heads and bare
@@ -225,6 +228,17 @@ older per-set mode.
   (`rot`), its draw order (`z`) and whether it is on the far side (`back`, drawn darker).
 - The game rasterizes each SVG at the size it is shown (sharp at any window size) and builds the rig at runtime.
 - Facing: figures are drawn facing right; enemies are mirrored.
+- **Body proportions (`ArtFigure.BUILD_SHAPES`).** Humanoids take per-build proportions (`"m"` and `"f"`, missing build
+  means `"m"`; skipped for creatures and custom painted sets) from one table in `scripts/ui/art_figure.gd`:
+  - `height` scales the whole rig uniformly about the feet (`y = 0`), keeping feet on the ground line (`f` is 0.97).
+  - `offsets` nudge shoulder and hip joints in art units so arms and legs stay connected across every animation clip.
+  - `scale` widens or slims individual limb/pauldron/collar boxes in local space at draw time without scaling joint
+    nodes, so child parts (hands, weapons, shields, head, hair, helmets, boots) are never stretched or sheared.
+  - `warp` maps joint-local `y` to horizontal width scale around `cx` for `torso`, `tabard` and `cape`, drawn as a
+    12-strip column of textured quads (`draw_polygon`) so every armour type and tier tapers naturally in both drawn and
+    painted modes.
+  - Under headgear, `ArtFigure.FLAT_UNDER_HELM` swaps crown-height styles to a flat front (`cropped` or `flat_sleek`) so
+    nothing pokes through helmets, hoods, hats or scarves while back hair still shows beneath the rim.
 
 Style-test folders: `art/style_test/<variant>/` holds `hero/`, `wolf/`, `icons/`, `backdrop.svg`, `nameplate.svg` and
 `manifest.json`. Godot ignores the folder (`.gdignore`); the style board reads the SVGs directly.

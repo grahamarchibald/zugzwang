@@ -924,6 +924,114 @@ PARTS["humanoid/hair_back_braids"] = (
     + [("e", -24, 12, 2.5, 3, TRIM), ("e", -14, 12, 2.5, 3, TRIM)]
 )
 
+# 0.42: ten additional hairstyles for drawn mode (painted mode uses composed parts from tools/make_hair.py).
+# Uses the same woodcut shading and full temple/ear coverage as the existing eight drawn styles.
+PARTS["humanoid/hair_flat_sleek"] = [CAP, STRANDS, FRINGE]
+PARTS["humanoid/hair_scalp"] = [CAP]
+PARTS["humanoid/hair_scalp_f"] = [CAP]
+
+# 1. Shoulder bob: full curved pageboy covering the ear and tucking smoothly at jaw/shoulder.
+PARTS["humanoid/hair_bob"] = [
+    ("s", "M -20 -34 C -24 -56 -9 -68 7 -67 C 19 -66 26 -58 25 -46 C 18 -53 9 -54 2 -49 "
+          "C 0 -42 0 -30 2 -14 C -4 -10 -12 -11 -18 -18 C -20 -24 -21 -29 -20 -34 Z", HAIR, "v"),
+    ("l", "M -14 -48 C -15 -34 -13 -22 -9 -14 M -7 -50 C -7 -36 -6 -22 -2 -13 "
+          "M -8 -58 C 2 -62 14 -60 22 -52", HAIR, 0.9),
+]
+PARTS["humanoid/hair_back_bob"] = [
+    ("s", "M -6 -60 C -20 -58 -27 -42 -27 -22 C -27 -10 -23 0 -14 3 C -6 4 0 1 2 -6 C 0 -20 -1 -40 -2 -56 Z", HAIR, "v"),
+    ("l", "M -18 -44 C -19 -26 -17 -10 -12 0 M -10 -42 C -10 -24 -8 -10 -5 -2", HAIR, 0.9),
+]
+
+# 2. Low bun: smooth combed crown with full temple/nape coverage and a tidy chignon at the nape.
+PARTS["humanoid/hair_low_bun"] = [
+    ("e", -20, -22, 8.5, 8.0, HAIR),
+    ("l", "M -26 -24 C -21 -18 -15 -19 -13 -25", HAIR, 1.0),
+    CAP, STRANDS, FRINGE,
+]
+
+# 3. Topknot: closely cropped undercut sides with a compact bound warrior knot on the upper crown.
+PARTS["humanoid/hair_topknot"] = [
+    ("s", "M -17 -40 C -19 -55 -8 -65 6 -63 C 16 -61 22 -55 22 -49 C 14 -52 4 -52 -2 -49 C -6 -46 -8 -42 -10 -38 "
+          "L -14 -33 C -16 -35 -17 -37 -17 -40 Z", HAIR, "v"),
+    ("s", "M -14 -58 C -19 -66 -26 -69 -28 -63 C -29 -57 -23 -50 -16 -50 C -20 -45 -24 -40 -25 -36 "
+          "C -21 -38 -17 -43 -13 -50 Z", HAIR, "v"),
+    ("s", "M -12 -58 L -17 -50 L -14 -48 L -10 -56 Z", LEATHER, "v"),
+    ("l", "M -12 -44 C -10 -54 -2 -59 8 -59 M -18 -60 C -22 -64 -26 -63 -26 -59", HAIR, 0.9),
+]
+
+# 4. Half-up: high braided bun at the crown paired with a long flowing back mane.
+PARTS["humanoid/hair_half_up"] = [
+    CAP, STRANDS, FRINGE, ("e", -14, -62, 9, 8, HAIR),
+    ("l", "M -20 -64 C -15 -58 -9 -60 -7 -66", HAIR, 1.1),
+]
+PARTS["humanoid/hair_back_half_up"] = PARTS["humanoid/hair_back_long"]
+
+# 5. Crown braid: thick woven braid arcing over the full crown cap, tucked cleanly at the nape (no hanging tail).
+CROWN_LINKS = [(17, -53, 4.2, 3.6), (11, -59, 4.6, 3.8), (4, -63, 4.8, 3.8), (-4, -63.5, 4.8, 3.8),
+               (-11, -61, 4.6, 3.8), (-16.5, -55, 4.4, 3.8), (-19, -47.5, 4.2, 3.8), (-18.5, -39.5, 4.0, 3.6)]
+PARTS["humanoid/hair_crown_braid"] = (
+    [CAP, STRANDS, FRINGE]
+    + [("e", x, y, rx, ry, HAIR) for x, y, rx, ry in CROWN_LINKS]
+    + [("l", "M %g %g L %g %g" % (x - rx * 0.6, y + ry * 0.3, x + rx * 0.6, y - ry * 0.3), HAIR, 0.9)
+       for x, y, rx, ry in CROWN_LINKS]
+)
+
+# 6. Warrior braids: braided temple bands over a full crown cap with a long loose-and-braided back mane.
+WARRIOR_LINKS = [(10, -51, 3.5, 2.7), (3, -51, 3.6, 2.7), (-4, -49.5, 3.6, 2.7), (-11, -47, 3.6, 2.7),
+                 (4, -44, 3.3, 2.5), (-3, -43, 3.4, 2.5), (-10, -40.5, 3.4, 2.5)]
+PARTS["humanoid/hair_warrior_braids"] = (
+    [CAP, STRANDS, FRINGE]
+    + [("e", x, y, rx, ry, HAIR) for x, y, rx, ry in WARRIOR_LINKS]
+    + [("l", "M %g %g L %g %g" % (x - rx * 0.5, y + ry * 0.3, x + rx * 0.5, y - ry * 0.3), HAIR, 0.85)
+       for x, y, rx, ry in WARRIOR_LINKS]
+)
+PARTS["humanoid/hair_back_warrior_braids"] = (
+    PARTS["humanoid/hair_back_long"]
+    + [("e", -24, -38 + 10 * i, 5.2 - 0.2 * i, 5.6, HAIR) for i in range(7)]
+    + [("l", "M -27 %d L -21 %d" % (-36 + 10 * i, -40 + 10 * i), HAIR, 0.9) for i in range(7)]
+    + [("e", -23, 29, 2.8, 3.2, TRIM)]
+)
+
+# 7. Loose waves: long flowing front and wider, rippling S-curved waves down the back.
+PARTS["humanoid/hair_waves"] = [
+    ("s", "M -19 -36 C -24 -58 -8 -70 8 -67 C 20 -65 27 -56 25 -45 C 18 -53 8 -55 0 -51 C -4 -46 -3 -38 -6 -28 "
+          "C -8 -20 -5 -12 -10 -4 C -16 -8 -18 -18 -17 -26 C -18 -30 -19 -33 -19 -36 Z", HAIR, "v"),
+    ("l", "M -8 -48 C -9 -38 -11 -28 -9 -18 C -8 -12 -10 -8 -11 -6 M -14 -46 C -15 -34 -16 -24 -14 -12 "
+          "M -4 -58 C 4 -62 14 -60 20 -54", HAIR, 0.9),
+]
+PARTS["humanoid/hair_back_waves"] = [
+    ("s", "M -6 -58 C -22 -54 -34 -40 -29 -24 C -25 -14 -36 -2 -31 12 C -27 22 -32 32 -22 38 "
+          "C -10 40 -1 35 4 24 C 1 12 5 -2 0 -18 C -3 -32 -1 -46 -6 -58 Z", HAIR, "v"),
+    ("l", "M -20 -42 C -24 -24 -18 -8 -23 10 C -25 20 -20 30 -16 36 "
+          "M -11 -40 C -14 -22 -8 -6 -13 12 C -14 22 -9 29 -7 35", HAIR, 0.9),
+]
+
+# 8. Long curls: full curly crown paired with cascading curly ringlet clusters down the back.
+PARTS["humanoid/hair_long_curls"] = PARTS["humanoid/hair_curly"]
+PARTS["humanoid/hair_back_long_curls"] = curls([
+    (-19, -44, 8), (-23, -32, 8.5), (-13, -30, 8), (-24, -18, 8.5), (-14, -16, 8),
+    (-22, -4, 8.5), (-12, -2, 8), (-20, 10, 8), (-10, 10, 7.5), (-16, 22, 7.5),
+])
+
+# 9. Swept back: combed firmly off the forehead over the ear to a layered collar-length back.
+PARTS["humanoid/hair_swept_back"] = [
+    ("s", "M -20 -34 C -24 -52 -14 -66 2 -67 C 14 -67 22 -61 22 -52 C 15 -56 5 -56 -2 -51 "
+          "C -6 -47 -7 -41 -8 -35 C -10 -29 -12 -21 -16 -16 C -21 -20 -22 -27 -20 -34 Z", HAIR, "v"),
+    ("l", "M 18 -56 C 8 -63 -6 -62 -15 -50 M 14 -54 C 4 -59 -7 -56 -15 -42 M -16 -34 C -18 -26 -18 -20 -16 -17", HAIR, 0.9),
+]
+PARTS["humanoid/hair_back_swept_back"] = [
+    ("s", "M -12 -46 C -23 -42 -26 -28 -25 -15 C -23 -8 -18 -5 -12 -7 C -9 -14 -8 -28 -10 -44 Z", HAIR, "v"),
+    ("l", "M -19 -38 C -21 -26 -20 -14 -16 -8", HAIR, 0.9),
+]
+
+# 10. Tousled: windswept shaggy crop with dynamic layered tufts at crown, brow and nape.
+PARTS["humanoid/hair_tousled"] = [
+    ("s", "M -20 -34 C -25 -44 -22 -56 -14 -63 L -16 -66 C -9 -68 -1 -69 6 -67 L 10 -70 "
+          "C 17 -66 24 -59 26 -48 C 21 -51 16 -53 11 -52 L 16 -46 C 9 -49 3 -51 -2 -48 "
+          "C -6 -44 -7 -38 -9 -32 L -16 -20 C -20 -24 -21 -29 -20 -34 Z", HAIR, "v"),
+    ("l", "M -15 -44 C -13 -56 -3 -63 10 -63 M -10 -40 C -8 -50 2 -57 16 -55 M -15 -34 L -16 -23", HAIR, 0.9),
+]
+
 # Beards and moustaches (in hair colour), with ink strands
 PARTS["humanoid/beard_stubble"] = [
     ("f", "M -2 -30 C 2 -20 8 -15 12 -14 C 18 -15 22 -20 23 -27 L 20 -26 C 18 -20 14 -18 11 -18 C 6 -19 2 -24 0 -31 Z",

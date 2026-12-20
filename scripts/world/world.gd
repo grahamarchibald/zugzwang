@@ -13,7 +13,7 @@ const TALK_GAP := 96.0
 ## Clicks this close to a screen edge (inside the floor) use that edge's exit.
 const EDGE_ZONE := 60.0
 const KEY_SPEED := 300.0
-const AGGRO_GRACE := 0.4
+const AGGRO_GRACE := 1.5
 
 var c: CharacterData
 var map_id := ""

@@ -645,3 +645,18 @@ Six changes from playtesting.
 - **Sea Cave and Wreckers' Camp polish.** Separated the rare **Ashen Cantor** from the **Stone Golem** spot in the Sea
   Cave, kept story battle spots clear of exits, NPCs and roamers, and raised low search spots so their labels stay above
   the bottom bar.
+
+## 0.42 · Distinct hero builds and ten new hairstyles
+- **Masculine and Feminine silhouettes.** Heroes, NPCs and duellists now show clearly different body proportions across
+  every armour type (homespun, cloth, leather, plate and cloaks), in both painted and drawn modes: masculine builds have
+  broader shoulders and heavier arms, while feminine builds are slightly shorter with narrower shoulders, a gentle waist
+  and slimmer limbs. Hands, weapons, shields and heads stay unstretched, and feet remain planted on the ground.
+- **Ten new hairstyles (18 total).** Added **Shoulder bob**, **Low bun**, **Topknot**, **Half-up**, **Crown braid**,
+  **Warrior braids**, **Loose waves**, **Long curls**, **Swept back** and **Tousled**, each with matching painted and
+  drawn parts, available to both builds in every hair colour. Several named NPCs across Mühlbach, Dornfeld and Eisenfurt
+  wear the new styles.
+- **No more bald strip.** Long, ponytail and braided styles, old and new, no longer show bare scalp behind the front hair.
+- **Clean fit under headgear.** Styles with crown height switch automatically to a flat front under helmets, hoods, hats
+  and scarves so nothing pokes through, while long hair continues to trail naturally beneath the rim.
+- **Breathing room after fights.** Raised the post-arrival/post-battle notice grace (`AGGRO_GRACE`) from 0.4s to 1.5s so
+  a wounded hero returning to a screen has a moment before a nearby roaming foe notices them.
