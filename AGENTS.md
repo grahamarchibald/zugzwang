@@ -108,9 +108,10 @@ Goal kinds:
 - `visit`: `map`.
 
 A rare foe counts as its `base_enemy`. The engine is in `scripts/core/character_data.gd`: see `credit_kill`,
-`search`, `goal_count`, `objectives`, `reward_choices` and `claim_reward`. A **hub** is a town where, once one main
-quest is done, the main quest plus 2–4 side quests are offered together, so the player can take them all, go out, and
-hand them in together. Every enemy a goal needs must roam (or be fought) on the goal's maps; set that up in
+`search`, `goal_count`, `objectives`, `reward_choices`, `claim_reward` and `_repair_quest_state`. A **hub** is a town
+where, once one main quest is done, the main quest plus 2–4 side quests are offered together, so the player can take
+them all, go out, and hand them in together. All three Chapter 1 zones (`abbey_shore`, `thornfield` and `wild_coast`)
+now follow this hub layout. Every enemy a goal needs must roam (or be fought) on the goal's maps; set that up in
 `tools/build_world.py`. Rares use `rare(enemy, level, x, y, chance)` there.
 
 ## Workflow for every change
@@ -126,13 +127,14 @@ hand them in together. Every enemy a goal needs must roam (or be fought) on the 
 7. If something is unfinished, say so in DEVNOTES under "Not done yet" so the next agent can pick it up.
 
 ## What's next (plan agreed with the owner)
-The current version is **0.39**: the Journal Equipment screen with the hero surrounded by the 8 gear slots,
-click-a-slot equip picker with comparison tooltips, and a 16–28 square bag grid.
+The current version is **0.40**: all three Chapter 1 zones (`abbey_shore`, `thornfield` and `wild_coast`) rebuilt as
+quest hubs with kill/collect/search/visit goals, pick-one rewards, rare foes (`dornfell`, `aschekantor`) and save
+repair for changed quests.
 
 - **0.39 (done):** equipment screen (`scripts/ui/equipment_view.gd`, wired into `scripts/ui/journal.gd`) and bag/equip
   helpers in `scripts/core/character_data.gd`.
-1. **0.40: rebuild Dornfeld/Thornfield (farms) and the Wild Coast as hubs,** the same way as the Abbey and Mühlbach.
-   Keep the plot; turn single "go fight X" quests into a hub of main and side quests with kill, collect and search
-   goals. Add pick-one rewards and one rare per area.
-2. **Art:** `docs/art/GEMINI_DORNFELD.md` holds image prompts for a trial of painted scenes. Integration (cutting
+- **0.40 (done):** Dornfeld/Eichwald (`thornfield`) and Wild Coast (`wild_coast`) hubs in `data/story.json` and
+  `tools/build_world.py`, rare foes `dornfell` and `aschekantor`, save migration/repair in `character_data.gd`, and
+  general hub/spacing/level-curve tests in `tests/test_v40.gd`.
+1. **Art:** `docs/art/GEMINI_DORNFELD.md` holds image prompts for a trial of painted scenes. Integration (cutting
    images into layers) is not started.

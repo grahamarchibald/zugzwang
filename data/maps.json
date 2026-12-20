@@ -1112,11 +1112,31 @@
      "enemy": "dust_jackal",
      "level": 3,
      "at": [
-      1000,
-      735
+      360,
+      700
      ],
      "wander": 70,
-     "respawn": 180
+     "respawn": 60
+    },
+    {
+     "enemy": "bandit_thug",
+     "level": 3,
+     "at": [
+      640,
+      725
+     ],
+     "wander": 70,
+     "respawn": 60
+    },
+    {
+     "enemy": "bandit_thug",
+     "level": 3,
+     "at": [
+      940,
+      700
+     ],
+     "wander": 70,
+     "respawn": 60
     }
    ],
    "dark": false
@@ -1200,7 +1220,7 @@
      "travel": true
     },
     {
-     "name": "Farmhand",
+     "speaker": "henning",
      "at": [
       300,
       730
@@ -1342,11 +1362,21 @@
      "enemy": "dust_jackal",
      "level": 4,
      "at": [
-      700,
-      735
+      560,
+      705
      ],
      "wander": 70,
-     "respawn": 180
+     "respawn": 60
+    },
+    {
+     "enemy": "dust_jackal",
+     "level": 4,
+     "at": [
+      820,
+      710
+     ],
+     "wander": 70,
+     "respawn": 60
     }
    ],
    "dark": false
@@ -1391,11 +1421,32 @@
      "enemy": "grey_wolf",
      "level": 4,
      "at": [
-      820,
-      735
+      460,
+      705
      ],
-     "wander": 90,
-     "respawn": 180
+     "wander": 60,
+     "respawn": 45
+    },
+    {
+     "enemy": "dornfell",
+     "level": 5,
+     "at": [
+      720,
+      685
+     ],
+     "wander": 50,
+     "respawn": 300,
+     "rare_chance": 0.35
+    },
+    {
+     "enemy": "bandit_thug",
+     "level": 5,
+     "at": [
+      930,
+      725
+     ],
+     "wander": 60,
+     "respawn": 45
     }
    ],
    "dark": false
@@ -1440,11 +1491,31 @@
      "enemy": "bandit_thug",
      "level": 5,
      "at": [
-      300,
-      735
+      380,
+      700
      ],
      "wander": 70,
-     "respawn": 180
+     "respawn": 60
+    },
+    {
+     "enemy": "bandit_thug",
+     "level": 5,
+     "at": [
+      650,
+      715
+     ],
+     "wander": 70,
+     "respawn": 60
+    },
+    {
+     "enemy": "bandit_thug",
+     "level": 6,
+     "at": [
+      920,
+      700
+     ],
+     "wander": 70,
+     "respawn": 60
     }
    ],
    "dark": false
@@ -1480,11 +1551,21 @@
      "enemy": "grey_wolf",
      "level": 6,
      "at": [
-      380,
-      735
+      420,
+      705
      ],
      "wander": 70,
-     "respawn": 180
+     "respawn": 60
+    },
+    {
+     "enemy": "grey_wolf",
+     "level": 6,
+     "at": [
+      980,
+      710
+     ],
+     "wander": 70,
+     "respawn": 60
     }
    ],
    "dark": false
@@ -1633,11 +1714,32 @@
      "enemy": "cult_acolyte",
      "level": 6,
      "at": [
-      560,
-      735
+      400,
+      705
      ],
      "wander": 70,
-     "respawn": 180
+     "respawn": 60
+    },
+    {
+     "enemy": "aschekantor",
+     "level": 7,
+     "at": [
+      660,
+      685
+     ],
+     "wander": 50,
+     "respawn": 300,
+     "rare_chance": 0.35
+    },
+    {
+     "enemy": "cult_acolyte",
+     "level": 7,
+     "at": [
+      920,
+      710
+     ],
+     "wander": 70,
+     "respawn": 60
     }
    ],
    "dark": true

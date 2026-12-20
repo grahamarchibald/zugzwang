@@ -599,3 +599,28 @@ Six changes from playtesting.
     two-handed weapon over main hand + off hand or unequipping explains when you need a free slot.
 - **Rich comparison tooltips.** Hover any gear slot, bag square or slot-list item for its stats, requirements and a
   coloured comparison against what you wear.
+
+## 0.40 · Dornfeld, Eichwald and Wild Coast hubs
+- **Dornfeld and Eichwald rebuilt as a quest hub (levels 3–6).**
+  - Two hub moments where main and side quests open together: on arrival at Acker Farm (**The Stolen Grain**,
+    **Spilled Grain**, **Hides for the Fence** beside **Two-Knife Jörg**) and after the feud (**Things in the Straw**,
+    **Marks in the Straw**, **Wolves of the Eichwald**, **Clear the Wood Road**).
+  - **Farmhand Henning** at Acker Farm now offers work alongside Ortwin Acker and Hedwig Eschbach.
+  - **The Stolen Grain** and **Two Farms, One Fence** now use multi-foe goals in Dornfeld Lane and Eschbach Orchard
+    while keeping their named bosses, choices and flags intact.
+- **The Wild Coast rebuilt as a quest hub (levels 6–8).**
+  - Two hub moments in Mühlbach: before the camp (**The Wreckers' Camp**, **Red Glass in the Wood**, **A Pot for the
+    Quay** from Kuno of the Tatzelwurm) and before the sea cave (**The Keeper in the Cave**, **Old Bruin**, **The Grey
+    Hoods**, **Tokens of the Drowned**).
+  - **The Wreckers' Camp** now opens with a guard-clearing goal before the quartermaster fight.
+- **Pick-one rewards and balanced pacing.** New side-quest rewards offer usable gear for every class while keeping
+  shoulders boss-only, and XP is tuned so main-only heroes stay on level and completionists reach level 10 only during
+  or after **The Irrlicht**.
+- **Two new rare foes:**
+  - **Dornfell** (level 5, Eichwald): a briar-matted elder wolf that counts as a grey wolf and drops **Dornfell's Fang**.
+  - **Ashen Cantor** (level 7, The Sea Cave): a Choir precentor that counts as a Choir initiate and drops **Cantor's
+    Salt-Cloak** (a cloak with a potion pocket).
+- **Spacious roamer layouts** across Dornfeld, Eichwald and the Wild Coast on 45–60 second respawns, keeping rares,
+  exits and search glints clear of one another.
+- **Save safety:** mid-quest saves keep their step positions on changed quests, and out-of-range indices or mismatched
+  goal progress are repaired on load without touching completed quests.

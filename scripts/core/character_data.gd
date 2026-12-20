@@ -1531,7 +1531,7 @@ func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: Ran
 
 func to_dict() -> Dictionary:
 	return {
-		"version": 13,
+		"version": 14,
 		"name": char_name, "class_id": class_id, "spec_id": spec_id, "spec_path": spec_path, "spec_picks": spec_picks.duplicate(), "level": level, "xp": xp, "credits": credits,
 		"stat_alloc": stat_alloc.duplicate(), "talents": talents.duplicate(),
 		"equipped": equipped.duplicate(), "inventory": inventory.duplicate(), "victories": victories.duplicate(),
@@ -1677,4 +1677,64 @@ static func from_dict(d: Dictionary) -> CharacterData:
 		for q in c.quests_done:
 			for sid in c.quest_places(q):
 				c.visit(sid)
+	c._repair_quest_state()
 	return c
+
+
+## Repairs unfinished quest indices and goal progress on load so old saves stay completable if quest steps change.
+## Finished quests in `quests_done` are never touched.
+func _repair_quest_state() -> void:
+	for raw_qid: Variant in quest_steps.keys().duplicate():
+		var qid: String = String(raw_qid)
+		if quests_done.has(qid):
+			continue
+		var q: Dictionary = db().get_quest(qid)
+		if q.is_empty():
+			continue
+		var steps: Array = q.get("steps", [])
+		if steps.is_empty():
+			continue
+		var idx: int = clampi(int(quest_steps[qid]), 0, steps.size() - 1)
+		quest_steps[qid] = idx
+		var st: Dictionary = steps[idx]
+		if String(st.get("type", "")) != "goals":
+			if quest_progress.has(qid):
+				quest_progress.erase(qid)
+			continue
+		if not quest_progress.has(qid):
+			continue
+		var goals: Array = st.get("goals", [])
+		var prog: Variant = quest_progress[qid]
+		if not (prog is Dictionary):
+			quest_progress.erase(qid)
+			continue
+		var counts: Variant = (prog as Dictionary).get("counts", [])
+		var found: Variant = (prog as Dictionary).get("found", [])
+		var bad: bool = not (counts is Array) or not (found is Array)
+		if not bad:
+			var ca: Array = counts
+			if not ca.is_empty() and ca.size() != goals.size():
+				bad = true
+			else:
+				for gi: int in ca.size():
+					var v: int = int(ca[gi])
+					if v < 0 or v > goal_target(goals[gi]):
+						bad = true
+						break
+		if not bad:
+			for raw_key: Variant in (found as Array):
+				var parts: PackedStringArray = String(raw_key).split(":")
+				if parts.size() != 2 or not parts[0].is_valid_int() or not parts[1].is_valid_int():
+					bad = true
+					break
+				var gi: int = int(parts[0])
+				var si: int = int(parts[1])
+				if gi < 0 or gi >= goals.size() or String(goals[gi].get("kind", "")) != "search":
+					bad = true
+					break
+				var spots: Array = goals[gi].get("spots", [])
+				if si < 0 or si >= spots.size():
+					bad = true
+					break
+		if bad:
+			quest_progress.erase(qid)

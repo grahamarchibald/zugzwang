@@ -83,6 +83,10 @@
   "gruff": {
    "name": "Miner Gruff",
    "color": "#8a6a4a"
+  },
+  "henning": {
+   "name": "Farmhand Henning",
+   "color": "#7a9a5a"
   }
  },
  "chapters": [
@@ -947,7 +951,7 @@
     {
      "id": "thornfield",
      "name": "Dornfeld and Eichwald",
-     "levels": "3-5",
+     "levels": "3-6",
      "description": "Farms and orchards climb inland from Mühlbach to the edge of Eichwald, where the road east runs under old oaks.",
      "quests": [
       {
@@ -958,7 +962,7 @@
         "q_keeper"
        ],
        "giver": "tull",
-       "summary": "Red Lanterns are robbing Acker Farm. Drive them off.",
+       "summary": "Red Lanterns are robbing Acker Farm. Drive them out of Dornfeld Lane and face their captain by the barn.",
        "steps": [
         {
          "type": "dialogue",
@@ -973,22 +977,23 @@
           },
           {
            "speaker": "tull",
-           "text": "One of them is still sitting in my lane, bold as brass, waiting for the cart to come back."
+           "text": "Three of them are sitting in Dornfeld Lane right now, bold as brass, waiting for the cart to come back. Clear them out, and watch for their captain by my barn."
           }
          ]
         },
         {
-         "type": "battle",
-         "enemy": "bandit_thug",
-         "level": 3,
-         "intro": "A Red Lantern sits on a milestone, sharpening a cleaver. \"This lane's ours tonight.\"",
-         "scene": "tf_lane",
-         "map": "tf_lane",
-         "at": [
-          700,
-          720
-         ],
-         "where": "in Dornfeld Lane"
+         "type": "goals",
+         "where": "Dornfeld Lane",
+         "goals": [
+          {
+           "kind": "kill",
+           "enemy": "bandit_thug",
+           "count": 3,
+           "maps": [
+            "tf_lane"
+           ]
+          }
+         ]
         },
         {
          "type": "battle",
@@ -1032,6 +1037,172 @@
         }
        ],
        "branch": "A"
+      },
+      {
+       "id": "sq_sacks",
+       "name": "Spilled Grain",
+       "level": 3,
+       "requires": [
+        "q_keeper"
+       ],
+       "giver": "henning",
+       "side": true,
+       "summary": "The raiders dropped three sacks of Acker seed-grain along Dornfeld Lane and the orchard fence. Bring them back before the rain spoils them.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "henning",
+           "text": "If you're going back down the lane after those red-scarf thugs, keep an eye on the ditches."
+          },
+          {
+           "speaker": "henning",
+           "text": "Their cart hit a root last night and bounced three sacks of winter wheat right off the tail. Two fell in Dornfeld Lane and one rolled under the Eschbach fence."
+          },
+          {
+           "speaker": "henning",
+           "text": "Ortwin's too proud to walk over Hedwig's line for a sack, and I'm too fond of my shins. Fetch them before the rain turns them to porridge, will you?"
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "where": "Dornfeld Lane and Eschbach Orchard",
+         "goals": [
+          {
+           "kind": "search",
+           "name": "Grain sacks",
+           "spots": [
+            {
+             "map": "tf_lane",
+             "at": [
+              200,
+              765
+             ],
+             "label": "Grain sack",
+             "text": "A sack of winter wheat, half buried in nettles by the ditch. Still dry."
+            },
+            {
+             "map": "tf_lane",
+             "at": [
+              790,
+              775
+             ],
+             "label": "Grain sack",
+             "text": "Split at one corner, with a red thread caught on the twine. You knot it shut."
+            },
+            {
+             "map": "tf_orchard",
+             "at": [
+              370,
+              770
+             ],
+             "label": "Grain sack",
+             "text": "Tucked tight against the famous disputed fence, three feet on Hedwig's side."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "henning",
+           "text": "All three, and barely damp! Ortwin will swear he never worried for a second, and then count every kernel twice."
+          },
+          {
+           "speaker": "henning",
+           "text": "Here - a pedlar left these against a cart wheel last autumn and never came back. Pick the one that fits your hand."
+          }
+         ],
+         "npc": "henning"
+        },
+        {
+         "type": "reward",
+         "xp": 90,
+         "credits": 16,
+         "choose": [
+          "ash_javelins",
+          "rowan_wand",
+          "wolf_fang_charm"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "sq_jackals",
+       "name": "Hides for the Fence",
+       "level": 4,
+       "requires": [
+        "q_keeper"
+       ],
+       "giver": "tull",
+       "side": true,
+       "summary": "Dust jackals are prowling Dornfeld Lane and the orchard. Bring Ortwin three good pelts to hang on the posts and keep the pack off.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "tull",
+           "text": "And while you've got your boots muddy: jackals. Every time the Red Lanterns spill grain on the road, the mangy things trot right up to my gate."
+          },
+          {
+           "speaker": "tull",
+           "text": "Old farming trick: hang three fresh jackal pelts on the corner posts and the rest of the pack smells trouble and stays in the scrub."
+          },
+          {
+           "speaker": "tull",
+           "text": "Thin them out in Dornfeld Lane and over by Hedwig's trees, and bring me three good hides. I'll pay fair."
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "where": "Dornfeld Lane and Eschbach Orchard",
+         "goals": [
+          {
+           "kind": "collect",
+           "name": "Jackal pelts",
+           "count": 3,
+           "from": [
+            "dust_jackal"
+           ],
+           "chance": 0.8,
+           "maps": [
+            "tf_lane",
+            "tf_orchard"
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "tull",
+           "text": "Three clean pelts. I'll nail two on my gate and one on the lane post - let the Eschbachs see how a proper farmer keeps pests away."
+          },
+          {
+           "speaker": "tull",
+           "text": "We pulled a few pieces off the raiders' cart before they ran. Take your pick; I've no call for shields or glass baubles."
+          }
+         ],
+         "npc": "tull"
+        },
+        {
+         "type": "reward",
+         "xp": 120,
+         "credits": 20,
+         "choose": [
+          "iron_shield",
+          "bog_orb",
+          "lurkerhide_vest"
+         ]
+        }
+       ]
       },
       {
        "id": "q_jory",
@@ -1383,17 +1554,18 @@
          ]
         },
         {
-         "type": "battle",
-         "enemy": "dust_jackal",
-         "level": 4,
-         "intro": "A lean jackal looks up from a split pumpkin and snarls.",
-         "scene": "tf_orchard",
-         "map": "tf_orchard",
-         "at": [
-          860,
-          730
-         ],
-         "where": "in the Eschbach pumpkin field"
+         "type": "goals",
+         "where": "Eschbach Orchard",
+         "goals": [
+          {
+           "kind": "kill",
+           "enemy": "dust_jackal",
+           "count": 3,
+           "maps": [
+            "tf_orchard"
+           ]
+          }
+         ]
         },
         {
          "type": "dialogue",
@@ -1450,7 +1622,7 @@
         },
         {
          "type": "reward",
-         "xp": 300,
+         "xp": 230,
          "credits": 20
         }
        ],
@@ -1520,8 +1692,238 @@
         },
         {
          "type": "reward",
-         "xp": 400,
+         "xp": 300,
          "credits": 25
+        }
+       ]
+      },
+      {
+       "id": "sq_ash_marks",
+       "name": "Marks in the Straw",
+       "level": 5,
+       "requires": [
+        "q_feud"
+       ],
+       "giver": "hester",
+       "side": true,
+       "summary": "Someone painted strange grey-ash marks on the posts between Hedwig's orchard and the Eichwald. Find and scrape them off.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "hester",
+           "text": "Before you leave the orchard, look at the boundary posts. Someone's been chalking closed eyes on them in grey ash."
+          },
+          {
+           "speaker": "hester",
+           "text": "Two along my apple rows, and another on the milepost where the Eichwald begins. It smells of cold hearth-fires and bad weather."
+          },
+          {
+           "speaker": "hester",
+           "text": "Find them and scrape them clean, Warden. Whatever walked into my orchard followed those marks."
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "where": "Eschbach Orchard and Eichwald",
+         "goals": [
+          {
+           "kind": "search",
+           "name": "Ash marks",
+           "spots": [
+            {
+             "map": "tf_orchard",
+             "at": [
+              410,
+              770
+             ],
+             "label": "Ash mark",
+             "text": "A closed eye drawn in wet grey ash on a fence post. It crumbles cold beneath your thumb."
+            },
+            {
+             "map": "tf_orchard",
+             "at": [
+              700,
+              780
+             ],
+             "label": "Ash mark",
+             "text": "Another ash eye, smeared onto an apple trunk. The bark beneath it is dry and dead."
+            },
+            {
+             "map": "lw_path",
+             "at": [
+              230,
+              765
+             ],
+             "label": "Ash mark",
+             "text": "The third mark points east, deep into Eichwald. Whoever drew it wore grey wool - a thread is snagged on the wood."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "hester",
+           "text": "Grey wool, heading east into the trees? That isn't the Red Lanterns. That's someone quieter, and worse."
+          },
+          {
+           "speaker": "hester",
+           "text": "Thank you, Warden. Take this bottle from my cellar - you'll want it if you follow that road."
+          }
+         ],
+         "npc": "hester"
+        },
+        {
+         "type": "reward",
+         "xp": 120,
+         "credits": 18,
+         "items": [
+          "health_potion"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "sq_wolves_wood",
+       "name": "Wolves of the Eichwald",
+       "level": 5,
+       "requires": [
+        "q_feud"
+       ],
+       "giver": "henning",
+       "side": true,
+       "summary": "Eichwald wolves have been creeping up to Dornfeld's sheep pens at dusk. Drive three back in the wood.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "henning",
+           "text": "Between the farms and the road, we've got another nuisance: the Eichwald pack's lost its fear of lanterns."
+          },
+          {
+           "speaker": "henning",
+           "text": "Three nights in a row I've heard them sniffing the sheepfold, and an old briar-backed brute they call Dornfell has been spotted under the oaks."
+          },
+          {
+           "speaker": "henning",
+           "text": "Put down three wolves on the Eichwald road. That ought to remind the pack where the farm stops and the wood begins."
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "where": "Eichwald",
+         "goals": [
+          {
+           "kind": "kill",
+           "enemy": "grey_wolf",
+           "count": 3,
+           "maps": [
+            "lw_path"
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "henning",
+           "text": "Three down, and not a ewe touched. Even the sheepdog's stopped hiding under the porch."
+          },
+          {
+           "speaker": "henning",
+           "text": "Take this for the road, Warden. You've earned an easy night."
+          }
+         ],
+         "npc": "henning"
+        },
+        {
+         "type": "reward",
+         "xp": 140,
+         "credits": 24,
+         "items": [
+          "health_potion"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "sq_wood_road",
+       "name": "Clear the Wood Road",
+       "level": 6,
+       "requires": [
+        "q_feud"
+       ],
+       "giver": "tull",
+       "side": true,
+       "summary": "Red Lantern stragglers still hold the Eichwald road and stop farm carts going east. Scout the road and clear three thugs out.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "tull",
+           "text": "The farms are quieter now, Warden, but my flour carts still can't use the Eichwald road."
+          },
+          {
+           "speaker": "tull",
+           "text": "Red Lantern stragglers are still skulking under the oaks, shaking down anyone who comes past - hungry gleaners and farmers alike."
+          },
+          {
+           "speaker": "tull",
+           "text": "Walk the Eichwald road, check it's passable, and clear out three of those thugs. Then we'll see about getting Dornfeld moving again."
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "where": "Eichwald",
+         "goals": [
+          {
+           "kind": "visit",
+           "map": "lw_path",
+           "name": "Scout the Eichwald road"
+          },
+          {
+           "kind": "kill",
+           "enemy": "bandit_thug",
+           "count": 3,
+           "maps": [
+            "lw_path"
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "tull",
+           "text": "Road's open again? Good! First cart rolls at dawn, and I'll even let Hedwig put a barrel of cider on it. For a fee."
+          },
+          {
+           "speaker": "tull",
+           "text": "Hagen sent up a crate of confiscated gear from the road watch. Take whichever piece suits you best."
+          }
+         ],
+         "npc": "tull"
+        },
+        {
+         "type": "reward",
+         "xp": 150,
+         "credits": 26,
+         "choose": [
+          "red_lantern_crossbow",
+          "magus_staff",
+          "kupfer_sling"
+         ]
         }
        ]
       },
@@ -1594,7 +1996,7 @@
         },
         {
          "type": "reward",
-         "xp": 500,
+         "xp": 375,
          "credits": 25
         }
        ]
@@ -1615,7 +2017,7 @@
         "q_gleaners"
        ],
        "giver": "maren",
-       "summary": "The Red Lanterns have a camp in Eichwald. Break it up and find out where Captain Venn is hiding.",
+       "summary": "The Red Lanterns have a camp in Eichwald. Clear out its guards, defeat the quartermaster, and find out where Captain Venn is hiding.",
        "steps": [
         {
          "type": "dialogue",
@@ -1626,26 +2028,31 @@
           },
           {
            "speaker": "maren",
-           "text": "Edda's people say there's a camp deep in Eichwald, past the road. That's where they keep the lanterns and the grain."
+           "text": "Edda's people say there's a camp deep in Eichwald, past the road. That's where they keep the false lanterns and the stolen grain."
           },
           {
            "speaker": "maren",
            "text": "Break it up. And bring me anything with Venn's name on it."
+          },
+          {
+           "speaker": "maren",
+           "text": "Clear three of their guards out of the camp first, then deal with their quartermaster."
           }
          ]
         },
         {
-         "type": "battle",
-         "enemy": "bandit_thug",
-         "level": 5,
-         "intro": "A Red Lantern drops a crate of red glass and shouts for the others.",
-         "scene": "lw_camp",
-         "map": "lw_camp",
-         "at": [
-          520,
-          715
-         ],
-         "where": "among the tents of the camp"
+         "type": "goals",
+         "where": "The Wreckers' Camp",
+         "goals": [
+          {
+           "kind": "kill",
+           "enemy": "bandit_thug",
+           "count": 3,
+           "maps": [
+            "lw_camp"
+           ]
+          }
+         ]
         },
         {
          "type": "battle",
@@ -1685,8 +2092,178 @@
         },
         {
          "type": "reward",
-         "xp": 600,
+         "xp": 450,
          "credits": 30
+        }
+       ]
+      },
+      {
+       "id": "sq_crates",
+       "name": "Red Glass in the Wood",
+       "level": 6,
+       "requires": [
+        "q_gleaners"
+       ],
+       "giver": "pell",
+       "side": true,
+       "summary": "Harbourmaster Ubbo wants the crates of red lantern glass hidden in the Wreckers' Camp and out by the old den smashed before another ship goes on the rocks.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "pell",
+           "text": "Edda's folk tell me the wreckers stash spare red glass in Eichwald, ready to haul down to the Point whenever fog rolls in."
+          },
+          {
+           "speaker": "pell",
+           "text": "Two crates by their tents in the camp, and a third hidden past the clearing near the old bear den. Every pane you smash is a boat that reaches Mühlbach whole."
+          },
+          {
+           "speaker": "pell",
+           "text": "Find all three crates and ruin them, Warden. I'll pay you out of the harbour chest."
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "where": "The Wreckers' Camp and Old Bruin's Den",
+         "goals": [
+          {
+           "kind": "search",
+           "name": "Wrecker crates",
+           "spots": [
+            {
+             "map": "lw_camp",
+             "at": [
+              220,
+              770
+             ],
+             "label": "Lantern crate",
+             "text": "Sheets of red glass packed in straw. You bring your heel down until nothing larger than a fingernail is left."
+            },
+            {
+             "map": "lw_camp",
+             "at": [
+              790,
+              780
+             ],
+             "label": "Lantern crate",
+             "text": "Brass storm-lanterns painted crimson and stamped with a hooded eye. You stove them in."
+            },
+            {
+             "map": "lw_den",
+             "at": [
+              230,
+              770
+             ],
+             "label": "Lantern crate",
+             "text": "A spare crate tucked behind the roots, wrapped in oilcloth and smelling of lamp oil. Shattered."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "pell",
+           "text": "Stamped with a hooded eye? That's no sailor's mark. Whoever's backing Venn has deep pockets and cold blood."
+          },
+          {
+           "speaker": "pell",
+           "text": "Still, that's one foggy night they won't fool a helmsman. Take your pick from the salvage locker, {name}."
+          }
+         ],
+         "npc": "pell"
+        },
+        {
+         "type": "reward",
+         "xp": 140,
+         "credits": 30,
+         "choose": [
+          "ironbark_blade",
+          "magus_staff",
+          "golem_core"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "sq_stew",
+       "name": "A Pot for the Quay",
+       "level": 6,
+       "requires": [
+        "q_gleaners"
+       ],
+       "giver": "dobbs",
+       "side": true,
+       "summary": "Kuno of the Tatzelwurm is feeding the families of Mühlbach's drowned sailors. Scout Old Bruin's Den and bring him three wolf haunches for the stew-pot.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "dobbs",
+           "text": "Sit down a moment, Warden, if your boots aren't still smoking. Half the quay's eating off my fire since the wrecks began."
+          },
+          {
+           "speaker": "dobbs",
+           "text": "Fish stew stretches only so far, and the trappers won't go past the Wreckers' Camp anymore. They say big grey wolves have moved right up to the old bear den."
+          },
+          {
+           "speaker": "dobbs",
+           "text": "Look in on the old den so I know whether the road's safe for hunters, and bring me three good wolf haunches from the wood. I'll pay in coin and good bottles."
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "where": "Eichwald and Old Bruin's Den",
+         "goals": [
+          {
+           "kind": "visit",
+           "map": "lw_den",
+           "name": "Scout Old Bruin's Den"
+          },
+          {
+           "kind": "collect",
+           "name": "Wolf haunches",
+           "count": 3,
+           "from": [
+            "grey_wolf"
+           ],
+           "chance": 0.75,
+           "maps": [
+            "lw_den",
+            "lw_path"
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "dobbs",
+           "text": "Now that's proper meat! Give me an hour with an onion and a bay leaf and the whole quay will forget it's wolf."
+          },
+          {
+           "speaker": "dobbs",
+           "text": "Take two of Sister Walburga's best bottles from behind the bar. You've got harder work ahead than stirring a pot."
+          }
+         ],
+         "npc": "dobbs"
+        },
+        {
+         "type": "reward",
+         "xp": 150,
+         "credits": 32,
+         "items": [
+          "health_potion",
+          "health_potion"
+         ]
         }
        ]
       },
@@ -1746,7 +2323,7 @@
         },
         {
          "type": "reward",
-         "xp": 500,
+         "xp": 375,
          "credits": 40,
          "items": [
           "bear_totem"
@@ -1822,8 +2399,181 @@
         },
         {
          "type": "reward",
-         "xp": 600,
+         "xp": 450,
          "credits": 40
+        }
+       ]
+      },
+      {
+       "id": "sq_choir",
+       "name": "The Grey Hoods",
+       "level": 7,
+       "requires": [
+        "q_camp"
+       ],
+       "giver": "maren",
+       "side": true,
+       "summary": "Reeve Gerlinde Brandt wants the Ashen Choir initiates in the Möwenspitz sea cave driven back and two of their wax seals brought as proof for Eisenfurt.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "maren",
+           "text": "Before you go down into the sea cave, Warden, listen closely. That note from the camp wasn't written by wreckers."
+          },
+          {
+           "speaker": "maren",
+           "text": "\"The Choir.\" If I write to Eisenfurt with a story about grey-hooded singers under the lighthouse, the council will laugh and file it under seagulls."
+          },
+          {
+           "speaker": "maren",
+           "text": "Drive three of those Choir initiates out of the sea cave - and watch for a taller one they call the Ashen Cantor - and bring me two of their ash-wax seals. Proof they can't ignore."
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "where": "The Sea Cave",
+         "goals": [
+          {
+           "kind": "kill",
+           "enemy": "cult_acolyte",
+           "count": 3,
+           "maps": [
+            "gp_cave"
+           ]
+          },
+          {
+           "kind": "collect",
+           "name": "Choir seals",
+           "count": 2,
+           "from": [
+            "cult_acolyte"
+           ],
+           "chance": 0.8,
+           "maps": [
+            "gp_cave"
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "maren",
+           "text": "Grey wax, stamped with a closed eye - just like the ash in Hedwig's orchard. Nobody in Eisenfurt is going to laugh at this."
+          },
+          {
+           "speaker": "maren",
+           "text": "You've earned better than a thank-you, {name}. Take your pick from the town armoury."
+          }
+         ],
+         "npc": "maren"
+        },
+        {
+         "type": "reward",
+         "xp": 180,
+         "credits": 40,
+         "choose": [
+          "golemstone_plate",
+          "magus_staff",
+          "kupfer_sling"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "sq_salvage",
+       "name": "Tokens of the Drowned",
+       "level": 7,
+       "requires": [
+        "q_camp"
+       ],
+       "giver": "edda",
+       "side": true,
+       "summary": "Now that the sea cave below Möwenspitz is open at low tide, Edda Moor asks you to recover three keepsakes from Mühlbach's wrecked boats.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "edda",
+           "text": "Word travels fast on the quay, Warden. They say the tide lets you down into the sea cave below Möwenspitz now."
+          },
+          {
+           "speaker": "edda",
+           "text": "When the Red Lanterns put a boat on the rocks, the current sweeps everything into the cliffs and that cave - rings, brass whistles, carved saints. All that's left of good men."
+          },
+          {
+           "speaker": "edda",
+           "text": "If you find three of our crews' tokens on the Point and inside the cave, bring them back to me. The families have nothing to bury."
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "where": "Möwenspitz and The Sea Cave",
+         "goals": [
+          {
+           "kind": "search",
+           "name": "Sailors' tokens",
+           "spots": [
+            {
+             "map": "gp_cliffs",
+             "at": [
+              310,
+              765
+             ],
+             "label": "Sailor's token",
+             "text": "A brass bosun's whistle caught in a cleft of rock, its lanyard still knotted tight."
+            },
+            {
+             "map": "gp_cave",
+             "at": [
+              240,
+              775
+             ],
+             "label": "Sailor's token",
+             "text": "A tiny carved Saint Wendel washed into the tide-pool, salt-pale and worn smooth."
+            },
+            {
+             "map": "gp_cave",
+             "at": [
+              790,
+              780
+             ],
+             "label": "Sailor's token",
+             "text": "A silver wedding band tied to a strip of sailcloth, resting beside a smashed oar."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "edda",
+           "text": "That Saint Wendel... that was my brother's. He carved it himself the winter the harbour froze."
+          },
+          {
+           "speaker": "edda",
+           "text": "I'll see the others reach their wives tonight. Here - salvage we pulled off an older wreck, before the Red Lanterns came. Take whichever serves you."
+          }
+         ],
+         "npc": "edda"
+        },
+        {
+         "type": "reward",
+         "xp": 150,
+         "credits": 35,
+         "choose": [
+          "ironbark_blade",
+          "bog_orb",
+          "lurkerhide_vest"
+         ]
         }
        ]
       },
@@ -1966,7 +2716,7 @@
         },
         {
          "type": "reward",
-         "xp": 800,
+         "xp": 600,
          "credits": 100,
          "set_flag": "chapter1_complete"
         }

@@ -1418,5 +1418,140 @@
     ],
     "rare": true,
     "base_enemy": "burrowkin_digger"
+  },
+  "dornfell": {
+    "name": "Dornfell",
+    "level": 5,
+    "shape": "beast",
+    "rig": "wolf",
+    "color": "#6b5d4e",
+    "description": "RARE. A huge, briar-matted elder wolf that stalks the Eichwald oaks. Hunters leave its trail alone.",
+    "hp": 360,
+    "iron": 20,
+    "tide": 17,
+    "flame": 3,
+    "salt": 8,
+    "armor": 14,
+    "ward": 10,
+    "weapon": {
+      "damage": 18,
+      "stat": "iron"
+    },
+    "resource": {
+      "name": "Energy",
+      "max": 60,
+      "start": 40,
+      "regen": 10
+    },
+    "skills": [
+      "strike",
+      "savage_bite",
+      "howl"
+    ],
+    "ai": [
+      {
+        "use": "howl",
+        "if": [
+          {
+            "cond": "self_lacks_status",
+            "status": "enraged"
+          },
+          {
+            "cond": "chance",
+            "value": 0.5
+          }
+        ]
+      },
+      {
+        "use": "savage_bite",
+        "if": []
+      }
+    ],
+    "xp": 280,
+    "credits": 45,
+    "loot": [
+      {
+        "item": "dornfell_fang",
+        "chance": 1.0
+      }
+    ],
+    "rare": true,
+    "base_enemy": "grey_wolf"
+  },
+  "aschekantor": {
+    "name": "Ashen Cantor",
+    "level": 7,
+    "shape": "robed",
+    "appearance": {
+      "skin": "#b89070",
+      "hair": "#2a2428",
+      "armor": "cloth",
+      "body": "#3d284d",
+      "trim": "#c9a8e0",
+      "helm": "hood",
+      "main": "staff",
+      "main_color": "#b888ff",
+      "off": "tome",
+      "off_color": "#2a1830"
+    },
+    "color": "#4a3060",
+    "description": "RARE. A hoarse precentor of the Ashen Choir who leads the sea-cave chants. Calls ash-fire and mends its wounds.",
+    "hp": 430,
+    "iron": 8,
+    "tide": 10,
+    "flame": 28,
+    "salt": 14,
+    "armor": 12,
+    "ward": 34,
+    "weapon": {
+      "damage": 11,
+      "stat": "flame"
+    },
+    "resource": {
+      "name": "Mana",
+      "max": 120,
+      "start": 120,
+      "regen": 14
+    },
+    "skills": [
+      "strike",
+      "shadow_bolt",
+      "flame_lash",
+      "dark_mend"
+    ],
+    "ai": [
+      {
+        "use": "dark_mend",
+        "if": [
+          {
+            "cond": "self_hp_below",
+            "value": 0.45
+          }
+        ]
+      },
+      {
+        "use": "flame_lash",
+        "if": [
+          {
+            "cond": "target_lacks_status",
+            "status": "burn"
+          }
+        ]
+      },
+      {
+        "use": "shadow_bolt",
+        "if": []
+      }
+    ],
+    "xp": 380,
+    "credits": 65,
+    "loot": [
+      {
+        "item": "kantor_shroud",
+        "chance": 1.0
+      }
+    ],
+    "rare": true,
+    "base_enemy": "cult_acolyte"
   }
 }
