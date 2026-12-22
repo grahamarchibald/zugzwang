@@ -172,6 +172,9 @@ new-rig spec and templates (`docs/art/CHARACTER_RIG.md`, `tools/make_rig_templat
   `tests/rig_shots.gd`, then give `RigFigure` the `ArtFigure` API that `scripts/ui/battle.gd` and the world use
   (`play_clip`, `react`/death, `casting`, `height`, chest point, `family`) and switch figures over behind a setting.
 
+- **Review after 0.47:** `docs/REVIEW_0.47.md` ranks function, QoL and fun work (quests, menus, combat, stats) in
+  S/A/B/C tiers, apart from the art overhaul.
+
 ### Plan 0.46 → 0.50 (agreed with the owner, December 2026)
 Decisions: characters are **rebuilt as a skinned 2D rig** (not patched, not 3D); the new art comes from **Gemini
 sheets painted on our templates** (the owner generates them, the agent cuts and rigs); the "Chronicle" whole-UI look is
