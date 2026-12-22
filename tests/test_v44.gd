@@ -341,7 +341,7 @@ func test_quest_foe_function_kill_collect_map_rare_finished_and_inactive() -> vo
 
 	# 1. Inactive / available (not yet started) quests: foes do not count yet.
 	check_eq(c.quest_status("q_grain"), "available", "q_grain is available but not started")
-	check_eq(c.quest_status("sq_ore"), "available", "sq_ore is available but not started")
+	check_eq(c.quest_status("sq_ore"), "offered", "sq_ore is offered but not taken (0.48)")
 	check(not c.is_quest_foe("bandit_thug", "tf_lane"), "inactive kill quest does not mark bandit_thug")
 	check(not c.is_quest_foe("burrowkin_digger", "mine_mouth"), "inactive collect quest does not mark burrowkin_digger")
 
@@ -353,6 +353,7 @@ func test_quest_foe_function_kill_collect_map_rare_finished_and_inactive() -> vo
 
 	# 3. Active collect goal (sq_ore step 1: 5 Copper nuggets from burrowkin_digger on mine maps) + rare base_enemy.
 	c.quest_steps["sq_ore"] = 1
+	c.quests_taken["sq_ore"] = true
 	c.quest_progress["sq_ore"] = {"counts": [2], "found": []}
 	check(c.is_quest_foe("burrowkin_digger", "mine_mouth"), "active collect goal marks burrowkin_digger")
 	check_eq(c.quest_foe_goals("burrowkin_digger", "mine_mouth"), ["Copper nuggets 2/5"], "returns goal and count text")

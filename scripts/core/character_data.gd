@@ -47,6 +47,13 @@ var victories: Dictionary = {}
 ## Story progress: quest_id -> index of the next step to play; finished quest ids; story flags.
 var quest_steps: Dictionary = {}
 var quests_done: Array = []
+## 0.48: side quests are offered, not forced on you. Accepted side quests (quest id -> true); abandoning removes the
+## mark but keeps quest_steps and quest_progress, so taking it up again carries on where you left off.
+var quests_taken: Dictionary = {}
+## The quest tracker: quests pinned by hand (in order, up to TRACK_MAX) and quests taken off it by hand.
+var track_pin: Array = []
+var track_off: Dictionary = {}
+const TRACK_MAX := 3
 ## Quest goals ("goals" steps: kill / collect / search / visit): quest id -> {"counts": [per goal], "found": ["g:s"]}.
 var quest_progress: Dictionary = {}
 ## Quest progress from the last fight, for the world to show ("Wolf pelts 2/3"); not saved.
@@ -161,6 +168,38 @@ func allocate_stat(stat: String) -> bool:
 		return false
 	stat_alloc[stat] = int(stat_alloc.get(stat, 0)) + 1
 	return true
+
+
+## Final stats as they would be with `extra` attribute points added ({stat: points}); nothing changes (0.48 preview).
+func stats_with(extra: Dictionary) -> Dictionary:
+	var keep := stat_alloc.duplicate()
+	for st: String in extra:
+		stat_alloc[st] = int(stat_alloc.get(st, 0)) + int(extra[st])
+	var out := final_stats()
+	stat_alloc = keep
+	return out
+
+
+## A sensible way to spend `points` (0.48 "Recommended"): the class's main stat up to its last threshold (45), then
+## the second stat it cares about up to its next threshold, then the main stat again.
+func recommended_points(points: int) -> Dictionary:
+	var pri: Array = class_def().get("stat_priority", ["iron", "salt"])
+	var main := String(pri[0])
+	var second := main
+	for st in pri:
+		if String(st) != main:
+			second = String(st)
+			break
+	var plan := {}
+	for i in points:
+		var now := stats_with(plan)
+		var pick := main
+		if float(now[main]) >= 45.0 and second != main:
+			var nxt := StatThresholds.next_for(second, float(now[second]))
+			if not nxt.is_empty():
+				pick = second
+		plan[pick] = int(plan.get(pick, 0)) + 1
+	return plan
 
 
 func reset_stats() -> void:
@@ -1537,7 +1576,72 @@ func quest_status(quest_id: String) -> String:
 	var any: Array = q.get("requires_any", [])
 	if not any.is_empty() and not any.any(func(r): return quests_done.has(r)):
 		return "locked"
+	if q.get("side", false) and not quests_taken.has(quest_id):
+		return "offered"   # the giver has it for you; it isn't in your log until you accept
 	return "in_progress" if int(quest_steps.get(quest_id, 0)) > 0 else "available"
+
+
+## Takes up a side quest (offered by its giver, or one you abandoned before).
+func accept_quest(quest_id: String) -> void:
+	quests_taken[quest_id] = true
+	track_off.erase(quest_id)
+
+
+## Drops a side quest from your log. Progress is kept; its giver offers it again. Main story quests can't be dropped.
+func abandon_quest(quest_id: String) -> bool:
+	if not can_abandon(quest_id):
+		return false
+	quests_taken.erase(quest_id)
+	track_pin.erase(quest_id)
+	track_off.erase(quest_id)
+	return true
+
+
+func can_abandon(quest_id: String) -> bool:
+	return bool(db().get_quest(quest_id).get("side", false)) and quests_taken.has(quest_id) and not quests_done.has(quest_id)
+
+
+## Pins a quest to the tracker (on) or takes it off (off). Pinning a fourth drops the oldest pin.
+func track_quest(quest_id: String, on: bool) -> void:
+	track_pin.erase(quest_id)
+	if on:
+		track_off.erase(quest_id)
+		track_pin.append(quest_id)
+		while track_pin.size() > TRACK_MAX:
+			track_pin.pop_front()
+	else:
+		track_off[quest_id] = true
+
+
+func is_tracked(quest_id: String) -> bool:
+	return tracked_objectives().any(func(o: Dictionary) -> bool: return o["quest"] == quest_id)
+
+
+## What the tracker shows: pinned quests first, then the rest of your log (main story first) that you haven't taken
+## off, up to TRACK_MAX. Same entries as objectives().
+func tracked_objectives() -> Array:
+	var objs := objectives()
+	var out: Array = []
+	for qid: String in track_pin:
+		for o: Dictionary in objs:
+			if o["quest"] == qid:
+				out.append(o)
+	for o: Dictionary in objs:
+		if out.size() >= TRACK_MAX:
+			break
+		if not track_pin.has(o["quest"]) and not track_off.has(o["quest"]):
+			out.append(o)
+	return out
+
+
+## Side quests whose givers have them for you: [{quest, name, giver, where, level, resume}].
+func offered_quests() -> Array:
+	var out: Array = []
+	for q in db().quests:
+		if quest_status(q["id"]) == "offered":
+			out.append({"quest": q["id"], "name": q["name"], "giver": q.get("giver", ""), "level": int(q.get("level", 1)),
+				"resume": int(quest_steps.get(q["id"], 0)) > 0})
+	return out
 
 
 func current_step(quest_id: String) -> Dictionary:
@@ -1547,6 +1651,8 @@ func current_step(quest_id: String) -> Dictionary:
 
 
 func advance_quest(quest_id: String) -> void:
+	if db().get_quest(quest_id).get("side", false):
+		quests_taken[quest_id] = true   # getting on with a quest means you have it
 	quest_steps[quest_id] = int(quest_steps.get(quest_id, 0)) + 1
 
 
@@ -1903,15 +2009,18 @@ func npc_present(entry: Dictionary) -> bool:
 ## "?-" (a grey ?) and "talk" is false. {} when the NPC has no part in any quest just now.
 func npc_quest(speaker: String) -> Dictionary:
 	var waiting := {}
+	var offer := {}
 	for q in db().quests:
 		var st := quest_status(q["id"])
+		if st == "offered" and offer.is_empty() and String(q.get("giver", "")) == speaker:
+			offer = {"quest": q["id"], "marker": "!", "talk": true, "offer": true}
 		if st == "available" or st == "in_progress":
 			var i := _step_index(q["id"])
 			if step_npc(q, i) == speaker:
 				return {"quest": q["id"], "marker": "!" if st == "available" else "?", "talk": true}
 			if st == "in_progress" and waiting.is_empty() and hand_in_npc(q["id"]) == speaker:
 				waiting = {"quest": q["id"], "marker": "?-", "talk": false}
-	return waiting
+	return offer if not offer.is_empty() else waiting
 
 
 ## Who a quest is handed in to: the last NPC still to talk to in it ("" when it ends on its own).
@@ -2068,11 +2177,12 @@ func to_dict() -> Dictionary:
 	_ensure_saved_build_slots()
 	_sync_direct_talents()
 	return {
-		"version": 15,
+		"version": 16,
 		"name": char_name, "class_id": class_id, "spec_id": spec_id, "spec_path": spec_path, "spec_picks": spec_picks.duplicate(), "level": level, "xp": xp, "credits": credits,
 		"stat_alloc": stat_alloc.duplicate(), "talents": talents.duplicate(),
 		"equipped": equipped.duplicate(), "inventory": inventory.duplicate(), "victories": victories.duplicate(),
 		"quest_steps": quest_steps.duplicate(), "quests_done": quests_done.duplicate(), "flags": flags.duplicate(),
+		"quests_taken": quests_taken.keys(), "track_pin": track_pin.duplicate(), "track_off": track_off.keys(),
 		"appearance": appearance.duplicate(), "german": german.duplicate(), "de_seen": de_seen.duplicate(),
 		"de_status": de_status.duplicate(),
 		"map_id": map_id, "map_pos": [map_pos.x, map_pos.y], "hp_frac": hp_frac, "mana_frac": mana_frac,
@@ -2146,6 +2256,17 @@ static func from_dict(d: Dictionary) -> CharacterData:
 		c.quest_steps[k] = int(d["quest_steps"][k])
 	for q in d.get("quests_done", []):
 		c.quests_done.append(String(q))
+	if d.has("quests_taken"):
+		for q in d["quests_taken"]:
+			c.quests_taken[String(q)] = true
+	else:   # saves from before 0.48: side quests already begun count as taken; the others become offers
+		for q in c.db().quests:
+			if q.get("side", false) and int(c.quest_steps.get(q["id"], 0)) > 0 and not c.quests_done.has(q["id"]):
+				c.quests_taken[q["id"]] = true
+	for q in d.get("track_pin", []):
+		c.track_pin.append(String(q))
+	for q in d.get("track_off", []):
+		c.track_off[String(q)] = true
 	for k in d.get("flags", {}).keys():
 		c.flags[k] = bool(d["flags"][k])
 	var look: Dictionary = d.get("appearance", {})

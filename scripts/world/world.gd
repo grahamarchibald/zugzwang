@@ -97,6 +97,9 @@ func _ready() -> void:
 	else:
 		_check_auto_story.call_deferred()
 		_remind_talents.call_deferred()
+	if SaveSystem.restored_from_backup:
+		SaveSystem.restored_from_backup = false
+		hud.toast.call_deferred("Your last save couldn't be read, so the one before it was loaded.", 6.0)
 
 
 ## The line under a screen's name: its area, or (when the screen is named after its area) the story zone.
@@ -639,6 +642,13 @@ func _interact(a: ScreenActor) -> void:
 			if a.speaker != "":
 				var q := c.npc_quest(a.speaker)
 				if q.get("talk", false):
+					if a.data.get("heals", false) and not c.is_rested():
+						c.restore()   # a healer tends to you first, whatever else they have to say
+						if c.home_map != map_id:
+							c.home_map = map_id
+						Sfx.play("heal")
+						hud.toast("You rest a while. Health and mana are restored.")
+						Game.save()
 					_open_story(String(q["quest"]), a.speaker)
 					return
 			if a.data.has("shop"):
@@ -773,7 +783,7 @@ func _build_ui() -> void:
 
 ## A HUD button: opens its panel (or closes it if it is the one open); ignored while something else is open.
 func _hud_button(which: String) -> void:
-	var open: Control = {"journal": _journal, "character": _sheet, "map": _mapview, "menu": _menu}[which]
+	var open: Control = {"journal": _journal, "character": _journal, "map": _mapview, "menu": _menu}[which]
 	if _busy and open == null:
 		return
 	match which:
@@ -787,7 +797,10 @@ func _hud_button(which: String) -> void:
 			_toggle_menu()
 
 
-func _toggle_journal() -> void:
+func _toggle_journal(p_mode: String = "journal") -> void:
+	if _journal != null and _journal.mode != p_mode:
+		_journal.set_mode(p_mode)
+		return
 	if _journal != null:
 		if _journal.saw_bag:
 			c.new_items.clear()   # looked at: no longer new
@@ -801,8 +814,8 @@ func _toggle_journal() -> void:
 		return
 	_busy = true
 	player.goal = null
-	_journal = Journal.new()
-	_journal.closed.connect(_toggle_journal)
+	_journal = Journal.new(p_mode)
+	_journal.closed.connect(func(): if _journal != null: _toggle_journal(_journal.mode))
 	_ui.add_child(_journal)
 
 
@@ -899,22 +912,8 @@ func _open_dungeon(dungeon_id: String, who: String) -> void:
 
 ## Character & Talents (T).
 func _toggle_sheet() -> void:
-	if _sheet != null:
-		_sheet.queue_free()
-		_sheet = null
-		_busy = false
-		Game.save()
-		player.figure.set_appearance(c.doll_appearance())
-		hud.refresh()
-		return
-	if _busy:
-		return
-	_busy = true
-	player.goal = null
-	_sheet = CharacterSheet.new(c, true)
-	_sheet.closed.connect(_toggle_sheet)
-	_sheet.changed.connect(hud.refresh)
-	_ui.add_child(_sheet)
+	# 0.48: the hero screen is the book's other half (Character, Talents, Equipment, Abilities); see Journal.
+	_toggle_journal("hero")
 
 
 ## The map of all screens (M).

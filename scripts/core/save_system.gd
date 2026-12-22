@@ -17,31 +17,55 @@ static func has_save(path: String = SAVE_PATH) -> bool:
 	return FileAccess.file_exists(path)
 
 
+## True when the last load_character had to fall back on the backup (the main file was missing its end or broken).
+static var restored_from_backup := false
+
+
+## 0.48 safe saves: the new save is written to "<path>.tmp" and only then put in place; the save it replaces is kept
+## as "<path>.bak". A crash mid-write leaves the old save whole, and a broken save falls back on the backup.
 static func save(character: CharacterData, path: String = SAVE_PATH) -> bool:
-	var file := FileAccess.open(path, FileAccess.WRITE)
+	var tmp := path + ".tmp"
+	var file := FileAccess.open(tmp, FileAccess.WRITE)
 	if file == null:
 		push_error("Could not write save file: %s" % error_string(FileAccess.get_open_error()))
 		return false
 	file.store_string(JSON.stringify(character.to_dict(), "  "))
+	file.close()
+	var g_path := ProjectSettings.globalize_path(path)
+	if FileAccess.file_exists(path) and _read(path) is Dictionary:
+		DirAccess.copy_absolute(g_path, g_path + ".bak")   # keep the last good save
+	if DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), g_path) != OK:
+		push_error("Could not put the save in place: %s" % path)
+		return false
 	return true
 
 
-static func load_character(path: String = SAVE_PATH) -> CharacterData:
-	if not has_save(path):
-		return null
+static func _read(path: String) -> Variant:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		return null
-	var data: Variant = JSON.parse_string(file.get_as_text())
+	return JSON.parse_string(file.get_as_text())
+
+
+static func load_character(path: String = SAVE_PATH) -> CharacterData:
+	restored_from_backup = false
+	var data: Variant = _read(path) if has_save(path) else null
+	if not (data is Dictionary) and FileAccess.file_exists(path + ".bak"):
+		data = _read(path + ".bak")
+		if data is Dictionary:
+			restored_from_backup = true
+			push_warning("Save %s could not be read; loaded its backup." % path)
 	if not (data is Dictionary):
-		push_error("Save file is corrupted.")
+		if has_save(path):
+			push_error("Save file is corrupted.")
 		return null
 	return CharacterData.from_dict(data)
 
 
 static func delete_save(path: String = SAVE_PATH) -> void:
-	if has_save(path):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	for p in [path, path + ".bak", path + ".tmp"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 
 
 ## The game was called "Duel RPG" until 0.27, and Godot keeps user:// in a folder named after the game. The first time

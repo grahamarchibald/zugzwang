@@ -13,6 +13,8 @@ func _start(c: CharacterData, qid: String) -> void:
 	for req in GameDB.get_db().get_quest(qid).get("requires", []):
 		if not c.quests_done.has(req):
 			c.quests_done.append(req)
+	if c.quest_status(qid) == "offered":
+		c.accept_quest(qid)   # 0.48: side quests are offered first
 	check_eq(c.quest_status(qid), "available", "%s available" % qid)
 	c.advance_quest(qid)   # the giver's dialogue
 	check_eq(c.current_step(qid).get("type", ""), "goals", "%s on its goals" % qid)
@@ -21,10 +23,10 @@ func _start(c: CharacterData, qid: String) -> void:
 func test_hubs_offer_several_quests() -> void:
 	var c := _hero()
 	c.quests_done.append_array(["q_cellar"])
-	var open := GameDB.get_db().quests.filter(func(q): return c.quest_status(q["id"]) == "available").map(func(q): return q["id"])
+	var open := GameDB.get_db().quests.filter(func(q): return c.quest_status(q["id"]) in ["available", "offered"]).map(func(q): return q["id"])
 	check(open.has("q_wolves") and open.has("sq_sorrel") and open.has("sq_oil"), "the Abbey hub: %s" % str(open))
 	c.quests_done.append_array(["q_wolves", "q_letter"])
-	open = GameDB.get_db().quests.filter(func(q): return c.quest_status(q["id"]) == "available").map(func(q): return q["id"])
+	open = GameDB.get_db().quests.filter(func(q): return c.quest_status(q["id"]) in ["available", "offered"]).map(func(q): return q["id"])
 	for q in ["q_copper", "sq_bounty", "sq_nets", "sq_ore"]:
 		check(open.has(q), "Mühlbach hub offers %s" % q)
 	check(not c.objectives()[0]["side"], "the main story leads the tracker")

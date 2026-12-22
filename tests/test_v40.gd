@@ -295,7 +295,7 @@ func _drive_quest(c: CharacterData, qid: String, choice_idx: int, rng: RandomNum
 
 func _available_ids(c: CharacterData) -> Array:
 	var db := GameDB.get_db()
-	return db.quests.filter(func(q: Dictionary) -> bool: return c.quest_status(String(q["id"])) == "available").map(func(q: Dictionary) -> String: return String(q["id"]))
+	return db.quests.filter(func(q: Dictionary) -> bool: return c.quest_status(String(q["id"])) in ["available", "offered"]).map(func(q: Dictionary) -> String: return String(q["id"]))
 
 
 func test_thornfield_hubs_and_chain() -> void:
@@ -398,6 +398,7 @@ func test_old_saves_mid_quest_and_repair() -> void:
 	broken.quests_done.append_array(["q_cellar", "q_wolves", "q_letter", "q_copper", "q_path", "q_keeper", "q_grain"])
 	var bd := broken.to_dict()
 	bd["version"] = 13
+	bd.erase("quests_taken")   # a save from before 0.48: begun side quests count as taken
 	bd["quest_steps"]["q_grain"] = 99
 	bd["quest_steps"]["q_feud"] = 42
 	bd["quest_steps"]["sq_sacks"] = 1
@@ -531,6 +532,8 @@ func test_level_curve_main_only_and_completionist() -> void:
 		# Accept all currently available quests first (hub pickup).
 		for q: Dictionary in db.quests:
 			var qid: String = String(q["id"])
+			if full_c.quest_status(qid) == "offered":
+				full_c.accept_quest(qid)   # 0.48: side quests are offered first
 			if full_c.quest_status(qid) == "available":
 				if qid == "q_venn" and lvl_before_venn == 0:
 					# Finish all other quests first (e.g. q_bear, sq_choir, sq_salvage) before checking q_venn!

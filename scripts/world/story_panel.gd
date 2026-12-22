@@ -141,6 +141,14 @@ func _play_current_step() -> void:
 	var i := int(c.quest_steps.get(qid, 0))
 	var step := c.current_step(qid)
 	var who := CharacterData.step_npc(quest, i)
+	if c.quest_status(qid) == "offered":
+		if source != String(quest.get("giver", "")):
+			_close()
+		elif i == 0 and step.get("type", "") == "dialogue":
+			_show_lines(c.visible_lines(step.get("lines", [])), _show_offer)
+		else:
+			_show_offer()   # an abandoned quest: the giver offers it again, progress kept
+		return
 	match step.get("type", ""):
 		"battle":
 			if source == "@spot":
@@ -158,6 +166,59 @@ func _play_current_step() -> void:
 			_show_reward()
 		_:
 			_close()
+
+
+## Side quests are offered: take it on, or leave it with the giver for now (it stays on the map with a "!").
+func _show_offer() -> void:
+	_showed_anything = true
+	_lines = []
+	var qid: String = quest["id"]
+	var resume := int(c.quest_steps.get(qid, 0)) > 0
+	_set_portrait(String(quest.get("giver", "narrator")))
+	_box_name.text = "%s  ·  Side quest  ·  Lv %d" % [Deutsch.weave(c, String(quest.get("name", "")), false), int(quest.get("level", 1))]
+	var text := "[i]%s[/i]" % Deutsch.weave(c, String(quest.get("summary", "")), true)
+	if resume:
+		text += "\n[color=#6e5a42]You dropped this one before; what you've done so far still counts.[/color]"
+	var reward := _reward_text()
+	if reward != "":
+		text += "\n[color=#6e5a42]Reward: %s[/color]" % reward
+	_fmt = ""
+	_box_text.text = text
+	_box_text.visible_ratio = 1.0
+	_clear_buttons()
+	_buttons.add_child(UiKit.button("Not now", _close, 140))
+	_buttons.add_child(UiKit.button("Take it up again" if resume else "Accept", _accept_offer, 180))
+
+
+func _accept_offer() -> void:
+	var qid: String = quest["id"]
+	c.accept_quest(qid)
+	Sfx.play("click", -4.0)
+	Game.save()
+	if int(c.quest_steps.get(qid, 0)) == 0:
+		_finish_step()   # the giver's opening lines are done: on to the first goal
+	else:
+		source = "auto"
+		_play_current_step()
+
+
+## The quest's reward step in a few words ("70 XP · 6 coins · a choice of 2 items").
+func _reward_text() -> String:
+	for st: Dictionary in quest.get("steps", []):
+		if st.get("type", "") != "reward":
+			continue
+		var parts: Array = []
+		if int(st.get("xp", 0)) > 0:
+			parts.append("%d XP" % int(st["xp"]))
+		if int(st.get("credits", 0)) > 0:
+			parts.append("%d coins" % int(st["credits"]))
+		var choose: Array = st.get("choose", [])
+		if not choose.is_empty():
+			parts.append("a choice of %d items" % choose.size())
+		for it in st.get("items", []):
+			parts.append(String(GameDB.get_db().get_item(String(it)).get("name", it)))
+		return " · ".join(parts)
+	return ""
 
 
 func _finish_step() -> void:
@@ -337,10 +398,10 @@ func _show_reward(pick: String = "") -> void:
 		var item := db.get_item(item_id)
 		text += "\n[color=#%s]%s[/color]" % [UiKit.rarity_color(item).to_html(false), item.get("name", item_id)]
 	if int(result["levels_gained"]) > 0:
-		text += "\n[color=#3f6f2a][b]Level up! You are now level %d. Open your Journal (J) to spend your points.[/b][/color]" % int(result["new_level"])
+		text += "\n[color=#3f6f2a][b]Level up! You are now level %d. Press T to spend your points.[/b][/color]" % int(result["new_level"])
 	var unlocked: Array = []
 	for q in db.quests:
-		if c.quest_status(q["id"]) == "available" and (q.get("requires", []).has(quest["id"]) or q.get("requires_any", []).has(quest["id"])):
+		if c.quest_status(q["id"]) in ["available", "offered"] and (q.get("requires", []).has(quest["id"]) or q.get("requires_any", []).has(quest["id"])):
 			unlocked.append(q["name"])
 	if not unlocked.is_empty():
 		text += "\n[color=#6e5a42]New quests: %s[/color]" % ", ".join(unlocked)

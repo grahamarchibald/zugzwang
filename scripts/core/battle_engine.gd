@@ -775,9 +775,12 @@ func _effect_damage(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictiona
 			if rng.randf() * 100.0 < deflect:
 				amount *= DEFLECT_MULT
 				info["deflected"] = true
+		info["pre_mit"] = amount
 		amount = _mitigate(amount, kind, tgt, _pierce(src, eff))
+		info["post_mit"] = amount
 		if defending:
 			amount *= 1.0 - DEFEND_REDUCTION
+			info["defending"] = true
 		var dealt := _apply_damage(src, tgt, int(round(amount)), kind, info)
 		ctx["hit"] = true
 		# A coated blade (Wolfsbane) poisons with every physical hit.
@@ -804,6 +807,27 @@ func _effect_damage(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictiona
 		var steal := float(eff.get("lifesteal", 0.0)) + src.mod("lifesteal") + src.status_sum("", "lifesteal")
 		if steal > 0.0 and dealt > 0 and src.is_alive():
 			_heal(src, src, int(round(dealt * steal)), {"source_name": skill.get("name", "")})
+
+
+## How a hit came to its number (0.48, for the battle log's hover): before armour, what armour or ward took off,
+## Defend, and what a shield soaked.
+func _breakdown(info: Dictionary, kind: String, total: int, absorbed: int) -> String:
+	if not info.has("pre_mit"):
+		return ""
+	var pre := float(info["pre_mit"])
+	var post := float(info.get("post_mit", pre))
+	var tags: Array = []
+	for k: String in ["crit", "riposte", "blocked", "deflected", "exposed"]:
+		if info.get(k, false):
+			tags.append({"crit": "critical", "riposte": "Riposte", "blocked": "blocked", "deflected": "deflected", "exposed": "exposed"}[k])
+	var parts: Array = ["%d before %s%s" % [roundi(pre), "armour" if kind == "physical" else "ward", (" (" + ", ".join(tags) + ")") if not tags.is_empty() else ""]]
+	parts.append("%s −%d" % ["armour" if kind == "physical" else "ward", roundi(pre - post)])
+	if info.get("defending", false):
+		parts.append("Defend −%d%%" % roundi(DEFEND_REDUCTION * 100.0))
+	parts.append("= %d" % total)
+	if absorbed > 0:
+		parts.append("%d soaked by a shield" % absorbed)
+	return " · ".join(parts)
 
 
 ## Applies final damage (after mitigation). Handles immunity, shields, vulnerability, resources,
@@ -853,7 +877,7 @@ func _apply_damage(src: Fighter, tgt: Fighter, amount: int, kind: String, info: 
 	_emit({"type": "damage", "source": src.id if src != null else "", "target": tgt.id, "amount": total_dmg,
 		"hp_loss": hp_loss, "absorbed": absorbed, "kind": kind, "crit": info.get("crit", false),
 		"blocked": info.get("blocked", false), "deflected": info.get("deflected", false), "dot": is_dot,
-		"status": info.get("status", ""), "text": text})
+		"status": info.get("status", ""), "text": text, "why": _breakdown(info, kind, total_dmg, absorbed)})
 
 	# Thorns and spiked shields throw part of a direct hit back (never a reflection of a reflection, never at a shot).
 	if not is_dot and not info.get("ranged", false) and src != null and src != tgt and src.is_alive() and total_dmg > 0:

@@ -196,12 +196,16 @@ func refresh() -> void:
 	if objs.is_empty():
 		_obj_l.text = "[i]%s[/i]" % _after_chapter_text()
 	else:
-		# Up to three quests at once (WoW-style tracker); the rest are in the Journal.
+		# Up to three quests (pinned first; WoW-style tracker); the rest of the log is in the Journal.
+		var shown := c.tracked_objectives()
 		var lines: Array = []
-		for o: Dictionary in objs.slice(0, 3):
+		for o: Dictionary in shown:
 			lines.append("[b][color=#e7c56f]◆ %s[/color][/b]  %s" % [Deutsch.weave(c, o["name"], false), Deutsch.weave(c, o["text"], false)])
-		if objs.size() > 3:
-			lines[2] += "   [color=#a89a86](+%d more: J)[/color]" % (objs.size() - 3)
+		var rest := objs.size() - shown.size()
+		if lines.is_empty():
+			lines.append("[color=#a89a86]Nothing tracked: pick quests to follow in the Journal (J).[/color]")
+		elif rest > 0:
+			lines[lines.size() - 1] += "   [color=#a89a86](+%d in your log: J)[/color]" % rest
 		_obj_l.text = "\n".join(lines)
 	refresh_vitals()
 

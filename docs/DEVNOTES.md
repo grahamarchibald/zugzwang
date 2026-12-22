@@ -777,3 +777,41 @@ painted bodies arrive.
   hair and helmets on the `helm` socket, weapons at canon size on the grips, and armour layers (0.48).
 
   ![The rig engine with placeholder bodies](devnotes/47_rig_engine.jpg)
+
+## 0.48 · Your quest log, one hero screen, readable fights
+The S tier and the first A items from `docs/REVIEW_0.47.md`.
+- **Side quests are offered, not forced on you.**
+  - A giver tells you about the job, then you choose **Accept** or **Not now**; the offer shows the reward.
+  - The Journal's Quests tab has filters (All · Main story · Side quests · Offered · Done), **Your log** with
+    **Track / Untrack** for every quest and **Abandon** for side quests (asks twice). Abandoning keeps your progress;
+    the giver offers it again with "Take it up again".
+  - The tracker shows three quests: the ones you pinned first, then your log (main story first) minus the ones you
+    untracked. Main story quests can't be dropped.
+  - Old saves: side quests you had begun stay in your log; the others become offers.
+  - A healer heals you first, then makes their offer.
+- **One hero screen.** `T` opens Character · Talents · Equipment · Abilities; `J` opens Quests · Words · Settings.
+  They are two halves of one book: J and T switch between them, and the open one's key closes it. (In battle, T
+  still shows the read-only summary.)
+- **Readable statuses and foes.** Buffs and debuffs are chips with a mark, name, stacks and turns left; hovering one
+  says what it does and who put it there. Hovering a foe or its nameplate shows level, rank, armour and ward as damage
+  cut, weaknesses, its moves (wind-ups flagged) and whether it changes as it weakens.
+- **A fight report** on the results screen: rounds, damage dealt and taken, your damage by ability, biggest hits,
+  crits, wind-ups broken, potions, and what hurt you most. On a loss, one tip (level gap, an unbroken wind-up, unspent
+  points, unused potions, or Story difficulty).
+- **Faster fights.** Settings → Visuals: *Quick enemy turns* (4×) and *Quick own actions* (3×). Against foes at least
+  two levels below you (no bosses, no duels), **⏩ Make short work of it (G)** lets the hero finish alone, fast, with
+  XP and loot as usual.
+- **The Chronicle** filters to All · Me · Foes · Effects, opens large with ⤢ or `L`, and hovering a hit shows how it
+  came to its number (before armour, armour or ward taken off, Defend, shields).
+- **Attribute points wait for Confirm.** + and − plan points with a live preview (new totals, thresholds reached,
+  combat stats "was …"); **Recommended** plans the class's usual spread (main stat to 45, then the second stat's next
+  threshold). Nothing changes until you confirm.
+- **Safer saves.** A save is written to a temp file and then put in place, and the save before it is kept as `.bak`.
+  If a save can't be read, the backup loads and the game says so.
+
+  ![A side quest offered](devnotes/48_offer.jpg)
+  ![The quest log](devnotes/48_quests.jpg)
+  ![Planned points](devnotes/48_hero.jpg)
+  ![Status chips, inspect and auto-finish](devnotes/48_battle.jpg)
+  ![The big Chronicle](devnotes/48_chronicle.jpg)
+  ![The fight report](devnotes/48_report.jpg)

@@ -1,7 +1,8 @@
 class_name Journal
 extends Control
-## The Journal (J), opened over the overworld: Quests (log with objective hints), Character, Talents, Equipment,
-## Abilities. Emits `closed` when the player closes it.
+## The book opened over the overworld, in two modes (0.48): the journal (J: Quests, Words, Settings) and the hero
+## (T: Character, Talents, Equipment, Abilities). J and T switch between them; pressing the open one's key, or Esc,
+## closes it. Emits `closed` when the player closes it.
 
 signal closed
 
@@ -15,6 +16,16 @@ var _equip_slot: String = ""
 var _equip_bag_id: String = ""
 var equipment_view: Control = null
 var _build_state: Dictionary = {}
+const MODE_TABS := {"journal": ["Quests", "Words", "Settings"], "hero": ["Character", "Talents", "Equipment", "Abilities"]}
+var mode := "journal"
+## Quests tab: which quests the log lists ("all", "main", "side", "offered", "done"), and the quest whose Abandon
+## button is waiting for its second press.
+var quest_filter := "all"
+var _confirm_abandon := ""
+
+
+func _init(p_mode: String = "journal") -> void:
+	mode = p_mode
 
 
 func _ready() -> void:
@@ -35,7 +46,7 @@ func _ready() -> void:
 	margin.add_child(book)
 	var root := UiKit.vbox(10)
 	book.add_child(root)
-	_header = UiKit.hbox(16)
+	_header = UiKit.hbox(10)
 	root.add_child(_header)
 	_tabs = TabContainer.new()
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -47,13 +58,36 @@ func _ready() -> void:
 		_tabs.add_child(scroll)
 	_tabs.tab_changed.connect(func(i: int): if _tabs.get_child(i).name == "Equipment": saw_bag = true)
 	refresh()
+	set_mode(mode)
+
+
+## Shows the journal's tabs or the hero's (see MODE_TABS); `tab` picks one of them.
+func set_mode(p_mode: String, tab: String = "") -> void:
+	mode = p_mode
+	var names: Array = MODE_TABS[mode]
+	for i in _tabs.get_tab_count():
+		_tabs.set_tab_hidden(i, not names.has(String(_tabs.get_child(i).name)))
+	var want := tab if names.has(tab) else String(names[0])
+	_tabs.current_tab = _tabs.get_node(want).get_index()
+	_build_header()
+
+
+func show_tab(tab: String) -> void:
+	for m: String in MODE_TABS:
+		if (MODE_TABS[m] as Array).has(tab):
+			set_mode(m, tab)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	var ke := event as InputEventKey
-	if ke != null and ke.pressed and not ke.echo and ke.keycode in [KEY_J, KEY_ESCAPE]:
+	if ke == null or not ke.pressed or ke.echo:
+		return
+	if ke.keycode == KEY_ESCAPE or (ke.keycode == KEY_J and mode == "journal") or (ke.keycode == KEY_T and mode == "hero"):
 		get_viewport().set_input_as_handled()
 		closed.emit()
+	elif ke.keycode in [KEY_J, KEY_T]:
+		get_viewport().set_input_as_handled()
+		set_mode("journal" if ke.keycode == KEY_J else "hero")
 
 
 func refresh() -> void:
@@ -64,7 +98,7 @@ func refresh() -> void:
 		and equipment_view != null and focus_owner != null \
 		and (focus_owner == equipment_view or equipment_view.is_ancestor_of(focus_owner))
 	_build_header()
-	_fill_tab("Quests", _build_story())
+	_fill_tab("Quests", _build_quests())
 	_fill_tab("Character", _build_character())
 	_fill_tab("Talents", _build_talents())
 	_fill_tab("Equipment", _build_equipment())
@@ -97,7 +131,7 @@ func _build_header() -> void:
 	var title := UiKit.label("%s — Level %d %s" % [c.char_name, c.level, cd["name"]], 24, UiKit.ink_tone(Color(cd["color"])))
 	_header.add_child(title)
 	_xp_bar = UiKit.bar(Color("#6b4f9a"), 20)
-	_xp_bar.custom_minimum_size.x = 300
+	_xp_bar.custom_minimum_size.x = 220
 	_xp_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	if c.level >= CharacterData.MAX_LEVEL:
 		UiKit.set_bar(_xp_bar, 1, 1, "Max level (%d for now)" % CharacterData.MAX_LEVEL)
@@ -107,8 +141,10 @@ func _build_header() -> void:
 	_header.add_child(UiKit.label("Credits: %d" % c.credits, 16, UiKit.ACCENT))
 	_header.add_child(UiKit.label("Potions: %d" % int(c.inventory.get("health_potion", 0)), 16, UiKit.GOOD))
 	_header.add_child(UiKit.spacer())
-	_header.add_child(UiKit.button("Save & Main Menu", _on_save_and_menu))
-	_header.add_child(UiKit.button("Close (J)", func(): closed.emit(), 120))
+	var other := "hero" if mode == "journal" else "journal"
+	_header.add_child(UiKit.button("Hero (T)" if other == "hero" else "Journal (J)", set_mode.bind(other), 116))
+	_header.add_child(UiKit.button("Save & Quit", _on_save_and_menu, 116))
+	_header.add_child(UiKit.button("Close (%s)" % ("J" if mode == "journal" else "T"), func(): closed.emit(), 106))
 
 
 # --------------------------------------------------------------------------- button handlers
@@ -118,12 +154,51 @@ func _on_save_and_menu() -> void:
 	Game.goto_menu()
 
 
+## 0.48: attribute points wait as a plan (with a preview) until you confirm them.
+var pending_stats: Dictionary = {}
+
+
+func _pending_total() -> int:
+	var n := 0
+	for st: String in pending_stats:
+		n += int(pending_stats[st])
+	return n
+
+
 func _on_allocate(stat: String) -> void:
-	c.allocate_stat(stat)
+	if _pending_total() < c.stat_points_unspent():
+		pending_stats[stat] = int(pending_stats.get(stat, 0)) + 1
+	_fill_tab("Character", _build_character())
+
+
+func _on_unallocate(stat: String) -> void:
+	if int(pending_stats.get(stat, 0)) > 0:
+		pending_stats[stat] = int(pending_stats[stat]) - 1
+		if int(pending_stats[stat]) == 0:
+			pending_stats.erase(stat)
+	_fill_tab("Character", _build_character())
+
+
+func _on_recommend() -> void:
+	pending_stats = c.recommended_points(c.stat_points_unspent())
+	_fill_tab("Character", _build_character())
+
+
+func _on_confirm_stats() -> void:
+	for st: String in pending_stats:
+		for i in int(pending_stats[st]):
+			c.allocate_stat(st)
+	pending_stats.clear()
 	refresh()
 
 
+func _on_undo_stats() -> void:
+	pending_stats.clear()
+	_fill_tab("Character", _build_character())
+
+
 func _on_reset_stats() -> void:
+	pending_stats.clear()
 	c.reset_stats()
 	refresh()
 
@@ -166,13 +241,114 @@ func _on_drop(item_id: String) -> void:
 # --------------------------------------------------------------------------- Quests (log)
 
 const STATUS_LABELS := {"available": ["NEW", UiKit.ACCENT], "in_progress": ["IN PROGRESS", UiKit.WARN],
-	"done": ["DONE", UiKit.GOOD], "locked": ["LOCKED", UiKit.MUTED]}
+	"done": ["DONE", UiKit.GOOD], "locked": ["LOCKED", UiKit.MUTED], "offered": ["OFFERED", UiKit.MUTED]}
+const QUEST_FILTERS := [["all", "All"], ["main", "Main story"], ["side", "Side quests"], ["offered", "Offered"], ["done", "Done"]]
+
+
+## The Quests tab (0.48): filters, your log (track, untrack, abandon), quests on offer, then the chapter overview.
+func _build_quests() -> Control:
+	var db := GameDB.get_db()
+	var box := UiKit.vbox(10)
+	var objs := c.objectives()
+	var offers := c.offered_quests()
+	var bar := UiKit.hbox(8)
+	box.add_child(bar)
+	for f: Array in QUEST_FILTERS:
+		var label := String(f[1])
+		if f[0] == "offered" and not offers.is_empty():
+			label += " (%d)" % offers.size()
+		var b := UiKit.button(label, func():
+			quest_filter = String(f[0])
+			_confirm_abandon = ""
+			_fill_tab("Quests", _build_quests()), 0)
+		b.toggle_mode = true
+		b.button_pressed = quest_filter == f[0]
+		bar.add_child(b)
+	bar.add_child(UiKit.spacer())
+	bar.add_child(UiKit.label("◆ on the tracker: %d of %d" % [c.tracked_objectives().size(), CharacterData.TRACK_MAX], 13, UiKit.MUTED))
+	if quest_filter in ["all", "main", "side"]:
+		var shown := objs.filter(func(o: Dictionary) -> bool:
+			return quest_filter == "all" or (quest_filter == "side") == bool(o["side"]))
+		var lp := UiKit.panel(UiKit.PANEL_LIGHT, 12)
+		var lv := UiKit.vbox(6)
+		lp.add_child(lv)
+		lv.add_child(UiKit.label("Your log", 22, UiKit.ACCENT))
+		if shown.is_empty():
+			lv.add_child(UiKit.label("Nothing here right now.", 14, UiKit.MUTED))
+		for o: Dictionary in shown:
+			lv.add_child(_log_row(o))
+		box.add_child(lp)
+	if quest_filter in ["all", "side", "offered"] and not offers.is_empty():
+		var op := UiKit.panel(UiKit.PANEL, 12)
+		var ov := UiKit.vbox(6)
+		op.add_child(ov)
+		ov.add_child(UiKit.label("Offered to you", 20, UiKit.ACCENT))
+		ov.add_child(UiKit.wrap_label("Side quests wait with whoever offers them (a ! over their head). Take them when you like; none of them are needed for the story.", 13, UiKit.MUTED))
+		for o: Dictionary in offers:
+			var q := db.get_quest(String(o["quest"]))
+			var r := UiKit.vbox(1)
+			var giver: String = db.get_speaker(String(o["giver"])).get("name", String(o["giver"]))
+			var loc := c.find_npc(String(o["giver"]))
+			r.add_child(UiKit.label("%s  ·  Lv %d%s" % [Deutsch.weave(c, String(o["name"]), false), int(o["level"]),
+				"  ·  dropped, progress kept" if o["resume"] else ""], 16, UiKit.TEXT))
+			r.add_child(UiKit.label("Ask %s%s" % [giver, (" in " + String(loc["name"])) if not loc.is_empty() else ""], 12, UiKit.WARN))
+			r.add_child(UiKit.wrap_label(Deutsch.weave(c, String(q.get("summary", "")), false), 13, UiKit.TEXT))
+			ov.add_child(r)
+		box.add_child(op)
+	if quest_filter == "done":
+		var dp := UiKit.panel(UiKit.PANEL_LIGHT, 12)
+		var dv := UiKit.vbox(4)
+		dp.add_child(dv)
+		dv.add_child(UiKit.label("Done (%d)" % c.quests_done.size(), 22, UiKit.ACCENT))
+		for q in db.quests:
+			if c.quests_done.has(q["id"]):
+				dv.add_child(UiKit.label("✓ %s%s" % [Deutsch.weave(c, String(q["name"]), false), "  (side)" if q.get("side", false) else ""], 15, UiKit.GOOD))
+		box.add_child(dp)
+	if quest_filter == "all":
+		box.add_child(_build_story())
+	return box
+
+
+## One quest in your log: name, what to do next, and Track / Untrack / Abandon.
+func _log_row(o: Dictionary) -> Control:
+	var qid := String(o["quest"])
+	var row := UiKit.hbox(10)
+	var tracked := c.is_tracked(qid)
+	var mark := UiKit.label("◆" if tracked else "◇", 18, UiKit.GOLD if tracked else UiKit.MUTED)
+	mark.custom_minimum_size.x = 22
+	row.add_child(mark)
+	var v := UiKit.vbox(1)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(v)
+	var name_l := UiKit.label("%s%s" % [Deutsch.weave(c, String(o["name"]), false), "  · side" if o["side"] else "  · story"], 16)
+	name_l.add_theme_font_override("font", UiKit.font("bold"))
+	v.add_child(name_l)
+	v.add_child(UiKit.wrap_label(Deutsch.weave(c, String(o["text"]), false), 13, UiKit.WARN))
+	var tb := UiKit.button("Untrack" if tracked else "Track", func():
+		c.track_quest(qid, not tracked)
+		refresh(), 96)
+	tb.tooltip_text = "Show it on the tracker (up to %d; a fourth replaces the oldest pin)." % CharacterData.TRACK_MAX if not tracked else "Take it off the tracker. It stays in your log."
+	row.add_child(tb)
+	if c.can_abandon(qid):
+		var sure := _confirm_abandon == qid
+		var ab := UiKit.button("Abandon?" if sure else "Abandon", func():
+			if _confirm_abandon == qid:
+				c.abandon_quest(qid)
+				_confirm_abandon = ""
+			else:
+				_confirm_abandon = qid
+			refresh(), 104)
+		ab.tooltip_text = "Press again to drop it. What you've done so far is kept; its giver will offer it again." if sure else "Drop this side quest (asks first)."
+		if sure:
+			ab.add_theme_color_override("font_color", UiKit.BAD)
+		row.add_child(ab)
+	return row
 
 
 func _build_story() -> Control:
 	var db := GameDB.get_db()
 	var box := UiKit.vbox(8)
-	var objs := c.objectives()
+	var objs: Array = []   # 0.48: "Your log" above replaces the old objectives panel
 	if not objs.is_empty():
 		var op := UiKit.panel(UiKit.PANEL_LIGHT, 12)
 		var ov := UiKit.vbox(4)
@@ -245,22 +421,25 @@ func _quest_row(q: Dictionary) -> Control:
 # --------------------------------------------------------------------------- Character
 
 func _build_character() -> Control:
-	var s := c.final_stats()
+	var now := c.final_stats()
+	var s := c.stats_with(pending_stats) if not pending_stats.is_empty() else now
+	var left_pts := c.stat_points_unspent() - _pending_total()
 	var cd := c.class_def()
 	var cols := UiKit.hbox(20)
 	var left := UiKit.vbox(10)
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cols.add_child(left)
 	left.add_child(UiKit.label("Attributes", 20, UiKit.ACCENT))
-	left.add_child(UiKit.label("Unspent points: %d  (3 per level)" % c.stat_points_unspent(), 15,
-		UiKit.GOOD if c.stat_points_unspent() > 0 else UiKit.MUTED))
+	left.add_child(UiKit.label("Unspent points: %d  (3 per level)%s" % [left_pts, ("  ·  %d planned, not yet spent" % _pending_total()) if not pending_stats.is_empty() else ""], 15,
+		UiKit.GOOD if left_pts > 0 or not pending_stats.is_empty() else UiKit.MUTED))
 	for stat in CharacterData.CORE_STATS:
 		var row := UiKit.hbox(10)
 		var name_l := UiKit.label(stat.capitalize(), 17)
 		name_l.custom_minimum_size.x = 90
 		row.add_child(name_l)
-		var val := UiKit.label("%d" % int(s[stat]), 17, UiKit.ACCENT)
-		val.custom_minimum_size.x = 44
+		var planned := int(pending_stats.get(stat, 0))
+		var val := UiKit.label(("%d→%d" % [int(now[stat]), int(s[stat])]) if planned > 0 else "%d" % int(s[stat]), 17, UiKit.GOOD if planned > 0 else UiKit.ACCENT)
+		val.custom_minimum_size.x = 70
 		row.add_child(val)
 		# Thresholds at 15 / 30 / 45 (StatThresholds): gilt pips, hover for the list; the next one shows below.
 		var pips := UiKit.label(StatThresholds.pips(stat, float(s[stat])), 20,
@@ -269,8 +448,11 @@ func _build_character() -> Control:
 		pips.tooltip_text = StatThresholds.tip(stat, float(s[stat]))
 		pips.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(pips)
-		var plus := UiKit.button("+", _on_allocate.bind(stat), 36)
-		plus.disabled = c.stat_points_unspent() <= 0
+		var minus := UiKit.button("−", _on_unallocate.bind(stat), 30)
+		minus.disabled = planned <= 0
+		row.add_child(minus)
+		var plus := UiKit.button("+", _on_allocate.bind(stat), 30)
+		plus.disabled = left_pts <= 0
 		row.add_child(plus)
 		var alloc := int(c.stat_alloc.get(stat, 0))
 		row.add_child(UiKit.label("(+%d)" % alloc if alloc > 0 else "", 13, UiKit.MUTED))
@@ -282,13 +464,25 @@ func _build_character() -> Control:
 		var th := ""
 		if not got.is_empty():
 			th = "Have: " + ", ".join(got.map(func(t: Dictionary) -> String: return String(t["name"])))
+		var fresh := got.filter(func(t: Dictionary) -> bool: return float(now[stat]) < float(t["at"]))
+		if not fresh.is_empty():
+			th += "   ·   NEW: " + ", ".join(fresh.map(func(t: Dictionary) -> String: return String(t["name"])))
 		if not nxt.is_empty():
-			th += ("   ·   " if th != "" else "") + "Next at %d, %s: %s" % [int(nxt["at"]), nxt["name"], nxt["desc"]]
+			th += ("   ·   " if th != "" else "") + "Next at %d (%d to go), %s: %s" % [int(nxt["at"]), ceili(float(nxt["at"]) - float(s[stat])), nxt["name"], nxt["desc"]]
 		info_box.add_child(UiKit.wrap_label(th, 12, UiKit.WARN))
 		info_box.tooltip_text = StatThresholds.tip(stat, float(s[stat]))
 		row.add_child(info_box)
 		left.add_child(row)
-	left.add_child(UiKit.button("Reset attribute points (free)", _on_reset_stats))
+	var acts := UiKit.hbox(8)
+	left.add_child(acts)
+	if not pending_stats.is_empty():
+		acts.add_child(UiKit.button("✓ Confirm (%d)" % _pending_total(), _on_confirm_stats, 150))
+		acts.add_child(UiKit.button("Undo", _on_undo_stats, 90))
+	elif c.stat_points_unspent() > 0:
+		var rec := UiKit.button("Recommended", _on_recommend, 150)
+		rec.tooltip_text = "Plan your points the usual way for your class (your main stat up to 45, then the next threshold of your second stat). You can still change the plan before confirming."
+		acts.add_child(rec)
+	acts.add_child(UiKit.button("Reset attribute points (free)", _on_reset_stats))
 	left.add_child(UiKit.label("Class", 20, UiKit.ACCENT))
 	left.add_child(UiKit.wrap_label(cd["description"], 14, UiKit.TEXT))
 
@@ -300,13 +494,13 @@ func _build_character() -> Control:
 	var ward_pct := 100.0 - 100.0 * 100.0 / (100.0 + float(s["ward"]))
 	var res: Dictionary = cd["resource"]
 	var lines := [
-		["Max HP", "%d" % int(s["max_hp"])],
+		["Max HP", _was(now, s, "max_hp", "%d" % int(s["max_hp"]))],
 		[res["name"], "%d max, %s" % [int(s["resource_max"]), ("+%d/turn" % int(s["resource_regen"] + c.talent_mods().get("resource_regen", 0.0))) if res["type"] == "mana" else "builds in combat"]],
-		["Weapon", "%d damage, scales with %s" % [int(s["weapon_damage"]), String(s["weapon_stat"]).capitalize()]],
-		["Armor", "%d  (−%d%% physical)" % [int(s["armor"]), int(armor_pct)]],
-		["Ward", "%d  (−%d%% holy/magic)" % [int(s["ward"]), int(ward_pct)]],
-		["Crit bonus", "+%d%%  (base 5%% ± your Flame vs their Salt)" % int(s["crit"] + c.talent_mods().get("crit", 0.0))],
-		["Block bonus", "+%d%%  (base 5%% ± your Tide vs their Iron)" % int(s["block"] + c.talent_mods().get("block", 0.0))],
+		["Weapon", _was(now, s, "weapon_damage", "%d damage, scales with %s" % [int(s["weapon_damage"]), String(s["weapon_stat"]).capitalize()])],
+		["Armor", _was(now, s, "armor", "%d  (−%d%% physical)" % [int(s["armor"]), int(armor_pct)])],
+		["Ward", _was(now, s, "ward", "%d  (−%d%% holy/magic)" % [int(s["ward"]), int(ward_pct)])],
+		["Crit bonus", _was(now, s, "crit", "+%d%%  (base 5%% ± your Flame vs their Salt)" % int(s["crit"] + c.talent_mods().get("crit", 0.0)))],
+		["Block bonus", _was(now, s, "block", "+%d%%  (base 5%% ± your Tide vs their Iron)" % int(s["block"] + c.talent_mods().get("block", 0.0)))],
 	]
 	for line in lines:
 		var row := UiKit.hbox(8)
@@ -315,12 +509,21 @@ func _build_character() -> Control:
 		row.add_child(k)
 		row.add_child(UiKit.label(line[1], 15))
 		right.add_child(row)
+	if not pending_stats.is_empty():
+		right.add_child(UiKit.wrap_label("Green numbers show your planned points. Nothing changes until you confirm.", 13, UiKit.GOOD))
 	right.add_child(UiKit.label("Record", 20, UiKit.ACCENT))
 	var total_wins := 0
 	for k in c.victories.keys():
 		total_wins += int(c.victories[k])
 	right.add_child(UiKit.label("Victories: %d" % total_wins, 15))
 	return cols
+
+
+## A combat-stat line with the old value in front while points are planned ("was 300 · now ...").
+func _was(now: Dictionary, after: Dictionary, key: String, text: String) -> String:
+	if is_equal_approx(float(now.get(key, 0.0)), float(after.get(key, 0.0))):
+		return text
+	return "%s   (was %d)" % [text, int(now.get(key, 0.0))]
 
 
 # --------------------------------------------------------------------------- Talents

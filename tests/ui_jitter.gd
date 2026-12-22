@@ -204,7 +204,7 @@ func _run() -> void:
 		await probe("world hud, " + tag, world._ui)
 
 		world._toggle_sheet()
-		await probe("character sheet, " + tag, world._sheet)
+		await probe("hero screen, " + tag, world._journal)
 		world._toggle_sheet()
 
 		world._toggle_journal()

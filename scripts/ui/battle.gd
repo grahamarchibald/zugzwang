@@ -31,6 +31,13 @@ var enemies: Array = []
 var enemy_id: String
 var _target_mark: Label
 var speed := VisualSettings.battle_speed()
+## 0.48 faster fights: the speed you chose (speed itself is raised for quick turns and auto-finish), and whether the
+## hero is fighting on their own ("Make short work of it", for foes well below your level).
+var _user_speed := speed
+var _paced := speed   # the speed _pace last set; anything else means it was set from outside (tests, tools)
+var _auto := false
+var _auto_btn: Button
+const AUTO_GAP := 2   # every foe at least this many levels below you, and no boss: the fight can finish itself
 
 var _arena: Control
 var _sprites: Dictionary = {}   # fighter id -> ArtFigure
@@ -46,6 +53,16 @@ var _tally_skill := "Strike"
 var _tally_by_skill: Dictionary = {}
 var _tally_dealt := 0
 var _tally_taken := 0
+## 0.48 fight report: who hurt you with what, the biggest hits both ways, crits, healing, interrupts.
+var _tally_foe_skill: Dictionary = {}     # foe id -> name of the move it is using
+var _tally_taken_by: Dictionary = {}      # "Foe: Move" -> [damage, hits]
+var _tally_big_dealt := [0, ""]
+var _tally_big_taken := [0, ""]
+var _tally_crits := 0
+var _tally_healed := 0
+var _tally_windups := 0                   # wind-ups foes began
+var _tally_interrupts := 0                # ... and how many of them you broke
+var _tally_windup_skills: Dictionary = {} # names of moves foes wound up
 var _buttons: Array = []
 var _waiting_input := false
 var _speed_btn: Button
@@ -55,6 +72,7 @@ var _pending_skip: Dictionary = {}
 var _warning: PanelContainer
 var _warning_label: RichTextLabel
 var _hit_stopping := false
+var _inspected: Fighter = null
 var _hover: Fighter = null              # the foe under the mouse
 var _target_ring: TargetRing
 var _target_line: Label
@@ -225,6 +243,11 @@ func _build_ui() -> void:
 	_target_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_target_line.visible = false
 	mid_v.add_child(_target_line)
+	_auto_btn = UiKit.button("⏩ Make short work of it (G)", _start_auto, 300)
+	_auto_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_auto_btn.tooltip_text = "These foes are well below you: let your hero finish the fight on their own, quickly. XP and loot as usual."
+	_auto_btn.visible = false
+	mid_v.add_child(_auto_btn)
 	# Lost-turn banner: held on screen while a Stunned or Frozen fighter loses their turn.
 	_skip_banner = PanelContainer.new()
 	_skip_banner.add_theme_stylebox_override("panel", UiKit._box(Color("#2e200b", 0.94), Color("#ffd85a"), 4, 10, 2))
@@ -300,9 +323,22 @@ func _build_ui() -> void:
 	bar_row.add_child(log_panel)
 	var lv := UiKit.vbox(2)
 	log_panel.add_child(lv)
+	var log_head := UiKit.hbox(4)
+	lv.add_child(log_head)
 	var log_title := UiKit.label("Chronicle", 13, GILT)
 	log_title.add_theme_font_override("font", UiKit.font("title"))
-	lv.add_child(log_title)
+	log_head.add_child(log_title)
+	log_head.add_child(UiKit.spacer())
+	for f: Array in LOG_FILTERS:
+		var fb := _log_button(String(f[1]), _set_log_filter.bind(String(f[0])))
+		fb.toggle_mode = true
+		fb.button_pressed = f[0] == "all"
+		fb.tooltip_text = String(f[2])
+		_log_filter_btns[String(f[0])] = fb
+		log_head.add_child(fb)
+	var big := _log_button("⤢", _toggle_big_log)
+	big.tooltip_text = "Open the whole chronicle (L). Hover a hit to see how it came to its number."
+	log_head.add_child(big)
 	_log = RichTextLabel.new()
 	_log.bbcode_enabled = true
 	_log.scroll_following = true
@@ -416,9 +452,46 @@ func _flee_view(fid: String) -> void:
 
 
 func _cycle_speed() -> void:
-	speed = 2.0 if speed == 1.0 else (4.0 if speed == 2.0 else 1.0)
-	_speed_btn.text = "Speed: %dx" % int(speed)
-	VisualSettings.set_value("battle_speed", speed)
+	_user_speed = 2.0 if _user_speed == 1.0 else (4.0 if _user_speed == 2.0 else 1.0)
+	speed = _user_speed
+	_paced = speed
+	_speed_btn.text = "Speed: %dx" % int(_user_speed)
+	VisualSettings.set_value("battle_speed", _user_speed)
+
+
+## Sets the playback speed for whose turn it is: "foe", "me" or "" (quick turns from Settings; auto-finish is fastest).
+func _pace(who: String) -> void:
+	if not is_equal_approx(speed, _paced):
+		_user_speed = speed
+	var k := 1.0
+	if _auto:
+		k = 8.0
+	elif who == "foe" and VisualSettings.fast_foes():
+		k = 4.0
+	elif who == "me" and VisualSettings.fast_self():
+		k = 3.0
+	speed = _user_speed * k
+	_paced = speed
+
+
+## Whether the fight may finish itself: an ordinary fight (no duel, no boss) where every foe is AUTO_GAP+ levels below.
+func can_auto() -> bool:
+	if not Game.duel.is_empty() or engine == null or engine.over or _auto:
+		return false
+	for f: Fighter in engine.fighters:
+		if f.team != player.team and f.is_alive() and (f.is_boss or f.level > player.level - AUTO_GAP):
+			return false
+	return true
+
+
+func _start_auto() -> void:
+	if not can_auto():
+		return
+	_auto = true
+	_auto_btn.visible = false
+	_log_line("%s makes short work of it." % player.display_name, LOG_COLORS["gold"])
+	if _waiting_input:
+		action_chosen.emit("__auto__")
 
 
 ## A corner nameplate: level badge, name, health and resource bars, statuses, and (for the enemy) its next move.
@@ -526,6 +599,10 @@ func _make_panel(f: Fighter, compact: bool = false) -> Control:
 		intent_text.add_theme_font_size_override("normal_font_size", 14)
 		intent_text.add_theme_font_size_override("bold_font_size", 14)
 		irow.add_child(intent_text)
+	if not f.is_player:
+		p.mouse_entered.connect(func() -> void:
+			if engine != null:
+				_info.text = _inspect_text(f))
 	_panels[f.id] = {"root": p, "hp": hp, "res": res, "charges": charges, "momentum": momentum, "status": status,
 		"intent_icon": intent_icon, "intent_text": intent_text, "tag": tag_l, "base_tag": tag,
 		"skip_badge": skip_badge, "skip_label": skip_label, "quest_mark": quest_mark}
@@ -735,6 +812,7 @@ func _set_hover(f: Fighter) -> void:
 	if f != null:
 		var sp: Node2D = _sprites[f.id]
 		sp.modulate = Color(1.3, 1.22, 1.0, sp.modulate.a)
+		_info.text = _inspect_text(f)
 	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if f != null else Input.CURSOR_ARROW)
 
 
@@ -892,16 +970,8 @@ func _update_panel(f: Fighter) -> void:
 	var parts: Array = []
 	var db := GameDB.get_db()
 	for s in f.statuses:
-		var def := db.get_status(s["id"])
-		var col := DEBUFF_COL if def.get("debuff", false) else BUFF_COL
-		var txt: String = _de(def.get("name", s["id"]))
-		if int(s["stacks"]) > 1:
-			txt += " x%d" % int(s["stacks"])
-		if def.get("kind", "") == "absorb":
-			txt += " (%d)" % int(s["magnitude"])
-		txt += " %dt" % int(s["turns"])
-		parts.append("[color=%s]%s[/color]" % [col, txt])
-	(p["status"] as RichTextLabel).text = "  ".join(parts)
+		parts.append(_status_chip(s))
+	(p["status"] as RichTextLabel).text = " ".join(parts)
 	if p["intent_text"] != null:
 		_update_intent(f, p)
 	var active := engine.awaiting == f
@@ -910,6 +980,59 @@ func _update_panel(f: Fighter) -> void:
 		(p["root"] as Control).modulate = Color(0.6, 0.6, 0.6, 0.8)
 	elif _is_target(f):
 		(p["root"] as Control).modulate = Color(1.08, 1.04, 0.92)   # the target's nameplate is lit
+
+
+## A status as a chip (0.48): a mark for its kind, the name, stacks or shield left, and turns left; hovering it says
+## what it does and who put it there.
+const STATUS_MARKS := {"dot": "✸", "absorb": "◆", "skip": "✖", "silence": "✖", "proc": "✦", "riposte": "↺", "defend": "◆",
+	"immune": "◆"}
+func _status_chip(s: Dictionary) -> String:
+	var def := GameDB.get_db().get_status(String(s["id"]))
+	var debuff := bool(def.get("debuff", false))
+	var col := DEBUFF_COL if debuff else BUFF_COL
+	var mark := String(STATUS_MARKS.get(String(def.get("kind", "")), "▼" if debuff else "▲"))
+	var txt := "%s %s" % [mark, _de(String(def.get("name", s["id"])))]
+	if int(s.get("stacks", 1)) > 1:
+		txt += " ×%d" % int(s["stacks"])
+	if def.get("kind", "") == "absorb":
+		txt += " (%d)" % int(s.get("magnitude", 0))
+	txt += " · %d" % int(s.get("turns", 0))
+	var tip := "%s: %s" % [String(def.get("name", s["id"])), String(def.get("desc", ""))]
+	if def.get("kind", "") == "dot" and float(s.get("magnitude", 0.0)) > 0.0:
+		tip += " (%d a turn)" % int(s["magnitude"])
+	tip += "\n%d turn%s left" % [int(s.get("turns", 0)), "" if int(s.get("turns", 0)) == 1 else "s"]
+	var src := engine.get_fighter(String(s.get("source", ""))) if engine != null else null
+	if src != null:
+		tip += " · from %s" % src.display_name
+	return "[hint=\"%s\"][bgcolor=#00000059][color=%s] %s [/color][/bgcolor][/hint]" % [tip.replace("\"", "'"), col, txt]
+
+
+## What you know about a foe (0.48), shown in the info bar while you hover it or its nameplate: level, rank, armour
+## and ward as damage cut, weaknesses, and the moves it has.
+func _inspect_text(f: Fighter) -> String:
+	var db := GameDB.get_db()
+	var rank := "Boss" if f.is_boss else ("Helper" if f.summoned_by != "" else "Foe")
+	var armor := f.get_stat("armor")
+	var ward := f.get_stat("ward")
+	var parts: Array = ["[b]%s[/b] · Lv %d %s" % [f.display_name, f.level, rank],
+		"Armor %d (−%d%% physical) · Ward %d (−%d%% magic)" % [int(armor), roundi(100.0 - 10000.0 / (100.0 + armor)), int(ward), roundi(100.0 - 10000.0 / (100.0 + ward))]]
+	var weak: Array = []
+	for k: String in f.weaknesses:
+		var v := float(f.weaknesses[k])
+		weak.append(("[color=#8fd17f]weak to %s +%d%%[/color]" if v > 0.0 else "[color=#e0a060]resists %s %d%%[/color]") % [k, roundi(absf(v) * 100.0)])
+	if not weak.is_empty():
+		parts.append(", ".join(weak))
+	var moves: Array = []
+	for sid in f.skills:
+		var sk := db.get_skill(String(sid))
+		if sk.is_empty() or String(sid) in ["strike", "defend"]:
+			continue
+		moves.append(_de(String(sk.get("name", sid))) + (" (wind-up)" if sk.has("wind_up") else ""))
+	if not moves.is_empty():
+		parts.append("Moves: " + ", ".join(moves))
+	if not f.phases.is_empty():
+		parts.append("[color=#e0a060]changes as it weakens[/color]")
+	return "[color=#f2c96a]Inspect:[/color]  " + "  ·  ".join(parts)
 
 
 ## The enemy's announced next move (or the wind-up it is about to release) under its nameplate.
@@ -1097,7 +1220,98 @@ func _log_line(text: String, color: String = "", bold: bool = false) -> void:
 		t = "[b]%s[/b]" % t
 	if color != "":
 		t = "[color=%s]%s[/color]" % [color, t]
-	_log.append_text(t + "\n")
+	var why := String(_log_ev.get("why", "")) if _log_ev.get("type", "") == "damage" else ""
+	if why != "":
+		t = "[hint=\"%s\"]%s[/hint]" % [why, t]
+	var entry := {"t": t, "cat": _log_cat(_log_ev)}
+	_log_entries.append(entry)
+	if _log_filter == "all" or entry["cat"] == _log_filter or entry["cat"] == "misc":
+		_log.append_text(t + "\n")
+		if _log_big != null:
+			(_log_big.get_meta("text") as RichTextLabel).append_text(t + "\n")
+
+
+# --------------------------------------------------------------------------- chronicle (0.48)
+
+const LOG_FILTERS := [["all", "All", "Everything"], ["me", "Me", "What you did"], ["foes", "Foes", "What your foes did"],
+	["effects", "Effects", "Buffs, debuffs and damage over time"]]
+var _log_entries: Array = []
+var _log_filter := "all"
+var _log_filter_btns: Dictionary = {}
+var _log_ev: Dictionary = {}
+var _log_big: PanelContainer = null
+
+
+## Which filter a log line belongs to, from the event being played.
+func _log_cat(ev: Dictionary) -> String:
+	var t := String(ev.get("type", ""))
+	if t in ["status_applied", "status_expired", "cleanse", "immune", "skip"] or ev.get("dot", false):
+		return "effects"
+	var who := String(ev.get("actor", ev.get("source", "")))
+	if who == "":
+		return "misc"
+	return "me" if player != null and who == player.id else "foes"
+
+
+func _log_button(text: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size", 11)
+	b.custom_minimum_size = Vector2(0, 18)
+	b.pressed.connect(cb)
+	return b
+
+
+func _set_log_filter(f: String) -> void:
+	_log_filter = f
+	for k: String in _log_filter_btns:
+		(_log_filter_btns[k] as Button).set_pressed_no_signal(k == f)
+	_refill_log(_log)
+	if _log_big != null:
+		_refill_log(_log_big.get_meta("text"))
+
+
+func _refill_log(rt: RichTextLabel) -> void:
+	rt.clear()
+	for e: Dictionary in _log_entries:
+		if _log_filter == "all" or e["cat"] == _log_filter or e["cat"] == "misc":
+			rt.append_text(String(e["t"]) + "\n")
+
+
+## The whole chronicle, large, over the arena (L or the ⤢ button).
+func _toggle_big_log() -> void:
+	if _log_big != null:
+		_log_big.queue_free()
+		_log_big = null
+		return
+	_log_big = PanelContainer.new()
+	_log_big.add_theme_stylebox_override("panel", UiKit._box(Color("#0e0a07", 0.94), GILT, 3, 12, 2))
+	_log_big.custom_minimum_size = Vector2(760, 440)
+	_log_big.position = Vector2((get_viewport_rect().size.x - 760.0) / 2.0, 70.0)
+	var v := UiKit.vbox(6)
+	_log_big.add_child(v)
+	var h := UiKit.hbox(8)
+	v.add_child(h)
+	var title := UiKit.label("Chronicle · %s" % String(LOG_FILTERS.filter(func(f): return f[0] == _log_filter)[0][1]), 18, GILT)
+	title.add_theme_font_override("font", UiKit.font("title"))
+	h.add_child(title)
+	h.add_child(UiKit.spacer())
+	h.add_child(UiKit.label("Hover a hit for its numbers", 13, Color("#a89a86")))
+	h.add_child(UiKit.button("Close (L)", _toggle_big_log, 110))
+	var rt := RichTextLabel.new()
+	rt.bbcode_enabled = true
+	rt.scroll_following = true
+	rt.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rt.add_theme_color_override("default_color", LIGHT)
+	for k in ["normal_font_size", "bold_font_size", "italics_font_size"]:
+		rt.add_theme_font_size_override(k, 16)
+	if Game.character != null:
+		WordCard.attach(rt, Game.character)
+	v.add_child(rt)
+	_log_big.set_meta("text", rt)
+	_overlay_root.add_child(_log_big)
+	_refill_log(rt)
 
 
 # --------------------------------------------------------------------------- battle loop
@@ -1116,23 +1330,36 @@ func _run_battle() -> void:
 		if engine.awaiting == null:
 			continue
 		if engine.awaiting.is_player:
-			_waiting_input = true
-			_update_all()
-			var sid: String = await action_chosen
-			_waiting_input = false
-			_update_all()
+			var sid := "__auto__"
+			if not _auto:
+				_waiting_input = true
+				_auto_btn.visible = can_auto()
+				_update_all()
+				sid = await action_chosen
+				_waiting_input = false
+				_update_all()
 			if sid == "__flee__":
 				return
-			# An interrupt goes to whoever is winding up, whatever is targeted.
 			var aim := enemy
+			if sid == "__auto__":
+				sid = AutoPilot.choose(engine, player)
+				aim = AutoPilot.aim(engine, player)
+			# An interrupt goes to whoever is winding up, whatever is targeted.
 			var stops: bool = GameDB.get_db().get_skill(sid).get("effects", []).any(func(e): return e.get("type", "") == "interrupt")
 			if stops and _caster() != null:
 				aim = _caster()
+			_pace("me")
 			await _play(engine.act(sid, aim.id))
+			_pace("")
 		else:
 			_update_all()
+			_pace("foe")
 			await _wait(0.35)
 			await _play(engine.ai_act())
+			_pace("")
+	_auto_btn.visible = false
+	_auto = false
+	_pace("")
 	await _wait(0.6)
 	_show_results(engine.winner_team == 0)
 
@@ -1199,7 +1426,11 @@ func _toggle_sheet() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	var mm := event as InputEventMouseMotion
 	if mm != null:
-		_set_hover(_foe_at(_arena.get_local_mouse_position()) if _living_foes() > 1 and not engine.over else null)
+		var under := _foe_at(_arena.get_local_mouse_position()) if not engine.over else null
+		_set_hover(under if _living_foes() > 1 else null)
+		if under != null and _living_foes() <= 1 and under != _inspected:
+			_info.text = _inspect_text(under)   # one foe: no highlight or hand, but hovering still inspects it
+		_inspected = under
 		return
 	var mb := event as InputEventMouseButton
 	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and _living_foes() > 1:
@@ -1214,6 +1445,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if ke.keycode == KEY_T:
 		_toggle_sheet()
+		get_viewport().set_input_as_handled()
+		return
+	if ke.keycode == KEY_L:
+		_toggle_big_log()
+		get_viewport().set_input_as_handled()
+		return
+	if ke.keycode == KEY_G and _auto_btn != null and _auto_btn.visible:
+		_start_auto()
 		get_viewport().set_input_as_handled()
 		return
 	if ke.keycode == KEY_K or (ke.keycode == KEY_ESCAPE and _spellbook != null):
@@ -1275,6 +1514,7 @@ func _play(events: Array) -> void:
 
 func _play_event(ev: Dictionary, events: Array = [], idx: int = 0) -> void:
 	var t: String = ev.get("type", "")
+	_log_ev = ev
 	match t:
 		"round_start":
 			_round_label.text = str(int(ev["round"]))
@@ -1759,6 +1999,15 @@ func _show_results(won: bool) -> void:
 	var title := UiKit.label(Deutsch.ui(Game.character, "Victory" if won else "Defeat"), 44, UiKit.GOOD if won else UiKit.BAD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
+	p.custom_minimum_size.x = 560
+	var rep := RichTextLabel.new()
+	rep.bbcode_enabled = true
+	rep.fit_content = true
+	rep.scroll_active = false
+	rep.add_theme_font_size_override("normal_font_size", 14)
+	rep.add_theme_font_size_override("bold_font_size", 14)
+	rep.add_theme_color_override("default_color", UiKit.TEXT)
+	rep.text = _report_text(won)
 	if won:
 		v.add_child(UiKit.label("+%d XP" % int(result["xp"]), 18))
 		if int(result["levels_gained"]) > 0:
@@ -1775,7 +2024,9 @@ func _show_results(won: bool) -> void:
 		else:
 			v.add_child(UiKit.label("Nothing to loot.", 15, UiKit.MUTED))
 	else:
-		v.add_child(UiKit.wrap_label("You were defeated and limp away with a quarter of your health. No XP was lost. Rest, spend your points, check your gear, and try again.", 15, UiKit.TEXT))
+		v.add_child(UiKit.wrap_label("You were defeated and limp away with a quarter of your health. No XP was lost.", 15, UiKit.TEXT))
+	_rule_line(v)
+	v.add_child(rep)
 	var dg: Dictionary = result.get("dungeon", {})
 	if not dg.is_empty():
 		_rule_line(v)
@@ -1933,16 +2184,101 @@ func _report(won: bool, fled: bool) -> Dictionary:
 func _tally(ev: Dictionary) -> void:
 	match String(ev.get("type", "")):
 		"use_skill":
+			var sname := String(engine.db.get_skill(String(ev.get("skill", ""))).get("name", ev.get("skill", "")))
 			if ev.get("actor", "") == player.id:
-				_tally_skill = String(engine.db.get_skill(String(ev.get("skill", ""))).get("name", ev.get("skill", "")))
+				_tally_skill = sname
+			else:
+				_tally_foe_skill[String(ev.get("actor", ""))] = sname
+		"cast_start":
+			if ev.get("actor", "") != player.id:
+				_tally_windups += 1
+				_tally_windup_skills[String(engine.db.get_skill(String(ev.get("skill", ""))).get("name", ""))] = true
+		"interrupted":
+			if ev.get("target", "") != player.id:
+				_tally_interrupts += 1
+		"heal":
+			if ev.get("target", "") == player.id:
+				_tally_healed += int(ev.get("amount", 0))
 		"damage":
 			var amount := int(ev.get("hp_loss", 0)) + int(ev.get("absorbed", 0))
 			if ev.get("source", "") == player.id and ev.get("target", "") != player.id:
 				var k := "Damage over time" if ev.get("dot", false) else _tally_skill
 				_tally_by_skill[k] = int(_tally_by_skill.get(k, 0)) + amount
 				_tally_dealt += amount
+				if ev.get("crit", false):
+					_tally_crits += 1
+				if amount > int(_tally_big_dealt[0]):
+					_tally_big_dealt = [amount, k]
 			elif ev.get("target", "") == player.id:
-				_tally_taken += int(ev.get("hp_loss", 0))
+				var loss := int(ev.get("hp_loss", 0))
+				_tally_taken += loss
+				var src := engine.get_fighter(String(ev.get("source", "")))
+				var what := ""
+				if ev.get("dot", false):
+					what = String(engine.db.get_status(String(ev.get("status", ""))).get("name", "damage over time"))
+				else:
+					what = String(_tally_foe_skill.get(String(ev.get("source", "")), "Strike"))
+				var key := ("%s: %s" % [src.display_name, what]) if src != null and src != player else what
+				var cur: Array = _tally_taken_by.get(key, [0, 0])
+				_tally_taken_by[key] = [int(cur[0]) + loss, int(cur[1]) + 1]
+				if loss > int(_tally_big_taken[0]):
+					_tally_big_taken = [loss, key]
+
+
+## The fight report on the results screen (0.48): a few lines, and on a loss what hurt most and what might help.
+func _report_text(won: bool) -> String:
+	var lines: Array = []
+	lines.append("[b]Fight report[/b]  ·  %d round%s  ·  dealt [color=#3f6f2a]%d[/color]  ·  taken [color=#9a3324]%d[/color]%s" % [
+		engine.round_num, "" if engine.round_num == 1 else "s", _tally_dealt, _tally_taken,
+		("  ·  healed %d" % _tally_healed) if _tally_healed > 0 else ""])
+	var top: Array = _tally_by_skill.keys()
+	top.sort_custom(func(a, b): return int(_tally_by_skill[a]) > int(_tally_by_skill[b]))
+	if not top.is_empty():
+		var bits: Array = []
+		for k in top.slice(0, 3):
+			bits.append("%s %d%%" % [_de(String(k)), roundi(100.0 * int(_tally_by_skill[k]) / maxf(1.0, _tally_dealt))])
+		lines.append("Your damage: " + ", ".join(bits) + ("  ·  biggest hit %d (%s)" % [int(_tally_big_dealt[0]), _de(String(_tally_big_dealt[1]))] if int(_tally_big_dealt[0]) > 0 else ""))
+	var extra: Array = []
+	if _tally_crits > 0:
+		extra.append("%d crit%s" % [_tally_crits, "" if _tally_crits == 1 else "s"])
+	if _tally_windups > 0:
+		extra.append("wind-ups broken %d of %d" % [_tally_interrupts, _tally_windups])
+	if player.consumable_uses > 0:
+		extra.append("potions %d" % player.consumable_uses)
+	if not extra.is_empty():
+		lines.append(" · ".join(extra))
+	var worst := ""
+	var worst_n := 0
+	for k: String in _tally_taken_by:
+		if int(_tally_taken_by[k][0]) > worst_n:
+			worst_n = int(_tally_taken_by[k][0])
+			worst = k
+	if worst != "":
+		lines.append("Hurt most by %s: %d in %d hit%s%s" % [worst, worst_n, int(_tally_taken_by[worst][1]), "" if int(_tally_taken_by[worst][1]) == 1 else "s",
+			("  ·  biggest %d" % int(_tally_big_taken[0])) if int(_tally_big_taken[0]) > 0 else ""])
+	if not won:
+		var hint := _defeat_hint(worst)
+		if hint != "":
+			lines.append("[color=#8a5a12][b]Tip:[/b][/color] " + hint)
+	return "\n".join(lines)
+
+
+func _defeat_hint(worst: String) -> String:
+	var c := Game.character
+	var foe := enemy
+	if foe != null and foe.level > player.level + 1:
+		return "%s is %d levels above you. Roaming foes and side quests will catch you up." % [foe.display_name, foe.level - player.level]
+	for sk: String in _tally_windup_skills:
+		if worst.ends_with(sk):
+			if _tally_interrupts < _tally_windups:
+				return "%s is a wind-up: when the warning shows, interrupt it (the red-glowing button) or use your defensive." % sk
+	if c != null and c.stat_points_unspent() + c.talent_points_unspent() > 0:
+		return "You have points to spend: press T on the map."
+	if int(player.consumables.get("health_potion", 0)) > 0 and player.consumable_uses < player.consumable_max:
+		return "You still had potions: drink one below about 40% health."
+	if c != null and c.difficulty == "normal":
+		return "Story difficulty (Esc on the map) makes fights gentler, if you'd rather enjoy the tale."
+	return "Rest to full before you go back in, and check your gear for upgrades."
 
 
 ## Sparkles over the fallen enemy while it still has loot.

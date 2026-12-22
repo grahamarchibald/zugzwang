@@ -175,6 +175,15 @@ new-rig spec and templates (`docs/art/CHARACTER_RIG.md`, `tools/make_rig_templat
 - **Review after 0.47:** `docs/REVIEW_0.47.md` ranks function, QoL and fun work (quests, menus, combat, stats) in
   S/A/B/C tiers, apart from the art overhaul.
 
+- **0.48 (done):** S1–S4, A1–A3 and A6 from `docs/REVIEW_0.47.md`. Quest offers, abandon and tracking live in
+  `CharacterData` (`quests_taken`, `track_pin`, `track_off`, `accept_quest`, `abandon_quest`, `tracked_objectives`,
+  `offered_quests`; `quest_status` returns "offered" for side quests not taken) and `StoryPanel._show_offer`. The
+  hero screen is `Journal` in mode "hero" (`set_mode`, `show_tab`). Battle: `_status_chip`, `_inspect_text`,
+  `_report_text`/`_defeat_hint`, `_pace` with `VisualSettings.fast_foes/fast_self`, `can_auto`/`_start_auto`, the
+  chronicle (`LOG_FILTERS`, `_toggle_big_log`; damage events carry `why` from `BattleEngine._breakdown`). Planned
+  points: `CharacterData.stats_with`, `recommended_points`, `Journal.pending_stats`. Saves: `SaveSystem.save` writes
+  `.tmp` then renames, keeps `.bak`; `restored_from_backup`. Tests in `tests/test_v48.gd`, shots `tests/v48_shots.gd`.
+
 ### Plan 0.46 → 0.50 (agreed with the owner, December 2026)
 Decisions: characters are **rebuilt as a skinned 2D rig** (not patched, not 3D); the new art comes from **Gemini
 sheets painted on our templates** (the owner generates them, the agent cuts and rigs); the "Chronicle" whole-UI look is

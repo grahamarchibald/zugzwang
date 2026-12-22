@@ -319,6 +319,8 @@ func test_story_playable_in_world() -> void:
 	var guard := 0
 	while guard < 500:
 		guard += 1
+		for o: Dictionary in c.offered_quests():
+			c.accept_quest(String(o["quest"]))   # 0.48: side quests are offered; take them all
 		var objs := c.objectives()
 		if objs.is_empty():
 			break

@@ -42,6 +42,10 @@ Size: **S** small (under a day), **M** medium (1–2 days), **L** large (several
 | C3 | **New Game+ / challenge runs** | After the chapter: keep level and gear, foes +3 levels, harder modifiers (no potions, ironman). | M |
 | C4 | **Hard mode for the dungeon** | Timed or scored delves with a leaderboard against your own best runs. | M |
 
+## Done
+**0.48:** S1–S4, A1–A3 and A6 (see `docs/DEVNOTES.md`). A3's threshold retune was not needed: with the preview, the
+trade-off shows (by level 10 a main stat at 45 leaves about 12 points, just short of a second stat's 30).
+
 ## Suggested order
 - **0.48** (while the Gemini bodies are painted): S1–S4 and A6.
 - **0.49:** A1–A5.
