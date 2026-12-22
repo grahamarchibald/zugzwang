@@ -53,6 +53,11 @@ var _events: Array = []
 ## While planning an AI fighter's next move, can_use() looks one turn ahead for it
 ## (cooldowns one tick lower, one turn of resource regen added).
 var _lookahead: Fighter = null
+## How summoned foes are toughened (0.45): the battle's difficulty id ("" = raw numbers) and whether it is a dungeon.
+var difficulty_id: String = ""
+var in_dungeon: bool = false
+## At most this many foes on a side, summoned ones included (the battle screen has room for three).
+const MAX_FOES := 3
 
 
 func _init(p_fighters: Array, seed_value: int = 0) -> void:
@@ -880,6 +885,7 @@ func _apply_damage(src: Fighter, tgt: Fighter, amount: int, kind: String, info: 
 		tgt.hp = 0
 		tgt.casting = {}
 		_emit({"type": "defeated", "target": tgt.id, "text": "%s is defeated!" % tgt.display_name})
+		_summons_flee(tgt)
 		_check_end()
 	else:
 		_check_phases(tgt)
@@ -1112,6 +1118,50 @@ func _check_phases(f: Fighter) -> void:
 		if phase.has("ai"):
 			f.ai_rules = (phase["ai"] as Array).duplicate(true)
 		_emit({"type": "phase", "target": f.id, "text": phase.get("message", "%s grows desperate!" % f.display_name)})
+		for call: Dictionary in phase.get("summon", []):
+			summon(f, String(call.get("enemy", "")), int(call.get("level", 0)), float(call.get("power", 1.0)))
+
+
+## A boss calls a helper into the fight (from a phase's "summon" list). The helper is a minion of `enemy_id` at
+## `at_level` (0: two below the boss), toughened like the battle's other foes, its health and damage scaled by `power`,
+## and joins the boss's side from the next round. Returns the new fighter, or null when the side already has MAX_FOES
+## living foes.
+func summon(by: Fighter, enemy_id: String, at_level: int = 0, power: float = 1.0) -> Fighter:
+	var def := db.get_enemy(enemy_id)
+	if def.is_empty() or over:
+		return null
+	var side := fighters.filter(func(x: Variant) -> bool: return x is Fighter and (x as Fighter).team == by.team and (x as Fighter).is_alive())
+	if side.size() >= MAX_FOES:
+		return null
+	var n := 1
+	while get_fighter("s%d" % n) != null:
+		n += 1
+	var f := Fighter.from_enemy(def, by.team, "s%d" % n, at_level if at_level > 0 else maxi(1, by.level - 2))
+	f.make_minion()
+	if power != 1.0:
+		f.max_hp = maxi(1, roundi(f.max_hp * power))
+		f.hp = f.max_hp
+		f.weapon_damage *= power
+		for k in ["iron", "flame"]:
+			f.stats[k] = roundf(float(f.stats.get(k, 0)) * power)
+	if difficulty_id != "":
+		Difficulty.apply(f, difficulty_id, in_dungeon)
+	f.summoned_by = by.id
+	fighters.append(f)
+	_plan_intent(f)
+	_emit({"type": "summon", "target": f.id, "by": by.id,
+		"text": "%s joins the fight at %s's call!" % [f.display_name, by.display_name]})
+	return f
+
+
+## When a summoner falls, the helpers it called lose heart and run.
+func _summons_flee(fallen: Fighter) -> void:
+	for x: Variant in fighters:
+		var f := x as Fighter
+		if f != null and f.summoned_by == fallen.id and f.is_alive():
+			f.hp = 0
+			f.casting = {}
+			_emit({"type": "flee", "target": f.id, "text": "%s flees!" % f.display_name})
 
 
 # --------------------------------------------------------------------------- helpers

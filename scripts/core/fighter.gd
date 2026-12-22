@@ -14,6 +14,9 @@ var spec_id: String = ""
 var shape: String = "humanoid"
 var color: Color = Color.WHITE
 var is_boss: bool = false
+## Called into the fight by a boss phase (0.45): the id of the boss that called it, "" for everyone else. Summoned foes
+## give no rewards and flee when their summoner falls.
+var summoned_by: String = ""
 ## Whether early-game difficulty ramping applies to this enemy (normal foes and early mini-bosses, not real bosses).
 var early_ramp: bool = true
 

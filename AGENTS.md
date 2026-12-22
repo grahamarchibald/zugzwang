@@ -128,10 +128,10 @@ now follow this hub layout. Every enemy a goal needs must roam (or be fought) on
 7. If something is unfinished, say so in DEVNOTES under "Not done yet" so the next agent can pick it up.
 
 ## What's next (plan agreed with the owner)
-The current version is **0.44**: level-gap direct-attack misses (`BattleEngine.MISS_TABLE` / `miss_chance`), full stun
-and freeze combat feel (poses, circling stars, foot ice, nameplate badges, intent override and 0.8s lost-turn banner
-beat), active-quest foe markers in the world and on battle nameplates (`CharacterData.quest_foe_goals` / `is_quest_foe`),
-plain `Learn` rank-0 talent buttons, tooltip grant deduplication and `Glutzeichen` PvP tuning.
+The current version is **0.45**: bosses summon helpers at a health threshold (a phase's `"summon"` list in
+`data/enemies.json`: `{enemy, level, power}`), and the helpers flee when their summoner falls
+(`BattleEngine.summon` / `_summons_flee`, `Fighter.summoned_by`, at most `BattleEngine.MAX_FOES` = 3 foes a side).
+Battles pass their difficulty to summons through `engine.difficulty_id` / `engine.in_dungeon`.
 
 - **0.39 (done):** equipment screen (`scripts/ui/equipment_view.gd`, wired into `scripts/ui/journal.gd`) and bag/equip
   helpers in `scripts/core/character_data.gd`.
@@ -158,5 +158,10 @@ plain `Learn` rank-0 talent buttons, tooltip grant deduplication and `Glutzeiche
   (`scripts/core/character_data.gd`, `scripts/core/fighter.gd`, `scripts/ui/ui_kit.gd`, `scripts/world/screen_actor.gd`,
   `scripts/world/world.gd`), plain `Learn` buttons (`scripts/ui/character_views.gd`), `+ Grants: <name>` comparison dedup
   (`scripts/core/loot.gd`), `Glutzeichen` PvP tuning (`data/skills.json`), and `tests/test_v44.gd` + `tests/v44_shots.gd`.
+- **0.45 (done):** boss summons and fleeing helpers (`scripts/core/battle_engine.gd`, `scripts/core/fighter.gd`),
+  helpers running in and out on the battle screen (`_summon_view` / `_flee_view` in `scripts/ui/battle.gd`), summons
+  on the Tunnel-boss, the Copper King and the Grave Warden with HP compensation, `AutoPilot.aim` for simulated
+  targeting (`scripts/core/auto_pilot.gd`, `scripts/core/playtest.gd`, `tests/sim_balance.gd`), and
+  `tests/test_v45.gd` + `tests/v45_shots.gd`.
 1. **Art:** `docs/art/GEMINI_DORNFELD.md` holds image prompts for a trial of painted scenes. Integration (cutting
    images into layers) is not started.

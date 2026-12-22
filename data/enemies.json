@@ -559,7 +559,7 @@
     "color": "#3d4a5c",
     "boss": true,
     "description": "BOSS. An undying knight bound to guard the Choir's crypt. Wields steel and death magic - and it gets worse when its armor breaks.",
-    "hp": 540,
+    "hp": 420,
     "iron": 30,
     "tide": 12,
     "flame": 25,
@@ -597,6 +597,17 @@
       }
     ],
     "phases": [
+      {
+        "below": 0.75,
+        "message": "The Grave Warden raises its blade and the barrow answers: a cult acolyte steps out of the dark to serve it.",
+        "summon": [
+          {
+            "enemy": "cult_acolyte",
+            "level": 5,
+            "power": 0.5
+          }
+        ]
+      },
       {
         "below": 0.5,
         "message": "The Draugr's armor cracks apart - cold fire pours out! It begins chanting in a dead tongue...",
@@ -760,7 +771,7 @@
     "boss": true,
     "early_ramp": true,
     "description": "MINI-BOSS. The biggest digger in the Kupferberg mine, armored in scavenged pots and pans.",
-    "hp": 155,
+    "hp": 145,
     "iron": 16,
     "tide": 9,
     "flame": 3,
@@ -831,6 +842,19 @@
       {
         "item": "health_potion",
         "chance": 0.6
+      }
+    ],
+    "phases": [
+      {
+        "below": 0.5,
+        "message": "The Tunnel-boss bangs his pick on the rock: \"Diggers! To me!\" A burrowkin scrambles out of a side tunnel.",
+        "summon": [
+          {
+            "enemy": "burrowkin_digger",
+            "level": 2,
+            "power": 0.35
+          }
+        ]
       }
     ]
   },
@@ -1202,7 +1226,7 @@
     "color": "#c87a30",
     "boss": true,
     "description": "BOSS. The kobold chief of the deep Kupferberg, crowned with a pot of beaten copper. Grows frantic if the fight drags on: from round 15 he deals 50% more damage.",
-    "hp": 560,
+    "hp": 490,
     "iron": 20,
     "tide": 10,
     "flame": 4,
@@ -1290,6 +1314,19 @@
       {
         "item": "health_potion",
         "chance": 1.0
+      }
+    ],
+    "phases": [
+      {
+        "below": 0.5,
+        "message": "The Copper King rings the ore-cart bell. Another digger answers from the dark.",
+        "summon": [
+          {
+            "enemy": "burrowkin_digger",
+            "level": 5,
+            "power": 0.6
+          }
+        ]
       }
     ]
   },

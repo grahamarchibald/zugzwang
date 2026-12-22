@@ -119,13 +119,14 @@ func _run(c: CharacterData, enemy_id: String, enemy_level: int, runs: int) -> St
 			if OS.get_environment("SIM_DMG") != "":
 				e.mods["difficulty_damage_pct"] = float(OS.get_environment("SIM_DMG")) - 1.0
 		var eng := BattleEngine.new([p, e], 1000 + r)
+		eng.difficulty_id = OS.get_environment("SIM_DIFFICULTY")
 		eng.start()
 		var guard := 0
 		while not eng.over and guard < 1000:
 			eng.advance()
 			if eng.awaiting != null:
 				if eng.awaiting.is_player:
-					eng.act(AutoPilot.choose(eng, eng.awaiting))
+					eng.act(AutoPilot.choose(eng, eng.awaiting), AutoPilot.aim(eng, eng.awaiting).id)
 				else:
 					eng.ai_act()
 			guard += 1

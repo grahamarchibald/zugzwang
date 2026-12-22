@@ -707,3 +707,23 @@ Six changes from playtesting.
 - **Talent buttons and weapon-skill polish.** Every first-rank talent button now says **Learn** (keeping **Rank N** for
   later ranks), item comparisons show `+ Grants: <skill>` without repeating the full description, and **Glutzeichen**
   (*Staff of the Cinder Magus*) now burns for 1 turn on a 5-turn cooldown so Root-witch stays balanced in the Duel Hall.
+
+## 0.45 · Bosses call for help
+- **Bosses summon helpers mid-fight.** At a health threshold a boss calls a helper into the battle. The helper runs in
+  from the right with its own nameplate, joins the turn order from the next round, and can be targeted (click its
+  nameplate or press Tab).
+  - **The Tunnel-boss** (Kupferberg) shouts for a digger at half health.
+  - **The Copper King** (Deep Kupferberg) rings the ore-cart bell at half health, adding a second digger to his
+    bodyguard.
+  - **The Grave Warden** calls a cult acolyte out of the barrow at three-quarters health, before its own half-health
+    phase.
+- **Kill the boss and the helpers flee.** When a boss falls, the helpers it called run off and the fight is won.
+  Helpers give no loot or XP of their own.
+- **Balance.** Helpers are weaker than ordinary foes, and each boss lost some health to make room for them: the
+  Tunnel-boss 155 → 145, the Copper King 560 → 490 and the Grave Warden 540 → 420. Simulated win rates hold for the
+  Grave Warden (Normal, found gear: Warrior 83%, Paladin 96%, Mage 100%) and rise for the weakest specs in the Deep
+  Kupferberg (Sun Priest 2 → 15 of 20 clears, Donar 3 → 9, Frost 6 → 10). The early Wanderer targets still pass.
+- **Simulations aim like a player.** The simulated hero now hits a foe winding up a cast first, then the weakest foe
+  (`AutoPilot.aim`), in single fights as well as dungeon rooms.
+
+  ![The Copper King calls a digger](devnotes/45_summon.jpg)

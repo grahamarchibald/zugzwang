@@ -143,13 +143,14 @@ static func quick_sim(c: CharacterData, enemy_id: String, enemy_level: int, diff
 		var e := Fighter.from_enemy(db.get_enemy(enemy_id), 1, "e1", enemy_level)
 		Difficulty.apply(e, difficulty)
 		var eng := BattleEngine.new([p, e], seed_base + r)
+		eng.difficulty_id = difficulty
 		eng.start()
 		var guard := 0
 		while not eng.over and guard < 1000:
 			eng.advance()
 			if eng.awaiting != null:
 				if eng.awaiting.is_player:
-					eng.act(AutoPilot.choose(eng, eng.awaiting))
+					eng.act(AutoPilot.choose(eng, eng.awaiting), AutoPilot.aim(eng, eng.awaiting).id)
 				else:
 					eng.ai_act()
 			guard += 1
@@ -194,17 +195,15 @@ static func dungeon_sim(c: CharacterData, dungeon_id: String, difficulty: String
 				Difficulty.apply(e, difficulty, true)
 				foes.append(e)
 			var eng := BattleEngine.new([p] + foes, seed_base + r * 17 + i)
+			eng.difficulty_id = difficulty
+			eng.in_dungeon = true
 			eng.start()
 			var guard := 0
 			while not eng.over and guard < 2000:
 				eng.advance()
 				if eng.awaiting != null:
 					if eng.awaiting.is_player:
-						var living := foes.filter(func(f: Fighter) -> bool: return f.is_alive())
-						living.sort_custom(func(a: Fighter, b: Fighter) -> bool: return a.hp < b.hp)
-						var caster := living.filter(func(f: Fighter) -> bool: return not f.casting.is_empty())
-						var aim: Fighter = caster[0] if not caster.is_empty() else living[0]
-						eng.act(AutoPilot.choose(eng, eng.awaiting), aim.id)
+						eng.act(AutoPilot.choose(eng, eng.awaiting), AutoPilot.aim(eng, eng.awaiting).id)
 					else:
 						eng.ai_act()
 				guard += 1

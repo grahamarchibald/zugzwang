@@ -147,6 +147,17 @@ static func choose(engine: BattleEngine, actor: Fighter) -> String:
 	return best
 
 
+## Who a sensible player hits when there are several foes: a foe winding up a cast first, then the weakest (so a
+## boss's summoned helpers go down quickly). Null when no foe is standing.
+static func aim(engine: BattleEngine, actor: Fighter) -> Fighter:
+	var living := engine.opponents_of(actor).filter(func(f: Fighter) -> bool: return f.is_alive())
+	if living.is_empty():
+		return null
+	living.sort_custom(func(a: Fighter, b: Fighter) -> bool: return a.hp < b.hp)
+	var caster := living.filter(func(f: Fighter) -> bool: return not f.casting.is_empty())
+	return caster[0] if not caster.is_empty() else living[0]
+
+
 static func _defensive(actor: Fighter, usable: Callable) -> String:
 	for sid in DEFENSIVES:
 		if usable.call(sid) and not actor.has_status(sid):

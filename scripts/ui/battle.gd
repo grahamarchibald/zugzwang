@@ -7,6 +7,7 @@ const EVENT_DELAY := {
 	"damage": 0.32, "heal": 0.32, "status_applied": 0.18, "skip": 0.8, "cast_start": 0.8,
 	"interrupted": 0.6, "phase": 1.4, "defeated": 0.8, "immune": 0.35, "dodge": 0.35, "miss": 0.35, "momentum_full": 0.3, "charges": 0.12,
 	"resource": 0.12, "round_start": 0.15, "proc": 0.45, "cleanse": 0.3,
+	"summon": 0.9, "flee": 0.5,
 }
 ## Action-bar hotkeys, in button order (up to 20 actions: 1-= then QWER / ASDF).
 const HOTKEYS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0, KEY_MINUS, KEY_EQUAL,
@@ -54,6 +55,7 @@ var _pending_skip: Dictionary = {}
 var _warning: PanelContainer
 var _warning_label: RichTextLabel
 var _hit_stopping := false
+var _foe_col: VBoxContainer          # the foes' nameplates, top right
 var _fx: Node2D                      # battle effects, over the fighters
 var _self_fx_done: Dictionary = {}   # figure -> true once its skill showed an effect on it this action
 
@@ -86,6 +88,9 @@ func _ready() -> void:
 			Difficulty.apply(f, Game.character.difficulty, not Game.dungeon.is_empty())
 			enemies.append(f)
 	engine = BattleEngine.new([player] + enemies, Game.rng.randi())
+	if Game.duel.is_empty():
+		engine.difficulty_id = Game.character.difficulty
+		engine.in_dungeon = not Game.dungeon.is_empty()
 	Music.for_battle(enemies.any(func(f: Fighter) -> bool: return f.is_boss), _battle_scene())
 	_build_ui()
 	_run_battle.call_deferred()
@@ -239,14 +244,9 @@ func _build_ui() -> void:
 	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	right.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	top.add_child(right)
+	_foe_col = right
 	for f: Fighter in enemies:
-		var ep := _make_panel(f, f != enemies[0])
-		ep.mouse_filter = Control.MOUSE_FILTER_STOP if enemies.size() > 1 else Control.MOUSE_FILTER_IGNORE
-		ep.gui_input.connect(func(e: InputEvent) -> void:
-			var mb := e as InputEventMouseButton
-			if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
-				_set_target(f))
-		right.add_child(ep)
+		_add_foe_panel(f)
 
 	# Middle: the open field where the fighters stand.
 	var field := Control.new()
@@ -340,6 +340,56 @@ func _build_ui() -> void:
 	paper.z_index = 20
 	add_child(paper)
 	_update_all()
+
+
+## A foe's nameplate in the right-hand column; with more than one foe, clicking it picks the target.
+func _add_foe_panel(f: Fighter) -> void:
+	var ep := _make_panel(f, f != enemies[0])
+	ep.gui_input.connect(func(e: InputEvent) -> void:
+		var mb := e as InputEventMouseButton
+		if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and enemies.size() > 1:
+			_set_target(f))
+	_foe_col.add_child(ep)
+	for x: Fighter in enemies:
+		var root: Control = _panels[x.id]["root"]
+		root.mouse_filter = Control.MOUSE_FILTER_STOP if enemies.size() > 1 else Control.MOUSE_FILTER_IGNORE
+
+
+## A boss called a helper (0.45): it runs in from the right edge and gets a nameplate under the others.
+func _summon_view(fid: String) -> void:
+	var f := engine.get_fighter(fid)
+	if f == null or _sprites.has(fid):
+		return
+	enemies.append(f)
+	var sp := ArtFigure.for_fighter(f)
+	_arena.add_child(sp)
+	_arena.move_child(sp, _target_mark.get_index())
+	_sprites[f.id] = sp
+	_add_foe_panel(f)
+	_place_sprites()
+	var to := sp.position
+	sp.position = Vector2(_arena.size.x + 80.0, to.y)
+	sp.modulate.a = 0.0
+	var tw := create_tween().set_parallel()
+	tw.tween_property(sp, "position", to, 0.6 / speed).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tw.tween_property(sp, "modulate:a", 1.0, 0.3 / speed)
+	_float_text(f.id, _de("Summoned!"), Color("#f0a050"), 24)
+	_place_target_mark()
+
+
+## A helper whose summoner fell runs off the right edge.
+func _flee_view(fid: String) -> void:
+	_pending_skip.erase(fid)
+	var sp: Node2D = _sprites.get(fid)
+	if sp == null:
+		return
+	sp.set("casting", false)
+	sp.scale.x = absf(sp.scale.x)   # turn and run
+	var tw := create_tween().set_parallel()
+	tw.tween_property(sp, "position:x", _arena.size.x + 120.0, 0.9 / speed).set_ease(Tween.EASE_IN)
+	tw.tween_property(sp, "modulate:a", 0.0, 0.9 / speed)
+	if _panels.has(fid):
+		(_panels[fid]["root"] as Control).modulate.a = 0.45
 
 
 func _cycle_speed() -> void:
@@ -1271,6 +1321,13 @@ func _play_event(ev: Dictionary, events: Array = [], idx: int = 0) -> void:
 			var sp = _sprites[ev["target"]]
 			sp.casting = false
 			sp.play_death(speed)
+		"summon":
+			_log_line(ev["text"], LOG_COLORS["windup"], true)
+			Sfx.play("phase", -4.0)
+			_summon_view(String(ev["target"]))
+		"flee":
+			_log_line(ev["text"], LOG_COLORS["good"])
+			_flee_view(String(ev["target"]))
 		"phase":
 			_log_line(ev["text"], LOG_COLORS["windup"], true)
 			_screen_flash(Color(1.0, 0.4, 0.2, 0.35))
@@ -1608,7 +1665,7 @@ func _show_results(won: bool) -> void:
 			_glint = Glint.new()
 			_glint.position = _sprites[enemies[0].id].position + Vector2(0, -40)
 			_arena.add_child(_glint)
-			_loot_btn = UiKit.button("✦ Loot %s" % (enemies[0].display_name if enemies.size() == 1 else "the fallen"), _open_loot, 260)
+			_loot_btn = UiKit.button("✦ Loot %s" % (enemies[0].display_name if _lootable_count() == 1 else "the fallen"), _open_loot, 260)
 			v.add_child(_loot_btn)
 			v.add_child(UiKit.label("Whatever you leave is gathered into your bag when you go on.", 12, UiKit.MUTED))
 		else:
@@ -1699,8 +1756,13 @@ func _show_fallen(v: VBoxContainer) -> void:
 
 
 ## Opens the fallen enemy's loot (coins and gear; it all goes to the bag).
+## Foes that leave loot: everyone but helpers a boss called in.
+func _lootable_count() -> int:
+	return enemies.filter(func(f: Fighter) -> bool: return f.summoned_by == "").size()
+
+
 func _open_loot() -> void:
-	var w := LootWindow.open(self, Game.character, enemies[0].display_name if enemies.size() == 1 else "the fallen")
+	var w := LootWindow.open(self, Game.character, enemies[0].display_name if _lootable_count() == 1 else "the fallen")
 	w.changed.connect(_loot_changed)
 
 
