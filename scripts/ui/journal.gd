@@ -24,8 +24,13 @@ var quest_filter := "all"
 var _confirm_abandon := ""
 
 
-func _init(p_mode: String = "journal") -> void:
+## In battle (0.48.1) T opens the hero half view-only: nothing can be spent, equipped or saved.
+var view_only := false
+
+
+func _init(p_mode: String = "journal", p_view_only: bool = false) -> void:
 	mode = p_mode
+	view_only = p_view_only
 
 
 func _ready() -> void:
@@ -85,7 +90,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if ke.keycode == KEY_ESCAPE or (ke.keycode == KEY_J and mode == "journal") or (ke.keycode == KEY_T and mode == "hero"):
 		get_viewport().set_input_as_handled()
 		closed.emit()
-	elif ke.keycode in [KEY_J, KEY_T]:
+	elif ke.keycode in [KEY_J, KEY_T] and not view_only:
 		get_viewport().set_input_as_handled()
 		set_mode("journal" if ke.keycode == KEY_J else "hero")
 
@@ -113,7 +118,28 @@ func refresh() -> void:
 	_tabs.set_tab_title(3, "Equipment (%d new)" % fresh if fresh > 0 else "Equipment")
 	if restore_equip_focus and equipment_view != null:
 		equipment_view.focus_selected_slot()
+	if view_only:
+		for tab in ["Character", "Talents", "Equipment"]:
+			_lock(_tabs.get_node(tab))
+		return
 	Game.save()
+
+
+## View only: every button that would change the hero is greyed out (selecting an item to read it still works).
+const _CHANGES := ["+", "−", "Confirm", "Undo", "Recommended", "Reset", "Equip", "Unequip", "Drop", "Learn", "Save", "Load",
+	"Rename", "Clear", "Choose", "Sell", "Use"]
+
+
+func _lock(n: Node) -> void:
+	var b := n as BaseButton
+	if b != null and b is Button:
+		var t := (b as Button).text.strip_edges()
+		for w: String in _CHANGES:
+			if t == w or t.begins_with(w + " ") or t.begins_with("✓ " + w):
+				b.disabled = true
+				b.tooltip_text = "View only during battle."
+	for ch in n.get_children():
+		_lock(ch)
 
 
 func _fill_tab(tab_name: String, content: Control) -> void:
@@ -141,6 +167,10 @@ func _build_header() -> void:
 	_header.add_child(UiKit.label("Credits: %d" % c.credits, 16, UiKit.ACCENT))
 	_header.add_child(UiKit.label("Potions: %d" % int(c.inventory.get("health_potion", 0)), 16, UiKit.GOOD))
 	_header.add_child(UiKit.spacer())
+	if view_only:
+		_header.add_child(UiKit.label("View only during battle", 15, UiKit.WARN))
+		_header.add_child(UiKit.button("Close (T)", func(): closed.emit(), 106))
+		return
 	var other := "hero" if mode == "journal" else "journal"
 	_header.add_child(UiKit.button("Hero (T)" if other == "hero" else "Journal (J)", set_mode.bind(other), 116))
 	_header.add_child(UiKit.button("Save & Quit", _on_save_and_menu, 116))
@@ -266,6 +296,15 @@ func _build_quests() -> Control:
 		bar.add_child(b)
 	bar.add_child(UiKit.spacer())
 	bar.add_child(UiKit.label("◆ on the tracker: %d of %d" % [c.tracked_objectives().size(), CharacterData.TRACK_MAX], 13, UiKit.MUTED))
+	var hide := CheckBox.new()
+	hide.text = "Hide untracked side quests on the map"
+	hide.add_theme_font_size_override("font_size", 13)
+	hide.button_pressed = c.hide_untracked
+	hide.tooltip_text = "No ! or ? over givers of side quests you aren't tracking, on the screen or the map. Main story quests always show."
+	hide.toggled.connect(func(on: bool) -> void:
+		c.hide_untracked = on
+		refresh())
+	bar.add_child(hide)
 	if quest_filter in ["all", "main", "side"]:
 		var shown := objs.filter(func(o: Dictionary) -> bool:
 			return quest_filter == "all" or (quest_filter == "side") == bool(o["side"]))
@@ -516,6 +555,16 @@ func _build_character() -> Control:
 	for k in c.victories.keys():
 		total_wins += int(c.victories[k])
 	right.add_child(UiKit.label("Victories: %d" % total_wins, 15))
+	right.add_child(UiKit.label("Played: %s  ·  this level so far: %s" % [CharacterData.fmt_time(c.play_seconds),
+		CharacterData.fmt_time(float(c.level_seconds.get(str(c.level), 0.0)))], 15))
+	var per: Array = []
+	for lv in range(1, c.level):
+		if c.level_seconds.has(str(lv)):
+			per.append("L%d %s" % [lv, CharacterData.fmt_time(float(c.level_seconds[str(lv)]))])
+	if not per.is_empty():
+		var pl := UiKit.wrap_label("Time per level: " + "  ·  ".join(per), 13, UiKit.MUTED)
+		pl.tooltip_text = "Counted while you play on the map or in battle; idle time (2 minutes without input) and menus don't count."
+		right.add_child(pl)
 	return cols
 
 
@@ -530,6 +579,8 @@ func _was(now: Dictionary, after: Dictionary, key: String, text: String) -> Stri
 
 func _build_talents() -> Control:
 	var ctx := {"in_dungeon": not Game.dungeon.is_empty(), "in_duel": not Game.duel.is_empty()}
+	if view_only:
+		return CharacterViews.talents(c, Callable(), Callable(), Callable(), Callable(), {}, {"in_battle": true})
 	return CharacterViews.talents(c, _on_learn, _on_reset_talents, _on_pick_spec, refresh, _build_state, ctx)
 
 

@@ -815,3 +815,22 @@ The S tier and the first A items from `docs/REVIEW_0.47.md`.
   ![Status chips, inspect and auto-finish](devnotes/48_battle.jpg)
   ![The big Chronicle](devnotes/48_chronicle.jpg)
   ![The fight report](devnotes/48_report.jpg)
+
+## 0.48.1 · The rest of the S and A items, and a play clock
+- **Hide untracked side quests** (a checkbox on the Quests tab): no ! or ? over givers of side quests you aren't
+  tracking, on the screen or the map (M). Main story markers always show.
+- **The hero screen in battle**: T now opens the same Character · Talents · Equipment · Abilities book as on the map,
+  view only (nothing can be spent, equipped or saved mid-fight).
+- **Status icons**: every chip has a drawn icon (bleed, poison, burn, holy fire, chill, frozen, stun, sundered, judged,
+  silence, wards, Shield Wall, buffs/debuffs, procs). `tools/make_status_icons.py` draws them.
+- **Fight report**: also counts interrupts that landed against ones that hit nothing, and lists the next three things
+  that hurt you after the worst.
+- **Make short work of it** is now one click: the fight resolves at once (under a second) and the Chronicle still has
+  every line. Full XP and coins; no random gear or junk is rolled, so it can't be used to farm.
+- **Hit breakdowns** name the statuses that changed a hit ("statuses: Shield Wall −40%, Judged +15%").
+- **"✓ Saved"** shows in the corner after a save, at most once a minute.
+- **Play clock**: the save counts the time you actually play (map and battle, with the window focused; two minutes
+  without input counts as idle) in all and per level. The Character tab's Record shows "Played", "this level so far"
+  and "Time per level". This is how we'll check the pacing target (about 5–6 hours for Chapter 1 doing everything).
+
+  ![The hero screen in battle](devnotes/48_battle_hero.jpg)

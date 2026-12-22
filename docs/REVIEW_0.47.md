@@ -43,7 +43,7 @@ Size: **S** small (under a day), **M** medium (1–2 days), **L** large (several
 | C4 | **Hard mode for the dungeon** | Timed or scored delves with a leaderboard against your own best runs. | M |
 
 ## Done
-**0.48:** S1–S4, A1–A3 and A6 (see `docs/DEVNOTES.md`). A3's threshold retune was not needed: with the preview, the
+**0.48 / 0.48.1:** S1–S4, A1–A3 and A6 in full (see `docs/DEVNOTES.md`), plus a play clock. A3's threshold retune was not needed: with the preview, the
 trade-off shows (by level 10 a main stat at 45 leaves about 12 points, just short of a second stat's 30).
 
 ## Suggested order

@@ -741,7 +741,7 @@ func _effect_damage(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictiona
 			return
 		var amount := _raw_damage(src, eff, skill, ctx, tgt) * rng.randf_range(0.9, 1.1)
 		var info := {"source_name": skill.get("name", ""), "ranged": ranged,
-			"mark_mult": float(eff.get("mark_mult", 1.0)) + src.mod("mark_mult", skill.get("id", ""))}
+			"mark_mult": float(eff.get("mark_mult", 1.0)) + src.mod("mark_mult", skill.get("id", "")), "mods": _mod_notes(src, "damage_dealt_mod")}
 		# Evasion (the Hunter's blade path): a nimble target may dodge a direct hit outright.
 		var evade := tgt.status_sum("evasion", "pct") * 100.0 + tgt.mod("evade")
 		if not eff.get("unblockable", false) and evade > 0.0 and rng.randf() * 100.0 < minf(evade, CHANCE_CAP):
@@ -811,19 +811,33 @@ func _effect_damage(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictiona
 
 ## How a hit came to its number (0.48, for the battle log's hover): before armour, what armour or ward took off,
 ## Defend, and what a shield soaked.
+## "Rallied +20%" notes for the breakdown: the statuses of `kind` on `f` that change damage, with their size.
+func _mod_notes(f: Fighter, kind: String) -> Array:
+	var out: Array = []
+	for s in f.statuses_of_kind(kind):
+		var sd := db.get_status(s["id"])
+		var pct := float(sd.get("pct", 0.0))
+		if not is_zero_approx(pct):
+			out.append("%s %+d%%" % [String(sd.get("name", s["id"])), roundi(pct * 100.0)])
+	return out
+
+
 func _breakdown(info: Dictionary, kind: String, total: int, absorbed: int) -> String:
 	if not info.has("pre_mit"):
 		return ""
 	var pre := float(info["pre_mit"])
 	var post := float(info.get("post_mit", pre))
 	var tags: Array = []
-	for k: String in ["crit", "riposte", "blocked", "deflected", "exposed"]:
+	for k: String in ["crit", "riposte", "blocked", "deflected"]:
 		if info.get(k, false):
 			tags.append({"crit": "critical", "riposte": "Riposte", "blocked": "blocked", "deflected": "deflected", "exposed": "exposed"}[k])
 	var parts: Array = ["%d before %s%s" % [roundi(pre), "armour" if kind == "physical" else "ward", (" (" + ", ".join(tags) + ")") if not tags.is_empty() else ""]]
 	parts.append("%s −%d" % ["armour" if kind == "physical" else "ward", roundi(pre - post)])
 	if info.get("defending", false):
 		parts.append("Defend −%d%%" % roundi(DEFEND_REDUCTION * 100.0))
+	var mods: Array = info.get("mods", [])
+	if not mods.is_empty():
+		parts.append("statuses: " + ", ".join(mods))
 	parts.append("= %d" % total)
 	if absorbed > 0:
 		parts.append("%d soaked by a shield" % absorbed)
@@ -840,11 +854,16 @@ func _apply_damage(src: Fighter, tgt: Fighter, amount: int, kind: String, info: 
 	var amt := float(amount)
 	if not is_dot:
 		for s in tgt.statuses_of_kind("vulnerable"):
-			amt *= 1.0 + float(db.get_status(s["id"]).get("pct", 0.0)) * float(info.get("mark_mult", 1.0))
+			var vpct := float(db.get_status(s["id"]).get("pct", 0.0)) * float(info.get("mark_mult", 1.0))
+			amt *= 1.0 + vpct
+			info["mods"] = (info.get("mods", []) as Array) + ["%s %+d%%" % [String(db.get_status(s["id"]).get("name", s["id"])), roundi(vpct * 100.0)]]
 			tgt.remove_status(s["id"])
 			info["exposed"] = true
+	var after_mods: Array = info.get("mods", [])
 	for s in tgt.statuses_of_kind("damage_taken_mod"):
 		amt *= 1.0 + float(db.get_status(s["id"]).get("pct", 0.0))
+	after_mods.append_array(_mod_notes(tgt, "damage_taken_mod"))
+	info["mods"] = after_mods
 	var total_dmg := maxi(1, int(round(amt)))
 
 	var absorbed := 0

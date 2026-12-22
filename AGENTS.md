@@ -183,6 +183,10 @@ new-rig spec and templates (`docs/art/CHARACTER_RIG.md`, `tools/make_rig_templat
   chronicle (`LOG_FILTERS`, `_toggle_big_log`; damage events carry `why` from `BattleEngine._breakdown`). Planned
   points: `CharacterData.stats_with`, `recommended_points`, `Journal.pending_stats`. Saves: `SaveSystem.save` writes
   `.tmp` then renames, keeps `.bak`; `restored_from_backup`. Tests in `tests/test_v48.gd`, shots `tests/v48_shots.gd`.
+  0.48.1: `CharacterData.quest_marker` (the hide-untracked setting), `Journal.new("hero", true)` is the view-only hero
+  screen in battle, status icons in `assets/art/ui/status` (`Battle.status_icon`), instant auto-finish
+  (`_play_instant`, `Game.quick_win` → `apply_battle_result(..., quick)`), `Game.saved` signal, and the play clock
+  (`Game._process` → `CharacterData.add_play_time`; `play_seconds`, `level_seconds`).
 
 ### Plan 0.46 → 0.50 (agreed with the owner, December 2026)
 Decisions: characters are **rebuilt as a skinned 2D rig** (not patched, not 3D); the new art comes from **Gemini

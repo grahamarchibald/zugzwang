@@ -73,7 +73,7 @@ func screen_marks(sid: String) -> Dictionary:
 	for n: Dictionary in m.get("npcs", []):
 		if n.get("speaker", "") == "" or not c.npc_present(n):
 			continue
-		var mk := String(c.npc_quest(n["speaker"]).get("marker", ""))
+		var mk := c.quest_marker(String(n["speaker"]))
 		if int(rank.get(mk, 0)) > int(rank[quest]):
 			quest = mk
 	return {"quest": quest, "fight": not c.active_spots(sid).is_empty(), "foes": not (m.get("foes", []) as Array).is_empty()}

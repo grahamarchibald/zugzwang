@@ -53,6 +53,11 @@ var quests_taken: Dictionary = {}
 ## The quest tracker: quests pinned by hand (in order, up to TRACK_MAX) and quests taken off it by hand.
 var track_pin: Array = []
 var track_off: Dictionary = {}
+## 0.48.1: hide the ! and ? over givers of side quests you aren't tracking (on the screen and the map).
+var hide_untracked := false
+## 0.48.1 play clock: seconds actually played (idle time doesn't count), in all and per level ("3" → seconds).
+var play_seconds := 0.0
+var level_seconds: Dictionary = {}
 const TRACK_MAX := 3
 ## Quest goals ("goals" steps: kill / collect / search / visit): quest id -> {"counts": [per goal], "found": ["g:s"]}.
 var quest_progress: Dictionary = {}
@@ -1613,6 +1618,35 @@ func track_quest(quest_id: String, on: bool) -> void:
 		track_off[quest_id] = true
 
 
+## The marker over a speaker, after the "hide untracked side quests" setting.
+func quest_marker(speaker: String) -> String:
+	var q := npc_quest(speaker)
+	var mk := String(q.get("marker", ""))
+	if mk == "" or not hide_untracked:
+		return mk
+	var quest := db().get_quest(String(q.get("quest", "")))
+	if bool(quest.get("side", false)) and not is_tracked(String(q["quest"])):
+		return ""
+	return mk
+
+
+## Adds played time (seconds) to the clock and to the current level.
+func add_play_time(sec: float) -> void:
+	play_seconds += sec
+	var k := str(level)
+	level_seconds[k] = float(level_seconds.get(k, 0.0)) + sec
+
+
+## "2 h 05 m" / "14 m" / "40 s".
+static func fmt_time(sec: float) -> String:
+	var s := int(sec)
+	if s >= 3600:
+		return "%d h %02d m" % [s / 3600, (s % 3600) / 60]
+	if s >= 60:
+		return "%d m" % (s / 60)
+	return "%d s" % s
+
+
 func is_tracked(quest_id: String) -> bool:
 	return tracked_objectives().any(func(o: Dictionary) -> bool: return o["quest"] == quest_id)
 
@@ -2134,7 +2168,8 @@ func objective_text(qid: String) -> String:
 
 
 ## Applies the outcome of a battle. Returns a summary for the results screen.
-func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: RandomNumberGenerator, at_level: int = 0) -> Dictionary:
+## `quick` (0.48.1, "Make short work of it"): full XP and coins, but no random gear or junk is rolled.
+func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: RandomNumberGenerator, at_level: int = 0, quick: bool = false) -> Dictionary:
 	inventory["health_potion"] = int(fighter.consumables.get("health_potion", 0))
 	if int(inventory["health_potion"]) <= 0:
 		inventory.erase("health_potion")
@@ -2160,10 +2195,10 @@ func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: Ran
 			continue
 		if rng.randf() < float(entry.get("chance", 0)):
 			result["loot"].append(gain_item(entry["item"], rng, false))
-	var extra := Loot.battle_drop(self, enemy_level, bool(enemy.get("boss", false)), rng)
+	var extra := "" if quick else Loot.battle_drop(self, enemy_level, bool(enemy.get("boss", false)), rng)
 	if extra != "":
 		result["loot"].append(gain_item(extra, rng, false))
-	for junk: String in Loot.junk_drop(enemy, rng):   # bits to sell: they fill the bag and the purse
+	for junk: String in ([] if quick else Loot.junk_drop(enemy, rng)):   # bits to sell: they fill the bag and the purse
 		result["loot"].append(junk)
 	unclaimed = {"coins": result["credits"], "items": result["loot"].duplicate()}
 	result["levels_gained"] = add_xp(result["xp"])
@@ -2177,7 +2212,8 @@ func to_dict() -> Dictionary:
 	_ensure_saved_build_slots()
 	_sync_direct_talents()
 	return {
-		"version": 16,
+		"version": 17,
+		"hide_untracked": hide_untracked, "play_seconds": play_seconds, "level_seconds": level_seconds.duplicate(),
 		"name": char_name, "class_id": class_id, "spec_id": spec_id, "spec_path": spec_path, "spec_picks": spec_picks.duplicate(), "level": level, "xp": xp, "credits": credits,
 		"stat_alloc": stat_alloc.duplicate(), "talents": talents.duplicate(),
 		"equipped": equipped.duplicate(), "inventory": inventory.duplicate(), "victories": victories.duplicate(),
@@ -2267,6 +2303,10 @@ static func from_dict(d: Dictionary) -> CharacterData:
 		c.track_pin.append(String(q))
 	for q in d.get("track_off", []):
 		c.track_off[String(q)] = true
+	c.hide_untracked = bool(d.get("hide_untracked", false))
+	c.play_seconds = float(d.get("play_seconds", 0.0))
+	for k in (d.get("level_seconds", {}) as Dictionary).keys():
+		c.level_seconds[String(k)] = float(d["level_seconds"][k])
 	for k in d.get("flags", {}).keys():
 		c.flags[k] = bool(d["flags"][k])
 	var look: Dictionary = d.get("appearance", {})

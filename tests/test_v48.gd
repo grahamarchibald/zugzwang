@@ -130,3 +130,73 @@ func test_hits_explain_their_numbers() -> void:
 			if ev.get("type", "") == "damage" and not ev.get("dot", false) and String(ev.get("why", "")) != "":
 				why = String(ev["why"])
 	check(why.contains("before") and why.contains("="), "a hit says how it came to its number: %s" % why)
+
+
+# --------------------------------------------------------------------------- 0.48.1
+
+func test_hide_untracked_side_quests_on_the_map() -> void:
+	var c := _hub_hero()
+	var giver := String(GameDB.get_db().get_quest("sq_oil")["giver"])
+	check_eq(c.quest_marker(giver), "!", "an offer shows a ! by default")
+	c.hide_untracked = true
+	check_eq(c.quest_marker(giver), "", "hidden when the setting is on (not tracked)")
+	c.accept_quest("sq_oil")
+	c.track_quest("sq_oil", true)
+	check(c.quest_marker(giver) != "" or c.npc_quest(giver).get("marker", "") == "", "tracked side quests still show")
+	var main_giver := String(GameDB.get_db().get_quest("q_wolves")["giver"])
+	check(c.quest_marker(main_giver) != "", "main story markers always show")
+	var back := CharacterData.from_dict(c.to_dict())
+	check(back.hide_untracked, "the setting is saved")
+
+
+func test_play_clock_counts_per_level_and_is_saved() -> void:
+	var c := CharacterData.create("Clock", "warrior")
+	c.add_play_time(90.0)
+	c.level = 2
+	c.add_play_time(30.0)
+	c.add_play_time(15.5)
+	check(is_equal_approx(c.play_seconds, 135.5), "total played")
+	check(is_equal_approx(float(c.level_seconds["1"]), 90.0) and is_equal_approx(float(c.level_seconds["2"]), 45.5), "per level")
+	var back := CharacterData.from_dict(c.to_dict())
+	check(is_equal_approx(back.play_seconds, 135.5) and is_equal_approx(float(back.level_seconds["1"]), 90.0), "saved and loaded")
+	check_eq(CharacterData.fmt_time(7500.0), "2 h 05 m", "hours")
+	check_eq(CharacterData.fmt_time(840.0), "14 m", "minutes")
+
+
+func test_quick_win_rolls_no_gear_or_junk() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var c := CharacterData.create("Quick", "warrior")
+	c.level = 8
+	var extra := 0
+	for i in 60:
+		var r := c.apply_battle_result("grey_wolf", true, c.to_fighter(), rng, 3, true)
+		check(int(r["xp"]) > 0 and int(r["credits"]) >= 0, "XP still paid")
+		for id in r["loot"]:
+			var it := GameDB.get_db().get_item(String(id))
+			if it.get("slot", "") == "junk":
+				extra += 1
+		c.unclaimed = {}
+	check_eq(extra, 0, "no junk rolled on a quick win")
+
+
+func test_breakdown_names_status_modifiers() -> void:
+	var c := CharacterData.create("Hero", "warrior")
+	c.level = 5
+	var p := c.to_fighter(0, "p1")
+	var e := Fighter.from_enemy(GameDB.get_db().get_enemy("burrowkin_digger"), 1, "e1", 4)
+	var eng := BattleEngine.new([p, e], 48)
+	eng.start()
+	eng.add_status(e, "shield_wall", 5, 0.0, e, 1, false)
+	var why := ""
+	for i in 16:
+		if eng.over or why != "":
+			break
+		var evs: Array = eng.advance()
+		if eng.awaiting == null:
+			continue
+		evs += eng.act("strike", "e1") if eng.awaiting.is_player else eng.ai_act()
+		for ev: Dictionary in evs:
+			if ev.get("type", "") == "damage" and ev.get("target", "") == "e1" and not ev.get("dot", false):
+				why = String(ev.get("why", ""))
+	check(why.contains("statuses:") and why.contains("%"), "a status that changes damage is named: %s" % why)

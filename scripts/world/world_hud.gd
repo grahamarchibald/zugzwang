@@ -48,6 +48,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	c = Game.character
+	Game.saved.connect(_on_saved)
 
 	var bar := PanelContainer.new()
 	var sb := UiKit._box(Color(IRON, 0.94), GILT, 0, 8, 0)
@@ -247,6 +248,31 @@ func show_banner(title: String, sub: String) -> void:
 	_banner_tw.tween_property(_banner, "modulate:a", 1.0, 0.5)
 	_banner_tw.tween_interval(2.0)
 	_banner_tw.tween_property(_banner, "modulate:a", 0.0, 0.9)
+
+
+## "✓ Saved" in the top-right corner (0.48.1): at most once a minute, since the game saves after most things you do.
+const SAVED_EVERY_MS := 60000
+var _saved_l: Label
+var _saved_ms := -SAVED_EVERY_MS
+
+
+func _on_saved() -> void:
+	var now := Time.get_ticks_msec()
+	if now - _saved_ms < SAVED_EVERY_MS or not is_inside_tree():
+		return
+	_saved_ms = now
+	if _saved_l == null:
+		_saved_l = UiKit.label("✓ Saved", 14, UiKit.GOOD.lightened(0.45))
+		_saved_l.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		_saved_l.position = Vector2(get_viewport_rect().size.x - 96, 10)
+		_saved_l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+		_saved_l.add_theme_constant_override("outline_size", 4)
+		_saved_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_saved_l)
+	_saved_l.modulate.a = 1.0
+	var tw := create_tween()
+	tw.tween_interval(1.4)
+	tw.tween_property(_saved_l, "modulate:a", 0.0, 0.8)
 
 
 func toast(text: String, seconds := 2.8) -> void:

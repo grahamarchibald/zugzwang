@@ -62,6 +62,7 @@ var _tally_crits := 0
 var _tally_healed := 0
 var _tally_windups := 0                   # wind-ups foes began
 var _tally_interrupts := 0                # ... and how many of them you broke
+var _tally_kicks := 0                     # interrupt skills you used (0.48.1): landed = _tally_interrupts
 var _tally_windup_skills: Dictionary = {} # names of moves foes wound up
 var _buttons: Array = []
 var _waiting_input := false
@@ -489,7 +490,8 @@ func _start_auto() -> void:
 		return
 	_auto = true
 	_auto_btn.visible = false
-	_log_line("%s makes short work of it." % player.display_name, LOG_COLORS["gold"])
+	Game.quick_win = true
+	_log_line("%s makes short work of it (full XP and coins; no gear is rolled)." % player.display_name, LOG_COLORS["gold"])
 	if _waiting_input:
 		action_chosen.emit("__auto__")
 
@@ -984,14 +986,29 @@ func _update_panel(f: Fighter) -> void:
 
 ## A status as a chip (0.48): a mark for its kind, the name, stacks or shield left, and turns left; hovering it says
 ## what it does and who put it there.
-const STATUS_MARKS := {"dot": "✸", "absorb": "◆", "skip": "✖", "silence": "✖", "proc": "✦", "riposte": "↺", "defend": "◆",
-	"immune": "◆"}
+## Status icons (0.48.1, tools/make_status_icons.py): by status id first, then by kind; buffs and debuffs fall back to ▲/▼.
+const STATUS_ICON_IDS := {"bleed": "bleed", "poison": "poison", "burn": "burn", "consecrated": "holy_fire", "chill": "chill",
+	"frozen": "frozen", "stun": "stun", "sundered": "sunder", "judged": "judged", "silenced": "silence", "riposte": "riposte",
+	"defending": "defend", "battle_shout": "up", "intimidated": "down", "frenzied": "rage", "enraged": "rage",
+	"arcane_surge": "surge", "shield_wall": "hard", "hardened": "hard", "divine_protection": "hard"}
+const STATUS_ICON_KINDS := {"absorb": "ward", "immune": "immune", "proc": "proc", "skip": "stun", "silence": "silence",
+	"dot": "bleed", "vulnerable": "judged", "damage_taken_mod": "hard", "spell_empower": "surge"}
+const STATUS_DIR := "res://assets/art/ui/status/"
+
+
+static func status_icon(status_id: String, def: Dictionary) -> String:
+	var name := String(STATUS_ICON_IDS.get(status_id, STATUS_ICON_KINDS.get(String(def.get("kind", "")), "")))
+	if name == "":
+		name = "down" if bool(def.get("debuff", false)) else "up"
+	return STATUS_DIR + name + ".png"
+
+
+
 func _status_chip(s: Dictionary) -> String:
 	var def := GameDB.get_db().get_status(String(s["id"]))
 	var debuff := bool(def.get("debuff", false))
 	var col := DEBUFF_COL if debuff else BUFF_COL
-	var mark := String(STATUS_MARKS.get(String(def.get("kind", "")), "▼" if debuff else "▲"))
-	var txt := "%s %s" % [mark, _de(String(def.get("name", s["id"])))]
+	var txt := "[img=16x16]%s[/img] %s" % [status_icon(String(s["id"]), def), _de(String(def.get("name", s["id"])))]
 	if int(s.get("stacks", 1)) > 1:
 		txt += " ×%d" % int(s["stacks"])
 	if def.get("kind", "") == "absorb":
@@ -1417,7 +1434,7 @@ func _toggle_sheet() -> void:
 		return
 	if _overlay != null:
 		return
-	var sheet := CharacterSheet.new(Game.character, false)
+	var sheet := Journal.new("hero", true)   # the same hero screen as on the map, view only
 	sheet.closed.connect(_toggle_spellbook)
 	_spellbook = sheet
 	_overlay_root.add_child(sheet)
@@ -1492,12 +1509,18 @@ func _flee() -> void:
 
 
 func _wait(seconds: float) -> void:
+	if _auto:
+		await get_tree().process_frame   # auto-finish: no pauses
+		return
 	await get_tree().create_timer(seconds / speed).timeout
 	while _spellbook != null:
 		await get_tree().process_frame
 
 
 func _play(events: Array) -> void:
+	if _auto:
+		_play_instant(events)
+		return
 	for ev_item: Dictionary in events:
 		if ev_item.get("type", "") == "skip":
 			_pending_skip[String(ev_item.get("actor", ""))] = {
@@ -1509,6 +1532,30 @@ func _play(events: Array) -> void:
 		await _play_event(events[i], events, i)
 	_pending_skip.clear()
 	_skip_banner.visible = false
+	_update_all()
+
+
+## Auto-finish (0.48.1): the events are counted and written to the Chronicle at once; only a fall is shown.
+func _play_instant(events: Array) -> void:
+	for ev: Dictionary in events:
+		_tally(ev)
+		_log_ev = ev
+		var t := String(ev.get("type", ""))
+		if t == "round_start":
+			_round_label.text = str(int(ev["round"]))
+		if t == "defeated":
+			_play_event(ev, events, 0)
+			continue
+		if t in ["turn_start", "intent", "intent_icon", "skip_badge", "hp_left", "by_skill", "battle_end"] or String(ev.get("text", "")) == "":
+			continue
+		var col := LOG_COLORS["skill"]
+		if t == "round_start":
+			col = LOG_COLORS["round"]
+		elif t == "damage":
+			col = LOG_COLORS["hit_player"] if ev.get("target", "") == player.id else LOG_COLORS["hit_enemy"]
+		elif t == "heal":
+			col = LOG_COLORS["heal"]
+		_log_line(String(ev["text"]), col, t == "use_skill")
 	_update_all()
 
 
@@ -2187,6 +2234,9 @@ func _tally(ev: Dictionary) -> void:
 			var sname := String(engine.db.get_skill(String(ev.get("skill", ""))).get("name", ev.get("skill", "")))
 			if ev.get("actor", "") == player.id:
 				_tally_skill = sname
+				var sk := engine.db.get_skill(String(ev.get("skill", "")))
+				if "interrupt" in sk.get("tags", []) or (sk.get("effects", []) as Array).any(func(e): return e.get("type", "") == "interrupt"):
+					_tally_kicks += 1
 			else:
 				_tally_foe_skill[String(ev.get("actor", ""))] = sname
 		"cast_start":
@@ -2243,6 +2293,8 @@ func _report_text(won: bool) -> String:
 		extra.append("%d crit%s" % [_tally_crits, "" if _tally_crits == 1 else "s"])
 	if _tally_windups > 0:
 		extra.append("wind-ups broken %d of %d" % [_tally_interrupts, _tally_windups])
+	if _tally_kicks > _tally_interrupts:
+		extra.append("interrupts landed %d of %d (%d hit no wind-up)" % [_tally_interrupts, _tally_kicks, _tally_kicks - _tally_interrupts])
 	if player.consumable_uses > 0:
 		extra.append("potions %d" % player.consumable_uses)
 	if not extra.is_empty():
@@ -2256,6 +2308,10 @@ func _report_text(won: bool) -> String:
 	if worst != "":
 		lines.append("Hurt most by %s: %d in %d hit%s%s" % [worst, worst_n, int(_tally_taken_by[worst][1]), "" if int(_tally_taken_by[worst][1]) == 1 else "s",
 			("  ·  biggest %d" % int(_tally_big_taken[0])) if int(_tally_big_taken[0]) > 0 else ""])
+		var rest: Array = _tally_taken_by.keys().filter(func(k): return k != worst)
+		rest.sort_custom(func(a, b): return int(_tally_taken_by[a][0]) > int(_tally_taken_by[b][0]))
+		if not rest.is_empty():
+			lines.append("Then: " + ", ".join(rest.slice(0, 3).map(func(k): return "%s %d" % [k, int(_tally_taken_by[k][0])])))
 	if not won:
 		var hint := _defeat_hint(worst)
 		if hint != "":

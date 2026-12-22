@@ -49,8 +49,40 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
+## The play clock (0.48.1): counts real seconds in the world or a battle while the window has focus and the player
+## has touched the mouse or keyboard in the last IDLE_AFTER seconds.
+const IDLE_AFTER := 120.0
+var _last_input_ms := 0
+var _focused := true
+var _tick_ms := 0
+
+
+func _process(_delta: float) -> void:
+	var now_ms := Time.get_ticks_msec()
+	var step := clampf(float(now_ms - _tick_ms) / 1000.0, 0.0, 1.0)
+	_tick_ms = now_ms
+	if character == null or playtest or not _focused:
+		return
+	if float(now_ms - _last_input_ms) / 1000.0 > IDLE_AFTER:
+		return
+	var scene := get_tree().current_scene
+	if scene == null or not (scene.scene_file_path.ends_with("world.tscn") or scene.scene_file_path.ends_with("battle.tscn")):
+		return
+	character.add_play_time(step)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_focused = false
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_focused = true
+		_last_input_ms = Time.get_ticks_msec()
+
+
 ## F11 (or Cmd+Ctrl+F on a Mac) toggles fullscreen anywhere in the game.
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton or event is InputEventKey or event is InputEventMouseMotion:
+		_last_input_ms = Time.get_ticks_msec()
 	var ke := event as InputEventKey
 	if ke == null or not ke.pressed or ke.echo:
 		return
@@ -102,10 +134,12 @@ func continue_game(p_slot: int = 0) -> bool:
 func save() -> void:
 	if character != null and persist:
 		SaveSystem.save(character, Playtest.SAVE_PATH if playtest else SaveSystem.slot_path(slot))
+		saved.emit()
 
 
 func start_battle(enemy_id: String, level: int = 0, quest_id: String = "", scene: String = "", roamer: String = "") -> void:
 	duel = {}
+	quick_win = false
 	if dungeon.is_empty():
 		current_adds = []
 	current_enemy_id = enemy_id
@@ -173,19 +207,28 @@ func retry_battle() -> void:
 
 ## Called by the battle scene when the fight ends. Returns the result summary.
 ## Winning a story battle advances that quest; result["story"] is then true. Health and mana carry over.
+## Set by the battle when the hero made short work of it: no gear or junk is rolled (see apply_battle_result).
+var quick_win := false
+## Emitted after every real save (the HUD shows "Saved" now and then).
+signal saved
+
+
 func finish_battle(won: bool, player_fighter: Fighter, fled: bool = false) -> Dictionary:
 	if not duel.is_empty():
 		var r := DuelHall.finish(character, duel, won)   # no XP, loot, wounds or death: it's a duel
 		r["duel"] = true
 		save()
 		return r
-	var result := character.apply_battle_result(current_enemy_id, won, player_fighter, rng, current_enemy_level)
+	var quick := quick_win
+	quick_win = false
+	var result := character.apply_battle_result(current_enemy_id, won, player_fighter, rng, current_enemy_level, quick)
+	result["quick"] = quick
 	if won:
 		# Every other foe in the fight pays out too; their loot lies with the first one's.
 		for add: Array in current_adds:
 			var pile := character.unclaimed.duplicate(true)
 			character.unclaimed = {}
-			var r2 := character.apply_battle_result(String(add[0]), true, player_fighter, rng, int(add[1]))
+			var r2 := character.apply_battle_result(String(add[0]), true, player_fighter, rng, int(add[1]), quick)
 			for k in ["xp", "credits", "levels_gained"]:
 				result[k] = int(result[k]) + int(r2[k])
 			result["new_level"] = r2["new_level"]

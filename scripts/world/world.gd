@@ -240,7 +240,7 @@ func _foe_figure(enemy_id: String, level: int) -> ArtFigure:
 func _update_markers() -> void:
 	for a: ScreenActor in _actors:
 		if a.kind == "npc" and a.speaker != "":
-			a.marker = String(c.npc_quest(a.speaker).get("marker", ""))
+			a.marker = c.quest_marker(a.speaker)
 	_update_quest_foes()
 
 
@@ -808,6 +808,7 @@ func _toggle_journal(p_mode: String = "journal") -> void:
 		_journal = null
 		_busy = false
 		player.figure.set_appearance(c.doll_appearance())
+		_update_markers()   # tracking or the "hide untracked" setting may have changed
 		hud.refresh()
 		return
 	if _busy:

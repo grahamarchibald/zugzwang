@@ -70,6 +70,8 @@ func _run() -> void:
 	await _frames(6)
 	await _shot("48_quests")
 	# 3. The hero (T): six levels' points planned with Recommended.
+	c.add_play_time(1500.0)
+	c.level_seconds = {"1": 610.0, "2": 905.0, "3": 1320.0, "4": 1715.0, "5": 2140.0}
 	c.level = 6
 	c.reset_stats()
 	world._journal.set_mode("hero", "Character")
@@ -102,11 +104,18 @@ func _run() -> void:
 	b._info.text = b._inspect_text(b.enemies[0])
 	await _frames(10)
 	await _shot("48_battle")
+	b._toggle_sheet()
+	await _frames(8)
+	await _shot("48_battle_hero")
+	b._toggle_sheet()
+	await _frames(4)
+	var t0 := Time.get_ticks_msec()
 	b._start_auto()
 	var guard := 0
 	while b._overlay == null and guard < 3000:
 		guard += 1
 		await process_frame
+	print("auto-finish took %d ms" % (Time.get_ticks_msec() - t0))
 	await _frames(20)
 	b._toggle_big_log()
 	await _frames(6)

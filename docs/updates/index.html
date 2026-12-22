@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zugzwang updates 0.43 to 0.48.1</title>
+<meta name="claude:search" content="A release-notes page for Zugzwang, an original 2D turn-based duel RPG, covering versions 0.43 to 0.48.1. Each version has a short list of what changed and screenshots of the game. Dark iron-and-gold game styling, like a patch notes or changelog page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700;800&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#15100b;--band:#211810;--card:#2b2016;--ink:#efe4cf;--mute:#b9a888;--gold:#e2b04c;--red:#d2654f;--line:#4a3a28}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Alegreya SC",Georgia,serif;line-height:1.08;margin:0;color:var(--ink)}
+h1{font-size:clamp(34px,5.5vw,52px)}
+h2{font-size:clamp(26px,3.6vw,36px)}
+h3{font-size:19px;margin:18px 0 6px;color:var(--gold)}
+a{color:var(--gold)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:radial-gradient(120% 90% at 70% 10%,#3a2814 0%,var(--bg) 70%);padding:40px 0 28px;border-bottom:1px solid var(--line)}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:center}
+.lede{font-size:18.5px;color:var(--ink);max-width:56ch;margin:14px 0 18px}
+.kick{color:var(--gold);font-weight:700;margin:0 0 8px}
+.shot{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;box-shadow:0 18px 50px #000a}
+.nums{display:flex;flex-wrap:wrap;gap:22px;margin-top:6px}
+.nums b{display:block;font:800 30px/1 "Alegreya SC",serif;color:var(--gold)}
+.nums span{color:var(--mute);font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:#15100bf2;border-bottom:1px solid var(--line);backdrop-filter:blur(4px)}
+@media(max-width:900px){nav{position:static}}
+.scroll{overflow-x:auto;display:flex;gap:6px;padding:10px 0}
+.scroll a{flex:none;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;display:inline-flex;align-items:center;gap:8px;font-weight:500}
+.scroll a:hover,.scroll a:focus-visible{border-color:var(--gold);outline:none;color:var(--gold)}
+.scroll small{color:var(--mute)}
+section{padding:46px 0;border-bottom:1px solid var(--line)}
+section:nth-of-type(even){background:var(--band)}
+.ver{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:6px}
+.tag{font:700 15px/1 "Alegreya Sans",sans-serif;color:#15100b;background:var(--gold);border-radius:4px;padding:5px 8px}
+.sub{color:var(--mute);margin:4px 0 0;max-width:70ch}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;margin-top:20px;align-items:start}
+ul{margin:0;padding-left:20px}
+li{margin:6px 0;max-width:68ch}
+li b{color:var(--ink)}
+li::marker{color:var(--gold)}
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+figure{margin:0}
+figcaption{color:var(--mute);font-size:14px;margin-top:6px}
+.note{border-left:3px solid var(--red);padding:2px 0 2px 14px;color:var(--mute);margin-top:18px;max-width:70ch}
+.cmd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+pre{overflow-x:auto;margin:0;flex:1 1 420px;background:#0d0906;border:1px solid var(--line);border-radius:6px;padding:14px 16px;font-size:14.5px;color:var(--ink)}
+button{font:700 15px "Alegreya Sans",sans-serif;background:var(--gold);color:#15100b;border:0;border-radius:6px;min-height:44px;padding:0 18px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.next{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:18px}
+.next div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.next b{display:block;font-family:"Alegreya SC",serif;font-size:19px;color:var(--gold);margin-bottom:4px}
+footer{padding:26px 0 40px;color:var(--mute);font-size:14px}
+@media(max-width:860px){.hero,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hero">
+    <div>
+      <p class="kick">Zugzwang · release notes</p>
+      <h1>Fights you can read, and a quest log you control</h1>
+      <p class="lede">From 0.43 to 0.48.1: weapon skills and saved builds, misses and stuns, bosses that call for help,
+        clear targeting, the engine for the new character rig, then a full quality pass on quests, the hero screen and
+        every part of a fight.</p>
+      <div class="nums">
+        <div><b>7</b><span>releases</span></div>
+        <div><b>276</b><span>automated tests, all passing</span></div>
+        <div><b>&lt;1 s</b><span>to finish an easy fight</span></div>
+      </div>
+    </div>
+    <img class="shot" src="img/48_battle.jpg" alt="A battle in the Kupferberg mine: status chips with icons on the Kobold Digger's nameplate, the gold target ring, and the Make short work of it button" width="1280" height="720">
+  </div>
+</header>
+
+<nav aria-label="Versions"><div class="wrap scroll" id="versions"></div></nav>
+
+<main>
+<section id="v048-1"><div class="wrap">
+  <div class="ver"><span class="tag">0.48.1</span><h2>Every S and A item finished, plus a play clock</h2></div>
+  <p class="sub">The parts of the 0.48 review items that were still missing, and a clock that measures real play time per level.</p>
+  <div class="cols">
+    <ul>
+      <li><b>Hide untracked side quests</b>: one checkbox on the Quests tab removes the ! and ? of side quests you aren't following, on the screen and on the map. The main story always shows.</li>
+      <li><b>One hero screen everywhere</b>: T in battle opens the same Character · Talents · Equipment · Abilities book as on the map, view only.</li>
+      <li><b>Status icons</b>: every buff and debuff chip has a drawn icon: bleed, poison, burn, frost, stun, sundered, judged, silence, wards and more.</li>
+      <li><b>Fuller fight report</b>: interrupts that landed versus ones that hit nothing, and the next three things that hurt you after the worst.</li>
+      <li><b>Make short work of it (G)</b> now resolves an easy fight in under a second. You get full XP and coins but no random gear, so it can't be used to farm.</li>
+      <li><b>Hit breakdowns name statuses</b>: "statuses: Shield Wall −40%, Judged +15%".</li>
+      <li><b>“✓ Saved”</b> appears briefly in the corner, at most once a minute.</li>
+      <li><b>Play clock</b>: time played in total and per level, shown under Record on the Character tab. Idle time doesn't count.</li>
+    </ul>
+    <figure><img class="shot" src="img/48_battle_hero.jpg" alt="The hero screen opened during a battle, marked View only during battle" loading="lazy" width="1280" height="720"><figcaption>T in battle: the full hero screen, view only.</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="v048"><div class="wrap">
+  <div class="ver"><span class="tag">0.48</span><h2>Your quest log, one hero screen, readable fights</h2></div>
+  <p class="sub">The top items from the full review of menus, combat, levelling and quests.</p>
+  <div class="cols">
+    <div>
+      <h3>Quests</h3>
+      <ul>
+        <li>Side quests are <b>offered</b>: the giver explains the job and the reward, and you choose <b>Accept</b> or <b>Not now</b>.</li>
+        <li><b>Abandon</b> any side quest (asked twice). Your progress is kept, so you can take it up again later.</li>
+        <li><b>Track / Untrack</b>, with filters for All, Main story, Side, Offered and Done. The tracker shows your pins first.</li>
+      </ul>
+      <h3>Hero</h3>
+      <ul>
+        <li><b>T</b> is the hero (Character, Talents, Equipment, Abilities) and <b>J</b> is the journal (Quests, Words, Settings): two halves of one book.</li>
+        <li><b>Planned stat points</b>: + and − preview new totals, thresholds and combat stats. <b>Recommended</b> fills in a sensible spread. Nothing changes until you press Confirm.</li>
+      </ul>
+      <h3>Battle</h3>
+      <ul>
+        <li><b>Status chips</b> show turns left and stacks. Hovering one says what it does and who applied it.</li>
+        <li><b>Foe inspect</b>: hover a foe to see its armour, ward, weaknesses, moves (wind-ups flagged) and phases.</li>
+        <li><b>Fight report</b> on the results screen. A loss adds one tip on what to change.</li>
+        <li><b>Quicker fights</b>: settings for quick enemy turns (4×) and quick own actions (3×).</li>
+        <li>The <b>Chronicle</b> (battle log) has filters, opens large with L, and hovering a hit shows its maths.</li>
+      </ul>
+      <h3>Saves</h3>
+      <ul><li>Written to a temp file, then swapped in. The previous save is kept as a backup and loads automatically if needed.</li></ul>
+    </div>
+    <div class="gal">
+      <figure><img class="shot" src="img/48_offer.jpg" alt="Brother Anselm offering The Stolen Oil with Accept and Not now buttons" loading="lazy" width="1280" height="720"><figcaption>A side quest offered, with its reward.</figcaption></figure>
+      <figure><img class="shot" src="img/48_quests.jpg" alt="The Quests tab with filters, Your log with Track and Abandon buttons, and Offered to you" loading="lazy" width="1280" height="720"><figcaption>The quest log: track, abandon, offers.</figcaption></figure>
+      <figure><img class="shot" src="img/48_hero.jpg" alt="Character tab with 15 planned points shown in green and a Confirm button" loading="lazy" width="1280" height="720"><figcaption>Planned points with a live preview.</figcaption></figure>
+      <figure><img class="shot" src="img/48_report.jpg" alt="Victory screen with a fight report: rounds, damage dealt and taken, damage by ability" loading="lazy" width="1280" height="720"><figcaption>The fight report.</figcaption></figure>
+      <figure><img class="shot" src="img/48_chronicle.jpg" alt="The large Chronicle overlay listing every action of the fight round by round" loading="lazy" width="1280" height="720"><figcaption>The big Chronicle (L).</figcaption></figure>
+    </div>
+  </div>
+</div></section>
+
+<section id="v047"><div class="wrap">
+  <div class="ver"><span class="tag">0.47 · part 1</span><h2>The engine for the new character rig</h2></div>
+  <p class="sub">Characters are moving to a skinned 2D rig. This part is the engine; the painted bodies come next.</p>
+  <div class="cols">
+    <ul>
+      <li><b>16-bone skeleton</b> with five skinned layers, so a bent elbow or knee stretches the paint instead of splitting it.</li>
+      <li><b>Sockets</b> for both hands, the helmet and the cloak, so weapons and gear follow the body.</li>
+      <li><b>All existing battle animations</b> play on the new rig.</li>
+      <li><b>A cutter tool</b> turns a painted sheet into a ready rig: it keys out the green, cuts the layers, builds the mesh and weights it.</li>
+      <li>Tested: no pose stretches the mesh more than 2.5×.</li>
+    </ul>
+    <figure><img class="shot" src="img/47_rig_engine.jpg" alt="Placeholder rig bodies in several battle poses" loading="lazy" width="1280" height="720"><figcaption>Placeholder bodies on the rig, waiting for the painted art.</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="v046"><div class="wrap">
+  <div class="ver"><span class="tag">0.46</span><h2>Clear targets in fights with several foes</h2></div>
+  <div class="cols">
+    <ul>
+      <li>Your <b>target</b> stands in a pulsing gold ring under a ▼, with a gold-framed nameplate. Tab or a click switches target.</li>
+      <li>Action tooltips show <b>expected damage and hit chance</b> against the current target.</li>
+      <li>When your target falls, the next foe is picked automatically.</li>
+      <li><b>Hands, feet and weapons stay attached</b> (a stopgap fix until the new rig).</li>
+      <li>The <b>new rig is specified</b>, with template sheets and prompts for the painted bodies.</li>
+    </ul>
+    <div class="gal">
+      <figure><img class="shot" src="img/46_target.jpg" alt="Copper King fight with the digger targeted by a gold ring" loading="lazy" width="1280" height="720"><figcaption>Choosing a target.</figcaption></figure>
+      <figure><img class="shot" src="img/46_seated.jpg" alt="Figures with joints and weapon grips seated correctly" loading="lazy" width="1280" height="720"><figcaption>Seated joints and grips.</figcaption></figure>
+    </div>
+  </div>
+</div></section>
+
+<section id="v045"><div class="wrap">
+  <div class="ver"><span class="tag">0.45</span><h2>Bosses call for help</h2></div>
+  <div class="cols">
+    <ul>
+      <li>At a health threshold a boss <b>summons a helper</b>: the Tunnel-boss calls a digger, the Copper King rings the ore-cart bell, the Grave Warden raises an acolyte.</li>
+      <li><b>Kill the boss and the helpers flee</b>, and the fight is won.</li>
+      <li>Bosses lost some health to make room for their helpers, and win rates were re-checked in simulation.</li>
+      <li>The simulated hero now aims like a player: casters winding up first, then the weakest foe.</li>
+    </ul>
+    <figure><img class="shot" src="img/45_summon.jpg" alt="The Copper King calling a second digger into the fight" loading="lazy" width="1280" height="720"><figcaption>The Copper King calls a digger.</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="v044"><div class="wrap">
+  <div class="ver"><span class="tag">0.44</span><h2>Misses, stuns you can feel, quest foe markers</h2></div>
+  <div class="cols">
+    <ul>
+      <li><b>Attacks can miss</b> across a level gap: 3% at equal level, up to 25% against much higher foes. A miss refunds half the cost.</li>
+      <li>Heals, damage over time, finishers and interrupts never miss.</li>
+      <li><b>Stuns and freezes land hard</b>: hit-stop, shake, big floating text, slumping or icy figures, and a turns-left badge.</li>
+    </ul>
+    <ul>
+      <li><b>Quest foe markers</b>: roaming foes you need for a quest wear a gilt ! crest until the goal is met.</li>
+      <li>Talent buttons say <b>Learn</b>, and item comparisons show the weapon skills they grant.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section id="v043"><div class="wrap">
+  <div class="ver"><span class="tag">0.43</span><h2>Weapon skills and saved builds</h2></div>
+  <div class="cols">
+    <ul>
+      <li><b>Twelve rare and epic weapons grant their own combat skill</b> while worn: Strandrecht, Sturmglocke, Eisenborke, Bannstrahl, Donnerbolzen, Hetzpfeil and more.</li>
+      <li>Item panels show what each weapon grants, and the action bar fits up to 19 buttons.</li>
+    </ul>
+    <ul>
+      <li><b>Three saved builds per hero</b>: talents, specialisation picks, attributes and worn gear.</li>
+      <li>Swapping between saved builds is free outside battle. Loading is checked all-or-nothing and never loses or duplicates gear.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section id="play"><div class="wrap">
+  <h2>Play the latest version</h2>
+  <p class="sub">In the zugzwang folder on your Mac:</p>
+  <div class="cmd">
+    <pre id="cmd">git pull --autostash &amp;&amp; godot --headless --path . --import &amp;&amp; godot --path .</pre>
+    <button id="copy" type="button">Copy</button>
+  </div>
+  <p class="sub">New keys: <b>T</b> hero · <b>J</b> journal · <b>G</b> make short work of an easy fight · <b>L</b> big Chronicle · <b>Tab</b> switch target.</p>
+  <h3>Coming next</h3>
+  <div class="next">
+    <div><b>Painted bodies (0.47 part 2)</b>The new rig goes into battles, the world and the equipment screen once the painted body sheets arrive.</div>
+    <div><b>A level-10 loop</b>Bounty board, delve tiers for Deep Kupferberg, and Renown ranks after level 10.</div>
+    <div><b>Pacing check</b>The play clock measures real time per level, against a target of about 5–6 hours for Chapter 1.</div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">Zugzwang · an original duel RPG made in Godot · release notes for 0.43 to 0.48.1</div></footer>
+
+<script>
+{
+  const vers = [["v048-1","0.48.1","play clock"],["v048","0.48","quest log"],["v047","0.47","rig engine"],["v046","0.46","targeting"],
+    ["v045","0.45","boss helpers"],["v044","0.44","misses"],["v043","0.43","weapon skills"],["play","Play","update"]];
+  document.getElementById("versions").innerHTML = vers.map(([id, v, s]) => `<a href="#${id}">${v} <small>${s}</small></a>`).join("");
+  const btn = document.getElementById("copy");
+  btn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(document.getElementById("cmd").textContent);
+      btn.textContent = "Copied";
+    } catch (e) {
+      btn.textContent = "Select and copy";
+    }
+    setTimeout(() => { btn.textContent = "Copy"; }, 1800);
+  });
+}
+</script>
+</body>
+</html>
