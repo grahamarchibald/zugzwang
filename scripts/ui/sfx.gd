@@ -16,12 +16,12 @@ var _streams: Dictionary = {}
 var _next := 0
 
 
-static func play(sound: String, volume_offset_db: float = 0.0, pitch_jitter: float = 0.05) -> void:
+static func play(sound: String, volume_offset_db: float = 0.0, pitch_jitter: float = 0.05, pitch: float = 1.0) -> void:
 	if not enabled or sound == "":
 		return
 	var inst := _instance()
 	if inst != null:
-		inst._play(sound, volume_offset_db, pitch_jitter)
+		inst._play(sound, volume_offset_db, pitch_jitter, pitch)
 
 
 static func _instance() -> Sfx:
@@ -44,9 +44,9 @@ func _init() -> void:
 		_players.append(p)
 
 
-func _play(sound: String, volume_offset_db: float, pitch_jitter: float) -> void:
+func _play(sound: String, volume_offset_db: float, pitch_jitter: float, pitch: float = 1.0) -> void:
 	if not is_inside_tree():
-		_play.call_deferred(sound, volume_offset_db, pitch_jitter)
+		_play.call_deferred(sound, volume_offset_db, pitch_jitter, pitch)
 		return
 	var stream: AudioStream = _stream(sound)
 	if stream == null:
@@ -55,7 +55,7 @@ func _play(sound: String, volume_offset_db: float, pitch_jitter: float) -> void:
 	_next = (_next + 1) % VOICES
 	p.stream = stream
 	p.volume_db = volume_db + volume_offset_db
-	p.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter)
+	p.pitch_scale = maxf(0.2, pitch + randf_range(-pitch_jitter, pitch_jitter))
 	p.play()
 
 

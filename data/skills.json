@@ -1606,7 +1606,7 @@
   },
   "glutzeichen": {
     "name": "Glutzeichen",
-    "desc": "Brand the foe with a cinder-rune: light magic damage, sets it Burning for 3 turns, and marks it Judged (+15% damage on the next direct hit).",
+    "desc": "Brand the foe with a cinder-rune: light magic damage, sets it Burning for 1 turn, and marks it Judged (+15% damage on the next direct hit).",
     "icon": "flame",
     "sound": "fire",
     "target": "enemy",
@@ -1614,24 +1614,25 @@
       "spell"
     ],
     "cost": {
-      "resource": 20
+      "resource": 25
     },
-    "cooldown": 4,
+    "cooldown": 5,
     "ai": {
-      "target_missing": "burn"
+      "target_missing": "burn",
+      "hp_above": 0.65
     },
     "effects": [
       {
         "type": "damage",
         "kind": "magic",
-        "base": 7,
+        "base": 6,
         "stat": "flame",
-        "scale": 0.5
+        "scale": 0.45
       },
       {
         "type": "apply_status",
         "status": "burn",
-        "duration": 3,
+        "duration": 1,
         "base": 3,
         "stat": "flame",
         "scale": 0.25

@@ -4,8 +4,8 @@ extends Control
 signal action_chosen(skill_id: String)
 
 const EVENT_DELAY := {
-	"damage": 0.32, "heal": 0.32, "status_applied": 0.18, "skip": 0.6, "cast_start": 0.8,
-	"interrupted": 0.6, "phase": 1.4, "defeated": 0.8, "immune": 0.35, "dodge": 0.35, "momentum_full": 0.3, "charges": 0.12,
+	"damage": 0.32, "heal": 0.32, "status_applied": 0.18, "skip": 0.8, "cast_start": 0.8,
+	"interrupted": 0.6, "phase": 1.4, "defeated": 0.8, "immune": 0.35, "dodge": 0.35, "miss": 0.35, "momentum_full": 0.3, "charges": 0.12,
 	"resource": 0.12, "round_start": 0.15, "proc": 0.45, "cleanse": 0.3,
 }
 ## Action-bar hotkeys, in button order (up to 20 actions: 1-= then QWER / ASDF).
@@ -48,6 +48,9 @@ var _tally_taken := 0
 var _buttons: Array = []
 var _waiting_input := false
 var _speed_btn: Button
+var _skip_banner: PanelContainer
+var _skip_banner_label: Label
+var _pending_skip: Dictionary = {}
 var _warning: PanelContainer
 var _warning_label: RichTextLabel
 var _hit_stopping := false
@@ -204,6 +207,17 @@ func _build_ui() -> void:
 	_turn_label.add_theme_constant_override("outline_size", 6)
 	_turn_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mid_v.add_child(_turn_label)
+	# Lost-turn banner: held on screen while a Stunned or Frozen fighter loses their turn.
+	_skip_banner = PanelContainer.new()
+	_skip_banner.add_theme_stylebox_override("panel", UiKit._box(Color("#2e200b", 0.94), Color("#ffd85a"), 4, 10, 2))
+	_skip_banner.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_skip_banner.custom_minimum_size.x = 340
+	_skip_banner.visible = false
+	mid_v.add_child(_skip_banner)
+	_skip_banner_label = UiKit.label("", 17, Color("#ffd85a"))
+	_skip_banner_label.add_theme_font_override("font", UiKit.font("title"))
+	_skip_banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_skip_banner.add_child(_skip_banner_label)
 	# Telegraph warning: shown while the enemy winds up a big move.
 	_warning = PanelContainer.new()
 	var warn_sb := UiKit._box(Color("#3a120a", 0.92), Color("#ff6a3a"), 3, 10, 2)
@@ -366,17 +380,37 @@ func _make_panel(f: Fighter, compact: bool = false) -> Control:
 	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var tag: String = GameDB.get_db().get_class_def(f.class_id).get("name", "") if f.is_player else ("Boss" if f.is_boss else "")
 	var tag_l := UiKit.label(tag, 14, DIM)
+	var skip_badge := PanelContainer.new()
+	skip_badge.visible = false
+	skip_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var skip_label := UiKit.label("", 12, Color("#ffd85a"))
+	skip_label.add_theme_font_override("font", UiKit.font("bold"))
+	skip_badge.add_child(skip_label)
+	var quest_mark: QuestFoeMark = null
+	if not f.is_player:
+		quest_mark = QuestFoeMark.new()
+		quest_mark.visible = false
+		quest_mark.mouse_entered.connect(func() -> void:
+			if quest_mark.tooltip_text != "":
+				_info.text = "[color=#f2c96a][b]Quest target:[/b][/color]  " + quest_mark.tooltip_text.replace("\n", " · "))
+		quest_mark.gui_input.connect(func(e: InputEvent) -> void:
+			var mb := e as InputEventMouseButton
+			if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+				_set_target(f))
 	var charges := UiKit.label("", 15, UiKit.GOLD)
 	charges.visible = f.charges_max > 0
 	if f.team == 0:
 		head.add_child(name_l)
+		head.add_child(skip_badge)
 		head.add_child(charges)
 		head.add_child(tag_l)
 	else:
 		name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		head.add_child(tag_l)
+		head.add_child(skip_badge)
 		head.add_child(charges)
 		head.add_child(name_l)
+		head.add_child(quest_mark)
 	var hp := UiKit.bar(UiKit.HP_COLOR, 14 if compact else 22)
 	v.add_child(hp)
 	var res: ProgressBar = null
@@ -420,7 +454,8 @@ func _make_panel(f: Fighter, compact: bool = false) -> Control:
 		intent_text.add_theme_font_size_override("bold_font_size", 14)
 		irow.add_child(intent_text)
 	_panels[f.id] = {"root": p, "hp": hp, "res": res, "charges": charges, "momentum": momentum, "status": status,
-		"intent_icon": intent_icon, "intent_text": intent_text}
+		"intent_icon": intent_icon, "intent_text": intent_text, "tag": tag_l, "base_tag": tag,
+		"skip_badge": skip_badge, "skip_label": skip_label, "quest_mark": quest_mark}
 	return p
 
 
@@ -634,6 +669,27 @@ func _update_turn() -> void:
 		_turn_label.add_theme_color_override("font_color", Color(DEBUFF_COL))
 
 
+## Active skip status (`{"id", "turns"}`) on `f`, or `{}` when `f` is free to act.
+func _active_skip(f: Fighter) -> Dictionary:
+	if not f.is_alive():
+		return {}
+	var db := GameDB.get_db()
+	for s: Dictionary in f.statuses:
+		if db.get_status(String(s["id"])).get("kind", "") == "skip":
+			return {"id": String(s["id"]), "turns": int(s["turns"])}
+	if _pending_skip.has(f.id):
+		return _pending_skip[f.id]
+	return {}
+
+
+## Foe that `skill` aims at right now (an interrupt automatically targets a winding-up foe).
+func _skill_aim_target(skill: Dictionary) -> Fighter:
+	var stops: bool = skill.get("effects", []).any(func(e: Dictionary) -> bool: return e.get("type", "") == "interrupt")
+	if stops and _caster() != null:
+		return _caster()
+	return enemy
+
+
 func _update_panel(f: Fighter) -> void:
 	var p: Dictionary = _panels[f.id]
 	UiKit.set_bar(p["hp"], f.hp, f.max_hp, "%d / %d HP" % [f.hp, f.max_hp])
@@ -647,6 +703,45 @@ func _update_panel(f: Fighter) -> void:
 	if p["momentum"] != null:
 		var fin_ready := f.momentum >= 100.0 and f.finisher != ""
 		UiKit.set_bar(p["momentum"], f.momentum, 100, "Momentum %d%s" % [int(f.momentum), " — FINISHER READY" if fin_ready else ""])
+	var skip_info := _active_skip(f)
+	var sp: ArtFigure = _sprites.get(f.id)
+	if sp != null:
+		if not f.is_alive() or skip_info.is_empty():
+			sp.skip_state = ""
+		else:
+			sp.skip_state = "frozen" if String(skip_info["id"]) == "frozen" else "stun"
+	var skip_badge: PanelContainer = p["skip_badge"]
+	if skip_info.is_empty() or not f.is_alive():
+		skip_badge.visible = false
+	else:
+		var is_frozen := String(skip_info["id"]) == "frozen"
+		var bcol := Color("#8fe4ff") if is_frozen else Color("#ffd85a")
+		var bg := Color("#102736", 0.94) if is_frozen else Color("#2e200b", 0.94)
+		var sname: String = _de(GameDB.get_db().get_status(String(skip_info["id"])).get("name", String(skip_info["id"]))).to_upper()
+		skip_badge.add_theme_stylebox_override("panel", UiKit._box(bg, bcol, 3, 4, 1))
+		var sl: Label = p["skip_label"]
+		sl.text = "%s %dt" % [sname, maxi(1, int(skip_info["turns"]))]
+		sl.add_theme_color_override("font_color", bcol)
+		skip_badge.visible = true
+	if not f.is_player:
+		var tag_l: Label = p["tag"]
+		var base_tag := String(p["base_tag"])
+		var hit_pct := engine.hit_chance(player, f, GameDB.get_db().get_skill("strike"))
+		if f.is_alive() and hit_pct < 95.0:
+			var hit_txt := "Hit %d%%" % roundi(hit_pct)
+			tag_l.text = ("%s · %s" % [base_tag, hit_txt]) if base_tag != "" else hit_txt
+			tag_l.add_theme_color_override("font_color", Color("#f0b468"))
+		else:
+			tag_l.text = base_tag
+			tag_l.add_theme_color_override("font_color", DIM)
+		var qmark: Control = p["quest_mark"]
+		if qmark != null:
+			var qgoals: Array[String] = []
+			if f.is_alive() and Game.character != null and Game.duel.is_empty() and not Game.arena:
+				var fmap := Game.character.map_id if Game.character.map_id != "" else Game.current_scene
+				qgoals = Game.character.quest_foe_goals(f.enemy_id, fmap)
+			qmark.visible = not qgoals.is_empty()
+			qmark.tooltip_text = "\n".join(qgoals)
 	var parts: Array = []
 	var db := GameDB.get_db()
 	for s in f.statuses:
@@ -678,6 +773,14 @@ func _update_intent(f: Fighter, p: Dictionary) -> void:
 	if not f.is_alive():
 		icon.visible = false
 		label.text = ""
+		return
+	var skip_info := _active_skip(f)
+	if not skip_info.is_empty():
+		icon.visible = false
+		var is_frozen := String(skip_info["id"]) == "frozen"
+		var scol := "#8fe4ff" if is_frozen else "#ffd85a"
+		var word := "Frozen" if is_frozen else "Stunned"
+		label.text = "[color=%s][b]%s: loses its turn[/b][/color]" % [scol, _de(word)]
 		return
 	icon.visible = true
 	if not f.casting.is_empty():
@@ -778,7 +881,13 @@ func _update_buttons() -> void:
 				sub = "Free"
 		var usable: bool = _waiting_input and check["ok"]
 		b.disabled = not usable
-		b.tooltip_text = skill.get("desc", "") + ("" if check["ok"] else "\n(%s)" % check["reason"])
+		var hit_pct := engine.hit_chance(player, _skill_aim_target(skill), skill)
+		var tip := String(skill.get("desc", ""))
+		if hit_pct < 95.0:
+			tip += "\nHit chance: %d%%" % roundi(hit_pct)
+		if not check["ok"]:
+			tip += "\n(%s)" % check["reason"]
+		b.tooltip_text = tip
 		var icon: SkillIcon = b.get_meta("icon")
 		if icon.skill_id != sid:
 			icon.skill_id = sid
@@ -808,6 +917,9 @@ func _show_skill_info(base_id: String) -> void:
 	var title := "[b]%s[/b]" % shown if shown == skill.get("name", sid) else "[b]%s[/b] [color=#a89a86](%s)[/color]" % [shown, skill.get("name", sid)]
 	var txt := "%s  [color=#a89a86]%s[/color]   %s" % [title,
 		UiKit.skill_cost_text(skill, player.resource_name, player.charges_name), skill.get("desc", "")]
+	var hit_pct := engine.hit_chance(player, _skill_aim_target(skill), skill)
+	if hit_pct < 95.0:
+		txt += "  [color=#f0b468]Hit: %d%%[/color]" % roundi(hit_pct)
 	var proc := engine.proc_for(player, sid)
 	if not proc.is_empty():
 		txt += "  [color=#f2c96a][b]%s:[/b] %s[/color]" % [proc.get("name", ""), proc.get("desc", "")]
@@ -994,9 +1106,17 @@ func _wait(seconds: float) -> void:
 
 
 func _play(events: Array) -> void:
+	for ev_item: Dictionary in events:
+		if ev_item.get("type", "") == "skip":
+			_pending_skip[String(ev_item.get("actor", ""))] = {
+				"id": String(ev_item.get("status", "stun")),
+				"turns": 1,
+			}
 	for i in events.size():
 		_tally(events[i])
 		await _play_event(events[i], events, i)
+	_pending_skip.clear()
+	_skip_banner.visible = false
 	_update_all()
 
 
@@ -1070,16 +1190,57 @@ func _play_event(ev: Dictionary, events: Array = [], idx: int = 0) -> void:
 					AnimLib.fx("heal"), absf(hsp.scale.y), speed, signf(hsp.scale.x))
 				_self_fx_done[hsp] = true
 		"status_applied":
-			_log_line(ev["text"], LOG_COLORS["debuff"] if ev.get("debuff", false) else LOG_COLORS["buff"])
-			_float_text(ev["target"], _de(GameDB.get_db().get_status(ev["status"]).get("name", "")),
-				Color("#ffb0a0") if ev.get("debuff", false) else Color("#b8f0b0"), 17)
-			if ev.get("debuff", false):
-				Sfx.play("debuff", -5.0)
+			var st_def := GameDB.get_db().get_status(String(ev["status"]))
+			if st_def.get("kind", "") == "skip":
+				_log_line(ev["text"], LOG_COLORS["debuff"], true)
+				var is_frozen := String(ev["status"]) == "frozen"
+				var shout := "FROZEN!" if is_frozen else "STUNNED!"
+				var scol := Color("#9fe8ff") if is_frozen else Color("#ffd85a")
+				_float_text(ev["target"], shout, scol, 34)
+				var ssp: ArtFigure = _sprites.get(ev["target"])
+				if ssp != null:
+					var h_at := _fx.to_local(ssp.head_point())
+					var kk := absf(ssp.scale.y)
+					if is_frozen:
+						BattleFx.impact(_fx, h_at, "frost", {"color": "#7fd8ff", "core": "#ebfbff", "big": true}, kk, speed)
+						BattleFx.ground(_fx, _fx.to_local(ssp.global_position), _fx.to_local(ssp.chest_point()), "ice",
+							{"color": "#7fd8ff", "core": "#ebfbff"}, kk, speed)
+					else:
+						BattleFx.impact(_fx, h_at, "stun", {"color": "#ffd85a", "core": "#fff6c8", "big": true}, kk, speed)
+				_play_skip_sound(is_frozen, true)
+				_update_all()
+				_shake(7.5)
+				await _hit_stop(0.07)
+			else:
+				_log_line(ev["text"], LOG_COLORS["debuff"] if ev.get("debuff", false) else LOG_COLORS["buff"])
+				_float_text(ev["target"], _de(st_def.get("name", "")),
+					Color("#ffb0a0") if ev.get("debuff", false) else Color("#b8f0b0"), 17)
+				if ev.get("debuff", false):
+					Sfx.play("debuff", -5.0)
 		"status_expired":
+			_pending_skip.erase(String(ev.get("target", "")))
 			_log_line(ev["text"], LOG_COLORS["faded"])
 		"skip":
-			_log_line(ev["text"], LOG_COLORS["debuff"])
-			_float_text(ev["actor"], "Skips turn", Color("#e0d4c0"), 20)
+			var is_frozen := String(ev.get("status", "stun")) == "frozen"
+			var scol := Color("#8fe4ff") if is_frozen else Color("#ffd85a")
+			var bg := Color("#102736", 0.94) if is_frozen else Color("#2e200b", 0.94)
+			_log_line(ev["text"], LOG_COLORS["debuff"], true)
+			_skip_banner.add_theme_stylebox_override("panel", UiKit._box(bg, scol, 4, 10, 2))
+			_skip_banner_label.text = _de(String(ev["text"]))
+			_skip_banner_label.add_theme_color_override("font_color", scol)
+			_skip_banner.visible = true
+			_float_text(ev["actor"], _de("Loses turn!"), scol, 24)
+			var sk_sp: ArtFigure = _sprites.get(ev["actor"])
+			if sk_sp != null:
+				BattleFx.impact(_fx, _fx.to_local(sk_sp.head_point()), "frost" if is_frozen else "stun",
+					{"color": scol.to_html(false), "core": "#ffffff"}, absf(sk_sp.scale.y), speed)
+			_play_skip_sound(is_frozen, false)
+			_update_all()
+			await _wait(float(EVENT_DELAY["skip"]))
+			_pending_skip.erase(String(ev["actor"]))
+			_skip_banner.visible = false
+			_update_all()
+			return
 		"interrupted":
 			_log_line(ev["text"], LOG_COLORS["good"], true)
 			_sprites[ev["target"]].casting = false
@@ -1096,11 +1257,16 @@ func _play_event(ev: Dictionary, events: Array = [], idx: int = 0) -> void:
 			var dsp: ArtFigure = _sprites.get(ev["target"])
 			if dsp != null and not dsp.is_playing():
 				dsp.play_clip(AnimLib.react("evade", dsp.family()), speed)
+		"miss":
+			_log_line(ev["text"], LOG_COLORS["faded"])
+			Sfx.play("swing", -3.0, 0.08, 1.28)
+			_float_text(ev["target"], _de("Miss"), Color("#dfd3be"), 26)
 		"immune":
 			_log_line(ev["text"], LOG_COLORS["gold"])
 			Sfx.play("block", -3.0)
 			_float_text(ev["target"], "Immune", Color("#f2c14e"), 22)
 		"defeated":
+			_pending_skip.erase(String(ev["target"]))
 			_log_line(ev["text"], LOG_COLORS["bad"], true)
 			var sp = _sprites[ev["target"]]
 			sp.casting = false
@@ -1132,7 +1298,7 @@ func _play_event(ev: Dictionary, events: Array = [], idx: int = 0) -> void:
 
 ## What followed a skill use: did it hit its target, was it dodged, blocked, a crit; did it heal its user instead.
 func _outcome(events: Array, idx: int, ev: Dictionary) -> Dictionary:
-	var o := {"hit": false, "dodge": false, "block": false, "crit": false, "heal_self": false, "immune": false}
+	var o := {"hit": false, "dodge": false, "miss": false, "block": false, "crit": false, "heal_self": false, "immune": false}
 	for j in range(idx + 1, events.size()):
 		var e: Dictionary = events[j]
 		var ty: String = e.get("type", "")
@@ -1148,6 +1314,8 @@ func _outcome(events: Array, idx: int, ev: Dictionary) -> Dictionary:
 					o["block"] = o["block"] or e.get("blocked", false) or e.get("deflected", false)
 			"dodge":
 				o["dodge"] = true
+			"miss":
+				o["miss"] = true
 			"immune":
 				o["immune"] = true
 			"heal":
@@ -1192,7 +1360,7 @@ func _skill_visual(ev: Dictionary, events: Array, idx: int) -> void:
 		BattleFx.trail(_fx, actor_sp, trail[0], trail[1], tc.lerp(Color.WHITE, 0.35), k, speed)
 	if bool(info["dash"]) and not self_target:
 		var start := actor_sp.position
-		var gap := 125.0 * k * (1.25 if target_sp.is_boss else 1.0)
+		var gap := 125.0 * k * (1.25 if target_sp.is_boss else 1.0) * (0.45 if out["miss"] else 1.0)
 		var reach := maxf(absf(target_sp.position.x - start.x) - gap, 0.0)
 		var last: float = hits[hits.size() - 1]
 		var tw := create_tween()
@@ -1229,7 +1397,7 @@ func _release(delay: float, i: int, actor_sp: ArtFigure, target_sp: ArtFigure, f
 		_screen_flash(Color(Color(String(fx["flash"])), 0.22))
 	if i == 0 and fx.has("ground_at_actor"):
 		BattleFx.ground(_fx, _fx.to_local(actor_sp.global_position), hand, String(fx["ground_at_actor"]), fx, k, speed)
-	if self_target or (out["heal_self"] and not out["hit"] and not out["dodge"]):
+	if self_target or (out["heal_self"] and not out["hit"] and not out["dodge"] and not out["miss"]):
 		var style := String(fx.get("self", "motes"))
 		var sfx := fx if fx.has("self") else AnimLib.fx("holy_heal")
 		var node := BattleFx.on_self(_fx, _fx.to_local(actor_sp.global_position), _fx.to_local(actor_sp.chest_point()), style, sfx, k, speed, d)
@@ -1240,6 +1408,8 @@ func _release(delay: float, i: int, actor_sp: ArtFigure, target_sp: ArtFigure, f
 		return
 	if out["dodge"]:
 		chest += Vector2(d * 110.0 * k, -10.0 * k)
+	elif out["miss"]:
+		chest += Vector2(d * 125.0 * k, -12.0 * k)
 	if fx.has("self"):
 		BattleFx.on_self(_fx, _fx.to_local(actor_sp.global_position), _fx.to_local(actor_sp.chest_point()), String(fx["self"]), fx, k, speed, d)
 	var node: BattleFx = null
@@ -1277,6 +1447,9 @@ func _release(delay: float, i: int, actor_sp: ArtFigure, target_sp: ArtFigure, f
 				_hit_stop(float(info["stop"]))
 	elif out["dodge"] and i == 0:
 		target_sp.play_clip(AnimLib.react("evade", target_sp.family()), speed)
+	elif out["miss"] and i == 0 and fx.has("melee"):
+		var pass_at := _fx.to_local(target_sp.chest_point()) + Vector2(d * 48.0 * k, -8.0 * k)
+		BattleFx.impact(_fx, pass_at, "pierce", {"color": "#e8dcc4", "core": "#fffaf0", "size": 0.9}, k, speed, d)
 	state["landed"] = true
 
 
@@ -1331,6 +1504,17 @@ func _skill_sound(sid: String, melee: bool, self_target: bool) -> String:
 	if "spell" in tags or "interrupt" in tags:
 		return "spell_hit"
 	return "swing"
+
+
+## Distinct layered sound for Stunned (heavy bell-thud) and Frozen (crystalline ice lock) using existing generated SFX.
+func _play_skip_sound(is_frozen: bool, landed: bool) -> void:
+	if is_frozen:
+		Sfx.play("frost", -1.0 if landed else -4.0, 0.03, 0.88 if landed else 1.08)
+		if landed:
+			Sfx.play("shield", -3.0, 0.03, 1.35)
+	else:
+		Sfx.play("block", -1.0 if landed else -5.0, 0.04, 0.72 if landed else 0.84)
+		Sfx.play("proc", -3.5 if landed else -6.5, 0.04, 0.78 if landed else 0.92)
 
 
 ## Rattles the whole battle screen.
@@ -1614,3 +1798,16 @@ class Glint:
 			draw_line(p - Vector2(r, 0), p + Vector2(r, 0), col, 2.0, true)
 			draw_line(p - Vector2(0, r), p + Vector2(0, r), col, 2.0, true)
 			draw_circle(p, 1.8, Color(1, 1, 1, 0.8 * k))
+
+
+## Small gilt-and-iron quest target crest beside a foe's battle nameplate; shows goal progress on hover.
+class QuestFoeMark:
+	extends Control
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(22, 22)
+		size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		mouse_filter = Control.MOUSE_FILTER_STOP
+
+	func _draw() -> void:
+		UiKit.draw_quest_foe_mark(self, size * 0.5, 8.8)

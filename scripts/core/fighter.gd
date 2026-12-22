@@ -4,6 +4,7 @@ extends RefCounted
 ## Built by CharacterData.to_fighter() or Fighter.from_enemy(); mutated only by BattleEngine.
 
 var id: String = ""
+var enemy_id: String = ""
 var display_name: String = ""
 var team: int = 0
 var is_player: bool = false
@@ -226,6 +227,7 @@ static func from_enemy(def: Dictionary, p_team: int, fighter_id: String, at_leve
 	var stat_mult := maxf(0.5, 1.0 + LEVEL_STAT_SCALE * d)
 	var f := Fighter.new()
 	f.id = fighter_id
+	f.enemy_id = String(def.get("id", ""))
 	f.display_name = def.get("name", "Enemy")
 	f.team = p_team
 	f.is_player = false

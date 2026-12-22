@@ -21,6 +21,12 @@ var marker := "":
 	set(v):
 		marker = v
 		queue_redraw()
+## True when this roaming foe counts toward an unfinished active-quest goal on this map (shows a gilt "!" beside name).
+var quest_foe := false:
+	set(v):
+		if quest_foe != v:
+			quest_foe = v
+			queue_redraw()
 var hovered := false:
 	set(v):
 		if hovered != v:
@@ -146,13 +152,17 @@ func _draw() -> void:
 	var size := 17
 	var w := font.get_string_size(display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var y := 22.0
+	var qpad := 20.0 if quest_foe else 0.0
+	var text_x := -w / 2.0 + qpad * 0.5
 	if kind != "player" or hovered:
-		var plate := Rect2(-w / 2.0 - 8, y - 15, w + 16, 21 + (15 if sub_text != "" else 0))
+		var plate := Rect2(-(w + qpad) / 2.0 - 8, y - 15, w + qpad + 16, 21 + (15 if sub_text != "" else 0))
 		draw_rect(plate, Color(0.06, 0.04, 0.03, 0.62 if hovered else 0.42))
 		if hovered:
 			draw_rect(plate, Color(UiKit.GOLD, 0.8), false, 1.5)
-	draw_string_outline(font, Vector2(-w / 2.0, y), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 5, Color(0.08, 0.05, 0.03, 0.9))
-	draw_string(font, Vector2(-w / 2.0, y), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, size,
+	if quest_foe:
+		UiKit.draw_quest_foe_mark(self, Vector2(-(w + qpad) / 2.0 + 7.0, y - 5.5), 8.5)
+	draw_string_outline(font, Vector2(text_x, y), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 5, Color(0.08, 0.05, 0.03, 0.9))
+	draw_string(font, Vector2(text_x, y), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, size,
 		name_color.lightened(0.2) if hovered else name_color)
 	if sub_text != "":
 		var f2 := UiKit.font("body")

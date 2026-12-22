@@ -48,6 +48,9 @@ points buy a different way to play (a Warrior with Tide 30 opens every fight; a 
 
 ### Formulas (all in `scripts/core/battle_engine.gd`)
 ```
+miss %    = 3 at equal level; +3 per level target > attacker (cap 25), −1 per level target < attacker (floor 1)
+            (direct attacks only, 1 roll/skill; never on Wanderer hero, heals, buffs, DoTs, finishers, unblockables,
+            or interrupts vs a wind-up; a miss applies no damage/status/proc and refunds 50% resource spent)
 damage    = (base + weapon_damage × weapon_mult + stat × scale) × modifiers × random(0.9–1.1)
 mitigated = damage × 100 / (100 + armor)        # or Ward for holy/magic
 crit %    = clamp(5 + (atkFlame − defSalt) / 4 + bonuses, 0, 40)       → ×1.5   (heals: 5 + Flame / 4)
@@ -266,9 +269,9 @@ weapons grant tactical sidegrades (3–5 turn cooldowns, costs compatible with e
 *Eisenborke* (`ironbark_blade`), *Aschenzoll* (`acolyte_wand`), *Glutzeichen* (`magus_staff`), *Totenstreich*
 (`wardens_greatblade`), *Bannstrahl* (`wardens_lightbringer`), *Grabeshauch* (`wardens_staff`), *Schachgebot*
 (`damenstab`), *Donnerbolzen* (`storm_crossbow`), *Hetzpfeil* (`wild_hunt_bow`) and *Sumpflicht* (`irrlicht_wand`).
-Item summaries and comparisons in the bag, shop, loot window and equipment screen show `Grants: <name> — <desc>`, the
-Abilities tab marks them `Weapon` (`From <item>`), and the action bar scales square buttons to fit the 19-button worst
-case at 1280×720 with 20 hotkeys (`1–0, -, =, Q, W, E, R, A, S, D, F`).
+Item summaries in the bag, shop, loot window and equipment screen show `Grants: <name> — <desc>` once while comparisons
+show `+ Grants: <name>`, the Abilities tab marks them `Weapon` (`From <item>`), and the action bar scales square buttons
+to fit the 19-button worst case at 1280×720 with 20 hotkeys (`1–0, -, =, Q, W, E, R, A, S, D, F`).
 
 **Humble beginnings.** A new game starts as a classless **Wanderer** in homespun clothes (a linen shirt, leather
 britches and boots) with a Knotted Club: Strike, Defend, **Bash** (150% weapon damage, interrupts, 25% stun), **Catch
@@ -328,7 +331,11 @@ On its turn it uses that move if it still can; an interrupt or silence makes it 
 plays every enemy against every class to check that intents are honest.
 
 **Feel.** Every battle event has a sound (`scripts/ui/sfx.gd` plays `assets/sfx/*.wav`, made from scratch by
-`tools/make_sounds.py`). Crits shake the screen and add a short hit-stop; big hits, interrupts and boss phases shake it too.
+`tools/make_sounds.py`). Crits shake the screen and add a short hit-stop; big hits, interrupts, boss phases and landing
+Stunned or Frozen shake it too. Stunned fighters slump and sway under circling stars while Frozen fighters stop still in
+ice with frost at their feet; nameplates show a turns-left badge and `"Stunned/Frozen: loses its turn"`, and a lost turn
+holds a 0.8s banner beat (`"<Name> is stunned and loses the turn!"`) for hero and foe alike. Misses swing or fly past
+the target with a light whoosh and `"Miss"`, and hit chance is shown on skill tooltips and the foe's nameplate below 95%.
 
 **Difficulty** (0.28, `scripts/core/difficulty.gd`), chosen when you make a hero and shown on the title screen:
 | | Enemy health | Enemy damage | AI | Death |
@@ -481,7 +488,9 @@ side edge or click a labelled door, track or stair to change screens. Nineteen s
   `npc`, or `"@spot"` (it plays when you confront the next battle's foe). Battle steps have `map` (the screen), `at`
   (where the foe stands) and `where` (for the objective text), and are fought on that screen's own painting. Steps after
   a battle play on their own when you are back.
-- **Markers:** gold **!** for a new quest, silver **?** to continue one, crossed swords over the foe of a story battle.
+- **Markers:** gold **!** for a new quest, silver **?** to continue one, crossed swords over the foe of a story battle,
+  and a small gilt-and-iron diamond **!** crest beside the name label (and battle nameplate, with goal count on hover) of
+  any roaming or rare foe that counts toward an unfinished active kill or collect goal on that screen.
   Everyone has a name label under their feet; roaming foes show theirs in red with their level.
 - **Health and mana** carry over between fights and come back from empty to full in about a minute out of combat; the
   healer and the inn refill them at once. Losing leaves you at a quarter of your health; Retry restarts the fight from

@@ -128,10 +128,10 @@ now follow this hub layout. Every enemy a goal needs must roam (or be fought) on
 7. If something is unfinished, say so in DEVNOTES under "Not done yet" so the next agent can pick it up.
 
 ## What's next (plan agreed with the owner)
-The current version is **0.43**: weapon-granted skills on 12 rare/epic main-hand and ranged weapons (`"skill"` in
-`data/items.json`, `data/skills.json`), three saved build slots per hero (`CharacterData.saved_builds`, UI in
-`scripts/ui/character_views.gd`), 19-button 1280×720 action-bar fit, and missing-fighter guards in `BattleEngine` and
-`DuelHall`.
+The current version is **0.44**: level-gap direct-attack misses (`BattleEngine.MISS_TABLE` / `miss_chance`), full stun
+and freeze combat feel (poses, circling stars, foot ice, nameplate badges, intent override and 0.8s lost-turn banner
+beat), active-quest foe markers in the world and on battle nameplates (`CharacterData.quest_foe_goals` / `is_quest_foe`),
+plain `Learn` rank-0 talent buttons, tooltip grant deduplication and `Glutzeichen` PvP tuning.
 
 - **0.39 (done):** equipment screen (`scripts/ui/equipment_view.gd`, wired into `scripts/ui/journal.gd`) and bag/equip
   helpers in `scripts/core/character_data.gd`.
@@ -152,5 +152,11 @@ The current version is **0.43**: weapon-granted skills on 12 rare/epic main-hand
   3 saved build slots with reset-cost lineage protection (`scripts/core/character_data.gd`,
   `scripts/ui/character_views.gd`, `scripts/ui/journal.gd`, `scripts/ui/character_sheet.gd`), missing-fighter guards in
   `BattleEngine`/`DuelHall`, and `tests/test_v43.gd` + `tests/v43_shots.gd`.
+- **0.44 (done):** level-gap direct-attack misses with 50% resource refund (`scripts/core/battle_engine.gd`,
+  `scripts/ui/battle.gd`), stun & freeze poses/FX/badges/lost-turn beat (`scripts/ui/art_figure.gd`,
+  `scripts/ui/battle_fx.gd`, `scripts/ui/sfx.gd`, `scripts/ui/battle.gd`), active-quest foe markers in world and battle
+  (`scripts/core/character_data.gd`, `scripts/core/fighter.gd`, `scripts/ui/ui_kit.gd`, `scripts/world/screen_actor.gd`,
+  `scripts/world/world.gd`), plain `Learn` buttons (`scripts/ui/character_views.gd`), `+ Grants: <name>` comparison dedup
+  (`scripts/core/loot.gd`), `Glutzeichen` PvP tuning (`data/skills.json`), and `tests/test_v44.gd` + `tests/v44_shots.gd`.
 1. **Art:** `docs/art/GEMINI_DORNFELD.md` holds image prompts for a trial of painted scenes. Integration (cutting
    images into layers) is not started.

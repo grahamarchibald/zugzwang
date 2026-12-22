@@ -117,8 +117,8 @@ func test_weapon_skill_grant_remove_no_duplicates_and_ui_display() -> void:
 		check(not c.to_fighter().action_ids().has(sid), "unequipping %s removes %s from action bar" % [item_id, sid])
 		var cmp := Loot.compare(c, item)
 		var cmp_bb := Loot.compare_bbcode(c, item)
-		check(cmp.contains("Grants: " + sk_name) and cmp.contains(sk_desc), "%s Loot.compare shows Grants" % item_id)
-		check(cmp_bb.contains("Grants: " + sk_name) and cmp_bb.contains(sk_desc), "%s Loot.compare_bbcode shows Grants" % item_id)
+		check(cmp.contains("+ Grants: " + sk_name) and not cmp.contains(sk_desc), "%s Loot.compare shows + Grants: name only" % item_id)
+		check(cmp_bb.contains("+ Grants: " + sk_name) and not cmp_bb.contains(sk_desc), "%s Loot.compare_bbcode shows + Grants: name only" % item_id)
 		# Rolled instance also grants and removes cleanly without duplicates.
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 99

@@ -674,7 +674,8 @@ func _impact_burst() -> void:
 		"bubbles":
 			_emit(6, a, Vector2(20, 50), Vector2(-120, -60), Vector2(0.5, 0.8), Vector2(4, 7), col, "ring", -60.0, 1.0, 14)
 		"stun":
-			pass
+			_emit(int(10 * s), a, Vector2(90, 240), Vector2(0, 360), Vector2(0.25, 0.55), Vector2(4, 7) * s, Color("#ffe070"), "star")
+			_emit(int(12 * s), a, Vector2(140, 300), Vector2(0, 360), Vector2(0.15, 0.35), Vector2(2, 3.5) * s, Color("#fff8d0"), "spark")
 
 
 func _draw_impact() -> void:
@@ -735,6 +736,7 @@ func _draw_impact() -> void:
 					draw_polyline(_jag(a, a + Vector2(cos(ang), sin(ang)) * 50.0 * s, 4, 8.0 * s), Color(core, e), 2.0 * s, true)
 			draw_circle(a, 26.0 * s * e, Color(core, 0.4 * e))
 		"stun":
+			draw_arc(a, (12.0 + 48.0 * u) * s, 0, TAU, 28, Color(Color("#ffe070"), 0.85 * e), 2.8 * s * e + 0.5, true)
 			for i in 3:
 				var ang := t * 7.0 + i * TAU / 3.0
 				var p := a + Vector2(cos(ang) * 26.0, sin(ang) * 8.0) * s

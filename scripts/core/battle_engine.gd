@@ -31,6 +31,15 @@ const OPENING_VOLLEY := 0.25
 const AIRBORNE_MELEE := 0.5
 ## Salt 30 (Salt-crust): once a fight, dropping below this share of HP raises a shield.
 const SALT_CRUST_AT := 0.35
+## Direct-attack miss chance in % by level gap (target_level - attacker_level), plus resource refund share on a miss.
+const MISS_TABLE := {
+	"base": 3.0,
+	"above": 3.0,
+	"below": 1.0,
+	"min": 1.0,
+	"max": 25.0,
+	"refund": 0.5,
+}
 
 var db: GameDB
 var fighters: Array = []
@@ -357,12 +366,15 @@ func _start_turn(actor: Fighter) -> bool:
 		if not actor.is_alive():
 			return false
 
+	var skip_id := ""
 	var skip_status := ""
 	for s in actor.statuses:
 		if db.get_status(s["id"]).get("kind", "") == "skip":
-			skip_status = db.get_status(s["id"]).get("name", s["id"])
+			skip_id = String(s["id"])
+			skip_status = String(db.get_status(s["id"]).get("name", s["id"]))
 	if skip_status != "":
-		_emit({"type": "skip", "actor": actor.id, "text": "%s is %s and loses the turn." % [actor.display_name, skip_status.to_lower()]})
+		_emit({"type": "skip", "actor": actor.id, "status": skip_id,
+			"text": "%s is %s and loses the turn!" % [actor.display_name, skip_status.to_lower()]})
 
 	# Durations tick down.
 	for s in actor.statuses:
@@ -453,11 +465,13 @@ func _pick_target(actor: Fighter, skill: Dictionary, target_id: String) -> Fight
 
 
 func _pay_cost(actor: Fighter, skill: Dictionary) -> Dictionary:
-	var ctx := {"charges_spent": 0, "empower": 1.0}
+	var ctx := {"charges_spent": 0, "resource_spent": 0.0, "empower": 1.0}
 	var proc := proc_for(actor, skill.get("id", ""))
 	var cost: Dictionary = skill.get("cost", {})
 	if cost.has("resource"):
+		var before := actor.resource
 		actor.resource = maxf(0.0, actor.resource - resource_cost(actor, skill))
+		ctx["resource_spent"] = before - actor.resource
 	if cost.has("charges") and proc.has("as_charges"):
 		ctx["charges_spent"] = int(proc["as_charges"])
 	elif cost.has("charges"):
@@ -499,6 +513,8 @@ func _execute(actor: Fighter, skill: Dictionary, target: Fighter, ctx: Dictionar
 	_emit({"type": "use_skill", "actor": actor.id, "target": target.id, "skill": skill.get("id", ""), "proc": ctx.get("proc", ""),
 		"melee": "attack" in skill.get("tags", []) and not "ranged" in skill.get("tags", []) and skill.get("target", "enemy") == "enemy",
 		"ranged_type": actor.ranged_type if "ranged" in skill.get("tags", []) else "", "text": text})
+	if _roll_miss(actor, target, skill, ctx):
+		return
 	var applied_riposte := false
 	for eff in skill.get("effects", []):
 		if over:
@@ -634,7 +650,85 @@ func _mitigate(amount: float, kind: String, target: Fighter, pierce: float = 0.0
 	return amount * 100.0 / (100.0 + maxf(reduction, 0.0)) * (1.0 + float(target.weaknesses.get(kind, 0.0)))
 
 
+## Pure level-gap miss chance in % (1..25) for a direct attack (`target_level - attacker_level`).
+static func miss_chance(attacker_level: int, target_level: int) -> float:
+	var gap := target_level - attacker_level
+	if gap >= 0:
+		return minf(float(MISS_TABLE["base"]) + float(MISS_TABLE["above"]) * float(gap), float(MISS_TABLE["max"]))
+	return maxf(float(MISS_TABLE["base"]) + float(MISS_TABLE["below"]) * float(gap), float(MISS_TABLE["min"]))
+
+
+## True if `skill` used by `actor` on `target` now is a direct attack that can miss.
+func can_skill_miss(actor: Fighter, target: Fighter, skill: Dictionary) -> bool:
+	if actor == null or target == null or actor == target or skill.is_empty():
+		return false
+	if skill.get("target", "enemy") == "self":
+		return false
+	if actor.class_id == CharacterData.WANDERER:
+		return false
+	var tags: Array = skill.get("tags", [])
+	if "finisher" in tags or (actor.finisher != "" and String(skill.get("id", "")) == actor.finisher):
+		return false
+	if bool(skill.get("unblockable", false)):
+		return false
+	if not target.casting.is_empty():
+		if "interrupt" in tags:
+			return false
+		for eff: Dictionary in skill.get("effects", []):
+			if eff.get("type", "") == "interrupt" and effect_applies(actor, eff, target):
+				return false
+	var has_direct_damage := false
+	for eff: Dictionary in skill.get("effects", []):
+		if not effect_applies(actor, eff, target):
+			continue
+		if eff.get("target", "") == "self":
+			continue
+		if eff.get("type", "") == "damage":
+			if bool(eff.get("unblockable", false)):
+				return false
+			has_direct_damage = true
+	return has_direct_damage
+
+
+## Effective miss chance in % (0 when `skill` cannot miss, else `miss_chance(actor.level, target.level)`).
+func skill_miss_chance(actor: Fighter, target: Fighter, skill: Dictionary) -> float:
+	if not can_skill_miss(actor, target, skill):
+		return 0.0
+	return miss_chance(actor.level, target.level)
+
+
+## Effective hit chance in % (75..100) for `actor` using `skill` against `target`.
+func hit_chance(actor: Fighter, target: Fighter, skill: Dictionary) -> float:
+	return 100.0 - skill_miss_chance(actor, target, skill)
+
+
+## Rolls once per skill use for a miss; refunds half of any resource spent and emits a "miss" event.
+func _roll_miss(src: Fighter, tgt: Fighter, skill: Dictionary, ctx: Dictionary, eff: Dictionary = {}) -> bool:
+	if bool(ctx.get("miss_rolled", false)):
+		return bool(ctx.get("missed", false))
+	ctx["miss_rolled"] = true
+	var chance := 0.0
+	if bool(eff.get("unblockable", false)):
+		chance = 0.0
+	elif not skill.get("effects", []).is_empty():
+		chance = skill_miss_chance(src, tgt, skill)
+	elif src != null and tgt != null and src != tgt and src.class_id != CharacterData.WANDERER:
+		chance = miss_chance(src.level, tgt.level)
+	if chance <= 0.0 or rng.randf() * 100.0 >= chance:
+		ctx["missed"] = false
+		return false
+	ctx["missed"] = true
+	var refund := float(ctx.get("resource_spent", 0.0)) * float(MISS_TABLE["refund"])
+	if refund > 0.0:
+		_gain_resource(src, refund, false)
+	_emit({"type": "miss", "actor": src.id, "source": src.id, "target": tgt.id, "skill": skill.get("id", ""),
+		"refund": refund, "text": "%s's %s misses %s." % [src.display_name, skill.get("name", "attack"), tgt.display_name]})
+	return true
+
+
 func _effect_damage(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictionary, ctx: Dictionary) -> void:
+	if _roll_miss(src, tgt, skill, ctx, eff):
+		return
 	var kind := damage_kind(src, eff)
 	var ranged: bool = eff.get("ranged", false)
 	for i in int(eff.get("hits", 1)):

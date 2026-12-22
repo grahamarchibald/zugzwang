@@ -27,6 +27,7 @@ const SRC_DIR := "res://art/figures/"
 const UNIT := 0.45
 const BOSS_SCALE := 1.2
 const BACK_TINT := Color(0.68, 0.64, 0.62)
+const FROZEN_TINT := Color(0.58, 0.90, 1.18, 1.0)
 ## Per-rig size (relative to UNIT) and ground-shadow radius in native pixels.
 const RIG_INFO := {
 	"humanoid": {"scale": 1.0, "shadow": 40.0},
@@ -154,6 +155,14 @@ var walking: bool = false:
 		if walking and not v:
 			_rest_pose()
 		walking = v
+## Active turn-skip visual ("", "stun" or "frozen"): stunned slumps & sways under circling stars; frozen stops & ices over.
+var skip_state: String = "":
+	set(v):
+		var want := v if not _dead else ""
+		if want == skip_state:
+			return
+		skip_state = want
+		_apply_skip_state()
 ## Walk cycle speed in strides per second.
 var stride_rate: float = 1.6
 var _walk_phase: float = 0.0
@@ -707,13 +716,21 @@ func _ensure_textures() -> void:
 # --------------------------------------------------------------------------- drawing
 
 func _process(delta: float) -> void:
-	_time += delta
+	if skip_state != "frozen":
+		_time += delta
 	if _rig == null:
+		return
+	if skip_state == "frozen":
+		_ensure_textures()
 		return
 	if walking:
 		_walk(delta)
 	elif not _dead and (not _clip.is_empty() or not _touched.is_empty()):
 		_step_clip(delta)
+		if skip_state == "stun" and _clip.is_empty() and _hold.is_empty():
+			_apply_stun_pose()
+	elif not _dead and skip_state == "stun":
+		_apply_stun_pose()
 	_ensure_textures()
 	queue_redraw()
 
@@ -727,6 +744,8 @@ func _draw() -> void:
 		var a := TAU * i / 28.0
 		pts.append(Vector2(cos(a) * rx, 2 + sin(a) * rx * 0.2))
 	draw_colored_polygon(pts, Color(0, 0, 0, 0.38 if not _dead else 0.2))
+	if skip_state == "frozen" and not _dead:
+		_draw_freeze_ice(rx, k, true)
 	if casting:
 		var pulse := 0.5 + 0.5 * sin(_time * 8.0)
 		var r := maxf(-_top * 0.58, 56.0)
@@ -752,11 +771,18 @@ func _draw() -> void:
 			draw_circle(c, r, Color(col, 0.08 + 0.04 * sin(_time * 3.0)))
 			draw_circle(c, r * 0.6, Color(col, 0.10))
 		var tint: Color = BACK_TINT if it["back"] else Color.WHITE
+		if skip_state == "frozen" and not _dead:
+			tint = tint * FROZEN_TINT
 		if tex != null:
 			_draw_part(tex, rect, tint, it)
 		for layer: Array in layers:
 			_draw_part(layer[0], rect, (layer[1] as Color) * tint, it)
 	draw_set_transform_matrix(Transform2D())
+	if not _dead:
+		if skip_state == "frozen":
+			_draw_freeze_ice(rx, k, false)
+		elif skip_state == "stun":
+			_draw_stun_halo(k)
 
 
 func _draw_part(tex: Texture2D, rect: Rect2, tint: Color, it: Dictionary) -> void:
@@ -804,10 +830,143 @@ func joint(joint_name: String) -> Node2D:
 func _start_idle() -> void:
 	if _idle_tween:
 		_idle_tween.kill()
+		_idle_tween = null
+	if skip_state == "frozen" or _dead or _rig == null:
+		return
 	_idle_tween = create_tween().set_loops()
 	var breathe := _base_scale * 1.018
 	_idle_tween.tween_property(_rig, "scale:y", breathe, 0.95).set_trans(Tween.TRANS_SINE)
 	_idle_tween.tween_property(_rig, "scale:y", _base_scale, 0.95).set_trans(Tween.TRANS_SINE)
+
+
+func _apply_skip_state() -> void:
+	if _rig == null:
+		return
+	if skip_state == "frozen":
+		if _idle_tween:
+			_idle_tween.kill()
+			_idle_tween = null
+		_clip = {}
+		_hold = {}
+		_hold_w = 0.0
+		_pose({})
+		_touched.clear()
+		_rest_pose()
+		_rig.scale = Vector2(_base_scale, _base_scale)
+	elif skip_state == "stun":
+		if not _dead and (_idle_tween == null or not _idle_tween.is_valid()):
+			_start_idle()
+		_apply_stun_pose()
+	else:
+		if not _dead:
+			_rest_pose()
+			_start_idle()
+	queue_redraw()
+
+
+func _apply_stun_pose() -> void:
+	if _rig == null or _dead:
+		return
+	var sway := sin(_time * 3.4)
+	var bob := sin(_time * 6.8)
+	if rig_id in QUADRUPEDS:
+		_rig.rotation = deg_to_rad(5.0 + 3.5 * sway)
+		_rig.position = Vector2(2.0 * sway, 7.0 + 1.5 * bob)
+		var qhead := joint("head")
+		if qhead != null and _rest.has("head"):
+			qhead.rotation = float(_rest["head"]) + deg_to_rad(22.0 + 6.0 * sin(_time * 3.4 + 0.5))
+		return
+	_rig.rotation = deg_to_rad(10.0 + 4.5 * sway)
+	_rig.position = Vector2(3.0 * sway, 4.5 + 1.5 * bob)
+	var pose_deg := {
+		"torso": 7.0 + 3.0 * sway,
+		"head": 17.0 + 6.0 * sin(_time * 3.4 + 0.6),
+		"front_upper": 24.0 + 6.0 * sin(_time * 3.4 - 0.4),
+		"front_fore": -14.0 + 4.0 * sway,
+		"back_upper": 18.0 + 5.0 * sin(_time * 3.4 - 0.4),
+		"back_fore": -10.0 + 4.0 * sway,
+		"front_thigh": -12.0 - 2.0 * sway,
+		"front_shin": 20.0 + 3.0 * sway,
+		"back_thigh": -7.0 + 2.0 * sway,
+		"back_shin": 14.0 - 2.0 * sway,
+	}
+	for jn: String in pose_deg.keys():
+		var j := joint(jn)
+		if j != null and _rest.has(jn):
+			j.rotation = float(_rest[jn]) + deg_to_rad(float(pose_deg[jn]))
+
+
+func _draw_stun_halo(k: float) -> void:
+	var hc: Vector2 = _rig.transform * Vector2(4.0, (_top / maxf(_base_scale, 0.01)) + 8.0)
+	var rx := 25.0 * k
+	var ry := 7.5 * k
+	var ring_pts := PackedVector2Array()
+	for i in 25:
+		var a := TAU * float(i) / 24.0
+		ring_pts.append(hc + Vector2(cos(a) * rx, sin(a) * ry))
+	draw_polyline(ring_pts, Color(1.0, 0.86, 0.35, 0.30), 1.4 * k, true)
+	for i in 4:
+		var ang := _time * 3.8 + float(i) * TAU / 4.0
+		var depth := 0.78 + 0.22 * sin(ang)
+		var p := hc + Vector2(cos(ang) * rx, sin(ang) * ry)
+		var spark_ang := ang - 0.36
+		var sp_pt := hc + Vector2(cos(spark_ang) * rx, sin(spark_ang) * ry)
+		draw_circle(sp_pt, 1.9 * k * depth, Color(1.0, 0.92, 0.55, 0.75 * depth))
+		var r := 5.6 * k * depth
+		var star_pts := PackedVector2Array()
+		var out_pts := PackedVector2Array()
+		for j in 10:
+			var aa := float(j) * TAU / 10.0 - PI / 2.0 + _time * 1.5
+			var rr := r if j % 2 == 0 else r * 0.44
+			var v := Vector2(cos(aa), sin(aa))
+			star_pts.append(p + v * rr)
+			out_pts.append(p + v * (rr + 1.3 * k))
+		draw_colored_polygon(out_pts, Color(0.16, 0.10, 0.04, 0.88))
+		draw_colored_polygon(star_pts, Color(1.0, 0.85, 0.28, 0.96))
+		draw_circle(p, r * 0.28, Color(1.0, 0.98, 0.86, 0.95))
+
+
+func _draw_freeze_ice(rx: float, k: float, behind: bool) -> void:
+	if behind:
+		var sheet := PackedVector2Array()
+		var rim := PackedVector2Array()
+		for i in 29:
+			var a := TAU * float(i) / 28.0
+			var pt := Vector2(cos(a) * rx * 0.94, 3.0 + sin(a) * rx * 0.24)
+			sheet.append(pt)
+			rim.append(pt)
+		draw_colored_polygon(sheet, Color(0.52, 0.86, 0.98, 0.40))
+		draw_polyline(rim, Color(0.88, 0.98, 1.0, 0.75), 1.6 * k, true)
+		var back_shards: Array = [[-0.68, -28.0, -0.44, 0.18], [0.02, -32.0, -0.20, 0.22], [0.56, -26.0, -0.18, 0.36]]
+		for sh: Array in back_shards:
+			var bx := rx * float(sh[0])
+			var h := float(sh[1]) * k
+			var poly := PackedVector2Array([
+				Vector2(bx + rx * float(sh[2]), 2.0),
+				Vector2(bx - 3.0 * k, h),
+				Vector2(bx + rx * float(sh[3]), 2.0),
+			])
+			draw_colored_polygon(poly, Color(0.42, 0.76, 0.94, 0.52))
+			draw_polyline(poly + PackedVector2Array([poly[0]]), Color(0.10, 0.24, 0.34, 0.65), 1.3 * k, true)
+		return
+	var front_shards: Array = [
+		[-0.58, -30.0, -10.0, 9.0, -5.0],
+		[-0.26, -38.0, -11.0, 11.0, -2.0],
+		[0.04, -34.0, -10.0, 10.0, 2.0],
+		[0.32, -40.0, -11.0, 11.0, 4.0],
+		[0.60, -28.0, -9.0, 10.0, 6.0],
+	]
+	for sh: Array in front_shards:
+		var bx := rx * float(sh[0])
+		var by := 4.0 + absf(float(sh[0])) * 2.0
+		var tip := Vector2(bx + float(sh[4]) * k, float(sh[1]) * k)
+		var left_pt := Vector2(bx + float(sh[2]) * k, by)
+		var right_pt := Vector2(bx + float(sh[3]) * k, by)
+		var mid_pt := Vector2(bx + float(sh[4]) * 0.35 * k, by + 2.0)
+		var poly := PackedVector2Array([left_pt, tip, right_pt, mid_pt])
+		draw_colored_polygon(poly, Color(0.62, 0.91, 1.0, 0.62))
+		draw_colored_polygon(PackedVector2Array([left_pt, tip, mid_pt]), Color(0.90, 0.99, 1.0, 0.76))
+		draw_polyline(poly + PackedVector2Array([poly[0]]), Color(0.10, 0.24, 0.34, 0.78), 1.5 * k, true)
 
 
 ## Biped: thighs swing opposite each other, the shins bend on the back swing, the arms counter-swing.
@@ -842,7 +1001,8 @@ func _rest_pose() -> void:
 		if j != null:
 			j.rotation = float(_rest[jn])
 	if _rig != null:
-		_rig.position.y = 0.0
+		_rig.position = Vector2.ZERO
+		_rig.rotation = 0.0
 
 
 ## This figure's weapon family for animations ("blade", "bow", "quad", ...; see AnimLib).
@@ -1123,6 +1283,7 @@ func flash_hit(speed: float = 1.0, amount: float = 0.8) -> void:
 
 
 func play_death(speed: float = 1.0) -> void:
+	skip_state = ""
 	if _idle_tween:
 		_idle_tween.kill()
 	_clip = {}

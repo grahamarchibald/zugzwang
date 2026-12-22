@@ -140,7 +140,7 @@ func test_holy_power_and_mending_light() -> void:
 	p.charges = 3
 	eng.act("mending_light")
 	check_eq(p.charges, 0, "mending light spends all charges")
-	check(p.hp > 50 + 3 * 12, "3-charge heal should be large (hp=%d)" % p.hp)
+	check(p.hp > 50 + 3 * 10, "3-charge heal should be large (hp=%d)" % p.hp)
 
 
 func test_chill_stacks_into_frozen() -> void:

@@ -24,6 +24,7 @@ const SUITES := [
 	"res://tests/test_v41.gd",
 	"res://tests/test_v42.gd",
 	"res://tests/test_v43.gd",
+	"res://tests/test_v44.gd",
 ]
 
 

@@ -682,3 +682,28 @@ Six changes from playtesting.
     bag or a two-handed swap), and clamps health and mana to the new maximum without refilling them.
 - **Battle safety.** `BattleEngine` and `DuelHall.quick_duel` now reject missing fighters immediately with a single clear
   error instead of looping.
+
+## 0.44 · Misses, stuns you can feel and quest foe markers
+- **Direct attacks can miss across a level gap.**
+  - At equal level, direct attacks by hero or foe have a 3% chance to miss (+3% per level the target is higher up to
+    25%, −1% per level lower down to 1%), rolled once per skill use.
+  - Heals, buffs, damage over time, finishers, unblockable attacks, interrupts against a wind-up and a Wanderer's own
+    attacks before choosing a class never miss.
+  - A miss deals no damage, applies no status or on-hit proc, refunds half the resource spent, plays a passing swing or
+    shot with a light whoosh and floating **Miss**, and shows hit chance on skill tooltips and the foe's nameplate
+    whenever it drops below 95%.
+- **Stuns and freezes you can feel.**
+  - Landing **Stunned** or **Frozen** triggers a short hit-stop, screen shake (when enabled), a burst at the head, big
+    **STUNNED!** or **FROZEN!** floating text and its own layered sound.
+  - While active, stunned fighters slump and sway beneath circling stars, frozen fighters turn icy with frost locked
+    around their feet, the nameplate wears a turns-left badge, and enemy intent reads **Stunned: loses its turn** (or
+    **Frozen: loses its turn**).
+  - Losing a turn holds a clear beat on hero and foe alike (**"<Name> is stunned and loses the turn!"**) before passing,
+    and clears cleanly on expiry, cleanse or death even in multi-foe fights.
+- **Quest foe markers.** Roaming foes (including rares via their base foe) that count toward an unfinished kill or
+  collect goal on the current map wear a small gilt-and-iron **!** crest beside their name label, distinct from
+  quest-giver and red notice markers and clearing as soon as the goal is met; the same crest appears on battle
+  nameplates with goal progress on hover.
+- **Talent buttons and weapon-skill polish.** Every first-rank talent button now says **Learn** (keeping **Rank N** for
+  later ranks), item comparisons show `+ Grants: <skill>` without repeating the full description, and **Glutzeichen**
+  (*Staff of the Cinder Magus*) now burns for 1 turn on a 5-turn cooldown so Root-witch stays balanced in the Duel Hall.

@@ -528,7 +528,7 @@ static func _talent_card(c: CharacterData, node: Dictionary, on_learn: Callable)
 		v.add_child(UiKit.label("Requires: " + ", ".join(reqs.map(func(r): return c.talent_node(r).get("name", r))), 12, UiKit.MUTED))
 	if on_learn.is_valid() and rank < max_rank:
 		var check := c.can_learn_talent(node["id"])
-		var btn := UiKit.button(("Learn %s" % node["name"]) if rank == 0 and ability else ("Learn" if rank == 0 else "Rank %d" % (rank + 1)),
+		var btn := UiKit.button("Learn" if rank == 0 else "Rank %d" % (rank + 1),
 			on_learn.bind(node["id"]))
 		btn.disabled = not check["ok"]
 		btn.tooltip_text = check["reason"]

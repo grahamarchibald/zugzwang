@@ -164,6 +164,27 @@ static func draw_medallion(ci: CanvasItem, center: Vector2, radius: float, lette
 	ci.draw_string(f, at, letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("#f6ead0"))
 
 
+## Small gilt-and-iron diamond crest with a gold "!" for roaming foes (beside name label) and battle nameplates.
+static func draw_quest_foe_mark(ci: CanvasItem, center: Vector2, radius: float = 9.0) -> void:
+	var r := radius
+	var mk_diamond := func(c: Vector2, rx: float, ry: float) -> PackedVector2Array:
+		return PackedVector2Array([c + Vector2(0, -ry), c + Vector2(rx, 0), c + Vector2(0, ry), c + Vector2(-rx, 0)])
+	ci.draw_colored_polygon(mk_diamond.call(center + Vector2(0.8, 1.4), r * 0.96, r * 1.12), Color(0, 0, 0, 0.48))
+	ci.draw_colored_polygon(mk_diamond.call(center, r * 0.98, r * 1.14), Color("#140e09"))
+	ci.draw_colored_polygon(mk_diamond.call(center, r * 0.84, r * 0.98), GOLD)
+	ci.draw_colored_polygon(mk_diamond.call(center, r * 0.66, r * 0.78), Color("#2a1c10"))
+	var bar_top := center.y - r * 0.48
+	var bar_bot := center.y + r * 0.10
+	var bar := PackedVector2Array([
+		Vector2(center.x - r * 0.15, bar_top),
+		Vector2(center.x + r * 0.15, bar_top),
+		Vector2(center.x + r * 0.09, bar_bot),
+		Vector2(center.x - r * 0.09, bar_bot),
+	])
+	ci.draw_colored_polygon(bar, Color("#ffe074"))
+	ci.draw_circle(Vector2(center.x, center.y + r * 0.36), maxf(1.3, r * 0.13), Color("#ffe074"))
+
+
 ## Darkens a bright colour (e.g. a class colour) enough to read as ink on parchment.
 static func ink_tone(c: Color) -> Color:
 	var l := c.get_luminance()

@@ -184,11 +184,11 @@ A holy knight who mixes heavy blows with healing light. Strikes build Holy Power
 
 | | HP | Iron | Salt | Flame | Tide |
 |---|---|---|---|---|---|
-| Level 1 | 108 | 10 | 9 | 5 | 6 |
-| Level 5 | 169 | 17.2 | 14.6 | 7 | 9.2 |
+| Level 1 | 122 | 10 | 9 | 5 | 6 |
+| Level 5 | 177 | 17.2 | 14.6 | 7 | 9.2 |
 | Level 10 | 245 | 26.2 | 21.6 | 9.5 | 13.2 |
 
-_Before gear, stat points and talents. Growth per level: HP 15.2, Iron 1.8, Salt 1.4, Flame 0.5, Tide 0.8._
+_Before gear, stat points and talents. Growth per level: HP 13.7, Iron 1.8, Salt 1.4, Flame 0.5, Tide 0.8._
 
 - **Resource:** Mana (max 100, start 100; regen/turn 7, from Defend 30)
 - **Starting abilities:**
@@ -337,11 +337,11 @@ A scholar of fire, frost and arcane power. Devastating spells and crowd control,
 
 | | HP | Iron | Salt | Flame | Tide |
 |---|---|---|---|---|---|
-| Level 1 | 92 | 3 | 8 | 13 | 7 |
-| Level 5 | 142 | 4.2 | 12 | 22.6 | 10.2 |
+| Level 1 | 112 | 3 | 8 | 13 | 7 |
+| Level 5 | 153 | 4.2 | 12 | 22.6 | 10.2 |
 | Level 10 | 204 | 5.7 | 17 | 34.6 | 14.2 |
 
-_Before gear, stat points and talents. Growth per level: HP 12.4, Iron 0.3, Salt 1, Flame 2.4, Tide 0.8._
+_Before gear, stat points and talents. Growth per level: HP 10.2, Iron 0.3, Salt 1, Flame 2.4, Tide 0.8._
 
 - **Resource:** Mana (max 150, start 150; regen/turn 7, from Defend 45)
 - **Starting abilities:**

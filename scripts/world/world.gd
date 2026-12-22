@@ -238,6 +238,13 @@ func _update_markers() -> void:
 	for a: ScreenActor in _actors:
 		if a.kind == "npc" and a.speaker != "":
 			a.marker = String(c.npc_quest(a.speaker).get("marker", ""))
+	_update_quest_foes()
+
+
+func _update_quest_foes() -> void:
+	for a: ScreenActor in _foes.values():
+		if is_instance_valid(a) and not a.is_queued_for_deletion():
+			a.quest_foe = c.is_quest_foe(String(a.data.get("enemy", "")), map_id)
 
 
 ## Roaming foes: present unless beaten less than their "respawn" seconds ago.
@@ -277,6 +284,7 @@ func _sync_foes() -> void:
 			_actors_node.add_child(a)
 			a.set_facing(-1)
 			_foes[key] = a
+	_update_quest_foes()
 
 
 func _all_targets() -> Array:

@@ -1711,6 +1711,48 @@ func goal_name(g: Dictionary) -> String:
 	return "Done"
 
 
+const _MAP_HERE := "@here"
+
+
+## Unfinished active-quest goals ("<Goal> <done>/<need>") that `p_enemy_id` counts toward on `on_map`.
+## Pure query: rare foes count as their `base_enemy`; empty when none apply.
+func quest_foe_goals(p_enemy_id: String, on_map: String = _MAP_HERE) -> Array[String]:
+	var out: Array[String] = []
+	if p_enemy_id == "":
+		return out
+	var check_map := map_id if on_map == _MAP_HERE else on_map
+	var edef: Dictionary = db().enemies.get(p_enemy_id, {})
+	var base := String(edef.get("base_enemy", p_enemy_id))
+	var kinds: Array[String] = [p_enemy_id]
+	if base != "" and base != p_enemy_id:
+		kinds.append(base)
+	for qid: String in _goal_quests():
+		var goals: Array = current_step(qid).get("goals", [])
+		for gi: int in goals.size():
+			var g: Dictionary = goals[gi]
+			var target := goal_target(g)
+			var done := goal_count(qid, gi)
+			if done >= target:
+				continue
+			var maps: Array = g.get("maps", [])
+			if not maps.is_empty() and not maps.has(check_map):
+				continue
+			var kind := String(g.get("kind", ""))
+			var matches := false
+			if kind == "kill":
+				matches = kinds.has(String(g.get("enemy", "")))
+			elif kind == "collect":
+				matches = (g.get("from", []) as Array).any(func(e: Variant) -> bool: return kinds.has(String(e)))
+			if matches:
+				out.append("%s %d/%d" % [goal_name(g), done, target])
+	return out
+
+
+## Pure test for whether `p_enemy_id` on `on_map` counts toward any unfinished goal of an active quest.
+func is_quest_foe(p_enemy_id: String, on_map: String = _MAP_HERE) -> bool:
+	return not quest_foe_goals(p_enemy_id, on_map).is_empty()
+
+
 ## A won fight against enemy_id on map_id: kill goals count it (a rare counts as its base kind), collect goals may
 ## take a quest drop from it. Returns the notes.
 func credit_kill(enemy_id: String, on_map: String, rng: RandomNumberGenerator) -> Array:
