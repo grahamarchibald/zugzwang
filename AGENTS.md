@@ -163,5 +163,28 @@ Battles pass their difficulty to summons through `engine.difficulty_id` / `engin
   on the Tunnel-boss, the Copper King and the Grave Warden with HP compensation, `AutoPilot.aim` for simulated
   targeting (`scripts/core/auto_pilot.gd`, `scripts/core/playtest.gd`, `tests/sim_balance.gd`), and
   `tests/test_v45.gd` + `tests/v45_shots.gd`.
+### Plan 0.46 → 0.50 (agreed with the owner, December 2026)
+Decisions: characters are **rebuilt as a skinned 2D rig** (not patched, not 3D); the new art comes from **Gemini
+sheets painted on our templates** (the owner generates them, the agent cuts and rigs); the "Chronicle" whole-UI look is
+**on hold**.
+- **0.46: clear targeting, stopgap figure fixes, new-rig spec.**
+  - Targeting in multi-foe battles: hover highlight on foes, a gold ring at the target's feet, a gold-framed
+    **TARGET** nameplate, a "▶ Target: <name> · Tab to switch" line above the action bar, tooltips with damage and hit
+    chance against the current target, automatic switch (with a flash) when the target dies, and a one-time tip in the
+    first multi-foe fight. Code: `scripts/ui/battle.gd` (`_set_target`, `_place_target_mark`, `_unhandled_input`).
+  - Stopgap: a gap/proportion checker for today's figures (`scripts/ui/art_figure.gd`): every part's attach point
+    must sit inside its parent in every pose; one weapon scale table; fix the worst floating parts and head/weapon
+    sizes.
+  - Spec for the new rig in `docs/art/CHARACTER_RIG.md` (canon: about 6.5 heads tall; masculine and feminine master
+    bodies; bone list; joint overlaps; grip and helm/cloak sockets; layer order; gear drawn on the body template),
+    plus template sheets and Gemini prompts in `docs/art/` (`tools/make_templates.py`).
+- **0.47: the new rig.** Godot `Skeleton2D` + `Polygon2D` mesh skinning, the two master bodies, poses and battle
+  animations (`data/anims.json`) moved over, and a test that no pose opens a gap.
+- **0.48: gear on the new rig.** Armour tiers, helmets, cloaks; weapons in fixed hand grips with a size table; the
+  paper doll and equipment screen on the new rig.
+- **0.49: everyone on the new rig.** NPCs, duellists and creatures; animation timing; painted and woodcut finishes.
+- **0.50: content milestone.** A second dungeon and a dungeon map; boss gear sets (2- and 4-piece bonuses) so bosses
+  are worth re-fighting; Duel Hall class trials.
+
 1. **Art:** `docs/art/GEMINI_DORNFELD.md` holds image prompts for a trial of painted scenes. Integration (cutting
    images into layers) is not started.

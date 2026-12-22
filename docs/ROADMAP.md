@@ -26,6 +26,11 @@ Chosen after a look over the whole game (0.22):
 | A ✅ | **Duel Hall** in Eisenfurt, the first city (after Chapter 1, level 10): chess-rank ladder, rival, weekly modifiers, Marken, quartermaster, practice ring | **Built in 0.29** (class trials and cosmetics still to come; see below) |
 | A ✅ | **Spec redesign and class balance**: blood Berserker, Hunter with a Longbow or Hirschfänger path, hexing Root-witch, Paladin healing cut; duels retuned | **Built in 0.30** (ideas still open: an Eclipse cycle for the Root-witch, Life Tap, more paths) |
 
+## Next: 0.46 → 0.50
+Clear multi-foe targeting and stopgap figure fixes (0.46), then a rebuilt character rig: skinned 2D bodies with one
+standard proportion and gear painted on shared templates (0.47–0.49), then a content milestone (0.50: second dungeon
+and dungeon map, boss gear sets, Duel Hall class trials). Details in `AGENTS.md` ("What's next").
+
 ## Gameplay plan: WoW meets EpicDuel
 The aim is combat that feels like WoW (class fantasy, procs, telegraphed boss mechanics, loot chase) inside EpicDuel's
 quick 1v1 duels (build variety, gear that changes your action bar, duelling rivals). We build depth first, then content.
