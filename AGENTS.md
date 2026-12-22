@@ -128,10 +128,10 @@ now follow this hub layout. Every enemy a goal needs must roam (or be fought) on
 7. If something is unfinished, say so in DEVNOTES under "Not done yet" so the next agent can pick it up.
 
 ## What's next (plan agreed with the owner)
-The current version is **0.45**: bosses summon helpers at a health threshold (a phase's `"summon"` list in
-`data/enemies.json`: `{enemy, level, power}`), and the helpers flee when their summoner falls
-(`BattleEngine.summon` / `_summons_flee`, `Fighter.summoned_by`, at most `BattleEngine.MAX_FOES` = 3 foes a side).
-Battles pass their difficulty to summons through `engine.difficulty_id` / `engine.in_dungeon`.
+The current version is **0.46**: clear multi-foe targeting (`scripts/ui/battle.gd`: `_is_target`, `_set_hover`,
+`TargetRing`, target line, per-target tooltips, auto-retarget, one-time tip saved as `tip_targeting` in VisualSettings),
+joint seating for today's figures (`ArtFigure._seat_joints`, `solid_inset`, `solid_distance`, `part_mask`), and the
+new-rig spec and templates (`docs/art/CHARACTER_RIG.md`, `tools/make_rig_templates.py`, `art/rig/templates/`).
 
 - **0.39 (done):** equipment screen (`scripts/ui/equipment_view.gd`, wired into `scripts/ui/journal.gd`) and bag/equip
   helpers in `scripts/core/character_data.gd`.
@@ -163,6 +163,8 @@ Battles pass their difficulty to summons through `engine.difficulty_id` / `engin
   on the Tunnel-boss, the Copper King and the Grave Warden with HP compensation, `AutoPilot.aim` for simulated
   targeting (`scripts/core/auto_pilot.gd`, `scripts/core/playtest.gd`, `tests/sim_balance.gd`), and
   `tests/test_v45.gd` + `tests/v45_shots.gd`.
+- **0.46 (done):** see the current-version note above; tests in `tests/test_v46.gd`, shots in `tests/v46_shots.gd`.
+
 ### Plan 0.46 → 0.50 (agreed with the owner, December 2026)
 Decisions: characters are **rebuilt as a skinned 2D rig** (not patched, not 3D); the new art comes from **Gemini
 sheets painted on our templates** (the owner generates them, the agent cuts and rigs); the "Chronicle" whole-UI look is

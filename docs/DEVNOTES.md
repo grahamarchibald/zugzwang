@@ -727,3 +727,31 @@ Six changes from playtesting.
   (`AutoPilot.aim`), in single fights as well as dungeon rooms.
 
   ![The Copper King calls a digger](devnotes/45_summon.jpg)
+
+## 0.46 · Clear targets, seated limbs and the new-rig plan
+- **Picking a target is clear in fights with several foes.**
+  - Hovering a foe lights it up and shows a hand cursor.
+  - Your target stands in a pulsing gold ring under a ▼, and its nameplate gets a bold gold frame and a
+    **◆ TARGET** tag.
+  - A line under "Your turn" reads "Target: <name> · Tab or click a foe to switch".
+  - Action tooltips show expected damage and hit chance against the current target ("vs Kobold Digger: ~39 dmg ·
+    Hit 99%").
+  - When your target falls, the next foe becomes the target with a gold "Target" flash.
+  - The first time you face more than one foe, the chronicle explains how to switch (shown once).
+- **Hands, feet and weapons stay attached (stopgap).**
+  - Elbows, wrists, knees, ankles and weapon grips used to sit right at the edge of their parts, so bending a
+    joint opened a gap; weapons often hung beside the hand rather than in it.
+  - Each figure now seats those joints at least 5 units into the parent part's paint (measured on the painted and
+    drawn pictures themselves), puts grips on the most solid point of the fist, and lowers the pelvis so the feet
+    stay on the ground.
+  - The new rig in 0.47 replaces this.
+- **The new character rig is specified.**
+  - `docs/art/CHARACTER_RIG.md` sets out the plan: one canon of 6.5 heads, masculine and feminine master bodies,
+    five skinned layers, joint overlaps, sockets for grips, helms and cloaks, and gear painted on the body templates.
+  - `tools/make_rig_templates.py` draws the template sheets for Gemini (`art/rig/templates/base_m.png`, `base_f.png`,
+    `weapons.png`, with JSON bone data), and the spec includes ready-to-use prompts.
+- **Fix:** a dungeon room that opened with several foes could fail to build its nameplates (a 0.45 regression).
+
+  ![Choosing a target](devnotes/46_target.jpg)
+  ![Seated limbs and grips](devnotes/46_seated.jpg)
+  ![The masculine rig template](devnotes/46_rig_template.jpg)

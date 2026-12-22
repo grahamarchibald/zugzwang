@@ -55,6 +55,9 @@ var _pending_skip: Dictionary = {}
 var _warning: PanelContainer
 var _warning_label: RichTextLabel
 var _hit_stopping := false
+var _hover: Fighter = null              # the foe under the mouse
+var _target_ring: TargetRing
+var _target_line: Label
 var _foe_col: VBoxContainer          # the foes' nameplates, top right
 var _fx: Node2D                      # battle effects, over the fighters
 var _self_fx_done: Dictionary = {}   # figure -> true once its skill showed an effect on it this action
@@ -162,6 +165,10 @@ func _build_ui() -> void:
 	_target_mark.visible = enemies.size() > 1
 	_target_mark.z_index = 6
 	_arena.add_child(_target_mark)
+	_target_ring = TargetRing.new()
+	_target_ring.visible = false
+	_arena.add_child(_target_ring)
+	_arena.move_child(_target_ring, 0)   # under the fighters' feet
 	_fx = Node2D.new()
 	_fx.name = "Fx"
 	_arena.add_child(_fx)
@@ -212,6 +219,12 @@ func _build_ui() -> void:
 	_turn_label.add_theme_constant_override("outline_size", 6)
 	_turn_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mid_v.add_child(_turn_label)
+	_target_line = UiKit.label("", 15, UiKit.GOLD)
+	_target_line.add_theme_color_override("font_outline_color", Color("#0e0a07"))
+	_target_line.add_theme_constant_override("outline_size", 6)
+	_target_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_target_line.visible = false
+	mid_v.add_child(_target_line)
 	# Lost-turn banner: held on screen while a Stunned or Frozen fighter loses their turn.
 	_skip_banner = PanelContainer.new()
 	_skip_banner.add_theme_stylebox_override("panel", UiKit._box(Color("#2e200b", 0.94), Color("#ffd85a"), 4, 10, 2))
@@ -351,8 +364,18 @@ func _add_foe_panel(f: Fighter) -> void:
 			_set_target(f))
 	_foe_col.add_child(ep)
 	for x: Fighter in enemies:
+		if not _panels.has(x.id):
+			continue
 		var root: Control = _panels[x.id]["root"]
 		root.mouse_filter = Control.MOUSE_FILTER_STOP if enemies.size() > 1 else Control.MOUSE_FILTER_IGNORE
+
+
+## The first time you face more than one foe, the chronicle explains how to pick a target (once per install).
+func _targeting_tip() -> void:
+	if _living_foes() < 2 or bool(VisualSettings.get_value("tip_targeting", false)):
+		return
+	VisualSettings.set_value("tip_targeting", true)
+	_log_line("Tip: your attacks hit the foe marked TARGET. Click a foe or its nameplate, or press Tab, to switch.", LOG_COLORS["gold"], true)
 
 
 ## A boss called a helper (0.45): it runs in from the right edge and gets a nameplate under the others.
@@ -673,17 +696,74 @@ func _all() -> Array:
 func _set_target(f: Fighter) -> void:
 	if f == null or not f.is_alive() or engine.over:
 		return
+	var changed := f != enemy
 	enemy = f
 	_place_target_mark()
 	_update_all()
+	if changed:
+		Sfx.play("click", -8.0)
+		_pulse_target()
+
+
+## True for the foe your actions aim at, when there is more than one to choose from.
+func _is_target(f: Fighter) -> bool:
+	return f == enemy and f.is_alive() and _living_foes() > 1 and not engine.over
+
+
+func _living_foes() -> int:
+	return enemies.filter(func(x: Fighter) -> bool: return x.is_alive()).size()
+
+
+## The foe under the mouse on the field, or null.
+func _foe_at(at: Vector2) -> Fighter:
+	for f: Fighter in enemies:
+		var sp: Node2D = _sprites[f.id]
+		var kk := absf(sp.scale.y)
+		if f.is_alive() and absf(at.x - sp.position.x) < 70.0 * kk and at.y < sp.position.y + 10.0 and at.y > sp.position.y - 260.0 * kk:
+			return f
+	return null
+
+
+## Hovering a foe (with more than one standing) lights it up and shows the hand cursor.
+func _set_hover(f: Fighter) -> void:
+	if f == _hover:
+		return
+	if _hover != null and _sprites.has(_hover.id):
+		var old: Node2D = _sprites[_hover.id]
+		old.modulate = Color(1, 1, 1, old.modulate.a)
+	_hover = f
+	if f != null:
+		var sp: Node2D = _sprites[f.id]
+		sp.modulate = Color(1.3, 1.22, 1.0, sp.modulate.a)
+	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if f != null else Input.CURSOR_ARROW)
+
+
+func _exit_tree() -> void:
+	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+
+
+## A quick swell of the target ring, so a new target is noticed.
+func _pulse_target() -> void:
+	if _target_ring == null:
+		return
+	_target_ring.scale = Vector2(1.5, 1.5)
+	create_tween().tween_property(_target_ring, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _place_target_mark() -> void:
 	if _target_mark == null or not _sprites.has(enemy.id):
 		return
 	var sp: Node2D = _sprites[enemy.id]
-	_target_mark.visible = enemies.size() > 1 and enemy.is_alive() and not engine.over
+	var shown := _is_target(enemy)
+	_target_mark.visible = shown
 	_target_mark.position = sp.position + Vector2(-10, -(sp as ArtFigure).height() * absf(sp.scale.y) - 14.0)
+	if _target_ring != null:
+		_target_ring.visible = shown
+		_target_ring.position = sp.position + Vector2(0, 4)
+		_target_ring.radius = 62.0 * absf(sp.scale.y) / 2.0
+	if _target_line != null:
+		_target_line.visible = shown
+		_target_line.text = "▶ Target: %s  ·  Tab or click a foe to switch" % _de(enemy.display_name)
 
 
 ## The first living foe winding up a move (the one the warning and interrupts are about), or null.
@@ -699,6 +779,9 @@ func _update_all() -> void:
 		for f: Fighter in enemies:
 			if f.is_alive():
 				enemy = f
+				if not engine.over and _living_foes() > 1:
+					_float_text(f.id, "Target", UiKit.GOLD, 22)
+					_pulse_target.call_deferred()
 				break
 		_place_target_mark()
 	for f in _all():
@@ -777,13 +860,27 @@ func _update_panel(f: Fighter) -> void:
 		var tag_l: Label = p["tag"]
 		var base_tag := String(p["base_tag"])
 		var hit_pct := engine.hit_chance(player, f, GameDB.get_db().get_skill("strike"))
+		var bits: Array[String] = []
+		var is_target := _is_target(f)
+		if is_target:
+			bits.append("◆ TARGET")
+		if base_tag != "":
+			bits.append(base_tag)
 		if f.is_alive() and hit_pct < 95.0:
-			var hit_txt := "Hit %d%%" % roundi(hit_pct)
-			tag_l.text = ("%s · %s" % [base_tag, hit_txt]) if base_tag != "" else hit_txt
-			tag_l.add_theme_color_override("font_color", Color("#f0b468"))
-		else:
-			tag_l.text = base_tag
-			tag_l.add_theme_color_override("font_color", DIM)
+			bits.append("Hit %d%%" % roundi(hit_pct))
+		tag_l.text = " · ".join(bits)
+		tag_l.add_theme_color_override("font_color", UiKit.GOLD if is_target else (Color("#f0b468") if f.is_alive() and hit_pct < 95.0 else DIM))
+		var root: PanelContainer = p["root"]
+		if root.get_meta("targeted", false) != is_target:
+			root.set_meta("targeted", is_target)
+			var compact: bool = f != enemies[0]
+			var box := _iron_box(4 if compact else 8)
+			if is_target:
+				box.border_color = UiKit.GOLD
+				box.set_border_width_all(3)
+				box.shadow_color = Color(UiKit.GOLD, 0.35)
+				box.shadow_size = 10
+			root.add_theme_stylebox_override("panel", box)
 		var qmark: Control = p["quest_mark"]
 		if qmark != null:
 			var qgoals: Array[String] = []
@@ -811,8 +908,8 @@ func _update_panel(f: Fighter) -> void:
 	(p["root"] as Control).modulate = Color(1.06, 1.06, 1.0) if active else Color(0.93, 0.93, 0.93)
 	if not f.is_alive():
 		(p["root"] as Control).modulate = Color(0.6, 0.6, 0.6, 0.8)
-	elif enemies.size() > 1 and f == enemy:
-		(p["root"] as Control).modulate = Color(1.12, 1.05, 0.85)   # the target's nameplate is lit
+	elif _is_target(f):
+		(p["root"] as Control).modulate = Color(1.08, 1.04, 0.92)   # the target's nameplate is lit
 
 
 ## The enemy's announced next move (or the wind-up it is about to release) under its nameplate.
@@ -967,8 +1064,12 @@ func _show_skill_info(base_id: String) -> void:
 	var title := "[b]%s[/b]" % shown if shown == skill.get("name", sid) else "[b]%s[/b] [color=#a89a86](%s)[/color]" % [shown, skill.get("name", sid)]
 	var txt := "%s  [color=#a89a86]%s[/color]   %s" % [title,
 		UiKit.skill_cost_text(skill, player.resource_name, player.charges_name), skill.get("desc", "")]
-	var hit_pct := engine.hit_chance(player, _skill_aim_target(skill), skill)
-	if hit_pct < 95.0:
+	var aim := _skill_aim_target(skill)
+	var hit_pct := engine.hit_chance(player, aim, skill)
+	if _living_foes() > 1 and aim != null and String(skill.get("target", "enemy")) == "enemy":
+		var est := roundi(engine.estimate_damage(player, aim, sid))
+		txt += "  [color=#f2c96a]vs %s%s · Hit %d%%[/color]" % [_de(aim.display_name), (": ~%d dmg" % est) if est > 0 else "", roundi(hit_pct)]
+	elif hit_pct < 95.0:
 		txt += "  [color=#f0b468]Hit: %d%%[/color]" % roundi(hit_pct)
 	var proc := engine.proc_for(player, sid)
 	if not proc.is_empty():
@@ -1007,6 +1108,7 @@ func _run_battle() -> void:
 	if not Game.duel.is_empty():
 		_duel_intro()
 	await _play(engine.start())
+	_targeting_tip()
 	while not engine.over:
 		await _play(engine.advance())   # does nothing after a free action (a class defensive): you act again
 		if engine.over:
@@ -1095,17 +1197,18 @@ func _toggle_sheet() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	var mm := event as InputEventMouseMotion
+	if mm != null:
+		_set_hover(_foe_at(_arena.get_local_mouse_position()) if _living_foes() > 1 and not engine.over else null)
+		return
 	var mb := event as InputEventMouseButton
-	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and enemies.size() > 1:
+	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and _living_foes() > 1:
 		# Click a foe on the field to aim at it.
-		var at := _arena.get_local_mouse_position()
-		for f: Fighter in enemies:
-			var sp: Node2D = _sprites[f.id]
-			var kk := absf(sp.scale.y)
-			if f.is_alive() and absf(at.x - sp.position.x) < 70.0 * kk and at.y < sp.position.y + 10.0 and at.y > sp.position.y - 260.0 * kk:
-				_set_target(f)
-				get_viewport().set_input_as_handled()
-				return
+		var hit := _foe_at(_arena.get_local_mouse_position())
+		if hit != null:
+			_set_target(hit)
+			get_viewport().set_input_as_handled()
+			return
 	var ke := event as InputEventKey
 	if ke == null or not ke.pressed or ke.echo:
 		return
@@ -1325,6 +1428,7 @@ func _play_event(ev: Dictionary, events: Array = [], idx: int = 0) -> void:
 			_log_line(ev["text"], LOG_COLORS["windup"], true)
 			Sfx.play("phase", -4.0)
 			_summon_view(String(ev["target"]))
+			_targeting_tip()
 		"flee":
 			_log_line(ev["text"], LOG_COLORS["good"])
 			_flee_view(String(ev["target"]))
@@ -1873,3 +1977,20 @@ class QuestFoeMark:
 
 	func _draw() -> void:
 		UiKit.draw_quest_foe_mark(self, size * 0.5, 8.8)
+
+
+## A pulsing gold ring at the feet of the foe your actions aim at.
+class TargetRing:
+	extends Node2D
+	var radius := 60.0
+	var _t := 0.0
+
+	func _process(delta: float) -> void:
+		_t += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		var k := 0.5 + 0.5 * sin(_t * 4.0)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.28))
+		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(1.0, 0.82, 0.38, 0.75 + 0.25 * k), 7.0, true)
+		draw_arc(Vector2.ZERO, radius * 1.12, 0.0, TAU, 48, Color(0.95, 0.78, 0.35, 0.2 * k), 3.0, true)

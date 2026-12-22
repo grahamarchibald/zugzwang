@@ -334,6 +334,12 @@ func _build() -> void:
 	depth.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return a["z"] < b["z"] or (a["z"] == b["z"] and a["order"] < b["order"]))
 	_items = depth
+	if rig_id == "humanoid":
+		var feet_before := bottom()
+		_seat_joints()
+		# Seating knees and ankles shortens the legs a little: lower the pelvis so the feet stay on the ground.
+		if _joints.has("pelvis"):
+			(_joints["pelvis"] as Node2D).position.y += (feet_before - bottom()) / _rig.scale.y
 	_recolor = _recolor_map()
 	_top = 0.0
 	for it: Dictionary in _items:
@@ -733,6 +739,159 @@ func _process(delta: float) -> void:
 		_apply_stun_pose()
 	_ensure_textures()
 	queue_redraw()
+
+
+## The alpha mask of a part as drawn (painted PNG or rasterised SVG), cached; null if it has no image.
+static var _mask_cache: Dictionary = {}
+static func part_mask(part: String) -> Image:
+	if _mask_cache.has(part):
+		return _mask_cache[part]
+	var img: Image = null
+	if _is_painted(part):
+		var e := _painted_entry(part)
+		var png := String(e.get("png", ""))
+		if png == "":
+			for lay: Variant in (e.get("layers", {}) as Dictionary).values():
+				png = String((lay as Dictionary).get("png", "")) if lay is Dictionary else String(lay)
+				if png != "":
+					break
+		var tex: Texture2D = load(png) as Texture2D if png != "" else null
+		img = tex.get_image() if tex != null else null
+		if img != null and img.is_compressed():
+			img.decompress()
+	else:
+		var svg := part_svg(part)
+		if svg != "":
+			img = Image.new()
+			if img.load_svg_from_string(svg, 2.0) != OK:
+				img = null
+	_mask_cache[part] = img
+	return img
+
+
+## How far (in art units) a point in a part's own frame is from the part's nearest solid pixel: 0 when on it, up to
+## `reach` (returned as reach + 1 when nothing solid lies within reach).
+static func solid_distance(part: String, p: Vector2, reach: float = 12.0) -> float:
+	var img := part_mask(part)
+	var r := part_box(part)
+	if img == null or r.size.x <= 0.0 or r.size.y <= 0.0:
+		return 0.0
+	var sx := img.get_width() / r.size.x
+	var sy := img.get_height() / r.size.y
+	var best := reach + 1.0
+	var steps := 12
+	for iy in range(-steps, steps + 1):
+		for ix in range(-steps, steps + 1):
+			var off := Vector2(ix, iy) * (reach / steps)
+			if off.length() >= best:
+				continue
+			var q := p + off - r.position
+			var px := int(q.x * sx)
+			var py := int(q.y * sy)
+			if px < 0 or py < 0 or px >= img.get_width() or py >= img.get_height():
+				continue
+			if img.get_pixel(px, py).a >= 0.5:
+				best = off.length()
+	return best
+
+
+## Joints seated into their parent's paint (0.46): limbs need this much overlap (art units) at elbow, wrist, knee and
+## ankle so bending never opens a seam; grips sit where the hand is most solid.
+const SEAT_DEPTH := 5.0
+const SEAT_LIMBS := ["back_fore", "front_fore", "back_hand", "front_hand", "back_shin", "front_shin", "back_boot", "front_boot"]
+const SEAT_GRIPS := ["weapon", "offhand"]
+static var _seat_cache: Dictionary = {}
+
+
+## Moves limb joints back along the bone until they sit SEAT_DEPTH inside the parent's paint (at most 10 units), and
+## grips to the nearest well-covered point of the hand (at most 8 units away). Cached per part pair and position.
+func _seat_joints() -> void:
+	var by_joint: Dictionary = {}
+	for it: Dictionary in _items:
+		by_joint[String(it.get("name", ""))] = it
+	for jn: String in SEAT_LIMBS + SEAT_GRIPS:
+		if not by_joint.has(jn) or not _joints.has(jn):
+			continue
+		var joint: Node2D = _joints[jn]
+		var parent := joint.get_parent() as Node2D
+		if parent == null or not by_joint.has(String(parent.name)):
+			continue
+		var ppart := String(by_joint[String(parent.name)]["part"])
+		var key := "%s|%s|%s|%.1f,%.1f" % [jn, ppart, by_joint[jn]["part"], joint.position.x, joint.position.y]
+		if not _seat_cache.has(key):
+			_seat_cache[key] = _seat_point(jn, ppart, joint.position)
+		joint.position = _seat_cache[key]
+
+
+static func _seat_point(jn: String, ppart: String, at: Vector2) -> Vector2:
+	if solid_inset(ppart, at) >= SEAT_DEPTH:
+		return at
+	if jn in SEAT_GRIPS:
+		var best := at
+		var best_score := solid_inset(ppart, at)
+		for iy in range(-8, 9, 2):
+			for ix in range(-8, 9, 2):
+				var q := at + Vector2(ix, iy)
+				var score := minf(solid_inset(ppart, q), SEAT_DEPTH) - 0.15 * Vector2(ix, iy).length()
+				if score > best_score:
+					best_score = score
+					best = q
+		return best
+	var dir := -at.normalized()
+	for step in range(1, 11):
+		var q := at + dir * step
+		if solid_inset(ppart, q) >= SEAT_DEPTH:
+			return q
+	return at + dir * 6.0
+
+
+## How deep a point lies inside a part's solid paint: the distance (art units) to the nearest clear pixel or the edge of
+## the image, up to `reach`; 0 when the point is not on solid paint.
+static func solid_inset(part: String, p: Vector2, reach: float = 12.0) -> float:
+	var img := part_mask(part)
+	var r := part_box(part)
+	if img == null or r.size.x <= 0.0 or r.size.y <= 0.0:
+		return reach
+	var sx := img.get_width() / r.size.x
+	var sy := img.get_height() / r.size.y
+	var best := reach
+	var steps := 12
+	for iy in range(-steps, steps + 1):
+		for ix in range(-steps, steps + 1):
+			var off := Vector2(ix, iy) * (reach / steps)
+			if off.length() >= best:
+				continue
+			var q := p + off - r.position
+			var px := int(q.x * sx)
+			var py := int(q.y * sy)
+			if px < 0 or py < 0 or px >= img.get_width() or py >= img.get_height() or img.get_pixel(px, py).a < 0.5:
+				best = off.length()
+	return best
+
+
+## Joints whose pivot is not on solid paint of both the part it hangs from and its own part (a seam that opens into a
+## gap when the joint turns). Each entry: {joint, parent, side: "parent"|"child", dist} with dist in art units.
+## Overlays pinned at their parent's origin (hair, beard, headgear, tabard...) are skipped.
+func joint_gaps(tolerance: float = 3.0) -> Array:
+	var by_joint: Dictionary = {}
+	for it: Dictionary in _items:
+		by_joint[String(it.get("name", ""))] = it
+	var out: Array = []
+	for it: Dictionary in _items:
+		var jn := String(it.get("name", ""))
+		var joint: Node2D = it["joint"]
+		var parent := joint.get_parent() as Node2D
+		if parent == null or parent == _rig or not by_joint.has(String(parent.name)):
+			continue
+		if joint.position.length() < 6.0 or jn in ["cape", "tabard", "collar"]:
+			continue
+		var d_parent := solid_distance(String(by_joint[String(parent.name)]["part"]), joint.position)
+		if d_parent > tolerance:
+			out.append({"joint": jn, "parent": String(parent.name), "side": "parent", "dist": d_parent})
+		var d_child := solid_distance(String(it["part"]), Vector2.ZERO)
+		if d_child > tolerance:
+			out.append({"joint": jn, "parent": String(parent.name), "side": "child", "dist": d_child})
+	return out
 
 
 func _draw() -> void:
