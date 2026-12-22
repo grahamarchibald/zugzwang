@@ -755,3 +755,25 @@ Six changes from playtesting.
   ![Choosing a target](devnotes/46_target.jpg)
   ![Seated limbs and grips](devnotes/46_seated.jpg)
   ![The masculine rig template](devnotes/46_rig_template.jpg)
+
+## 0.47 (part 1) · The rig engine
+Characters are moving to a skinned rig. This first part is the engine; the game still uses the 0.46 figures until the
+painted bodies arrive.
+- **`RigFigure`** (`scripts/ui/rig_figure.gd`) builds a figure from a cut set:
+  - a `Skeleton2D` of 16 bones (pelvis, spine, neck, head; upper arm, forearm and hand, then thigh, shin and foot, on
+    each side);
+  - five `Polygon2D` layers (back arm, back leg, body, front leg, front arm) whose mesh points are weighted to those
+    bones, so a bent elbow or knee stretches the paint instead of splitting it;
+  - sockets for both fists, the helmet and the cloak.
+  It plays the existing battle clips from `data/anims.json` (each old joint maps to a new bone) on a rest stance that
+  matches today's figures.
+- **`tools/cut_rig.py`** turns a Gemini sheet painted on `art/rig/templates/base_m.png` or `base_f.png` into a set:
+  it keys out the green, cuts the five layers, meshes them (12 px grid) and weights every point by its distance to
+  the layer's bones. `--placeholders` makes plain skin-coloured sets from the templates, so the engine can be built
+  and tested before the art exists.
+- **Tests:** every mesh point is fully weighted, and no slash, bash, cast, hit, block or shot pose stretches the mesh
+  more than 2.5× (no tears). Grips follow the hands.
+- **Not done yet (needs the painted bodies):** swapping `RigFigure` into battles, the world and the equipment screen,
+  hair and helmets on the `helm` socket, weapons at canon size on the grips, and armour layers (0.48).
+
+  ![The rig engine with placeholder bodies](devnotes/47_rig_engine.jpg)

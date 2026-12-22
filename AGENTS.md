@@ -165,6 +165,13 @@ new-rig spec and templates (`docs/art/CHARACTER_RIG.md`, `tools/make_rig_templat
   `tests/test_v45.gd` + `tests/v45_shots.gd`.
 - **0.46 (done):** see the current-version note above; tests in `tests/test_v46.gd`, shots in `tests/v46_shots.gd`.
 
+- **0.47 part 1 (done):** the rig engine (`scripts/ui/rig_figure.gd`, class `RigFigure`), the cutter
+  (`tools/cut_rig.py`; `--placeholders` builds `assets/art/rig/placeholder_m|f`), `tests/test_v47.gd` and the preview
+  sheet `tests/rig_shots.gd`. **Next (0.47 part 2), once the owner sends Gemini sheets painted on
+  `art/rig/templates/base_*.png`:** run `python3 tools/cut_rig.py <set> <sheet.png> --build m|f`, check
+  `tests/rig_shots.gd`, then give `RigFigure` the `ArtFigure` API that `scripts/ui/battle.gd` and the world use
+  (`play_clip`, `react`/death, `casting`, `height`, chest point, `family`) and switch figures over behind a setting.
+
 ### Plan 0.46 → 0.50 (agreed with the owner, December 2026)
 Decisions: characters are **rebuilt as a skinned 2D rig** (not patched, not 3D); the new art comes from **Gemini
 sheets painted on our templates** (the owner generates them, the agent cuts and rigs); the "Chronicle" whole-UI look is

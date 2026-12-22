@@ -84,6 +84,15 @@ The figure is drawn in five layers, back to front:
 > box, upright, in the same storybook oil-and-ink style. The dark-green circle is where the hand grips: put the handle
 > there. Flat pure-green background; do not copy the guides or labels.
 
+## Cutting a painted sheet (0.47)
+```
+python3 tools/cut_rig.py hero_m path/to/painted_base_m.png --build m
+godot --headless --path . --import
+xvfb-run -a godot --path . --rendering-driver opengl3 -s res://tests/rig_shots.gd   # preview sheet
+```
+The set lands in `assets/art/rig/hero_m.json` and `assets/art/rig/hero_m/*.png`. `RigFigure.create("hero_m")` builds
+it.
+
 ## Acceptance (0.47 tests)
 - No pose in `data/anims.json` opens a gap: at every joint, both bones' paint covers the pivot by at least the
   overlap depth (the 0.46 checker, `ArtFigure.joint_gaps` / `solid_inset`, carries over).
