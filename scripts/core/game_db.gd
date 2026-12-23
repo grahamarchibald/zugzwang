@@ -11,6 +11,8 @@ var classes: Dictionary = {}
 var skills: Dictionary = {}
 var statuses: Dictionary = {}
 var items: Dictionary = {}
+## Where heirlooms come from: [{"item", "enemy", "chance"}] (data/heirlooms.json).
+var heirloom_drops: Array = []
 var enemies: Dictionary = {}
 ## Dungeons (data/dungeons.json): a chain of rooms fought back to back, health and mana carried over.
 var dungeons: Dictionary = {}
@@ -76,6 +78,17 @@ func load_all(dir: String) -> void:
 					push_error("specs.json %s '%s' clashes with an existing one" % [pair[0], key])
 				into[key] = src[key]
 				into[key]["id"] = key
+	# Heirlooms (0.50): hand-made legendary items in data/heirlooms.json, merged into the item table.
+	var hl: Variant = _load_json(dir + "/heirlooms.json")
+	if hl is Dictionary:
+		heirloom_drops = (hl as Dictionary).get("drops", [])
+		var hitems: Dictionary = (hl as Dictionary).get("items", {})
+		for key in hitems.keys():
+			if items.has(key):
+				push_error("heirlooms.json item '%s' clashes with an existing one" % key)
+			items[key] = hitems[key]
+			items[key]["id"] = key
+			items[key]["rarity"] = "legendary"
 	var de: Variant = _load_json(dir + "/german.json")
 	german = de if de is Dictionary else {}
 	var dh: Variant = _load_json(dir + "/duel_hall.json")

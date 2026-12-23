@@ -94,8 +94,15 @@ var ai_careless := 0.0
 var ai_style := ""
 var phases: Array = []
 var phases_triggered: Dictionary = {}
-## Extra damage taken by kind, e.g. {"holy": 0.25} for undead.
+## Extra damage taken by kind, e.g. {"holy": 0.25} for undead; a negative value is a resistance ({"physical": -0.2}).
 var weaknesses: Dictionary = {}
+## Debuffs that never take hold (0.50: stone shrugs off bleeding and poison), e.g. ["bleed", "poison"].
+var immune_to: Array = []
+## A helper summoned with "guard": while it stands, the one who called it takes GUARD_CUT less damage (0.50).
+var guard := false
+## A boss's breakable shell (0.50, a phase's "shield"): {"turns": n, "then": skill_id}. Break the shell before the
+## countdown ends and the boss staggers; otherwise it drops the shell and uses `then`.
+var shell: Dictionary = {}
 ## Look for humanoids (see ArtFigure); empty for creatures.
 var appearance: Dictionary = {}
 ## Creature rig for the battle figure (assets/art/figures.json), e.g. "wolf"; "" = humanoid or by shape.
@@ -259,6 +266,7 @@ static func from_enemy(def: Dictionary, p_team: int, fighter_id: String, at_leve
 	f.ai_rules = (def.get("ai", []) as Array).duplicate(true)
 	f.phases = (def.get("phases", []) as Array).duplicate(true)
 	f.weaknesses = (def.get("weak_to", {}) as Dictionary).duplicate()
+	f.immune_to = (def.get("immune_to", []) as Array).duplicate()
 	f.airborne = bool(def.get("airborne", false))
 	f.enrage_round = int(def.get("enrage_round", 0))
 	f.appearance = (def.get("appearance", {}) as Dictionary).duplicate(true)

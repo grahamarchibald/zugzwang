@@ -86,5 +86,6 @@ static func reward_clear(c: CharacterData, dungeon_id: String, t: int, rng: Rand
 		var item := Loot.battle_drop(c, CharacterData.MAX_LEVEL + t, true, rng)
 		if item != "":
 			p["item"] = c.gain_item(item, rng, true) if c.has_room_for(Loot.base_of(item)) else ""
+	p["set_item"] = GearSets.grant(c, rng, GearSets.delve_chance(t))   # 0.50: a piece of your class's set
 	p["notes"] = Bounties.credit_delve(c, t)
 	return p

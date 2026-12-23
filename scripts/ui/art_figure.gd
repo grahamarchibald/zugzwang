@@ -911,7 +911,7 @@ func _draw() -> void:
 		draw_arc(Vector2(0, _top * 0.5), r + pulse * 8, 0, TAU, 48, Color(1.0, 0.6, 0.2, 0.35 + 0.3 * pulse), 4.0)
 	if _raster <= 0.0:
 		return
-	var glow: bool = rig_id == "humanoid" and appearance.get("main_rarity", "") == "epic"
+	var glow: bool = rig_id == "humanoid" and appearance.get("main_rarity", "") in ["epic", "legendary"]
 	for it: Dictionary in _items:
 		var tex: Texture2D = _tex.get(it["part"])
 		var layers: Array = _layers.get(it["part"], [])

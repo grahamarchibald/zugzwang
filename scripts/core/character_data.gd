@@ -508,6 +508,9 @@ func talent_mods() -> Dictionary:
 	for slot in SLOTS:   # effect epics
 		for m in db().get_item(equipped.get(slot, "")).get("mods", []):
 			_add_mod(mods, m, float(m.get("value", 0)))
+	for b: Dictionary in GearSets.active(self):   # 0.50 set bonuses
+		for m in b.get("mods", []):
+			_add_mod(mods, m, float(m.get("value", 0)))
 	return mods
 
 
@@ -1319,6 +1322,14 @@ func take_all_loot() -> Array:
 	return left
 
 
+## Whether the hero has `base_id` (or a rolled copy of it) in the bag or on.
+func owns_item(base_id: String) -> bool:
+	for id: Variant in inventory.keys() + equipped.values():
+		if Loot.base_of(String(id)) == base_id:
+			return true
+	return false
+
+
 func add_item(item_id: String, count: int = 1) -> void:
 	inventory[item_id] = int(inventory.get(item_id, 0)) + count
 
@@ -1358,6 +1369,13 @@ func final_stats() -> Dictionary:
 				s[k] += float(item_stats[k])
 			else:
 				extra[k] = float(extra.get(k, 0.0)) + float(item_stats[k])
+	for b: Dictionary in GearSets.active(self):   # 0.50 set bonuses
+		var bs: Dictionary = b.get("stats", {})
+		for k in bs.keys():
+			if s.has(k):
+				s[k] += float(bs[k])
+			else:
+				extra[k] = float(extra.get(k, 0.0)) + float(bs[k])
 	var weapon := db().get_item(equipped.get("main_hand", ""))
 	s["weapon_damage"] = float(weapon.get("damage", 3))
 	s["weapon_stat"] = weapon.get("scaling", "iron")
@@ -2207,6 +2225,8 @@ func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: Ran
 	var extra := "" if quick else Loot.battle_drop(self, enemy_level, bool(enemy.get("boss", false)), rng)
 	if extra != "":
 		result["loot"].append(gain_item(extra, rng, false))
+	for h: String in Loot.heirloom_drops(self, enemy_id, rng):   # 0.50: legendary heirlooms
+		result["loot"].append(gain_item(h, rng, false))
 	for junk: String in ([] if quick else Loot.junk_drop(enemy, rng)):   # bits to sell: they fill the bag and the purse
 		result["loot"].append(junk)
 	unclaimed = {"coins": result["credits"], "items": result["loot"].duplicate()}

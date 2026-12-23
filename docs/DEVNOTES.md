@@ -865,3 +865,39 @@ The S tier and the first A items from `docs/REVIEW_0.47.md`.
   ![A bounty elite with emboldened wolves](devnotes/49_elite.jpg)
   ![The delve tier picker](devnotes/49_delve.jpg)
   ![Renown on the hero screen](devnotes/49_renown.jpg)
+
+## 0.50 · Smarter foes and boss gear sets
+- **Breakable shells**: at a set health mark, a boss hides behind a shell (10–16% of its health) with a countdown of
+  its own turns (shown under its nameplate). Break the shell in time and the boss **staggers**: it loses its next turn
+  and takes +25% damage for two turns. If the shell holds, it sheds the shell and uses a heavy move (Mother Lode,
+  Headsman's Blow), announced the turn before. Used by the Copper King and Kupferknopf, and by the elites Rotbart and
+  Schlackenfaust.
+- **Guards**: a helper called with "guard" makes its master take 60% less damage while it stands. When one arrives,
+  your target switches to it (Tab switches back). Used by the Grave Warden's acolyte, Dornfell's young wolf and
+  Grimmzahn's den-wolf. Sandläufer calls two jackals.
+- **New cast**: the Ash Cantor starts the Ash Requiem at 60% health: a big wind-up spell with a burn. Interrupt it.
+- **Resistances and immunities**: stone golems resist physical (−10%), take +15% magic and ignore poison. Cinder magi
+  resist magic. Dornfell resists physical. Pit bats take more magic. Hollowmen and the Grave Warden ignore poison. All
+  of it shows when you inspect a foe, together with guards and shells.
+- The early bosses keep their tuning: Jörg and the Tunnel-boss keep their wind-ups and no guards; Old Greyjaw is
+  unchanged.
+- **Boss gear sets** (`data/sets.json`, `GearSets`): one four-piece epic set per class, level 10, in head, shoulders,
+  chest and cloak.
+  - Warrior, **Ore-Watch**: 2 pieces give +30 health and +3 Iron; 4 pieces give +25% crit damage and a 10% shield
+    once a fight below 35% health.
+  - Paladin, **Bell-Watch**: 2 pieces give +25 health and +3 Salt; 4 pieces give +12% healing and 4% lifesteal.
+  - Mage, **Ash-Mantle**: 2 pieces give +20 health and +5 Flame; 4 pieces give +25% crit damage and +2 mana a turn.
+  - Pieces come from delve tier clears (65% at tier I, rising to 100% at tier IV and V) and from collecting an elite
+    bounty (50%). Missing pieces always come first. They never roll random bonus stats. Tooltips show the set and
+    which bonuses are on.
+- **Legendary rarity** (orange): reserved for hand-made heirlooms (`data/heirlooms.json`, see `docs/HEIRLOOMS.md`).
+  Each drops once per hero from a chosen foe and shows a lore line in its tooltip. The file is empty until the first
+  ones are written.
+- Balance (`tests/sim_dungeon.gd`, 20 runs, story gear): the plain delve matches 0.49 within noise, apart from Sun
+  Priest (15 → 10 clears of 20). Delve tier II is close to before (Berserker 1/10, Hunter 6/10). In solo fights, the
+  Grave Warden, Ash Cantor and Dornfell still win 100% for the specs tested.
+- Tests: `tests/test_v50.gd` (8 tests, 292 in all). Shots: `tests/v50_shots.gd`.
+
+  ![The Copper King's shell](devnotes/50_shell.jpg)
+  ![The Grave Warden's guard, auto-targeted](devnotes/50_guard.jpg)
+  ![The Ore-Watch set on the Equipment tab](devnotes/50_set.jpg)

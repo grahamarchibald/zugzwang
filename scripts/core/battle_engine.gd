@@ -30,6 +30,9 @@ const BLOOD_SHIELD_CAP := 0.25
 const OPENING_VOLLEY := 0.25
 const AIRBORNE_MELEE := 0.5
 ## Salt 30 (Salt-crust): once a fight, dropping below this share of HP raises a shield.
+## 0.50 boss mechanics: a guard's damage cut on its lord, and the breakable shell's status id.
+const GUARD_CUT := 0.6
+const SHELL_STATUS := "iron_shell"
 const SALT_CRUST_AT := 0.35
 ## Direct-attack miss chance in % by level gap (target_level - attacker_level), plus resource refund share on a miss.
 const MISS_TABLE := {
@@ -175,6 +178,10 @@ func act(skill_id: String, target_id: String = "") -> Array:
 	var skill := db.get_skill(skill_id)
 	var target := _pick_target(actor, skill, target_id)
 	awaiting = null
+	if not actor.shell.is_empty() and skill_id == String(actor.shell["then"]) and int(actor.shell["turns"]) <= 0:
+		actor.shell = {}
+		actor.remove_status(SHELL_STATUS)
+		_emit({"type": "phase", "target": actor.id, "text": "%s sheds its shell!" % actor.display_name})
 
 	var ctx := _pay_cost(actor, skill)
 	var cd := maxi(0, int(skill.get("cooldown", 0)) + int(actor.mod("skill_cooldown", skill_id)))
@@ -395,6 +402,14 @@ func _end_turn(actor: Fighter) -> void:
 	actor.turns_taken += 1
 	awaiting = null
 	_check_end()
+	if not actor.shell.is_empty() and actor.is_alive() and not over:
+		actor.shell["turns"] = int(actor.shell["turns"]) - 1
+		if int(actor.shell["turns"]) <= 0 and String(actor.shell["then"]) != "":
+			actor.intent = String(actor.shell["then"])
+			var target := first_opponent(actor)
+			var est := estimate_damage(actor, target, actor.intent)
+			_emit({"type": "intent", "actor": actor.id, "skill": actor.intent, "heavy": true, "estimate": int(round(est)), "text": ""})
+			return
 	if actor.intent == "" or not _usable_next_turn(actor, actor.intent):
 		_plan_intent(actor)
 
@@ -863,6 +878,10 @@ func _apply_damage(src: Fighter, tgt: Fighter, amount: int, kind: String, info: 
 	for s in tgt.statuses_of_kind("damage_taken_mod"):
 		amt *= 1.0 + float(db.get_status(s["id"]).get("pct", 0.0))
 	after_mods.append_array(_mod_notes(tgt, "damage_taken_mod"))
+	var guard := guard_of(tgt)
+	if guard != null:
+		amt *= 1.0 - GUARD_CUT
+		after_mods.append("guarded by %s −%d%%" % [guard.display_name, roundi(GUARD_CUT * 100.0)])
 	info["mods"] = after_mods
 	var total_dmg := maxi(1, int(round(amt)))
 
@@ -875,6 +894,8 @@ func _apply_damage(src: Fighter, tgt: Fighter, amount: int, kind: String, info: 
 			tgt.remove_status(s["id"])
 			_emit({"type": "status_expired", "target": tgt.id, "status": s["id"],
 				"text": "%s's %s shatters." % [tgt.display_name, db.get_status(s["id"]).get("name", "")]})
+			if s["id"] == SHELL_STATUS and not tgt.shell.is_empty():
+				_stagger(tgt)
 	var hp_loss := mini(total_dmg - absorbed, tgt.hp)
 	tgt.hp -= hp_loss
 	tgt.taken_log[-1] = int(tgt.taken_log[-1]) + hp_loss + absorbed
@@ -928,6 +949,10 @@ func _apply_damage(src: Fighter, tgt: Fighter, amount: int, kind: String, info: 
 		tgt.hp = 0
 		tgt.casting = {}
 		_emit({"type": "defeated", "target": tgt.id, "text": "%s is defeated!" % tgt.display_name})
+		if tgt.guard:
+			var lord := get_fighter(tgt.summoned_by)
+			if lord != null and lord.is_alive() and guard_of(lord) == null:
+				_emit({"type": "phase", "target": lord.id, "text": "%s is no longer guarded!" % lord.display_name})
 		_summons_flee(tgt)
 		_check_end()
 	else:
@@ -1013,6 +1038,10 @@ func _effect_status(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictiona
 func add_status(tgt: Fighter, status_id: String, duration: int, magnitude: float, src: Fighter, stacks: int = 1, announce: bool = true) -> void:
 	var def := db.get_status(status_id)
 	if def.is_empty():
+		return
+	if tgt.immune_to.has(status_id) and def.get("debuff", false):
+		if announce:
+			_emit({"type": "immune", "target": tgt.id, "text": "%s is immune to %s." % [tgt.display_name, String(def.get("name", status_id)).to_lower()]})
 		return
 	var existing := tgt.get_status(status_id)
 	var max_stacks := int(def.get("max_stacks", 99))
@@ -1162,7 +1191,44 @@ func _check_phases(f: Fighter) -> void:
 			f.ai_rules = (phase["ai"] as Array).duplicate(true)
 		_emit({"type": "phase", "target": f.id, "text": phase.get("message", "%s grows desperate!" % f.display_name)})
 		for call: Dictionary in phase.get("summon", []):
-			summon(f, String(call.get("enemy", "")), int(call.get("level", 0)), float(call.get("power", 1.0)))
+			var add := summon(f, String(call.get("enemy", "")), int(call.get("level", 0)), float(call.get("power", 1.0)))
+			if add != null and call.get("guard", false):
+				add.guard = true
+				_emit({"type": "phase", "target": add.id, "text": "%s guards %s: %s takes %d%% less damage while it stands. Bring it down first!" % [
+					add.display_name, f.display_name, f.display_name, roundi(GUARD_CUT * 100.0)]})
+		if phase.has("shield"):
+			raise_shell(f, phase["shield"])
+
+
+## A boss hardens (a phase's "shield": {"pct", "turns", "then"}): an absorbing shell of `pct` of its max health. Break
+## it within `turns` of its own turns and it staggers (stunned, then takes +25% for two turns); otherwise it sheds the
+## shell and uses `then` (shown as its intent the turn before).
+func raise_shell(f: Fighter, sh: Dictionary) -> void:
+	var then := String(sh.get("then", ""))   # not added to its moves: it only comes when the shell holds
+	var amount := roundf(f.max_hp * float(sh.get("pct", 0.15)))
+	f.shell = {"turns": int(sh.get("turns", 2)), "then": then}
+	add_status(f, SHELL_STATUS, 99, amount, f, 1, false)
+	_emit({"type": "shell", "target": f.id, "amount": int(amount),
+		"text": "%s %s (%d). Break it within %d turns, or %s!" % [f.display_name, String(sh.get("text", "hardens into a shell")), int(amount),
+			int(f.shell["turns"]), "it unleashes %s" % db.get_skill(then).get("name", then) if then != "" else "it holds"]})
+
+
+func _stagger(f: Fighter) -> void:
+	f.shell = {}
+	_emit({"type": "stagger", "target": f.id, "text": "%s's shell breaks and it staggers! It loses its next turn and takes more damage." % f.display_name})
+	add_status(f, "staggered", 2, 0.0, null, 1, false)
+	add_status(f, "stun", 1, 0.0, null, 1, false)
+	if f.intent != "" and not _usable_next_turn(f, f.intent):
+		_plan_intent(f)
+
+
+## The living guard standing for `f` (a helper it summoned with "guard"), or null.
+func guard_of(f: Fighter) -> Fighter:
+	for x: Variant in fighters:
+		var g := x as Fighter
+		if g != null and g.guard and g.summoned_by == f.id and g.is_alive():
+			return g
+	return null
 
 
 ## A boss calls a helper into the fight (from a phase's "summon" list). The helper is a minion of `enemy_id` at

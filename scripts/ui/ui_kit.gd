@@ -19,7 +19,7 @@ const BUTTON_TEXT := Color("#f6ead0")
 const HP_COLOR := Color("#b5362c")
 const MOMENTUM_COLOR := Color("#d9a441")
 const RESOURCE_COLORS := {"rage": Color("#c4501c"), "mana": Color("#3a6fb0"), "energy": Color("#c9a227")}
-const RARITY_COLORS := {"poor": Color("#7d756a"), "common": Color("#3d3226"), "uncommon": Color("#2f7a2a"), "rare": Color("#2a5e9e"), "epic": Color("#7a3a9e")}
+const RARITY_COLORS := {"poor": Color("#7d756a"), "common": Color("#3d3226"), "uncommon": Color("#2f7a2a"), "rare": Color("#2a5e9e"), "epic": Color("#7a3a9e"), "legendary": Color("#c0661a")}
 const STAT_INFO := {
 	"iron": "Weapon damage, +0.5 armour per point, and it pierces enemy blocks.",
 	"salt": "+3 max health per point, stronger heals, resists critical hits, poison and bleeding, faster recovery.",
@@ -354,6 +354,13 @@ static func item_summary(item: Dictionary) -> String:
 	var grant := item_skill_text(item)
 	if grant != "":
 		out += ("\n" if out != "" else "") + grant
+	if item.has("set"):   # 0.50 boss sets
+		var tree := Engine.get_main_loop() as SceneTree
+		var game: Node = tree.root.get_node_or_null("Game") if tree != null else null
+		var who: CharacterData = game.get("character") if game != null else null
+		out += ("\n" if out != "" else "") + GearSets.summary(item, who)
+	if String(item.get("rarity", "")) == "legendary" and item.has("lore"):   # heirlooms carry a line of their own
+		out += "\n“%s”" % String(item["lore"])
 	return out
 
 

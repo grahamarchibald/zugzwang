@@ -115,7 +115,7 @@ static func pay(c: CharacterData, id: String) -> Dictionary:
 
 
 ## Pays a finished contract and takes it off the board. Returns the pay, or {} if it isn't finished.
-static func claim(c: CharacterData, id: String) -> Dictionary:
+static func claim(c: CharacterData, id: String, rng: RandomNumberGenerator = null) -> Dictionary:
 	if not is_ready(c, id):
 		return {}
 	var p := pay(c, id)
@@ -123,6 +123,7 @@ static func claim(c: CharacterData, id: String) -> Dictionary:
 	c.duel["marken"] = DuelHall.marken(c) + int(p["marken"])
 	c.add_xp(int(p["renown"]))
 	p["ranks"] = c.renown_gained
+	p["set_item"] = GearSets.grant(c, rng, GearSets.elite_chance()) if rng != null and String(def(id).get("type", "")) == "elite" else ""
 	taken(c).erase(id)
 	posted(c).erase(id)
 	_remember(c, id)

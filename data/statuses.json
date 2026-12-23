@@ -14,6 +14,8 @@
   "riposte": { "name": "Riposte", "kind": "riposte", "pct": 0.4, "debuff": false, "stacking": "refresh" },
   "frost_barrier": { "name": "Frost Barrier", "kind": "absorb", "debuff": false, "stacking": "refresh" },
   "bone_ward": { "name": "Bone Ward", "kind": "absorb", "debuff": false, "stacking": "refresh" },
+  "iron_shell": { "name": "Shell", "kind": "absorb", "debuff": false, "stacking": "refresh", "desc": "A breakable shell. Break it in time and the foe staggers." },
+  "staggered": { "name": "Staggered", "kind": "damage_taken_mod", "pct": 0.25, "debuff": true, "stacking": "refresh", "desc": "Its shell broke: it takes 25% more damage." },
   "judged": { "name": "Judged", "kind": "vulnerable", "pct": 0.15, "debuff": true, "stacking": "refresh" },
   "divine_shield": { "name": "Divine Shield", "kind": "immune", "debuff": false, "stacking": "refresh" },
   "arcane_surge": { "name": "Arcane Surge", "kind": "spell_empower", "pct": 0.5, "debuff": false, "stacking": "stack", "max_stacks": 2 },

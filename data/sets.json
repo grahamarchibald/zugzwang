@@ -1,0 +1,105 @@
+{
+  "drops": {
+    "delve_base": 0.5,
+    "delve_per_tier": 0.15,
+    "elite": 0.5
+  },
+  "sets": {
+    "erzwacht": {
+      "name": "Ore-Watch (Erzwacht)",
+      "class": "warrior",
+      "pieces": [
+        "erzwacht_helm",
+        "erzwacht_pauldrons",
+        "erzwacht_cuirass",
+        "erzwacht_cloak"
+      ],
+      "bonuses": {
+        "2": {
+          "stats": {
+            "max_hp": 30,
+            "iron": 3
+          },
+          "text": "+30 max health and +3 Iron."
+        },
+        "4": {
+          "mods": [
+            {
+              "type": "crit_damage",
+              "value": 0.25
+            },
+            {
+              "type": "low_hp_shield",
+              "value": 0.1
+            }
+          ],
+          "text": "Ore-blood: critical hits deal +25% damage, and once a fight, falling below 35% health raises a shield of 10% of your max health."
+        }
+      }
+    },
+    "glockenwacht": {
+      "name": "Bell-Watch (Glockenwacht)",
+      "class": "paladin",
+      "pieces": [
+        "glockenwacht_crown",
+        "glockenwacht_mantle",
+        "glockenwacht_hauberk",
+        "glockenwacht_cloak"
+      ],
+      "bonuses": {
+        "2": {
+          "stats": {
+            "max_hp": 25,
+            "salt": 3
+          },
+          "text": "+25 max health and +3 Salt."
+        },
+        "4": {
+          "mods": [
+            {
+              "type": "heal_done_pct",
+              "value": 0.12
+            },
+            {
+              "type": "lifesteal",
+              "value": 0.04
+            }
+          ],
+          "text": "Bell-toll: your heals are 12% stronger, and you heal for 4% of the damage you deal."
+        }
+      }
+    },
+    "aschenmantel": {
+      "name": "Ash-Mantle (Aschenmantel)",
+      "class": "mage",
+      "pieces": [
+        "aschenmantel_hood",
+        "aschenmantel_shawl",
+        "aschenmantel_robe",
+        "aschenmantel_cloak"
+      ],
+      "bonuses": {
+        "2": {
+          "stats": {
+            "max_hp": 20,
+            "flame": 5
+          },
+          "text": "+20 max health and +5 Flame."
+        },
+        "4": {
+          "mods": [
+            {
+              "type": "crit_damage",
+              "value": 0.25
+            },
+            {
+              "type": "resource_regen",
+              "value": 2
+            }
+          ],
+          "text": "Ember-tongue: critical hits deal +25% damage, and you regain 2 more mana each turn."
+        }
+      }
+    }
+  }
+}

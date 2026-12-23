@@ -1,0 +1,5 @@
+{
+  "_readme": "Hand-made legendary items (see docs/HEIRLOOMS.md). Items here are merged into items.json with rarity 'legendary'. Drops: each heirloom drops once per hero from the named enemy.",
+  "items": {},
+  "drops": []
+}

@@ -7,7 +7,7 @@ extends RefCounted
 ## character (CharacterData.rolled) and registered in GameDB.items under that id, so everything that looks items up
 ## by id (equipping, the bag, the character sheet) works unchanged.
 
-const RARITY_VALUE := {"common": 6, "uncommon": 9, "rare": 14, "epic": 45}
+const RARITY_VALUE := {"common": 6, "uncommon": 9, "rare": 14, "epic": 45, "legendary": 80}
 const SELL_SHARE := 0.3
 const HAGGLE_OFF := 0.15
 const BONUS_VALUE := 0.3          # each bonus stat adds 30% to an item's value
@@ -54,7 +54,7 @@ static func haggled(price: int) -> int:
 
 static func is_rollable(item: Dictionary) -> bool:
 	return String(item.get("rarity", "")) in ["rare", "epic"] and String(item.get("slot", "")) in CharacterData.SLOTS \
-		and not item.has("spec")
+		and not item.has("spec") and not item.has("set")
 
 
 ## Affixes that suit an item: shields can roll block, mana users' gear can roll mana regeneration.
@@ -128,6 +128,22 @@ static func register(instances: Dictionary) -> void:
 
 static func base_of(item_id: String) -> String:
 	return item_id.get_slice("#", 0)
+
+
+# --------------------------------------------------------------------------- heirlooms (0.50)
+
+## Legendary heirlooms that beating `enemy_id` may drop (data/heirlooms.json "drops"): each once per hero, never again
+## once owned. Returns the base ids won.
+static func heirloom_drops(c: CharacterData, enemy_id: String, rng: RandomNumberGenerator) -> Array:
+	var out: Array = []
+	var base := String(db().get_enemy(enemy_id).get("base_enemy", enemy_id))
+	for d: Dictionary in db().heirloom_drops:
+		var id := String(d.get("item", ""))
+		if id == "" or db().get_item(id).is_empty() or c.owns_item(id):
+			continue
+		if String(d.get("enemy", "")) in [enemy_id, base] and int(d.get("min_level", 1)) <= c.level and rng.randf() < float(d.get("chance", 0.0)):
+			out.append(id)
+	return out
 
 
 # --------------------------------------------------------------------------- battle drops
@@ -419,7 +435,7 @@ static func haggle(c: CharacterData, offer_id: String, right: bool) -> void:
 
 ## Item level (0.35): one number for how strong a piece of gear is, like WoW's. 5 per required level, plus rarity
 ## (uncommon +2, rare +4, epic +8) and +2 for each rolled bonus stat. 0 for anything that is not gear.
-const RARITY_ILVL := {"common": 0, "uncommon": 2, "rare": 4, "epic": 8}
+const RARITY_ILVL := {"common": 0, "uncommon": 2, "rare": 4, "epic": 8, "legendary": 10}
 
 static func item_level(item: Dictionary) -> int:
 	if not String(item.get("slot", "")) in CharacterData.SLOTS:

@@ -141,12 +141,14 @@ func _where(b: Dictionary) -> String:
 
 func _collect(id: String) -> void:
 	var title := String(Bounties.def(id)["title"])
-	var p := Bounties.claim(c, id)
+	var p := Bounties.claim(c, id, Game.rng)
 	if p.is_empty():
 		return
 	Sfx.play("coin")
 	_note.text = "%s: +%d coins, +%d Marken, +%d renown%s" % [title, int(p["credits"]), int(p["marken"]), int(p["renown"]),
 		("  ·  Renown rank %d: %s!" % [Renown.rank_of(c), Renown.RANKS[Renown.rank_of(c) - 1]["name"]]) if int(p.get("ranks", 0)) > 0 else ""]
+	if String(p.get("set_item", "")) != "":
+		_note.text += "  ·  The Warden hands you a set piece: %s!" % GameDB.get_db().get_item(String(p["set_item"])).get("name", "")
 	Bounties.refresh(c, Game.rng)
 	Game.save()
 	refresh()

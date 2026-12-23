@@ -1903,5 +1903,79 @@
         "stacks": 2
       }
     ]
+  },
+  "mother_lode": {
+    "name": "Mother Lode",
+    "desc": "Its shell held: it brings the whole copper seam down on you.",
+    "target": "enemy",
+    "tags": [
+      "attack"
+    ],
+    "cost": {},
+    "cooldown": 0,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "physical",
+        "weapon": 2.6,
+        "stat": "iron",
+        "scale": 1.2
+      },
+      {
+        "type": "apply_status",
+        "status": "stun",
+        "chance": 0.25,
+        "duration": 1
+      }
+    ]
+  },
+  "headsman_blow": {
+    "name": "Headsman's Blow",
+    "desc": "Its guard held: a two-handed blow with everything behind it.",
+    "target": "enemy",
+    "tags": [
+      "attack"
+    ],
+    "cost": {},
+    "cooldown": 0,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "physical",
+        "weapon": 2.6,
+        "stat": "iron",
+        "scale": 1.2
+      }
+    ]
+  },
+  "ash_requiem": {
+    "name": "Ash Requiem",
+    "desc": "Begins the Choir's requiem... a storm of ash-fire falls next turn, and you Burn. Interrupt it!",
+    "target": "enemy",
+    "tags": [
+      "spell"
+    ],
+    "cost": {
+      "resource": 25
+    },
+    "cooldown": 4,
+    "wind_up": true,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "magic",
+        "base": 34,
+        "stat": "flame",
+        "scale": 1.9
+      },
+      {
+        "type": "apply_status",
+        "status": "burn",
+        "duration": 3,
+        "base": 5,
+        "stat": "flame",
+        "scale": 0.25
+      }
+    ]
   }
 }

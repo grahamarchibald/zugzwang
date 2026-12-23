@@ -7,7 +7,7 @@ const EVENT_DELAY := {
 	"damage": 0.32, "heal": 0.32, "status_applied": 0.18, "skip": 0.8, "cast_start": 0.8,
 	"interrupted": 0.6, "phase": 1.4, "defeated": 0.8, "immune": 0.35, "dodge": 0.35, "miss": 0.35, "momentum_full": 0.3, "charges": 0.12,
 	"resource": 0.12, "round_start": 0.15, "proc": 0.45, "cleanse": 0.3,
-	"summon": 0.9, "flee": 0.5,
+	"summon": 0.9, "flee": 0.5, "shell": 1.2, "stagger": 1.0,
 }
 ## Action-bar hotkeys, in button order (up to 20 actions: 1-= then QWER / ASDF).
 const HOTKEYS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0, KEY_MINUS, KEY_EQUAL,
@@ -122,6 +122,8 @@ func _ready() -> void:
 			enemy.hp = enemy.max_hp
 			enemy.mods["difficulty_damage_pct"] = float(enemy.mods.get("difficulty_damage_pct", 0.0)) + float(elite.get("damage", 0.25))
 			enemy.is_boss = true
+			if elite.has("phases"):   # 0.50: every elite has a mechanic (a guard, a shell or a pack)
+				enemy.phases = (elite["phases"] as Array).duplicate(true)
 	_start_hp = player.hp
 	engine = BattleEngine.new([player] + enemies, Game.rng.randi())
 	if Game.duel.is_empty():
@@ -1053,8 +1055,19 @@ func _inspect_text(f: Fighter) -> String:
 	for k: String in f.weaknesses:
 		var v := float(f.weaknesses[k])
 		weak.append(("[color=#8fd17f]weak to %s +%d%%[/color]" if v > 0.0 else "[color=#e0a060]resists %s %d%%[/color]") % [k, roundi(absf(v) * 100.0)])
+	if not f.immune_to.is_empty():
+		weak.append("[color=#e0a060]immune to %s[/color]" % ", ".join(f.immune_to.map(func(s: Variant) -> String:
+			return String(db.get_status(String(s)).get("name", s)).to_lower())))
 	if not weak.is_empty():
 		parts.append(", ".join(weak))
+	var g := engine.guard_of(f) if engine != null else null
+	if g != null:
+		parts.append("[color=#ff9a6a]guarded by %s: takes %d%% less damage until it falls[/color]" % [g.display_name, roundi(BattleEngine.GUARD_CUT * 100.0)])
+	if f.guard:
+		parts.append("[color=#ff9a6a]guards its master: kill it first[/color]")
+	if not f.shell.is_empty():
+		var sh := f.get_status(BattleEngine.SHELL_STATUS)
+		parts.append("[color=#ff9a6a]shell %d left, %d turn%s to break it[/color]" % [int(sh.get("magnitude", 0)), int(f.shell["turns"]), "" if int(f.shell["turns"]) == 1 else "s"])
 	var moves: Array = []
 	for sid in f.skills:
 		var sk := db.get_skill(String(sid))
@@ -1112,6 +1125,11 @@ func _update_intent(f: Fighter, p: Dictionary) -> void:
 			txt += "  [color=#a89a86]~%d dmg[/color]" % int(round(est))
 		else:
 			txt += "  [color=#c99ae6](debuff)[/color]"
+	if not f.shell.is_empty():   # 0.50: the shell countdown
+		var sh := f.get_status(BattleEngine.SHELL_STATUS)
+		var left := int(f.shell["turns"])
+		txt += ("\n[color=#ffb347][b]Shell %d[/b] · break it in %d turn%s[/color]" % [int(sh.get("magnitude", 0)), left, "" if left == 1 else "s"]) if left > 0 \
+			else "\n[color=#ef6a55][b]The shell held: brace yourself![/b][/color]"
 	label.text = txt
 
 
@@ -1735,11 +1753,19 @@ func _play_event(ev: Dictionary, events: Array = [], idx: int = 0) -> void:
 		"flee":
 			_log_line(ev["text"], LOG_COLORS["good"])
 			_flee_view(String(ev["target"]))
-		"phase":
+		"phase", "shell":
 			_log_line(ev["text"], LOG_COLORS["windup"], true)
+			var gf := engine.get_fighter(String(ev.get("target", "")))
+			if gf != null and gf.guard and gf.is_alive():   # a guard steps in: aim at it (Tab switches back)
+				_set_target(gf)
 			_screen_flash(Color(1.0, 0.4, 0.2, 0.35))
-			Sfx.play("phase")
-			_shake(12.0)
+			Sfx.play("phase" if t == "phase" else "shield")
+			_shake(12.0 if t == "phase" else 6.0)
+		"stagger":
+			_log_line(ev["text"], LOG_COLORS["gold"], true)
+			_screen_flash(Color(1.0, 0.85, 0.4, 0.3))
+			Sfx.play("crit")
+			_shake(14.0)
 		"momentum_full":
 			_log_line(ev["text"], LOG_COLORS["gold"], true)
 			if ev["target"] == player.id:
@@ -2112,6 +2138,9 @@ func _show_results(won: bool) -> void:
 				v.add_child(UiKit.wrap_label("+%d coins · +%d Marken · +%d renown%s%s" % [int(tp["credits"]), int(tp["marken"]), int(tp["renown"]),
 					("  ·  first clear of this tier: " + item_name) if item_name != "" else "",
 					("  ·  tier %s is open" % Delve.tier_def(int(dg["tier"]) + 1)["name"]) if bool(tp.get("first", false)) and int(dg["tier"]) < Delve.MAX_TIER else ""], 15, UiKit.GOOD))
+				if String(tp.get("set_item", "")) != "":
+					var si := GameDB.get_db().get_item(String(tp["set_item"]))
+					v.add_child(UiKit.label("Set piece: %s  (%s)" % [si.get("name", ""), GearSets.def(GearSets.set_of(si)).get("name", "")], 17, UiKit.RARITY_COLORS["epic"]))
 			var fc: Dictionary = dg.get("first_clear", {})
 			if not fc.is_empty():
 				var names: Array = (fc.get("items", []) as Array).map(func(i): return GameDB.get_db().get_item(String(i)).get("name", i))

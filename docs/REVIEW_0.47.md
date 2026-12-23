@@ -26,8 +26,8 @@ Size: **S** small (under a day), **M** medium (1–2 days), **L** large (several
 | # | Item | Today → Do | Size |
 |---|---|---|---|
 | B1 | **Bestiary** | Nothing records the foes you've fought. Add a Journal page per foe: German name, level, moves, drops, times beaten. Unlocked by fighting, so it also teaches German. | M |
-| B2 | **More boss mechanics** | 3 of the 20 enemies have phases. Give every quest boss and rare a phase or a mechanic (enrage, shield to break, an add, a cleanse check) and a telegraph with a real counter. | M |
-| B3 | **Weaknesses and resistances** | Most foes are just more HP and damage. Light resistances (stone golems shrug off Iron, ghosts take +25% Flame) make hybrid builds and weapon skills matter. Show them in S3's inspect panel. | M |
+| B2 | **More boss mechanics** (done in 0.50) | 3 of the 20 enemies have phases. Give every quest boss and rare a phase or a mechanic (enrage, shield to break, an add, a cleanse check) and a telegraph with a real counter. | M |
+| B3 | **Weaknesses and resistances** (done in 0.50) | Most foes are just more HP and damage. Light resistances (stone golems shrug off Iron, ghosts take +25% Flame) make hybrid builds and weapon skills matter. Show them in S3's inspect panel. | M |
 | B4 | **Practice dummy with a damage meter** | Try talents and saved builds on a dummy in the Abbey yard or the practice ring: damage per round over 10 rounds, no risk. | S |
 | B5 | **Bag quality of life** | Sort by slot or quality, lock favourite items, "sell all junk" in one click, bag full warning before loot is lost. | S |
 | B6 | **Achievements and titles** | Titles exist only in the Duel Hall. Story and combat feats ("Win without a potion", "Interrupt 50 casts", "Know 500 words") grant titles and small cosmetics; never premium currency. | M |

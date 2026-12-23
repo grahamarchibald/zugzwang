@@ -1547,5 +1547,238 @@
     "pockets": 1,
     "color": "#4a3a58",
     "desc": "A heavy hooded cloak stiff with sea salt and grey ash. Its inner lining hides deep pockets for potions."
+  },
+  "erzwacht_helm": {
+    "name": "Ore-Watch Helm",
+    "slot": "head",
+    "type": "helm",
+    "rarity": "epic",
+    "level": 10,
+    "classes": [
+      "warrior"
+    ],
+    "set": "erzwacht",
+    "color": "#b87333",
+    "desc": "Beaten from the Copper King's own seam. It rings when struck.",
+    "armor": 16,
+    "stats": {
+      "iron": 3,
+      "salt": 1,
+      "max_hp": 25
+    }
+  },
+  "erzwacht_pauldrons": {
+    "name": "Ore-Watch Pauldrons",
+    "slot": "shoulder",
+    "type": "plate",
+    "rarity": "epic",
+    "level": 10,
+    "classes": [
+      "warrior"
+    ],
+    "set": "erzwacht",
+    "color": "#b87333",
+    "desc": "Two copper plates riveted over old leather, green at the edges.",
+    "armor": 12,
+    "stats": {
+      "iron": 3,
+      "max_hp": 15
+    }
+  },
+  "erzwacht_cuirass": {
+    "name": "Ore-Watch Cuirass",
+    "slot": "chest",
+    "type": "plate",
+    "rarity": "epic",
+    "level": 10,
+    "classes": [
+      "warrior"
+    ],
+    "set": "erzwacht",
+    "color": "#b87333",
+    "desc": "Heavy enough to sink a boat. The mine-guards wore it in the deep galleries.",
+    "armor": 34,
+    "stats": {
+      "iron": 3,
+      "salt": 2,
+      "max_hp": 30
+    }
+  },
+  "erzwacht_cloak": {
+    "name": "Ore-Watch Cloak",
+    "slot": "back",
+    "type": "cloak",
+    "rarity": "epic",
+    "level": 10,
+    "classes": [
+      "warrior"
+    ],
+    "set": "erzwacht",
+    "color": "#6b3f22",
+    "desc": "Slag-dust grey, lined with copper thread.",
+    "armor": 12,
+    "ward": 6,
+    "stats": {
+      "iron": 2,
+      "tide": 2,
+      "max_hp": 15
+    }
+  },
+  "glockenwacht_crown": {
+    "name": "Bell-Watch Crown",
+    "slot": "head",
+    "type": "crown_helm",
+    "rarity": "epic",
+    "level": 10,
+    "classes": [
+      "paladin"
+    ],
+    "set": "glockenwacht",
+    "color": "#d8c070",
+    "desc": "A helm with a bell's lip for a brow. It hums during prayers.",
+    "armor": 14,
+    "ward": 8,
+    "stats": {
+      "salt": 2,
+      "iron": 2,
+      "max_hp": 20
+    }
+  },
+  "glockenwacht_mantle": {
+    "name": "Bell-Watch Mantle",
+    "slot": "shoulder",
+    "type": "plate",
+    "rarity": "epic",
+    "level": 10,
+    "classes": [
+      "paladin"
+    ],
+    "set": "glockenwacht",
+    "color": "#d8c070",
+    "desc": "Bell-bronze shoulders, engraved with the hours.",
+    "armor": 12,
+    "ward": 4,
+    "stats": {
+      "salt": 2,
+      "iron": 1,
+      "max_hp": 15
+    }
+  },
+  "glockenwacht_hauberk": {
+    "name": "Bell-Watch Hauberk",
+    "slot": "chest",
+    "type": "plate",
+    "rarity": "epic",
+    "level": 10,
+    "classes": [
+      "paladin"
+    ],
+    "set": "glockenwacht",
+    "color": "#d8c070",
+    "desc": "Mail and bronze. The rings chime faintly when you heal.",
+    "armor": 30,
+    "ward": 12,
+    "stats": {
+      "salt": 3,
+      "iron": 2,
+      "max_hp": 25
+    }
+  },
+  "glockenwacht_cloak": {
+    "name": "Bell-Watch Cloak",
+    "slot": "back",
+    "type": "cloak",
+    "rarity": "epic",
+    "level": 10,
+    "classes": [
+      "paladin"
+    ],
+    "set": "glockenwacht",
+    "color": "#f0e6c8",
+    "desc": "White wool with a bell sewn at each corner.",
+    "armor": 10,
+    "ward": 10,
+    "stats": {
+      "salt": 2,
+      "tide": 1,
+      "max_hp": 15
+    }
+  },
+  "aschenmantel_hood": {
+    "name": "Ash-Mantle Hood",
+    "slot": "head",
+    "type": "hat",
+    "rarity": "epic",
+    "level": 10,
+    "classes": [
+      "mage"
+    ],
+    "set": "aschenmantel",
+    "color": "#5a3a3a",
+    "desc": "The Choir's hood, scorched and re-sewn. It smells of the sea caves.",
+    "ward": 16,
+    "stats": {
+      "flame": 4,
+      "max_hp": 15
+    }
+  },
+  "aschenmantel_shawl": {
+    "name": "Ash-Mantle Shawl",
+    "slot": "shoulder",
+    "type": "cloth",
+    "rarity": "epic",
+    "level": 10,
+    "classes": [
+      "mage"
+    ],
+    "set": "aschenmantel",
+    "color": "#5a3a3a",
+    "desc": "Grey ash-silk that never quite stops smouldering.",
+    "armor": 4,
+    "ward": 10,
+    "stats": {
+      "flame": 3,
+      "max_hp": 10
+    }
+  },
+  "aschenmantel_robe": {
+    "name": "Ash-Mantle Robe",
+    "slot": "chest",
+    "type": "cloth",
+    "rarity": "epic",
+    "level": 10,
+    "classes": [
+      "mage"
+    ],
+    "set": "aschenmantel",
+    "color": "#5a3a3a",
+    "desc": "Embroidered with the verses of a requiem nobody finished.",
+    "armor": 8,
+    "ward": 26,
+    "stats": {
+      "flame": 4,
+      "tide": 1,
+      "max_hp": 20
+    }
+  },
+  "aschenmantel_cloak": {
+    "name": "Ash-Mantle Cloak",
+    "slot": "back",
+    "type": "cloak",
+    "rarity": "epic",
+    "level": 10,
+    "classes": [
+      "mage"
+    ],
+    "set": "aschenmantel",
+    "color": "#3a2626",
+    "desc": "Ash-black outside, ember-red inside.",
+    "armor": 6,
+    "ward": 12,
+    "stats": {
+      "flame": 2,
+      "salt": 2,
+      "max_hp": 15
+    }
   }
 }

@@ -373,6 +373,13 @@
         "item": "health_potion",
         "chance": 0.6
       }
+    ],
+    "weak_to": {
+      "physical": -0.1,
+      "magic": 0.15
+    },
+    "immune_to": [
+      "poison"
     ]
   },
   "cinder_magus": {
@@ -466,7 +473,11 @@
         "chance": 0.25,
         "class": "mage"
       }
-    ]
+    ],
+    "weak_to": {
+      "magic": -0.2,
+      "physical": 0.1
+    }
   },
   "dire_bear": {
     "name": "Dire Bear",
@@ -604,7 +615,8 @@
           {
             "enemy": "cult_acolyte",
             "level": 5,
-            "power": 0.5
+            "power": 0.5,
+            "guard": true
           }
         ]
       },
@@ -694,7 +706,10 @@
     ],
     "weak_to": {
       "holy": 0.25
-    }
+    },
+    "immune_to": [
+      "poison"
+    ]
   },
   "burrowkin_digger": {
     "name": "Kobold Digger",
@@ -1080,6 +1095,9 @@
         "item": "witch_bow",
         "chance": 0.25
       }
+    ],
+    "immune_to": [
+      "poison"
     ]
   },
   "dustreach_raider": {
@@ -1216,7 +1234,10 @@
         "item": "health_potion",
         "chance": 0.25
       }
-    ]
+    ],
+    "weak_to": {
+      "magic": 0.15
+    }
   },
   "copper_king": {
     "name": "The Copper King",
@@ -1317,6 +1338,16 @@
       }
     ],
     "phases": [
+      {
+        "below": 0.7,
+        "message": "The Copper King hauls a slab of beaten copper over his shoulders.",
+        "shield": {
+          "pct": 0.1,
+          "turns": 3,
+          "then": "mother_lode",
+          "text": "hides under a slab of copper"
+        }
+      },
       {
         "below": 0.5,
         "message": "The Copper King rings the ore-cart bell. Another digger answers from the dark.",
@@ -1455,7 +1486,19 @@
       }
     ],
     "rare": true,
-    "base_enemy": "burrowkin_digger"
+    "base_enemy": "burrowkin_digger",
+    "phases": [
+      {
+        "below": 0.5,
+        "message": "Kupferknopf whistles and the diggers drag a copper sheet in front of him.",
+        "shield": {
+          "pct": 0.1,
+          "turns": 3,
+          "then": "mother_lode",
+          "text": "crouches behind a copper sheet"
+        }
+      }
+    ]
   },
   "dornfell": {
     "name": "Dornfell",
@@ -1514,7 +1557,25 @@
       }
     ],
     "rare": true,
-    "base_enemy": "grey_wolf"
+    "base_enemy": "grey_wolf",
+    "weak_to": {
+      "physical": -0.15,
+      "magic": 0.15
+    },
+    "phases": [
+      {
+        "below": 0.5,
+        "message": "Dornfell gives a low call. A young wolf slinks out of the briars and stands over the old one.",
+        "summon": [
+          {
+            "enemy": "grey_wolf",
+            "level": 4,
+            "power": 0.4,
+            "guard": true
+          }
+        ]
+      }
+    ]
   },
   "aschekantor": {
     "name": "Ashen Cantor",
@@ -1590,6 +1651,48 @@
       }
     ],
     "rare": true,
-    "base_enemy": "cult_acolyte"
+    "base_enemy": "cult_acolyte",
+    "phases": [
+      {
+        "below": 0.6,
+        "message": "The Ash Cantor lifts its hands: the Choir's requiem begins.",
+        "add_skills": [
+          "ash_requiem"
+        ],
+        "ai": [
+          {
+            "use": "ash_requiem",
+            "if": [
+              {
+                "cond": "chance",
+                "value": 0.6
+              }
+            ]
+          },
+          {
+            "use": "dark_mend",
+            "if": [
+              {
+                "cond": "self_hp_below",
+                "value": 0.35
+              }
+            ]
+          },
+          {
+            "use": "flame_lash",
+            "if": [
+              {
+                "cond": "target_lacks_status",
+                "status": "burn"
+              }
+            ]
+          },
+          {
+            "use": "shadow_bolt",
+            "if": []
+          }
+        ]
+      }
+    ]
   }
 }

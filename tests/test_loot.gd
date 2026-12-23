@@ -92,7 +92,7 @@ func test_effect_epics() -> void:
 	check_near(f.mod("opening_damage_pct"), 0.4, 0.001, "Gull Feather: opening hit")
 	for id in GameDB.get_db().items:
 		var it: Dictionary = GameDB.get_db().items[id]
-		if it.get("rarity", "") == "epic" and not it.has("spec") and not String(id).contains("#"):
+		if it.get("rarity", "") == "epic" and not it.has("spec") and not it.has("set") and not String(id).contains("#"):
 			check(it.has("effect") and it.has("mods"), "%s has an effect" % id)
 
 
