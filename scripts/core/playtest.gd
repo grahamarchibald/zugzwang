@@ -166,7 +166,7 @@ static func quick_sim(c: CharacterData, enemy_id: String, enemy_level: int, diff
 
 ## `runs` automatic delves through a dungeon: rooms back to back with health, mana and potions carried over, the hero
 ## striking the weakest foe first. {"clears", "runs", "rooms": [wins per room], "hp_left": average after a clear}.
-static func dungeon_sim(c: CharacterData, dungeon_id: String, difficulty: String, runs: int = 20, seed_base: int = 3000) -> Dictionary:
+static func dungeon_sim(c: CharacterData, dungeon_id: String, difficulty: String, runs: int = 20, seed_base: int = 3000, tier: int = 0) -> Dictionary:
 	var db := GameDB.get_db()
 	var rooms: Array = db.get_dungeon(dungeon_id).get("rooms", [])
 	var per_room: Array = []
@@ -181,18 +181,21 @@ static func dungeon_sim(c: CharacterData, dungeon_id: String, difficulty: String
 		var alive := true
 		for i in rooms.size():
 			var p := c.to_fighter()
-			if hp > 0:   # a breather between rooms (Game.BREATHER)
-				p.hp = mini(p.max_hp, hp + int(p.max_hp * 0.3))
+			Delve.apply_player(p, tier)
+			var br := Delve.breather(c, tier) if tier > 0 else Renown.breather(c)
+			if hp > 0:   # a breather between rooms (Game.start_room)
+				p.hp = mini(p.max_hp, hp + int(p.max_hp * br))
 				if p.resource_type == "mana":
-					p.resource = minf(p.resource_max, mana + p.resource_max * 0.3)
+					p.resource = minf(p.resource_max, mana + p.resource_max * br)
 			p.consumables["health_potion"] = potions
 			var foes: Array = []
-			var list := db.room_foes(dungeon_id, i)
+			var list := Delve.room_foes(dungeon_id, i, tier)
 			for j in list.size():
 				var e := Fighter.from_enemy(db.get_enemy(String(list[j][0])), 1, "e%d" % (j + 1), int(list[j][1]))
 				if j > 0:
 					e.make_minion()
 				Difficulty.apply(e, difficulty, true)
+				Delve.apply_foe(e, tier)
 				foes.append(e)
 			var eng := BattleEngine.new([p] + foes, seed_base + r * 17 + i)
 			eng.difficulty_id = difficulty

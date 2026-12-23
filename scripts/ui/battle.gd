@@ -36,6 +36,7 @@ var speed := VisualSettings.battle_speed()
 var _user_speed := speed
 var _paced := speed   # the speed _pace last set; anything else means it was set from outside (tests, tools)
 var _auto := false
+var _start_hp := 0   # for bounty rules: how much health this fight cost
 var _auto_btn: Button
 const AUTO_GAP := 2   # every foe at least this many levels below you, and no boss: the fight can finish itself
 
@@ -109,6 +110,19 @@ func _ready() -> void:
 			f.make_minion()
 			Difficulty.apply(f, Game.character.difficulty, not Game.dungeon.is_empty())
 			enemies.append(f)
+	if Game.duel.is_empty():
+		var tier := int(Game.dungeon.get("tier", 0))   # delve tiers (0.49)
+		for f: Fighter in enemies:
+			Delve.apply_foe(f, tier)
+		Delve.apply_player(player, tier)
+		var elite := Bounties.elite_for_key(Game.current_roamer)   # a bounty's named elite
+		if not elite.is_empty():
+			enemy.display_name = String(elite["name"])
+			enemy.max_hp = roundi(enemy.max_hp * float(elite.get("hp", 2.0)))
+			enemy.hp = enemy.max_hp
+			enemy.mods["difficulty_damage_pct"] = float(enemy.mods.get("difficulty_damage_pct", 0.0)) + float(elite.get("damage", 0.25))
+			enemy.is_boss = true
+	_start_hp = player.hp
 	engine = BattleEngine.new([player] + enemies, Game.rng.randi())
 	if Game.duel.is_empty():
 		engine.difficulty_id = Game.character.difficulty
@@ -522,6 +536,8 @@ func _make_panel(f: Fighter, compact: bool = false) -> Control:
 	var head := UiKit.hbox(8)
 	v.add_child(head)
 	var name_col := f.color.lightened(0.45) if f.is_player else (Color(DEBUFF_COL) if f.is_boss else LIGHT)
+	if f.is_player and Game.character != null and Renown.gilded(Game.character):
+		name_col = Color("#f2c96a")   # Renown rank 10: Meister
 	var name_l := UiKit.label(_de(f.display_name), 15 if compact else 19, name_col)
 	name_l.add_theme_font_override("font", UiKit.font("title"))
 	name_l.clip_text = true
@@ -2020,6 +2036,11 @@ func _screen_flash(color: Color) -> void:
 # --------------------------------------------------------------------------- results
 
 func _show_results(won: bool) -> void:
+	var foe_level := 0
+	for f: Fighter in enemies:
+		foe_level = maxi(foe_level, f.level)
+	Game.last_fight = {"foe_level": foe_level, "potions": player.consumable_uses, "rounds": engine.round_num,
+		"hp_lost": float(_start_hp - player.hp) / maxf(1.0, player.max_hp)}
 	var result := Game.finish_battle(won, player)
 	if Game.arena:
 		Game.arena_report = _report(won, false)
@@ -2056,7 +2077,13 @@ func _show_results(won: bool) -> void:
 	rep.add_theme_color_override("default_color", UiKit.TEXT)
 	rep.text = _report_text(won)
 	if won:
-		v.add_child(UiKit.label("+%d XP" % int(result["xp"]), 18))
+		var at_cap := Game.character.level >= CharacterData.MAX_LEVEL and int(result["levels_gained"]) == 0
+		v.add_child(UiKit.label(("+%d renown" if at_cap else "+%d XP") % int(result["xp"]), 18))
+		if int(result.get("renown_ranks", 0)) > 0:
+			Sfx.play("level_up")
+			var rk := Renown.rank_of(Game.character)
+			v.add_child(UiKit.label("RENOWN RANK %d: %s" % [rk, Renown.RANKS[rk - 1]["name"]], 20, UiKit.GOOD))
+			v.add_child(UiKit.wrap_label(String(Renown.RANKS[rk - 1]["reward"]), 14, UiKit.TEXT))
 		if int(result["levels_gained"]) > 0:
 			Sfx.play("level_up")
 			v.add_child(UiKit.label("LEVEL UP! You are now level %d." % int(result["new_level"]), 20, UiKit.GOOD))
@@ -2078,7 +2105,13 @@ func _show_results(won: bool) -> void:
 	if not dg.is_empty():
 		_rule_line(v)
 		if dg.get("cleared", false):
-			v.add_child(UiKit.label("%s cleared!" % dg["name"], 22, UiKit.GOLD))
+			v.add_child(UiKit.label("%s cleared!%s" % [dg["name"], ("  Tier " + String(Delve.tier_def(int(dg.get("tier", 0)))["name"])) if int(dg.get("tier", 0)) > 0 else ""], 22, UiKit.GOLD))
+			var tp: Dictionary = dg.get("tier_pay", {})
+			if not tp.is_empty():
+				var item_name := String(GameDB.get_db().get_item(String(tp["item"])).get("name", "")) if String(tp.get("item", "")) != "" else ""
+				v.add_child(UiKit.wrap_label("+%d coins · +%d Marken · +%d renown%s%s" % [int(tp["credits"]), int(tp["marken"]), int(tp["renown"]),
+					("  ·  first clear of this tier: " + item_name) if item_name != "" else "",
+					("  ·  tier %s is open" % Delve.tier_def(int(dg["tier"]) + 1)["name"]) if bool(tp.get("first", false)) and int(dg["tier"]) < Delve.MAX_TIER else ""], 15, UiKit.GOOD))
 			var fc: Dictionary = dg.get("first_clear", {})
 			if not fc.is_empty():
 				var names: Array = (fc.get("items", []) as Array).map(func(i): return GameDB.get_db().get_item(String(i)).get("name", i))
@@ -2086,7 +2119,8 @@ func _show_results(won: bool) -> void:
 					(" and " + ", ".join(names)) if not names.is_empty() else ""], 15, UiKit.GOOD))
 		else:
 			v.add_child(UiKit.label("Room %d of %d cleared. Next: %s" % [int(dg["done"]), int(dg["rooms"]), dg["next"]], 17, UiKit.GOLD))
-			v.add_child(UiKit.wrap_label(String(dg.get("next_text", "")) + "\nYour health and mana carry over, with a short breather (+30%) before the next room.", 14, UiKit.TEXT))
+			var br := Delve.breather(Game.character, int(Game.dungeon.get("tier", 0))) if int(Game.dungeon.get("tier", 0)) > 0 else Renown.breather(Game.character)
+			v.add_child(UiKit.wrap_label(String(dg.get("next_text", "")) + ("\nYour health and mana carry over, with a short breather (+%d%%) before the next room." % roundi(br * 100) if br > 0.0 else "\nNo breather at this tier: your health and mana carry over as they are."), 14, UiKit.TEXT))
 	elif not won and not Game.dungeon.is_empty():
 		v.add_child(UiKit.wrap_label("The delve ends here. Retry this room, or climb out and start again from the top.", 14, UiKit.TEXT))
 	var buttons := UiKit.hbox(10)

@@ -549,6 +549,28 @@
       "Hedwig's furious. Worth it."
      ],
      "if_flag": "feud_eloped"
+    },
+    {
+     "name": "Warden Eckhard",
+     "at": [
+      530,
+      716
+     ],
+     "facing": "right",
+     "look": {
+      "armor": "leather",
+      "body": "#3f4a3a",
+      "trim": "#b8904a",
+      "helm": "hood",
+      "main": "sword",
+      "skin": "#c99872",
+      "hair": "#6b6b6b",
+      "beard": "short"
+     },
+     "chatter": [
+      "The Wardens pay for work the reeves can't do. Read the board."
+     ],
+     "board": true
     }
    ],
    "foes": [],
@@ -1905,6 +1927,28 @@
       "The hall sends me more patients than the plague did."
      ],
      "heals": true
+    },
+    {
+     "name": "Warden Irmgard",
+     "at": [
+      940,
+      716
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "leather",
+      "body": "#3f4a3a",
+      "trim": "#b8904a",
+      "helm": "hood",
+      "main": "sword",
+      "skin": "#c99872",
+      "hair": "#6b6b6b",
+      "beard": "short"
+     },
+     "chatter": [
+      "Same board as in M\u00fchlbach, same pay. Bring your proof here if it's closer."
+     ],
+     "board": true
     }
    ],
    "foes": [],

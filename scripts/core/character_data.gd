@@ -55,6 +55,12 @@ var track_pin: Array = []
 var track_off: Dictionary = {}
 ## 0.48.1: hide the ! and ? over givers of side quests you aren't tracking (on the screen and the map).
 var hide_untracked := false
+## 0.49 level-10 loop: renown (XP past the cap, see Renown), the bounty board (see Bounties) and the best delve
+## tier cleared per dungeon ("kupferberg" → 3).
+var renown_xp := 0
+var renown_gained := 0   # ranks gained by the last add_xp (for the results screen); not saved
+var bounty: Dictionary = {}
+var delve_best: Dictionary = {}
 ## 0.48.1 play clock: seconds actually played (idle time doesn't count), in all and per level ("3" → seconds).
 var play_seconds := 0.0
 var level_seconds: Dictionary = {}
@@ -142,7 +148,9 @@ func xp_to_next() -> int:
 
 ## Adds XP and returns how many levels were gained.
 func add_xp(amount: int) -> int:
+	renown_gained = 0
 	if level >= MAX_LEVEL:
+		renown_gained = Renown.add(self, amount)   # past the cap XP counts as renown
 		return 0
 	xp += amount
 	var gained := 0
@@ -151,6 +159,7 @@ func add_xp(amount: int) -> int:
 		level += 1
 		gained += 1
 	if level >= MAX_LEVEL:
+		renown_gained = Renown.add(self, xp)   # what's left over on reaching the cap starts your renown
 		xp = 0
 	return gained
 
@@ -2182,9 +2191,9 @@ func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: Ran
 	var diff := level - enemy_level
 	var factor := clampf(1.0 - 0.25 * maxi(0, diff - 1), 0.25, 1.0)
 	result["xp"] = int(round(float(rewards["xp"]) * factor))
-	result["credits"] = int(rewards["credits"])
+	result["credits"] = roundi(int(rewards["credits"]) * Renown.coin_mult(self))
 	victories[enemy_id] = int(victories.get(enemy_id, 0)) + 1
-	result["quest_notes"] = credit_kill(enemy_id, map_id, rng)
+	result["quest_notes"] = credit_kill(enemy_id, map_id, rng) + Bounties.credit_kill(self, enemy_id, map_id)
 	# The loot stays on the enemy until you take it (take_loot / take_all_loot).
 	take_all_loot()   # anything left from the fight before
 	for entry in enemy.get("loot", []):
@@ -2213,6 +2222,7 @@ func to_dict() -> Dictionary:
 	_sync_direct_talents()
 	return {
 		"version": 17,
+		"renown_xp": renown_xp, "bounty": bounty.duplicate(true), "delve_best": delve_best.duplicate(),
 		"hide_untracked": hide_untracked, "play_seconds": play_seconds, "level_seconds": level_seconds.duplicate(),
 		"name": char_name, "class_id": class_id, "spec_id": spec_id, "spec_path": spec_path, "spec_picks": spec_picks.duplicate(), "level": level, "xp": xp, "credits": credits,
 		"stat_alloc": stat_alloc.duplicate(), "talents": talents.duplicate(),
@@ -2304,6 +2314,10 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	for q in d.get("track_off", []):
 		c.track_off[String(q)] = true
 	c.hide_untracked = bool(d.get("hide_untracked", false))
+	c.renown_xp = int(d.get("renown_xp", 0))
+	c.bounty = (d.get("bounty", {}) as Dictionary).duplicate(true)
+	for k in (d.get("delve_best", {}) as Dictionary).keys():
+		c.delve_best[String(k)] = int(d["delve_best"][k])
 	c.play_seconds = float(d.get("play_seconds", 0.0))
 	for k in (d.get("level_seconds", {}) as Dictionary).keys():
 		c.level_seconds[String(k)] = float(d["level_seconds"][k])

@@ -208,6 +208,13 @@ func refresh() -> void:
 		elif rest > 0:
 			lines[lines.size() - 1] += "   [color=#a89a86](+%d in your log: J)[/color]" % rest
 		_obj_l.text = "\n".join(lines)
+	# Bounties you hold (0.49), under the quests.
+	var bl: Array = []
+	for b: Dictionary in Bounties.summary(c).slice(0, 2):
+		bl.append(("[color=#9fd18a]✔ Bounty done: %s[/color]  [color=#a89a86](collect at a Wardens' board)[/color]" % b["title"]) if b["ready"]
+			else "[color=#e0a860]⚑ %s[/color]  %d/%d" % [b["title"], int(b["progress"]), int(b["target"])])
+	if not bl.is_empty():
+		_obj_l.text += "\n" + "\n".join(bl)
 	refresh_vitals()
 
 

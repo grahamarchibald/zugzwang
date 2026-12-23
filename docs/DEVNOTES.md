@@ -834,3 +834,34 @@ The S tier and the first A items from `docs/REVIEW_0.47.md`.
   and "Time per level". This is how we'll check the pacing target (about 5–6 hours for Chapter 1 doing everything).
 
   ![The hero screen in battle](devnotes/48_battle_hero.jpg)
+
+## 0.49 · The level-10 loop: bounty board, delve tiers, renown ranks
+- **Renown** (`Renown`): at level 10, XP counts as renown. Ten ranks (cost 1600 + 400 per rank, about 26,000 in all,
+  roughly 4–5 hours of level-10 play). Each rank gives a sideways reward, not more power: a title (Wandersmann,
+  Grenzgänger … Meister), +4 bag slots twice, the hearth stone cools in half the time, +10% coins, a fourth contract
+  on the board, +25% bounty Marken, 10% off the quartermaster, a bigger breather between delve rooms, and a gold
+  name. The hero screen shows the ranks; at the cap the XP bar becomes the renown bar.
+- **The Wardens' board** (`Bounties`, `data/bounties.json`, `BountyPanel`): Warden Eckhard in Mühlbach square and
+  Warden Irmgard on Eisenfurt quay. From level 10: three contracts (four at renown 5), out of 16. Contracts you
+  haven't taken are replaced every 30 minutes of play. Collect at either board.
+  - *Hunts* (five wolves, bandits …): while you hold one, those foes come at your level − 1 ("Emboldened").
+  - *Rare hunts*: the rare always shows while you hold it.
+  - *Elites* (Grimmzahn, Rotbart, Schlackenfaust, Sandläufer): a named foe at level 10 with much more health and
+    damage waits on its screen while you hold the contract.
+  - *Challenges*: win three fights against level 7+ foes without a potion / losing under a quarter of your health /
+    in four rounds or fewer (Auto-finish wins don't count).
+  - *Delve*: clear the Deep Kupferberg at tier II or higher.
+  - Contract foes wear the quest crest; the tracker shows held bounties under the quests; the Journal lists them.
+- **Delve tiers** (`Delve`): after a clear at level 10, the Deep Kupferberg can be entered at tiers I–V. Each tier
+  adds foe levels and health and a rule on top of the ones before: II weaker healing on you, III a frenzy from round
+  12, IV only half a breather, V +15% foe damage. A clear pays coins, Marken and renown by tier; the first clear of a
+  tier gives a boss-grade item and opens the next. The tier is chosen at the ladder.
+- **Balance** (`tests/sim_dungeon.gd` with `TIER=n LEVEL=10`, story gear, 10 runs each): tier I is cleared by every
+  spec; II by most (Berserker 2/10, Donar 6/10); III–IV by the tanky specs and the casters; V only by Shieldwall,
+  Root-witch and Hospitaller in story gear. Better gear from tiers and the shops is meant to close that gap.
+- Tests: `tests/test_v49.gd` (8 tests, 284 in all). Shots: `tests/v49_shots.gd`.
+
+  ![The Wardens' board](devnotes/49_board.jpg)
+  ![A bounty elite with emboldened wolves](devnotes/49_elite.jpg)
+  ![The delve tier picker](devnotes/49_delve.jpg)
+  ![Renown on the hero screen](devnotes/49_renown.jpg)

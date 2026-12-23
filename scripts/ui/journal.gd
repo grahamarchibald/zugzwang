@@ -154,13 +154,19 @@ func _build_header() -> void:
 	for child in _header.get_children():
 		child.queue_free()
 	var cd := c.class_def()
-	var title := UiKit.label("%s — Level %d %s" % [c.char_name, c.level, cd["name"]], 24, UiKit.ink_tone(Color(cd["color"])))
+	var rt := Renown.title(c)
+	var title := UiKit.label("%s — Level %d %s%s" % [c.char_name, c.level, cd["name"], ("  ·  " + rt) if rt != "" else ""], 24, UiKit.ink_tone(Color(cd["color"])))
 	_header.add_child(title)
 	_xp_bar = UiKit.bar(Color("#6b4f9a"), 20)
 	_xp_bar.custom_minimum_size.x = 220
 	_xp_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	if c.level >= CharacterData.MAX_LEVEL:
-		UiKit.set_bar(_xp_bar, 1, 1, "Max level (%d for now)" % CharacterData.MAX_LEVEL)
+		var pr := Renown.progress(c.renown_xp)
+		if int(pr["rank"]) >= Renown.max_rank():
+			UiKit.set_bar(_xp_bar, 1, 1, "Renown: the highest rank")
+		else:
+			UiKit.set_bar(_xp_bar, int(pr["into"]), int(pr["need"]), "Renown %d · %d / %d" % [int(pr["rank"]), int(pr["into"]), int(pr["need"])])
+		_xp_bar.tooltip_text = "At the level cap your XP counts as renown. Each rank brings a reward: see Character → Renown."
 	else:
 		UiKit.set_bar(_xp_bar, c.xp, c.xp_to_next(), "XP %d / %d" % [c.xp, c.xp_to_next()])
 	_header.add_child(_xp_bar)
@@ -317,6 +323,17 @@ func _build_quests() -> Control:
 		for o: Dictionary in shown:
 			lv.add_child(_log_row(o))
 		box.add_child(lp)
+	var bounties := Bounties.summary(c)
+	if quest_filter in ["all", "side"] and not bounties.is_empty():
+		var bp := UiKit.panel(UiKit.PANEL_LIGHT, 12)
+		var bv := UiKit.vbox(4)
+		bp.add_child(bv)
+		bv.add_child(UiKit.label("Bounties", 22, UiKit.ACCENT))
+		for b: Dictionary in bounties:
+			bv.add_child(UiKit.label("%s  ·  %s" % [b["title"], "done: collect at a Wardens' board" if b["ready"] else "%d / %d" % [int(b["progress"]), int(b["target"])]], 16,
+				UiKit.GOOD if b["ready"] else UiKit.TEXT))
+			bv.add_child(UiKit.wrap_label(String(b["text"]), 13, UiKit.MUTED))
+		box.add_child(bp)
 	if quest_filter in ["all", "side", "offered"] and not offers.is_empty():
 		var op := UiKit.panel(UiKit.PANEL, 12)
 		var ov := UiKit.vbox(6)
@@ -555,6 +572,7 @@ func _build_character() -> Control:
 	for k in c.victories.keys():
 		total_wins += int(c.victories[k])
 	right.add_child(UiKit.label("Victories: %d" % total_wins, 15))
+	right.add_child(_renown_box())
 	right.add_child(UiKit.label("Played: %s  ·  this level so far: %s" % [CharacterData.fmt_time(c.play_seconds),
 		CharacterData.fmt_time(float(c.level_seconds.get(str(c.level), 0.0)))], 15))
 	var per: Array = []
@@ -566,6 +584,25 @@ func _build_character() -> Control:
 		pl.tooltip_text = "Counted while you play on the map or in battle; idle time (2 minutes without input) and menus don't count."
 		right.add_child(pl)
 	return cols
+
+
+## Renown (0.49): the ten ranks and their rewards; the ones you hold in green, the next in gold.
+func _renown_box() -> Control:
+	var box := UiKit.vbox(2)
+	var pr := Renown.progress(c.renown_xp)
+	var rk := int(pr["rank"])
+	box.add_child(UiKit.label("Renown", 20, UiKit.ACCENT))
+	if c.level < CharacterData.MAX_LEVEL:
+		box.add_child(UiKit.wrap_label("At level %d your XP starts to count as renown: ten ranks, each with a reward." % CharacterData.MAX_LEVEL, 13, UiKit.MUTED))
+		return box
+	box.add_child(UiKit.label(("Rank %d of %d" % [rk, Renown.max_rank()]) + (("  ·  %d / %d to the next" % [int(pr["into"]), int(pr["need"])]) if rk < Renown.max_rank() else ""), 14, UiKit.TEXT))
+	for i in Renown.max_rank():
+		var r: Dictionary = Renown.RANKS[i]
+		var col := UiKit.GOOD if i < rk else (UiKit.WARN if i == rk else UiKit.MUTED)
+		var l := UiKit.wrap_label("%d %s: %s" % [i + 1, r["name"], r["reward"]], 12, col)
+		l.tooltip_text = String(r["en"])
+		box.add_child(l)
+	return box
 
 
 ## A combat-stat line with the old value in front while points are planned ("was 300 · now ...").

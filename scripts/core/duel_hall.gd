@@ -328,10 +328,11 @@ static func stock(c: CharacterData) -> Array:
 	var out: Array = []
 	for s: Dictionary in data().get("stock", []):
 		var e := s.duplicate()
+		e["marken"] = roundi(int(s["marken"]) * Renown.quartermaster_mult(c))   # Held der Marken: 10% off
 		var why := ""
 		if rank(c) < int(s["rank"]):
 			why = "For %s and above." % tier(int(s["rank"]))["de"]
-		elif marken(c) < int(s["marken"]):
+		elif marken(c) < int(e["marken"]):
 			why = "Not enough Marken."
 		elif String(s["item"]) != "health_potion" and (c.inventory.has(s["item"]) or c.equipped.values().has(s["item"])):
 			why = "You have one."

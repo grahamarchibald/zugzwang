@@ -247,7 +247,8 @@ func _update_markers() -> void:
 func _update_quest_foes() -> void:
 	for a: ScreenActor in _foes.values():
 		if is_instance_valid(a) and not a.is_queued_for_deletion():
-			a.quest_foe = c.is_quest_foe(String(a.data.get("enemy", "")), map_id)
+			a.quest_foe = c.is_quest_foe(String(a.data.get("enemy", "")), map_id) or String(a.data.get("key", "")).begins_with("bounty#") \
+				or Bounties.is_target(c, String(a.data.get("enemy", "")), map_id)
 
 
 ## Roaming foes: present unless beaten less than their "respawn" seconds ago.
@@ -264,18 +265,22 @@ func _sync_foes() -> void:
 			_foes[key].queue_free()
 			_foes.erase(key)
 		elif not beaten and not _foes.has(key):
-			if f.has("rare_chance") and randf() >= float(f["rare_chance"]):
+			if f.has("rare_chance") and randf() >= float(f["rare_chance"]) and not Bounties.forces_rare(c, String(f["enemy"]), map_id):
 				Game.defeated_roamers[key] = Game.now()   # not out today: try again after its respawn time
 				continue
 			var enemy := GameDB.get_db().get_enemy(f["enemy"])
 			var at: Array = f["at"]
+			f = f.duplicate()
+			var bold := Bounties.foe_level(c, String(f["enemy"]), map_id, int(f["level"]))   # a held hunt emboldens them
+			var was_level := int(f["level"])
+			f["level"] = bold
 			var a := ScreenActor.create("foe", Deutsch.weave(c, String(enemy.get("name", f["enemy"])), false), _foe_figure(f["enemy"], int(f["level"])),
 				Vector2(float(at[0]), float(at[1])))
-			a.data = f.duplicate()
+			a.data = f
 			a.data["key"] = key
 			var cn := Aggro.con(int(f["level"]), c.level)
 			a.name_color = Color(String(Aggro.CON[cn]["color"]))
-			a.sub_text = "%sLevel %d%s" % ["Rare  ·  " if enemy.get("rare", false) else "", int(f["level"]), "  ·  won't bother you" if cn == "grey" else ""]
+			a.sub_text = "%s%sLevel %d%s" % ["Rare  ·  " if enemy.get("rare", false) else "", "Emboldened  ·  " if bold > was_level else "", int(f["level"]), "  ·  won't bother you" if cn == "grey" else ""]
 			if enemy.get("rare", false):
 				a.name_color = Color("#d0b0ff")
 			a.wander = float(f.get("wander", 70))
@@ -287,7 +292,31 @@ func _sync_foes() -> void:
 			_actors_node.add_child(a)
 			a.set_facing(-1)
 			_foes[key] = a
+	_sync_elites()
 	_update_quest_foes()
+
+
+## Bounty elites (0.49): a named, much tougher foe waits on its screen while you hold its contract.
+func _sync_elites() -> void:
+	for e: Dictionary in Bounties.elites_on(c, map_id):
+		var key := String(e["key"])
+		if _foes.has(key) or Game.defeated_roamers.has(key):
+			continue
+		var at: Array = e["at"]
+		var a := ScreenActor.create("foe", String(e["name"]), _foe_figure(String(e["enemy"]), int(e["level"])), Vector2(float(at[0]), float(at[1])))
+		a.data = {"enemy": e["enemy"], "level": e["level"], "at": at, "key": key, "wander": e["wander"]}
+		a.name_color = Color("#ffb347")
+		a.sub_text = "Bounty  ·  Elite  ·  Level %d" % int(e["level"])
+		a.wander = float(e["wander"])
+		a.speed = 60.0
+		var frng := Aggro.notice_range(int(e["level"]), c.level, c.difficulty)
+		a.aggro_range = frng
+		a.calm = true
+		a.ring_alpha = Aggro.ring_alpha(Aggro.aware_dist(a.position, player.position), frng, false, true)
+		a.quest_foe = true
+		_actors_node.add_child(a)
+		a.set_facing(-1)
+		_foes[key] = a
 
 
 func _all_targets() -> Array:
@@ -466,7 +495,7 @@ func _go_to(sid: String) -> void:
 func use_hearth() -> void:
 	if _overlay_open():
 		return
-	var left := HEARTH_COOLDOWN - (Game.now() - _hearth_used)
+	var left := HEARTH_COOLDOWN * Renown.hearth_mult(c) - (Game.now() - _hearth_used)
 	if left > 0.0:
 		hud.toast("Your hearth stone is still cold (%d:%02d)." % [int(left) / 60, int(left) % 60])
 		return
@@ -656,6 +685,9 @@ func _interact(a: ScreenActor) -> void:
 				return
 			if a.data.has("hall"):
 				_open_hall(String(a.data["hall"]))
+				return
+			if a.data.get("board", false):
+				_open_board()
 				return
 			if a.data.has("dungeon"):
 				_open_dungeon(String(a.data["dungeon"]), a.display_name)
@@ -850,6 +882,22 @@ func _open_shop(which: String) -> void:
 		hud.refresh())
 
 
+## The Wardens' bounty board (0.49).
+func _open_board() -> void:
+	if _busy:
+		return
+	_busy = true
+	player.goal = null
+	_set_hover(null)
+	var bp := BountyPanel.open(_ui)
+	bp.closed.connect(func():
+		bp.queue_free()
+		_busy = false
+		Game.save()
+		_sync_foes()   # a new hunt emboldens foes, an elite may now wait here
+		hud.refresh())
+
+
 ## The Duel Hall in Eisenfurt (Adelheid: ladder, Bertram: quartermaster, Falk: the ladder with his bout).
 func _open_hall(tab: String) -> void:
 	if _busy:
@@ -884,7 +932,7 @@ func _open_dungeon(dungeon_id: String, who: String) -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shade.add_child(center)
 	var p := UiKit.framed_panel(22)
-	p.custom_minimum_size.x = 560
+	p.custom_minimum_size.x = 620
 	center.add_child(p)
 	var v := UiKit.vbox(10)
 	p.add_child(v)
@@ -898,12 +946,42 @@ func _open_dungeon(dungeon_id: String, who: String) -> void:
 	var low := c.level < int(d.get("min_level", 1))
 	if low:
 		v.add_child(UiKit.label("You need level %d to go down." % int(d.get("min_level", 1)), 15, UiKit.BAD))
+	# Delve tiers (0.49): from level 10 after a clear, choose how deep to go. Each tier adds a rule to the ones above it.
+	var top_tier := Delve.unlocked(c, dungeon_id)
+	var pick := [top_tier]
+	if top_tier > 0:
+		v.add_child(UiKit.label("Delve tier", 18, UiKit.ACCENT))
+		var tiers := UiKit.hbox(6)
+		v.add_child(tiers)
+		var info := UiKit.wrap_label("", 14, UiKit.TEXT)
+		var show := func(t: int) -> void:
+			pick[0] = t
+			for i in tiers.get_child_count():
+				(tiers.get_child(i) as Button).button_pressed = i == t
+			if t == 0:
+				info.text = "The plain delve (recommended level %d)." % int(d.get("level", 1))
+			else:
+				var pay := Delve.clear_pay(c, t)
+				info.text = "Tier %s: foes level %d+.  %s\nA clear pays %d coins, %d Marken and %d renown%s." % [
+					Delve.tier_def(t)["name"], int(d.get("level", 1)) + int(Delve.tier_def(t)["levels"]) - 2, "  ".join(Delve.rules(t)),
+					int(pay["credits"]), int(pay["marken"]), int(pay["renown"]),
+					", and the first clear of this tier a boss-grade item" if t > int(c.delve_best.get(dungeon_id, 0)) else ""]
+		for t in range(0, top_tier + 1):
+			var tb := UiKit.button("Plain" if t == 0 else ["", "I", "II", "III", "IV", "V"][t], func(): show.call(t), 70)
+			tb.toggle_mode = true
+			tiers.add_child(tb)
+		v.add_child(info)
+		var best := int(c.delve_best.get(dungeon_id, 0))
+		v.add_child(UiKit.label("Best tier cleared: %s" % (Delve.tier_def(best)["name"] if best > 0 else "none yet") + ("" if top_tier >= Delve.MAX_TIER and best >= Delve.MAX_TIER else "  ·  clear the highest open tier to open the next"), 13, UiKit.MUTED))
+		show.call(top_tier)
+	elif c.level >= CharacterData.MAX_LEVEL and not c.has_flag("dungeon_%s_cleared" % dungeon_id):
+		v.add_child(UiKit.label("Clear it once to open the delve tiers.", 13, UiKit.MUTED))
 	var row := UiKit.hbox(10)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(row)
 	var down := UiKit.button("Climb down", func():
 		Game.save()
-		Game.start_dungeon(dungeon_id), 180)
+		Game.start_dungeon(dungeon_id, int(pick[0])), 180)
 	down.disabled = low
 	row.add_child(down)
 	row.add_child(UiKit.button("Not yet", func():

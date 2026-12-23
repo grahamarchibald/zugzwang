@@ -187,6 +187,14 @@ new-rig spec and templates (`docs/art/CHARACTER_RIG.md`, `tools/make_rig_templat
   screen in battle, status icons in `assets/art/ui/status` (`Battle.status_icon`), instant auto-finish
   (`_play_instant`, `Game.quick_win` → `apply_battle_result(..., quick)`), `Game.saved` signal, and the play clock
   (`Game._process` → `CharacterData.add_play_time`; `play_seconds`, `level_seconds`).
+- **0.49 (done): the level-10 loop.** `Renown` (ranks, rewards as small multipliers read by Loot, DuelHall, world
+  hearth, Bounties, Delve; `CharacterData.renown_xp`, XP at the cap goes there in `add_xp`). `Bounties` + 
+  `data/bounties.json` (state in `CharacterData.bounty`: posted, taken, recent, posted_at, claimed; hooks:
+  `credit_kill` from `apply_battle_result`, `credit_fight` from `Game.finish_battle` with `Game.last_fight`,
+  `foe_level`/`forces_rare`/`elites_on` in `World._sync_foes`/`_sync_elites`, elite stats in `Battle._ready`).
+  `BountyPanel` opens from NPCs with `"board": true`. `Delve` (tiers on `Game.dungeon["tier"]`, `room_foes`,
+  `apply_foe`/`apply_player`, `reward_clear` from `Game._dungeon_progress`; `CharacterData.delve_best`). Tests in
+  `tests/test_v49.gd`, shots `tests/v49_shots.gd`, tier sim `TIER=n tests/sim_dungeon.gd`.
 
 ### Plan 0.46 → 0.50 (agreed with the owner, December 2026)
 Decisions: characters are **rebuilt as a skinned 2D rig** (not patched, not 3D); the new art comes from **Gemini

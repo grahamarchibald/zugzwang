@@ -164,8 +164,8 @@ func start_duel(bout: Dictionary) -> void:
 
 
 ## Enters a dungeon at its first room.
-func start_dungeon(dungeon_id: String) -> void:
-	dungeon = {"id": dungeon_id, "room": 0}
+func start_dungeon(dungeon_id: String, tier: int = 0) -> void:
+	dungeon = {"id": dungeon_id, "room": 0, "tier": clampi(tier, 0, Delve.unlocked(character, dungeon_id)) if character != null else 0}
 	start_room()
 
 
@@ -175,10 +175,12 @@ const BREATHER := 0.3
 
 ## Starts the battle of the dungeon's current room (after the first, with a breather).
 func start_room() -> void:
+	var tier := int(dungeon.get("tier", 0))
 	if int(dungeon.get("room", 0)) > 0 and character != null:
-		character.hp_frac = minf(1.0, character.hp_frac + BREATHER)
-		character.mana_frac = minf(1.0, character.mana_frac + BREATHER)
-	var foes := GameDB.get_db().room_foes(String(dungeon["id"]), int(dungeon["room"]))
+		var b := Delve.breather(character, tier) if tier > 0 else Renown.breather(character)
+		character.hp_frac = minf(1.0, character.hp_frac + b)
+		character.mana_frac = minf(1.0, character.mana_frac + b)
+	var foes := Delve.room_foes(String(dungeon["id"]), int(dungeon["room"]), tier)
 	if foes.is_empty():
 		dungeon = {}
 		goto_world()
@@ -209,6 +211,8 @@ func retry_battle() -> void:
 ## Winning a story battle advances that quest; result["story"] is then true. Health and mana carry over.
 ## Set by the battle when the hero made short work of it: no gear or junk is rolled (see apply_battle_result).
 var quick_win := false
+## Set by the battle just before finish_battle (0.49, for bounty rules): {foe_level, potions, hp_lost, rounds, roamer, quick}.
+var last_fight: Dictionary = {}
 ## Emitted after every real save (the HUD shows "Saved" now and then).
 signal saved
 
@@ -233,8 +237,16 @@ func finish_battle(won: bool, player_fighter: Fighter, fled: bool = false) -> Di
 				result[k] = int(result[k]) + int(r2[k])
 			result["new_level"] = r2["new_level"]
 			(result["loot"] as Array).append_array(r2["loot"])
+			(result["quest_notes"] as Array).append_array(r2.get("quest_notes", []))
 			character.unclaimed = {"coins": int(pile.get("coins", 0)) + int(character.unclaimed.get("coins", 0)),
 				"items": (pile.get("items", []) as Array) + (character.unclaimed.get("items", []) as Array)}
+	if won:
+		var fight := last_fight.duplicate()
+		fight["roamer"] = current_roamer
+		fight["quick"] = quick
+		(result["quest_notes"] as Array).append_array(Bounties.credit_fight(character, fight))
+	result["renown_ranks"] = character.renown_gained
+	last_fight = {}
 	if not dungeon.is_empty() and won:
 		result["dungeon"] = _dungeon_progress()
 	if not won and not fled and Difficulty.permadeath(character.difficulty):
@@ -265,6 +277,10 @@ func _dungeon_progress() -> Dictionary:
 		out["next"] = String(rooms[done].get("name", ""))
 		out["next_text"] = String(rooms[done].get("text", ""))
 		return out
+	var tier := int(dungeon.get("tier", 0))
+	out["tier"] = tier
+	if tier > 0:
+		out["tier_pay"] = Delve.reward_clear(character, id, tier, rng)
 	var flag := "dungeon_%s_cleared" % id
 	if not character.has_flag(flag):
 		character.flags[flag] = true

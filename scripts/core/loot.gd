@@ -298,7 +298,7 @@ static func stock(c: CharacterData, shop: String) -> Array:
 		var item: Dictionary = db().items[id]
 		if String(item.get("shop", "")) != shop or String(id).contains("#"):
 			continue
-		if String(item.get("slot", "")) == "bag" and int(item.get("bag_slots", 0)) <= c.bag_slots:
+		if String(item.get("slot", "")) == "bag" and int(item.get("bag_slots", 0)) + Renown.bag_bonus_for(Renown.rank_of(c)) <= c.bag_slots:
 			continue
 		var classes: Array = item.get("classes", [])
 		if not classes.is_empty() and not classes.has(c.class_id):
@@ -357,7 +357,7 @@ static func buy(c: CharacterData, offer: Dictionary) -> String:
 	var bought := db().get_item(base_of(String(offer["id"])))
 	if String(bought.get("slot", "")) == "bag":   # a bigger bag: the hero swaps to it at once
 		c.credits -= price
-		c.bag_slots = maxi(c.bag_slots, int(bought.get("bag_slots", c.bag_slots)))
+		c.bag_slots = maxi(c.bag_slots, int(bought.get("bag_slots", c.bag_slots)) + Renown.bag_bonus_for(Renown.rank_of(c)))
 		return ""
 	if not c.has_room_for(base_of(String(offer["id"]))):
 		return "Your bag is full"
