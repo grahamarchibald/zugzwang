@@ -72,3 +72,24 @@ func test_the_inn_tables_are_not_walkable() -> void:
 	check(p.y > 758.0, "a step among the tables lands in front of them (y %.0f)" % p.y)
 	check_eq(w.call("_clamp_floor", Vector2(600, 700)), Vector2(600, 700), "the open floor is untouched")
 	w.free()
+
+
+func test_talents_tab_is_an_icon_tree_with_a_detail_panel() -> void:
+	var c := Playtest.build("warrior", 6, "", "story", "auto", "normal")
+	c.talents.clear()
+	CharacterViews.talent_pick = ""
+	var learned: Array = []
+	var board := CharacterViews.talent_board(c, func(id: String) -> void: learned.append(id))
+	var tree: TalentTreeView = board.get_child(0)
+	check(tree.select_mode, "the hero screen's tree picks, it does not learn on click")
+	check(c.can_learn_talent(CharacterViews.talent_pick)["ok"], "it opens on a talent that can be learned now")
+	tree._build()
+	var first: Button = null
+	for ch in tree.get_children():
+		if ch is Button and ch.get_meta("node_id") != CharacterViews.talent_pick:
+			first = ch
+			break
+	first.pressed.emit()
+	check_eq(CharacterViews.talent_pick, String(first.get_meta("node_id")), "clicking an icon picks it for the panel")
+	check(learned.is_empty(), "picking does not spend a point")
+	board.free()

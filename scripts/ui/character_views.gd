@@ -285,59 +285,72 @@ static func talents(c: CharacterData, on_learn: Callable = Callable(), on_reset:
 	elif not editable:
 		head.add_child(UiKit.label("View only during battle", 15, UiKit.WARN))
 	box.add_child(head)
-	box.add_child(saved_builds(c, editable, on_build_changed, build_state, load_context))
 	if c.is_wanderer():
 		box.add_child(UiKit.wrap_label("A Wanderer has no talent tree: your points wait for you. Choose a class at the Abbey and "
 			+ "spend them on its first abilities.", 15, UiKit.TEXT))
 		box.add_child(spec_panel(c, on_pick))
+		box.add_child(saved_builds(c, editable, on_build_changed, build_state, load_context))
 		return box
 	var who := c.identity()
 	box.add_child(UiKit.wrap_label(("Your path so far: %s.  " % who if who != "" else "") +
-		"Each point teaches an ability or makes one stronger. You cannot have everything: 7 points by level 10 against "
-		+ "some 30 on offer, so choose the fighter you want to be. A column's next tier opens once you hold a talent in the "
-		+ "tier above it (and 2 / 4 points in the tree); tier IV is the keystones, one only, at level 10.", 14, UiKit.TEXT))
-	var cols := UiKit.hbox(10)
-	box.add_child(cols)
-	var pts := c.theme_points()
-	for theme: Dictionary in tree.get("themes", []):
-		var col := UiKit.vbox(8)
-		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		col.custom_minimum_size.x = 300
-		cols.add_child(col)
-		var hp := UiKit.panel(UiKit.PANEL_LIGHT, 8)
-		var hv := UiKit.vbox(2)
-		hp.add_child(hv)
-		var th := UiKit.hbox(8)
-		var tl := UiKit.label(String(theme["name"]), 20, UiKit.ACCENT)
-		tl.add_theme_font_override("font", UiKit.font("title"))
-		th.add_child(tl)
-		th.add_child(UiKit.label(String(theme.get("de", "")), 14, UiKit.MUTED))
-		th.add_child(UiKit.spacer())
-		th.add_child(UiKit.label("%d pt%s" % [int(pts.get(theme["id"], 0)), "" if int(pts.get(theme["id"], 0)) == 1 else "s"], 15,
-			UiKit.GOOD if int(pts.get(theme["id"], 0)) > 0 else UiKit.MUTED))
-		hv.add_child(th)
-		hv.add_child(UiKit.wrap_label(String(theme.get("blurb", "")), 13, UiKit.TEXT))
-		col.add_child(hp)
-		for tier in (tree.get("tier_requirements", [0]) as Array).size():
-			var nodes: Array = tree.get("nodes", []).filter(func(n): return n.get("theme", "") == theme["id"] and int(n.get("tier", 0)) == tier)
-			if nodes.is_empty():
-				continue
-			var req := c.tier_requirement(tier)
-			var open := c.talent_open(String(nodes[0]["id"]))
-			var why := ""
-			if not open:
-				if c.talent_points_spent() < req:
-					why = "  (after %d points)" % req
-				elif tier > 0 and c.column_points(String(theme["id"]), tier - 1) <= 0:
-					why = "  (needs a tier %s %s talent)" % [["I", "II", "III"][tier - 1], theme["name"]]
-				else:
-					why = "  (level %d)" % CharacterData.KEYSTONE_LEVEL
-			col.add_child(UiKit.label("Tier %s%s%s" % [["I", "II", "III", "IV"][mini(tier, 3)], " · Keystone" if tier == 3 else "", why], 14,
-				UiKit.TEXT if open else UiKit.MUTED))
-			for node in nodes:
-				col.add_child(_talent_card(c, node, on_learn))
+		"Click a talent to read it. A tier opens once you hold a talent in the tier above it; tier IV holds the keystones "
+		+ "(one only, at level 10). 7 points by level 10, so choose the fighter you want to be.", 14, UiKit.TEXT))
+	box.add_child(talent_board(c, on_learn))
 	box.add_child(spec_panel(c, on_pick))
+	box.add_child(saved_builds(c, editable, on_build_changed, build_state, load_context))
 	return box
+
+
+## The talent picked on the hero screen's tree; kept across the screen's rebuilds (learning rebuilds it).
+static var talent_pick := ""
+
+
+## The class tree as icon nodes, WoW-style: three theme columns of icons with rank badges and gold links (left), and the
+## picked talent's full card with its Learn button (right). Click an icon to pick it.
+static func talent_board(c: CharacterData, on_learn: Callable = Callable()) -> Control:
+	var nodes: Array = c.talent_tree().get("nodes", [])
+	var ids := nodes.map(func(n: Dictionary) -> String: return String(n["id"]))
+	if not ids.has(talent_pick):
+		talent_pick = ""
+		for n: Dictionary in nodes:   # start on the first talent that can be learned now, else the first one
+			if on_learn.is_valid() and c.can_learn_talent(n["id"])["ok"]:
+				talent_pick = String(n["id"])
+				break
+		if talent_pick == "" and not nodes.is_empty():
+			talent_pick = String(nodes[0]["id"])
+	var row := UiKit.hbox(14)
+	var tree := TalentTreeView.new(c, on_learn.is_valid())
+	tree.select_mode = true
+	tree.picked = talent_pick
+	tree.node_size = 60.0
+	tree.top = 62.0
+	tree.custom_minimum_size = Vector2(640, 470)
+	tree.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(tree)
+	var side := UiKit.vbox(8)
+	side.custom_minimum_size = Vector2(400, 0)
+	row.add_child(side)
+	var fill := func() -> void:
+		for ch in side.get_children():
+			ch.queue_free()
+		var node := c.talent_node(talent_pick)
+		if node.is_empty():
+			return
+		var theme_name := ""
+		for t: Dictionary in c.talent_tree().get("themes", []):
+			if t["id"] == node.get("theme", ""):
+				theme_name = String(t["name"])
+		side.add_child(UiKit.label("%s  ·  tier %s" % [theme_name, ["I", "II", "III", "IV"][mini(int(node.get("tier", 0)), 3)]], 14, UiKit.MUTED))
+		side.add_child(_talent_card(c, node, on_learn))
+		if on_learn.is_valid():
+			var check := c.can_learn_talent(node["id"])
+			if not check["ok"] and c.talent_rank(node["id"]) < int(node.get("max_rank", 1)):
+				side.add_child(UiKit.wrap_label(String(check["reason"]), 13, UiKit.WARN))
+	tree.selected.connect(func(id: String) -> void:
+		talent_pick = id
+		fill.call())
+	fill.call()
+	return row
 
 
 ## "costs 10 Rage, cooldown 4 turns" for a skill, with talents applied ("" for a free, instant skill).

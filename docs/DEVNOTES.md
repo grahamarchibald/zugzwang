@@ -1129,3 +1129,16 @@ whole game already uses.
   through them. Toby's spot moves to the fire, where his text says he is.
 - Attribute points planned with + are kept when you close the hero screen, switch tabs or save. Before, closing
   without pressing Confirm threw the plan away, which looked as if your points had been reset.
+
+## 0.55.4 · The talent tree on the hero screen
+
+![The hero screen's Talents tab: three theme trees of icons and the picked talent's card](devnotes/55_4_talents.jpg)
+
+- The Talents tab (T) shows the class tree as icons instead of a long column of cards: the three themes side by side,
+  each a dark panel with its name, German name and points spent; tiers I–IV in rows, shut tiers shaded; gold links with
+  arrowheads from a talent to the ones it opens; rank badges; abilities marked with a gold corner.
+- Click an icon to read it: its full card (what it does, why take it, every rank, its cost) sits on the right with the
+  Learn / Rank button. The screen opens on a talent you can learn now. Hovering an icon names it and its rank.
+- Saved builds move below the tree and the specialisation.
+- `TalentTreeView` gains `select_mode` (click picks, `selected` signal), `node_size`, `top` and the panel look; the
+  battle spellbook keeps its compact version.

@@ -380,10 +380,18 @@ func test_quest_foe_function_kill_collect_map_rare_finished_and_inactive() -> vo
 	check(not c.is_quest_foe("bandit_thug", "tf_lane"), "completed quest never marks foes")
 
 
+## Every talent's card as the hero screen's detail panel shows it (0.55.3: one card at a time, beside the icon tree).
+func _all_talent_cards(c: CharacterData) -> Control:
+	var box := VBoxContainer.new()
+	for node: Dictionary in c.talent_tree().get("nodes", []):
+		box.add_child(CharacterViews._talent_card(c, node, func(_id: String) -> void: pass))
+	return box
+
+
 func test_learn_button_labels_and_tooltip_grants_dedup() -> void:
 	var c := CharacterData.create("Roland", "paladin")
 	c.level = 6   # 3 talent points
-	var tree_box := CharacterViews.talents(c, func(_id: String) -> void: pass, func() -> void: pass)
+	var tree_box := _all_talent_cards(c)
 	var learn_btns: Array[Button] = []
 	for b: Node in tree_box.find_children("*", "Button", true, false):
 		var btn := b as Button
@@ -403,7 +411,7 @@ func test_learn_button_labels_and_tooltip_grants_dedup() -> void:
 			multi_passive = String(node["id"])
 			break
 	check(multi_passive != "" and c.learn_talent(multi_passive), "learn rank 1 of multi-rank passive " + multi_passive)
-	var tree_box2 := CharacterViews.talents(c, func(_id: String) -> void: pass, func() -> void: pass)
+	var tree_box2 := _all_talent_cards(c)
 	var saw_rank_2 := 0
 	var saw_plain_learn := 0
 	for b: Node in tree_box2.find_children("*", "Button", true, false):
