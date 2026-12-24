@@ -526,5 +526,29 @@
   "model": "gemini-3.1-flash-image-preview",
   "seconds": 12,
   "at": "2026-12-24 08:02"
+ },
+ {
+  "id": "leather_t0_f",
+  "file": "art/rig/src/leather_t0_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 13,
+  "at": "2026-12-24 15:07"
+ },
+ {
+  "id": "leather_t1_f",
+  "file": "art/rig/src/leather_t1_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-24 15:07"
+ },
+ {
+  "id": "headgear_b",
+  "file": "art/painted/src/headgear_b.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 7,
+  "at": "2026-12-24 15:07"
  }
 ]
