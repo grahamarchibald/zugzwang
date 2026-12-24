@@ -22,5 +22,509 @@
   "model": "gemini-3.1-flash-image-preview",
   "seconds": 10,
   "at": "2026-12-23 23:17"
+ },
+ {
+  "id": "cloth_t1_m",
+  "file": "art/rig/src/cloth_t1_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-24 07:41"
+ },
+ {
+  "id": "cloth_t2_m",
+  "file": "art/rig/src/cloth_t2_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 12,
+  "at": "2026-12-24 07:41"
+ },
+ {
+  "id": "leather_t0_m",
+  "file": "art/rig/src/leather_t0_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-24 07:41"
+ },
+ {
+  "id": "leather_t1_m",
+  "file": "art/rig/src/leather_t1_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-24 07:42"
+ },
+ {
+  "id": "leather_t2_m",
+  "file": "art/rig/src/leather_t2_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-24 07:42"
+ },
+ {
+  "id": "plate_t0_m",
+  "file": "art/rig/src/plate_t0_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 14,
+  "at": "2026-12-24 07:42"
+ },
+ {
+  "id": "plate_t1_m",
+  "file": "art/rig/src/plate_t1_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 13,
+  "at": "2026-12-24 07:42"
+ },
+ {
+  "id": "plate_t2_m",
+  "file": "art/rig/src/plate_t2_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-24 07:43"
+ },
+ {
+  "id": "trial_A",
+  "file": "art/gemini/trial/tf_orchard_A.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 7,
+  "at": "2026-12-24 07:45"
+ },
+ {
+  "id": "trial_B",
+  "file": "art/gemini/trial/tf_orchard_B.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 9,
+  "at": "2026-12-24 07:45"
+ },
+ {
+  "id": "trial_C",
+  "file": "art/gemini/trial/tf_orchard_C.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 7,
+  "at": "2026-12-24 07:46"
+ },
+ {
+  "id": "homespun_t0_f",
+  "file": "art/rig/src/homespun_t0_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 13,
+  "at": "2026-12-24 07:49"
+ },
+ {
+  "id": "cloak_t0_f",
+  "file": "art/rig/src/cloak_t0_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 12,
+  "at": "2026-12-24 07:49"
+ },
+ {
+  "id": "cloth_t0_f",
+  "file": "art/rig/src/cloth_t0_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-24 07:49"
+ },
+ {
+  "id": "cloth_t1_f",
+  "file": "art/rig/src/cloth_t1_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 33,
+  "at": "2026-12-24 07:50"
+ },
+ {
+  "id": "cloth_t2_f",
+  "file": "art/rig/src/cloth_t2_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-24 07:50"
+ },
+ {
+  "id": "leather_t0_f",
+  "file": "art/rig/src/leather_t0_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-24 07:50"
+ },
+ {
+  "id": "leather_t1_f",
+  "file": "art/rig/src/leather_t1_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-24 07:51"
+ },
+ {
+  "id": "leather_t2_f",
+  "file": "art/rig/src/leather_t2_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-24 07:51"
+ },
+ {
+  "id": "plate_t0_f",
+  "file": "art/rig/src/plate_t0_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-24 07:51"
+ },
+ {
+  "id": "plate_t1_f",
+  "file": "art/rig/src/plate_t1_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 12,
+  "at": "2026-12-24 07:51"
+ },
+ {
+  "id": "plate_t2_f",
+  "file": "art/rig/src/plate_t2_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-24 07:52"
+ },
+ {
+  "id": "abbey_garden",
+  "file": "art/gemini/scenes/abbey_garden.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 13,
+  "at": "2026-12-24 07:52"
+ },
+ {
+  "id": "abbey_yard",
+  "file": "art/gemini/scenes/abbey_yard.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-24 07:52"
+ },
+ {
+  "id": "abbey_cellar",
+  "file": "art/gemini/scenes/abbey_cellar.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-24 07:52"
+ },
+ {
+  "id": "mb_road",
+  "file": "art/gemini/scenes/mb_road.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 12,
+  "at": "2026-12-24 07:53"
+ },
+ {
+  "id": "mb_square",
+  "file": "art/gemini/scenes/mb_square.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 12,
+  "at": "2026-12-24 07:53"
+ },
+ {
+  "id": "mb_quay",
+  "file": "art/gemini/scenes/mb_quay.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 26,
+  "at": "2026-12-24 07:53"
+ },
+ {
+  "id": "mb_inn",
+  "file": "art/gemini/scenes/mb_inn.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-24 07:54"
+ },
+ {
+  "id": "mine_mouth",
+  "file": "art/gemini/scenes/mine_mouth.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-24 07:54"
+ },
+ {
+  "id": "mine_gallery",
+  "file": "art/gemini/scenes/mine_gallery.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 12,
+  "at": "2026-12-24 07:54"
+ },
+ {
+  "id": "mine_vein",
+  "file": "art/gemini/scenes/mine_vein.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-24 07:54"
+ },
+ {
+  "id": "tf_lane",
+  "file": "art/gemini/scenes/tf_lane.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-24 07:55"
+ },
+ {
+  "id": "tf_tull",
+  "file": "art/gemini/scenes/tf_tull.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 13,
+  "at": "2026-12-24 07:55"
+ },
+ {
+  "id": "lw_path",
+  "file": "art/gemini/scenes/lw_path.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-24 07:55"
+ },
+ {
+  "id": "lw_camp",
+  "file": "art/gemini/scenes/lw_camp.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-24 07:56"
+ },
+ {
+  "id": "lw_den",
+  "file": "art/gemini/scenes/lw_den.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-24 07:56"
+ },
+ {
+  "id": "gp_cliffs",
+  "file": "art/gemini/scenes/gp_cliffs.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 12,
+  "at": "2026-12-24 07:56"
+ },
+ {
+  "id": "gp_cave",
+  "file": "art/gemini/scenes/gp_cave.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 12,
+  "at": "2026-12-24 07:56"
+ },
+ {
+  "id": "gp_hold",
+  "file": "art/gemini/scenes/gp_hold.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 9,
+  "at": "2026-12-24 07:57"
+ },
+ {
+  "id": "ef_quay",
+  "file": "art/gemini/scenes/ef_quay.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-24 07:57"
+ },
+ {
+  "id": "ef_hall",
+  "file": "art/gemini/scenes/ef_hall.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 9,
+  "at": "2026-12-24 07:57"
+ },
+ {
+  "id": "meadow",
+  "file": "art/gemini/scenes/meadow.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-24 07:57"
+ },
+ {
+  "id": "town",
+  "file": "art/gemini/scenes/town.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-24 07:57"
+ },
+ {
+  "id": "forest",
+  "file": "art/gemini/scenes/forest.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-24 07:58"
+ },
+ {
+  "id": "cave",
+  "file": "art/gemini/scenes/cave.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-24 07:58"
+ },
+ {
+  "id": "fields",
+  "file": "art/gemini/scenes/fields.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-24 07:58"
+ },
+ {
+  "id": "ruins",
+  "file": "art/gemini/scenes/ruins.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 12,
+  "at": "2026-12-24 07:58"
+ },
+ {
+  "id": "crypt",
+  "file": "art/gemini/scenes/crypt.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-24 07:59"
+ },
+ {
+  "id": "blades",
+  "file": "art/painted/src/blades.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 9,
+  "at": "2026-12-24 07:59"
+ },
+ {
+  "id": "hafts",
+  "file": "art/painted/src/hafts.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-24 07:59"
+ },
+ {
+  "id": "offhands",
+  "file": "art/painted/src/offhands.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-24 07:59"
+ },
+ {
+  "id": "headgear_b",
+  "file": "art/painted/src/headgear_b.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-24 08:00"
+ },
+ {
+  "id": "capes",
+  "file": "art/painted/src/capes.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-24 08:00"
+ },
+ {
+  "id": "pauldrons",
+  "file": "art/painted/src/pauldrons.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-24 08:00"
+ },
+ {
+  "id": "wolf",
+  "file": "art/painted/src/wolf.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 13,
+  "at": "2026-12-24 08:00"
+ },
+ {
+  "id": "jackal",
+  "file": "art/painted/src/jackal.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-24 08:01"
+ },
+ {
+  "id": "bear",
+  "file": "art/painted/src/bear.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 13,
+  "at": "2026-12-24 08:01"
+ },
+ {
+  "id": "bat",
+  "file": "art/painted/src/bat.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 9,
+  "at": "2026-12-24 08:01"
+ },
+ {
+  "id": "golem",
+  "file": "art/painted/src/golem.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 8,
+  "at": "2026-12-24 08:01"
+ },
+ {
+  "id": "warden",
+  "file": "art/painted/src/warden.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-24 08:02"
+ },
+ {
+  "id": "burrowkin",
+  "file": "art/painted/src/burrowkin.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-24 08:02"
+ },
+ {
+  "id": "scarecrow",
+  "file": "art/painted/src/scarecrow.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 12,
+  "at": "2026-12-24 08:02"
  }
 ]
