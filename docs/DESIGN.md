@@ -259,7 +259,7 @@ the character (`rolled`) and registered in the item table under that id; quest r
 (Heartseeker +30% crit damage; Lightwell lifesteal and stronger heals when hurt; Gravefire stronger, longer damage over
 time), the **Gull Feather** trinket (act first, +40% on your first hit; Udo, 360 credits), the **Lindworm Scale**
 shield (blocked hits softened a further 15%; Hiltrud), **Nixie's Mirror** (mage off-hand; Cinder Magus) and the
-**Wrecker-King's Coat** (up to +30% damage as your health falls; Dire Bear).
+**Wrecker-King's Coat** (up to +30% damage as your health falls; Rod the troll).
 
 **Weapon-granted skills (0.43)**: rare and epic weapons may carry `"skill": "<id>"` in `data/items.json` (common and
 uncommon weapons carry none). While equipped (including rolled `<base>#<hex>` instances), the skill appears once in
@@ -277,7 +277,7 @@ to fit the 19-button worst case at 1280×720 with 20 hotkeys (`1–0, -, =, Q, W
 britches and boots) with a Knotted Club: Strike, Defend, **Bash** (150% weapon damage, interrupts, 25% stun), **Catch
 Your Breath** (a small heal, level 2), paid for with **Grit**,
 which builds as you trade blows. The Wanderer clears the Abbey cellar and garden, takes Benedikt's letter to Reeve Gerlinde
-(who hands over a watchman's gambeson) and beats the Tunnel-boss of Kupferberg. Then *A Path of Your Own* (Prior
+(who hands over a watchman's gambeson) and beats the Tunnel-boss of Goldberg. Then *A Path of Your Own* (Prior
 Benedikt) opens the Abbey's old armoury: the **Warrior's sword**, the **Paladin's shield** (kept beside the club) or the
 **Mage's staff** (Mage), together with an **Adventurer's Cloak** (no plate yet: its pockets allow one more
 potion per fight). The class's skills for your level unlock, talents open with
@@ -369,8 +369,8 @@ A dungeon (`data/dungeons.json`) is a chain of rooms fought back to back. Health
 Rooms hold packs: every foe after the first is a **minion** (60% HP, 75% damage). In a pack you choose your target
 (click a foe or its nameplate, or Tab); interrupts always go to whoever is winding up. The first clear pays a reward.
 
-**The Deep Kupferberg** (Old Hartmut at the Deep Vein; level 6+, tuned for 7): the Flooded Drift (two diggers), the
-Bat Roost (three Pit Bats, flying), the Ore-cart Line (a golem and a digger), the Copper Throne (the Copper King and a
+**The Deep Goldberg** (Old Hartmut at the Deep Vein; level 6+, tuned for 7): the Flooded Drift (two diggers), the
+Bat Roost (three Pit Bats, flying), the Ore-cart Line (a golem and a digger), the Golden Throne (the Golden God and a
 bodyguard). The King is a boss with Cave-In and an **enrage timer**: from round 15 he is Frenzied (+50% damage).
 Simulated on Normal with story gear, every spec clears it (`tests/sim_dungeon.gd`): from about 55% (Berserker) to 100%
 (Shieldwall, Hospitaller, Sun-priest, Root-witch).
@@ -413,15 +413,15 @@ something darker underneath. The villains are the Red Lanterns, wreckers who han
 Möwenspitz so ships steer onto them, and behind them the Ashen Choir (the teaser for Chapter 2).
 
 **Names.** The cast and places take their names from German and Norse folklore: Saint Wendel's Abbey, the harbour
-town of Mühlbach, the Kupferberg copper mine and its kobolds (the mine spirits of German folklore), the farms of
+town of Mühlbach, the Goldberg gold mine (Kupferberg, a copper mine, until 0.51) and its kobolds (the mine spirits of German folklore), the farms of
 Dornfeld, the oaks of the Eichwald, the Möwenspitz lighthouse, the Tatzelwurm inn, the Irrlicht (a will-o'-the-wisp,
-who lights the false lamps), a draugr in the Hold, and the bear Old Bruin. Only names in text change; ids in the data
+who lights the false lamps), a draugr in the Hold, and Rod, a troll who took over Old Bruin's den (a bear until 0.51). Only names in text change; ids in the data
 stay as they were (`benet`, `q_copper`, `burrowkin_digger`, ...).
 
 **Saint Wendel's and Mühlbach (L1–4).** You start at Saint Wendel's Abbey on the cliffs above Mühlbach.
 1. *Something in the Cellar* (Prior Benedikt): a kobold drinking the lamp oil, wearing red glass beads. 2. *Wolves at the
 Wall* (Sister Walburga): wolves through a kobold tunnel under the garden wall. 3. *A Letter for the Reeve*: Reeve Gerlinde
-Brandt in the market square; three ships wrecked off Möwenspitz. 4. *Kupferberg*: the kobold Tunnel-boss in the mine,
+Brandt in the market square; three ships wrecked off Möwenspitz. 4. *Goldberg*: the kobold Tunnel-boss in the mine,
 hoarding oil and red lantern panes. 4b. *A Path of Your Own* (Prior Benedikt): back at the Abbey, the Wanderer chooses a
 class in the old armoury. 5. *Lights on the Rocks* (Harbourmaster Ubbo): the lighthouse is dark and its keeper
 missing; a Red Lantern lookout below it.
@@ -434,7 +434,7 @@ square). 8. *Things in the Straw*: walking scarecrows with grey ash inside (weak
 a starving gleaner turned robber; **choose** to let him go or hand him to the Reeve.
 
 **The Wild Coast (L7–9).** 10. *The Wreckers' Camp*: break up the Red Lantern camp; a chart of the false lights and the
-Hold under Möwenspitz. 11. *Old Bruin* (optional: a maddened bear, rewards a trinket). 12. *The Keeper in the Cave*: a
+Hold under Möwenspitz. 11. *A Troll Named Rod* (optional: the troll in Old Bruin's den, rewards Rod's Tooth). 12. *The Keeper in the Cave*: a
 sea-worn stone guardian and a Choir initiate; free Keeper Knut, who relights the lamp. 13. *The Irrlicht*: Captain
 Ranna Venn's Hold; the Irrlicht (the Cinder Magus), then the Draugr the Choir woke from a wreck; **choose** to
 hand Venn to the Reeve or let her sail away. End of Chapter 1.
@@ -467,15 +467,15 @@ Cinzel for titles and Alegreya for text, and a paper-grain overlay on every scre
 (1280 x 900, `art/scenes/`, painted by `tools/make_scenes.py`) with a floor band the characters walk on, nearer ones
 drawn a little bigger. Click to walk; click someone to walk over and talk; click a foe to walk over and fight; walk off a
 side edge or click a labelled door, track or stair to change screens. Nineteen screens in six areas, laid out in
-`tools/build_world.py` (which writes `data/maps.json`):
+`data/maps.json`:
 
 | Area | Screens | What happens there |
 |---|---|---|
 | Saint Wendel's Abbey | Abbey Garden, Saint Wendel's Abbey (the yard, where you start), Abbey Cellar | Prior Benedikt, Sister Walburga (heals), the first kobold |
 | Mühlbach | Mühlbach Gate, Market Square, Mühlbach Quay, The Tatzelwurm (inn) | Sergeant Hagen, Reeve Gerlinde, Harbourmaster Ubbo, Kuno the innkeeper (rest) |
-| Kupferberg | Kupferberg (the mine mouth), the Gallery, the Deep Vein | Roaming wolves and kobolds; the Tunnel-boss |
+| Goldberg | Goldberg (the mine mouth), the Gallery, the Deep Vein | Roaming wolves and kobolds; the Tunnel-boss |
 | Dornfeld | Dornfeld Lane, Acker Farm, Eschbach Orchard | Ortwin Acker, Hedwig Eschbach, Liesl and Ruprecht; jackals and scarecrows |
-| Eichwald | Eichwald, The Wreckers' Camp, Old Bruin's Den | Jörg, the gleaner, the camp, the bear |
+| Eichwald | Eichwald, The Wreckers' Camp, Old Bruin's Den | Jörg, the gleaner, the camp, Rod the troll |
 | Möwenspitz | Möwenspitz (the lighthouse), The Sea Cave, The Wreckers' Hold | The lookout, Keeper Knut, Captain Venn |
 
 - **A screen** (`data/maps.json`): `name`, `area`, story `zone`, `grid` (its cell on the map), `floor` [x0, y0, x1, y1],
@@ -583,7 +583,7 @@ The game can work like a graded reader: German words, then whole lines, come int
 ## 14. Character creation
 Name, build (masculine or feminine face), hairstyle (short, cropped, long, ponytail, braid, two braids, bun, curly),
 hair colour (10), beard (none, stubble, short, full, moustache) and skin (7), with a live preview. The townsfolk use the
-same options (`look(...)` in `tools/build_world.py`). The figure parts are `head` / `head_f`, `hair_<style>` over the
+same options (the `look` of each NPC in `data/maps.json`). The figure parts are `head` / `head_f`, `hair_<style>` over the
 head, `hair_back_<style>` behind the body (a `hair_back` joint) and `beard_<style>` (a `beard` joint).
 
 ## 15. Music and sound
@@ -604,8 +604,7 @@ head, `hair_back_<style>` behind the body (a `hair_back` joint) and `beard_<styl
   in `user://settings.cfg` (not in the hero's save).
 
 ## 16. The Duel Hall (Eisenfurt)
-Built in 0.29 (`scripts/core/duel_hall.gd`, `scripts/world/duel_hall_panel.gd`, data `data/duel_hall.json` from
-`tools/build_duel_hall.py`). The design and what is still to come are in [ROADMAP.md](ROADMAP.md).
+Built in 0.29 (`scripts/core/duel_hall.gd`, `scripts/world/duel_hall_panel.gd`, data `data/duel_hall.json`). The design and what is still to come are in [ROADMAP.md](ROADMAP.md).
 
 - **Getting there.** Eisenfurt is two screens (the river quay and the hall), reached by the **barge** from Mühlbach
   quay once *The Irrlicht* is done (the end of Chapter 1, about level 9–10). Two hooks point at it earlier: a
@@ -615,7 +614,7 @@ Built in 0.29 (`scripts/core/duel_hall.gd`, `scripts/world/duel_hall_panel.gd`, 
   the rival, waits by the ring. Sister Ottilie on the quay heals.
 - **The ladder.** Six ranks named after chess pieces: **Bauer** (pawn) → **Springer** (knight) → **Läufer** (bishop) →
   **Turm** (rook) → **Dame** (queen) → **Großmeister** (grandmaster). Each rank has three challengers and a
-  rank-holder (the last has only Großmeister Aurel). Beat **two of the three** challengers, then the holder, to be promoted
+  rank-holder (the last has only Großmeister Carlsen). Beat **two of the three** challengers, then the holder, to be promoted
   (some matchups are hard counters, e.g. a Frost Mage against a Paladin; the one you skip stays open, and pays its
   first win, after promotion). The
   rank you fight in is your title, "Springer of Eisenfurt", shown on the HUD, the character sheet and the title screen.
@@ -625,7 +624,7 @@ Built in 0.29 (`scripts/core/duel_hall.gd`, `scripts/world/duel_hall_panel.gd`, 
   (saves up, then spends), *control* (likes leaving debuffs) or *balanced*. **Duellists do not telegraph**: unlike
   monsters they show no intent and choose when their turn comes. Each says a German line before the bout (coloured
   reader words, clickable, with the English after it) and a line when they win or lose.
-  **Großmeister Aurel studies you and picks his weapon**: a build per
+  **Großmeister Carlsen studies you and picks his weapon**: a build per
   hero class (`build_for`: a Longbow Hunter against Warriors, a Shieldwall against Paladins, a Frost Mage against
   Mages), chosen with the sim so the last bout is about as hard for everyone.
 - **Rank strength.** A rank scales its duellists' health and damage by its *power* (0.85, 0.88, 0.96, 0.97, 1.0, 1.0;
@@ -633,8 +632,8 @@ Built in 0.29 (`scripts/core/duel_hall.gd`, `scripts/world/duel_hall_panel.gd`, 
   8%, Turm 3%). Story difficulty softens duellists like monsters; Normal and Hardcore don't add to them. Simulated on
   Normal at level 10 (the AutoPilot playing every spec; 0.30), the hero wins 93–99% of bouts at Bauer, 76–86% at
   Springer, 68–96% at Läufer, 57–78% at Turm, 35–72% at Dame (Paladins lowest: two of its duellists are mages) and
-  61–72% against the Großmeister; on Story 85–100% throughout. Any duellist can carry a `build_for` (Aurel has one per
-  class; the Rote Dame one against Paladins). Single matchups still range widely (a Paladin beats Isolde, a Frost Mage, under 10% of the time), which
+  61–72% against the Großmeister; on Story 85–100% throughout. Any duellist can carry a `build_for` (Carlsen has one per
+  class; the Rote Dame one against Paladins). Single matchups still range widely (a Paladin beats Meister Keymer, a Frost Mage, under 10% of the time), which
   is why two of three challengers are enough.
 - **The rival.** Falk is never your class (Warrior → a Paladin Falk, Paladin → Mage, Mage → Warrior) and has one bout
   per rank, which opens once you have beaten a challenger of that rank and stays open if you are promoted first. Each

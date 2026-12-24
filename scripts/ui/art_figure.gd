@@ -18,8 +18,7 @@ extends Node2D
 ##   armor (plate|leather|cloth|homespun|cloak), body, trim,
 ##   helm (helm|crown_helm|hood|hat|straw|scarf|bald|none), main (sword|training_sword|mace|club|dagger|scythe|staff|wand|branch|none),
 ##   main_color, main_rarity, off (shield|tome|dagger|none), off_color, tier / main_tier / off_tier (0 plain, 1 trimmed,
-##   2 ornate; see gear_tier()), size (scales the whole figure; 1.0 default), painted (a painted set from assets/art/painted/: image parts cut by
-##   tools/cut_parts.py replace the drawn ones joint by joint, and the set says where its joints hang).
+##   2 ornate; see gear_tier()), size (scales the whole figure; 1.0 default).
 
 const DATA_PATH := "res://assets/art/figures.json"
 const SRC_DIR := "res://art/figures/"
@@ -271,8 +270,7 @@ func _build() -> void:
 	_touched.clear()
 	var rig: Dictionary = data()["rigs"].get(rig_id, {})
 	var info: Dictionary = RIG_INFO.get(rig_id, RIG_INFO["humanoid"])
-	var ps := _painted_data()
-	var profile := _build_profile(ps)
+	var profile := _build_profile()
 	var build_h := float(profile.get("height", 1.0))
 	var offsets: Dictionary = profile.get("offsets", {})
 	var scales: Dictionary = profile.get("scale", {})
@@ -283,25 +281,16 @@ func _build() -> void:
 	_rig.scale = Vector2(_base_scale, _base_scale)
 	add_child(_rig)
 	var depth: Array = []
-	var pparts: Dictionary = ps.get("parts", {})
 	for j: Dictionary in rig.get("joints", []):
 		var jn: String = j["name"]
 		var n := Node2D.new()
 		n.name = jn
 		n.position = Vector2(j["at"][0], j["at"][1])
-		if not ps.is_empty():
-			# A painted set says where its joints hang (its parts are not drawn to the rig's lengths).
-			var holder: Dictionary = (pparts.get(_role(String(j["parent"])), {}) as Dictionary).get("joints", {})
-			var at: Variant = holder.get(jn, holder.get(_role(jn)))
-			if at is Array:
-				n.position = Vector2(at[0], at[1])
-			elif jn == "pelvis" and ps.has("pelvis_height"):
-				n.position = Vector2(0, -float(ps["pelvis_height"]))
-		elif offsets.has(jn):
+		if offsets.has(jn):
 			n.position += offsets[jn] as Vector2
 		# Painted heads (the Gemini sheets) were drawn with a longer neck than the drawn rig: sit them lower on the
 		# shoulders so no bare neck shows between collar and chin. Hair, beards and helmets ride on the head joint.
-		if use_library and rig_id == "humanoid" and jn == "head":
+		if rig_id == "humanoid" and jn == "head":
 			n.position.y += PAINTED_HEAD_DROP
 		var rot := float(j["rot"])
 		if jn == "weapon":
@@ -314,17 +303,12 @@ func _build() -> void:
 		_joints[jn] = n
 		_rest[jn] = n.rotation
 		var part: String = String(j["part"]) if j.has("part") else _humanoid_part(jn)
-		if not ps.is_empty():
-			if _role(jn) in ps.get("hide", []):
-				part = ""
-			elif pparts.has(_role(jn)):
-				part = "painted:%s/%s" % [appearance["painted"], _role(jn)]
-		if use_library and part.begins_with("humanoid/") and library_twin(part) != "":
+		if part.begins_with("humanoid/") and library_twin(part) != "":
 			part = "painted:lib/" + library_twin(part)
 		if part != "" and _has_part(part):
 			# Painted rear-scalp underlay above head (z=20) and below front hair (z=21) so no bare scalp strip
 			# shows between front hair and hair_back on either old or new long/braided styles.
-			if jn == "hair" and use_library and ps.is_empty() and String(appearance.get("helm", "none")) != "bald":
+			if jn == "hair" and String(appearance.get("helm", "none")) != "bald":
 				var back_part := _humanoid_part("hair_back")
 				var scalp_part := "painted:lib/hair_scalp_f" if appearance.get("build", "m") == "f" else "painted:lib/hair_scalp"
 				if back_part != "" and _has_part(back_part) and _has_part(scalp_part):
@@ -351,8 +335,8 @@ func _build() -> void:
 	queue_redraw()
 
 
-func _build_profile(ps: Dictionary) -> Dictionary:
-	if rig_id != "humanoid" or not ps.is_empty():
+func _build_profile() -> Dictionary:
+	if rig_id != "humanoid":
 		return {}
 	var key := String(appearance.get("build", "m"))
 	return BUILD_SHAPES.get(key, BUILD_SHAPES["m"])
@@ -438,9 +422,8 @@ func _humanoid_part(joint: String) -> String:
 				var ca := String(appearance["cape"])
 				return "" if ca == "none" else _tiered("humanoid/cape_" + ca, int(appearance.get("cape_tier", 0)))
 			return _tiered("humanoid/cape_" + armor, tier)
-		"collar":   # the drawn cloak's clasp; the painted cloak has its own knot at the throat
-			var cl := String(appearance.get("cape", "cloak" if armor == "cloak" else "none"))
-			return "" if cl == "none" or use_library else _tiered("humanoid/collar_" + cl, int(appearance.get("cape_tier", tier)))
+		"collar":   # the painted cloak has its own knot at the throat, so the drawn clasp is never shown
+			return ""
 		"head":
 			return "humanoid/head_f" if appearance.get("build", "m") == "f" else "humanoid/head"
 		"hair":
@@ -503,31 +486,8 @@ static func gear_tier(item: Dictionary) -> int:
 
 # --------------------------------------------------------------------------- painted sets
 
-## A painted set's manifest ({} if there is none).
-## Painted part library (assets/art/painted/lib.json, cut from Gemini sheets by tools/cut_parts.py --library): when
-## on, a drawn humanoid part with a painted twin is swapped for it. Saved in user://settings.cfg ([art] painted, on
-## by default); PAINTED=lib or PAINTED=off overrides it.
-static var use_library: bool = _library_setting()
-
-
-static func _library_setting() -> bool:
-	var env := OS.get_environment("PAINTED")
-	if env == "lib":
-		return true
-	if env == "off":
-		return false
-	var cfg := ConfigFile.new()
-	return bool(cfg.get_value("art", "painted", true)) if cfg.load("user://settings.cfg") == OK else true
-
-
-static func set_library(on: bool) -> void:
-	use_library = on
-	var cfg := ConfigFile.new()
-	cfg.load("user://settings.cfg")
-	cfg.set_value("art", "painted", on)
-	cfg.save("user://settings.cfg")
-
-
+## The painted part library (assets/art/painted/lib.json, cut from Gemini sheets by tools/cut_parts.py --library): a
+## drawn humanoid part with a painted twin is always swapped for it (0.53: the drawn-figures setting is gone).
 static func _library() -> Dictionary:
 	return painted_set("lib").get("parts", {})
 
@@ -548,6 +508,7 @@ static func library_twin(part: String) -> String:
 	return ""
 
 
+## A painted set's manifest ({} if there is none).
 static func painted_set(set_name: String) -> Dictionary:
 	if set_name == "":
 		return {}
@@ -556,15 +517,6 @@ static func painted_set(set_name: String) -> Dictionary:
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
 		_painted[set_name] = parsed if parsed is Dictionary else {}
 	return _painted[set_name]
-
-
-func _painted_data() -> Dictionary:
-	return painted_set(String(appearance.get("painted", ""))) if rig_id == "humanoid" else {}
-
-
-## A joint's role in a painted set: front_/back_ limbs share one part.
-static func _role(joint_name: String) -> String:
-	return joint_name.trim_prefix("front_").trim_prefix("back_")
 
 
 static func _is_painted(part: String) -> bool:
@@ -868,31 +820,6 @@ static func solid_inset(part: String, p: Vector2, reach: float = 12.0) -> float:
 			if px < 0 or py < 0 or px >= img.get_width() or py >= img.get_height() or img.get_pixel(px, py).a < 0.5:
 				best = off.length()
 	return best
-
-
-## Joints whose pivot is not on solid paint of both the part it hangs from and its own part (a seam that opens into a
-## gap when the joint turns). Each entry: {joint, parent, side: "parent"|"child", dist} with dist in art units.
-## Overlays pinned at their parent's origin (hair, beard, headgear, tabard...) are skipped.
-func joint_gaps(tolerance: float = 3.0) -> Array:
-	var by_joint: Dictionary = {}
-	for it: Dictionary in _items:
-		by_joint[String(it.get("name", ""))] = it
-	var out: Array = []
-	for it: Dictionary in _items:
-		var jn := String(it.get("name", ""))
-		var joint: Node2D = it["joint"]
-		var parent := joint.get_parent() as Node2D
-		if parent == null or parent == _rig or not by_joint.has(String(parent.name)):
-			continue
-		if joint.position.length() < 6.0 or jn in ["cape", "tabard", "collar"]:
-			continue
-		var d_parent := solid_distance(String(by_joint[String(parent.name)]["part"]), joint.position)
-		if d_parent > tolerance:
-			out.append({"joint": jn, "parent": String(parent.name), "side": "parent", "dist": d_parent})
-		var d_child := solid_distance(String(it["part"]), Vector2.ZERO)
-		if d_child > tolerance:
-			out.append({"joint": jn, "parent": String(parent.name), "side": "child", "dist": d_child})
-	return out
 
 
 func _draw() -> void:
@@ -1417,17 +1344,7 @@ func head_point() -> Vector2:
 	return to_global(Vector2(0, _top * 0.9))
 
 
-# --------------------------------------------------------------------------- the old one-call animations
-
-func play_attack(speed: float = 1.0) -> void:
-	play_clip(AnimLib.clip_name("@attack", family()), speed)
-
-
-func play_cast(speed: float = 1.0) -> void:
-	play_clip(AnimLib.clip_name("@cast", family()), speed)
-	var tw := create_tween()
-	tw.tween_property(self, "flash", 0.4, 0.12 / speed)
-	tw.tween_property(self, "flash", 0.0, 0.25 / speed)
+# --------------------------------------------------------------------------- one-call reactions
 
 
 func play_hit(speed: float = 1.0, heavy: bool = false) -> void:

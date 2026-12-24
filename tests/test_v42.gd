@@ -7,39 +7,33 @@ const UNSTRETCHED_CHILDREN := ["head", "hair", "hair_back", "beard", "headgear",
 
 
 func test_builds_have_distinct_shoulder_and_waist_widths_for_every_armor() -> void:
-	var was_lib := ArtFigure.use_library
-	for use_lib: bool in [true, false]:
-		ArtFigure.use_library = use_lib
-		var tag := "painted" if use_lib else "drawn"
-		for armor: String in ARMORS:
-			var fm := ArtFigure.humanoid({"build": "m", "armor": armor, "tier": 1, "main": "sword", "off": "shield"})
-			var ff := ArtFigure.humanoid({"build": "f", "armor": armor, "tier": 1, "main": "sword", "off": "shield"})
-			var fd := ArtFigure.humanoid({"armor": armor, "tier": 1, "main": "sword", "off": "shield"})
-			fm._build()
-			ff._build()
-			fd._build()
-			var m_sh := fm.drawn_width_at("torso", -86.0)
-			var f_sh := ff.drawn_width_at("torso", -86.0)
-			var m_wa := fm.drawn_width_at("torso", -24.0)
-			var f_wa := ff.drawn_width_at("torso", -24.0)
-			var d_sh := fd.drawn_width_at("torso", -86.0)
-			check(m_sh > f_sh * 1.25, "%s/%s: m shoulders (%.2f) clearly broader than f (%.2f)" % [tag, armor, m_sh, f_sh])
-			check(m_wa > f_wa * 1.15, "%s/%s: m waist (%.2f) wider than f (%.2f)" % [tag, armor, m_wa, f_wa])
-			check_near(d_sh, m_sh, 0.01, "%s/%s: missing build defaults to m" % [tag, armor])
-			# Feminine is about 3% shorter; feet stay on the ground line.
-			check(ff.height() < fm.height() and ff.height() > fm.height() * 0.93,
-				"%s/%s: f height (%.1f) ~3%% shorter than m (%.1f)" % [tag, armor, ff.height(), fm.height()])
-			check(absf(fm.bottom()) <= 3.0, "%s/%s: m feet stay on ground (bottom=%.2f)" % [tag, armor, fm.bottom()])
-			check(absf(ff.bottom()) <= 3.0, "%s/%s: f feet stay on ground (bottom=%.2f)" % [tag, armor, ff.bottom()])
-			fm.free()
-			ff.free()
-			fd.free()
-	ArtFigure.use_library = was_lib
+	var tag := "painted"
+	for armor: String in ARMORS:
+		var fm := ArtFigure.humanoid({"build": "m", "armor": armor, "tier": 1, "main": "sword", "off": "shield"})
+		var ff := ArtFigure.humanoid({"build": "f", "armor": armor, "tier": 1, "main": "sword", "off": "shield"})
+		var fd := ArtFigure.humanoid({"armor": armor, "tier": 1, "main": "sword", "off": "shield"})
+		fm._build()
+		ff._build()
+		fd._build()
+		var m_sh := fm.drawn_width_at("torso", -86.0)
+		var f_sh := ff.drawn_width_at("torso", -86.0)
+		var m_wa := fm.drawn_width_at("torso", -24.0)
+		var f_wa := ff.drawn_width_at("torso", -24.0)
+		var d_sh := fd.drawn_width_at("torso", -86.0)
+		check(m_sh > f_sh * 1.25, "%s/%s: m shoulders (%.2f) clearly broader than f (%.2f)" % [tag, armor, m_sh, f_sh])
+		check(m_wa > f_wa * 1.15, "%s/%s: m waist (%.2f) wider than f (%.2f)" % [tag, armor, m_wa, f_wa])
+		check_near(d_sh, m_sh, 0.01, "%s/%s: missing build defaults to m" % [tag, armor])
+		# Feminine is about 3% shorter; feet stay on the ground line.
+		check(ff.height() < fm.height() and ff.height() > fm.height() * 0.93,
+			"%s/%s: f height (%.1f) ~3%% shorter than m (%.1f)" % [tag, armor, ff.height(), fm.height()])
+		check(absf(fm.bottom()) <= 3.0, "%s/%s: m feet stay on ground (bottom=%.2f)" % [tag, armor, fm.bottom()])
+		check(absf(ff.bottom()) <= 3.0, "%s/%s: f feet stay on ground (bottom=%.2f)" % [tag, armor, ff.bottom()])
+		fm.free()
+		ff.free()
+		fd.free()
 
 
 func test_children_not_stretched_and_helpers_stay_accurate() -> void:
-	var was_lib := ArtFigure.use_library
-	ArtFigure.use_library = true
 	for bid: String in ["m", "f"]:
 		var fig := ArtFigure.humanoid({"build": bid, "armor": "plate", "tier": 1, "helm": "helm",
 			"hair_style": "waves", "main": "sword", "off": "shield", "cape": "cloak", "pauldron": "plate"})
@@ -72,13 +66,6 @@ func test_children_not_stretched_and_helpers_stay_accurate() -> void:
 		check_eq(it["scale"], Vector2.ONE, "creature parts unscaled")
 		check((it["warp"] as Dictionary).is_empty(), "creature parts unwarped")
 	wolf.free()
-	var pset := ArtFigure.humanoid({"build": "f", "armor": "plate", "painted": "paladin"})
-	pset._build()
-	for it: Dictionary in pset._items:
-		check_eq(it["scale"], Vector2.ONE, "painted set parts unscaled")
-		check((it["warp"] as Dictionary).is_empty(), "painted set parts unwarped")
-	pset.free()
-	ArtFigure.use_library = was_lib
 
 
 func test_all_styles_exist_and_fallback_works() -> void:
@@ -94,20 +81,16 @@ func test_all_styles_exist_and_fallback_works() -> void:
 		seen[sid] = true
 		check(label.strip_edges() != "", "style %s has a plain name" % sid)
 		check(parts.has("humanoid/hair_" + sid), "style %s has humanoid/hair_%s" % [sid, sid])
-	# Unknown style falls back to "short" in both drawn and painted modes.
-	var was_lib := ArtFigure.use_library
-	for use_lib: bool in [false, true]:
-		ArtFigure.use_library = use_lib
-		var fig := ArtFigure.humanoid({"build": "f", "hair_style": "nonexistent_style_xyz"})
-		fig._build()
-		check_eq(fig._humanoid_part("hair"), "humanoid/hair_short", "unknown style falls back to short")
-		var has_hair := false
-		for it: Dictionary in fig._items:
-			if String(it["name"]) == "hair":
-				has_hair = true
-		check(has_hair, "fallback hair renders (use_library=%s)" % str(use_lib))
-		fig.free()
-	ArtFigure.use_library = was_lib
+	# Unknown style falls back to "short".
+	var fig := ArtFigure.humanoid({"build": "f", "hair_style": "nonexistent_style_xyz"})
+	fig._build()
+	check_eq(fig._humanoid_part("hair"), "humanoid/hair_short", "unknown style falls back to short")
+	var has_hair := false
+	for it: Dictionary in fig._items:
+		if String(it["name"]) == "hair":
+			has_hair = true
+	check(has_hair, "fallback hair renders")
+	fig.free()
 
 
 func test_save_keeps_build_and_hair_style() -> void:
@@ -187,8 +170,6 @@ func test_every_style_has_painted_part_matching_short_colour_and_flat_under_helm
 			check(diff < 0.14, "style %s recoloured with %s matches short (diff=%.3f, got=%s, ref=%s)" % [
 				sid, hx, diff, str(got), str(ref)])
 	# Crown-height styles flatten under headgear while keeping their back hair.
-	var was_lib := ArtFigure.use_library
-	ArtFigure.use_library = true
 	for sid: String in ["topknot", "half_up", "long_curls", "crown_braid"]:
 		for helm: String in ["helm", "crown_helm", "hood", "hat", "straw", "scarf"]:
 			var fig := ArtFigure.humanoid({"build": "f", "hair_style": sid, "helm": helm})
@@ -196,7 +177,6 @@ func test_every_style_has_painted_part_matching_short_colour_and_flat_under_helm
 			check(fig._humanoid_part("hair") != "humanoid/hair_" + sid, "%s flattens front under %s" % [sid, helm])
 			check(ArtFigure.library_twin(fig._humanoid_part("hair")) != "", "%s flat front under %s is painted" % [sid, helm])
 			fig.free()
-	ArtFigure.use_library = was_lib
 
 
 static func _load_lib_image(part_name: String, use_layer: String = "") -> Dictionary:
@@ -243,8 +223,6 @@ func test_no_bare_scalp_strip_between_crown_and_nape() -> void:
 		check(_sample_alpha(sc, 12.0, -38.0) < 0.05, "hair_scalp stays clear of the face")
 		check(_sample_alpha(sc, -19.0, -40.0) < 0.05, "hair_scalp does not extend past back of skull")
 		check(_sample_alpha(sc, -4.0, -58.0) < 0.05, "hair_scalp does not extend above crown")
-	var was_lib := ArtFigure.use_library
-	ArtFigure.use_library = true
 	for entry: Array in styles:
 		var sid := String(entry[0])
 		if not lib.has("hair_back_" + sid):
@@ -278,4 +256,3 @@ func test_no_bare_scalp_strip_between_crown_and_nape() -> void:
 			check(checked > 20, "%s/%s: sampled rear scalp (%d pts)" % [sid, bid, checked])
 			check(bare == 0, "%s/%s: no bare scalp strip between crown and nape (%d/%d exposed)" % [sid, bid, bare, checked])
 			fig.free()
-	ArtFigure.use_library = was_lib

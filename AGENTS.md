@@ -18,7 +18,7 @@ screens, take quests and fight 1v1 battles, and German is woven in as you play. 
 - **Everything original.** Never copy names, characters, art, music, text or UI layouts from EpicDuel, World of
   Warcraft or any other game. Mechanics may be *inspired* by WoW, such as quest hubs, rares or a hearth, but every
   name is our own.
-- **Names have a Germanic or folklore flavour:** Mühlbach, Kupferberg, Donar, Frau Holle, Konrad the Carter.
+- **Names have a Germanic or folklore flavour:** Mühlbach, Goldberg, Donar, Frau Holle, Konrad the Carter. Real-world names are reserved for the inside jokes and references (see docs/NAMES.md).
 - **German reader mode:** player-facing English text may be partly replaced by German at run time. Write clear, plain
   English sentences.
 - **Do not delete or rewrite git history.** Do not force-push.
@@ -37,6 +37,8 @@ screens, take quests and fight 1v1 battles, and German is woven in as you play. 
 | **All tests** (must end `N tests, 0 failure(s)`) | `godot --headless --path . -s res://tests/run_tests.gd` |
 | UI smoke test (must print `smoke test: OK`) | `godot --headless --path . -s res://tests/smoke_ui.gd` |
 | Play | `godot --path .` |
+| Fuzz test (random buttons, keys, clicks; must end `0 distinct error(s)`) | `FUZZ_SEED=1 FUZZ_STEPS=3000 godot --headless --path . -s res://tests/fuzz_play.gd` |
+| Seed check for flaky tests (shifts every test's seed) | `TEST_SEED=101 godot --headless --path . -s res://tests/run_tests.gd` |
 | Balance sims (only after balance changes) | `godot --headless --path . -s res://tests/sim_balance.gd` (also `sim_specs.gd`, `sim_dungeon.gd`) |
 
 In `-s` (script) mode the `Game` autoload is not compiled into scripts, so you will see harmless
@@ -60,10 +62,8 @@ In `-s` (script) mode the `Game` autoload is not compiled into scripts, so you w
 
 | Script | Writes |
 |---|---|
-| `tools/build_world.py` | `data/maps.json`: screens, NPCs, roaming foes, exits, carters, rares |
 | `tools/build_specs.py` | `data/specs.json` |
 | `tools/build_talents.py` | `data/talents.json` |
-| `tools/build_duel_hall.py` | `data/duel_hall.json` |
 | `tools/build_german.py` | `data/german.json`: the German vocabulary |
 | `tools/class_overview.py` | `docs/CLASSES_REFERENCE.md` (rerun after class, skill or talent changes) |
 | `tools/make_scenes.py <name>` | painted scene SVGs and `assets/art/scenes.json` |
@@ -113,7 +113,7 @@ A rare foe counts as its `base_enemy`. The engine is in `scripts/core/character_
 where, once one main quest is done, the main quest plus 2–4 side quests are offered together, so the player can take
 them all, go out, and hand them in together. All three Chapter 1 zones (`abbey_shore`, `thornfield` and `wild_coast`)
 now follow this hub layout. Every enemy a goal needs must roam (or be fought) on the goal's maps; set that up in
-`tools/build_world.py`. Rares use `rare(enemy, level, x, y, chance)` there.
+`data/maps.json` (edited by hand since 0.53). A rare is a foe entry with `rare_chance`.
 
 ## Workflow for every change
 1. `git pull` first: other agents also push to `main`.
@@ -195,6 +195,7 @@ new-rig spec and templates (`docs/art/CHARACTER_RIG.md`, `tools/make_rig_templat
   `BountyPanel` opens from NPCs with `"board": true`. `Delve` (tiers on `Game.dungeon["tier"]`, `room_foes`,
   `apply_foe`/`apply_player`, `reward_clear` from `Game._dungeon_progress`; `CharacterData.delve_best`). Tests in
   `tests/test_v49.gd`, shots `tests/v49_shots.gd`, tier sim `TIER=n tests/sim_dungeon.gd`.
+- **0.53 (done): housekeeping and Alicia.** Teacher Alicia (speaker `alicia`, Abbey garden) and `sq_cats`; Ediccar's new look and `dawn_prayer`. Figures are always painted (`ArtFigure.use_library` and the Settings switch are gone). Each test runs from `seed(hash(test name) + TEST_SEED)`; other generators take `randi()` from it. `tests/fuzz_play.gd` catches script errors through a `Logger`. `tools/build_world.py` and `tools/build_duel_hall.py` were retired: edit `data/maps.json` and `data/duel_hall.json` directly. Names and their sources: `docs/NAMES.md`.
 - **0.52 (done): inside jokes I.** Mentor speakers blkpally/ediccar/plaguez (+ blackplaguez) with class-gated side quests (`if_class` on a quest, `CharacterData.quest_for_me`) giving heirlooms in data/heirlooms.json; Duel Hall duellists renamed for chess masters (ids unchanged); scholar NPCs and offstage figures are chatter only.
 - **0.51 (done): gold mine and troll.** Kupferberg shows as Goldberg (ids unchanged); copper_king is "The Golden God", revealed through the quest texts; `rod_troll` replaces dire_bear in q_bear; ArtFigure reads appearance `size`.
 - **0.50 (done): smarter foes and boss sets.** Engine: `Fighter.immune_to`, `Fighter.guard` (`BattleEngine.guard_of`,

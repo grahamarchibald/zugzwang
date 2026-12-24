@@ -1806,11 +1806,11 @@
     "name": "Ediccar",
     "level": 6,
     "color": "#9ab0ff",
-    "description": "SPAR. Your mentor. Two c's. He learned his fire far across the sea, and his Pyre still needs respecting.",
-    "hp": 330,
+    "description": "SPAR. Your mentor. Two c's. Half mage, half priest: he learned his fire in Azeroth, and he prays over whatever he sets alight. His Pyre still needs respecting, and his Dawn Prayer needs interrupting.",
+    "hp": 380,
     "iron": 7,
     "tide": 10,
-    "flame": 26,
+    "flame": 28,
     "salt": 10,
     "armor": 10,
     "ward": 26,
@@ -1827,9 +1827,19 @@
     "skills": [
       "flame_lash",
       "pyre",
-      "shadow_bolt"
+      "shadow_bolt",
+      "dawn_prayer"
     ],
     "ai": [
+      {
+        "use": "dawn_prayer",
+        "if": [
+          {
+            "cond": "self_hp_below",
+            "value": 0.45
+          }
+        ]
+      },
       {
         "use": "pyre",
         "if": [
@@ -1858,17 +1868,17 @@
       }
     ],
     "appearance": {
-      "skin": "#e8c39e",
-      "hair": "#e8e4dc",
+      "skin": "#f4dcc6",
+      "hair": "#e6c66a",
       "build": "m",
       "hair_style": "long",
-      "beard": "full",
+      "beard": "short",
       "armor": "cloth",
-      "body": "#23305e",
-      "trim": "#a8b8ff",
+      "body": "#ece6d6",
+      "trim": "#d4a83a",
       "helm": "none",
       "main": "staff",
-      "main_color": "#9ab0ff",
+      "main_color": "#ffd77a",
       "off": "none"
     }
   },

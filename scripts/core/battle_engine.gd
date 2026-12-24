@@ -69,7 +69,7 @@ func _init(p_fighters: Array, seed_value: int = 0) -> void:
 	if seed_value != 0:
 		rng.seed = seed_value
 	else:
-		rng.randomize()
+		rng.seed = randi()  # from the global generator: random in play, fixed per test
 
 
 # --------------------------------------------------------------------------- public API

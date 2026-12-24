@@ -1,7 +1,7 @@
 class_name VisualSettings
 extends VBoxContainer
-## The Visuals half of Settings (0.35): painted or drawn figures, fullscreen, screen shake and the battle speed you
-## last chose, saved in user://settings.cfg [visuals] (the figures stay under [art], see ArtFigure.set_library).
+## The Visuals half of Settings (0.35): fullscreen, screen shake and the battle speed you last chose, saved in
+## user://settings.cfg [visuals].
 
 const CFG := "user://settings.cfg"
 const SPEEDS := [1.0, 2.0, 4.0]
@@ -40,8 +40,6 @@ static func battle_speed() -> float:
 
 func _init(text_color: Color = UiKit.TEXT) -> void:
 	add_theme_constant_override("separation", 6)
-	_check("painted", "Painted figures (off shows the drawn woodcut figures)", ArtFigure.use_library, text_color,
-		func(on: bool): ArtFigure.set_library(on))
 	var full := _check("fullscreen", "Fullscreen (also F11)", _is_fullscreen(), text_color,
 		func(on: bool):
 			if on != _is_fullscreen():

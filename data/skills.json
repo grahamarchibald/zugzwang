@@ -2053,5 +2053,27 @@
         "scale": 0.3
       }
     ]
+  },
+  "dawn_prayer": {
+    "name": "Dawn Prayer",
+    "desc": "Ediccar folds his hands and the light gathers gold around him... the heal lands next turn unless interrupted.",
+    "target": "self",
+    "tags": [
+      "spell",
+      "heal"
+    ],
+    "cost": {
+      "resource": 25
+    },
+    "cooldown": 4,
+    "effects": [
+      {
+        "type": "heal",
+        "base": 16,
+        "stat": "flame",
+        "scale": 0.7
+      }
+    ],
+    "wind_up": true
   }
 }

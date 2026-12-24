@@ -139,9 +139,9 @@ Walpurgisnacht cut to +60% (from double) in the last tuning step; Combustion wen
 | Paladin | 99 | 76 | 68 | 57 | **35** | 72 |
 | Mage | 93 | 86 | **96** | 78 | 72 | 61 |
 
-Changes: Aurel now picks a Shieldwall against Paladins (the old Berserker was too weak), Ragna fights with her third
+Changes: Großmeister Carlsen (formerly Aurel) now picks a Shieldwall against Paladins (the old Berserker was too weak), Nakamura (formerly Ragna) fights with a third
 option, and the Rote Dame takes Long Burn against Paladins. Still uneven: the Dame rank has two mages, so it is hard
-for Paladins (beat Eckhart and Ragna, then the Dame at about a third); Mage heroes find Läufer and Turm easy.
+for Paladins (beat Lasker and Nakamura, then the Dame at about a third); Mage heroes find Läufer and Turm easy.
 
 ## What stands out
 
@@ -171,4 +171,4 @@ SIM_MODE=pvp SIM_RING=0 godot --headless --path . -s res://tests/sim_specs.gd
 
 Each takes a few minutes. After changing a class or spec, run `python3 tools/build_specs.py` (specs) and
 `python3 tools/class_overview.py` (the reference page). If the classes change a lot, the Duel Hall's ring tuning
-(`tools/build_duel_hall.py`, `RING_CLASS` and `RING_SPEC`) should be retuned so the hall stays fair.
+(the duellists' stats in `data/duel_hall.json`) should be retuned so the hall stays fair.

@@ -74,7 +74,7 @@ static func create(p_kind: String, p_name: String, fig: ArtFigure, at: Vector2) 
 
 
 func _ready() -> void:
-	_rng.randomize()
+	_rng.seed = randi()  # from the global generator: random in play, fixed per test
 	_rest = _rng.randf_range(0.5, 3.0)
 	if figure != null:
 		add_child(figure)

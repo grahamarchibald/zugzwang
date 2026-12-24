@@ -952,3 +952,40 @@ The S tier and the first A items from `docs/REVIEW_0.47.md`.
 - Tests 292/0 (story tests now count only the quests open to the hero's class), smoke OK. Shots: tests/v52_shots.gd.
 
   ![The Blk Pally, Deadlyplaguez and Gauss, Ediccar and Möbius, and Blackplaguez](devnotes/52_mentors.jpg)
+
+## 0.53 · Housekeeping, and Alicia
+
+**For your brother's girlfriend**
+- **Teacher Alicia** in the Abbey garden teaches the novices and the village children. Her chatter: Sesame and Toby, a fae
+  court with very good cheekbones and very bad decisions (book four), a man who writes faster than she can read, refereeing
+  Fußball in favour of whoever is losing, Sunday volleyball under Möwenspitz, and nouns with a capital letter.
+- **Sesame and Toby** (`sq_cats`, side, level 2, after the letter): her cats escape the basket. Sesame is on a fish crate on
+  the quay; Toby is asleep by Kuno's fire. Reward: Sesame's Bell or The Doorstopper (trinkets anyone can wear). Kuno has a
+  new line about Toby.
+- **Ediccar** is now fair-skinned and blond, in white and gold robes: half mage, half priest. He casts **Dawn Prayer**, a
+  heal that winds up and can be interrupted. Spar sims at level 6, 100 runs: all wins, 60–66% health left.
+- Azeroth is named outright; the night-elf warrior and druid stay unnamed. Your brother names his own hero, and Alicia
+  greets him by that name. Every name's source is now listed in docs/NAMES.md.
+
+**Housekeeping (the one-off routines)**
+- **Dead code removed:**
+  - 8 unused functions;
+  - the 0.9 style-test generator and board;
+  - the painted-paladin pilot set (1.7 MB the game shipped but never showed);
+  - 19 old per-version screenshot scripts (v25–v50) and the two drawn-versus-painted comparison renders.
+  - Also retired: `tools/build_world.py` and `tools/build_duel_hall.py`, which had stopped matching the data in 0.42.
+    Running either would have erased ten versions of maps and duellists. `data/maps.json` and `data/duel_hall.json`
+    are now edited by hand, and `make_scenes.py` reads the doors from `data/maps.json`.
+- **Experiment inlined:** the "Painted figures" switch is gone from Settings. Figures are always painted. The drawn parts
+  remain only as the fallback for pieces with no painted version, such as weapons.
+- **Flaky tests:** each test now starts from its own fixed random seed. The battle, loot, shop and foe generators take
+  their seed from the global one, so a test run never passes or fails on luck. The suite passed under 7 different seed
+  shifts (`TEST_SEED`). The game itself stays random.
+- **Fuzz test** (`tests/fuzz_play.gd`): a monkey player presses random buttons, keys and spots for 3,000 steps per seed.
+  It found one real bug: a battle left mid-animation, by fleeing or by the game moving on, kept waiting on a screen that
+  was gone and threw an error. Fixed in `Battle._wait` and `_release`.
+- **Docs:** DESIGN, BALANCE, README, ART and AGENTS now use the current names (Goldberg, the Golden God, Rod, the chess
+  duellists). A weekly scheduled docs check (Saturdays) keeps them current.
+- Tests 296/0 (new `tests/test_v53.gd`), smoke OK, fuzz clean on 5 seeds.
+
+  ![Teacher Alicia in the Abbey garden; the new Ediccar on the quay and in his spar](devnotes/53_alicia_ediccar.jpg)

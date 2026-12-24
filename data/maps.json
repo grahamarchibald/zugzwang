@@ -92,6 +92,35 @@
       "Every prime is a note, and together they make music. Brother Anselm says that's how he feels about explosions.",
       "The garden paths are curved, so the shortest way between two beds is not a straight line. Sister Walburga disagrees with a rake."
      ]
+    },
+    {
+     "speaker": "alicia",
+     "at": [
+      980,
+      716
+     ],
+     "facing": "left",
+     "look": {
+      "skin": "#f1d2b6",
+      "hair": "#5a3a22",
+      "build": "f",
+      "hair_style": "ponytail",
+      "beard": "none",
+      "armor": "cloth",
+      "body": "#3f6a8a",
+      "trim": "#e8c060",
+      "helm": "none",
+      "main": "none",
+      "off": "none"
+     },
+     "chatter": [
+      "Sesame is small and runs the house. Toby is big and thinks he's small. Both of them think they're the teacher.",
+      "I'm reading about a court of fae with very good cheekbones and very bad decisions. Book four. Don't judge.",
+      "This one's by a man who writes faster than I can read. Every magic has rules, and the rules have rules. I love it.",
+      "After lessons the children play Fu\u00dfball in the yard. I referee. I'm a terrible referee: I always favour whoever is losing.",
+      "Sundays there's volleyball on the beach below M\u00f6wenspitz. Bring your own net; Grete wants hers back.",
+      "If you're going to fight wolves, at least spell it right: Wolf, with a capital W. In German every noun gets one."
+     ]
     }
    ],
    "foes": [],
@@ -844,23 +873,24 @@
       "q_path"
      ],
      "look": {
-      "skin": "#e8c39e",
-      "hair": "#e8e4dc",
+      "skin": "#f4dcc6",
+      "hair": "#e6c66a",
       "build": "m",
       "hair_style": "long",
-      "beard": "full",
+      "beard": "short",
       "armor": "cloth",
-      "body": "#23305e",
-      "trim": "#a8b8ff",
+      "body": "#ece6d6",
+      "trim": "#d4a83a",
       "helm": "none",
       "main": "staff",
-      "main_color": "#9ab0ff",
+      "main_color": "#ffd77a",
       "off": "none"
      },
      "chatter": [
       "Ediccar. Two c's. People always want to give me a k.",
       "See that horizon? Past it, and past three more, lies Azeroth. I learned my fire there.",
-      "A night-elf druid once told me the secret of magic is a good night's sleep. Then they turned into a tree and slept for a week."
+      "A night-elf druid once told me the secret of magic is a good night's sleep. Then they turned into a tree and slept for a week.",
+      "Half mage, half priest. I set things on fire, and then I pray for them."
      ]
     },
     {
@@ -942,7 +972,8 @@
      "chatter": [
       "Sit by the fire, Warden. Rest your feet - it's on the house.",
       "Best fish stew on the coast. Only fish stew on the coast, but still.",
-      "Someone keeps nailing lists to my door. 'Top Ten Alternatives to Goose at Harvest.' Number eight says asparagus, strawberries and meat are all vegetables."
+      "Someone keeps nailing lists to my door. 'Top Ten Alternatives to Goose at Harvest.' Number eight says asparagus, strawberries and meat are all vegetables.",
+      "A big orange cat called Toby comes in for my fire now and then. He pays in purring."
      ],
      "heals": true
     },

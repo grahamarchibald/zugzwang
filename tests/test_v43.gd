@@ -638,9 +638,6 @@ func test_old_save_loads_unchanged_with_three_empty_build_slots() -> void:
 	check(loaded.known_skills().has("sturmglocke"), "equipped weapon skill active on old save")
 	for i: int in CharacterData.BUILD_SLOTS:
 		check(loaded.is_build_empty(i), "old save slot %d starts empty" % i)
-	# Also ensure v43_shots.gd compiles cleanly.
-	var shots_script: Script = load("res://tests/v43_shots.gd")
-	check(shots_script != null, "v43_shots.gd compiles cleanly")
 
 
 func test_missing_fighter_rejected_immediately() -> void:

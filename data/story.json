@@ -107,6 +107,10 @@
   "scribe": {
    "name": "Apprentice Amandus",
    "color": "#d8c8a0"
+  },
+  "alicia": {
+   "name": "Teacher Alicia",
+   "color": "#e8946a"
   }
  },
  "chapters": [
@@ -623,6 +627,93 @@
          "choose": [
           "fishwife_shawl",
           "health_potion"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "sq_cats",
+       "name": "Sesame and Toby",
+       "level": 2,
+       "requires": [
+        "q_letter"
+       ],
+       "giver": "alicia",
+       "side": true,
+       "summary": "Teacher Alicia brought her two cats up from Mühlbach in a basket. The basket lost.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "alicia",
+           "text": "{name}, isn't it? You look like someone who can count to two. Good. I've lost two cats."
+          },
+          {
+           "speaker": "alicia",
+           "text": "I teach the novices and the village children up here. This morning I carried Sesame and Toby up from Mühlbach in a basket, and the basket lost an argument with Sesame."
+          },
+          {
+           "speaker": "alicia",
+           "text": "Sesame is small and grey and will be wherever there is fish. Toby is big and orange and will be asleep somewhere warm. The children are being very brave about it. I am not."
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "where": "Mühlbach Quay and the Tatzelwurm",
+         "goals": [
+          {
+           "kind": "search",
+           "name": "Runaway cats",
+           "spots": [
+            {
+             "map": "mb_quay",
+             "at": [
+              330,
+              750
+             ],
+             "label": "Small grey cat",
+             "text": "Sesame, on a fish crate, eating something nobody gave her. She lets you pick her up as if it were her idea."
+            },
+            {
+             "map": "mb_inn",
+             "at": [
+              250,
+              750
+             ],
+             "label": "Large orange cat",
+             "text": "Toby, belly up by Kuno's fire. Kuno says he has been there an hour and has already been given a sausage. He does not wake when you lift him."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "npc": "alicia",
+         "lines": [
+          {
+           "speaker": "alicia",
+           "text": "Sesame! Toby! You absolute menaces. Thank you, {name}."
+          },
+          {
+           "speaker": "narrator",
+           "text": "Toby purrs like a millwheel. Sesame looks at you as if you were the one who ran off."
+          },
+          {
+           "speaker": "alicia",
+           "text": "Take one of these. The bell lasted about a minute on Sesame's collar. The book is my favourite: its author has written two more since you started reading this sentence."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 110,
+         "credits": 12,
+         "choose": [
+          "sesame_bell",
+          "doorstopper"
          ]
         }
        ]
@@ -2988,7 +3079,7 @@
           712
          ],
          "where": "in the Abbey cellar",
-         "intro": "Ediccar rolls up his sleeves. Little suns are already turning around his fingers. \"Two c's,\" he says. \"Remember that when you tell people who beat you.\""
+         "intro": "Ediccar pushes back his white sleeves and shakes his blond hair out of his eyes. Little suns are already turning around his fingers. \"Two c's,\" he says. \"Remember that when you tell people who beat you.\""
         },
         {
          "type": "dialogue",

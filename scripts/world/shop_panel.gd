@@ -230,7 +230,7 @@ func _build_forge() -> void:
 		if rc > 0:
 			var rb := UiKit.button("Reforge  (%d)" % rc, func():
 				var rng := RandomNumberGenerator.new()
-				rng.randomize()
+				rng.seed = randi()  # from the global generator: random in play, fixed per test
 				var why := Loot.reforge(c, id, rng)
 				_note.text = why if why != "" else "New bonus: %s" % UiKit.item_summary(GameDB.get_db().get_item(id)).get_slice("Bonus: ", 1).get_slice("\n", 0)
 				if why == "":
@@ -256,7 +256,7 @@ func _buy(offer: Dictionary) -> void:
 
 func _haggle(offer: Dictionary) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.randomize()
+	rng.seed = randi()  # from the global generator: random in play, fixed per test
 	var q := Loot.haggle_question(int(offer["price"]), rng)
 	var pop := PopupPanel.new()
 	pop.add_theme_stylebox_override("panel", UiKit._box(UiKit.PANEL, UiKit.BORDER, 10, 18, 2))

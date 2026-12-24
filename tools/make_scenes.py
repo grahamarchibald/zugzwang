@@ -10,8 +10,8 @@
 
 Canvas: 1280 x 900, like the battle backdrops (it reuses their painting helpers from make_backdrops.py). The world shows
 the canvas from y ~180 down; the HUD bar covers y > ~800. Characters walk on the floor band (y ~640..790, see
-tools/build_world.py), so the back of the floor is painted from y ~600 and the band itself is kept fairly calm.
-Doorways are painted exactly where build_world.py puts the door rectangles. Battles on a screen use its painting too,
+data/maps.json), so the back of the floor is painted from y ~600 and the band itself is kept fairly calm.
+Doorways are painted exactly where data/maps.json puts the door rectangles. Battles on a screen use its painting too,
 with the fighters standing at y = 700.
 """
 import json
@@ -26,10 +26,12 @@ import make_backdrops as B  # noqa: E402
 from make_backdrops import (W, H, Canvas, brush, catmull, cloud, crown, dots, ground, gulls, haze, lantern,  # noqa: E402
                             oak, pine, poly, rect, ridge, road, rock, sky, sky_brush, smooth, tufts, vignette, wavy_band, blob)
 from make_art import ellipse, mixhex  # noqa: E402
-import build_world  # noqa: E402
 
 SRC = os.path.join(HERE, "..", "art", "scenes")
 OUT = os.path.join(HERE, "..", "assets", "art", "scenes.json")
+# The screens' doors and exits come from data/maps.json, edited by hand since 0.53 (tools/build_world.py was retired).
+with open(os.path.join(HERE, "..", "data", "maps.json"), encoding="utf-8") as _fh:
+    SCREENS = json.load(_fh)["maps"]
 STAND = 700
 
 
@@ -47,7 +49,7 @@ class Scene(Canvas):
 
 
 def door_rect(screen, to):
-    for e in build_world.S[screen]["exits"]:
+    for e in SCREENS[screen]["exits"]:
         if e["side"] == "door" and e["to"] == to:
             return e["rect"]
     raise KeyError("%s has no door to %s" % (screen, to))
@@ -1088,7 +1090,7 @@ def generate(names):
 
 def bundle():
     out = {"size": [W, H], "stand": STAND, "scenes": {}}
-    for name in build_world.S:
+    for name in SCREENS:
         with open(os.path.join(SRC, name + ".svg")) as fh:
             out["scenes"][name] = fh.read()
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
@@ -1098,7 +1100,7 @@ def bundle():
 
 
 if __name__ == "__main__":
-    missing = [s for s in build_world.S if s not in SCREEN_FUNCS]
+    missing = [s for s in SCREENS if s not in SCREEN_FUNCS]
     assert not missing, "no painting for: %s" % missing
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     if "--bundle" not in sys.argv:

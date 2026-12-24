@@ -1542,12 +1542,16 @@ func _flee() -> void:
 	Game.goto_world()
 
 
+## Pauses the turn's playback. Returns at once once the battle screen has left the tree (fled, or the game moved on
+## while an animation was still playing; found by the 0.53 fuzz test).
 func _wait(seconds: float) -> void:
+	if not is_inside_tree():
+		return
 	if _auto:
 		await get_tree().process_frame   # auto-finish: no pauses
 		return
 	await get_tree().create_timer(seconds / speed).timeout
-	while _spellbook != null:
+	while _spellbook != null and is_inside_tree():
 		await get_tree().process_frame
 
 
@@ -1875,7 +1879,7 @@ func _skill_visual(ev: Dictionary, events: Array, idx: int) -> void:
 ## then the mark it leaves on the target.
 func _release(delay: float, i: int, actor_sp: ArtFigure, target_sp: ArtFigure, fx: Dictionary, look: Dictionary, out: Dictionary,
 		info: Dictionary, k: float, d: float, self_target: bool, state: Dictionary) -> void:
-	if delay > 0.0:
+	if delay > 0.0 and is_inside_tree():
 		await get_tree().create_timer(delay).timeout
 	if not is_inside_tree() or not is_instance_valid(actor_sp) or not is_instance_valid(target_sp):
 		state["landed"] = true

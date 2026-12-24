@@ -2,8 +2,26 @@ extends TestCase
 ## 0.46: limbs and grips seated into their parent's paint (the stopgap before the new rig), and the rig templates.
 
 
+## One look per armour, with each weapon kind (moved here from the retired tests/render_closeup.gd in 0.53).
+const LIBRARY_LOOKS := [
+	{"armor": "homespun", "body": "#cdbf9e", "trim": "#8a5a3a", "helm": "none", "main": "club", "off": "none",
+		"hair_style": "curly", "hair": "#6a4020", "beard": "short", "skin": "#e8c39e"},
+	{"armor": "cloak", "body": "#cdbf9e", "trim": "#2a4a3a", "helm": "none", "main": "sword", "off": "none",
+		"build": "f", "hair_style": "ponytail", "hair": "#d8b468", "skin": "#f1d2b6"},
+	{"armor": "cloth", "tier": 1, "body": "#2e3f8a", "trim": "#d0a040", "helm": "hat", "main": "staff", "main_color": "#5aa0ff",
+		"off": "none", "beard": "full", "hair": "#d8d0c0", "hair_style": "long", "skin": "#d9b08c"},
+	{"armor": "leather", "tier": 1, "body": "#5a4a2a", "trim": "#4a6a3a", "helm": "hood", "main": "bow", "off": "none",
+		"skin": "#9a6a46", "hair": "#2a1d14"},
+	{"armor": "plate", "tier": 1, "body": "#9aa3ad", "trim": "#c05030", "helm": "helm", "main": "sword", "off": "shield",
+		"off_color": "#2a4a8a", "off_tier": 1, "skin": "#c99872", "hair": "#2a1d14"},
+	{"armor": "plate", "tier": 1, "body": "#c8ccd4", "trim": "#e0b85a", "helm": "crown_helm", "main": "mace",
+		"main_color": "#c8ccd4", "off": "shield", "off_color": "#8a2020", "off_tier": 1, "build": "f", "hair_style": "braid",
+		"hair": "#8a2a1e", "skin": "#e8c39e"},
+]
+
+
 func _looks() -> Array:
-	return load("res://tests/render_closeup.gd").LIBRARY_LOOKS
+	return LIBRARY_LOOKS
 
 
 func _check_seats(f: ArtFigure, label: String) -> void:
@@ -21,21 +39,15 @@ func _check_seats(f: ArtFigure, label: String) -> void:
 		check(depth >= 3.0, "%s: %s sits %.1f inside %s (need 3)" % [label, jn, depth, parent.name])
 
 
-func test_limbs_are_seated_in_painted_and_drawn_figures() -> void:
-	var was := ArtFigure.use_library
-	for lib: bool in [true, false]:
-		ArtFigure.use_library = lib
-		for look: Dictionary in _looks():
-			var f := ArtFigure.humanoid(look)
-			f._build()
-			_check_seats(f, "%s %s/%s" % ["painted" if lib else "drawn", look.get("armor"), look.get("main")])
-			f.free()
-	ArtFigure.use_library = was
+func test_limbs_are_seated_in_painted_figures() -> void:
+	for look: Dictionary in _looks():
+		var f := ArtFigure.humanoid(look)
+		f._build()
+		_check_seats(f, "%s %s/%s" % ["painted", look.get("armor"), look.get("main")])
+		f.free()
 
 
 func test_grips_sit_on_the_hand() -> void:
-	var was := ArtFigure.use_library
-	ArtFigure.use_library = true
 	for look: Dictionary in _looks():
 		var f := ArtFigure.humanoid(look)
 		f._build()
@@ -48,7 +60,6 @@ func test_grips_sit_on_the_hand() -> void:
 					var d := ArtFigure.solid_distance(String(h["part"]), (it["joint"] as Node2D).position)
 					check(d <= 1.0, "%s: the %s grip is on the hand (%.1f away)" % [look.get("armor"), look.get("main"), d])
 		f.free()
-	ArtFigure.use_library = was
 
 
 func test_rig_templates() -> void:

@@ -111,8 +111,7 @@ Exploring happens on side-on painted screens (1280 x 900), one painting per scre
 market square, quay and inn, the Kupferberg mine, Dornfeld's farms, Eichwald and Möwenspitz with its sea cave
 and the wreckers' Hold.
 
-- The layout (floor band, doors, edges, people, foes) lives in `tools/build_world.py`; run it to write
-  `data/maps.json`. The paintings are in `tools/make_scenes.py`, one function per screen built from shared layers
+- The layout (floor band, doors, edges, people, foes) lives in `data/maps.json`, edited by hand since 0.53. The paintings are in `tools/make_scenes.py`, one function per screen built from shared layers
   (sky, sea, hills, tree lines; cobbles, flagstones, planks, grass, rock floors; façades, timber frames, windows, doors,
   arches, stairs; barrels, crates, fences, lanterns, signposts; forest and cave backs). It reads door rectangles from
   the layout, so a painted door always sits where the game puts the clickable one.
@@ -150,8 +149,8 @@ like the figures. It writes `art/icons/<glyph>.svg` and bundles them into `asset
 
 ## Style test
 
-`tools/make_style_test.py` draws the same hero, wolf, forest backdrop, five skill icons and a nameplate in three
-treatments; `tests/style_board.gd` rigs the parts in Godot and renders them.
+In 0.9 the same hero, wolf, forest backdrop, five skill icons and a nameplate were drawn in three treatments and
+rendered side by side (the generator and board were removed in 0.53, once style B had shipped).
 
 ![Style board](style_test/style_board.jpg)
 

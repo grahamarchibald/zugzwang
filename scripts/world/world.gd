@@ -177,10 +177,6 @@ func _rebuild_actors() -> void:
 	_update_markers()
 
 
-func _aggro_range(a: ScreenActor) -> float:
-	return Aggro.notice_range(int(a.data["level"]), c.level, c.difficulty)
-
-
 func _overlay_open() -> bool:
 	return _busy or _story_open() or _journal != null or _sheet != null or _menu != null or _mapview != null or _rast != null
 

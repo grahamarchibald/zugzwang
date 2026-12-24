@@ -434,5 +434,3 @@ func test_learn_button_labels_and_tooltip_grants_dedup() -> void:
 	check(full_text.contains("+ Grants: Glutzeichen"), "comparison line says '+ Grants: Glutzeichen'")
 	tip.free()
 
-	var shots_script: Script = load("res://tests/v44_shots.gd")
-	check(shots_script != null, "v44_shots.gd compiles cleanly")

@@ -31,6 +31,7 @@ const SUITES := [
 	"res://tests/test_v48.gd",
 	"res://tests/test_v49.gd",
 	"res://tests/test_v50.gd",
+	"res://tests/test_v53.gd",
 ]
 
 
@@ -46,6 +47,9 @@ func _initialize() -> void:
 			total += 1
 			suite.current_test = "%s::%s" % [path.get_file(), name]
 			if OS.get_environment("TEST_VERBOSE") != "": print("RUN ", suite.current_test)
+			# 0.53: every test starts from its own fixed random seed, so a run never passes or fails on luck.
+			# TEST_SEED shifts every seed at once, to check that no test leans on one lucky roll.
+			seed(hash(suite.current_test) + int(OS.get_environment("TEST_SEED")))
 			var before := suite.failures.size()
 			suite.call(name)
 			if suite.failures.size() > before:

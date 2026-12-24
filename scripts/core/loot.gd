@@ -266,7 +266,7 @@ static func hone(c: CharacterData, item_id: String) -> String:
 		else {"base": item_id, "bonus": {}, "suffix": ""}
 	inst["hone"] = int(inst.get("hone", 0)) + 1
 	var rng := RandomNumberGenerator.new()
-	rng.randomize()
+	rng.seed = randi()  # from the global generator: random in play, fixed per test
 	var id := new_id(String(inst["base"]), rng)
 	c.rolled[id] = inst
 	register({id: inst})

@@ -408,11 +408,6 @@ static func _target_has_its_debuff(target: Fighter, skill: Dictionary) -> bool:
 	return false
 
 
-## The words a duellist says before a bout: German (as reader words) with the English under it.
-static func taunt(def: Dictionary) -> Dictionary:
-	return {"de": String(def.get("de", "")), "en": String(def.get("en", ""))}
-
-
 ## Plays a bout out with the AutoPilot for the hero (balance checks and tests). {"wins", "runs", "rounds"}
 static func quick_duel(c: CharacterData, bout: Dictionary, runs: int = 20, seed_base: int = 2000, unix_time: float = -1.0) -> Dictionary:
 	var p0 := prepare_player(c, unix_time)

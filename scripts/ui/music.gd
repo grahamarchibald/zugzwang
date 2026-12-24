@@ -123,13 +123,6 @@ static func play(track: String, ambience: String = "", ambience_gain: float = 1.
 		inst._play(track, ambience, ambience_gain)
 
 
-## What is playing: {"track", "ambience"} (for tests).
-static func now_playing() -> Dictionary:
-	if _inst == null or not is_instance_valid(_inst):
-		return {"track": "", "ambience": ""}
-	return {"track": _inst._track, "ambience": _inst._ambience}
-
-
 static func _instance() -> Music:
 	if _inst != null and is_instance_valid(_inst):
 		return _inst

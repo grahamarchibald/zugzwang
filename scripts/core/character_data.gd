@@ -82,7 +82,7 @@ var de_seen: Dictionary = {}
 var de_status: Dictionary = {}
 ## Where the character stands in the overworld ("" = the starting map's spawn point).
 var map_id: String = ""
-## Where the character stands on that screen, in canvas pixels (see tools/build_world.py).
+## Where the character stands on that screen, in canvas pixels (see data/maps.json).
 var map_pos: Vector2 = Vector2.ZERO
 ## Health and mana carried between fights, as fractions of the maximum. They refill out of combat over
 ## REGEN_SECONDS, at once when resting at an inn or with a healer, and battles start from them.

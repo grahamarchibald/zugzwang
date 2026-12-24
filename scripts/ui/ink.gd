@@ -80,14 +80,6 @@ static func rect_pts(r: Rect2) -> PackedVector2Array:
 	return PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
 
 
-static func ellipse_pts(c: Vector2, rx: float, ry: float, n := 24) -> PackedVector2Array:
-	var pts := PackedVector2Array()
-	for i in n:
-		var a := TAU * i / n
-		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
-	return pts
-
-
 ## Circles drawn as one inked blob: all outlines first (slightly larger), then all fills, so inner edges vanish.
 static func blob(ci: CanvasItem, circles: Array, fill: Color, width := 2.0) -> void:
 	for c in circles:
@@ -99,16 +91,6 @@ static func blob(ci: CanvasItem, circles: Array, fill: Color, width := 2.0) -> v
 ## Vertical sky wash from top colour to horizon colour.
 static func sky(ci: CanvasItem, r: Rect2, top := SKY_TOP, low := SKY_LOW) -> void:
 	ci.draw_polygon(rect_pts(r), PackedColorArray([top, top, low, low]))
-
-
-## Short parallel diagonal strokes inside a rect (shading).
-static func hatch(ci: CanvasItem, r: Rect2, spacing: float, rng: RandomNumberGenerator, col := INK_SOFT, width := 1.0) -> void:
-	var x := r.position.x
-	while x < r.end.x:
-		var ln := minf(r.size.y, rng.randf_range(0.5, 1.0) * r.size.y)
-		var y0 := r.position.y + rng.randf_range(0.0, r.size.y - ln)
-		ci.draw_line(Vector2(x, y0 + ln), Vector2(minf(x + ln * 0.5, r.end.x), y0), col, width, true)
-		x += spacing
 
 
 # --------------------------------------------------------------------------- scenery pieces (side view)

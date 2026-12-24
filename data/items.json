@@ -1781,5 +1781,34 @@
       "salt": 2,
       "max_hp": 15
     }
+  },
+  "sesame_bell": {
+    "name": "Sesame's Bell",
+    "slot": "trinket",
+    "type": "trinket",
+    "rarity": "uncommon",
+    "level": 2,
+    "classes": [],
+    "stats": {
+      "tide": 2,
+      "max_hp": 8
+    },
+    "color": "#d8b048",
+    "desc": "A brass bell from a cat's collar. Sesame got it off in about a minute. It still rings when you move quickly."
+  },
+  "doorstopper": {
+    "name": "The Doorstopper",
+    "slot": "trinket",
+    "type": "trinket",
+    "rarity": "uncommon",
+    "level": 2,
+    "classes": [],
+    "stats": {
+      "iron": 1,
+      "salt": 2,
+      "max_hp": 10
+    },
+    "color": "#7a4a8a",
+    "desc": "Alicia's favourite fantasy novel, thick enough to stop an arrow. Every magic in it has rules, and the rules have rules."
   }
 }

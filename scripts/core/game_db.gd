@@ -21,7 +21,7 @@ var story: Dictionary = {}
 ## Flattened quest list in story order: each quest dict gets "zone_id", "zone_name", "chapter_id".
 var quests: Array = []
 var _quest_index: Dictionary = {}
-## Exploration screens (data/maps.json, written by tools/build_world.py): screen id -> screen dict.
+## Exploration screens (data/maps.json): screen id -> screen dict.
 var maps: Dictionary = {}
 ## Where a new game starts ({map, at}) and each area's colour for the map view.
 var world_start: Dictionary = {"map": "abbey_yard", "at": [560, 720]}
@@ -31,7 +31,7 @@ var german: Dictionary = {}
 ## Specialisations (data/specs.json, written by tools/build_specs.py): spec id -> spec dict. Their skills, statuses
 ## and kit items are merged into the tables above.
 var specs: Dictionary = {}
-## The Duel Hall (data/duel_hall.json, written by tools/build_duel_hall.py): tiers, duellists, rival, modifiers, stock.
+## The Duel Hall (data/duel_hall.json): tiers, duellists, rival, modifiers, stock.
 var duel: Dictionary = {}
 
 
