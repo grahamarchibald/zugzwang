@@ -1,5 +1,89 @@
 {
  "parts": {
+  "bat_body": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/bat_body.png",
+   "rect": [
+    -27.76,
+    -38.96,
+    57.05,
+    75.8
+   ],
+   "sheet": "bat"
+  },
+  "bat_head": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/bat_head.png",
+   "rect": [
+    -20.96,
+    -43.19,
+    55.93,
+    56.41
+   ],
+   "sheet": "bat"
+  },
+  "bat_wing": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/bat_wing.png",
+   "rect": [
+    -105.11,
+    -60.9,
+    106.25,
+    67.95
+   ],
+   "sheet": "bat"
+  },
+  "bear_body": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/bear_body.png",
+   "rect": [
+    -97.64,
+    -88.81,
+    187.68,
+    127.93
+   ],
+   "sheet": "bear"
+  },
+  "bear_head": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/bear_head.png",
+   "rect": [
+    -21.7,
+    -51.19,
+    93.84,
+    66.12
+   ],
+   "sheet": "bear"
+  },
+  "bear_leg": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/bear_leg.png",
+   "rect": [
+    -22.67,
+    -32.87,
+    51.33,
+    126.49
+   ],
+   "sheet": "bear"
+  },
+  "bear_tail": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/bear_tail.png",
+   "rect": [
+    -17.25,
+    -8.05,
+    22.38,
+    17.25
+   ],
+   "sheet": "bear"
+  },
   "beard_full": {
    "gain": 1.6667,
    "layers": {
@@ -112,6 +196,102 @@
    ],
    "sheet": "plate_arms"
   },
+  "burrowkin_foot": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/burrowkin_foot.png",
+   "rect": [
+    -12.01,
+    -3.09,
+    40.3,
+    19.41
+   ],
+   "sheet": "burrowkin"
+  },
+  "burrowkin_fore": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/burrowkin_fore.png",
+   "rect": [
+    -9.04,
+    -1.07,
+    18.11,
+    28.1
+   ],
+   "sheet": "burrowkin"
+  },
+  "burrowkin_hand": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/burrowkin_hand.png",
+   "rect": [
+    -9.56,
+    -1.07,
+    19.22,
+    21.44
+   ],
+   "sheet": "burrowkin"
+  },
+  "burrowkin_head": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/burrowkin_head.png",
+   "rect": [
+    -29.65,
+    -78.02,
+    91.5,
+    87.8
+   ],
+   "sheet": "burrowkin"
+  },
+  "burrowkin_pick": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/burrowkin_pick.png",
+   "rect": [
+    -37.04,
+    -86.08,
+    74.12,
+    110.91
+   ],
+   "sheet": "burrowkin"
+  },
+  "burrowkin_thigh": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/burrowkin_thigh.png",
+   "rect": [
+    -10.31,
+    -3.09,
+    20.7,
+    34.01
+   ],
+   "sheet": "burrowkin"
+  },
+  "burrowkin_torso": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/burrowkin_torso.png",
+   "rect": [
+    -37.52,
+    -82.42,
+    75.05,
+    86.14
+   ],
+   "sheet": "burrowkin"
+  },
+  "burrowkin_upper": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/burrowkin_upper.png",
+   "rect": [
+    -9.5,
+    -3.09,
+    19.04,
+    36.04
+   ],
+   "sheet": "burrowkin"
+  },
   "cape_cloak": {
    "gain": 1.6667,
    "layers": {
@@ -130,6 +310,50 @@
     "accent": "body",
     "main": "cape"
    }
+  },
+  "cape_cloak_t2": {
+   "gain": 1.6667,
+   "layers": {
+    "accent": "res://assets/art/painted/lib/cape_cloak_t2_accent.png",
+    "main": "res://assets/art/painted/lib/cape_cloak_t2_main.png"
+   },
+   "png": "res://assets/art/painted/lib/cape_cloak_t2.png",
+   "rect": [
+    -44.86,
+    -23.18,
+    83.82,
+    221.37
+   ],
+   "sheet": "capes"
+  },
+  "cape_cloth_t2": {
+   "gain": 1.6667,
+   "layers": {
+    "accent": "res://assets/art/painted/lib/cape_cloth_t2_accent.png",
+    "main": "res://assets/art/painted/lib/cape_cloth_t2_main.png"
+   },
+   "png": "res://assets/art/painted/lib/cape_cloth_t2.png",
+   "rect": [
+    -52.35,
+    -7.43,
+    84.96,
+    218.32
+   ],
+   "sheet": "capes"
+  },
+  "cape_plate_t2": {
+   "gain": 1.6667,
+   "layers": {
+    "main": "res://assets/art/painted/lib/cape_plate_t2_main.png"
+   },
+   "png": "res://assets/art/painted/lib/cape_plate_t2.png",
+   "rect": [
+    -53.27,
+    -11.42,
+    80.84,
+    175.32
+   ],
+   "sheet": "capes"
   },
   "fore_cloak": {
    "gain": 1.6667,
@@ -254,6 +478,92 @@
     95.9
    ],
    "sheet": "headgear"
+  },
+  "golem_fist": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/golem_fist.png",
+   "rect": [
+    -23.32,
+    -7.1,
+    46.68,
+    44.25
+   ],
+   "sheet": "golem"
+  },
+  "golem_foot": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/golem_foot.png",
+   "rect": [
+    -23.81,
+    -2.92,
+    57.3,
+    19.91
+   ],
+   "sheet": "golem"
+  },
+  "golem_fore": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/golem_fore.png",
+   "rect": [
+    -18.45,
+    -1.08,
+    36.95,
+    56.19
+   ],
+   "sheet": "golem"
+  },
+  "golem_head": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/golem_head.png",
+   "rect": [
+    -21.13,
+    -38.5,
+    46.24,
+    38.05
+   ],
+   "sheet": "golem"
+  },
+  "golem_thigh": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/golem_thigh.png",
+   "rect": [
+    -19.8,
+    -7.08,
+    39.6,
+    58.19
+   ],
+   "sheet": "golem"
+  },
+  "golem_torso": {
+   "gain": 1.6667,
+   "layers": {
+    "main": "res://assets/art/painted/lib/golem_torso_main.png"
+   },
+   "png": "res://assets/art/painted/lib/golem_torso.png",
+   "rect": [
+    -56.26,
+    -166.26,
+    115.27,
+    179.87
+   ],
+   "sheet": "golem"
+  },
+  "golem_upper": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/golem_upper.png",
+   "rect": [
+    -22.61,
+    -18.47,
+    43.81,
+    75.44
+   ],
+   "sheet": "golem"
   },
   "hair_back_bob": {
    "gain": 1.6667,
@@ -752,6 +1062,151 @@
    ],
    "sheet": "heads"
   },
+  "jackal_back_leg": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/jackal_back_leg.png",
+   "rect": [
+    -21.93,
+    -32.76,
+    38.67,
+    131.77
+   ],
+   "sheet": "jackal"
+  },
+  "jackal_body": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/jackal_body.png",
+   "rect": [
+    -85.64,
+    -74.89,
+    175.41,
+    111.88
+   ],
+   "sheet": "jackal"
+  },
+  "jackal_front_leg": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/jackal_front_leg.png",
+   "rect": [
+    -14.23,
+    -27.29,
+    28.18,
+    126.24
+   ],
+   "sheet": "jackal"
+  },
+  "jackal_head": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/jackal_head.png",
+   "rect": [
+    -30.8,
+    -90.22,
+    121.82,
+    107.46
+   ],
+   "sheet": "jackal"
+  },
+  "jackal_tail": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/jackal_tail.png",
+   "rect": [
+    -67.07,
+    -6.93,
+    75.97,
+    51.93
+   ],
+   "sheet": "jackal"
+  },
+  "off_dagger": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/off_dagger.png",
+   "rect": [
+    -9.88,
+    -56.81,
+    19.84,
+    66.51
+   ],
+   "sheet": "offhands",
+   "slots": {
+    "main": "off"
+   }
+  },
+  "off_shield": {
+   "gain": 1.6667,
+   "layers": {
+    "main": "res://assets/art/painted/lib/off_shield_main.png"
+   },
+   "png": "res://assets/art/painted/lib/off_shield.png",
+   "rect": [
+    -32.94,
+    -33.21,
+    65.88,
+    66.51
+   ],
+   "sheet": "offhands",
+   "slots": {
+    "main": "off"
+   }
+  },
+  "off_shield_t1": {
+   "gain": 1.6667,
+   "layers": {
+    "accent": "res://assets/art/painted/lib/off_shield_t1_accent.png",
+    "main": "res://assets/art/painted/lib/off_shield_t1_main.png"
+   },
+   "png": "res://assets/art/painted/lib/off_shield_t1.png",
+   "rect": [
+    -27.77,
+    -54.94,
+    56.22,
+    114.35
+   ],
+   "sheet": "offhands",
+   "slots": {
+    "main": "off"
+   }
+  },
+  "off_shield_t2": {
+   "gain": 1.6667,
+   "layers": {
+    "accent": "res://assets/art/painted/lib/off_shield_t2_accent.png",
+    "main": "res://assets/art/painted/lib/off_shield_t2_main.png"
+   },
+   "png": "res://assets/art/painted/lib/off_shield_t2.png",
+   "rect": [
+    -30.26,
+    -55.81,
+    60.61,
+    116.4
+   ],
+   "sheet": "offhands",
+   "slots": {
+    "main": "off"
+   }
+  },
+  "off_tome": {
+   "gain": 1.6667,
+   "layers": {
+    "accent": "res://assets/art/painted/lib/off_tome_accent.png"
+   },
+   "png": "res://assets/art/painted/lib/off_tome.png",
+   "rect": [
+    -17.06,
+    -22.98,
+    37.81,
+    60.17
+   ],
+   "sheet": "offhands",
+   "slots": {
+    "main": "off"
+   }
+  },
   "pauldron_cloak": {
    "gain": 1.6667,
    "layers": {
@@ -770,6 +1225,33 @@
     "main": "trim"
    }
   },
+  "pauldron_cloak_t2": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/pauldron_cloak_t2.png",
+   "rect": [
+    -18.07,
+    -16.92,
+    40.46,
+    28.24
+   ],
+   "sheet": "capes"
+  },
+  "pauldron_cloth": {
+   "gain": 1.6667,
+   "layers": {
+    "accent": "res://assets/art/painted/lib/pauldron_cloth_accent.png",
+    "main": "res://assets/art/painted/lib/pauldron_cloth_main.png"
+   },
+   "png": "res://assets/art/painted/lib/pauldron_cloth.png",
+   "rect": [
+    -17.38,
+    -21.57,
+    38.97,
+    32.61
+   ],
+   "sheet": "pauldrons"
+  },
   "pauldron_cloth_t1": {
    "gain": 1.6667,
    "layers": {
@@ -785,6 +1267,30 @@
    ],
    "sheet": "robe_arms"
   },
+  "pauldron_cloth_t2": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/pauldron_cloth_t2.png",
+   "rect": [
+    -17.4,
+    -21.4,
+    38.93,
+    32.32
+   ],
+   "sheet": "capes"
+  },
+  "pauldron_leather": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/pauldron_leather.png",
+   "rect": [
+    -14.02,
+    -18.56,
+    32.77,
+    27.38
+   ],
+   "sheet": "pauldrons"
+  },
   "pauldron_leather_t1": {
    "gain": 1.6667,
    "layers": {},
@@ -797,6 +1303,33 @@
    ],
    "sheet": "leather_arms"
   },
+  "pauldron_leather_t2": {
+   "gain": 1.6667,
+   "layers": {
+    "accent": "res://assets/art/painted/lib/pauldron_leather_t2_accent.png",
+    "main": "res://assets/art/painted/lib/pauldron_leather_t2_main.png"
+   },
+   "png": "res://assets/art/painted/lib/pauldron_leather_t2.png",
+   "rect": [
+    -16.92,
+    -21.4,
+    36.64,
+    32.32
+   ],
+   "sheet": "capes"
+  },
+  "pauldron_plate": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/pauldron_plate.png",
+   "rect": [
+    -14.0,
+    -17.55,
+    32.77,
+    26.41
+   ],
+   "sheet": "pauldrons"
+  },
   "pauldron_plate_t1": {
    "gain": 1.6667,
    "layers": {},
@@ -808,6 +1341,128 @@
     39.48
    ],
    "sheet": "plate_arms"
+  },
+  "pauldron_plate_t2": {
+   "gain": 1.6667,
+   "layers": {
+    "main": "res://assets/art/painted/lib/pauldron_plate_t2_main.png"
+   },
+   "png": "res://assets/art/painted/lib/pauldron_plate_t2.png",
+   "rect": [
+    -15.95,
+    -20.41,
+    36.39,
+    39.44
+   ],
+   "sheet": "capes"
+  },
+  "scarecrow_foot": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/scarecrow_foot.png",
+   "rect": [
+    -10.02,
+    -2.95,
+    26.98,
+    12.13
+   ],
+   "sheet": "scarecrow"
+  },
+  "scarecrow_fore": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/scarecrow_fore.png",
+   "rect": [
+    -10.02,
+    -2.92,
+    20.05,
+    51.73
+   ],
+   "sheet": "scarecrow"
+  },
+  "scarecrow_hand": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/scarecrow_hand.png",
+   "rect": [
+    -13.02,
+    -0.92,
+    24.01,
+    22.03
+   ],
+   "sheet": "scarecrow"
+  },
+  "scarecrow_head": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/scarecrow_head.png",
+   "rect": [
+    -38.99,
+    -68.37,
+    82.18,
+    79.46
+   ],
+   "sheet": "scarecrow"
+  },
+  "scarecrow_scythe": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/scarecrow_scythe.png",
+   "rect": [
+    -3.79,
+    -123.86,
+    70.79,
+    174.75
+   ],
+   "sheet": "scarecrow"
+  },
+  "scarecrow_shin": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/scarecrow_shin.png",
+   "rect": [
+    -11.04,
+    -2.92,
+    22.03,
+    69.8
+   ],
+   "sheet": "scarecrow"
+  },
+  "scarecrow_thigh": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/scarecrow_thigh.png",
+   "rect": [
+    -9.03,
+    -4.9,
+    18.07,
+    72.03
+   ],
+   "sheet": "scarecrow"
+  },
+  "scarecrow_torso": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/scarecrow_torso.png",
+   "rect": [
+    -31.04,
+    -117.03,
+    61.39,
+    134.16
+   ],
+   "sheet": "scarecrow"
+  },
+  "scarecrow_upper": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/scarecrow_upper.png",
+   "rect": [
+    -10.02,
+    -2.92,
+    20.05,
+    55.94
+   ],
+   "sheet": "scarecrow"
   },
   "shin_cloak": {
    "gain": 1.6667,
@@ -1153,6 +1808,366 @@
     65.18
    ],
    "sheet": "plate_arms"
+  },
+  "warden_fist": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/warden_fist.png",
+   "rect": [
+    -23.32,
+    -7.09,
+    46.54,
+    43.91
+   ],
+   "sheet": "warden"
+  },
+  "warden_foot": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/warden_foot.png",
+   "rect": [
+    -24.03,
+    -3.25,
+    57.52,
+    20.29
+   ],
+   "sheet": "warden"
+  },
+  "warden_fore": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/warden_fore.png",
+   "rect": [
+    -18.57,
+    -1.0,
+    37.23,
+    55.85
+   ],
+   "sheet": "warden"
+  },
+  "warden_head": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/warden_head.png",
+   "rect": [
+    -23.2,
+    -59.02,
+    48.21,
+    58.47
+   ],
+   "sheet": "warden"
+  },
+  "warden_shroud": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/warden_shroud.png",
+   "rect": [
+    -36.92,
+    -1.15,
+    59.9,
+    160.38
+   ],
+   "sheet": "warden"
+  },
+  "warden_thigh": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/warden_thigh.png",
+   "rect": [
+    -19.83,
+    -7.26,
+    39.86,
+    58.23
+   ],
+   "sheet": "warden"
+  },
+  "warden_torso": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/warden_torso.png",
+   "rect": [
+    -56.13,
+    -166.37,
+    115.04,
+    179.71
+   ],
+   "sheet": "warden"
+  },
+  "warden_upper": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/warden_upper.png",
+   "rect": [
+    -22.74,
+    -18.62,
+    43.91,
+    75.42
+   ],
+   "sheet": "warden"
+  },
+  "weapon_axe": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/weapon_axe.png",
+   "rect": [
+    -6.49,
+    -129.07,
+    40.56,
+    151.73
+   ],
+   "sheet": "hafts"
+  },
+  "weapon_bow": {
+   "gain": 1.6667,
+   "layers": {
+    "accent": "res://assets/art/painted/lib/weapon_bow_accent.png"
+   },
+   "png": "res://assets/art/painted/lib/weapon_bow.png",
+   "rect": [
+    -7.82,
+    -98.27,
+    20.96,
+    196.53
+   ],
+   "sheet": "hafts"
+  },
+  "weapon_branch": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/weapon_branch.png",
+   "rect": [
+    -8.86,
+    -86.0,
+    44.54,
+    101.07
+   ],
+   "sheet": "hafts"
+  },
+  "weapon_club": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/weapon_club.png",
+   "rect": [
+    -10.97,
+    -71.07,
+    22.75,
+    86.13
+   ],
+   "sheet": "hafts"
+  },
+  "weapon_dagger": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/weapon_dagger.png",
+   "rect": [
+    -9.57,
+    -56.83,
+    19.28,
+    66.83
+   ],
+   "sheet": "blades"
+  },
+  "weapon_hirschfanger": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/weapon_hirschfanger.png",
+   "rect": [
+    -17.94,
+    -88.83,
+    37.02,
+    109.07
+   ],
+   "sheet": "blades"
+  },
+  "weapon_mace": {
+   "gain": 1.6667,
+   "layers": {
+    "main": "res://assets/art/painted/lib/weapon_mace_main.png"
+   },
+   "png": "res://assets/art/painted/lib/weapon_mace.png",
+   "rect": [
+    -21.06,
+    -99.07,
+    42.02,
+    120.8
+   ],
+   "sheet": "hafts"
+  },
+  "weapon_scythe": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/weapon_scythe.png",
+   "rect": [
+    -8.87,
+    -123.99,
+    76.08,
+    174.94
+   ],
+   "sheet": "blades"
+  },
+  "weapon_staff": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/weapon_staff.png",
+   "rect": [
+    -5.09,
+    -138.99,
+    10.28,
+    209.87
+   ],
+   "sheet": "hafts"
+  },
+  "weapon_staff_t2": {
+   "gain": 1.6667,
+   "layers": {
+    "main": "res://assets/art/painted/lib/weapon_staff_t2_main.png"
+   },
+   "png": "res://assets/art/painted/lib/weapon_staff_t2.png",
+   "rect": [
+    -13.74,
+    -141.07,
+    27.48,
+    214.13
+   ],
+   "sheet": "hafts"
+  },
+  "weapon_sword": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/weapon_sword.png",
+   "rect": [
+    -18.3,
+    -132.89,
+    36.7,
+    154.89
+   ],
+   "sheet": "blades"
+  },
+  "weapon_sword_t1": {
+   "gain": 1.6667,
+   "layers": {
+    "main": "res://assets/art/painted/lib/weapon_sword_t1_main.png"
+   },
+   "png": "res://assets/art/painted/lib/weapon_sword_t1.png",
+   "rect": [
+    -19.09,
+    -132.89,
+    38.14,
+    154.89
+   ],
+   "sheet": "blades"
+  },
+  "weapon_sword_t2": {
+   "gain": 1.6667,
+   "layers": {
+    "accent": "res://assets/art/painted/lib/weapon_sword_t2_accent.png"
+   },
+   "png": "res://assets/art/painted/lib/weapon_sword_t2.png",
+   "rect": [
+    -22.87,
+    -133.08,
+    45.78,
+    155.85
+   ],
+   "sheet": "blades"
+  },
+  "weapon_training_sword": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/weapon_training_sword.png",
+   "rect": [
+    -15.12,
+    -116.44,
+    30.34,
+    136.52
+   ],
+   "sheet": "blades"
+  },
+  "weapon_wand": {
+   "gain": 1.6667,
+   "layers": {
+    "main": "res://assets/art/painted/lib/weapon_wand_main.png"
+   },
+   "png": "res://assets/art/painted/lib/weapon_wand.png",
+   "rect": [
+    -4.63,
+    -53.12,
+    9.69,
+    61.87
+   ],
+   "sheet": "hafts"
+  },
+  "weapon_warhammer": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/weapon_warhammer.png",
+   "rect": [
+    -27.91,
+    -125.07,
+    55.56,
+    156.53
+   ],
+   "sheet": "hafts"
+  },
+  "wolf_back_leg": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/wolf_back_leg.png",
+   "rect": [
+    -27.15,
+    -32.98,
+    47.76,
+    131.93
+   ],
+   "sheet": "wolf"
+  },
+  "wolf_body": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/wolf_body.png",
+   "rect": [
+    -85.67,
+    -77.44,
+    178.89,
+    114.78
+   ],
+   "sheet": "wolf"
+  },
+  "wolf_front_leg": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/wolf_front_leg.png",
+   "rect": [
+    -17.63,
+    -27.52,
+    35.09,
+    126.65
+   ],
+   "sheet": "wolf"
+  },
+  "wolf_head": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/wolf_head.png",
+   "rect": [
+    -30.63,
+    -73.93,
+    121.9,
+    91.03
+   ],
+   "sheet": "wolf"
+  },
+  "wolf_tail": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/wolf_tail.png",
+   "rect": [
+    -67.12,
+    -7.12,
+    76.25,
+    52.24
+   ],
+   "sheet": "wolf"
   }
  }
 }

@@ -1057,3 +1057,30 @@ whole game already uses.
 - The outfit prompts now ask for a solid fist and, under robes, the whole leg.
 - `tests/v55_shots.gd` renders each outfit in six poses, to compare before and after cutting new sheets.
 
+
+## 0.55 · The Gemini overhaul in the game
+
+![Before and after: the quay in the old drawing and the Gemini painting; a forest battle and the crypt; the painted creatures; the painted weapons](devnotes/55_painted_world.jpg)
+
+- All 66 Gemini pictures are in: 22 outfit sheets, 27 scenes and battle backdrops, 6 gear sheets and 8 creatures, in
+  style B (the woodcut line, `art/gemini/style.txt`).
+- Fixed a blank-screen bug: a painted scene's texture was loaded but nothing kept hold of it, so Godot freed it and the
+  world and battles showed plain paper. The scenery now caches the paintings and each backdrop holds its own.
+- Doors moved onto the painted doors (the abbey cellar, the inn, the mine, the sea cave, the Duel Hall), and the
+  hero arrives in front of them.
+- Outfit cutting, for the full set of sheets:
+  - leg and arm are told apart by the toe (`toe_out`), the arm being the highest plain piece;
+  - leather outfits keep their colour: skin is keyed from the fist's own colour, and a leather glove has none;
+  - grey template patches left by Gemini are taken out;
+  - a sheet that cannot be cut is reported and skipped instead of stopping the run.
+- Scenes: letterbox bars Gemini added (the inn, the mine gallery) are trimmed before cutting.
+- Weapons, shields, capes, shoulder guards and all eight creatures use painted parts. `tools/mark_library.py`
+  matches each template box to its painted piece, so no pixel needs measuring by hand. Shields and the tome take the
+  off-hand colour, as drawn.
+- Still drawn on purpose: the brazier, censer, root and snow-glass (their glow reads better than the small painted
+  ones), and the helmets and hats of `headgear_b`, whose first take painted mannequin heads under them. Its prompt
+  now says so plainly, ready for a re-roll.
+- A weapon trail whose band folds over itself (the painted weapons' new tip and grip points) is no longer filled, so
+  it can't raise a triangulation error.
+- New check shots: `tests/v55_world_shots.gd` (every world screen), `tests/v55_gear_shots.gd` (weapons, off-hands,
+  capes, creatures) and `tests/v55_all_shots.gd` (every outfit in three poses).

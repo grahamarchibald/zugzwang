@@ -1126,11 +1126,13 @@ func _save_and_quit() -> void:
 class Backdrop:
 	extends Node2D
 	var scene_id := ""
+	var _tex: Texture2D   # held: a draw call keeps no reference to its texture
 
 	func _draw() -> void:
 		var shown := absf(get_global_transform_with_canvas().get_scale().y)
 		var raster := clampf(snappedf(shown, 0.125), 0.25, 4096.0 / 1280.0)
 		var tex := Scenery.painting_texture(scene_id, raster)
+		_tex = tex
 		if tex != null:
 			draw_texture_rect(tex, Rect2(Vector2.ZERO, Vector2(1280, 900)), false)
 		else:

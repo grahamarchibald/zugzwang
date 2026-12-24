@@ -380,7 +380,7 @@ def fill_breaks(col, al, region):
     return out, np.where(region, np.maximum(al, w.clip(0, 1)), al)
 
 
-def cut_piece(rgb, alpha, cfg, kind, scale, marks):
+def cut_piece(rgb, alpha, cfg, kind, scale, marks, skin=None):
     """One painted piece: keyed out, cropped, scaled to the set's pixels per unit; channels and landmarks."""
     m, region = piece_mask(alpha, cfg["at"], cfg.get("crop", [0, 0, 99999, 99999]))
     ys, xs = np.nonzero(region)
@@ -393,6 +393,12 @@ def cut_piece(rgb, alpha, cfg, kind, scale, marks):
     if cfg.get("extend_to", 0) > col.shape[0]:
         col, al, mreg = extend_up(col, al, mreg, int(cfg["extend_to"]))
     masks = key_masks(col, "hand_homespun")   # main, accent and skin keys
+    # Skin by hue alone also takes tan leather; only colours near the sheet's bare fist count (none if it is gloved).
+    if skin is None:
+        masks.pop("skin", None)
+    elif "skin" in masks:
+        d = np.sqrt(((col - np.asarray(skin, np.float32)) ** 2).sum(axis=2))
+        masks["skin"] = masks["skin"] * np.clip((60.0 - d) / 25.0, 0.0, 1.0)
     if cfg.get("woodcut", True):
         col = woodcut(col, al, masks.get("skin"), seed=len(kind))
     size = (max(1, round(col.shape[1] * scale)), max(1, round(col.shape[0] * scale)))
@@ -446,38 +452,105 @@ def extend_up(col, al, mreg, height):
     return ncol, nal, nm
 
 
+def components(mask):
+    """Connected blobs of a bool mask: (label image, count). scipy when present, else flood fills."""
+    try:
+        from scipy import ndimage
+        lab, n = ndimage.label(mask)
+        return lab, n
+    except ImportError:
+        from PIL import ImageDraw
+        img = Image.fromarray((mask * 255).astype(np.uint8), "L").copy()
+        lab = np.zeros(mask.shape, np.int32)
+        n = 0
+        ys, xs = np.nonzero(mask)
+        while len(ys) and n < 250:
+            n += 1
+            ImageDraw.floodfill(img, (int(xs[0]), int(ys[0])), 1)
+            hit = np.asarray(img) == 1
+            lab[hit] = n
+            img = Image.fromarray(np.where(hit, 0, np.asarray(img)).astype(np.uint8), "L").copy()
+            ys, xs = np.nonzero(np.asarray(img) == 255)
+        return lab, n
+
+
 def find_pieces(alpha):
-    """Seeds of the painted pieces when sheets.json names none: of the three biggest, the biggest is the body, and of
-    the other two the leg is the one whose foot sticks out sideways at the bottom. (Size alone cannot tell the arm
-    from the leg: under a robe the leg is only a shoe, smaller than the sleeve.)"""
+    """Seeds of the painted pieces when sheets.json names none. The body is the biggest piece. The leg is the biggest
+    piece whose bottom sticks out to the right (the toe); the arm is the highest piece without one. Gemini sometimes
+    adds a spare boot or paints a lower leg twice; those are left out, as are copied labels (too small)."""
     solid = alpha > 0.5
     closed = np.asarray(Image.fromarray((solid * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7))
                         .filter(ImageFilter.MinFilter(7))) > 0
-    from PIL import ImageDraw
-    lab = Image.fromarray((closed * 255).astype(np.uint8), "L").copy()
+    lab, n = components(closed)
+    areas = np.bincount(lab.ravel(), minlength=n + 1)
+    areas[0] = 0
     found = []
-    ys, xs = np.nonzero(np.asarray(lab) == 255)
-    while len(ys) and len(found) < 12:
-        sx, sy = int(xs[0]), int(ys[0])
-        ImageDraw.floodfill(lab, (sx, sy), 100 + len(found))
-        arr = np.asarray(lab)
-        hit = arr == 100 + len(found)
-        found.append((int(hit.sum()), sx, sy, foot_ratio(hit)))
-        ys, xs = np.nonzero(arr == 255)
-    found = sorted([f for f in found if f[0] > solid.size * 0.004], reverse=True)[:3]
+    for k in np.argsort(areas)[::-1][:8]:
+        if areas[k] <= solid.size * 0.004:
+            break
+        hit = lab == k
+        ys, xs = np.nonzero(hit)
+        i = len(ys) // 2
+        found.append({"area": int(areas[k]), "at": [int(xs[i]), int(ys[i])], "y": float(ys.mean()), "toe": toe_out(hit)})
     if len(found) < 3:
         raise SystemExit("found %d pieces, not 3: name them in art/rig/sheets.json" % len(found))
-    body, rest = found[0], sorted(found[1:], key=lambda f: f[3])
-    return {k: {"at": [f[1], f[2]]} for k, f in zip(("body", "arm", "leg"), [body] + rest)}
+    body, rest = found[0], found[1:]
+    plain = [f for f in rest if f["toe"] < TOE]
+    arm = min(plain, key=lambda f: f["y"]) if plain else min(rest, key=lambda f: f["toe"])
+    rest = [f for f in rest if f is not arm]
+    toed = [f for f in rest if f["toe"] >= TOE]
+    leg = max(toed or rest, key=lambda f: f["area"])
+    return {"body": {"at": body["at"]}, "arm": {"at": arm["at"]}, "leg": {"at": leg["at"]}}
 
 
-def foot_ratio(mask):
-    """How far a piece widens at the bottom: its widest low row over its typical top row. A leg ends in a foot
-    pointing sideways (wider than the thigh or the sock above it); an arm ends in a fist, no wider than the shoulder."""
+TOE = 0.35   # how far (in piece widths) a foot's toe sticks out to the right of the leg above it
+
+
+def toe_out(mask):
+    """How far the bottom of a piece sticks out to the right of its upper half, in typical widths: a foot points
+    right; a fist or a flared cuff does not (much)."""
     rows = np.nonzero(mask.any(axis=1))[0]
-    widths = np.array([np.ptp(np.nonzero(mask[r])[0]) + 1 for r in rows])
-    n = max(1, int(len(widths) * 0.15))
-    return float(widths[-n:].max() / max(np.median(widths[:n]), 1))
+    right = np.array([np.nonzero(mask[r])[0].max() for r in rows])
+    left = np.array([np.nonzero(mask[r])[0].min() for r in rows])
+    width = float(np.median(right - left) + 1)
+    n = max(1, int(len(rows) * 0.15))
+    return float((right[-n:].max() - np.median(right[:len(rows) // 2])) / width)
+
+
+def template_grey(a):
+    """Big flat areas of the template's grey (about 167) that Gemini left unpainted: background, not clothing.
+    Steel is grey too but shaded and hatched, so only large, perfectly even patches count."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    lum = (r + g + b) / 3.0
+    neutral = (np.maximum(np.maximum(r, g), b) - np.minimum(np.minimum(r, g), b) < 7) & (abs(lum - 167) < 14)
+    im = Image.fromarray(np.clip(lum, 0, 255).astype(np.uint8))
+    lo = np.asarray(im.filter(ImageFilter.MinFilter(5))).astype(np.float32)
+    hi = np.asarray(im.filter(ImageFilter.MaxFilter(5))).astype(np.float32)
+    flat = neutral & (hi - lo < 6)
+    lab, n = components(flat)
+    if n == 0:
+        return flat
+    areas = np.bincount(lab.ravel(), minlength=n + 1)
+    areas[0] = 0
+    big = areas >= 2500
+    out = big[lab]
+    # take the soft edge along with it
+    return np.asarray(Image.fromarray((out * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3))) > 0
+
+
+def fist_skin(rgb, alpha, arm):
+    """The sheet's skin colour, from the bare fist at the bottom of the arm; None when the fist is gloved."""
+    _, region = piece_mask(alpha, arm["at"], arm.get("crop", [0, 0, 99999, 99999]))
+    rows = np.nonzero(region.any(axis=1))[0]
+    fist = region.copy()
+    fist[:rows.min() + int(0.88 * (rows.max() - rows.min()))] = False
+    fist &= alpha > 0.9
+    w = key_masks(rgb, "hand_homespun").get("skin")
+    sel = fist & (w > 0.5) if w is not None else fist & False
+    if sel.sum() < max(40, 0.25 * fist.sum()):
+        return None
+    ref = np.median(rgb[sel], axis=0)
+    return ref.tolist() if ref[0] >= 165 else None   # darker is a leather glove, not skin
 
 
 def sheet_px_per_unit(alpha, pieces, canon_h):
@@ -504,6 +577,7 @@ def outfit_layers(rgb, alpha, cfg):
     pieces = cfg.get("pieces") or find_pieces(alpha)
     ppu = float(cfg["px_per_unit"]) if "px_per_unit" in cfg else sheet_px_per_unit(alpha, pieces, marks["heights"])
     scale = UNIT_PX / ppu
+    skin = fist_skin(rgb, alpha, pieces["arm"]) if "arm" in pieces else None
     out = {}
     if "body" in pieces:
         # the hip lies a fixed distance below the neck, whatever the hem: a long robe is longer, not lower-waisted
@@ -511,17 +585,17 @@ def outfit_layers(rgb, alpha, cfg):
         rows = np.nonzero(region.any(axis=1))[0]
         body_marks = dict(marks["body"], hip=min(0.95, marks["body"]["hip"] * marks["heights"]["body"] * ppu
                                                  / max(rows.max() - rows.min(), 1)))
-        ch, p = cut_piece(rgb, alpha, pieces["body"], "body", scale, body_marks)
+        ch, p = cut_piece(rgb, alpha, pieces["body"], "body", scale, body_marks, skin)
         out["body"] = (ch, ["torso", "tabard"], {"torso": p["hip"] + p["neck"], "tabard": p["hip"] + p["hem"]},
                        {"tabard": [0.0, 1.0]})
     if "arm" in pieces:
-        ch, p = cut_piece(rgb, alpha, pieces["arm"], "arm", scale, marks["arm"])
+        ch, p = cut_piece(rgb, alpha, pieces["arm"], "arm", scale, marks["arm"], skin)
         for side in ("back", "front"):
             out[side + "_arm"] = (ch, [side + "_upper", side + "_fore", side + "_hand"],
                                   {side + "_upper": p["shoulder"] + p["elbow"], side + "_fore": p["elbow"] + p["wrist"],
                                    side + "_hand": p["wrist"] + p["fist"]}, {side + "_hand": [0.0, 1.0]})
     if "leg" in pieces:
-        ch, p = cut_piece(rgb, alpha, pieces["leg"], "leg", scale, marks["leg"])
+        ch, p = cut_piece(rgb, alpha, pieces["leg"], "leg", scale, marks["leg"], skin)
         for side in ("back", "front"):
             out[side + "_leg"] = (ch, [side + "_thigh", side + "_shin", side + "_boot"],
                                   {side + "_thigh": p["hip"] + p["knee"], side + "_shin": p["knee"] + p["ankle"],
@@ -553,9 +627,15 @@ def sheets(only=None, cfg_path=None, src=None):
         r, g, b = a[..., 0], a[..., 1], a[..., 2]
         green = g - np.maximum(r, b)
         alpha = np.clip((120.0 - green) / 70.0, 0.0, 1.0)
+        alpha[template_grey(a)] = 0.0
         rgb = np.dstack([r, np.minimum(g, np.maximum(r, b) + np.clip(green, 0, 12)), b])
         layers = {}
-        for ln, (chans, bones, segs, dirs) in outfit_layers(rgb, alpha, cfg).items():
+        try:
+            cut = outfit_layers(rgb, alpha, cfg)
+        except (SystemExit, Exception) as e:   # one stubborn sheet does not stop the others
+            print("%-18s NOT CUT: %s" % (name, e))
+            continue
+        for ln, (chans, bones, segs, dirs) in cut.items():
             layers[ln] = save_layer(name, ln, chans, bones, segs, dirs)
         write_set(name, {"armor": cfg["armor"], "build": cfg.get("build", "m"), "tier": cfg.get("tier", 0),
                          "source": "sheet"}, layers)

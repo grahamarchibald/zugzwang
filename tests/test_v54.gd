@@ -57,7 +57,7 @@ func test_figures_wear_the_mesh_instead_of_parts() -> void:
 	ArtFigure.skins_setting = true
 	var f := ArtFigure.humanoid(_look("leather", "f"))
 	f._build()
-	check_eq(f.skin_name, "leather_f", "the leather rogue wears leather_f")
+	check(f.skin_name in ["leather_f", "leather_t0_f"], "the leather rogue wears a leather mesh (painted leather_t0_f since 0.55): %s" % f.skin_name)
 	var names: Array = []
 	for it: Dictionary in f._items:
 		names.append(String(it["name"]))
@@ -166,8 +166,8 @@ func test_gemini_pipeline_is_ready() -> void:
 		check(FileAccess.file_exists("res://art/painted/templates/%s.json" % sheet), "template %s.json" % sheet)
 	check(FileAccess.file_exists("res://docs/art/GEMINI_OVERHAUL.md"), "the prompt pack")
 	check(FileAccess.file_exists("res://art/rig/sheets.json"), "outfit sheet config")
-	# a creature part would take its painted twin by the library name wolf_front_leg
-	check_eq(ArtFigure.library_twin("wolf/front_leg"), "", "no painted wolf yet: the drawn leg stays")
+	# a creature part takes its painted twin by the library name wolf_front_leg (painted since 0.55)
+	check_eq(ArtFigure.library_twin("wolf/front_leg"), "wolf_front_leg", "the painted wolf's leg replaces the drawn one")
 	for sid in ["tf_orchard", "abbey_yard", "meadow", "crypt"]:
 		if Scenery.painted_path(sid) == "":
 			check(Scenery.painting_svg(sid) != "", "%s keeps its vector painting until Gemini's is cut in" % sid)

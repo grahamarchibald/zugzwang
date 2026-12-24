@@ -679,7 +679,8 @@ static func _png_texture(png: String) -> Texture2D:
 
 
 ## Default slot colours for painted tone layers when the look names none (the drawn parts' defaults).
-const PAINT_DEFAULTS := {"body": "#cdbf9e", "trim": "#7e2420", "hair": "#4a2d1b", "skin": "#cc946e", "cape": "#5e3b2c"}
+const PAINT_DEFAULTS := {"body": "#cdbf9e", "trim": "#7e2420", "hair": "#4a2d1b", "skin": "#cc946e", "cape": "#5e3b2c",
+	"main": "#aab4c0", "off": "#203860"}
 const PAINT_SLOTS := {"main": "body", "accent": "trim", "hair": "hair", "skin": "skin"}
 
 

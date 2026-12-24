@@ -433,7 +433,8 @@ Template "offhands": off-hand things, seen from the side, as held in the left ha
 ```
 **`headgear_b`** (attach `headgear_b.png`)
 ```
-Template "headgear_b": helmets and hats, each fitted over the thin dark-green head outline. Leave the head itself out (green).
+Template "headgear_b": helmets and hats, each fitted over the thin dark-green head outline. Paint ONLY the helmet or hat:
+no head, face, hair, beard, ears or neck, and no mannequin. Inside the face opening and under the brim is flat green.
 - helm: a plain round steel cap with a nasal bar. - helm (ornate): a crested steel helm with gold edging and MAIN plume.
 - crown helm (ornate): a steel helm ringed by a gilt crown. - hood (ornate): a MAIN hood with an ACCENT embroidered edge and a short cape.
 - hat (ornate): a tall pointed wizard's hat in MAIN with ACCENT stars and a wide brim.

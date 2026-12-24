@@ -237,10 +237,14 @@ func test_paint_templates_match_drawn_parts() -> void:
 	check_eq(ArtFigure.library_twin("humanoid/torso_plate_t1"), "torso_plate_t1", "a painted twin replaces its part")
 	check_eq(ArtFigure.library_twin("humanoid/torso_plate_t2"), "torso_plate_t1", "ornate gear borrows the painted finish")
 	check_eq(ArtFigure.library_twin("humanoid/torso_cloak"), "torso_cloak", "the cloak wears the homespun pieces")
-	check_eq(ArtFigure.library_twin("humanoid/weapon_sword"), "", "weapons stay drawn for now")
+	check_eq(ArtFigure.library_twin("humanoid/weapon_sword"), "weapon_sword", "weapons are painted (0.55)")
+	check_eq(ArtFigure.library_twin("wolf/front_leg"), "wolf_front_leg", "creature parts are painted (0.55)")
+	check_eq(ArtFigure.library_twin("humanoid/off_brazier"), "", "the glowing off-hand things stay drawn")
 	for part: String in ArtFigure._library():
 		var e: Dictionary = ArtFigure._library()[part]
-		check(ArtFigure.data()["parts"].has("humanoid/" + part), "painted %s replaces a drawn part" % part)
+		var creature := part.substr(0, part.find("_")) + "/" + part.substr(part.find("_") + 1)
+		check(ArtFigure.data()["parts"].has("humanoid/" + part) or ArtFigure.data()["parts"].has(creature),
+			"painted %s replaces a drawn part" % part)
 		if e.has("png"):
 			check(ResourceLoader.exists(String(e["png"])), "%s picture exists" % part)
 		for k: String in (e.get("layers", {}) as Dictionary):

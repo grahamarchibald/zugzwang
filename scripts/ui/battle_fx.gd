@@ -931,5 +931,7 @@ func _draw_trail() -> void:
 		var jump := (s0[0] as Vector2).distance_to(s1[0])
 		if jump < 0.5 or jump > 70.0:
 			continue   # no move, or a jump (a spin mirrors the figure): no band
-		draw_colored_polygon(PackedVector2Array([a0, a1, xf * (s1[1] as Vector2), xf * (s0[1] as Vector2)]), Color(col, 0.28 * e))
+		var band := PackedVector2Array([a0, a1, xf * (s1[1] as Vector2), xf * (s0[1] as Vector2)])
+		if not Geometry2D.triangulate_polygon(band).is_empty():   # a twisted or flat band has no area to fill
+			draw_colored_polygon(band, Color(col, 0.28 * e))
 		draw_line(a0, a1, Color(Color.WHITE, 0.75 * e), 2.0 * k, true)

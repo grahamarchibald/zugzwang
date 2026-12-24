@@ -51,6 +51,37 @@ def fit(img, stand_src, stand_dst, x=0.5):
     return big.crop((ox, oy, ox + W, oy + H))
 
 
+def trim_bars(img):
+    """Crops the flat bands Gemini sometimes leaves above and below (or beside) a painting: a letterbox has bands of
+    the same even colour at both ends, each ending in a sharp edge where the painting starts. A flat sky or plain
+    ground has neither the matching colour nor the edge."""
+    import numpy as np
+    rgb = np.asarray(img).astype(np.float32)
+
+    def band(lines):
+        """Lines in the flat band at the start of `lines` (0 if none), and its colour."""
+        grey = lines.mean(axis=2)
+        sd = grey.std(axis=1)
+        col = lines.mean(axis=1)
+        ref = np.median(col[:8], axis=0)
+        n = 0
+        while n < len(lines) // 3 and sd[n] < 4.5 and np.abs(col[n] - ref).max() < 6.0:
+            n += 1
+        if n < 20 or n >= len(lines) // 3:   # too thin, or no edge where it ends
+            return 0, ref
+        return n, ref
+
+    def pair(lines):
+        a, ca = band(lines)
+        b, cb = band(lines[::-1])
+        return (a, b) if a and b and np.abs(ca - cb).max() < 12 else (0, 0)
+    top, bot = pair(rgb)
+    left, right = pair(rgb.transpose(1, 0, 2))
+    if not (top or bot or left or right):
+        return img
+    return img.crop((left, top, img.width - right, img.height - bot))
+
+
 def warm(img, amount):
     if not amount:
         return img
@@ -67,7 +98,7 @@ def cut(scene, cfg, src_dir=SRC, out_dir=OUT):
             break
     else:
         raise SystemExit("no painting for %s in %s" % (scene, src_dir))
-    img = Image.open(path).convert("RGB")
+    img = trim_bars(Image.open(path).convert("RGB"))
     c = cfg.get(scene, {})
     guess = 0.70 if scene in BATTLES else 0.78
     out = fit(img, float(c.get("stand", guess)), stand_line(scene), float(c.get("x", 0.5)))

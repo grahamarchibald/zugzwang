@@ -34,6 +34,7 @@ var seed_value := 7
 var ground_ratio := 0.72
 ## Where the fighters stand (the worn path is drawn here), as a fraction of the height.
 var stand_ratio := 0.84
+var _tex: Texture2D   # held: a draw call keeps no reference to its texture
 
 
 func _init(p_scene := "meadow") -> void:
@@ -122,6 +123,7 @@ static func painted_path(scene_name: String) -> String:
 
 ## The painting rasterized at `raster` pixels per canvas pixel (cached), or null.
 static var _tint_cache: Dictionary = {}
+static var _painted_cache: Dictionary = {}
 
 
 ## The light of a painting, to tint the figures standing in it: the average colour of its upper part (sky and
@@ -161,8 +163,14 @@ static func light_tint(scene_name: String) -> Color:
 
 
 static func painting_texture(scene_name: String, raster: float) -> Texture2D:
-	if painted_path(scene_name) != "":
-		return load(painted_path(scene_name))
+	var painted := painted_path(scene_name)
+	if painted != "":
+		# Held here: a draw call keeps no reference, so a texture nothing holds is freed and draws blank.
+		if not _painted_cache.has(painted):
+			if _painted_cache.size() > 8:
+				_painted_cache.clear()
+			_painted_cache[painted] = load(painted)
+		return _painted_cache[painted]
 	var svg := painting_svg(scene_name)
 	if svg == "":
 		return null
@@ -195,6 +203,7 @@ func _draw_painting(w: float, h: float) -> bool:
 	var tex := painting_texture(scene, raster)
 	if tex == null:
 		return false
+	_tex = tex
 	draw_texture_rect(tex, Rect2(ox, oy, canvas.x * k, canvas.y * k), false)
 	return true
 

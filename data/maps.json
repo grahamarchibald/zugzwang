@@ -154,10 +154,10 @@
      "side": "door",
      "to": "abbey_cellar",
      "rect": [
-      318,
-      528,
-      96,
-      116
+      240,
+      540,
+      90,
+      100
      ],
      "label": "Cellar",
      "arrive": [
@@ -306,7 +306,7 @@
      ],
      "label": "Up to the yard",
      "arrive": [
-      366,
+      285,
       658
      ]
     }
@@ -749,14 +749,14 @@
      "side": "door",
      "to": "mb_inn",
      "rect": [
-      236,
-      520,
       110,
-      124
+      480,
+      90,
+      160
      ],
      "label": "The Tatzelwurm",
      "arrive": [
-      152,
+      170,
       660
      ]
     },
@@ -940,14 +940,14 @@
      "side": "door",
      "to": "mb_quay",
      "rect": [
-      92,
-      486,
-      120,
-      156
+      70,
+      300,
+      90,
+      340
      ],
      "label": "Out to the quay",
      "arrive": [
-      291,
+      155,
       658
      ]
     }
@@ -1097,14 +1097,14 @@
      "side": "door",
      "to": "mine_gallery",
      "rect": [
-      830,
+      760,
       470,
-      170,
+      190,
       172
      ],
      "label": "Into the mine",
      "arrive": [
-      145,
+      95,
       656
      ]
     }
@@ -1205,14 +1205,14 @@
      "side": "door",
      "to": "mine_mouth",
      "rect": [
-      70,
-      470,
-      150,
-      172
+      10,
+      450,
+      170,
+      190
      ],
      "label": "Out of the mine",
      "arrive": [
-      915,
+      855,
       656
      ]
     },
@@ -1853,10 +1853,10 @@
      "side": "door",
      "to": "gp_cave",
      "rect": [
-      1060,
-      520,
-      150,
-      124
+      1080,
+      460,
+      190,
+      180
      ],
      "label": "Down to the sea cave",
      "requires": [
@@ -1945,7 +1945,7 @@
      ],
      "label": "Up to the Point",
      "arrive": [
-      1135,
+      1175,
       658
      ]
     },
@@ -2062,14 +2062,14 @@
      "side": "door",
      "to": "ef_hall",
      "rect": [
-      900,
-      470,
-      150,
-      172
+      1110,
+      400,
+      120,
+      240
      ],
      "label": "The Duel Hall",
      "arrive": [
-      166,
+      170,
       660
      ]
     }
@@ -2211,14 +2211,14 @@
      "side": "door",
      "to": "ef_quay",
      "rect": [
-      96,
-      470,
-      140,
-      172
+      40,
+      300,
+      160,
+      340
      ],
      "label": "Out to the city",
      "arrive": [
-      975,
+      1170,
       656
      ]
     }
