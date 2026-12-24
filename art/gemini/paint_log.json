@@ -1,0 +1,26 @@
+[
+ {
+  "id": "homespun_t0_m",
+  "file": "art/rig/src/homespun_t0_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 12,
+  "at": "2026-12-23 23:17"
+ },
+ {
+  "id": "cloak_t0_m",
+  "file": "art/rig/src/cloak_t0_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 12,
+  "at": "2026-12-23 23:17"
+ },
+ {
+  "id": "cloth_t0_m",
+  "file": "art/rig/src/cloth_t0_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-23 23:17"
+ }
+]
