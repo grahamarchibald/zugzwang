@@ -1039,3 +1039,21 @@ whole game already uses.
   - an Antigravity agent using its own image quota, through `--next` and `--done` (steps in AGENTS.md).
 - The scene trial ends with `--pick-style A|B|C`. Your favourite becomes the style reference for every scene.
 - Checked with stand-ins for the CLI and the API. The cutters picked up both outfit sheets and both scenes they made.
+
+## 0.54.2 · The first painted outfits
+
+![The first three Gemini outfit sheets in the game: before (old outfits) above, after below](devnotes/55_first_sheets.jpg)
+
+- The first three outfit sheets from Gemini are in the game: homespun, the cloaked tunic and the plain robe (masculine).
+  A feminine hero wears them too, narrowed to her build, until her own sheets are painted.
+- `gemini_paint.py --via api` now asks for the v1beta API, lists the image models a key can use (`--models`), falls
+  back to one it can, and stops at once on errors a retry cannot fix (a bad key, no image quota on a free key).
+- The cutter learned four things from these sheets:
+  - it tells the arm from the leg by the foot (a leg widens at the bottom), not by size;
+  - a leg painted as only a shoe under a robe is grown into a whole leg of hose;
+  - a hole painted through the fist is filled with the hand around it;
+  - the hip sits a fixed distance below the neck, so a long robe hangs longer instead of riding up.
+- Skinned bodies draw the chest over the front thigh, so the top of the trousers no longer shows at the hip.
+- The outfit prompts now ask for a solid fist and, under robes, the whole leg.
+- `tests/v55_shots.gd` renders each outfit in six poses, to compare before and after cutting new sheets.
+

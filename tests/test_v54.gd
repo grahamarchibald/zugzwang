@@ -19,7 +19,8 @@ func test_every_armour_and_build_has_a_body_set() -> void:
 				var look := _look(armor, build)
 				look["tier"] = tier
 				var sname := ArtFigure.skin_set_for(look)
-				check(sname != "" and sname.begins_with(armor) and sname.ends_with("_" + build),
+				# a painted sheet of the other build (narrowed or widened) comes before an old composed set
+				check(sname != "" and sname.begins_with(armor) and (sname.ends_with("_" + build) or "_t" in sname),
 					"%s %s t%d has a body set (got %s)" % [armor, build, tier, sname])
 	ArtFigure.skins_setting = false
 	check_eq(ArtFigure.skin_set_for(_look("plate", "m")), "", "switched off: no body set")

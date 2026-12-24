@@ -124,7 +124,7 @@ STYLE: a hand-coloured late-medieval German woodcut print (Bilderbogen), like th
 With each message I will attach the same TEMPLATE: a flat green page with three grey silhouettes, BODY, ARM and LEG, of a man seen exactly from the side, facing right. Paint over it:
 1. Replace each grey silhouette with that piece of the named outfit, worn on the body. Keep each piece in the same place, at the same size and with the same outline. Never move, enlarge or shrink a piece.
 2. BODY: from the neck down to the hem. No head: stop at the neck, with the collar. Exactly side-on, with the armhole closed (the arm is painted separately). Below the hip line, the tunic, coat or skirt hangs down to the hem line; under it the legs are not shown.
-3. ARM: the whole sleeve from the shoulder down, hanging straight, as ONE continuous piece. At the bottom, the hand closed in a fist around an invisible round handle; leave the hole through the fist as green background.
+3. ARM: the whole sleeve from the shoulder down, hanging straight, as ONE continuous piece. At the bottom, the hand closed in a solid fist (no hole through it: the game draws the weapon in the hand).
 4. LEG: the whole leg from the hip down, hanging straight, as ONE continuous piece, ending in the boot or shoe with the toe pointing right.
 5. No mannequin, no joint balls, no bare body inside the clothes, no head, no seams across the elbow or knee.
 6. Keep the background flat pure green (#00FF00) everywhere else: no shadow, ground, texture, frame or text. Pieces must not touch each other. Leave out the dark-green guide lines and labels; they are only guides.
@@ -161,7 +161,7 @@ Outfit "traveller": what a traveller wears under a heavy cloak: sturdier than th
 Outfit "robe, plain": a novice scholar's robe.
 - BODY: a long robe in MAIN from neck to the long-robe hem line (the dashed line near the bottom), with a cream linen collar and a plain cord belt.
 - ARM: the wide robe sleeve in MAIN, flaring a little at the wrist; a bare fist.
-- LEG: what shows under the robe: dark linen hose and soft leather shoes.
+- LEG: the whole leg from hip to shoe, even though the robe hides most of it: dark linen hose and soft leather shoes.
 ```
 
 **4 · `cloth_t1_m`: the trimmed robe**
@@ -169,7 +169,7 @@ Outfit "robe, plain": a novice scholar's robe.
 Outfit "robe, trimmed": a mage's travelling robe.
 - BODY: a long robe in MAIN to the long-robe hem line, a broad ACCENT band down the front and around the hem, a leather belt with a brass clasp and a small book on a chain.
 - ARM: the robe sleeve in MAIN with an ACCENT cuff; a bare fist.
-- LEG: dark hose and soft leather shoes.
+- LEG: the whole leg from hip to shoe: dark hose and soft leather shoes.
 ```
 
 **5 · `cloth_t2_m`: the ornate robe**
@@ -177,7 +177,7 @@ Outfit "robe, trimmed": a mage's travelling robe.
 Outfit "robe, ornate": a master mage's robe.
 - BODY: a long robe in MAIN to the long-robe hem line, an embroidered ACCENT stole with gold star and moon motifs, gold-thread hem, a wide sash belt.
 - ARM: the robe sleeve in MAIN with a deep ACCENT cuff embroidered in gold; a bare fist with a gold ring.
-- LEG: dark hose and pointed soft leather shoes.
+- LEG: the whole leg from hip to shoe: dark hose and pointed soft leather shoes.
 ```
 
 **6 · `leather_t0_m`: plain leather**
@@ -231,7 +231,7 @@ Outfit "plate, ornate": a champion's engraved plate.
 **Fixes to send when a sheet comes back wrong:**
 - "Keep the arm in ONE piece from shoulder to fist, hanging straight down."
 - "Exactly side-on, the armhole closed. No head."
-- "No green inside the pieces; the hole through the fist stays green."
+- "No green inside the pieces, not even through the fist."
 - "Paint over the three grey silhouettes only, same places and sizes."
 
 ### Batch 6 (optional): feminine outfits

@@ -337,8 +337,26 @@ def piece_mask(alpha, seed, crop):
     from PIL import ImageDraw
     mask = Image.fromarray((closed * 255).astype(np.uint8), "L").copy()
     ImageDraw.floodfill(mask, (sx, sy), 128)
-    region = np.asarray(mask) == 128
-    return solid & region, region
+    flood = np.asarray(mask) == 128
+    region = fill_holes(flood)
+    # an enclosed hole (a fist painted around a handle) is filled, with its outline, from the paint around it
+    ring = np.asarray(Image.fromarray(((region & ~flood) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9))) > 0
+    return solid & region & ~ring, region
+
+
+def fill_holes(region):
+    """The region with its enclosed holes filled (green painted inside a piece, such as a hole through a fist)."""
+    ys, xs = np.nonzero(region)
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    pad = np.zeros((y1 - y0 + 2, x1 - x0 + 2), np.uint8)
+    pad[1:-1, 1:-1] = region[y0:y1, x0:x1] * 255
+    from PIL import ImageDraw
+    im = Image.fromarray(pad, "L").copy()
+    ImageDraw.floodfill(im, (0, 0), 50)
+    inside = np.asarray(im)[1:-1, 1:-1] != 50
+    out = region.copy()
+    out[y0:y1, x0:x1] |= inside
+    return out
 
 
 def fill_breaks(col, al, region):
@@ -349,11 +367,13 @@ def fill_breaks(col, al, region):
     w = al.copy()
     acc = col * w[..., None]
     out = col.copy()
-    for _ in range(6):
+    for _ in range(60):
         num = sum(np.roll(np.roll(acc, dy, 0), dx, 1) for dy in (-2, 0, 2) for dx in (-2, 0, 2))
         den = sum(np.roll(np.roll(w, dy, 0), dx, 1) for dy in (-2, 0, 2) for dx in (-2, 0, 2))
         fill = num / np.maximum(den, 1e-4)[..., None]
         newly = holes & (den > 0.5) & (w < 0.5)
+        if not newly.any():
+            break
         out[newly] = fill[newly]
         w = np.where(newly, 1.0, w)
         acc = out * w[..., None]
@@ -366,12 +386,16 @@ def cut_piece(rgb, alpha, cfg, kind, scale, marks):
     ys, xs = np.nonzero(region)
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
     sl = (slice(y0, y1), slice(x0, x1))
-    col, al = fill_breaks(rgb[sl], alpha[sl] * region[sl], region[sl])
-    m = region
+    al = alpha[sl] * region[sl]
+    al[region[sl] & ~m[sl] & (alpha[sl] > 0.5)] = 0.0    # the outline of a filled hole
+    col, al = fill_breaks(rgb[sl], al, region[sl])
+    mreg = region[sl]
+    if cfg.get("extend_to", 0) > col.shape[0]:
+        col, al, mreg = extend_up(col, al, mreg, int(cfg["extend_to"]))
     masks = key_masks(col, "hand_homespun")   # main, accent and skin keys
     if cfg.get("woodcut", True):
         col = woodcut(col, al, masks.get("skin"), seed=len(kind))
-    size = (max(1, round((x1 - x0) * scale)), max(1, round((y1 - y0) * scale)))
+    size = (max(1, round(col.shape[1] * scale)), max(1, round(col.shape[0] * scale)))
 
     def rs(arr):
         return np.asarray(Image.fromarray(np.clip(arr * 255, 0, 255).astype(np.uint8), "RGBA").resize(
@@ -383,7 +407,7 @@ def cut_piece(rgb, alpha, cfg, kind, scale, marks):
         if layer is not None:
             chans[k] = rs(layer.astype(np.float32) / 255.0)
     marks = dict(marks, **cfg.get("marks", {}))
-    pts = landmarks(m[sl], marks)
+    pts = landmarks(mreg, marks)
     pts = {k: [p[0] * scale, p[1] * scale] for k, p in pts.items()}
     if kind == "leg":   # the toe: the far right of the bottom rows
         a = chans["base"][..., 3] > 0.5
@@ -393,8 +417,39 @@ def cut_piece(rgb, alpha, cfg, kind, scale, marks):
     return chans, pts
 
 
+def extend_up(col, al, mreg, height):
+    """A leg painted as only a shoe (a robe hides the rest) grown up to a whole leg: the top row of the hose
+    repeated upward, widening a little towards the hip."""
+    h, w = al.shape
+    add = height - h
+    r0 = max(2, int(h * 0.06))
+    row_c, row_a = col[r0], al[r0]
+    xs = np.nonzero(row_a > 0.5)[0]
+    c, hw = (xs.min() + xs.max()) / 2.0, (xs.max() - xs.min()) / 2.0
+    pad = int(hw * 0.6) + 4
+    W = w + 2 * pad
+    ncol = np.zeros((height, W, 3), np.float32)
+    nal = np.zeros((height, W), np.float32)
+    ncol[add:, pad:pad + w] = col
+    nal[add:, pad:pad + w] = al
+    src = np.arange(w)
+    for i in range(add):
+        f = 1.0 + 0.5 * (add - i) / add        # widest at the hip
+        u = (np.arange(W) - pad - c) / f + c    # where each output column samples the row
+        ok = (u >= 0) & (u <= w - 1)
+        for ch in range(3):
+            ncol[i, ok, ch] = np.interp(u[ok], src, row_c[:, ch])
+        nal[i, ok] = np.interp(u[ok], src, row_a)
+    nm = np.zeros((height, W), bool)
+    nm[add:, pad:pad + w] = mreg
+    nm[:add] = nal[:add] > 0.5
+    return ncol, nal, nm
+
+
 def find_pieces(alpha):
-    """Seeds of the painted pieces when sheets.json names none: the three biggest, by area body, leg, arm."""
+    """Seeds of the painted pieces when sheets.json names none: of the three biggest, the biggest is the body, and of
+    the other two the leg is the one whose foot sticks out sideways at the bottom. (Size alone cannot tell the arm
+    from the leg: under a robe the leg is only a shoe, smaller than the sleeve.)"""
     solid = alpha > 0.5
     closed = np.asarray(Image.fromarray((solid * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7))
                         .filter(ImageFilter.MinFilter(7))) > 0
@@ -406,24 +461,40 @@ def find_pieces(alpha):
         sx, sy = int(xs[0]), int(ys[0])
         ImageDraw.floodfill(lab, (sx, sy), 100 + len(found))
         arr = np.asarray(lab)
-        area = int((arr == 100 + len(found)).sum())
-        found.append((area, sx, sy))
+        hit = arr == 100 + len(found)
+        found.append((int(hit.sum()), sx, sy, foot_ratio(hit)))
         ys, xs = np.nonzero(arr == 255)
     found = sorted([f for f in found if f[0] > solid.size * 0.004], reverse=True)[:3]
     if len(found) < 3:
         raise SystemExit("found %d pieces, not 3: name them in art/rig/sheets.json" % len(found))
-    return {k: {"at": [f[1], f[2]]} for k, f in zip(("body", "leg", "arm"), found)}
+    body, rest = found[0], sorted(found[1:], key=lambda f: f[3])
+    return {k: {"at": [f[1], f[2]]} for k, f in zip(("body", "arm", "leg"), [body] + rest)}
+
+
+def foot_ratio(mask):
+    """How far a piece widens at the bottom: its widest low row over its typical top row. A leg ends in a foot
+    pointing sideways (wider than the thigh or the sock above it); an arm ends in a fist, no wider than the shoulder."""
+    rows = np.nonzero(mask.any(axis=1))[0]
+    widths = np.array([np.ptp(np.nonzero(mask[r])[0]) + 1 for r in rows])
+    n = max(1, int(len(widths) * 0.15))
+    return float(widths[-n:].max() / max(np.median(widths[:n]), 1))
 
 
 def sheet_px_per_unit(alpha, pieces, canon_h):
-    """The sheet's own scale, from the painted arm and leg against the template's (Gemini resizes pages)."""
-    ratios = []
+    """The sheet's own scale, from the painted arm and leg against the template's (Gemini resizes pages). A leg
+    much shorter than the arm says it is only a shoe: then the arm alone gives the scale, and the leg is marked
+    to be grown to its full height (extend_to, in sheet pixels)."""
+    ratios = {}
     for k in ("arm", "leg"):
         if k in pieces:
             _, region = piece_mask(alpha, pieces[k]["at"], pieces[k].get("crop", [0, 0, 99999, 99999]))
             ys = np.nonzero(region.any(axis=1))[0]
-            ratios.append((ys.max() - ys.min() + 1) / canon_h[k])
-    return float(np.mean(ratios))
+            ratios[k] = (ys.max() - ys.min() + 1) / canon_h[k]
+    if "arm" in ratios and "leg" in ratios and ratios["leg"] < 0.75 * ratios["arm"]:
+        pieces["leg"] = dict(pieces["leg"], extend_to=round(canon_h["leg"] * ratios["arm"]))
+        print("  the leg is only a shoe: grown to a whole leg")
+        return float(ratios["arm"])
+    return float(np.mean(list(ratios.values())))
 
 
 def outfit_layers(rgb, alpha, cfg):
@@ -435,7 +506,12 @@ def outfit_layers(rgb, alpha, cfg):
     scale = UNIT_PX / ppu
     out = {}
     if "body" in pieces:
-        ch, p = cut_piece(rgb, alpha, pieces["body"], "body", scale, marks["body"])
+        # the hip lies a fixed distance below the neck, whatever the hem: a long robe is longer, not lower-waisted
+        _, region = piece_mask(alpha, pieces["body"]["at"], pieces["body"].get("crop", [0, 0, 99999, 99999]))
+        rows = np.nonzero(region.any(axis=1))[0]
+        body_marks = dict(marks["body"], hip=min(0.95, marks["body"]["hip"] * marks["heights"]["body"] * ppu
+                                                 / max(rows.max() - rows.min(), 1)))
+        ch, p = cut_piece(rgb, alpha, pieces["body"], "body", scale, body_marks)
         out["body"] = (ch, ["torso", "tabard"], {"torso": p["hip"] + p["neck"], "tabard": p["hip"] + p["hem"]},
                        {"tabard": [0.0, 1.0]})
     if "arm" in pieces:
@@ -498,29 +574,39 @@ def selftest():
     col = np.where(((xx // 30) % 3 == 0)[..., None], np.array([224, 32, 192]), col)
     pix = np.where(grey[..., None], col, np.array([0, 255, 0]))
     img = Image.fromarray(pix.astype(np.uint8))
-    page = Image.new("RGB", (1400, 2000), (0, 255, 0))
-    for box, at in (((130, 150, 560, 1200), (820, 200)), ((600, 200, 780, 1000), (120, 900)),
-                    ((880, 160, 1180, 1120), (300, 150))):
-        c = img.crop(box)
-        c = c.resize((int(c.width * 1.25), int(c.height * 1.25)))
-        m = np.asarray(c).astype(int)
-        page.paste(c, at, Image.fromarray(((m[..., 1] - np.maximum(m[..., 0], m[..., 2])) < 90).astype(np.uint8) * 255))
-    page.save(os.path.join(tmp, "selftest_t0_m.png"))
-    cfg = {"selftest_t0_m": {"armor": "plate", "build": "m"}}   # pieces and scale found by the cutter
+    # t0: the pieces whole; t1: a robe sheet, the leg only a shoe and a hole painted through the fist
+    from PIL import ImageDraw
+    holed = img.copy()
+    ImageDraw.Draw(holed).ellipse((672, 888, 696, 912), fill=(0, 255, 0))
+    for name, src_img, leg_box in (("selftest_t0_m", img, (880, 160, 1180, 1120)),
+                                   ("selftest_t1_m", holed, (880, 880, 1180, 1120))):
+        page = Image.new("RGB", (1400, 2000), (0, 255, 0))
+        for box, at in (((130, 150, 560, 1200), (820, 200)), ((600, 200, 780, 1000), (120, 900)),
+                        (leg_box, (300, 150 + leg_box[1] - 160))):
+            c = src_img.crop(box)
+            c = c.resize((int(c.width * 1.25), int(c.height * 1.25)))
+            m = np.asarray(c).astype(int)
+            page.paste(c, at, Image.fromarray(((m[..., 1] - np.maximum(m[..., 0], m[..., 2])) < 90).astype(np.uint8) * 255))
+        page.save(os.path.join(tmp, name + ".png"))
+    cfg = {"selftest_t0_m": {"armor": "plate", "build": "m"}, "selftest_t1_m": {"armor": "plate", "build": "m"}}
     with open(os.path.join(tmp, "sheets.json"), "w") as f:
         json.dump(cfg, f)
     OUT = tmp
     sheets(None, os.path.join(tmp, "sheets.json"), tmp)
-    s = json.load(open(os.path.join(tmp, "selftest_t0_m.json")))
     canon = {"front_upper": 50, "front_fore": 46, "front_thigh": 64, "front_shin": 60, "torso": 104}
     bad = []
-    assert sorted(s["layers"]) == sorted(LAYERS), s["layers"].keys()
-    for ln, ld in s["layers"].items():
-        for b, seg in ld["seg"].items():
-            if b in canon:
-                got = np.hypot(seg[2] - seg[0], seg[3] - seg[1]) / UNIT_PX
-                if abs(got / canon[b] - 1.0) > 0.12:
-                    bad.append("%s %.1f (want %d)" % (b, got, canon[b]))
+    for name in cfg:
+        s = json.load(open(os.path.join(tmp, name + ".json")))
+        assert sorted(s["layers"]) == sorted(LAYERS), s["layers"].keys()
+        for ln, ld in s["layers"].items():
+            for b, seg in ld["seg"].items():
+                if b in canon:
+                    got = np.hypot(seg[2] - seg[0], seg[3] - seg[1]) / UNIT_PX
+                    if abs(got / canon[b] - 1.0) > 0.12:
+                        bad.append("%s %s %.1f (want %d)" % (name, b, got, canon[b]))
+        arm = np.asarray(Image.open(os.path.join(tmp, name, "front_arm.png")))[..., 3] > 128
+        if (fill_holes(arm) & ~arm).sum() > 4:
+            bad.append("%s: a hole through the fist" % name)
     print("selftest:", "OK" if not bad else "FAILED " + ", ".join(bad))
     return not bad
 

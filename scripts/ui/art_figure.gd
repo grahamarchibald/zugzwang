@@ -133,6 +133,7 @@ const CROSS_BUILD_W := {"torso": 0.86, "tabard": 0.98, "back_upper": 0.78, "fron
 	"front_fore": 0.8, "back_hand": 0.9, "front_hand": 0.9, "back_thigh": 0.86, "front_thigh": 0.86,
 	"back_shin": 0.84, "front_shin": 0.84, "back_boot": 0.9, "front_boot": 0.9}
 ## Skinned bodies on or off (Settings > Visuals; tests set it directly). null until first read.
+const SKIN_BODY_Z := 15   # a body set's chest: over the front leg (12-14), under the skirt (16) and collar (17)
 static var skins_setting: Variant = null
 static var _skin_sets: Dictionary = {}   # set name -> loaded set ({} when missing)
 
@@ -1050,8 +1051,13 @@ func _dress(s: Dictionary) -> void:
 		for jn: String in ld["chunks"]:
 			if not _joints.has(jn):
 				continue
+			# The body's chest is drawn over the front thigh (the parts rig puts the thigh over the torso), so the top
+			# of a painted trouser leg stays under the tunic instead of showing at the hip.
+			var z := int(z_of.get(jn, 10))
+			if ln == "body":
+				z = maxi(z, SKIN_BODY_Z)
 			keep.append({"name": "skin_" + jn, "joint": _joints[jn], "part": "", "mesh": ln, "tris": ld["chunks"][jn],
-				"back": ln.begins_with("back"), "z": int(z_of.get(jn, 10)), "order": order})
+				"back": ln.begins_with("back"), "z": z, "order": order})
 			order += 1
 	keep.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return a["z"] < b["z"] or (a["z"] == b["z"] and a["order"] < b["order"]))
