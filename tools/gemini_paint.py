@@ -239,6 +239,11 @@ def via_api(job, dest):
         code = getattr(e, "code", None) or getattr(e, "status_code", None)
         if code in (400, 401, 403, 404):
             raise Fatal("%s (model %s)" % (str(e)[:400], model))
+        if code == 429 and "billing" in str(e):
+            raise Fatal("Google says this key has no quota for %s. Image models need billing switched on: in "
+                        "aistudio.google.com open Get API key, then Set up billing on the key's project (it "
+                        "becomes Tier 1, pay as you go). A free-tier key can make no images. A short wait does "
+                        "not help, so I stopped." % model)
         raise
     for cand in resp.candidates or []:
         for part in (cand.content.parts if cand.content else []) or []:
