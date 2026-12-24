@@ -189,5 +189,14 @@
   "scarecrow_fore": {"fit": "box", "at": [517, 774]},
   "scarecrow_hand": {"fit": "box", "at": [671, 750]},
   "scarecrow_foot": {"fit": "box", "at": [93, 1012], "crop": [39, 985, 139, 1031]}
+ },
+ "headgear_b": {
+  "gear_hat_t2": {"fit": "w", "at": [157, 290]},
+  "gear_helm_t2": {"fit": "w", "at": [446, 241]},
+  "gear_helm": {"fit": "w", "at": [710, 188]},
+  "gear_hood_t2": {"fit": "w", "at": [171, 778]},
+  "gear_crown_helm_t2": {"fit": "w", "at": [417, 681]},
+  "gear_scarf": {"fit": "w", "at": [610, 696]},
+  "gear_straw": {"fit": "w", "s": 1.25, "dy": -12, "at": [159, 1008]}
  }
 }

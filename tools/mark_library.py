@@ -25,8 +25,7 @@ SRC = os.path.join(ROOT, "art", "painted", "src")
 TPL = os.path.join(ROOT, "art", "painted", "templates")
 LIB = os.path.join(ROOT, "art", "painted", "library.json")
 
-# headgear_b waits for a re-roll: its first take painted the mannequin heads and faces under the hats.
-GEAR = ["blades", "hafts", "offhands", "capes", "pauldrons"]
+GEAR = ["blades", "hafts", "offhands", "capes", "pauldrons", "headgear_b"]
 CREATURES = ["wolf", "jackal", "bear", "bat", "golem", "warden", "burrowkin", "scarecrow"]
 SHEETS = GEAR + CREATURES
 # Left drawn: the glowing off-hand things read better as the drawn parts (their glow is part of the drawing, and the

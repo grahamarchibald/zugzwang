@@ -438,6 +438,18 @@
    ],
    "sheet": "headgear"
   },
+  "gear_crown_helm_t2": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/gear_crown_helm_t2.png",
+   "rect": [
+    -22.2,
+    -66.08,
+    48.67,
+    50.93
+   ],
+   "sheet": "headgear_b"
+  },
   "gear_hat": {
    "gain": 1.6667,
    "layers": {
@@ -453,6 +465,33 @@
    ],
    "sheet": "headgear"
   },
+  "gear_hat_t2": {
+   "gain": 1.6667,
+   "layers": {
+    "accent": "res://assets/art/painted/lib/gear_hat_t2_accent.png",
+    "main": "res://assets/art/painted/lib/gear_hat_t2_main.png"
+   },
+   "png": "res://assets/art/painted/lib/gear_hat_t2.png",
+   "rect": [
+    -29.73,
+    -113.74,
+    63.04,
+    61.72
+   ],
+   "sheet": "headgear_b"
+  },
+  "gear_helm": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/gear_helm.png",
+   "rect": [
+    -20.6,
+    -71.54,
+    47.23,
+    50.77
+   ],
+   "sheet": "headgear_b"
+  },
   "gear_helm_t1": {
    "gain": 1.6667,
    "layers": {},
@@ -464,6 +503,20 @@
     70.07
    ],
    "sheet": "headgear"
+  },
+  "gear_helm_t2": {
+   "gain": 1.6667,
+   "layers": {
+    "main": "res://assets/art/painted/lib/gear_helm_t2_main.png"
+   },
+   "png": "res://assets/art/painted/lib/gear_helm_t2.png",
+   "rect": [
+    -41.6,
+    -71.85,
+    69.82,
+    74.38
+   ],
+   "sheet": "headgear_b"
   },
   "gear_hood": {
    "gain": 1.6667,
@@ -478,6 +531,49 @@
     95.9
    ],
    "sheet": "headgear"
+  },
+  "gear_hood_t2": {
+   "gain": 1.6667,
+   "layers": {
+    "accent": "res://assets/art/painted/lib/gear_hood_t2_accent.png",
+    "main": "res://assets/art/painted/lib/gear_hood_t2_main.png"
+   },
+   "png": "res://assets/art/painted/lib/gear_hood_t2.png",
+   "rect": [
+    -41.54,
+    -64.44,
+    67.35,
+    79.81
+   ],
+   "sheet": "headgear_b"
+  },
+  "gear_scarf": {
+   "gain": 1.6667,
+   "layers": {
+    "main": "res://assets/art/painted/lib/gear_scarf_main.png"
+   },
+   "png": "res://assets/art/painted/lib/gear_scarf.png",
+   "rect": [
+    -22.2,
+    -61.05,
+    45.17,
+    69.89
+   ],
+   "sheet": "headgear_b"
+  },
+  "gear_straw": {
+   "gain": 1.6667,
+   "layers": {
+    "main": "res://assets/art/painted/lib/gear_straw_main.png"
+   },
+   "png": "res://assets/art/painted/lib/gear_straw.png",
+   "rect": [
+    -37.07,
+    -64.77,
+    79.57,
+    27.09
+   ],
+   "sheet": "headgear_b"
   },
   "golem_fist": {
    "gain": 1.6667,

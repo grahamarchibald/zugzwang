@@ -241,6 +241,8 @@ def build_library(only=None, src=SRC):
         r, g, b = a[..., 0], a[..., 1], a[..., 2]
         green = g - np.maximum(r, b)
         alpha = np.clip((120.0 - green) / 70.0, 0.0, 1.0)
+        # the template's thin dark-green guide lines (head outlines) are background too: nearly pure dark green
+        alpha[(g > 35.0) & (g > 2.2 * np.maximum(r, b) + 10.0)] = 0.0
         rgb = np.dstack([r, np.minimum(g, np.maximum(r, b) + np.clip(green, 0, 12)), b])
         k = float(t["scale"])
         for part, c in parts.items():

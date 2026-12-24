@@ -1084,3 +1084,15 @@ whole game already uses.
   it can't raise a triangulation error.
 - New check shots: `tests/v55_world_shots.gd` (every world screen), `tests/v55_gear_shots.gd` (weapons, off-hands,
   capes, creatures) and `tests/v55_all_shots.gd` (every outfit in three poses).
+
+## 0.55.1 · The re-rolls
+
+![The new helmets and hats, plain and ornate (left); the re-rolled feminine leather outfits in three poses (right)](devnotes/55_1_rerolls.jpg)
+
+- The re-rolled `headgear_b` sheet has no heads under the helmets, so the plain helm, the ornate helm, crown helm,
+  hood and wizard's hat, the scarf and the straw hat are painted now. The straw hat is lifted and scaled up
+  (`s`, `dy` in `art/painted/library.json`) so its brim sits above the eyes.
+- `cut_parts.py` treats the template's thin dark-green guide lines as background, so a head outline Gemini leaves in
+  never hangs off a helmet.
+- The re-rolled feminine leather outfits replace the split-leg plain one and the trimmed one with a grey patch.
+- `tests/v55_gear_shots.gd` gains a page of helmets and hats.

@@ -9,6 +9,8 @@ const WEAPONS := [["sword", 0], ["sword", 1], ["sword", 2], ["training_sword", 0
 const OFFS := [["shield", 0], ["shield", 1], ["shield", 2], ["tome", 0], ["dagger", 0], ["brazier", 0], ["censer", 0],
 	["root", 0], ["snowglass", 0]]
 const CAPES := [["cloak", 2], ["cloth", 2], ["plate", 2], ["leather", 2]]
+const HELMS := [["helm", 0], ["helm", 1], ["helm", 2], ["crown_helm", 2], ["hood", 2], ["hat", 2], ["scarf", 0],
+	["straw", 0], ["hood", 1], ["hat", 1]]
 const RIGS := ["wolf", "jackal", "bear", "bat", "golem", "warden", "burrowkin", "scarecrow"]
 var out_dir := ""
 
@@ -91,4 +93,11 @@ func _run() -> void:
 		_put(ArtFigure.humanoid(_look({"main": "none", "off": o[0], "off_tier": o[1]})),
 			Vector2(150 + (i % 5) * 250, 330 + (i / 5) * 360), "%s %d" % [o[0], o[1]], 1.9)
 	await _save(3)
+	for i: int in HELMS.size():   # helmets and hats, plain and ornate, close up
+		var h: Array = HELMS[i]
+		var build := "f" if i % 2 == 1 else "m"
+		_put(ArtFigure.humanoid(_look({"helm": h[0], "helm_tier": h[1], "build": build,
+			"hair_style": "long" if build == "f" else "short"})),
+			Vector2(150 + (i % 5) * 250, 330 + (i / 5) * 360), "%s %d" % [h[0], h[1]], 1.9)
+	await _save(4)
 	quit()
