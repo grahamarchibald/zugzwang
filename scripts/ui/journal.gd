@@ -62,12 +62,16 @@ func _ready() -> void:
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		_tabs.add_child(scroll)
 	_tabs.tab_changed.connect(func(i: int): if _tabs.get_child(i).name == "Equipment": saw_bag = true)
+	_tabs.tab_changed.connect(func(i: int): if _tabs.get_child(i).name != "Character" and not pending_stats.is_empty():
+		_keep_plan()
+		_fill_tab("Character", _build_character()))
 	refresh()
 	set_mode(mode)
 
 
 ## Shows the journal's tabs or the hero's (see MODE_TABS); `tab` picks one of them.
 func set_mode(p_mode: String, tab: String = "") -> void:
+	_keep_plan()
 	mode = p_mode
 	var names: Array = MODE_TABS[mode]
 	for i in _tabs.get_tab_count():
@@ -89,7 +93,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if ke.keycode == KEY_ESCAPE or (ke.keycode == KEY_J and mode == "journal") or (ke.keycode == KEY_T and mode == "hero"):
 		get_viewport().set_input_as_handled()
-		closed.emit()
+		_close()
 	elif ke.keycode in [KEY_J, KEY_T] and not view_only:
 		get_viewport().set_input_as_handled()
 		set_mode("journal" if ke.keycode == KEY_J else "hero")
@@ -175,17 +179,18 @@ func _build_header() -> void:
 	_header.add_child(UiKit.spacer())
 	if view_only:
 		_header.add_child(UiKit.label("View only during battle", 15, UiKit.WARN))
-		_header.add_child(UiKit.button("Close (T)", func(): closed.emit(), 106))
+		_header.add_child(UiKit.button("Close (T)", _close, 106))
 		return
 	var other := "hero" if mode == "journal" else "journal"
 	_header.add_child(UiKit.button("Hero (T)" if other == "hero" else "Journal (J)", set_mode.bind(other), 116))
 	_header.add_child(UiKit.button("Save & Quit", _on_save_and_menu, 116))
-	_header.add_child(UiKit.button("Close (%s)" % ("J" if mode == "journal" else "T"), func(): closed.emit(), 106))
+	_header.add_child(UiKit.button("Close (%s)" % ("J" if mode == "journal" else "T"), _close, 106))
 
 
 # --------------------------------------------------------------------------- button handlers
 
 func _on_save_and_menu() -> void:
+	_keep_plan()
 	Game.save()
 	Game.goto_menu()
 
@@ -226,6 +231,22 @@ func _on_confirm_stats() -> void:
 			c.allocate_stat(st)
 	pending_stats.clear()
 	refresh()
+
+
+## Planned attribute points are kept when the screen closes, the tab changes or the game is saved: pressing + and
+## then closing used to throw the plan away, which looked like lost points.
+func _keep_plan() -> void:
+	if view_only or pending_stats.is_empty():
+		return
+	for st: String in pending_stats:
+		for i in int(pending_stats[st]):
+			c.allocate_stat(st)
+	pending_stats.clear()
+
+
+func _close() -> void:
+	_keep_plan()
+	closed.emit()
 
 
 func _on_undo_stats() -> void:

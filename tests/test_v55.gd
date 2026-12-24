@@ -45,3 +45,30 @@ func test_the_wolf_body_has_no_painted_head() -> void:
 			if img.get_pixel(x, y).a > 0.5:
 				solid += 1
 	check(solid < total / 10, "the wolf body's top-right corner is empty (%d of %d solid)" % [solid, total])
+
+
+func test_front_arm_hangs_from_the_shoulder_not_the_chin() -> void:
+	# 0.55.3: in profile the shoulders sit under the neck; the drawn rig had them either side of it.
+	var f := ArtFigure.humanoid({"armor": "leather", "build": "m", "main": "club", "off": "none", "helm": "none"})
+	f._build()
+	var head := f.joint("head").position
+	var front := f.joint("front_upper").position
+	var back := f.joint("back_upper").position
+	check(front.x - head.x <= 5.0, "front shoulder at most 5 units ahead of the neck (%.1f)" % (front.x - head.x))
+	check(head.x - back.x <= 14.0, "back shoulder at most 14 units behind the neck (%.1f)" % (head.x - back.x))
+	check(f.joint("pauldron").position.distance_to(front) < 2.0, "the pauldron sits on the front shoulder")
+	f.free()
+
+
+func test_the_inn_tables_are_not_walkable() -> void:
+	var inn: Dictionary = _maps()["mb_inn"]
+	check(not (inn.get("no_walk", []) as Array).is_empty(), "the inn marks its tables as no-walk")
+	var world: GDScript = load("res://scripts/world/world.gd")
+	var w: Node = world.new()
+	w.set("floor_rect", Rect2(150, 650, 1030, 140))
+	var nw: Array[Rect2] = [Rect2(150, 600, 250, 158)]
+	w.set("no_walk", nw)
+	var p: Vector2 = w.call("_clamp_floor", Vector2(200, 700))
+	check(p.y > 758.0, "a step among the tables lands in front of them (y %.0f)" % p.y)
+	check_eq(w.call("_clamp_floor", Vector2(600, 700)), Vector2(600, 700), "the open floor is untouched")
+	w.free()

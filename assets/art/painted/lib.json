@@ -319,9 +319,9 @@
    },
    "png": "res://assets/art/painted/lib/cape_cloak_t2.png",
    "rect": [
-    -44.86,
+    -44.64,
     -23.18,
-    83.82,
+    83.37,
     221.37
    ],
    "sheet": "capes"
@@ -334,9 +334,9 @@
    },
    "png": "res://assets/art/painted/lib/cape_cloth_t2.png",
    "rect": [
-    -52.35,
+    -51.95,
     -7.43,
-    84.96,
+    84.16,
     218.32
    ],
    "sheet": "capes"
@@ -348,9 +348,9 @@
    },
    "png": "res://assets/art/painted/lib/cape_plate_t2.png",
    "rect": [
-    -53.27,
+    -53.09,
     -11.42,
-    80.84,
+    80.48,
     175.32
    ],
    "sheet": "capes"

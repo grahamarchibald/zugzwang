@@ -47,6 +47,15 @@ const SHAPE_RIGS := {"beast": "wolf", "golem": "golem", "burrowkin": "burrowkin"
 const QUADRUPEDS := ["wolf", "jackal", "bear"]
 ## How far the painted head sits lower than the drawn one, in rig units.
 const PAINTED_HEAD_DROP := 10.0
+## The painted bodies are drawn in profile, where the shoulders sit under the neck, not either side of it as on the
+## drawn rig: the arms, the pauldron and the cloak move in so the front arm hangs from the shoulder (not the chin) and
+## the cloak from the back of the neck (not behind it).
+const PAINTED_JOINT_SHIFT := {
+	"front_upper": Vector2(-6.0, 0.0),
+	"pauldron": Vector2(-6.0, 1.0),
+	"back_upper": Vector2(3.0, 0.0),
+	"cape": Vector2(6.0, 2.0),
+}
 ## Horizontal slices used when drawing a height-warped part (torso, tabard, cape).
 const WARP_STRIPS := 12
 ## Per-build body proportions for humanoids (drawn and painted parts alike; skipped for creatures and custom painted sets).
@@ -322,6 +331,8 @@ func _build() -> void:
 		# shoulders so no bare neck shows between collar and chin. Hair, beards and helmets ride on the head joint.
 		if rig_id == "humanoid" and jn == "head":
 			n.position.y += PAINTED_HEAD_DROP
+		if rig_id == "humanoid" and PAINTED_JOINT_SHIFT.has(jn):
+			n.position += PAINTED_JOINT_SHIFT[jn] as Vector2
 		var rot := float(j["rot"])
 		if jn == "weapon":
 			rot = float(HOLD_MAIN.get(appearance.get("main", ""), rot))

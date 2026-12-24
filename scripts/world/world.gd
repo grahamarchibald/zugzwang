@@ -19,6 +19,9 @@ var c: CharacterData
 var map_id := ""
 var map: Dictionary = {}
 var floor_rect := Rect2(40, 640, 1200, 150)
+## Parts of the floor painted full of furniture (maps.json "no_walk": [x0, y0, x1, y1]); a step into one lands in
+## front of it, so the hero walks round the inn's tables instead of through them.
+var no_walk: Array[Rect2] = []
 var stage: Node2D
 var player: ScreenActor
 var hud: WorldHud
@@ -60,6 +63,9 @@ func _ready() -> void:
 	Music.for_map(map_id)
 	var fl: Array = map.get("floor", [40, 640, 1240, 790])
 	floor_rect = Rect2(float(fl[0]), float(fl[1]), float(fl[2]) - float(fl[0]), float(fl[3]) - float(fl[1]))
+	no_walk.clear()
+	for r: Array in map.get("no_walk", []):
+		no_walk.append(Rect2(float(r[0]), float(r[1]), float(r[2]) - float(r[0]), float(r[3]) - float(r[1])))
 
 	ScreenActor.scene_tint = Scenery.light_tint(map_id)
 	ScreenActor.map_scale = float(map.get("fig_scale", 1.0))
@@ -137,7 +143,11 @@ func _view_x() -> float:
 
 
 func _clamp_floor(p: Vector2) -> Vector2:
-	return Vector2(clampf(p.x, floor_rect.position.x, floor_rect.end.x), clampf(p.y, floor_rect.position.y, floor_rect.end.y))
+	var q := Vector2(clampf(p.x, floor_rect.position.x, floor_rect.end.x), clampf(p.y, floor_rect.position.y, floor_rect.end.y))
+	for r: Rect2 in no_walk:
+		if r.has_point(q):
+			q.y = minf(r.end.y + 1.0, floor_rect.end.y)
+	return q
 
 
 # --------------------------------------------------------------------------- people and foes
@@ -426,6 +436,8 @@ func _process(delta: float) -> void:
 		hud.refresh_vitals()
 		_sync_foes()
 		_lift_tags()
+	if not no_walk.is_empty() and player.goal != null:
+		player.position = _clamp_floor(player.position)
 	if stage.position.x != _view_x():
 		stage.position.x = lerpf(stage.position.x, _view_x(), minf(1.0, delta * 8.0))
 	_update_aggro(delta)

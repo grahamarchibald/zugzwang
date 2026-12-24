@@ -113,7 +113,7 @@
  },
  "capes": {
   "cape_cloak_t2": {"fit": "h", "at": [171, 456]},
-  "cape_cloth_t2": {"fit": "h", "at": [453, 445]},
+  "cape_cloth_t2": {"fit": "h", "at": [453, 445], "mask": [[0, 0], [848, 0], [848, 671], [530, 671], [300, 665], [0, 665]]},
   "cape_plate_t2": {"fit": "h", "at": [714, 422]},
   "pauldron_plate_t2": {"fit": "box", "at": [100, 866]},
   "pauldron_leather_t2": {"fit": "box", "at": [264, 858]},

@@ -1113,3 +1113,19 @@ whole game already uses.
   (a box or a polygon in sheet pixels), which keeps part of a piece at the whole piece's size and place, and the wolf's
   own head is moved down onto the neck. The other seven creatures were checked large, at rest and attacking.
 - `tests/v55_gear_shots.gd` gains two pages of large creatures; tests in `tests/test_v55.gd`.
+
+## 0.55.3 · Shoulders, cowls and the inn
+
+![The monk's cowl and cape before and after; the hero's shoulder and cloak before and after; the inn](devnotes/55_3_fixes.jpg)
+
+- The front arm hangs from the shoulder, not from under the chin, and the cloak hangs from the back of the neck
+  instead of behind it. The painted bodies are drawn in profile, so the shoulder, pauldron and cloak joints move in
+  (`ArtFigure.PAINTED_JOINT_SHIFT`).
+- The grey "beard" on bald monks was their robe's shoulder mantle sitting under the chin. It now lies on the
+  shoulders as a lowered cowl.
+- The painted cloth cape no longer stands on the grey rocker Gemini painted under it (a `mask` in
+  `art/painted/library.json`). That rocker was the hook at the monks' heels.
+- The inn's tables and benches are a no-walk area (`no_walk` in `data/maps.json`): you walk in front of them, not
+  through them. Toby's spot moves to the fire, where his text says he is.
+- Attribute points planned with + are kept when you close the hero screen, switch tabs or save. Before, closing
+  without pressing Confirm threw the plan away, which looked as if your points had been reset.
