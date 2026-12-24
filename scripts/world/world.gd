@@ -272,7 +272,6 @@ func _sync_foes() -> void:
 			var at: Array = f["at"]
 			f = f.duplicate()
 			var bold := Bounties.foe_level(c, String(f["enemy"]), map_id, int(f["level"]))   # a held hunt emboldens them
-			var was_level := int(f["level"])
 			f["level"] = bold
 			var a := ScreenActor.create("foe", Deutsch.weave(c, String(enemy.get("name", f["enemy"])), false), _foe_figure(f["enemy"], int(f["level"])),
 				Vector2(float(at[0]), float(at[1])))
@@ -280,7 +279,7 @@ func _sync_foes() -> void:
 			a.data["key"] = key
 			var cn := Aggro.con(int(f["level"]), c.level)
 			a.name_color = Color(String(Aggro.CON[cn]["color"]))
-			a.sub_text = "%s%sLevel %d%s" % ["Rare  ·  " if enemy.get("rare", false) else "", "Emboldened  ·  " if bold > was_level else "", int(f["level"]), "  ·  won't bother you" if cn == "grey" else ""]
+			a.sub_text = "Level %d" % int(f["level"])   # just name and level: rarity and danger show in the name's colour
 			if enemy.get("rare", false):
 				a.name_color = Color("#d0b0ff")
 			a.wander = float(f.get("wander", 70))
