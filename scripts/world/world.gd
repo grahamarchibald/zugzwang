@@ -942,7 +942,7 @@ func _open_dungeon(dungeon_id: String, who: String) -> void:
 	var rooms: Array = d.get("rooms", [])
 	v.add_child(UiKit.wrap_label("Rooms: " + ", ".join(rooms.map(func(r): return String(r.get("name", "")))), 14, UiKit.TEXT))
 	if c.has_flag("dungeon_%s_cleared" % dungeon_id):
-		v.add_child(UiKit.label("You have cleared it before. The Copper King's hoard still pays in loot.", 13, UiKit.MUTED))
+		v.add_child(UiKit.label("You have cleared it before. The Golden God's hoard still pays in loot.", 13, UiKit.MUTED))
 	var low := c.level < int(d.get("min_level", 1))
 	if low:
 		v.add_child(UiKit.label("You need level %d to go down." % int(d.get("min_level", 1)), 15, UiKit.BAD))

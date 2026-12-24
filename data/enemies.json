@@ -479,13 +479,12 @@
       "physical": 0.1
     }
   },
-  "dire_bear": {
-    "name": "Dire Bear",
+  "rod_troll": {
+    "name": "A Troll Named Rod",
     "level": 7,
-    "shape": "beast",
-    "rig": "bear",
-    "color": "#5a3f2b",
-    "description": "A colossal bear driven mad by the Choir's draining rituals.",
+    "shape": "humanoid",
+    "color": "#6f7d4f",
+    "description": "BOSS. A troll named Rod. Twice a man's height, moss in its beard, and it took Old Bruin's den by eating Old Bruin. Something has driven it mad.",
     "hp": 490,
     "iron": 27,
     "tide": 10,
@@ -507,7 +506,8 @@
       "strike",
       "maul",
       "howl",
-      "crushing_blow"
+      "crushing_blow",
+      "pine_trunk"
     ],
     "ai": [
       {
@@ -524,11 +524,24 @@
         ]
       },
       {
+        "use": "pine_trunk",
+        "if": [
+          {
+            "cond": "turn_at_least",
+            "value": 1
+          },
+          {
+            "cond": "chance",
+            "value": 0.5
+          }
+        ]
+      },
+      {
         "use": "crushing_blow",
         "if": [
           {
             "cond": "chance",
-            "value": 0.45
+            "value": 0.4
           }
         ]
       },
@@ -560,7 +573,23 @@
         "item": "wreckers_coat",
         "chance": 0.2
       }
-    ]
+    ],
+    "appearance": {
+      "skin": "#7f8f5c",
+      "hair": "#3a3a26",
+      "build": "m",
+      "hair_style": "tousled",
+      "beard": "full",
+      "armor": "homespun",
+      "body": "#5b4a33",
+      "trim": "#7a6a48",
+      "helm": "none",
+      "main": "club",
+      "main_color": "#6b4f2e",
+      "off": "none",
+      "size": 1.3
+    },
+    "boss": true
   },
   "grave_warden": {
     "name": "The Draugr",
@@ -785,7 +814,7 @@
     "color": "#a0763a",
     "boss": true,
     "early_ramp": true,
-    "description": "MINI-BOSS. The biggest digger in the Kupferberg mine, armored in scavenged pots and pans.",
+    "description": "MINI-BOSS. The biggest digger in the Goldberg mine, armored in scavenged pots and pans.",
     "hp": 145,
     "iron": 16,
     "tide": 9,
@@ -1190,7 +1219,7 @@
     "rig": "bat",
     "color": "#5a4a48",
     "airborne": true,
-    "description": "A copper-dusted bat as big as a goose. It flies: melee blows land at half strength, shots and spells in full.",
+    "description": "A gold-dusted bat as big as a goose. It flies: melee blows land at half strength, shots and spells in full.",
     "hp": 150,
     "iron": 10,
     "tide": 13,
@@ -1240,13 +1269,13 @@
     }
   },
   "copper_king": {
-    "name": "The Copper King",
+    "name": "The Golden God",
     "level": 7,
     "shape": "burrowkin",
     "rig": "burrowkin",
-    "color": "#c87a30",
+    "color": "#d4af37",
     "boss": true,
-    "description": "BOSS. The kobold chief of the deep Kupferberg, crowned with a pot of beaten copper. Grows frantic if the fight drags on: from round 15 he deals 50% more damage.",
+    "description": "BOSS. The kobold the diggers have been carrying their gold to, gilded from snout to tail. It believes every word of its own hymns. Grows frantic if the fight drags on.",
     "hp": 490,
     "iron": 20,
     "tide": 10,
@@ -1340,17 +1369,17 @@
     "phases": [
       {
         "below": 0.7,
-        "message": "The Copper King hauls a slab of beaten copper over his shoulders.",
+        "message": "The Golden God hauls a slab of beaten gold over its shoulders. \"Behold me!\"",
         "shield": {
           "pct": 0.1,
           "turns": 3,
           "then": "mother_lode",
-          "text": "hides under a slab of copper"
+          "text": "hides under a slab of beaten gold"
         }
       },
       {
         "below": 0.5,
-        "message": "The Copper King rings the ore-cart bell. Another digger answers from the dark.",
+        "message": "The Golden God rings the ore-cart bell: \"Worship me!\" Another digger answers from the dark.",
         "summon": [
           {
             "enemy": "burrowkin_digger",
@@ -1367,7 +1396,7 @@
     "shape": "beast",
     "rig": "wolf",
     "color": "#7d8590",
-    "description": "RARE. The oldest wolf on the Kupferberg slopes, grey from snout to tail and too clever for traps.",
+    "description": "RARE. The oldest wolf on the Goldberg slopes, grey from snout to tail and too clever for traps.",
     "hp": 230,
     "iron": 14,
     "tide": 13,
@@ -1421,12 +1450,12 @@
     "base_enemy": "grey_wolf"
   },
   "kupferknopf": {
-    "name": "Kupferknopf",
+    "name": "Goldknopf",
     "level": 4,
     "shape": "burrowkin",
     "rig": "burrowkin",
     "color": "#8a7a5a",
-    "description": "RARE. A burrowkin foreman in a copper-studded cap. The others scatter when he whistles.",
+    "description": "RARE. A burrowkin foreman in a gold-studded cap. The others scatter when he whistles.",
     "hp": 247,
     "iron": 11,
     "tide": 9,
@@ -1490,12 +1519,12 @@
     "phases": [
       {
         "below": 0.5,
-        "message": "Kupferknopf whistles and the diggers drag a copper sheet in front of him.",
+        "message": "Goldknopf whistles and the diggers drag a sheet of beaten gold in front of him.",
         "shield": {
           "pct": 0.1,
           "turns": 3,
           "then": "mother_lode",
-          "text": "crouches behind a copper sheet"
+          "text": "crouches behind a sheet of gold"
         }
       }
     ]

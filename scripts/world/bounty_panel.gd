@@ -135,7 +135,7 @@ func _where(b: Dictionary) -> String:
 		"elite":
 			return "Where: %s (level %d, much tougher than its kind)." % [db.get_map(String(b["map"])).get("name", b["map"]), c.level]
 		"delve":
-			return "The Deep Kupferberg, at the mine's deep vein (your best tier so far: %s)." % (Delve.tier_def(int(c.delve_best.get("kupferberg", 0)))["name"] if int(c.delve_best.get("kupferberg", 0)) > 0 else "none")
+			return "The Deep Goldberg, at the mine's deep vein (your best tier so far: %s)." % (Delve.tier_def(int(c.delve_best.get("kupferberg", 0)))["name"] if int(c.delve_best.get("kupferberg", 0)) > 0 else "none")
 	return ""
 
 

@@ -901,3 +901,25 @@ The S tier and the first A items from `docs/REVIEW_0.47.md`.
   ![The Copper King's shell](devnotes/50_shell.jpg)
   ![The Grave Warden's guard, auto-targeted](devnotes/50_guard.jpg)
   ![The Ore-Watch set on the Equipment tab](devnotes/50_set.jpg)
+
+## 0.51 · The gold mine, the Golden God, and a troll named Rod
+
+- **Kupferberg is now Goldberg.** Every copper mention in the mine line is now gold: area and map names, the track sign, the
+  dungeon ("The Deep Goldberg", "The Golden Throne"), items (Gold-weighted Sling, Gilt-riveted Spaulders, Gilt-stud Jerkin,
+  Goldknopf's Cap), the Ore-Watch set text, bounties, and the German lines (Gold, Goldhügel). Internal ids (`copper_king`,
+  `kupferberg`, `kupfer_*`, `q_copper`) are unchanged, so saves carry over.
+- **The Golden God** replaces the Copper King, and the quest line reveals it step by step:
+  Gruff notices the diggers carry their gold *down*, "like they're paying someone", and finds a nugget licked smooth.
+  Maren's runaway miner heard hymns "to something that shines". The Tunnel-boss's hoard holds a little gold idol with its arms
+  flung wide and two words scratched in its base. Old Hartmut says the diggers go down with gold and come back without it.
+  In the delve, the first gallery has singing, the cart line has the idol painted on every prop, and the final room names it:
+  "I AM A GOLDEN GOD!" Its shell and summon lines ("Behold me!", "Worship me!") are new too.
+- **A Troll Named Rod** replaces Old Bruin in Hagen's quest (`q_bear`, now "A Troll Named Rod"). The new enemy `rod_troll`
+  is a humanoid with green skin, a mossy beard and a pine-trunk club, at 1.3× size (a new `size` key in the look, read by
+  ArtFigure). It ate Old Bruin and took the den. It keeps the bear's stats and gains one telegraphed move, Pine-trunk Swing
+  (wind-up, may stun). A 30-run sim per spec at level 7 matches Old Bruin (all wins, 46–52% hp left either way).
+  Bear Totem is now Rod's Tooth.
+- German: new words Troll, Goldener Gott, Kiefernstammhieb and namens; Rod is a name. The voice pack was re-recorded.
+- Tests 292/0, smoke OK. Shots: tests/v51_shots.gd.
+
+  ![Rod in the den; the Golden God on its throne](devnotes/51_rod_god.jpg)

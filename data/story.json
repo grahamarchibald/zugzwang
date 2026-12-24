@@ -98,7 +98,7 @@
      "id": "abbey_shore",
      "name": "Saint Wendel's and Mühlbach",
      "levels": "1-3",
-     "description": "Saint Wendel's Abbey stands on the cliffs above Mühlbach, a harbour town of fishermen and traders. Behind it rise the copper hills, where the kobolds dig.",
+     "description": "Saint Wendel's Abbey stands on the cliffs above Mühlbach, a harbour town of fishermen and traders. Behind it rise the gold hills, where the kobolds dig.",
      "quests": [
       {
        "id": "q_cellar",
@@ -143,7 +143,7 @@
          "lines": [
           {
            "speaker": "benet",
-           "text": "A kobold? They live in the copper hills. They never come this far down."
+           "text": "A kobold? They live in the gold hills. They never come this far down."
           },
           {
            "speaker": "benet",
@@ -270,13 +270,13 @@
           },
           {
            "speaker": "anselm",
-           "text": "The diggers come and go by the Kupferberg track, off the road to Mühlbach. Bring the jugs back and I'll stop setting fire to my eyebrows trying to read by candle."
+           "text": "The diggers come and go by the Goldberg track, off the road to Mühlbach. Bring the jugs back and I'll stop setting fire to my eyebrows trying to read by candle."
           }
          ]
         },
         {
          "type": "goals",
-         "where": "burrowkin by Kupferberg",
+         "where": "burrowkin by Goldberg",
          "goals": [
           {
            "kind": "collect",
@@ -369,7 +369,7 @@
          "lines": [
           {
            "speaker": "wenna",
-           "text": "So that's who dug it. They're coming from the hills - from Kupferberg, I'd wager."
+           "text": "So that's who dug it. They're coming from the hills - from Goldberg, I'd wager."
           },
           {
            "speaker": "wenna",
@@ -471,13 +471,13 @@
           },
           {
            "speaker": "hale",
-           "text": "Four wolves and two of the cliff thugs. Wolves are up by the Kupferberg track; the thugs hang about Möwenspitz. Come back with proof."
+           "text": "Four wolves and two of the cliff thugs. Wolves are up by the Goldberg track; the thugs hang about Möwenspitz. Come back with proof."
           }
          ]
         },
         {
          "type": "goals",
-         "where": "Kupferberg track and Möwenspitz",
+         "where": "Goldberg track and Möwenspitz",
          "goals": [
           {
            "kind": "kill",
@@ -609,21 +609,25 @@
       },
       {
        "id": "sq_ore",
-       "name": "Copper for the Miners",
+       "name": "Gold for the Miners",
        "level": 3,
        "requires": [
         "q_letter"
        ],
        "giver": "gruff",
        "side": true,
-       "summary": "The burrowkin have been hoarding the miners' copper. Miner Gruff wants some of it back.",
+       "summary": "The burrowkin have been hoarding the miners' gold. Miner Gruff wants some of it back.",
        "steps": [
         {
          "type": "dialogue",
          "lines": [
           {
            "speaker": "gruff",
-           "text": "Those little devils dig our copper and hoard it in their pouches. Every one of them's carrying."
+           "text": "Those little devils dig our gold and hoard it in their pouches. Every one of them's carrying."
+          },
+          {
+           "speaker": "gruff",
+           "text": "Funny thing is, they never spend it. They carry it down. Deeper every week, like they're paying someone."
           },
           {
            "speaker": "gruff",
@@ -633,11 +637,11 @@
         },
         {
          "type": "goals",
-         "where": "Kupferberg mine",
+         "where": "Goldberg mine",
          "goals": [
           {
            "kind": "collect",
-           "name": "Copper nuggets",
+           "name": "Gold nuggets",
            "count": 5,
            "from": [
             "burrowkin_digger"
@@ -656,7 +660,11 @@
          "lines": [
           {
            "speaker": "gruff",
-           "text": "Five. Good copper, too. You've a miner's luck, Warden. Here: take your pick."
+           "text": "Five. Good gold, too. Look at this one: licked smooth. Who licks gold?"
+          },
+          {
+           "speaker": "gruff",
+           "text": "Never mind. You've a miner's luck, Warden. Here: take your pick."
           }
          ],
          "npc": "gruff"
@@ -674,20 +682,24 @@
       },
       {
        "id": "q_copper",
-       "name": "Kupferberg",
+       "name": "Goldberg",
        "level": 3,
        "requires": [
         "q_letter"
        ],
        "giver": "maren",
-       "summary": "The miners have fled Kupferberg. Find out why the kobolds are trading oil for red glass.",
+       "summary": "The miners have fled Goldberg. Find out why the kobolds are trading oil for red glass.",
        "steps": [
         {
          "type": "dialogue",
          "lines": [
           {
            "speaker": "maren",
-           "text": "The kobolds came out of Kupferberg mine a month ago and the miners ran. Now the tunnels belong to them."
+           "text": "The kobolds came out of Goldberg mine a month ago and the miners ran. Now the tunnels belong to them."
+          },
+          {
+           "speaker": "maren",
+           "text": "The last miner out swore he heard them singing down there. Hymns, he said. To something that shines."
           },
           {
            "speaker": "maren",
@@ -710,7 +722,7 @@
           680,
           700
          ],
-         "where": "in the Deep Vein of Kupferberg"
+         "where": "in the Deep Vein of Goldberg"
         },
         {
          "type": "dialogue",
@@ -722,6 +734,14 @@
           {
            "speaker": "narrator",
            "text": "Wrapped round the chest is a scrap of sailcloth, painted with a red lantern."
+          },
+          {
+           "speaker": "narrator",
+           "text": "Under the glass lies a little idol of hammered gold: a fat figure with its arms flung wide, rubbed bright by a hundred small hands."
+          },
+          {
+           "speaker": "narrator",
+           "text": "Scratched into its base, in the diggers' crabbed marks, are two words. You can't read them yet. Every pot in the hoard bears the same two words."
           },
           {
            "speaker": "narrator",
@@ -751,7 +771,7 @@
          "lines": [
           {
            "speaker": "benet",
-           "text": "Gerlinde's runner beat you up the hill. A kobold in my cellar, wolves in Walburga's beds, and now the Tunnel-boss of Kupferberg - with a club you found by my gate. You're no farmhand, {name}."
+           "text": "Gerlinde's runner beat you up the hill. A kobold in my cellar, wolves in Walburga's beds, and now the Tunnel-boss of Goldberg - with a club you found by my gate. You're no farmhand, {name}."
           },
           {
            "speaker": "benet",
@@ -2269,24 +2289,28 @@
       },
       {
        "id": "q_bear",
-       "name": "Old Bruin",
+       "name": "A Troll Named Rod",
        "level": 7,
        "requires": [
         "q_camp"
        ],
        "giver": "hale",
-       "summary": "A huge bear called Old Bruin has gone mad in Eichwald. Hagen wants it stopped.",
+       "summary": "Something has moved into Old Bruin's den in Eichwald and killed two foresters. Hagen wants it stopped.",
        "steps": [
         {
          "type": "dialogue",
          "lines": [
           {
            "speaker": "hale",
-           "text": "One more job before you go cave-diving. There's a bear in the east of the wood - Old Bruin, the foresters call it."
+           "text": "One more job before you go cave-diving. There's a troll in the east of the wood."
           },
           {
            "speaker": "hale",
-           "text": "It's been a grumpy old thing for twenty years, but it never killed anyone. Now it's killed two. Something has driven it mad."
+           "text": "A troll named Rod."
+          },
+          {
+           "speaker": "hale",
+           "text": "Don't look at me like that. It told the foresters its name before it ate their lunch. Then it ate Old Bruin. Now it's killed two of them. Something has driven it mad."
           },
           {
            "speaker": "hale",
@@ -2296,9 +2320,9 @@
         },
         {
          "type": "battle",
-         "enemy": "dire_bear",
+         "enemy": "rod_troll",
          "level": 7,
-         "intro": "Old Bruin rises on its hind legs. Its eyes are grey and empty, like the ash in the scarecrow.",
+         "intro": "A troll unfolds out of Old Bruin's den, twice your height, moss in its beard and a pine trunk for a club. \"Rod,\" it rumbles, tapping its chest. Its eyes are grey and empty, like the ash in the scarecrow.",
          "scene": "lw_den",
          "map": "lw_den",
          "at": [
@@ -2313,11 +2337,11 @@
          "lines": [
           {
            "speaker": "hale",
-           "text": "Old Bruin, down at last? Then the wood road is ours again, {name}."
+           "text": "Rod's down? Then the wood road is ours again, {name}."
           },
           {
            "speaker": "hale",
-           "text": "I've seen recruits run from that bear for ten years. You walked back. Take this - you've earned it."
+           "text": "A troll named Rod. I'll be telling that one at the Tatzelwurm for years. You walked back. Take this - you've earned it."
           }
          ]
         },

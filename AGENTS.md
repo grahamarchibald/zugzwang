@@ -195,6 +195,7 @@ new-rig spec and templates (`docs/art/CHARACTER_RIG.md`, `tools/make_rig_templat
   `BountyPanel` opens from NPCs with `"board": true`. `Delve` (tiers on `Game.dungeon["tier"]`, `room_foes`,
   `apply_foe`/`apply_player`, `reward_clear` from `Game._dungeon_progress`; `CharacterData.delve_best`). Tests in
   `tests/test_v49.gd`, shots `tests/v49_shots.gd`, tier sim `TIER=n tests/sim_dungeon.gd`.
+- **0.51 (done): gold mine and troll.** Kupferberg shows as Goldberg (ids unchanged); copper_king is "The Golden God", revealed through the quest texts; `rod_troll` replaces dire_bear in q_bear; ArtFigure reads appearance `size`.
 - **0.50 (done): smarter foes and boss sets.** Engine: `Fighter.immune_to`, `Fighter.guard` (`BattleEngine.guard_of`,
   `GUARD_CUT`), `Fighter.shell` (`raise_shell`, `_stagger`, `SHELL_STATUS` "iron_shell"; the countdown lives in
   `_end_turn`, the forced move is shown as an intent). Phases can carry `"shield"` and summons can carry `"guard"`;

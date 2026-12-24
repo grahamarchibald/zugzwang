@@ -108,6 +108,9 @@ Glas
 Gletscherdorn
 Glutschlag
 Glückswoche
+Gold
+Goldener Gott
+Goldhügel
 Grabhieb
 Grauer Wolf
 Groll
@@ -155,6 +158,7 @@ Keller
 Kerl
 Ketten
 Keule
+Kiefernstammhieb
 Kinder
 Kiste
 Kisten
@@ -179,8 +183,6 @@ Kriegerin
 Krug
 Krüge
 Kuchen
-Kupfer
-Kupferhügel
 Küche
 Küchen
 Kürbisfeld
@@ -273,7 +275,6 @@ Schlag
 Schlamm
 Schläge
 Schläger der Roten Laterne
-Schreckensbär
 Schuld
 Schuss
 Schwert
@@ -311,6 +312,7 @@ Tasse
 Tee
 Teufel
 Tisch
+Troll
 Tunnelboss
 Turm
 Tür
@@ -443,6 +445,7 @@ das Fenster
 das Feuer
 das Gift
 das Glas
+das Gold
 das Handauflegen
 das Haus
 das Heulen
@@ -451,7 +454,6 @@ das Jahr
 das Kapitel
 das Kloster
 das Korn
-das Kupfer
 das Kürbisfeld
 das Lager
 das Lampenöl
@@ -552,6 +554,7 @@ der Kampf
 der Karren
 der Keller
 der Kerl
+der Kiefernstammhieb
 der Klatsch
 der Klingensturm
 der Klostergarten
@@ -603,7 +606,6 @@ der Schlachtruf
 der Schlag
 der Schlamm
 der Schläger der Roten Laterne
-der Schreckensbär
 der Schuss
 der Seelenraub
 der Sensenschwung
@@ -622,6 +624,7 @@ der Sturmschlag
 der Tag
 der Tee
 der Tisch
+der Troll
 der Tunnelboss
 der Turm
 der Vater
@@ -683,6 +686,7 @@ die Geduld
 die Geschichte
 die Gezeiten
 die Glückswoche
+die Goldhügel
 die Hafengebühren
 die Hafenkapelle
 die Hand
@@ -710,7 +714,6 @@ die Klippen
 die Kobolde
 die Kriegerin
 die Krüge
-die Kupferhügel
 die Küche
 die Küchen
 die Küste
@@ -866,6 +869,7 @@ gewinnst
 gezeiten
 gibt
 glückswoche
+goldhügeln
 grau
 graue
 grauen
@@ -975,7 +979,6 @@ korns
 kosten
 kostet
 kritisch
-kupferhügeln
 kälter
 kämpfe
 kämpfen
@@ -1028,6 +1031,7 @@ na
 na gut
 nach
 name
+namens
 nehmen
 nein
 nennen

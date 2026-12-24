@@ -13,7 +13,7 @@
  "areas": {
   "Saint Wendel's Abbey": "#c9a24f",
   "M\u00fchlbach": "#5a8aa8",
-  "Kupferberg": "#b0703a",
+  "Goldberg": "#b0703a",
   "Dornfeld": "#8aa04a",
   "Eichwald": "#4a7a4a",
   "M\u00f6wenspitz": "#7a8ab8",
@@ -263,7 +263,7 @@
       120,
       124
      ],
-     "label": "Kupferberg track",
+     "label": "Goldberg track",
      "arrive": [
       110,
       715
@@ -302,7 +302,7 @@
      },
      "chatter": [
       "Keep your blade clean and your boots cleaner, recruit.",
-      "The track up to Kupferberg leaves the road just here."
+      "The track up to Goldberg leaves the road just here."
      ]
     },
     {
@@ -831,7 +831,7 @@
       "maps": [
        "mine_mouth"
       ],
-      "line": "Miners used to play cards here. Then the little diggers came up out of Kupferberg. Now nobody plays."
+      "line": "Miners used to play cards here. Then the little diggers came up out of Goldberg. Now nobody plays."
      }
     }
    ],
@@ -839,8 +839,8 @@
    "dark": false
   },
   "mine_mouth": {
-   "name": "Kupferberg",
-   "area": "Kupferberg",
+   "name": "Goldberg",
+   "area": "Goldberg",
    "zone": "abbey_shore",
    "grid": [
     2,
@@ -955,8 +955,8 @@
    "dark": false
   },
   "mine_gallery": {
-   "name": "Kupferberg Gallery",
-   "area": "Kupferberg",
+   "name": "Goldberg Gallery",
+   "area": "Goldberg",
    "zone": "abbey_shore",
    "grid": [
     2,
@@ -1032,7 +1032,7 @@
   },
   "mine_vein": {
    "name": "The Deep Vein",
-   "area": "Kupferberg",
+   "area": "Goldberg",
    "zone": "abbey_shore",
    "grid": [
     3,
@@ -1074,7 +1074,8 @@
       "beard": "stubble"
      },
      "chatter": [
-      "Down there's the deep Kupferberg. Nobody's been to the bottom since the Copper King moved in.",
+      "Down there's the deep Goldberg. Nobody's been to the bottom since the singing started.",
+      "The diggers go down with gold and come back up without it. Whatever's at the bottom, it isn't spending it.",
       "Four galleries, and you won't rest between them. Take potions. Take a sling."
      ],
      "dungeon": "kupferberg"

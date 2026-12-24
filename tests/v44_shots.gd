@@ -87,7 +87,7 @@ func _shot_stunned_foe() -> void:
 func _shot_frozen_foe() -> void:
 	var c := Playtest.build("mage", 7, "frost", "story", "auto", "normal")
 	c.char_name = "Sibylle"
-	var battle := await _open_battle(c, "dire_bear", 7, "lw_den")
+	var battle := await _open_battle(c, "rod_troll", 7, "lw_den")
 	battle.engine.add_status(battle.enemy, "frozen", 1, 0.0, battle.player)
 	battle.engine._flush()
 	battle._update_all()
@@ -96,7 +96,7 @@ func _shot_frozen_foe() -> void:
 		{"color": "#7fd8ff", "core": "#ebfbff", "big": true}, absf(tsp.scale.y), 1.0)
 	burst.advance(0.10)
 	battle._log_line("Sibylle uses Frost Nova.", battle.LOG_COLORS["skill"], true)
-	battle._log_line("Old Bruin is now Frozen.", battle.LOG_COLORS["debuff"], true)
+	battle._log_line("A Troll Named Rod is now Frozen.", battle.LOG_COLORS["debuff"], true)
 	battle._float_text(battle.enemy.id, "FROZEN!", Color("#9fe8ff"), 34)
 	await _shot("44_frozen_foe")
 

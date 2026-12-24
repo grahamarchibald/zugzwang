@@ -63,7 +63,7 @@ func _run() -> void:
 	menu.call("toggle_playtest")
 	await _frames(4)
 	var panel: PlaytestPanel = menu.get("_playtest")
-	for id in ["grey_wolf", "two_knife_jory", "dire_bear"]:
+	for id in ["grey_wolf", "two_knife_jory", "rod_troll"]:
 		if panel._sim_labels.has(id):
 			panel._sim(id, int(GameDB.get_db().enemies[id].get("level", 1)))
 	await _shot("28_playtest")

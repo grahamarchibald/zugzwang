@@ -98,7 +98,7 @@ COMBAT_NAMES = [
     ("Dust Jackal", "Staubschakal", "m", "B1", 7, "dust jackal"), ("Blighted Hollowman", "Fauler Hohlmann", "m", "B1", 8, "blighted hollow man"),
     ("Dustreach Raider", "Staubreich-Räuber", "m", "B1", 8, "Dustreach raider"), ("Choir Initiate", "Chornovize", "m", "B1", 10, "choir novice"),
     ("Stone Golem", "Steingolem", "m", "A2", 10, "stone golem"), ("Cinder Magus", "Aschenmagier", "m", "B1", 10, "cinder mage"),
-    ("Dire Bear", "Schreckensbär", "m", "B1", 11, "dire bear"),
+    ("Troll", "Troll", "m", "A2", 11, "troll"), ("Golden God", "Goldener Gott", "m", "B1", 6, "golden god"),
     ("Rock Toss", "Steinwurf", "m", "A2", 1, "rock throw"), ("Pick Slam", "Hackenschlag", "m", "B1", 3, "pick slam"),
     ("Rouse the Warren", "Weckruf im Bau", "m", "B1", 3, "rousing the warren"), ("Cave-In", "Einsturz", "m", "B1", 3, "cave-in"),
     ("Savage Bite", "Wilder Biss", "m", "A2", 2, "savage bite"), ("Howl", "Heulen", "n", "A2", 2, "howl"),
@@ -109,7 +109,7 @@ COMBAT_NAMES = [
     ("Shadow Bolt", "Schattenblitz", "m", "A2", 10, "shadow bolt"), ("Dark Mend", "Dunkle Heilung", "f", "B1", 10, "dark mending"),
     ("Stone Slam", "Steinschlag", "m", "A2", 10, "stone slam"), ("Harden", "Verhärten", "n", "B1", 10, "hardening"),
     ("Flame Lash", "Flammenpeitsche", "f", "B1", 10, "lash of flame"), ("Pyre", "Scheiterhaufen", "m", "B1", 10, "pyre"),
-    ("Maul", "Zerfleischen", "n", "B1", 11, "mauling"), ("Grave Cleave", "Grabhieb", "m", "B1", 14, "grave cleave"),
+    ("Maul", "Zerfleischen", "n", "B1", 11, "mauling"), ("Pine-trunk Swing", "Kiefernstammhieb", "m", "B1", 11, "pine-trunk blow"), ("Grave Cleave", "Grabhieb", "m", "B1", 14, "grave cleave"),
     ("Soul Drain", "Seelenraub", "m", "B1", 14, "soul drain"),
     # Conditions
     ("Bleeding", "Blutung", "f", "A2", 5, "bleeding"), ("Burning", "brennend", "", "A2", 5, "burning"),
@@ -172,7 +172,7 @@ WORDS = [
     w("bees", "Bienen", "pl", cefr="A2", at=1, sg="die Biene"),
     w("head", "Kopf", "m", at=1),
     *wp("kobold", "Kobold", "m", "kobolds", "Kobolde", cefr="A2"),
-    w("copper", "Kupfer", "n", cefr="B1"), *wp("hill", "Hügel", "m", "hills", "Hügel", cefr="A2"),
+    w("gold", "Gold", "n", cefr="A2"), *wp("hill", "Hügel", "m", "hills", "Hügel", cefr="A2"),
     # Mühlbach
     w("letter", "Brief", "m", at=2), w("market square", "Marktplatz", "m", at=2), w("market", "Markt", "m", at=2),
     w("town gate", "Stadttor", "n", cefr="A2", at=2), w("town", "Stadt", "f", at=2),
@@ -186,7 +186,7 @@ WORDS = [
     w("herring", "Hering", "m", cefr="B1", at=2), w("gulls", "Möwen", "pl", cefr="A2", at=2, sg="die Möwe"),
     w("salt", "Salz", "n", cs=True, at=2),
     w("window", "Fenster", "n", at=3), w("fire", "Feuer", "n", at=3), w("coast road", "Küstenstraße", "f", cefr="A2", at=3),
-    w(r"(?<=the )mine|(?<=Kupferberg )mine", "Bergwerk", "n", cefr="B1", at=3, gloss="mine"),
+    w(r"(?<=the )mine|(?<=Goldberg )mine", "Bergwerk", "n", cefr="B1", at=3, gloss="mine"),
     # The armoury
     w("sword", "Schwert", "n", at=4), w("shield", "Schild", "m", cefr="A2", at=4), w("staff", "Stab", "m", cefr="A2", at=4),
     w("cloak", "Mantel", "m", at=4), w("table", "Tisch", "m", at=4), w("path", "Weg", "m", at=4),
@@ -264,8 +264,8 @@ LINES = [
      "Das Kloster steht seit vierhundert Jahren auf dieser Klippe, {name}. Es wird noch eine Weile stehen.", "B1", 4),
     ("I'm not going back in there. Not for double pay.", "Da gehe ich nicht mehr rein. Nicht für doppelten Lohn.", "B1", 4),
     ("The tide turns at noon. It always does.", "Mittags kommt die Flut. Wie immer.", "A2", 5),
-    ("The track up to Kupferberg leaves the road just here.",
-     "Der Weg nach Kupferberg geht genau hier von der Straße ab.", "B1", 5),
+    ("The track up to Goldberg leaves the road just here.",
+     "Der Weg nach Goldberg geht genau hier von der Straße ab.", "B1", 5),
     ("The little devils took my lunch. Every day. For a month.",
      "Die kleinen Teufel haben mein Mittagessen geklaut. Jeden Tag. Einen Monat lang.", "B1", 5),
     ("Bees don't sting if you don't panic. Mostly.",
@@ -296,8 +296,8 @@ LINES = [
     ("She's burning bright, Warden. Bright as a new penny.", "Sie brennt hell. Hell wie ein neuer Pfennig.", "A2", 14),
     ("Every night I light her, I think of you.", "Jede Nacht, wenn ich sie anzünde, denke ich an dich.", "B1", 14),
     # The story
-    ("A kobold? They live in the copper hills. They never come this far down.",
-     "Ein Kobold? Die leben in den Kupferhügeln. So weit herunter kommen sie nie.", "A2", 0),
+    ("A kobold? They live in the gold hills. They never come this far down.",
+     "Ein Kobold? Die leben in den Goldhügeln. So weit herunter kommen sie nie.", "A2", 0),
     ("You're the one who cleared the cellar? Then come and look at my wall.",
      "Hast du den Keller freigemacht? Dann komm und sieh dir meine Mauer an.", "A2", 1),
     ("There's one in the beds right now. Please don't trample the sage.",
@@ -311,8 +311,8 @@ LINES = [
      "Ein Brief von Benedikt? Er schreibt nur, wenn etwas nicht stimmt.", "A2", 2),
     ("...Red glass. Wonderful. Do you know what red glass is good for, {name}? Lanterns. Red lanterns.",
      "...Rotes Glas. Wunderbar. Weißt du, wofür rotes Glas gut ist, {name}? Für Laternen. Rote Laternen.", "A2", 2),
-    ("The kobolds came out of Kupferberg mine a month ago and the miners ran. Now the tunnels belong to them.",
-     "Vor einem Monat kamen die Kobolde aus dem Bergwerk von Kupferberg, und die Bergleute sind weggelaufen. "
+    ("The kobolds came out of Goldberg mine a month ago and the miners ran. Now the tunnels belong to them.",
+     "Vor einem Monat kamen die Kobolde aus dem Bergwerk von Goldberg, und die Bergleute sind weggelaufen. "
      "Jetzt gehören die Stollen ihnen.", "B1", 3),
     ("Their leader is a big brute they call the Tunnel-boss. If anyone knows where that glass came from, it does.",
      "Ihr Anführer ist ein großer Rohling, den sie den Tunnelboss nennen. Wenn jemand weiß, woher das Glas kommt, "
@@ -379,13 +379,9 @@ LINES = [
      "Zerschlag es. Und bring mir alles, worauf Venns Name steht.", "B1", 11),
     ("The Choir? I don't know any choir. But I know where that cave is. Take the chart to Ubbo.",
      "Der Chor? Ich kenne keinen Chor. Aber ich weiß, wo diese Höhle ist. Bring die Karte zu Ubbo.", "A2", 11),
-    ("One more job before you go cave-diving. There's a bear in the east of the wood - Old Bruin, the foresters call it.",
-     "Noch eine Aufgabe, bevor du in Höhlen tauchst. Im Osten des Waldes lebt ein Bär - die Förster nennen ihn "
-     "den alten Bruin.", "B1", 12),
-    ("It's been a grumpy old thing for twenty years, but it never killed anyone. Now it's killed two. "
-     "Something has driven it mad.",
-     "Zwanzig Jahre lang war er ein grummeliger alter Kerl, aber er hat nie jemanden getötet. Jetzt hat er zwei "
-     "getötet. Etwas hat ihn verrückt gemacht.", "B1", 12),
+    ("One more job before you go cave-diving. There's a troll in the east of the wood.",
+     "Noch eine Aufgabe, bevor du in Höhlen tauchst. Im Osten des Waldes lebt ein Troll.", "B1", 12),
+    ("A troll named Rod.", "Ein Troll namens Rod.", "A2", 12),
     ("Its den is past the Red Lantern camp. Be careful, {name}. I mean it.",
      "Seine Höhle liegt hinter dem Lager der Roten Laternen. Sei vorsichtig, {name}. Ich meine es ernst.", "A2", 12),
     ("So that's the Hold. Under the Point the whole time, right under Knut's feet.",
@@ -693,7 +689,8 @@ Klatsch ; gossip ; B1 ; m ; klatsch
 Klinge ; blade ; B1 ; f ; klinge
 Kloster ; abbey ; A2 ; n ; kloster
 Korn ; grain ; A2 ; n ; korns
-Kupferhügel ; copper hills ; B1 ; pl ; kupferhügeln
+Goldhügel ; gold hills ; B1 ; pl ; goldhügeln
+namens ; named, called ; B1 ;  ; namens
 Küste ; coast ; A2 ; f ; küste
 Laternenscheiben ; lantern panes ; B1 ; pl ; laternenscheiben
 Lohn ; pay ; B1 ; m ; lohn
@@ -772,8 +769,8 @@ zuerst ; first ; A2 ; ; zuerst
 """
 
 # People and places in the German lines: left in plain ink, never coloured.
-NAMES = set("anselm benedikt bruin dornfeld eschbachs hedwig jörg knut knuts kupferberg liesl möwenspitz mühlbach "
-            "ranna ruprecht ubbo venn venns walburga".split())
+NAMES = set("anselm benedikt bruin dornfeld eschbachs hedwig jörg knut knuts goldberg liesl möwenspitz mühlbach "
+            "ranna rod ruprecht ubbo venn venns walburga".split())
 
 
 def build_lexicon():

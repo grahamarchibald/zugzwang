@@ -1,15 +1,15 @@
 {
   "kupferberg": {
-    "name": "The Deep Kupferberg",
+    "name": "The Deep Goldberg",
     "level": 6,
     "min_level": 5,
     "map": "mine_vein",
     "scene": "mine_vein",
-    "intro": "Below the Deep Vein the old miners' ladder goes down into the dark. Four galleries lie between you and the Copper King's throne. Health and mana carry from fight to fight; you may climb out after any of them, but the delve then starts again.",
+    "intro": "Below the Deep Vein the old miners' ladder goes down into the dark. Four galleries lie between you and whatever the diggers have been carrying their gold to. Health and mana carry from fight to fight; you may climb out after any of them, but the delve then starts again.",
     "rooms": [
       {
         "name": "The Flooded Drift",
-        "text": "Two diggers splash out of the black water, picks raised.",
+        "text": "Two diggers splash out of the black water, picks raised. Somewhere below, many small voices are singing.",
         "enemies": [
           [
             "burrowkin_digger",
@@ -23,7 +23,7 @@
       },
       {
         "name": "The Bat Roost",
-        "text": "The roof is alive. Bats drop on you in a copper-dusted cloud. They fly: shots and spells hit them in full.",
+        "text": "The roof is alive. Bats drop on you in a gold-dusted cloud. They fly: shots and spells hit them in full.",
         "enemies": [
           [
             "pit_bat",
@@ -41,7 +41,7 @@
       },
       {
         "name": "The Ore-cart Line",
-        "text": "A stone golem hauls the carts, and a digger rides on top, throwing rocks.",
+        "text": "A stone golem hauls the carts, and a digger rides on top, throwing rocks. Every cart is heaped with gold, and every prop is painted with the same fat little figure, arms flung wide.",
         "enemies": [
           [
             "stone_golem",
@@ -54,8 +54,8 @@
         ]
       },
       {
-        "name": "The Copper Throne",
-        "text": "The Copper King rises from a throne of ore-carts, a bodyguard at his side. Do not let the fight drag on.",
+        "name": "The Golden Throne",
+        "text": "On a throne of ore-carts piled with every nugget ever stolen from the miners sits a kobold gilded from snout to tail, a bodyguard at its side. It spreads its arms exactly like the idol, and the two words on every pot finally make sense: \"I AM A GOLDEN GOD!\" Do not let the fight drag on.",
         "enemies": [
           [
             "copper_king",

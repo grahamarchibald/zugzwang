@@ -500,7 +500,7 @@
     }
   },
   "bear_totem": {
-    "name": "Bear Totem",
+    "name": "Rod's Tooth",
     "slot": "trinket",
     "type": "trinket",
     "rarity": "rare",
@@ -510,7 +510,8 @@
       "iron": 3,
       "salt": 3,
       "max_hp": 25
-    }
+    },
+    "desc": "A troll's molar on a leather thong. Rod had a few spare."
   },
   "burrow_lantern": {
     "name": "Tunnel-boss's Lantern",
@@ -953,7 +954,7 @@
     "shop": "smith"
   },
   "kupfer_sling": {
-    "name": "Copper-weighted Sling",
+    "name": "Gold-weighted Sling",
     "slot": "ranged",
     "type": "sling",
     "rarity": "rare",
@@ -1073,7 +1074,7 @@
     "skill": "sumpflicht"
   },
   "kupfer_spaulders": {
-    "name": "Copper-riveted Spaulders",
+    "name": "Gilt-riveted Spaulders",
     "slot": "shoulder",
     "type": "plate",
     "rarity": "rare",
@@ -1088,7 +1089,7 @@
       "max_hp": 15
     },
     "color": "#b0703a",
-    "desc": "Hammered from the Copper King's own ore, rivets green with age. The first real armour on your shoulders."
+    "desc": "Hammered from the Golden God's own hoard, the gilt worn through to iron at the edges. The first real armour on your shoulders."
   },
   "bearfur_mantle": {
     "name": "Bearfur Mantle",
@@ -1104,7 +1105,7 @@
       "salt": 2
     },
     "color": "#5a4030",
-    "desc": "The dire bear's hide over both shoulders, claws still on. Warm, heavy, and nobody argues with you."
+    "desc": "Old Bruin's hide, which Rod had been using as a blanket. Claws still on. Warm, heavy, and nobody argues with you."
   },
   "ember_mantle": {
     "name": "Ember-stitched Mantle",
@@ -1473,14 +1474,14 @@
     "stats": {
       "iron": 1
     },
-    "name": "Copper-stud Jerkin",
+    "name": "Gilt-stud Jerkin",
     "slot": "chest",
     "type": "leather",
     "level": 3,
     "armor": 18,
     "ward": 8,
     "color": "#8a5a3a",
-    "desc": "Leather riveted with Kupferberg copper. Gruff swears it stopped a pick."
+    "desc": "Leather riveted with Goldberg gold. Gruff swears it stopped a pick."
   },
   "greyjaw_pelt": {
     "rarity": "rare",
@@ -1496,7 +1497,7 @@
     "armor": 8,
     "ward": 6,
     "color": "#8a8478",
-    "desc": "The hide of the old wolf of Kupferberg, scarred grey from a hundred fights."
+    "desc": "The hide of the old wolf of Goldberg, scarred grey from a hundred fights."
   },
   "kupferknopf_cap": {
     "rarity": "rare",
@@ -1506,14 +1507,14 @@
       "flame": 1,
       "tide": 1
     },
-    "name": "Kupferknopf's Cap",
+    "name": "Goldknopf's Cap",
     "slot": "head",
     "type": "hat",
     "level": 6,
     "armor": 6,
     "ward": 6,
     "color": "#b07040",
-    "desc": "A burrowkin foreman's copper-studded leather cap. It still fits a human, just."
+    "desc": "A burrowkin foreman's gold-studded leather cap. It still fits a human, just."
   },
   "dornfell_fang": {
     "rarity": "rare",
@@ -1558,8 +1559,8 @@
       "warrior"
     ],
     "set": "erzwacht",
-    "color": "#b87333",
-    "desc": "Beaten from the Copper King's own seam. It rings when struck.",
+    "color": "#c9a23a",
+    "desc": "Beaten from the Golden God's own seam. It rings when struck.",
     "armor": 16,
     "stats": {
       "iron": 3,
@@ -1577,8 +1578,8 @@
       "warrior"
     ],
     "set": "erzwacht",
-    "color": "#b87333",
-    "desc": "Two copper plates riveted over old leather, green at the edges.",
+    "color": "#c9a23a",
+    "desc": "Two gilt plates riveted over old leather, worn dull at the edges.",
     "armor": 12,
     "stats": {
       "iron": 3,
@@ -1595,7 +1596,7 @@
       "warrior"
     ],
     "set": "erzwacht",
-    "color": "#b87333",
+    "color": "#c9a23a",
     "desc": "Heavy enough to sink a boat. The mine-guards wore it in the deep galleries.",
     "armor": 34,
     "stats": {
@@ -1615,7 +1616,7 @@
     ],
     "set": "erzwacht",
     "color": "#6b3f22",
-    "desc": "Slag-dust grey, lined with copper thread.",
+    "desc": "Slag-dust grey, lined with gold thread.",
     "armor": 12,
     "ward": 6,
     "stats": {

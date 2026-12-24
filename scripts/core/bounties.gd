@@ -6,7 +6,7 @@ extends RefCounted
 ##   rare  – the same for one rare, which then always shows,
 ##   elite – a named, much tougher foe appears on one screen until you beat it,
 ##   rule  – win N fights against level 7+ foes under a rule (no potion / barely hurt / in four rounds),
-##   delve – clear the Deep Kupferberg at a tier.
+##   delve – clear the Deep Goldberg at a tier.
 ## Take a contract at the board, do it anywhere, and come back to either board to be paid (coins, Marken, renown).
 ## Contracts you haven't taken are replaced after `refresh_minutes` of play. State lives in CharacterData.bounty:
 ## {"posted": [ids], "posted_at": play seconds, "taken": {id: progress}, "recent": [ids], "claimed": n}.

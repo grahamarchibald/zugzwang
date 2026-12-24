@@ -351,17 +351,17 @@ func test_quest_foe_function_kill_collect_map_rare_finished_and_inactive() -> vo
 	check(not c.is_quest_foe("bandit_thug", "gp_cliffs"), "kill goal does not mark bandit_thug on wrong map")
 	check(not c.is_quest_foe("dust_jackal", "tf_lane"), "kill goal does not mark unrelated foe on same map")
 
-	# 3. Active collect goal (sq_ore step 1: 5 Copper nuggets from burrowkin_digger on mine maps) + rare base_enemy.
+	# 3. Active collect goal (sq_ore step 1: 5 Gold nuggets from burrowkin_digger on mine maps) + rare base_enemy.
 	c.quest_steps["sq_ore"] = 1
 	c.quests_taken["sq_ore"] = true
 	c.quest_progress["sq_ore"] = {"counts": [2], "found": []}
 	check(c.is_quest_foe("burrowkin_digger", "mine_mouth"), "active collect goal marks burrowkin_digger")
-	check_eq(c.quest_foe_goals("burrowkin_digger", "mine_mouth"), ["Copper nuggets 2/5"], "returns goal and count text")
+	check_eq(c.quest_foe_goals("burrowkin_digger", "mine_mouth"), ["Gold nuggets 2/5"], "returns goal and count text")
 	check(not c.is_quest_foe("burrowkin_digger", "abbey_yard"), "collect goal rejects wrong map")
 	check(not c.is_quest_foe("burrowkin_digger", ""), "collect goal with map list rejects empty map")
 	# Rare foe kupferknopf has base_enemy = burrowkin_digger.
 	check(c.is_quest_foe("kupferknopf", "mine_vein"), "rare foe kupferknopf counts via base_enemy")
-	check_eq(c.quest_foe_goals("kupferknopf", "mine_vein"), ["Copper nuggets 2/5"], "rare foe shows same goal and count")
+	check_eq(c.quest_foe_goals("kupferknopf", "mine_vein"), ["Gold nuggets 2/5"], "rare foe shows same goal and count")
 
 	# 4. Finished goal / finished quest clears immediately.
 	var rng := RandomNumberGenerator.new()

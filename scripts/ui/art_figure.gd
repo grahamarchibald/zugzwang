@@ -18,7 +18,7 @@ extends Node2D
 ##   armor (plate|leather|cloth|homespun|cloak), body, trim,
 ##   helm (helm|crown_helm|hood|hat|straw|scarf|bald|none), main (sword|training_sword|mace|club|dagger|scythe|staff|wand|branch|none),
 ##   main_color, main_rarity, off (shield|tome|dagger|none), off_color, tier / main_tier / off_tier (0 plain, 1 trimmed,
-##   2 ornate; see gear_tier()), painted (a painted set from assets/art/painted/: image parts cut by
+##   2 ornate; see gear_tier()), size (scales the whole figure; 1.0 default), painted (a painted set from assets/art/painted/: image parts cut by
 ##   tools/cut_parts.py replace the drawn ones joint by joint, and the set says where its joints hang).
 
 const DATA_PATH := "res://assets/art/figures.json"
@@ -277,7 +277,8 @@ func _build() -> void:
 	var offsets: Dictionary = profile.get("offsets", {})
 	var scales: Dictionary = profile.get("scale", {})
 	var warps: Dictionary = profile.get("warp", {})
-	_base_scale = UNIT * float(info["scale"]) * (BOSS_SCALE if is_boss else 1.0) * build_h
+	# "size" in the look scales a figure as a whole (a troll stands half again as tall as a man).
+	_base_scale = UNIT * float(info["scale"]) * (BOSS_SCALE if is_boss else 1.0) * build_h * float(appearance.get("size", 1.0))
 	_rig = Node2D.new()
 	_rig.scale = Vector2(_base_scale, _base_scale)
 	add_child(_rig)

@@ -925,14 +925,14 @@
    "ipa": "ˈkoːbɔldə"
   },
   {
-   "en": "copper",
-   "de": "Kupfer",
+   "en": "gold",
+   "de": "Gold",
    "g": "n",
-   "cefr": "B1",
+   "cefr": "A2",
    "at": 0,
-   "gloss": "copper",
-   "freq": 14850,
-   "ipa": "ˈkʊpfɐ"
+   "gloss": "gold",
+   "freq": 1245,
+   "ipa": "ˈɡɔlt"
   },
   {
    "en": "hill(?!['’])",
@@ -1203,7 +1203,7 @@
    "ipa": "ˈkʏstənˌʃtʁaːsə"
   },
   {
-   "en": "(?<=the )mine|(?<=Kupferberg )mine",
+   "en": "(?<=the )mine|(?<=Goldberg )mine",
    "de": "Bergwerk",
    "g": "n",
    "cefr": "B1",
@@ -2974,15 +2974,26 @@
    "ipa": "ˈaʃənˌmaːɡi̯ɐ"
   },
   {
-   "en": "Dire Bear",
-   "de": "Schreckensbär",
+   "en": "Troll",
+   "de": "Troll",
+   "g": "m",
+   "cefr": "A2",
+   "at": 11,
+   "gloss": "troll",
+   "cs": true,
+   "freq": 14521,
+   "ipa": "ˈtʁɔl"
+  },
+  {
+   "en": "Golden God",
+   "de": "Goldener Gott",
    "g": "m",
    "cefr": "B1",
-   "at": 11,
-   "gloss": "dire bear",
+   "at": 6,
+   "gloss": "golden god",
    "cs": true,
-   "freq": 0,
-   "ipa": "ˈʃʁɛkənsˌbɛːʁ"
+   "freq": 19543,
+   "ipa": "ˈɡɔldənɐ ˈɡɔt"
   },
   {
    "en": "Rock Toss",
@@ -3214,6 +3225,17 @@
    "cs": true,
    "freq": 27250,
    "ipa": "tsɛʁˈflaɪʃən"
+  },
+  {
+   "en": "Pine-trunk Swing",
+   "de": "Kiefernstammhieb",
+   "g": "m",
+   "cefr": "B1",
+   "at": 11,
+   "gloss": "pine-trunk blow",
+   "cs": true,
+   "freq": 0,
+   "ipa": "ˈkiːfɛʁnsˌtamhiːp"
   },
   {
    "en": "Grave Cleave",
@@ -6481,15 +6503,26 @@
    "ipa": "ˈkloːstɐ"
   },
   {
-   "de": "Kupferhügel",
-   "gloss": "copper hills",
+   "de": "Goldhügel",
+   "gloss": "gold hills",
    "cefr": "B1",
    "g": "pl",
    "forms": [
-    "kupferhügeln"
+    "goldhügeln"
    ],
    "freq": 0,
-   "ipa": "ˈkʊpfɐˌhyːɡəl"
+   "ipa": "ˈɡɔlthyːɡəl"
+  },
+  {
+   "de": "namens",
+   "gloss": "named, called",
+   "cefr": "B1",
+   "g": "",
+   "forms": [
+    "namens"
+   ],
+   "freq": 1269,
+   "ipa": "ˈnaməns"
   },
   {
    "de": "Küste",
@@ -7284,15 +7317,16 @@
   "bruin",
   "dornfeld",
   "eschbachs",
+  "goldberg",
   "hedwig",
   "jörg",
   "knut",
   "knuts",
-  "kupferberg",
   "liesl",
   "möwenspitz",
   "mühlbach",
   "ranna",
+  "rod",
   "ruprecht",
   "ubbo",
   "venn",
@@ -7380,8 +7414,8 @@
    "at": 5
   },
   {
-   "en": "The track up to Kupferberg leaves the road just here.",
-   "de": "Der Weg nach Kupferberg geht genau hier von der Straße ab.",
+   "en": "The track up to Goldberg leaves the road just here.",
+   "de": "Der Weg nach Goldberg geht genau hier von der Straße ab.",
    "cefr": "B1",
    "at": 5
   },
@@ -7500,8 +7534,8 @@
    "at": 14
   },
   {
-   "en": "A kobold? They live in the copper hills. They never come this far down.",
-   "de": "Ein Kobold? Die leben in den Kupferhügeln. So weit herunter kommen sie nie.",
+   "en": "A kobold? They live in the gold hills. They never come this far down.",
+   "de": "Ein Kobold? Die leben in den Goldhügeln. So weit herunter kommen sie nie.",
    "cefr": "A2",
    "at": 0
   },
@@ -7542,8 +7576,8 @@
    "at": 2
   },
   {
-   "en": "The kobolds came out of Kupferberg mine a month ago and the miners ran. Now the tunnels belong to them.",
-   "de": "Vor einem Monat kamen die Kobolde aus dem Bergwerk von Kupferberg, und die Bergleute sind weggelaufen. Jetzt gehören die Stollen ihnen.",
+   "en": "The kobolds came out of Goldberg mine a month ago and the miners ran. Now the tunnels belong to them.",
+   "de": "Vor einem Monat kamen die Kobolde aus dem Bergwerk von Goldberg, und die Bergleute sind weggelaufen. Jetzt gehören die Stollen ihnen.",
    "cefr": "B1",
    "at": 3
   },
@@ -7704,15 +7738,15 @@
    "at": 11
   },
   {
-   "en": "One more job before you go cave-diving. There's a bear in the east of the wood - Old Bruin, the foresters call it.",
-   "de": "Noch eine Aufgabe, bevor du in Höhlen tauchst. Im Osten des Waldes lebt ein Bär - die Förster nennen ihn den alten Bruin.",
+   "en": "One more job before you go cave-diving. There's a troll in the east of the wood.",
+   "de": "Noch eine Aufgabe, bevor du in Höhlen tauchst. Im Osten des Waldes lebt ein Troll.",
    "cefr": "B1",
    "at": 12
   },
   {
-   "en": "It's been a grumpy old thing for twenty years, but it never killed anyone. Now it's killed two. Something has driven it mad.",
-   "de": "Zwanzig Jahre lang war er ein grummeliger alter Kerl, aber er hat nie jemanden getötet. Jetzt hat er zwei getötet. Etwas hat ihn verrückt gemacht.",
-   "cefr": "B1",
+   "en": "A troll named Rod.",
+   "de": "Ein Troll namens Rod.",
+   "cefr": "A2",
    "at": 12
   },
   {

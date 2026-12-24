@@ -1906,7 +1906,7 @@
   },
   "mother_lode": {
     "name": "Mother Lode",
-    "desc": "Its shell held: it brings the whole copper seam down on you.",
+    "desc": "Its shell held: it brings the whole gold seam down on you.",
     "target": "enemy",
     "tags": [
       "attack"
@@ -1975,6 +1975,32 @@
         "base": 5,
         "stat": "flame",
         "scale": 0.25
+      }
+    ]
+  },
+  "pine_trunk": {
+    "name": "Pine-trunk Swing",
+    "desc": "Rod hefts the whole pine trunk over his head... it comes down next turn and may stun you.",
+    "target": "enemy",
+    "tags": [
+      "attack"
+    ],
+    "cost": {},
+    "cooldown": 4,
+    "wind_up": true,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "physical",
+        "weapon": 2.4,
+        "stat": "iron",
+        "scale": 1.1
+      },
+      {
+        "type": "apply_status",
+        "status": "stun",
+        "chance": 0.35,
+        "duration": 1
       }
     ]
   }
