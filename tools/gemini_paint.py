@@ -267,6 +267,7 @@ def log(entry):
 
 def run(sel, args):
     made = 0
+    failed = []
     for job in sel:
         have = painted(job)
         if have and not args.redo:
@@ -291,23 +292,30 @@ def run(sel, args):
                 continue
             os.makedirs(os.path.dirname(dest), exist_ok=True)
             t0 = time.time()
+            ok = False
             for attempt in range(3):
                 try:
                     via_cli(job, dest, args.gemini) if args.via == "cli" else via_api(job, dest)
+                    ok = True
                     break
                 except Fatal as e:
                     sys.exit("  stop  %-16s %s" % (job["id"], e))
                 except Exception as e:   # rate limits and hiccups: wait and retry twice
                     print("  retry %-16s %s" % (job["id"], str(e)[:300]))
-                    if attempt == 2:
-                        raise
-                    time.sleep(20 * (attempt + 1))
+                    if attempt < 2:
+                        time.sleep(20 * (attempt + 1))
+            if not ok:   # three misses: skip it and go on; running the command again tries it again
+                print("  skip  %-16s no picture after three tries" % job["id"])
+                failed.append(job["id"])
+                break
             made += 1
             log({"id": job["id"], "file": os.path.relpath(dest, ROOT), "via": args.via,
                  "model": _api.get("model", MODEL) if args.via == "api" else os.environ.get("NANOBANANA_MODEL", "default"),
                  "seconds": round(time.time() - t0), "at": time.strftime("%Y-%m-%d %H:%M")})
             print("  made  %-16s %s  (%ds)" % (job["id"], os.path.relpath(dest, ROOT), time.time() - t0))
             time.sleep(args.pause)
+    if failed:
+        print("skipped %d: %s. Run the same command again to retry them." % (len(failed), ", ".join(failed)))
     return made
 
 
