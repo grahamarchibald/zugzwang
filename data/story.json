@@ -480,7 +480,7 @@
        ],
        "giver": "hale",
        "side": true,
-       "summary": "Sergeant Hale pays a bounty on wolves and road thugs around Mühlbach.",
+       "summary": "Warden-Sergeant Hagen pays a bounty on wolves and road thugs around Mühlbach.",
        "steps": [
         {
          "type": "dialogue",
