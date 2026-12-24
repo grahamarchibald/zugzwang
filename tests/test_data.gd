@@ -347,7 +347,7 @@ func test_story_playable_in_world() -> void:
 					check(not c.find_npc(who).is_empty(), "%s step %d: %s is not on any map" % [qid, i, who])
 				c.advance_quest(qid)
 	check(c.objectives().is_empty(), "story did not finish (stuck at %s)" % str(c.objectives().slice(0, 1)))
-	check_eq(c.quests_done.size(), db.quests.size(), "quests completed")
+	check_eq(c.quests_done.size(), db.quests.filter(func(q: Dictionary) -> bool: return c.quest_for_me(q)).size(), "quests completed")
 
 
 ## Every game script parses: a script with an error only breaks once its screen opens, so check them all here.

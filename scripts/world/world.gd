@@ -157,7 +157,7 @@ func _rebuild_actors() -> void:
 			Vector2(float(at[0]), float(at[1])))
 		a.data = s
 		a.name_color = Color("#ffb070")
-		a.sub_text = "Level %d%s" % [int(s["level"]), "  ·  Boss" if enemy.get("boss", false) else ""]
+		a.sub_text = "Level %d" % int(s["level"])
 		a.marker = "fight"
 		var rng := Aggro.notice_range(int(s["level"]), c.level, c.difficulty)
 		a.aggro_range = rng

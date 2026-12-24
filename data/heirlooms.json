@@ -1,5 +1,91 @@
 {
   "_readme": "Hand-made legendary items (see docs/HEIRLOOMS.md). Items here are merged into items.json with rarity 'legendary'. Drops: each heirloom drops once per hero from the named enemy.",
-  "items": {},
+  "items": {
+    "black_sun": {
+      "name": "The Black Sun",
+      "slot": "off_hand",
+      "type": "shield",
+      "level": 6,
+      "classes": [
+        "paladin"
+      ],
+      "armor": 26,
+      "stats": {
+        "salt": 5,
+        "block": 6,
+        "max_hp": 20
+      },
+      "mods": [
+        {
+          "type": "block_strength",
+          "value": 0.15
+        },
+        {
+          "type": "low_hp_heal",
+          "value": 0.25
+        }
+      ],
+      "effect": "Black Sun: blocked hits are softened by a further 15%, and your heals grow up to +25% as your health falls.",
+      "lore": "Spelled without the vowels. He says the vowels slowed him down.",
+      "desc": "A black kite shield with a gold sun, the paint worn through at the top where a long ponytail has brushed it for twenty years.",
+      "color": "#1c1c22"
+    },
+    "ediccar_journal": {
+      "name": "Ediccar's Far Journal",
+      "slot": "off_hand",
+      "type": "tome",
+      "level": 6,
+      "classes": [
+        "mage"
+      ],
+      "ward": 14,
+      "stats": {
+        "flame": 7,
+        "resource_regen": 2
+      },
+      "mods": [
+        {
+          "type": "crit_damage",
+          "value": 0.2
+        },
+        {
+          "type": "opening_damage_pct",
+          "value": 0.25
+        }
+      ],
+      "effect": "Far Sight: critical hits deal +20% damage, and your first hit of a fight deals +25%.",
+      "lore": "Two c's. Half of it is in a script nobody on this continent can read. The other half is a list of flight paths.",
+      "desc": "A travel journal bound in blue leather, swollen with sea air, its margins full of maps of a continent far to the west.",
+      "color": "#23305e"
+    },
+    "twin_plague": {
+      "name": "The Twin Plague",
+      "slot": "main_hand",
+      "type": "axe",
+      "level": 6,
+      "classes": [
+        "warrior"
+      ],
+      "damage": 21,
+      "stats": {
+        "iron": 5,
+        "crit": 4
+      },
+      "mods": [
+        {
+          "type": "dot_pct",
+          "value": 0.25
+        },
+        {
+          "type": "dot_turns",
+          "value": 1
+        }
+      ],
+      "effect": "Twin Plague: your bleeds, burns and poisons deal +25% and last a turn longer.",
+      "lore": "Tödliche Seuchen. The z means there are two of you. Blackplaguez has the other one.",
+      "desc": "A bearded axe of dark steel, one of a forged pair. A z is cut into the haft.",
+      "color": "#2f3a24"
+    }
+  },
   "drops": []
 }

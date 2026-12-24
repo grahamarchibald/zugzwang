@@ -1723,5 +1723,248 @@
         ]
       }
     ]
+  },
+  "blkpally_spar": {
+    "shape": "humanoid",
+    "boss": true,
+    "xp": 0,
+    "credits": 0,
+    "loot": [],
+    "name": "The Blk Pally",
+    "level": 6,
+    "color": "#d4af37",
+    "description": "SPAR. Your mentor, der Schwarze Paladin. Black and gold, a long ponytail that has survived dragons. He heals himself if you let him.",
+    "hp": 380,
+    "iron": 20,
+    "tide": 10,
+    "flame": 6,
+    "salt": 22,
+    "armor": 30,
+    "ward": 18,
+    "weapon": {
+      "damage": 15,
+      "stat": "iron"
+    },
+    "resource": {
+      "name": "Mana",
+      "max": 100,
+      "start": 80,
+      "regen": 12
+    },
+    "skills": [
+      "strike",
+      "crushing_blow",
+      "black_light",
+      "defend"
+    ],
+    "ai": [
+      {
+        "use": "black_light",
+        "if": [
+          {
+            "cond": "self_hp_below",
+            "value": 0.5
+          }
+        ]
+      },
+      {
+        "use": "crushing_blow",
+        "if": [
+          {
+            "cond": "chance",
+            "value": 0.45
+          }
+        ]
+      },
+      {
+        "use": "strike",
+        "if": []
+      }
+    ],
+    "appearance": {
+      "skin": "#5a3826",
+      "hair": "#141010",
+      "build": "m",
+      "hair_style": "ponytail",
+      "beard": "short",
+      "armor": "cloth",
+      "body": "#141418",
+      "trim": "#d4af37",
+      "helm": "none",
+      "main": "mace",
+      "main_color": "#d4af37",
+      "off": "shield",
+      "off_color": "#141418"
+    }
+  },
+  "ediccar_spar": {
+    "shape": "robed",
+    "boss": true,
+    "xp": 0,
+    "credits": 0,
+    "loot": [],
+    "name": "Ediccar",
+    "level": 6,
+    "color": "#9ab0ff",
+    "description": "SPAR. Your mentor. Two c's. He learned his fire far across the sea, and his Pyre still needs respecting.",
+    "hp": 330,
+    "iron": 7,
+    "tide": 10,
+    "flame": 26,
+    "salt": 10,
+    "armor": 10,
+    "ward": 26,
+    "weapon": {
+      "damage": 10,
+      "stat": "flame"
+    },
+    "resource": {
+      "name": "Mana",
+      "max": 120,
+      "start": 120,
+      "regen": 14
+    },
+    "skills": [
+      "flame_lash",
+      "pyre",
+      "shadow_bolt"
+    ],
+    "ai": [
+      {
+        "use": "pyre",
+        "if": [
+          {
+            "cond": "turn_at_least",
+            "value": 1
+          },
+          {
+            "cond": "chance",
+            "value": 0.4
+          }
+        ]
+      },
+      {
+        "use": "flame_lash",
+        "if": [
+          {
+            "cond": "target_lacks_status",
+            "status": "burn"
+          }
+        ]
+      },
+      {
+        "use": "shadow_bolt",
+        "if": []
+      }
+    ],
+    "appearance": {
+      "skin": "#e8c39e",
+      "hair": "#e8e4dc",
+      "build": "m",
+      "hair_style": "long",
+      "beard": "full",
+      "armor": "cloth",
+      "body": "#23305e",
+      "trim": "#a8b8ff",
+      "helm": "none",
+      "main": "staff",
+      "main_color": "#9ab0ff",
+      "off": "none"
+    }
+  },
+  "blackplaguez": {
+    "shape": "humanoid",
+    "boss": true,
+    "xp": 0,
+    "credits": 0,
+    "loot": [],
+    "name": "Blackplaguez",
+    "level": 6,
+    "color": "#5a5a5a",
+    "description": "Deadlyplaguez's long-lost brother, the Schwarze Pest. A black hooded coat, a scarf over his mouth, and a touch that sickens.",
+    "hp": 400,
+    "iron": 21,
+    "tide": 12,
+    "flame": 5,
+    "salt": 10,
+    "armor": 24,
+    "ward": 10,
+    "weapon": {
+      "damage": 16,
+      "stat": "iron"
+    },
+    "resource": {
+      "name": "Energy",
+      "max": 80,
+      "start": 60,
+      "regen": 12
+    },
+    "skills": [
+      "strike",
+      "crushing_blow",
+      "blight_touch",
+      "rally",
+      "plague_cleave"
+    ],
+    "ai": [
+      {
+        "use": "rally",
+        "if": [
+          {
+            "cond": "self_hp_below",
+            "value": 0.5
+          }
+        ]
+      },
+      {
+        "use": "plague_cleave",
+        "if": [
+          {
+            "cond": "turn_at_least",
+            "value": 1
+          },
+          {
+            "cond": "chance",
+            "value": 0.45
+          }
+        ]
+      },
+      {
+        "use": "blight_touch",
+        "if": [
+          {
+            "cond": "target_lacks_status",
+            "status": "poison"
+          }
+        ]
+      },
+      {
+        "use": "crushing_blow",
+        "if": [
+          {
+            "cond": "chance",
+            "value": 0.4
+          }
+        ]
+      },
+      {
+        "use": "strike",
+        "if": []
+      }
+    ],
+    "appearance": {
+      "skin": "#d9a882",
+      "hair": "#151515",
+      "build": "m",
+      "hair_style": "cropped",
+      "beard": "short",
+      "armor": "cloth",
+      "body": "#121212",
+      "trim": "#4a4a4a",
+      "helm": "hood",
+      "main": "axe",
+      "main_color": "#b8c0b0",
+      "off": "none"
+    }
   }
 }

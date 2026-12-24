@@ -923,3 +923,32 @@ The S tier and the first A items from `docs/REVIEW_0.47.md`.
 - Tests 292/0, smoke OK. Shots: tests/v51_shots.gd.
 
   ![Rod in the den; the Golden God on its throne](devnotes/51_rod_god.jpg)
+
+## 0.52 · Inside Jokes I: mentors, chess masters, scholars
+
+- **Foe labels** on the map show only name and level (0.51.1), and quest-fight spots no longer add "Boss".
+- **Three class mentors**, all visible after the class choice, each with chatter about questing in faraway Azeroth with a
+  night-elf warrior and a druid. Benedikt points you to yours when you choose:
+  - **The Blk Pally** (der Schwarze Paladin), Abbey yard: dark skin, long ponytail, black and gold. "The vowels slowed me down."
+  - **Ediccar**, Mühlbach quay: "Two c's."
+  - **Deadlyplaguez** (Tödliche Seuchen), Mühlbach gate, whose long-lost brother is **Blackplaguez** (die Schwarze Pest).
+- **Mentor quests** (side, level 6, after the second piece, only for your class: new quest key `if_class`, see
+  `CharacterData.quest_for_me`): spar the Blk Pally in the Abbey garden, spar Ediccar in the Abbey cellar, or find
+  Blackplaguez in the Deep Vein (he leaves a message for his brother and vanishes, a hook for later). Each gives a
+  **legendary heirloom**: The Black Sun (paladin shield), Ediccar's Far Journal (mage tome), The Twin Plague (warrior axe).
+  Sims at level 6, 40 runs per spec: all wins, 47–59% health left (Rod is 46–52%).
+- **Duel Hall chess names:** Mieses, Sonja Graf, Kurt Richter, Vera Menchik; Nimzowitsch, Pähtz, Tarrasch, Steinitz; Hou,
+  Petrosjan, Nona, Anderssen; Rubinstein, Polgár, Tal, Maia; Keymer, Lasker, Nakamura, Die Rote Dame; Großmeister Carlsen.
+  Crier Gustafsson announces outside. Ids unchanged.
+- **Scholars as townsfolk:** Surveyor Gauss (Mühlbach gate), Brother Riemann (Abbey garden), August Möbius (Mühlbach quay),
+  Gottfried Leibniz (Duel Hall, keeping the odds).
+- **Famous folk we never meet (yet):** Herr Kant's clockwork walks in Eisenfurt, Chancellor Merkel ("Wir schaffen das") on the
+  Reeve's letters and the bounty board, Marx's pamphlets in the miners' huts, Nietzsche writing "God is dead" about the
+  diggers' god, Hegel calling the Acker–Eschbach fence a synthesis.
+- **Jake and Amir snippets:** Apprentice Amandus in the Tatzelwurm with his scrolls ("Use your own name!", "It's a hub!",
+  "Thoughts on the list?"), and lines for Kuno, Grete, the carter, Hagen and Gruff. **Rotem**, an elite bounty war-hound in the
+  Wreckers' Hold: "She is an angry dog. But she is calm."
+- Plate can't take a colour yet (only cloth does), so the Blk Pally wears black-and-gold robes until the art overhaul.
+- Tests 292/0 (story tests now count only the quests open to the hero's class), smoke OK. Shots: tests/v52_shots.gd.
+
+  ![The Blk Pally, Deadlyplaguez and Gauss, Ediccar and Möbius, and Blackplaguez](devnotes/52_mentors.jpg)

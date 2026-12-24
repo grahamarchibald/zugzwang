@@ -253,4 +253,4 @@ func test_grossmeister_studies_you() -> void:
 		seen[String(d["spec"])] = true
 		check_eq(DuelHall.make_fighter(c, bout, MONDAY).spec_id, String(d["spec"]), "and fights with it")
 	check(seen.size() > 1, "he picks a different weapon for different heroes")
-	check_eq(String(DuelHall.duellist("aurel")["name"]), "Großmeister Aurel", "the data is left alone")
+	check_eq(String(DuelHall.duellist("aurel")["name"]), "Großmeister Carlsen", "the data is left alone")

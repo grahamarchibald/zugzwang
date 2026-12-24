@@ -2003,5 +2003,55 @@
         "duration": 1
       }
     ]
+  },
+  "black_light": {
+    "name": "Black Light",
+    "desc": "Light pours out of the black shield... the heal lands next turn unless interrupted.",
+    "target": "self",
+    "tags": [
+      "spell",
+      "heal"
+    ],
+    "cost": {
+      "resource": 25
+    },
+    "cooldown": 3,
+    "effects": [
+      {
+        "type": "heal",
+        "base": 18,
+        "stat": "salt",
+        "scale": 1.3
+      }
+    ],
+    "wind_up": true
+  },
+  "plague_cleave": {
+    "name": "Plague Cleave",
+    "desc": "Blackplaguez raises his black axe high... it falls next turn and leaves the wound festering.",
+    "target": "enemy",
+    "tags": [
+      "attack"
+    ],
+    "cost": {},
+    "cooldown": 4,
+    "wind_up": true,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "physical",
+        "weapon": 2.2,
+        "stat": "iron",
+        "scale": 1.0
+      },
+      {
+        "type": "apply_status",
+        "status": "poison",
+        "duration": 3,
+        "base": 6,
+        "stat": "iron",
+        "scale": 0.3
+      }
+    ]
   }
 }

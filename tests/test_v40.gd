@@ -361,7 +361,8 @@ func test_wild_coast_hubs_and_chain() -> void:
 			_drive_quest(c, qid, venn_choice, rng)
 			check_eq(c.quest_status(qid), "done", "wc branch %d: %s done" % [venn_choice, qid])
 		for qid: String in wc_ids:
-			check(c.quests_done.has(qid), "wc branch %d completed %s" % [venn_choice, qid])
+			if c.quest_for_me(db.get_quest(qid)):
+				check(c.quests_done.has(qid), "wc branch %d completed %s" % [venn_choice, qid])
 		check(c.has_flag("chapter1_complete"), "chapter1_complete set")
 		if venn_choice == 0:
 			check(c.has_flag("venn_jailed"), "venn_jailed set")
@@ -538,7 +539,7 @@ func test_level_curve_main_only_and_completionist() -> void:
 				if qid == "q_venn" and lvl_before_venn == 0:
 					# Finish all other quests first (e.g. q_bear, sq_choir, sq_salvage) before checking q_venn!
 					var others_left := db.quests.any(func(o: Dictionary) -> bool:
-						return String(o["id"]) != "q_venn" and full_c.quest_status(String(o["id"])) != "done")
+						return String(o["id"]) != "q_venn" and full_c.quest_for_me(o) and full_c.quest_status(String(o["id"])) != "done")
 					if others_left:
 						continue
 					lvl_before_venn = full_c.level
@@ -555,7 +556,8 @@ func test_level_curve_main_only_and_completionist() -> void:
 		if picked == "":
 			break
 		_sim_step_quest(full_c, picked, rng2)
-	check_eq(full_c.quests_done.size(), db.quests.size(), "completionist finished all %d quests" % db.quests.size())
+	var mine: int = db.quests.filter(func(q: Dictionary) -> bool: return full_c.quest_for_me(q)).size()
+	check_eq(full_c.quests_done.size(), mine, "completionist finished all %d quests" % mine)
 	check(lvl_before_venn > 0 and lvl_before_venn < 10,
 		"completionist level %d before q_venn (must be < 10; final level %d, main-only final level %d)" % [lvl_before_venn, full_c.level, main_c.level])
 	print("v40 sim: main-only L%d (xp %d), do-everything pre-q_venn L%d / final L%d (xp %d)" % [main_c.level, main_c.xp, lvl_before_venn, full_c.level, full_c.xp])

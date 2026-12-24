@@ -164,7 +164,7 @@
  },
  "duellists": {
   "hannes": {
-   "name": "Hannes Kiesel",
+   "name": "Jakob Mieses",
    "tier": 0,
    "holder": false,
    "class": "warrior",
@@ -183,7 +183,7 @@
    "lose": "Fair. You hit like a cart."
   },
   "mira": {
-   "name": "Mira Holt",
+   "name": "Sonja Graf",
    "tier": 0,
    "holder": false,
    "class": "mage",
@@ -202,7 +202,7 @@
    "lose": "Quicker than me. Noted."
   },
   "bruno": {
-   "name": "Bruno Specht",
+   "name": "Kurt Richter",
    "tier": 0,
    "holder": false,
    "class": "paladin",
@@ -221,7 +221,7 @@
    "lose": "Hm. I need a new shield."
   },
   "greta": {
-   "name": "Greta Pfand",
+   "name": "Vera Menchik",
    "tier": 0,
    "holder": true,
    "class": "warrior",
@@ -241,7 +241,7 @@
    "pick": 0
   },
   "lutz": {
-   "name": "Lutz Haber",
+   "name": "Aron Nimzowitsch",
    "tier": 1,
    "holder": false,
    "class": "warrior",
@@ -261,7 +261,7 @@
    "pick": 1
   },
   "sabine": {
-   "name": "Sabine Raue",
+   "name": "Meisterin Pähtz",
    "tier": 1,
    "holder": false,
    "class": "mage",
@@ -281,7 +281,7 @@
    "pick": 2
   },
   "otto": {
-   "name": "Otto Steg",
+   "name": "Siegbert Tarrasch",
    "tier": 1,
    "holder": false,
    "class": "paladin",
@@ -301,7 +301,7 @@
    "pick": 0
   },
   "konrad": {
-   "name": "Ritter Konrad",
+   "name": "Ritter Steinitz",
    "tier": 1,
    "holder": true,
    "class": "paladin",
@@ -321,7 +321,7 @@
    "pick": 1
   },
   "agathe": {
-   "name": "Agathe Kreuz",
+   "name": "Meisterin Hou",
    "tier": 2,
    "holder": false,
    "class": "mage",
@@ -341,7 +341,7 @@
    "pick": 2
   },
   "veit": {
-   "name": "Veit Lerch",
+   "name": "Tigran Petrosjan",
    "tier": 2,
    "holder": false,
    "class": "warrior",
@@ -361,7 +361,7 @@
    "pick": 1
   },
   "imma": {
-   "name": "Schwester Imma",
+   "name": "Schwester Nona",
    "tier": 2,
    "holder": false,
    "class": "paladin",
@@ -381,7 +381,7 @@
    "pick": 1
   },
   "wendt": {
-   "name": "Magister Wendt",
+   "name": "Magister Anderssen",
    "tier": 2,
    "holder": true,
    "class": "mage",
@@ -401,7 +401,7 @@
    "pick": 1
   },
   "arnulf": {
-   "name": "Arnulf Stein",
+   "name": "Akiba Rubinstein",
    "tier": 3,
    "holder": false,
    "class": "warrior",
@@ -421,7 +421,7 @@
    "pick": 1
   },
   "frieda": {
-   "name": "Frieda Asch",
+   "name": "Meisterin Polgár",
    "tier": 3,
    "holder": false,
    "class": "mage",
@@ -441,7 +441,7 @@
    "pick": 2
   },
   "gunther": {
-   "name": "Gunther Wall",
+   "name": "Michail Tal",
    "tier": 3,
    "holder": false,
    "class": "paladin",
@@ -461,7 +461,7 @@
    "pick": 0
   },
   "odila": {
-   "name": "Wehrmeisterin Odila",
+   "name": "Wehrmeisterin Maia",
    "tier": 3,
    "holder": true,
    "class": "warrior",
@@ -481,7 +481,7 @@
    "pick": 0
   },
   "isolde": {
-   "name": "Isolde Fahr",
+   "name": "Meister Keymer",
    "tier": 4,
    "holder": false,
    "class": "mage",
@@ -489,9 +489,9 @@
    "style": "control",
    "look": {
     "skin": "#f1d2b6",
-    "hair": "#ecd9a0",
-    "build": "f",
-    "hair_style": "long",
+    "hair": "#5a3a22",
+    "build": "m",
+    "hair_style": "short",
     "beard": "none"
    },
    "de": "Jeder Zug ist ein Fehler.",
@@ -501,7 +501,7 @@
    "pick": 2
   },
   "eckhart": {
-   "name": "Eckhart Lind",
+   "name": "Emanuel Lasker",
    "tier": 4,
    "holder": false,
    "class": "paladin",
@@ -521,17 +521,17 @@
    "pick": 1
   },
   "ragna": {
-   "name": "Ragna Wolff",
+   "name": "Meister Nakamura",
    "tier": 4,
    "holder": false,
    "class": "warrior",
    "spec": "hunter",
    "style": "aggressive",
    "look": {
-    "skin": "#d9b08c",
-    "hair": "#c0803a",
-    "build": "f",
-    "hair_style": "braid",
+    "skin": "#e8c8a0",
+    "hair": "#1a1410",
+    "build": "m",
+    "hair_style": "short",
     "beard": "none"
    },
    "de": "Ich jage. Du läufst.",
@@ -568,7 +568,7 @@
    }
   },
   "aurel": {
-   "name": "Großmeister Aurel",
+   "name": "Großmeister Carlsen",
    "tier": 5,
    "holder": true,
    "class": "warrior",

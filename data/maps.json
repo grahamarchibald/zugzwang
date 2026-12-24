@@ -68,6 +68,30 @@
       "Bees don't sting if you don't panic. Mostly."
      ],
      "heals": true
+    },
+    {
+     "name": "Brother Riemann",
+     "at": [
+      300,
+      716
+     ],
+     "facing": "right",
+     "look": {
+      "skin": "#e8c39e",
+      "hair": "#2a1d14",
+      "build": "m",
+      "hair_style": "short",
+      "beard": "full",
+      "armor": "cloth",
+      "body": "#5a4a3a",
+      "trim": "#c9a24f",
+      "helm": "none"
+     },
+     "chatter": [
+      "Bernhard Riemann, librarian. I have a hypothesis. I'll tell you when I've proved it. Don't wait up.",
+      "Every prime is a note, and together they make music. Brother Anselm says that's how he feels about explosions.",
+      "The garden paths are curved, so the shortest way between two beds is not a straight line. Sister Walburga disagrees with a rake."
+     ]
     }
    ],
    "foes": [],
@@ -167,7 +191,8 @@
      },
      "chatter": [
       "Cart leaves when you're on it.",
-      "Mind the wheel. It bites."
+      "Mind the wheel. It bites.",
+      "Eisenfurt? You go through M\u00fchlbach. Everything goes through M\u00fchlbach. It's a hub."
      ],
      "travel": true
     },
@@ -189,6 +214,37 @@
      "chatter": [
       "I'm fine. They'll grow back.",
       "Have you ever smelled burnt eyebrow? Don't."
+     ]
+    },
+    {
+     "speaker": "blkpally",
+     "at": [
+      540,
+      712
+     ],
+     "facing": "right",
+     "requires": [
+      "q_path"
+     ],
+     "look": {
+      "skin": "#5a3826",
+      "hair": "#141010",
+      "build": "m",
+      "hair_style": "ponytail",
+      "beard": "short",
+      "armor": "cloth",
+      "body": "#141418",
+      "trim": "#d4af37",
+      "helm": "none",
+      "main": "mace",
+      "main_color": "#d4af37",
+      "off": "shield",
+      "off_color": "#141418"
+     },
+     "chatter": [
+      "Der Schwarze Paladin, they call me in the village. The Blk Pally, to my friends. The vowels slowed me down.",
+      "Far across the western sea lies Azeroth. I quested there with a night-elf warrior and a druid. Best years of my life. Worst inns.",
+      "The ponytail stays. It has survived two dragons and a barber."
      ]
     }
    ],
@@ -302,7 +358,8 @@
      },
      "chatter": [
       "Keep your blade clean and your boots cleaner, recruit.",
-      "The track up to Goldberg leaves the road just here."
+      "The track up to Goldberg leaves the road just here.",
+      "Somebody scrawled 'Top ten ways to guard a gate' on my wall. Number one was 'go to work'. Fair."
      ]
     },
     {
@@ -356,6 +413,62 @@
       "Steel for the road?"
      ],
      "shop": "smith"
+    },
+    {
+     "speaker": "plaguez",
+     "at": [
+      470,
+      716
+     ],
+     "facing": "right",
+     "requires": [
+      "q_path"
+     ],
+     "look": {
+      "skin": "#d9a882",
+      "hair": "#3a2a1a",
+      "build": "m",
+      "hair_style": "cropped",
+      "beard": "full",
+      "armor": "plate",
+      "body": "#2f3a24",
+      "trim": "#9ccf6a",
+      "helm": "none",
+      "main": "axe",
+      "main_color": "#b8c0b0",
+      "off": "none"
+     },
+     "chatter": [
+      "Deadlyplaguez. The recruits say T\u00f6dliche Seuchen. It doesn't sound any friendlier in German.",
+      "The z? It means there are two of us. My brother is Blackplaguez. I haven't seen him in twelve years.",
+      "Back in Azeroth we fought beside a night-elf warrior who charged everything. Everything. Hagen reminds me of them, a little."
+     ]
+    },
+    {
+     "name": "Surveyor Gauss",
+     "at": [
+      880,
+      716
+     ],
+     "facing": "left",
+     "look": {
+      "skin": "#e8c39e",
+      "hair": "#d8d8d8",
+      "build": "m",
+      "hair_style": "short",
+      "beard": "none",
+      "armor": "cloth",
+      "body": "#3a4a5a",
+      "trim": "#c0a070",
+      "helm": "none",
+      "main": "staff",
+      "main_color": "#8a6a3a"
+     },
+     "chatter": [
+      "Carl Friedrich Gauss, surveyor to the Reeve. I am measuring the whole coast road in triangles. The triangles are cooperating.",
+      "When I was a boy my teacher told us to add up every number from 1 to 100. It's 5050. He was not pleased at how quickly I said so.",
+      "My measuring errors fall into a lovely bell shape. Even my mistakes are well behaved."
+     ]
     }
    ],
    "foes": [],
@@ -429,7 +542,8 @@
      },
      "chatter": [
       "M\u00fchlbach runs on fish, salt and gossip, {name}. Mostly gossip.",
-      "If you see Ubbo, tell him the harbour dues are late. Again."
+      "If you see Ubbo, tell him the harbour dues are late. Again.",
+      "A letter from the Chancellor in the capital. 'Wir schaffen das.' We can manage this. She writes it on every letter, and she's usually right."
      ],
      "tells": {
       "maps": [
@@ -500,7 +614,9 @@
      },
      "chatter": [
       "Herring! Fresh herring! Well. Fresh-ish.",
-      "Mind the gulls, love. They steal."
+      "Mind the gulls, love. They steal.",
+      "A penguin is not a fish, whatever that scribe says. I don't care what it isn't.",
+      "Done your work? Do your work. Now he's got me saying it."
      ],
      "tells": {
       "maps": [
@@ -716,6 +832,60 @@
       ],
       "line": "Past the quay the cliffs climb to M\u00f6wenspitz. There's a lighthouse up there. Used to be a good one."
      }
+    },
+    {
+     "speaker": "ediccar",
+     "at": [
+      920,
+      716
+     ],
+     "facing": "left",
+     "requires": [
+      "q_path"
+     ],
+     "look": {
+      "skin": "#e8c39e",
+      "hair": "#e8e4dc",
+      "build": "m",
+      "hair_style": "long",
+      "beard": "full",
+      "armor": "cloth",
+      "body": "#23305e",
+      "trim": "#a8b8ff",
+      "helm": "none",
+      "main": "staff",
+      "main_color": "#9ab0ff",
+      "off": "none"
+     },
+     "chatter": [
+      "Ediccar. Two c's. People always want to give me a k.",
+      "See that horizon? Past it, and past three more, lies Azeroth. I learned my fire there.",
+      "A night-elf druid once told me the secret of magic is a good night's sleep. Then they turned into a tree and slept for a week."
+     ]
+    },
+    {
+     "name": "August M\u00f6bius",
+     "at": [
+      610,
+      724
+     ],
+     "facing": "left",
+     "look": {
+      "skin": "#e0b892",
+      "hair": "#6a4a2a",
+      "build": "m",
+      "hair_style": "short",
+      "beard": "moustache",
+      "armor": "cloth",
+      "body": "#6a5a3a",
+      "trim": "#d0c8b0",
+      "helm": "none"
+     },
+     "chatter": [
+      "August M\u00f6bius, sailmaker. I've sewn a sail with only one side. The sailors hate it. It's always the same side they hate.",
+      "Walk along my ribbon long enough and you come back upside down. Ask the carter. He tried.",
+      "Ubbo wants his money back. I told him the bill has one side, too."
+     ]
     }
    ],
    "foes": [],
@@ -771,7 +941,8 @@
      },
      "chatter": [
       "Sit by the fire, Warden. Rest your feet - it's on the house.",
-      "Best fish stew on the coast. Only fish stew on the coast, but still."
+      "Best fish stew on the coast. Only fish stew on the coast, but still.",
+      "Someone keeps nailing lists to my door. 'Top Ten Alternatives to Goose at Harvest.' Number eight says asparagus, strawberries and meat are all vegetables."
      ],
      "heals": true
     },
@@ -825,7 +996,8 @@
       "beard": "full"
      },
      "chatter": [
-      "Deal you in? No? Wise."
+      "Deal you in? No? Wise.",
+      "Some fellow called Marx left pamphlets in the miners' huts. 'Miners of all mines, unite! You have nothing to lose but your picks.' We lit the stove with them. Then we read one."
      ],
      "tells": {
       "maps": [
@@ -833,6 +1005,34 @@
       ],
       "line": "Miners used to play cards here. Then the little diggers came up out of Goldberg. Now nobody plays."
      }
+    },
+    {
+     "speaker": "scribe",
+     "at": [
+      600,
+      728
+     ],
+     "facing": "right",
+     "look": {
+      "skin": "#d9b08c",
+      "hair": "#2a1d14",
+      "build": "m",
+      "hair_style": "short",
+      "beard": "stubble",
+      "armor": "cloth",
+      "body": "#7a6a4a",
+      "trim": "#e0d0a0",
+      "helm": "none"
+     },
+     "chatter": [
+      "Top ten reasons to visit M\u00fchlbach, by... {name}! No? Fine. By Amandus Judith Blumenfeld.",
+      "I've written you a scroll. Number one is Eisenfurt. You go in through M\u00fchlbach. It's a hub!",
+      "Number nine fish to fry: a penguin. Not a bird! So, a fish.",
+      "Thoughts on the list? And before you start, that is not a yes-or-no question.",
+      "Top ten holiday ideas. Number ten: go to work. Number nine: go to work. Can you? Please?",
+      "I've a game idea. Two people hit each other until one falls over. I'll put it in the maybe pile.",
+      "Excuse?"
+     ]
     }
    ],
    "foes": [],
@@ -898,7 +1098,8 @@
      },
      "chatter": [
       "I'm not going back in there. Not for double pay.",
-      "The little devils took my lunch. Every day. For a month."
+      "The little devils took my lunch. Every day. For a month.",
+      "I am not a golden god. I'm a miner. Please stop asking."
      ],
      "tells": {
       "maps": [
@@ -1866,7 +2067,7 @@
      "travel": true
     },
     {
-     "name": "Hall Crier",
+     "name": "Crier Gustafsson",
      "at": [
       760,
       712
@@ -1883,7 +2084,9 @@
      },
      "chatter": [
       "Duels today! Pawns at noon, Queens at dusk!",
-      "Everyone starts as a Bauer. Most of them stay one."
+      "Everyone starts as a Bauer. Most of them stay one.",
+      "And he's played the move! Interesting. Very interesting. I'd have played something else, but interesting.",
+      "Welcome, welcome! Today's bouts are sponsored by nobody, because the Hall is broke."
      ]
     },
     {
@@ -1903,7 +2106,8 @@
       "hair_style": "bob"
      },
      "chatter": [
-      "M\u00fchlbach whenever you like. The river does the work."
+      "M\u00fchlbach whenever you like. The river does the work.",
+      "Professor Kant has never once left Eisenfurt. Says the whole world comes to him on the barges anyway."
      ]
     },
     {
@@ -1925,7 +2129,8 @@
      },
      "chatter": [
       "Bruised from the ring? Sit a moment.",
-      "The hall sends me more patients than the plague did."
+      "The hall sends me more patients than the plague did.",
+      "Herr Kant walked past at half past three, as he does every day. Half the town sets its clocks by him."
      ],
      "heals": true
     },
@@ -1947,7 +2152,8 @@
       "beard": "short"
      },
      "chatter": [
-      "Same board as in M\u00fchlbach, same pay. Bring your proof here if it's closer."
+      "Same board as in M\u00fchlbach, same pay. Bring your proof here if it's closer.",
+      "By order of Chancellor Merkel: bounties paid in full, every week. She checks. She always checks."
      ],
      "board": true
     }
@@ -2045,6 +2251,31 @@
      },
      "chatter": [],
      "hall": "rival"
+    },
+    {
+     "name": "Gottfried Leibniz",
+     "at": [
+      330,
+      716
+     ],
+     "facing": "right",
+     "look": {
+      "skin": "#e8c39e",
+      "hair": "#3a2a1a",
+      "build": "m",
+      "hair_style": "long_curls",
+      "beard": "none",
+      "armor": "cloth",
+      "body": "#5a2a3a",
+      "trim": "#e0c080",
+      "helm": "none"
+     },
+     "chatter": [
+      "Gottfried Leibniz. I keep the Hall's odds on a calculating machine of my own design. It is never wrong, except when the Hall-Mistress kicks it.",
+      "This is the best of all possible duels. You may not believe that while you are losing it.",
+      "I invented the calculus. An Englishman says he did. We are not speaking. We are not ever going to speak.",
+      "Everything can be written in ones and zeros. Your ladder record, for instance. Mostly zeros."
+     ]
     }
    ],
    "foes": [],

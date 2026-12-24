@@ -1596,6 +1596,11 @@ func has_flag(flag: String) -> bool:
 	return bool(flags.get(flag, false))
 
 
+## False for a quest kept for another class (a mentor's quest has "if_class").
+func quest_for_me(q: Dictionary) -> bool:
+	return not q.has("if_class") or class_id in q["if_class"]
+
+
 func quest_status(quest_id: String) -> String:
 	if quests_done.has(quest_id):
 		return "done"
@@ -1608,6 +1613,8 @@ func quest_status(quest_id: String) -> String:
 	var any: Array = q.get("requires_any", [])
 	if not any.is_empty() and not any.any(func(r): return quests_done.has(r)):
 		return "locked"
+	if not quest_for_me(q):
+		return "locked"   # a mentor's quest is only for their own class
 	if q.get("side", false) and not quests_taken.has(quest_id):
 		return "offered"   # the giver has it for you; it isn't in your log until you accept
 	return "in_progress" if int(quest_steps.get(quest_id, 0)) > 0 else "available"

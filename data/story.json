@@ -87,6 +87,26 @@
   "henning": {
    "name": "Farmhand Henning",
    "color": "#7a9a5a"
+  },
+  "blkpally": {
+   "name": "The Blk Pally",
+   "color": "#d4af37"
+  },
+  "ediccar": {
+   "name": "Ediccar",
+   "color": "#9ab0ff"
+  },
+  "plaguez": {
+   "name": "Deadlyplaguez",
+   "color": "#9ccf6a"
+  },
+  "blackplaguez": {
+   "name": "Blackplaguez",
+   "color": "#8a8a8a"
+  },
+  "scribe": {
+   "name": "Apprentice Amandus",
+   "color": "#d8c8a0"
   }
  },
  "chapters": [
@@ -664,6 +684,10 @@
           },
           {
            "speaker": "gruff",
+           "text": "A travelling philosopher came up the track last week, a Herr Nietzsche. I told him about the diggers carrying gold down to something. He wrote 'God is dead' in his little book and underlined it twice. Bit early, I said."
+          },
+          {
+           "speaker": "gruff",
            "text": "Never mind. You've a miner's luck, Warden. Here: take your pick."
           }
          ],
@@ -806,6 +830,10 @@
             {
              "speaker": "benet",
              "text": "A Warrior, then. Hit hard, take the blows, and let them make you angrier. Try not to enjoy it too much."
+            },
+            {
+             "speaker": "benet",
+             "text": "Go and see Deadlyplaguez at the Mühlbach gate. He trains Hagen's recruits, and he'll train you. Don't ask about the z."
             }
            ]
           },
@@ -820,6 +848,10 @@
             {
              "speaker": "benet",
              "text": "A Paladin. You'll stand in front of people, and you'll mend them when they fall. Keep the club - it's grown on you."
+            },
+            {
+             "speaker": "benet",
+             "text": "And there's a paladin in black and gold out in my yard who has been waiting years for someone to pick up that shield. The village calls him der Schwarze Paladin. He calls himself the Blk Pally. Don't ask about the vowels."
             }
            ]
           },
@@ -834,6 +866,10 @@
             {
              "speaker": "benet",
              "text": "A Mage. Brother Anselm will be delighted, and the hay loft will be terrified."
+            },
+            {
+             "speaker": "benet",
+             "text": "Then go down to the quay and find Ediccar. Two c's. He taught Anselm everything Anselm hasn't set fire to."
             }
            ]
           }
@@ -963,6 +999,162 @@
            "novice_tome"
           ]
          }
+        }
+       ]
+      },
+      {
+       "id": "sq_mentor_paladin",
+       "name": "The Black Paladin",
+       "level": 6,
+       "requires": [
+        "q_kit"
+       ],
+       "giver": "blkpally",
+       "side": true,
+       "if_class": [
+        "paladin"
+       ],
+       "summary": "The Blk Pally wants to see how you hold a shield. With his mace.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "blkpally",
+           "text": "So Benedikt gave you the second piece. Good. Now let's see if you can stand behind it."
+          },
+          {
+           "speaker": "blkpally",
+           "text": "Far across the western sea there's a continent called Azeroth. I tanked there for years in front of a night-elf warrior who never once waited for me to pull. You learn to get your shield up fast."
+          },
+          {
+           "speaker": "blkpally",
+           "text": "Garden. Now. I'll go easy on you. That's a lie, but it's a nice one."
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "blkpally_spar",
+         "level": 6,
+         "scene": "abbey_garden",
+         "map": "abbey_garden",
+         "at": [
+          700,
+          712
+         ],
+         "where": "in the Abbey garden",
+         "intro": "The Blk Pally flicks his long ponytail back over one shoulder, settles behind his black shield and grins. \"Light's on. Let's go.\""
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "blkpally",
+           "text": "Ha! You hit like a mule, and you kept your shield up the whole time. That's all a paladin is, in the end."
+          },
+          {
+           "speaker": "blkpally",
+           "text": "Take the Black Sun. It went everywhere with me, across the sea and back. Bring it home with a few more dents in it."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 320,
+         "credits": 30,
+         "items": [
+          "black_sun"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "sq_mentor_warrior",
+       "name": "Blackplaguez",
+       "level": 6,
+       "requires": [
+        "q_kit"
+       ],
+       "giver": "plaguez",
+       "side": true,
+       "if_class": [
+        "warrior"
+       ],
+       "summary": "A warrior in black has been asking about Deadlyplaguez down in the Deep Vein.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "plaguez",
+           "text": "So Benedikt's given you the second piece. Good timing. I need a favour."
+          },
+          {
+           "speaker": "plaguez",
+           "text": "A man in a black hooded coat has been seen down in the Deep Vein, asking the miners after me by my old name. If it's who I think it is... I can't face him. Not yet."
+          },
+          {
+           "speaker": "plaguez",
+           "text": "Go and find out. If it's him, he'll want a fight. He always wants a fight. It runs in the family."
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "blackplaguez",
+         "level": 6,
+         "scene": "mine_vein",
+         "map": "mine_vein",
+         "at": [
+          870,
+          712
+         ],
+         "where": "down in the Deep Vein",
+         "intro": "A warrior in a black hooded coat stands between the ore-carts, an axe across his shoulders and a scarf over his mouth. \"You smell like my brother's camp,\" he says. \"Let's see what he taught you.\""
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "blackplaguez",
+           "text": "Enough. You fight like him. All axe, no patience."
+          },
+          {
+           "speaker": "blackplaguez",
+           "text": "Tell Deadlyplaguez the Schwarze Pest is still walking. And tell him he still owes me a rematch."
+          },
+          {
+           "speaker": "narrator",
+           "text": "Before you can answer he steps back into the dark between the carts, and the gallery is empty."
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "npc": "plaguez",
+         "lines": [
+          {
+           "speaker": "plaguez",
+           "text": "He was really there? Blackplaguez. Then he's alive."
+          },
+          {
+           "speaker": "plaguez",
+           "text": "Back in Azeroth we fought side by side with a night-elf warrior who charged everything. Everything. Once it was the innkeeper. My brother charged right behind them. I was always the one who said wait."
+          },
+          {
+           "speaker": "plaguez",
+           "text": "We had two axes forged when we were boys, one each. Mine has hung on a wall long enough. Take it. And if you see him again, tell him I'm ready."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 320,
+         "credits": 30,
+         "items": [
+          "twin_plague"
+         ]
         }
        ]
       }
@@ -1601,6 +1793,10 @@
           {
            "speaker": "tamsin",
            "text": "Or you could talk to Father. He might listen to a Warden. Probably not. But he might."
+          },
+          {
+           "speaker": "narrator",
+           "text": "Later, at the Tatzelwurm, someone says a lecturer from the capital, a Herr Hegel, would call the new fence 'a synthesis'. Ortwin says it's a fence."
           }
          ],
          "npc": "tamsin"
@@ -2310,6 +2506,10 @@
           },
           {
            "speaker": "hale",
+           "text": "Thoughts on the plan? And no, that's not a yes-or-no question."
+          },
+          {
+           "speaker": "hale",
            "text": "Don't look at me like that. It told the foresters its name before it ate their lunch. Then it ate Old Bruin. Now it's killed two of them. Something has driven it mad."
           },
           {
@@ -2743,6 +2943,73 @@
          "xp": 600,
          "credits": 100,
          "set_flag": "chapter1_complete"
+        }
+       ]
+      },
+      {
+       "id": "sq_mentor_mage",
+       "name": "Two C's",
+       "level": 6,
+       "requires": [
+        "q_kit"
+       ],
+       "giver": "ediccar",
+       "side": true,
+       "if_class": [
+        "mage"
+       ],
+       "summary": "Ediccar wants to see what you set fire to on purpose.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "ediccar",
+           "text": "Anselm tells me you've stopped setting fire to the hay loft. A shame. Let's see what you set fire to on purpose."
+          },
+          {
+           "speaker": "ediccar",
+           "text": "I learned my fire in Azeroth, far past that horizon. My old friend there was a night-elf druid who could be a bear, a cat or a tree. Mostly a tree, whenever it was their turn to buy the drinks."
+          },
+          {
+           "speaker": "ediccar",
+           "text": "Meet me in the Abbey cellar. It's all stone down there. Nothing left to burn since you cleared out the kobold."
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "ediccar_spar",
+         "level": 6,
+         "scene": "abbey_cellar",
+         "map": "abbey_cellar",
+         "at": [
+          520,
+          712
+         ],
+         "where": "in the Abbey cellar",
+         "intro": "Ediccar rolls up his sleeves. Little suns are already turning around his fingers. \"Two c's,\" he says. \"Remember that when you tell people who beat you.\""
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "ediccar",
+           "text": "Well cast! The night-elves would have liked you. They liked anyone who could light a campfire without a tinderbox."
+          },
+          {
+           "speaker": "ediccar",
+           "text": "Take my old journal. The spells at the back still work. The front is mostly maps of places you will never go."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 320,
+         "credits": 30,
+         "items": [
+          "ediccar_journal"
+         ]
         }
        ]
       }
