@@ -54,6 +54,14 @@ ORCHARD_LAYOUT = os.path.join(GEM, "refs", "orchard_layout.jpg")
 BATCHES = ["outfits", "trial", "scenes", "gear", "creatures", "feminine"]
 EXTS = (".png", ".jpg", ".jpeg", ".webp")
 MODEL = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-3.1-flash-image-preview")
+# Tried in order when MODEL is not offered to this key (cheap and fast before Pro); --models lists what the key can use.
+FALLBACK_MODELS = ["gemini-3.1-flash-image-preview", "gemini-2.5-flash-image", "gemini-3-pro-image-preview",
+                   "gemini-2.5-flash-image-preview", "gemini-2.0-flash-preview-image-generation"]
+_api = {}
+
+
+class Fatal(RuntimeError):
+    """An error a retry cannot fix (bad key, unknown model, refused prompt)."""
 
 
 # --------------------------------------------------------------------------- the jobs, read from the prompt docs
@@ -178,25 +186,60 @@ def via_cli(job, dest, gemini="gemini"):
     shutil.rmtree(work, ignore_errors=True)
 
 
-def via_api(job, dest):
-    """The Gemini API directly: style references, then the template, then the prompt; the picture's shape fixed."""
+def api_client():
+    """The google-genai client on the v1beta API (preview image models are only served there) and the image model
+    to use: MODEL if this key is offered it, else the newest offered of FALLBACK_MODELS."""
+    if _api:
+        return _api["client"], _api["model"], _api["types"]
     try:
         from google import genai
         from google.genai import types
     except ImportError:
-        raise RuntimeError("pip3 install google-genai")
+        raise Fatal("the google-genai package is missing: pip3 install google-genai")
+    if not (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")):
+        raise Fatal("no key: export GEMINI_API_KEY=... first")
+    client = genai.Client(http_options=types.HttpOptions(api_version="v1beta"))
+    offered = image_models(client)
+    model = next((m for m in [MODEL] + FALLBACK_MODELS if m in offered), None)
+    if model is None:
+        raise Fatal("this key is offered no image model I know. Image models it can use: %s. Set one with "
+                    "export GEMINI_IMAGE_MODEL=..." % (", ".join(sorted(offered)) or "none"))
+    if model != MODEL:
+        print("  note  %s is not offered to this key; using %s" % (MODEL, model))
+    _api.update(client=client, model=model, types=types)
+    return client, model, types
+
+
+def image_models(client):
+    names = set()
+    for m in client.models.list():
+        name = str(getattr(m, "name", "")).split("/")[-1]
+        acts = getattr(m, "supported_actions", None) or []
+        if "image" in name and (not acts or "generateContent" in acts):
+            names.add(name)
+    return names
+
+
+def via_api(job, dest):
+    """The Gemini API directly: style references, then the template, then the prompt; the picture's shape fixed."""
     from PIL import Image
-    client = genai.Client()   # reads GEMINI_API_KEY (or GOOGLE_API_KEY)
+    client, model, types = api_client()
     parts = [Image.open(os.path.join(ROOT, p)) for p in job["refs"]]
     if job["template"]:
         parts.append(Image.open(os.path.join(ROOT, job["template"])))
     note = ("The first %d attached image(s) are style references only. " % len(job["refs"]) if job["refs"] else "")
     if job["template"]:
         note += "The last attached image is the TEMPLATE to paint over. "
-    resp = client.models.generate_content(
-        model=MODEL, contents=parts + [note + "\n\n" + job["prompt"]],
-        config=types.GenerateContentConfig(response_modalities=["IMAGE"],
-                                           image_config=types.ImageConfig(aspect_ratio=job["aspect"])))
+    try:
+        resp = client.models.generate_content(
+            model=model, contents=parts + [note + "\n\n" + job["prompt"]],
+            config=types.GenerateContentConfig(response_modalities=["IMAGE"],
+                                               image_config=types.ImageConfig(aspect_ratio=job["aspect"])))
+    except Exception as e:
+        code = getattr(e, "code", None) or getattr(e, "status_code", None)
+        if code in (400, 401, 403, 404):
+            raise Fatal("%s (model %s)" % (str(e)[:400], model))
+        raise
     for cand in resp.candidates or []:
         for part in (cand.content.parts if cand.content else []) or []:
             if getattr(part, "inline_data", None) and part.inline_data.data:
@@ -246,13 +289,16 @@ def run(sel, args):
                 try:
                     via_cli(job, dest, args.gemini) if args.via == "cli" else via_api(job, dest)
                     break
+                except Fatal as e:
+                    sys.exit("  stop  %-16s %s" % (job["id"], e))
                 except Exception as e:   # rate limits and hiccups: wait and retry twice
                     print("  retry %-16s %s" % (job["id"], str(e)[:300]))
                     if attempt == 2:
                         raise
                     time.sleep(20 * (attempt + 1))
             made += 1
-            log({"id": job["id"], "file": os.path.relpath(dest, ROOT), "via": args.via, "model": MODEL,
+            log({"id": job["id"], "file": os.path.relpath(dest, ROOT), "via": args.via,
+                 "model": _api.get("model", MODEL) if args.via == "api" else os.environ.get("NANOBANANA_MODEL", "default"),
                  "seconds": round(time.time() - t0), "at": time.strftime("%Y-%m-%d %H:%M")})
             print("  made  %-16s %s  (%ds)" % (job["id"], os.path.relpath(dest, ROOT), time.time() - t0))
             time.sleep(args.pause)
@@ -282,11 +328,20 @@ def main():
     ap.add_argument("--done", metavar="ID", help="file a picture made elsewhere for a job (with --file)")
     ap.add_argument("--file")
     ap.add_argument("--pick-style", choices=["A", "B", "C"])
+    ap.add_argument("--models", action="store_true", help="list the image models your API key can use")
     args = ap.parse_args()
     orchard_layout()
     all_jobs = jobs()
     sel = [j for j in all_jobs if (not args.batch or j["batch"] == args.batch) and (not args.only or j["id"] in args.only)]
 
+    if args.models:
+        try:
+            client, model, _types = api_client()
+            print("image models offered to this key:", ", ".join(sorted(image_models(client))))
+            print("the script will use:", model)
+        except Fatal as e:
+            sys.exit(str(e))
+        return
     if args.pick_style:
         src = painted(next(j for j in all_jobs if j["id"] == "trial_" + args.pick_style))
         if not src:
