@@ -1096,3 +1096,20 @@ whole game already uses.
   never hangs off a helmet.
 - The re-rolled feminine leather outfits replace the split-leg plain one and the trimmed one with a grey patch.
 - `tests/v55_gear_shots.gd` gains a page of helmets and hats.
+
+## 0.55.2 · Figures to the scale of the paintings
+
+![The cellar before and after; the Wreckers' Hold after; the wolf with one head](devnotes/55_2_scale.jpg)
+
+- Each world screen has a figure scale (`fig_scale` in `data/maps.json`, read as `ScreenActor.map_scale`). Gemini
+  framed some paintings much closer than the old scenes, so the hero was half the height of a barrel. The cellar and
+  the Wreckers' Hold use 1.7, the inn and the mine gallery 1.5, the Duel Hall 1.45. Open landscapes stay near 1.05 to
+  1.15.
+- Exit signs no longer fade to a ghost when you stand under them. They rise above the hero's head instead, and two
+  raised signs stack instead of overlapping.
+- In a window narrower than the painting (a square window, say), the view follows the hero, so the side exits stay
+  in sight.
+- The wolf had two heads: Gemini painted its body with the neck and head still on. `cut_parts.py` takes a `mask`
+  (a box or a polygon in sheet pixels), which keeps part of a piece at the whole piece's size and place, and the wolf's
+  own head is moved down onto the neck. The other seven creatures were checked large, at rest and attacking.
+- `tests/v55_gear_shots.gd` gains two pages of large creatures; tests in `tests/test_v55.gd`.

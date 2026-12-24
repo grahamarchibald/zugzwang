@@ -31,8 +31,10 @@ SHEETS = GEAR + CREATURES
 # Left drawn: the glowing off-hand things read better as the drawn parts (their glow is part of the drawing, and the
 # painted ones, chain and all, shrink to a speck at the drawn part's height).
 SKIP = {"offhands": ("off_brazier", "off_censer", "off_root", "off_snowglass")}
-# Hand fixes where Gemini joined two pieces: sheet pixel "at" and a "crop" box that splits them.
+# Hand fixes where Gemini joined two pieces: sheet pixel "at" and a "crop" box that splits them, or a "mask" box that
+# keeps part of a piece at the whole piece's size and place.
 OVERRIDE = {
+    "wolf": {"wolf_body": {"at": [414, 653], "mask": [[0, 0], [600, 0], [600, 525], [645, 560], [675, 640], [700, 1264], [0, 1264]]}},   # painted with its neck and head on
     "golem": {"golem_fist": {"at": [700, 860], "crop": [598, 760, 830, 960]}},   # painted as a forearm block + fist
 }
 
@@ -139,7 +141,8 @@ def match(sheet):
         marks[name] = {"at": [int(xs[k]), int(ys[k])], "cover": round(float(cover), 2), "crop": crop,
                        "box": [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1]}
     for name, o in OVERRIDE.get(sheet, {}).items():
-        marks[name] = {"at": o["at"], "cover": 1.0, "crop": o.get("crop"), "box": o.get("crop", o["at"] * 2)}
+        marks[name] = {"at": o["at"], "cover": 1.0, "crop": o.get("crop"), "mask": o.get("mask"),
+                       "box": o.get("crop", o["at"] * 2)}
     missing = [p for p in t["parts"] if p not in marks]
     return marks, missing, (kx, ky), t
 
@@ -179,10 +182,12 @@ def main():
             if name not in marks or name in SKIP.get(sheet, ()):
                 continue
             entry = dict(default_fit(sheet, name))
-            entry.update({kk: v for kk, v in old.get(name, {}).items() if kk not in ("at", "crop")})
+            entry.update({kk: v for kk, v in old.get(name, {}).items() if kk not in ("at", "crop", "mask")})
             entry["at"] = marks[name]["at"]
             if marks[name]["crop"]:
                 entry["crop"] = marks[name]["crop"]
+            if marks[name].get("mask"):
+                entry["mask"] = marks[name]["mask"]
             new[name] = entry
         lib[sheet] = new
         weak = [n for n, m in marks.items() if m["cover"] < 0.6]

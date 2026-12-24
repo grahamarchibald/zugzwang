@@ -259,6 +259,19 @@ def build_library(only=None, src=SRC):
                 box = np.zeros_like(keep)
                 box[max(0, cy0):cy1, max(0, cx0):cx1] = True
                 keep &= box
+            if "mask" in c:
+                # sized and placed from the whole painted piece, then only the mask is kept (a wolf body painted with
+                # its head on: the head is cut away without stretching the body to fill the slot)
+                # a box [x0, y0, x1, y1], or a polygon [[x, y], ...] in sheet pixels
+                if isinstance(c["mask"][0], list):
+                    poly = Image.new("L", (keep.shape[1], keep.shape[0]), 0)
+                    ImageDraw.Draw(poly).polygon([tuple(pt) for pt in c["mask"]], fill=255)
+                    keep &= np.asarray(poly) > 0
+                else:
+                    mx0, my0, mx1, my1 = c["mask"]
+                    box = np.zeros_like(keep)
+                    box[max(0, my0):my1, max(0, mx0):mx1] = True
+                    keep &= box
             ys, xs = np.nonzero(m)
             bx0, by0, bx1, by1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
             pw, ph = bx1 - bx0, by1 - by0

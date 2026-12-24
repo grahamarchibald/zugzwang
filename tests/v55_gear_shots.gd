@@ -100,4 +100,16 @@ func _run() -> void:
 			"hair_style": "long" if build == "f" else "short"})),
 			Vector2(150 + (i % 5) * 250, 330 + (i / 5) * 360), "%s %d" % [h[0], h[1]], 1.9)
 	await _save(4)
+	for page: int in 2:   # the creatures large: at rest, mid-attack and hit, four to a page
+		for i: int in 4:
+			var rig: String = RIGS[page * 4 + i]
+			for j: int in 3:
+				var f := ArtFigure.creature(rig, Color("#8a7a6a"))
+				_put(f, Vector2(170 + j * 420, 200 + i * 170), rig if j == 0 else "", 0.62 if rig in ["golem", "warden"] else 0.8)
+				f.scale *= 1.0
+				if j == 1:
+					f.pose_clip(AnimLib.clip_name("strike", f.family()), 0.2)
+				elif j == 2:
+					f.pose_clip(AnimLib.clip_name("hit", f.family()), 0.1)
+		await _save(5 + page)
 	quit()

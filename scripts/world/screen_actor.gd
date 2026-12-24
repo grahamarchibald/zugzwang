@@ -61,6 +61,9 @@ var _time := 0.0
 var _rng := RandomNumberGenerator.new()
 ## The light of the screen everyone stands in (Scenery.light_tint), set by the World before it places anyone.
 static var scene_tint := Color.WHITE
+## The current screen's figure scale (maps.json "fig_scale"): the Gemini paintings are framed closer on some screens,
+## so their doors, barrels and tables need taller figures.
+static var map_scale := 1.0
 
 
 static func create(p_kind: String, p_name: String, fig: ArtFigure, at: Vector2) -> ScreenActor:
@@ -84,7 +87,7 @@ func _ready() -> void:
 
 
 static func depth_scale(y: float) -> float:
-	return lerpf(FAR_SCALE, NEAR_SCALE, clampf((y - FAR_Y) / (NEAR_Y - FAR_Y), 0.0, 1.0))
+	return lerpf(FAR_SCALE, NEAR_SCALE, clampf((y - FAR_Y) / (NEAR_Y - FAR_Y), 0.0, 1.0)) * map_scale
 
 
 func set_facing(dir: int) -> void:

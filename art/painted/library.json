@@ -128,8 +128,8 @@
  "wolf": {
   "wolf_back_leg": {"fit": "box", "at": [136, 249]},
   "wolf_front_leg": {"fit": "box", "at": [302, 260]},
-  "wolf_body": {"fit": "box", "at": [414, 653]},
-  "wolf_head": {"fit": "box", "at": [196, 1092]},
+  "wolf_body": {"fit": "box", "at": [414, 653], "mask": [[0, 0], [600, 0], [600, 525], [645, 560], [675, 640], [700, 1264], [0, 1264]]},
+  "wolf_head": {"fit": "box", "dx": -12, "dy": 16, "at": [196, 1092]},
   "wolf_tail": {"fit": "box", "at": [532, 1014]}
  },
  "jackal": {

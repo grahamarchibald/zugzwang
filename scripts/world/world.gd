@@ -62,6 +62,7 @@ func _ready() -> void:
 	floor_rect = Rect2(float(fl[0]), float(fl[1]), float(fl[2]) - float(fl[0]), float(fl[3]) - float(fl[1]))
 
 	ScreenActor.scene_tint = Scenery.light_tint(map_id)
+	ScreenActor.map_scale = float(map.get("fig_scale", 1.0))
 	stage = Node2D.new()
 	add_child(stage)
 	_backdrop = Backdrop.new()
@@ -120,7 +121,18 @@ func _layout() -> void:
 	var vs := get_viewport_rect().size
 	var k := maxf(vs.x / CANVAS.x, vs.y / CANVAS.y)
 	stage.scale = Vector2(k, k)
-	stage.position = Vector2((vs.x - CANVAS.x * k) * 0.5, vs.y - CANVAS.y * k)
+	stage.position = Vector2(_view_x(), vs.y - CANVAS.y * k)
+
+
+## Left edge of the canvas on screen. In a window narrower than the painting the view follows the hero (clamped to the
+## painting's edges), so exits at the sides stay in sight; otherwise the painting is centred.
+func _view_x() -> float:
+	var vs := get_viewport_rect().size
+	var k := stage.scale.x
+	var spare := vs.x - CANVAS.x * k   # zero or negative: how much of the painting is cut off
+	if spare > -1.0 or player == null:
+		return spare * 0.5
+	return clampf(vs.x * 0.5 - player.position.x * k, spare, 0.0)
 	_backdrop.queue_redraw()
 
 
@@ -369,7 +381,25 @@ func _build_exit_tags() -> void:
 				var r: Array = e["rect"]
 				tag.text = Deutsch.weave(c, String(e.get("label", "")), false)
 				tag.position = Vector2(float(r[0]) + float(r[2]) / 2.0, float(r[1]) - 18.0)
+		tag.home = tag.position
 		_tags_node.add_child(tag)
+
+
+## A sign the hero stands under rises above the hero's head; two raised signs that would touch stack one above the other.
+func _lift_tags() -> void:
+	var head := player.position.y - player.figure_height() - 38.0
+	var placed: Array[Rect2] = []
+	for tag: ExitTag in _tags_node.get_children():
+		var y := tag.home.y
+		if absf(tag.home.x - player.position.x) < tag.half_width() + 40.0 and head < tag.home.y:
+			y = head
+			var r := Rect2(tag.home.x - tag.half_width(), y - 16.0, tag.half_width() * 2.0, 32.0)
+			for other: Rect2 in placed:
+				if other.intersects(r):
+					y = other.position.y - 20.0
+					r.position.y = y - 16.0
+			placed.append(r)
+		tag.position.y = lerpf(tag.position.y, y, 0.5)
 
 
 func _travel(e: Dictionary) -> void:
@@ -395,9 +425,9 @@ func _process(delta: float) -> void:
 		_tick = 0.0
 		hud.refresh_vitals()
 		_sync_foes()
-		for tag in _tags_node.get_children():   # an exit sign fades while the hero stands in front of it
-			var near := absf((tag as Node2D).position.x - player.position.x) < 120.0
-			(tag as Node2D).modulate.a = lerpf((tag as Node2D).modulate.a, 0.28 if near else 1.0, 0.5)
+		_lift_tags()
+	if stage.position.x != _view_x():
+		stage.position.x = lerpf(stage.position.x, _view_x(), minf(1.0, delta * 8.0))
 	_update_aggro(delta)
 	if _busy:
 		return
@@ -1144,6 +1174,10 @@ class ExitTag:
 	extends Node2D
 	var text := ""
 	var locked := false
+	var home := Vector2.ZERO   ## where the sign hangs when the hero isn't under it
+
+	func half_width() -> float:
+		return UiKit.font("title").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x / 2.0 + 18.0
 
 	func _draw() -> void:
 		var f := UiKit.font("title")
