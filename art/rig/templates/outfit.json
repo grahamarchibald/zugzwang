@@ -1,0 +1,51 @@
+{
+ "px_per_unit": 6.0,
+ "marks": {
+  "m": {
+   "body": {
+    "neck": 0.0,
+    "hip": 0.642,
+    "hem": 1.0
+   },
+   "arm": {
+    "shoulder": 0.076,
+    "elbow": 0.474,
+    "wrist": 0.841,
+    "fist": 0.928
+   },
+   "leg": {
+    "hip": 0.081,
+    "knee": 0.498,
+    "ankle": 0.889
+   },
+   "heights": {
+    "body": 166.0,
+    "arm": 125.5,
+    "leg": 153.5
+   }
+  },
+  "f": {
+   "body": {
+    "neck": 0.0,
+    "hip": 0.641,
+    "hem": 1.0
+   },
+   "arm": {
+    "shoulder": 0.064,
+    "elbow": 0.472,
+    "wrist": 0.847,
+    "fist": 0.931
+   },
+   "leg": {
+    "hip": 0.078,
+    "knee": 0.498,
+    "ankle": 0.892
+   },
+   "heights": {
+    "body": 160.0,
+    "arm": 117.5,
+    "leg": 147.5
+   }
+  }
+ }
+}

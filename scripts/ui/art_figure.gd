@@ -121,6 +121,21 @@ const FLAT_UNDER_HELM := {
 ## Styles whose low nape knot would poke through closed helms/hoods flatten under those too.
 const CLOSED_HELMS := ["helm", "crown_helm", "hood"]
 
+## 0.54: skinned bodies (docs/art/CHARACTER_RIG.md). A body set, assets/art/rig/<set>.json written by tools/cut_rig.py,
+## paints the torso and skirt, both arms and both legs as five meshes weighted to this rig's own joints, so a bending
+## elbow or knee stretches the paint instead of opening a gap. Head, hair, headgear, cloaks, pauldrons and weapons stay
+## separate painted parts. A set is named <armor>_t<tier>_<build> (painted on the rig templates) or <armor>_<build>
+## (composed from the painted part library by tools/cut_rig.py --library); see skin_set_for().
+const SKIN_DIR := "res://assets/art/rig/"
+const SKIN_ARMORS := ["plate", "leather", "cloth", "homespun", "cloak"]
+## Width factors when a set painted for the masculine build dresses the feminine one (the inverse for the reverse).
+const CROSS_BUILD_W := {"torso": 0.86, "tabard": 0.98, "back_upper": 0.78, "front_upper": 0.78, "back_fore": 0.8,
+	"front_fore": 0.8, "back_hand": 0.9, "front_hand": 0.9, "back_thigh": 0.86, "front_thigh": 0.86,
+	"back_shin": 0.84, "front_shin": 0.84, "back_boot": 0.9, "front_boot": 0.9}
+## Skinned bodies on or off (Settings > Visuals; tests set it directly). null until first read.
+static var skins_setting: Variant = null
+static var _skin_sets: Dictionary = {}   # set name -> loaded set ({} when missing)
+
 static var _data: Dictionary = {}
 static var _tex_cache: Dictionary = {}
 static var _hex_re: RegEx
@@ -189,6 +204,14 @@ var _hold: Dictionary = {}
 var _hold_w: float = 0.0
 var _hold_tween: Tween
 var _touched: Dictionary = {}
+## Draws the ground shadow (off when rendering sheets).
+var show_shadow: bool = true
+var skin_name: String = ""        # the body set dressing this figure ("" = drawn from parts)
+var _skin: Dictionary = {}
+var _skin_bind: Dictionary = {}   # layer -> {joint: Transform2D}, sheet pixels -> joint space
+var _skin_tex: Dictionary = {}    # layer -> [[texture, modulate]]
+var _skin_pos: Dictionary = {}    # layer -> PackedVector2Array: the deformed mesh in this node's space
+var _dressed: Dictionary = {}     # joint -> the part the skin replaced (for grip and hand points)
 
 
 # --------------------------------------------------------------------------- construction
@@ -264,6 +287,12 @@ func _build() -> void:
 	_tex.clear()
 	_layers.clear()
 	_raster = 0.0
+	_skin = {}
+	_skin_bind.clear()
+	_skin_tex.clear()
+	_skin_pos.clear()
+	_dressed.clear()
+	skin_name = ""
 	_dead = false
 	_clip = {}
 	_hold = {}
@@ -303,7 +332,7 @@ func _build() -> void:
 		_joints[jn] = n
 		_rest[jn] = n.rotation
 		var part: String = String(j["part"]) if j.has("part") else _humanoid_part(jn)
-		if part.begins_with("humanoid/") and library_twin(part) != "":
+		if part != "" and not _is_painted(part) and library_twin(part) != "":
 			part = "painted:lib/" + library_twin(part)
 		if part != "" and _has_part(part):
 			# Painted rear-scalp underlay above head (z=20) and below front hair (z=21) so no bare scalp strip
@@ -325,13 +354,23 @@ func _build() -> void:
 		# Seating knees and ankles shortens the legs a little: lower the pelvis so the feet stay on the ground.
 		if _joints.has("pelvis"):
 			(_joints["pelvis"] as Node2D).position.y += (feet_before - bottom()) / _rig.scale.y
+		skin_name = skin_set_for(appearance)
+		if skin_name != "":
+			_dress(load_skin(skin_name))
 	_recolor = _recolor_map()
 	_top = 0.0
 	for it: Dictionary in _items:
+		if it.has("mesh"):
+			continue
 		var xf: Transform2D = _rig.transform * (it["joint"] as Node2D).get_relative_transform_to_parent(_rig)
 		var r := part_box(it["part"])
 		for corner: Vector2 in [r.position, r.position + Vector2(r.size.x, 0), r.end, r.position + Vector2(0, r.size.y)]:
 			_top = minf(_top, (xf * _item_point(it, corner)).y)
+	if not _skin.is_empty():
+		_skin_deform()
+		for ln: String in _skin_pos:
+			for q: Vector2 in _skin_pos[ln]:
+				_top = minf(_top, q.y)
 	queue_redraw()
 
 
@@ -386,6 +425,8 @@ func bottom() -> float:
 		_build()
 	var low := -INF
 	for it: Dictionary in _items:
+		if it.has("mesh"):
+			continue
 		var xf: Transform2D = _rig.transform * (it["joint"] as Node2D).get_relative_transform_to_parent(_rig)
 		var r := part_box(it["part"])
 		for corner: Vector2 in [r.position, r.position + Vector2(r.size.x, 0), r.end, r.position + Vector2(0, r.size.y)]:
@@ -496,7 +537,7 @@ static func _library() -> Dictionary:
 ## set has one finish so far, so plain and ornate gear borrow it rather than mix styles). "" when there is none.
 static func library_twin(part: String) -> String:
 	var lib := _library()
-	var name := part.trim_prefix("humanoid/")
+	var name := part.trim_prefix("humanoid/") if part.begins_with("humanoid/") else part.replace("/", "_")
 	if lib.has(name):
 		return name
 	var base := name
@@ -666,6 +707,8 @@ func _ensure_textures() -> void:
 		return
 	_raster = want
 	for it: Dictionary in _items:
+		if it.has("mesh"):
+			continue
 		var part: String = it["part"]
 		_tex[part] = _texture(part, _raster)
 		if _is_painted(part) and not _layers.has(part):
@@ -830,7 +873,8 @@ func _draw() -> void:
 	for i in 28:
 		var a := TAU * i / 28.0
 		pts.append(Vector2(cos(a) * rx, 2 + sin(a) * rx * 0.2))
-	draw_colored_polygon(pts, Color(0, 0, 0, 0.38 if not _dead else 0.2))
+	if show_shadow:
+		draw_colored_polygon(pts, Color(0, 0, 0, 0.38 if not _dead else 0.2))
 	if skip_state == "frozen" and not _dead:
 		_draw_freeze_ice(rx, k, true)
 	if casting:
@@ -840,7 +884,15 @@ func _draw() -> void:
 	if _raster <= 0.0:
 		return
 	var glow: bool = rig_id == "humanoid" and appearance.get("main_rarity", "") in ["epic", "legendary"]
+	if not _skin.is_empty():
+		_skin_deform()
 	for it: Dictionary in _items:
+		if it.has("mesh"):
+			var mtint: Color = BACK_TINT if it["back"] else Color.WHITE
+			if skip_state == "frozen" and not _dead:
+				mtint = mtint * FROZEN_TINT
+			_draw_skin(it, mtint)
+			continue
 		var tex: Texture2D = _tex.get(it["part"])
 		var layers: Array = _layers.get(it["part"], [])
 		if tex == null and layers.is_empty():
@@ -902,6 +954,211 @@ func _draw_part(tex: Texture2D, rect: Rect2, tint: Color, it: Dictionary) -> voi
 	var sc: Vector2 = it.get("scale", Vector2.ONE)
 	var dst := rect if sc == Vector2.ONE else Rect2(rect.position.x * sc.x, rect.position.y * sc.y, rect.size.x * sc.x, rect.size.y * sc.y)
 	draw_texture_rect(tex, dst, false, tint)
+
+
+# --------------------------------------------------------------------------- skinned bodies (0.54)
+
+## Skinned bodies are on unless switched off in Settings.
+static func skins_on() -> bool:
+	if skins_setting == null:
+		skins_setting = bool(VisualSettings.get_value("rig_bodies", true))
+	return bool(skins_setting)
+
+
+## The body set for a look: its armour at its tier and build, else the nearest tier, else the other build's, else the
+## library-composed set; "" when there is none (or skinned bodies are off).
+static func skin_set_for(look: Dictionary) -> String:
+	if not skins_on():
+		return ""
+	var armor := String(look.get("armor", "cloth"))
+	if not armor in SKIN_ARMORS:
+		armor = "cloth"
+	var build := "f" if String(look.get("build", "m")) == "f" else "m"
+	var tier := clampi(int(look.get("tier", 0)), 0, 2)
+	var tiers: Array = []
+	for t in range(tier, -1, -1):
+		tiers.append(t)
+	for t in range(tier + 1, 3):
+		tiers.append(t)
+	var names: Array = []
+	for b: String in [build, "m" if build == "f" else "f"]:
+		for t: int in tiers:
+			names.append("%s_t%d_%s" % [armor, t, b])
+	for b: String in [build, "m" if build == "f" else "f"]:
+		names.append("%s_%s" % [armor, b])
+	for n: String in names:
+		if not load_skin(n).is_empty():
+			return n
+	return ""
+
+
+## A body set, its arrays packed for drawing ({} if there is none).
+static func load_skin(set_name: String) -> Dictionary:
+	if _skin_sets.has(set_name):
+		return _skin_sets[set_name]
+	var path := SKIN_DIR + set_name + ".json"
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	var out := {}
+	if parsed is Dictionary:
+		out = parsed
+		for ln: String in out["layers"]:
+			var ld: Dictionary = out["layers"][ln]
+			var v := PackedVector2Array()
+			var uv := PackedVector2Array()
+			var raw_v: Array = ld["verts"]
+			var sz := Vector2(ld["size"][0], ld["size"][1])
+			for i in range(0, raw_v.size(), 2):
+				var p := Vector2(raw_v[i], raw_v[i + 1])
+				v.append(p)
+				uv.append(Vector2(p.x / sz.x, p.y / sz.y))
+			ld["v"] = v
+			ld["uv"] = uv
+			ld["wb"] = PackedInt32Array(ld["wb"])
+			ld["ww"] = PackedFloat32Array(ld["ww"])
+			var chunks := {}
+			for jn: String in ld["chunks"]:
+				chunks[jn] = PackedInt32Array(ld["chunks"][jn])
+			ld["chunks"] = chunks
+	_skin_sets[set_name] = out
+	return out
+
+
+## Swaps the parts of the joints a body set covers for its mesh pieces: one item per layer and joint, at that joint's
+## depth, so a weapon still sits between the forearm and the fist.
+func _dress(s: Dictionary) -> void:
+	if s.is_empty():
+		skin_name = ""
+		return
+	var z_of := {}
+	for j: Dictionary in _rig_data().get("joints", []):
+		z_of[String(j["name"])] = int(j["z"])
+	var covered := {}
+	for ln: String in s["layers"]:
+		for bn: String in s["layers"][ln]["bones"]:
+			covered[bn] = true
+	var keep: Array = []
+	for it: Dictionary in _items:
+		if covered.has(String(it.get("name", ""))):
+			_dressed[String(it["name"])] = it["part"]
+		else:
+			keep.append(it)
+	var order := keep.size()
+	for ln: String in s["layers"]:
+		var ld: Dictionary = s["layers"][ln]
+		_skin_bind[ln] = _skin_binds(ld, s)
+		_skin_tex[ln] = _skin_textures(ld, s)
+		for jn: String in ld["chunks"]:
+			if not _joints.has(jn):
+				continue
+			keep.append({"name": "skin_" + jn, "joint": _joints[jn], "part": "", "mesh": ln, "tris": ld["chunks"][jn],
+				"back": ln.begins_with("back"), "z": int(z_of.get(jn, 10)), "order": order})
+			order += 1
+	keep.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return a["z"] < b["z"] or (a["z"] == b["z"] and a["order"] < b["order"]))
+	_items = keep
+	_skin = s
+
+
+## Bind transforms (sheet pixels -> joint space) of one layer's joints. A limb segment's painted bone (`child`) is laid
+## from the joint to its child joint, stretched to the rig's own length with the paint's width kept; a fist, a foot or a
+## skirt (`dir`) keeps the paint's own size and points its painted bone along a direction in the joint's frame.
+func _skin_binds(ld: Dictionary, s: Dictionary) -> Dictionary:
+	var out := {}
+	var upp := float(s.get("units_per_px", 0.25))
+	var sb := String(s.get("build", "m"))
+	var fb := "f" if String(appearance.get("build", "m")) == "f" else "m"
+	var children: Dictionary = ld.get("child", {})
+	var dirs: Dictionary = ld.get("dir", {})
+	for bn: String in ld["bones"]:
+		if not _joints.has(bn):
+			continue
+		var seg: Array = ld["seg"][bn]
+		var a := Vector2(seg[0], seg[1])
+		var u := Vector2(seg[2], seg[3]) - a
+		var sig := upp
+		if sb != fb:
+			var cw := float(CROSS_BUILD_W.get(bn, 0.9))
+			sig *= cw if fb == "f" else 1.0 / cw
+		var v := Vector2.DOWN
+		var k := sig
+		var child: Node2D = _joints.get(String(children.get(bn, "")))
+		if child != null:
+			v = child.position
+			k = v.length() / maxf(u.length(), 0.001)
+		elif dirs.has(bn):
+			v = Vector2(dirs[bn][0], dirs[bn][1])
+		var uh := u.normalized()
+		var vh := v.normalized()
+		var up := Vector2(-uh.y, uh.x)
+		var vp := Vector2(-vh.y, vh.x)
+		var bind := Transform2D(vh * k * uh.x + vp * sig * up.x, vh * k * uh.y + vp * sig * up.y, Vector2.ZERO)
+		bind.origin = -(bind.basis_xform(a))
+		out[bn] = bind
+	return out
+
+
+## A layer's textures with their tints: the painted base, then grey tone layers tinted by the look's colours.
+func _skin_textures(ld: Dictionary, s: Dictionary) -> Array:
+	var out: Array = []
+	if ld.has("png"):
+		out.append([_png_texture(String(ld["png"])), Color.WHITE])
+	var slots := _slot_colors()
+	var gain := float(s.get("gain", 1.0))
+	for key: String in ld.get("tones", {}):
+		var slot := String(PAINT_SLOTS.get(key, "body"))
+		var c: Color = slots.get(slot, Color(String(PAINT_DEFAULTS.get(slot, "#808080"))))
+		out.append([_png_texture(String(ld["tones"][key])), Color(c.r * gain, c.g * gain, c.b * gain, 1.0)])
+	return out
+
+
+## Linear-blend skinning: every vertex follows its (at most two) joints, in this node's space.
+func _skin_deform() -> void:
+	for ln: String in _skin["layers"]:
+		var ld: Dictionary = _skin["layers"][ln]
+		var binds: Dictionary = _skin_bind.get(ln, {})
+		var mats: Array = []
+		for bn: String in ld["bones"]:
+			var j: Node2D = _joints.get(bn)
+			mats.append(j.get_relative_transform_to_parent(self) * (binds[bn] as Transform2D) if j != null and binds.has(bn) \
+				else Transform2D())
+		var verts: PackedVector2Array = ld["v"]
+		var wb: PackedInt32Array = ld["wb"]
+		var ww: PackedFloat32Array = ld["ww"]
+		var out := PackedVector2Array()
+		out.resize(verts.size())
+		for i in verts.size():
+			var p := verts[i]
+			var q := (mats[wb[2 * i]] as Transform2D) * p * ww[2 * i]
+			var w1 := ww[2 * i + 1]
+			if w1 > 0.0:
+				q += (mats[wb[2 * i + 1]] as Transform2D) * p * w1
+			out[i] = q
+		_skin_pos[ln] = out
+
+
+## A body layer's mesh as it is posed now, in this node's space (for tests and tools).
+func skin_points(layer: String) -> PackedVector2Array:
+	if _rig == null:
+		_build()
+	if _skin.is_empty() or not (_skin["layers"] as Dictionary).has(layer):
+		return PackedVector2Array()
+	_skin_deform()
+	return _skin_pos[layer]
+
+
+func _draw_skin(it: Dictionary, tint: Color) -> void:
+	var ln := String(it["mesh"])
+	var pts: PackedVector2Array = _skin_pos.get(ln, PackedVector2Array())
+	if pts.is_empty():
+		return
+	draw_set_transform_matrix(Transform2D())
+	var uvs: PackedVector2Array = _skin["layers"][ln]["uv"]
+	var cols := PackedColorArray()
+	cols.resize(pts.size())
+	for layer: Array in _skin_tex.get(ln, []):
+		cols.fill((layer[1] as Color) * tint)
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), it["tris"], pts, cols, uvs, PackedInt32Array(),
+			PackedFloat32Array(), (layer[0] as Texture2D).get_rid())
 
 
 # --------------------------------------------------------------------------- animation
@@ -1286,9 +1543,9 @@ func _sample(c: Dictionary, t: float) -> Dictionary:
 
 func _part_at(j: Node2D) -> String:
 	for it: Dictionary in _items:
-		if it["joint"] == j:
+		if it["joint"] == j and not it.has("mesh"):
 			return it["part"]
-	return ""
+	return String(_dressed.get(String(j.name), ""))
 
 
 ## The middle of a part's far end (the end away from its joint): a blade's tip, a staff's head.

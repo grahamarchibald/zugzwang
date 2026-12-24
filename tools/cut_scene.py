@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Cuts Gemini scene paintings into the game (0.54; prompts in docs/art/GEMINI_OVERHAUL.md).
+
+    python3 tools/cut_scene.py                 # every painting in art/gemini/scenes/
+    python3 tools/cut_scene.py tf_orchard ruins
+    python3 tools/cut_scene.py --selftest
+
+A painting `art/gemini/scenes/<id>.png` (or .jpg) — an exploration screen id from data/maps.json, or a battle scene
+(meadow, town, forest, cave, fields, ruins, crypt) — is scaled to cover the game's 1280 x 900 canvas and placed so
+the ground where figures stand meets the canvas's stand line (screens 700, battles 635). It lands in
+`assets/art/painted_scenes/<id>.jpg`, which Scenery and the world then draw instead of the vector painting.
+
+Where the stand line is in the painting is guessed (the asked-for 78% of the height for screens, 70% for battles);
+`art/gemini/scenes.json` can say better, per painting:
+    {"tf_orchard": {"stand": 0.8, "x": 0.5, "warmth": 0.0}}
+stand: fraction of the painting's height where feet go; x: which part of a too-wide painting to keep (0 left .. 1
+right); warmth: -1..1 shifts the colour toward blue or gold to sit with the neighbouring screens. Then run Godot's
+--import so the new pictures load.
+"""
+import json
+import os
+import sys
+
+from PIL import Image, ImageEnhance
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, "art", "gemini", "scenes")
+OUT = os.path.join(ROOT, "assets", "art", "painted_scenes")
+W, H = 1280, 900
+BATTLES = ("meadow", "town", "forest", "cave", "fields", "ruins", "crypt", "menu")
+
+
+def stand_line(scene):
+    """Where the game puts the feet on the canvas, for a battle scene or an exploration screen."""
+    key = "backdrops.json" if scene in BATTLES else "scenes.json"
+    with open(os.path.join(ROOT, "assets", "art", key)) as f:
+        return float(json.load(f)["stand"])
+
+
+def fit(img, stand_src, stand_dst, x=0.5):
+    """Scales `img` to cover W x H with the painting's stand line (fraction of its height) on canvas y `stand_dst`."""
+    k = max(W / img.width, H / img.height)
+    # Scale up further if lining up the stand line would leave the top or bottom uncovered.
+    need_above = stand_dst / max(stand_src, 1e-3)
+    need_below = (H - stand_dst) / max(1.0 - stand_src, 1e-3)
+    k = max(k, need_above / img.height, need_below / img.height)
+    big = img.resize((max(W, round(img.width * k)), max(H, round(img.height * k))), Image.LANCZOS)
+    oy = round(stand_src * big.height - stand_dst)
+    oy = min(max(oy, 0), big.height - H)
+    ox = round((big.width - W) * min(max(x, 0.0), 1.0))
+    return big.crop((ox, oy, ox + W, oy + H))
+
+
+def warm(img, amount):
+    if not amount:
+        return img
+    r, g, b = img.split()
+    r = r.point(lambda v: min(255, int(v * (1 + 0.08 * amount))))
+    b = b.point(lambda v: min(255, int(v * (1 - 0.08 * amount))))
+    return Image.merge("RGB", (r, g, b))
+
+
+def cut(scene, cfg, src_dir=SRC, out_dir=OUT):
+    for ext in (".png", ".jpg", ".jpeg", ".webp"):
+        path = os.path.join(src_dir, scene + ext)
+        if os.path.exists(path):
+            break
+    else:
+        raise SystemExit("no painting for %s in %s" % (scene, src_dir))
+    img = Image.open(path).convert("RGB")
+    c = cfg.get(scene, {})
+    guess = 0.70 if scene in BATTLES else 0.78
+    out = fit(img, float(c.get("stand", guess)), stand_line(scene), float(c.get("x", 0.5)))
+    out = warm(out, float(c.get("warmth", 0.0)))
+    if c.get("contrast"):
+        out = ImageEnhance.Contrast(out).enhance(float(c["contrast"]))
+    os.makedirs(out_dir, exist_ok=True)
+    dst = os.path.join(out_dir, scene + ".jpg")
+    out.save(dst, quality=88, optimize=True)
+    print("%-14s %4dx%-4d -> %s" % (scene, img.width, img.height, os.path.relpath(dst, ROOT)))
+    return out
+
+
+def selftest():
+    """A painting with a red stand line at 80% of its height, 3:2: the red line must land on the canvas stand line."""
+    import tempfile
+    tmp = tempfile.mkdtemp()
+    img = Image.new("RGB", (1536, 1024), (90, 120, 160))
+    for y in range(int(1024 * 0.8) - 2, int(1024 * 0.8) + 3):
+        for x in range(0, 1536, 3):
+            img.putpixel((x, y), (255, 0, 0))
+    img.save(os.path.join(tmp, "tf_orchard.png"))
+    out = cut("tf_orchard", {"tf_orchard": {"stand": 0.8}}, tmp, tmp)
+    import numpy as np
+    a = np.asarray(out).astype(float)
+    rows = [int(y) for y in np.nonzero((a[:, :, 0] - a[:, :, 2]).mean(axis=1) > 20)[0]]
+    want = stand_line("tf_orchard")
+    ok = out.size == (W, H) and rows and abs(sum(rows) / len(rows) - want) < 4
+    print("selftest: %s (red line at %s, want %d)" % ("OK" if ok else "FAILED", rows[:1] + rows[-1:], want))
+    return ok
+
+
+if __name__ == "__main__":
+    if "--selftest" in sys.argv:
+        sys.exit(0 if selftest() else 1)
+    cfg_path = os.path.join(ROOT, "art", "gemini", "scenes.json")
+    cfg = json.load(open(cfg_path)) if os.path.exists(cfg_path) else {}
+    names = [a for a in sys.argv[1:] if not a.startswith("-")]
+    if not names and os.path.isdir(SRC):
+        names = sorted({os.path.splitext(f)[0] for f in os.listdir(SRC) if f.lower().endswith((".png", ".jpg", ".jpeg", ".webp"))})
+    if not names:
+        print("nothing to cut: put paintings in art/gemini/scenes/<screen id>.png")
+    for n in names:
+        cut(n, cfg)

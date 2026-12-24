@@ -223,7 +223,10 @@ func test_paint_templates_match_drawn_parts() -> void:
 		var t: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art/painted/templates/" + f))
 		for part: String in (t["parts"] as Dictionary):
 			var p: Dictionary = t["parts"][part]
-			check(ArtFigure.data()["parts"].has("humanoid/" + part), "%s: %s is a drawn part" % [f, part])
+			var drawn := "humanoid/" + part   # creature parts (0.54): wolf_front_leg -> wolf/front_leg
+			if not ArtFigure.data()["parts"].has(drawn):
+				drawn = part.substr(0, part.find("_")) + "/" + part.substr(part.find("_") + 1)
+			check(ArtFigure.data()["parts"].has(drawn), "%s: %s is a drawn part" % [f, part])
 			for alias: String in p.get("also", []):
 				check(ArtFigure.data()["parts"].has("humanoid/" + alias), "%s stands in for a drawn part" % alias)
 			var b: Array = p["tbox"]
@@ -246,7 +249,7 @@ func test_paint_templates_match_drawn_parts() -> void:
 	fig._build()
 	var painted := 0
 	for it: Dictionary in fig._items:
-		if String(it["part"]).begins_with("painted:lib/"):
+		if String(it["part"]).begins_with("painted:lib/") or it.has("mesh"):
 			painted += 1
 	check(painted >= 14, "a leather hero is painted head to toe but the weapon (%d parts)" % painted)
 	check(not fig._painted_layers("painted:lib/hair_long").is_empty(), "painted hair takes the hair colour")

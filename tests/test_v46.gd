@@ -62,14 +62,13 @@ func test_grips_sit_on_the_hand() -> void:
 		f.free()
 
 
+## 0.54 replaced the 0.46 body templates with outfit sheets (tools/make_rig_templates.py).
 func test_rig_templates() -> void:
+	var meta: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://art/rig/templates/outfit.json"))
+	check(meta is Dictionary, "outfit.json reads")
 	for build in ["m", "f"]:
-		var meta: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://art/rig/templates/base_%s.json" % build))
-		check(meta is Dictionary, "base_%s.json reads" % build)
-		var layers: Dictionary = meta.get("layers", {})
-		for layer in ["back_arm", "back_leg", "body", "front_leg", "front_arm"]:
-			check(layers.has(layer) and not (layers[layer]["bones"] as Array).is_empty(), "base_%s has %s bones" % [build, layer])
-		check(int(meta.get("px_per_head", 0)) == 150, "150 px per head")
-	var w: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://art/rig/templates/weapons.json"))
-	check(w is Dictionary and (w["weapons"] as Dictionary).size() >= 8, "weapon sheet")
+		check(FileAccess.file_exists("res://art/rig/templates/outfit_%s.png" % build), "outfit_%s.png" % build)
+		var marks: Dictionary = meta["marks"][build]
+		for piece in ["body", "arm", "leg"]:
+			check(marks.has(piece) and (marks["heights"] as Dictionary).has(piece), "%s: %s landmarks" % [build, piece])
 	check(FileAccess.file_exists("res://docs/art/CHARACTER_RIG.md"), "rig spec")

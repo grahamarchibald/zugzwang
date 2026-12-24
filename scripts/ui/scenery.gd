@@ -20,6 +20,9 @@ const PAINTING_SRC := "res://art/backdrops/"
 ## Exploration screens (tools/make_scenes.py): same canvas, their own stand line.
 const SCREENS := "res://assets/art/scenes.json"
 const SCREEN_SRC := "res://art/scenes/"
+## Gemini paintings (0.54, tools/cut_scene.py): a <scene>.jpg here, on the same 1280 x 900 canvas with the same stand
+## line, replaces that scene's vector painting.
+const PAINTED_DIR := "res://assets/art/painted_scenes/"
 ## Scenes without a painting of their own that borrow one.
 const PAINTING_ALIAS := {"menu": "town"}
 
@@ -111,6 +114,12 @@ static func painting_svg(scene_name: String) -> String:
 	return String(paintings()["scenes"].get(key, ""))
 
 
+## The Gemini painting of a scene or screen, if one is cut in ("" if not).
+static func painted_path(scene_name: String) -> String:
+	var path := PAINTED_DIR + String(PAINTING_ALIAS.get(scene_name, scene_name)) + ".jpg"
+	return path if ResourceLoader.exists(path) else ""
+
+
 ## The painting rasterized at `raster` pixels per canvas pixel (cached), or null.
 static var _tint_cache: Dictionary = {}
 
@@ -123,7 +132,15 @@ static func light_tint(scene_name: String) -> Color:
 	var out := Color.WHITE
 	var svg := painting_svg(scene_name)
 	var img := Image.new()
-	if svg != "" and img.load_svg_from_string(svg, 0.0625) == OK:
+	var ok := false
+	if painted_path(scene_name) != "":
+		img = (load(painted_path(scene_name)) as Texture2D).get_image()
+		if img != null:
+			img.resize(80, 56, Image.INTERPOLATE_BILINEAR)
+			ok = true
+	elif svg != "":
+		ok = img.load_svg_from_string(svg, 0.0625) == OK
+	if ok:
 		var sum := Vector3.ZERO
 		var n := 0
 		for y in int(img.get_height() * 0.65):
@@ -144,6 +161,8 @@ static func light_tint(scene_name: String) -> Color:
 
 
 static func painting_texture(scene_name: String, raster: float) -> Texture2D:
+	if painted_path(scene_name) != "":
+		return load(painted_path(scene_name))
 	var svg := painting_svg(scene_name)
 	if svg == "":
 		return null
@@ -160,7 +179,7 @@ static func painting_texture(scene_name: String, raster: float) -> Texture2D:
 
 
 func _draw_painting(w: float, h: float) -> bool:
-	if painting_svg(scene) == "":
+	if painting_svg(scene) == "" and painted_path(scene) == "":
 		return false
 	var data := screens() if has_screen_painting(scene) else paintings()
 	var canvas := Vector2(1280, 900)

@@ -1,100 +1,104 @@
-# The character rig (0.47–0.49): spec and painting guide
+# The character rig: skinned bodies (0.54)
 
-The figures from 0.33–0.46 are cut-out parts, each pinned at one point. Parts were painted on different sheets, so
-they barely overlap at the joints and gaps open when a joint bends. 0.46 adds a stopgap: `ArtFigure._seat_joints`
-pushes elbows, wrists, knees, ankles and grips a few units into the parent's paint. The real fix is this new rig.
+## The problem
+The figures of 0.33–0.53 are cut-out parts, each pinned at one point. The parts were painted on different sheets, so
+they barely overlap at the joints, and gaps open when a joint bends. 0.46 added a stopgap: `ArtFigure._seat_joints`
+pushes elbows, wrists, knees, ankles and grips a few units into the parent's paint.
 
-## Goals
-- **No gaps, by construction.** Joints bend a skinned mesh, not two separate pictures.
-- **One canon.** Every humanoid is 6.5 heads tall. Heads, hands and weapons are sized from that canon, never one by
-  one.
-- **Gear that fits.** Armour is painted on the same template as the body, so it bends with the body. Weapons and
-  shields sit in fixed hand grips.
-- **Two builds,** masculine and feminine, with different widths and slightly shorter legs for the feminine build. The
-  same bones and sockets serve both.
+## The fix
+0.54 skins the body inside `ArtFigure` (`scripts/ui/art_figure.gd`). The 0.47 plan for a separate
+`Skeleton2D`/`Polygon2D` figure (`RigFigure`) was dropped. Instead, ArtFigure keeps its joints, poses, clips,
+reactions and API, and only the way the body is drawn changes:
 
-## Canon proportions (side view, facing right; 1 head = 150 px on the templates)
-| Landmark | Heads from the top |
+- **A body set** dresses the torso and skirt, both arms and both legs. It is five continuous paintings (layers):
+  back arm, back leg, body, front leg and front arm.
+- **Each layer is a grid mesh.** Every vertex is weighted to two of the figure's own joints. An elbow bend stretches
+  the paint between the upper arm and the forearm instead of opening a gap.
+- **Drawing:** the mesh is skinned on the CPU in `_draw` (linear-blend skinning, about 0.4 ms a frame for the largest
+  set) and drawn with `RenderingServer.canvas_item_add_triangle_array`. Triangles are split per joint and drawn at that
+  joint's depth, so the sword still sits between the forearm and the fist, and the far arm stays behind the body.
+- **What stays as parts:** the head, hair, beard, headgear, cloak, shoulder guards, weapons and off-hand items, from
+  the painted part library, as before.
+- **Colours:** like the part library, each layer carries grey tone layers for the MAIN, ACCENT and skin keys, tinted
+  by the look's body, trim and skin colours.
+- **Setting:** Settings → Visuals → *Skinned figures* (`rig_bodies`, on by default). Off draws the old parts.
+
+### How a set is laid onto the rig (`ArtFigure._skin_binds`)
+- **Limb segments** (the torso, upper arm, forearm, thigh and shin) are laid from their joint to the child joint. The
+  painted bone is stretched to the rig's length and keeps its painted width.
+- **Ends** (the fist, the foot and the skirt) keep their painted size and point along a fixed direction in the joint's
+  frame.
+- `_seat_joints` still runs on the drawn parts first, so the joints sit where the composite expects them.
+
+### Which set a figure wears (`ArtFigure.skin_set_for`)
+Names are `<armor>_t<tier>_<build>` (an outfit sheet from Gemini) or `<armor>_<build>` (composed from the painted
+library). The lookup order is:
+1. the figure's own build, by tier (the same tier, then lower, then higher);
+2. the other build, by tier, slimmed or widened by `CROSS_BUILD_W`;
+3. the composed set for the build, then for the other build.
+
+A tier-2 Gemini plate set therefore also dresses tier-0 and tier-1 plate until their own sheets arrive.
+
+## Making sets
+
+### Interim: composed from the painted library (`--library`)
+```
+godot --headless --path . -s res://tests/dump_rig_rest.gd     # where every part sits at rest -> art/rig/src/library_rest.json
+python3 tools/cut_rig.py --library                            # -> assets/art/rig/<armor>_<m|f>.json + PNGs
+```
+This lays each armour's painted parts at rest into one picture per layer. It composites them in premultiplied
+colour, with the same warp and scale the game uses. It builds the meshes and weights, and records which part owned
+each pixel, so the triangles go to the right joints.
+
+### From Gemini: outfit sheets
+- **Templates:** `art/rig/templates/outfit_m.png` and `outfit_f.png`, written by `tools/make_rig_templates.py`.
+  - Each has three grey pieces on flat green: **BODY** (neck to hem, no head), **ARM** (straight, fist closed) and
+    **LEG** (straight, foot pointing right).
+  - Landmarks are fractions of each piece's height and are listed in `outfit.json`: neck, hip and hem; shoulder,
+    elbow, wrist and fist; hip, knee and ankle.
+- **Prompts:** `docs/art/GEMINI_OVERHAUL.md`, batch 1.
+- **Cutting:**
+  1. Save a painted sheet as `art/rig/src/<armor>_t<tier>_<m|f>.png`.
+  2. Run `python3 tools/cut_rig.py`, then `godot --headless --path . --import`.
+
+  The cutter:
+  - finds the three pieces (by area: body, then leg, then arm);
+  - bridges thin breaks such as a copied guide line;
+  - measures the sheet's scale from the arm and leg;
+  - places the landmarks and builds the set.
+
+  Help for a stubborn sheet goes in `art/rig/sheets.json`: a seed pixel per piece (`at`), moved landmarks, or
+  `px_per_unit`.
+- **Self-test:** `python3 tools/cut_rig.py --selftest` paints a synthetic sheet from the template, moves and scales
+  its pieces, and checks that the cut bones come out at the rig's lengths.
+
+### Mesh details (`tools/cut_rig.py`)
+- A grid of 20 px cells clipped to the painted alpha, with 4 px per rig unit.
+- Each vertex gets the two nearest bone segments. The weights are 1/(d + 12)^4, normalised, and the second weight
+  is dropped below 0.03.
+- Triangles go to the joint that owns most of their pixels (library), or to the nearest segment (sheets).
+
+## Proportions
+Every humanoid is about 6.5 heads tall. The rig lengths, in units, are:
+
+| Segment | Length |
 |---|---|
-| Chin | 1.0 |
-| Shoulder socket | 1.3 |
-| Hip socket | 2.9 (feminine 3.0) |
-| Knee | 4.55 |
-| Ankle | 6.1 |
-| Sole | 6.5 |
+| upper arm → forearm | 50 |
+| forearm → fist | 46 |
+| thigh → shin | 64 |
+| shin → foot | 60 |
+| pelvis → head joint | 104 |
 
-Segment lengths and widths are in `tools/make_rig_templates.py` (`BUILDS`). The sheets' JSON files give the exact
-pixel positions.
+Builds differ in width (`BUILD_SHAPES`, and the template's `BUILDS`). A feminine figure is 0.97 the height.
 
-## Layers and bones
-The figure is drawn in five layers, back to front:
-
-| Layer | Bones | Notes |
-|---|---|---|
-| back arm | upper_arm, fore_arm, hand | darker (behind the body); offhand grip in the fist |
-| back leg | thigh, shin, foot | |
-| body | spine, neck, head | torso, neck and bald head as one piece; hair, beards and headgear ride on `head` |
-| front leg | thigh, shin, foot | |
-| front arm | upper_arm, fore_arm, hand | main-hand grip in the fist |
-
-- Each layer is one `Polygon2D` with a mesh, weighted to its bones (`Skeleton2D`). A joint's vertices are shared by
-  both bones, so bending stretches the paint instead of splitting it.
-- **Overlap rule:** paint runs on past every joint by 0.18 head (the short dashed line on the templates), and the
-  ends of limbs are round. The arm layers overlap the body at the shoulder socket; the leg layers overlap it at the
-  hip socket.
-- **Sockets:**
-  - `grip_main` and `grip_off` are the centre of each fist.
-  - `helm` is the top of the skull; `crown` is the hat line.
-  - `cape` is between the shoulder blades.
-  - `belt` is at the waist.
-  - `back` is for a sheathed weapon or a quiver.
-
-## Gear
-- **Armour** is painted per layer on the body template: a breastplate on the body layer, sleeves and vambraces on the
-  arm layers, greaves on the leg layers. Each piece uses the same mesh and weights as the skin under it.
-- **Tiers** (roughspun → ornate) are separate paintings on the same silhouettes. Colours come from tone layers, as
-  today: grey luminance tinted per figure.
-- **Helmets, hats and hoods** sit on the `helm` socket. The head template shows the skull, so helmets are painted to
-  fit it. Hair switches to its flat-front style under headgear, as now.
-- **Weapons** come from `weapons.png` at canon scale (sword 3.4 heads, staff 6, bow 4.6...). Each weapon's grip circle
-  sits on the fist socket. Two-handed weapons also mark where the second hand goes.
-- **Cloaks** are their own mesh on the `cape` socket, with 3–4 bones so they sway.
-
-## Painting with Gemini (the owner generates, the agent cuts and rigs)
-1. Open `art/rig/templates/base_m.png` (or `base_f.png`) in Gemini and attach it with the prompt below.
-2. One sheet per outfit: the bare body first (skin with simple underclothes), then each armour type and tier.
-3. Send back the PNG. The agent keys out the green, cuts each layer by the template boxes, and builds the mesh from
-   the JSON bones.
-
-**Prompt, base body:**
-> Paint over this template sheet. Each grey silhouette is one layer of a game character seen from the side, facing
-> right. Paint a [masculine / feminine] human in plain linen underclothes, in a detailed storybook oil-painting style
-> with dark ink outlines and warm light from the upper left. Keep every layer exactly inside its silhouette's
-> position and size. Do not move, rotate or resize anything. Keep the joints round and let the paint run past each
-> joint up to the short dashed line. Paint the back arm and back leg slightly darker. Leave the head bald. Keep the
-> background flat pure green (#00FF00) with nothing else on it, and do not copy the dark-green guide lines or labels.
-
-**Prompt, armour:**
-> Same template and rules as before. Paint [leather armour, tier 2: studded jerkin, bracers, boots / plate armour,
-> tier 3: engraved breastplate, pauldrons, gauntlets, greaves], worn by the same body, filling each silhouette.
-> Keep colours neutral greys and browns (they are tinted in game). Flat pure-green background.
-
-**Prompt, weapons:**
-> Paint over this weapon template. Each grey box is one weapon at its real size; paint the named weapon inside its
-> box, upright, in the same storybook oil-and-ink style. The dark-green circle is where the hand grips: put the handle
-> there. Flat pure-green background; do not copy the guides or labels.
-
-## Cutting a painted sheet (0.47)
-```
-python3 tools/cut_rig.py hero_m path/to/painted_base_m.png --build m
-godot --headless --path . --import
-xvfb-run -a godot --path . --rendering-driver opengl3 -s res://tests/rig_shots.gd   # preview sheet
-```
-The set lands in `assets/art/rig/hero_m.json` and `assets/art/rig/hero_m/*.png`. `RigFigure.create("hero_m")` builds
-it.
-
-## Acceptance (0.47 tests)
-- No pose in `data/anims.json` opens a gap: at every joint, both bones' paint covers the pivot by at least the
-  overlap depth (the 0.46 checker, `ArtFigure.joint_gaps` / `solid_inset`, carries over).
-- Head height is 1/6.5 of figure height within 3%, for both builds and every hair style and helmet.
-- Weapon length matches the table within 5%, and the grip is on the fist socket in every pose.
+## Tests
+- `tests/test_v54.gd`:
+  - every armour and build has a set;
+  - the meshes are well formed: weights sum to 1, triangles use only known vertices, the pictures exist;
+  - figures wear meshes in place of parts, with the weapon between the forearm and the fist;
+  - skinned and part figures are the same height, and the feet stay on the ground;
+  - no clip stretches a triangle edge past 2.5 times its length;
+  - the fist stays on the grip;
+  - a masculine set slims onto a feminine figure;
+  - the Settings switch exists.
+- **Shots:** `tests/v54_shots.gd` puts part-drawn and skinned figures side by side in four poses, with a close-up.

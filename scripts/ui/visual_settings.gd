@@ -1,7 +1,7 @@
 class_name VisualSettings
 extends VBoxContainer
-## The Visuals half of Settings (0.35): fullscreen, screen shake and the battle speed you last chose, saved in
-## user://settings.cfg [visuals].
+## The Visuals half of Settings (0.35): fullscreen, screen shake, quick turns, skinned figures (0.54) and the battle speed
+## you last chose, saved in user://settings.cfg [visuals].
 
 const CFG := "user://settings.cfg"
 const SPEEDS := [1.0, 2.0, 4.0]
@@ -48,6 +48,10 @@ func _init(text_color: Color = UiKit.TEXT) -> void:
 	_check("shake", "Screen shake on heavy hits", shake_on(), text_color, func(on: bool): set_value("shake", on))
 	_check("fast_foes", "Quick enemy turns (foes' moves play 4× faster)", fast_foes(), text_color, func(on: bool): set_value("fast_foes", on))
 	_check("fast_self", "Quick own actions (your moves play 3× faster)", fast_self(), text_color, func(on: bool): set_value("fast_self", on))
+	_check("rig_bodies", "Skinned figures (bodies bend at the joints without gaps)", ArtFigure.skins_on(), text_color,
+		func(on: bool):
+			set_value("rig_bodies", on)
+			ArtFigure.skins_setting = on)
 	add_child(UiKit.label("Battle speed to start at", 15, text_color))
 	var pick := OptionButton.new()
 	pick.name = "battle_speed"

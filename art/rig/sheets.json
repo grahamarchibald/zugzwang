@@ -1,0 +1,3 @@
+{
+ "_doc": "Outfit sheets from Gemini (docs/art/GEMINI_OVERHAUL.md). A sheet saved as art/rig/src/<armor>_t<tier>_<m|f>.png is cut without an entry here. Add one only to help a stubborn sheet, e.g. \"plate_t2_m\": {\"armor\": \"plate\", \"tier\": 2, \"build\": \"m\", \"pieces\": {\"body\": {\"at\": [330, 600]}, \"arm\": {\"at\": [680, 500]}, \"leg\": {\"at\": [1000, 900]}}, \"marks\": {\"arm\": {\"elbow\": 0.46}}}. Then: python3 tools/cut_rig.py && godot --headless --path . --import"
+}

@@ -1,15 +1,30 @@
 #!/usr/bin/env python3
-"""Cuts a painted rig sheet into skinned layers for RigFigure (scripts/ui/rig_figure.gd); see docs/art/CHARACTER_RIG.md.
-    python3 tools/cut_rig.py <set_name> <sheet.png> [--build m|f]
-    python3 tools/cut_rig.py --placeholders          # placeholder sets from the templates themselves
-The sheet must be painted on art/rig/templates/base_<build>.png (same size, layers in the same places).
-- Keys out the pure-green background (and the dark-green guides).
-- Cuts each layer's column (the five template columns), crops it to its paint, saves
-  assets/art/rig/<set>/<layer>.png.
-- Covers each layer with a grid mesh (12 px cells, only cells that touch paint), and weights every vertex to the
-  layer's bones by distance to each bone segment (smooth near joints, so a bend stretches instead of splitting).
-- Writes assets/art/rig/<set>.json: the skeleton (bones with parent, start and end in sheet pixels) and, per layer,
-  the png, its offset in the sheet, vertices, triangles and weights.
+"""Body sets for the skinned figures (0.54; scripts/ui/art_figure.gd, "skinned bodies"; docs/art/CHARACTER_RIG.md).
+
+    python3 tools/cut_rig.py --library            compose sets from the painted part library (interim art)
+    python3 tools/cut_rig.py [sheet ...]          cut painted outfit sheets listed in art/rig/sheets.json
+
+A body set dresses a humanoid's torso and skirt, both arms and both legs. It is five layers (back arm, back leg, body,
+front leg, front arm), each one continuous painting with a grid mesh whose vertices are weighted to the figure's own
+joints, so a bending elbow stretches the paint instead of opening a gap. Head, hair, headgear, cloaks, pauldrons and
+weapons stay separate parts of the painted library.
+
+Output: assets/art/rig/<set>.json and assets/art/rig/<set>/<layer>.png (+ _main, _accent, _skin tone layers: grey
+luminance with the key's weight as alpha, tinted in game by the look's colours, as in the part library).
+Each layer lists its joints (`bones`), the painted bone of each joint in sheet pixels (`seg`), and how the game lays
+that bone onto the rig: along the joint to its `child` joint (limb segments), or along a direction `dir` in the joint's
+frame (fists, feet, skirts). Mesh: `verts` (sheet pixels), per-vertex two joints `wb` with weights `ww`, and per joint
+the triangles drawn at that joint's depth (`chunks`).
+
+--library  reads art/rig/src/library_rest.json (written by `godot --headless --path . -s res://tests/dump_rig_rest.gd`)
+           and lays the painted library parts of each armour and build at rest into one picture per layer: sets
+           <armor>_<build>. The game prefers a painted outfit set (<armor>_t<tier>_<build>) where there is one.
+sheets     an outfit sheet (docs/art/GEMINI_OVERHAUL.md) shows three pieces on flat green: the body (neck to skirt
+           hem, no head), one arm hanging straight with its fist, one leg hanging straight with its foot pointing
+           right. Save it as art/rig/src/<armor>_t<tier>_<m|f>.png; the cutter finds the pieces (the biggest is the
+           body, then the leg, then the arm) and the sheet's scale itself. art/rig/sheets.json can help a stubborn
+           sheet: a pixel on each piece ("at"), moved landmarks (fractions of the piece's height from the top), or
+           px_per_unit. The arm and leg serve both sides; the game darkens the back ones.
 Needs Pillow and numpy.
 """
 import json
@@ -21,26 +36,133 @@ from PIL import Image, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
-TEMPLATES = os.path.join(ROOT, "art", "rig", "templates")
+sys.path.insert(0, HERE)
+from cut_parts import GAIN, key_masks, tone_layer, woodcut  # noqa: E402
+
 OUT = os.path.join(ROOT, "assets", "art", "rig")
-CELL = 12
-LAYERS = ["back_arm", "back_leg", "body", "front_leg", "front_arm"]
-# Layer bones -> skeleton bone names (b_ = back, f_ = front) and parents.
-SIDE = {"back_arm": "b", "back_leg": "b", "front_leg": "f", "front_arm": "f"}
-PARENTS = {"pelvis": "", "spine": "pelvis", "neck": "spine", "head": "neck",
-           "b_upper_arm": "spine", "b_fore_arm": "b_upper_arm", "b_hand": "b_fore_arm",
-           "f_upper_arm": "spine", "f_fore_arm": "f_upper_arm", "f_hand": "f_fore_arm",
-           "b_thigh": "pelvis", "b_shin": "b_thigh", "b_foot": "b_shin",
-           "f_thigh": "pelvis", "f_shin": "f_thigh", "f_foot": "f_shin"}
-# Where each limb layer sits against the body, in heads (back limbs a little behind, front a little ahead).
-SHIFT = {"back_arm": -0.10, "back_leg": -0.08, "front_leg": 0.05, "front_arm": 0.06}
+SRC = os.path.join(ROOT, "art", "rig", "src")
+PAINTED = os.path.join(ROOT, "assets", "art", "painted")
+UNIT_PX = 4.0              # sheet pixels per rig unit in the sets we write
+CELL = 20                  # mesh cell, sheet pixels (5 rig units)
+FALLOFF = 12.0             # weight falloff (pixels): smaller = stiffer limbs, sharper bends
+LAYERS = {
+    "back_arm": ["back_upper", "back_fore", "back_hand"],
+    "back_leg": ["back_thigh", "back_shin", "back_boot"],
+    "body": ["torso", "tabard"],
+    "front_leg": ["front_thigh", "front_shin", "front_boot"],
+    "front_arm": ["front_upper", "front_fore", "front_hand"],
+}
+CHILD = {"back_upper": "back_fore", "back_fore": "back_hand", "front_upper": "front_fore", "front_fore": "front_hand",
+         "back_thigh": "back_shin", "back_shin": "back_boot", "front_thigh": "front_shin", "front_shin": "front_boot",
+         "torso": "head"}
 
 
-def key_alpha(rgb):
-    r, g, b = rgb[..., 0].astype(int), rgb[..., 1].astype(int), rgb[..., 2].astype(int)
-    green = (g - np.maximum(r, b)) > 90
-    return np.where(green, 0, 255).astype(np.uint8)
+# --------------------------------------------------------------------------- sampling and compositing
 
+def load_rgba(res_path):
+    p = os.path.join(ROOT, res_path.replace("res://", ""))
+    return np.asarray(Image.open(p).convert("RGBA")).astype(np.float32) / 255.0
+
+
+def sample(img, u, v):
+    """Bilinear sample of img (h, w, c) at pixel coords u, v (arrays); outside = 0."""
+    h, w = img.shape[:2]
+    x0 = np.floor(u - 0.5).astype(int)
+    y0 = np.floor(v - 0.5).astype(int)
+    fx = (u - 0.5) - x0
+    fy = (v - 0.5) - y0
+    out = 0
+    for dy, wy in ((0, 1 - fy), (1, fy)):
+        for dx, wx in ((0, 1 - fx), (1, fx)):
+            xx, yy = x0 + dx, y0 + dy
+            ok = (xx >= 0) & (yy >= 0) & (xx < w) & (yy < h)
+            val = img[np.clip(yy, 0, h - 1), np.clip(xx, 0, w - 1)] * ok[..., None]
+            out = out + val * (wx * wy)[..., None]
+    return out
+
+
+def warp_scale(pts, y):
+    """ArtFigure._sample_warp: width scale at local y (piecewise linear, clamped)."""
+    ys = [p[0] for p in pts]
+    ss = [p[1] for p in pts]
+    return np.interp(y, ys, ss)
+
+
+def place(item, gx, gy):
+    """Sample an item's channels at rig coords (gx, gy): {channel: rgba} plus its coverage alpha."""
+    a, b, c, d, ox, oy = item["xf"]
+    det = a * d - b * c
+    # inverse of [[a, c], [b, d]] (columns x = (a, b), y = (c, d))
+    px, py = gx - ox, gy - oy
+    lx = (d * px - c * py) / det
+    ly = (-b * px + a * py) / det
+    warp = item.get("warp") or {}
+    if warp:
+        s = warp_scale(warp["pts"], ly)
+        cx = float(warp.get("cx", 0.0))
+        lx = cx + (lx - cx) / s
+    sx, sy = item["scale"]
+    lx, ly = lx / sx, ly / sy
+    rx, ry, rw, rh = item["rect"]
+    out = {}
+    cover = None
+    chans = {}
+    if item.get("png"):
+        chans["base"] = item["png"]
+    for k, path in (item.get("layers") or {}).items():
+        chans[k] = path
+    for k, path in chans.items():
+        img = load_rgba(path)
+        h, w = img.shape[:2]
+        u = (lx - rx) / rw * w
+        v = (ly - ry) / rh * h
+        val = sample(img, u, v)
+        out[k] = val
+        cover = val[..., 3] if cover is None else np.maximum(cover, val[..., 3])
+    if "base" in out:
+        cover = out["base"][..., 3]
+    return out, cover
+
+
+def compose_layer(dump, joints):
+    """Lays the library parts of `joints` (in draw order) into one picture: per channel premultiplied RGBA, the owner
+    joint of every pixel, and the canvas origin in rig units."""
+    items = [it for it in dump["items"] if it["name"] in joints and it["rect"]]
+    pts = []
+    for it in items:
+        a, b, c, d, ox, oy = it["xf"]
+        rx, ry, rw, rh = it["rect"]
+        sx, sy = it["scale"]
+        wmax = max((p[1] for p in (it.get("warp") or {}).get("pts", [[0, 1.0]])), default=1.0)
+        for x, y in ((rx, ry), (rx + rw, ry), (rx, ry + rh), (rx + rw, ry + rh)):
+            x, y = x * sx * wmax, y * sy
+            pts.append((a * x + c * y + ox, b * x + d * y + oy))
+    pts = np.array(pts)
+    x0, y0 = pts.min(axis=0) - 6
+    x1, y1 = pts.max(axis=0) + 6
+    w, h = int(np.ceil((x1 - x0) * UNIT_PX)), int(np.ceil((y1 - y0) * UNIT_PX))
+    yy, xx = np.mgrid[0:h, 0:w]
+    gx = x0 + (xx + 0.5) / UNIT_PX
+    gy = y0 + (yy + 0.5) / UNIT_PX
+    chans = {}
+    owner = np.full((h, w), -1, int)
+    for idx, it in enumerate(items):
+        vals, cover = place(it, gx, gy)
+        if cover is None:
+            continue
+        for k in set(chans) | set(vals):
+            cur = chans.get(k, np.zeros((h, w, 4), np.float32))
+            cur = cur * (1.0 - cover[..., None])
+            if k in vals:
+                v = vals[k]
+                cur = cur + np.dstack([v[..., :3] * v[..., 3:4], v[..., 3]])
+            chans[k] = cur
+        owner[cover > 0.5] = idx
+    names = [it["name"] for it in items]
+    return chans, owner, names, (x0, y0), (w, h)
+
+
+# --------------------------------------------------------------------------- mesh and weights
 
 def seg_dist(p, a, b):
     a, b = np.asarray(a, float), np.asarray(b, float)
@@ -49,110 +171,365 @@ def seg_dist(p, a, b):
     return np.linalg.norm(p - (a + np.outer(t, ab)), axis=1)
 
 
-def cut(set_name, sheet_path, build, placeholder=False):
-    meta = json.load(open(os.path.join(TEMPLATES, "base_%s.json" % build)))
-    head = meta["px_per_head"]
-    img = Image.open(sheet_path).convert("RGB")
-    tpl = Image.open(os.path.join(TEMPLATES, "base_%s.png" % build)).convert("RGB")
-    if img.size != tpl.size:
-        img = img.resize(tpl.size, Image.LANCZOS)
-    rgb = np.asarray(img)
-    alpha = key_alpha(rgb)
-    if placeholder:   # grey silhouettes -> flat skin with an ink edge; guide lines inside them are painted over
-        t = rgb.astype(int)
-        grey = (abs(t[..., 0] - t[..., 1]) < 8) & (abs(t[..., 1] - t[..., 2]) < 8)
-        solid = Image.fromarray((grey * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9))
-        solid = np.asarray(solid) > 0
-        edge = grey & (t[..., 0] < 120)
-        out = rgb.copy()
-        out[solid] = (214, 170, 132)
-        out[edge] = (52, 36, 26)
-        rgb = out
-        alpha = np.where(solid, 255, 0).astype(np.uint8)
-    rgba = np.dstack([rgb, alpha])
-    xs = [meta["layers"][n]["center_x"] for n in LAYERS]
-    bounds = [0] + [(xs[i] + xs[i + 1]) // 2 for i in range(len(xs) - 1)] + [rgb.shape[1]]
-    body_cx = meta["layers"]["body"]["center_x"]
+def build_mesh(alpha, bones, segs, owner_joint=None):
+    """Grid mesh over the paint, two weights per vertex, triangles grouped by the joint they are drawn at."""
+    h, w = alpha.shape
+    solid = np.asarray(Image.fromarray(((alpha > 0.02) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))) > 0
+    nx, ny = w // CELL + 2, h // CELL + 2
+    vid, verts, cells = {}, [], []
+
+    def v(ix, iy):
+        k = (ix, iy)
+        if k not in vid:
+            vid[k] = len(verts)
+            verts.append([min(ix * CELL, w), min(iy * CELL, h)])
+        return vid[k]
+
+    for iy in range(ny - 1):
+        for ix in range(nx - 1):
+            cx0, cy0 = ix * CELL, iy * CELL
+            if cx0 >= w or cy0 >= h or not solid[cy0:min(cy0 + CELL, h), cx0:min(cx0 + CELL, w)].any():
+                continue
+            cells.append((ix, iy, [v(ix, iy), v(ix + 1, iy), v(ix + 1, iy + 1), v(ix, iy + 1)]))
+    P = np.array(verts, float)
+    D = np.stack([seg_dist(P, segs[b][:2], segs[b][2:]) for b in bones], axis=1)
+    W = 1.0 / np.power(D + FALLOFF, 4)
+    order = np.argsort(-W, axis=1)[:, :2]
+    w2 = np.take_along_axis(W, order, axis=1)
+    w2 = w2 / w2.sum(axis=1, keepdims=True)
+    w2[w2[:, 1] < 0.03, 1] = 0.0
+    w2 = w2 / w2.sum(axis=1, keepdims=True)
+    if len(bones) == 1:
+        order[:, 1] = 0
+    chunks = {b: [] for b in bones}
+    for ix, iy, (a, b_, c, d) in cells:
+        cx0, cy0 = ix * CELL, iy * CELL
+        joint = None
+        if owner_joint is not None:
+            sub = owner_joint[cy0:min(cy0 + CELL, h), cx0:min(cx0 + CELL, w)]
+            sub = sub[sub >= 0]
+            if sub.size:
+                joint = bones[int(np.bincount(sub, minlength=len(bones)).argmax())]
+        if joint is None:
+            q = np.array([[cx0 + CELL / 2, cy0 + CELL / 2]])
+            joint = bones[int(np.argmin([seg_dist(q, segs[bn][:2], segs[bn][2:])[0] for bn in bones]))]
+        chunks[joint] += [int(a), int(b_), int(c), int(a), int(c), int(d)]
+    return P, order, w2, {k: v_ for k, v_ in chunks.items() if v_}
+
+
+def save_layer(set_name, ln, chans, bones, segs, dirs, owner_joint=None):
+    """Writes a layer's pictures and returns its entry for the set's JSON."""
+    base = chans["base"]
+    alpha = base[..., 3]
+    ys, xs = np.nonzero(alpha > 0.02)
+    top, bot = max(ys.min() - 3, 0), min(ys.max() + 4, alpha.shape[0])
+    left, right = max(xs.min() - 3, 0), min(xs.max() + 4, alpha.shape[1])
+    crop = (slice(top, bot), slice(left, right))
+    segs = {b: [s[0] - left, s[1] - top, s[2] - left, s[3] - top] for b, s in segs.items()}
+    own = owner_joint[crop] if owner_joint is not None else None
+    P, order, w2, chunks = build_mesh(alpha[crop], bones, segs, own)
     os.makedirs(os.path.join(OUT, set_name), exist_ok=True)
-    bones = {}
-    layers = {}
-    for li, name in enumerate(LAYERS):
-        x0, x1 = bounds[li], bounds[li + 1]
-        a = alpha[:, x0:x1]
-        ys, xs_ = np.nonzero(a)
-        if len(ys) == 0:
-            continue
-        top, bot = int(max(ys.min() - 4, 0)), int(min(ys.max() + 5, a.shape[0]))
-        left, right = int(max(xs_.min() - 4, 0) + x0), int(min(xs_.max() + 5, a.shape[1]) + x0)
-        crop = Image.fromarray(rgba[top:bot, left:right], "RGBA")
-        crop.save(os.path.join(OUT, set_name, name + ".png"))
-        # Placement: limb layers move so their root joint meets the body socket.
-        dx = 0.0 if name == "body" else (body_cx - meta["layers"][name]["center_x"]) + SHIFT[name] * head
-        # Bones of this layer, in assembled sheet coordinates.
-        lb = []
-        for bd in meta["layers"][name]["bones"]:
-            bn = bd["bone"]
-            if name != "body":
-                bn = "%s_%s" % (SIDE[name], bn.replace("thigh", "thigh").replace("upper_arm", "upper_arm"))
-            fr = [float(bd["from"][0] + dx), float(bd["from"][1])]
-            to = [float(bd["to"][0] + dx), float(bd["to"][1])]
-            bones[bn] = {"parent": PARENTS.get(bn, "spine"), "from": fr, "to": to}
-            lb.append(bn)
-        # Grid mesh over the paint.
-        sub = alpha[top:bot, left:right] > 0
-        dil = np.asarray(Image.fromarray((sub * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))) > 0
-        h, w = sub.shape
-        nx, ny = w // CELL + 2, h // CELL + 2
-        vid = {}
-        verts, tris = [], []
+    entry = {"size": [int(right - left), int(bot - top)], "bones": bones,
+             "seg": {b: [round(x, 2) for x in s] for b, s in segs.items()},
+             "child": {b: CHILD[b] for b in bones if CHILD.get(b) and b not in dirs},
+             "dir": {b: [round(x, 4) for x in d] for b, d in dirs.items()},
+             "verts": [round(x, 1) for x in P.flatten().tolist()],
+             "wb": [int(x) for x in order.flatten().tolist()],
+             "ww": [round(float(x), 4) for x in w2.flatten().tolist()],
+             "chunks": chunks, "tones": {}}
 
-        def v(ix, iy):
-            k = (ix, iy)
-            if k not in vid:
-                vid[k] = len(verts)
-                verts.append([min(ix * CELL, w), min(iy * CELL, h)])
-            return vid[k]
+    def save(arr, suffix):
+        name = ln + suffix
+        Image.fromarray(np.clip(arr[crop] * 255.0, 0, 255).astype(np.uint8), "RGBA").save(
+            os.path.join(OUT, set_name, name + ".png"), optimize=True)
+        return "res://assets/art/rig/%s/%s.png" % (set_name, name)
 
-        for iy in range(ny - 1):
-            for ix in range(nx - 1):
-                cx0, cy0 = ix * CELL, iy * CELL
-                if cx0 >= w or cy0 >= h:
-                    continue
-                if not dil[cy0:min(cy0 + CELL, h), cx0:min(cx0 + CELL, w)].any():
-                    continue
-                a0, b0, c0, d0 = v(ix, iy), v(ix + 1, iy), v(ix + 1, iy + 1), v(ix, iy + 1)
-                tris += [[a0, b0, c0], [a0, c0, d0]]
-        P = np.array(verts, float) + np.array([left + dx, top])   # vertex positions in assembled sheet coords
-        D = np.stack([seg_dist(P, bones[b]["from"], bones[b]["to"]) for b in lb], axis=1)
-        W = 1.0 / np.power(D + 6.0, 4)
-        W = W / W.sum(axis=1, keepdims=True)
-        W[W < 0.02] = 0.0
-        W = W / W.sum(axis=1, keepdims=True)
-        layers[name] = {"png": "res://assets/art/rig/%s/%s.png" % (set_name, name),
-                        "offset": [round(float(left + dx), 2), top], "size": [right - left, bot - top],
-                        "vertices": [[round(x, 2), round(y, 2)] for x, y in P.tolist()],
-                        "uv": verts, "triangles": tris,
-                        "weights": {b: [round(float(x), 4) for x in W[:, i]] for i, b in enumerate(lb)}}
-    # The pelvis: a root bone at the hip socket, pointing up a little.
-    hip = meta["sockets"]["hip_y"]
-    bones["pelvis"] = {"parent": "", "from": [float(body_cx), float(hip)], "to": [float(body_cx), float(hip - 0.3 * head)]}
-    for k in ("spine",):
-        if k in bones:
-            bones[k]["parent"] = "pelvis"
-    out = {"build": build, "px_per_head": head, "origin": [float(body_cx), float(meta["sockets"]["sole_y"])],
-           "order": LAYERS, "bones": bones, "layers": layers,
-           "sockets": {"grip_f": "f_hand", "grip_b": "b_hand", "helm": "head", "cape": "spine"}}
+    entry["png"] = save(base, "")
+    for k in ("main", "accent", "skin"):
+        if k in chans and (chans[k][..., 3] > 0.05).sum() > 30:
+            entry["tones"][k] = save(chans[k], "_" + k)
+    return entry
+
+
+def unpremultiply(c):
+    a = c[..., 3:4]
+    rgb = np.where(a > 1e-4, c[..., :3] / np.maximum(a, 1e-4), 0.0)
+    return np.dstack([rgb, c[..., 3]])
+
+
+def write_set(set_name, meta, layers):
+    meta = dict(meta, units_per_px=1.0 / UNIT_PX, gain=round(GAIN, 4), layers=layers)
     with open(os.path.join(OUT, set_name + ".json"), "w") as f:
-        json.dump(out, f, separators=(",", ":"))
-    print("wrote %s: %d bones, %s" % (set_name, len(bones), ", ".join("%s %d tris" % (n, len(l["triangles"])) for n, l in layers.items())))
+        json.dump(meta, f, separators=(",", ":"))
+    tris = sum(len(c) // 3 for ld in layers.values() for c in ld["chunks"].values())
+    print("%-18s %d layers, %d vertices, %d triangles" % (
+        set_name, len(layers), sum(len(ld["verts"]) // 2 for ld in layers.values()), tris))
+
+
+# --------------------------------------------------------------------------- the painted library, composed
+
+def library():
+    dumps = json.load(open(os.path.join(SRC, "library_rest.json")))
+    for key, dump in dumps.items():
+        layers = {}
+        J = dump["joints"]
+        for ln, bones in LAYERS.items():
+            chans, owner, names, (x0, y0), _ = compose_layer(dump, bones)
+            if "base" not in chans:
+                continue
+            chans = {k: unpremultiply(v) for k, v in chans.items()}
+            present = [b for b in bones if b in names]
+            owner_joint = np.vectorize(lambda i: present.index(names[i]) if i >= 0 else -1)(owner)
+
+            def px(p):
+                return [(p[0] - x0) * UNIT_PX, (p[1] - y0) * UNIT_PX]
+
+            segs, dirs = {}, {}
+            for b in present:
+                o = J[b]["xf"][4:6]
+                if b in CHILD and CHILD[b] in J:
+                    t = J[CHILD[b]]["xf"][4:6]
+                else:   # a fist, a foot, a skirt: towards the middle of its painted part
+                    it = next(i for i in dump["items"] if i["name"] == b)
+                    rx, ry, rw, rh = it["rect"]
+                    lc = np.array([(rx + rw / 2) * it["scale"][0], (ry + rh / 2) * it["scale"][1]])
+                    a, bb, c, d = it["xf"][:4]
+                    t = [a * lc[0] + c * lc[1] + o[0], bb * lc[0] + d * lc[1] + o[1]]
+                    dirs[b] = (lc / max(np.linalg.norm(lc), 1e-6)).tolist()
+                segs[b] = px(o) + px(t)
+            layers[ln] = save_layer("%s_%s" % (dump["armor"], dump["build"]), ln, chans, present, segs, dirs,
+                                    owner_joint)
+        write_set("%s_%s" % (dump["armor"], dump["build"]),
+                  {"armor": dump["armor"], "build": dump["build"], "source": "library"}, layers)
+
+
+# --------------------------------------------------------------------------- painted outfit sheets
+
+def landmarks(mask, marks):
+    """Landmark points (x, y) of a straight piece: rows at fractions of its height, x at the row's middle."""
+    ys, xs = np.nonzero(mask)
+    top, bot = ys.min(), ys.max()
+    out = {}
+    for name, f in marks.items():
+        y = int(round(top + f * (bot - top)))
+        row = np.nonzero(mask[max(y - 2, 0):y + 3].any(axis=0))[0]
+        out[name] = [float(row.mean()) if row.size else float(xs.mean()), float(y)]
+    return out
+
+
+def piece_mask(alpha, seed, crop):
+    """The painted piece under `seed` (inside `crop`), bridging thin breaks such as a copied guide line: the piece's
+    pixels and its closed outline (bool masks)."""
+    solid = alpha > 0.5
+    x0, y0, x1, y1 = crop
+    box = np.zeros_like(solid)
+    box[max(0, y0):y1, max(0, x0):x1] = True
+    solid &= box
+    img = Image.fromarray((solid * 255).astype(np.uint8))
+    closed = np.asarray(img.filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.MinFilter(7))) > 0
+    sx, sy = seed
+    if not closed[sy, sx]:
+        ys, xs = np.nonzero(closed[max(0, sy - 60):sy + 60, max(0, sx - 60):sx + 60])
+        if len(xs) == 0:
+            raise SystemExit("nothing painted at %s" % (seed,))
+        i = int(np.argmin((xs - 60) ** 2 + (ys - 60) ** 2))
+        sx, sy = int(xs[i]) + max(0, sx - 60), int(ys[i]) + max(0, sy - 60)
+    from PIL import ImageDraw
+    mask = Image.fromarray((closed * 255).astype(np.uint8), "L").copy()
+    ImageDraw.floodfill(mask, (sx, sy), 128)
+    region = np.asarray(mask) == 128
+    return solid & region, region
+
+
+def fill_breaks(col, al, region):
+    """Paints over thin transparent breaks inside a piece with the colour around them."""
+    holes = region & (al < 0.5)
+    if not holes.any():
+        return col, al
+    w = al.copy()
+    acc = col * w[..., None]
+    out = col.copy()
+    for _ in range(6):
+        num = sum(np.roll(np.roll(acc, dy, 0), dx, 1) for dy in (-2, 0, 2) for dx in (-2, 0, 2))
+        den = sum(np.roll(np.roll(w, dy, 0), dx, 1) for dy in (-2, 0, 2) for dx in (-2, 0, 2))
+        fill = num / np.maximum(den, 1e-4)[..., None]
+        newly = holes & (den > 0.5) & (w < 0.5)
+        out[newly] = fill[newly]
+        w = np.where(newly, 1.0, w)
+        acc = out * w[..., None]
+    return out, np.where(region, np.maximum(al, w.clip(0, 1)), al)
+
+
+def cut_piece(rgb, alpha, cfg, kind, scale, marks):
+    """One painted piece: keyed out, cropped, scaled to the set's pixels per unit; channels and landmarks."""
+    m, region = piece_mask(alpha, cfg["at"], cfg.get("crop", [0, 0, 99999, 99999]))
+    ys, xs = np.nonzero(region)
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    sl = (slice(y0, y1), slice(x0, x1))
+    col, al = fill_breaks(rgb[sl], alpha[sl] * region[sl], region[sl])
+    m = region
+    masks = key_masks(col, "hand_homespun")   # main, accent and skin keys
+    if cfg.get("woodcut", True):
+        col = woodcut(col, al, masks.get("skin"), seed=len(kind))
+    size = (max(1, round((x1 - x0) * scale)), max(1, round((y1 - y0) * scale)))
+
+    def rs(arr):
+        return np.asarray(Image.fromarray(np.clip(arr * 255, 0, 255).astype(np.uint8), "RGBA").resize(
+            size, Image.LANCZOS)).astype(np.float32) / 255.0
+
+    chans = {"base": rs(np.dstack([col / 255.0, al]))}
+    for k, w in masks.items():
+        layer = tone_layer(col, al, w)
+        if layer is not None:
+            chans[k] = rs(layer.astype(np.float32) / 255.0)
+    marks = dict(marks, **cfg.get("marks", {}))
+    pts = landmarks(m[sl], marks)
+    pts = {k: [p[0] * scale, p[1] * scale] for k, p in pts.items()}
+    if kind == "leg":   # the toe: the far right of the bottom rows
+        a = chans["base"][..., 3] > 0.5
+        rows = a[int(a.shape[0] * 0.9):]
+        cols = np.nonzero(rows.any(axis=0))[0]
+        pts["toe"] = [float(cols.max() - 0.12 * (cols.max() - cols.min())), pts["ankle"][1] + 0.3 * (a.shape[0] - pts["ankle"][1])]
+    return chans, pts
+
+
+def find_pieces(alpha):
+    """Seeds of the painted pieces when sheets.json names none: the three biggest, by area body, leg, arm."""
+    solid = alpha > 0.5
+    closed = np.asarray(Image.fromarray((solid * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7))
+                        .filter(ImageFilter.MinFilter(7))) > 0
+    from PIL import ImageDraw
+    lab = Image.fromarray((closed * 255).astype(np.uint8), "L").copy()
+    found = []
+    ys, xs = np.nonzero(np.asarray(lab) == 255)
+    while len(ys) and len(found) < 12:
+        sx, sy = int(xs[0]), int(ys[0])
+        ImageDraw.floodfill(lab, (sx, sy), 100 + len(found))
+        arr = np.asarray(lab)
+        area = int((arr == 100 + len(found)).sum())
+        found.append((area, sx, sy))
+        ys, xs = np.nonzero(arr == 255)
+    found = sorted([f for f in found if f[0] > solid.size * 0.004], reverse=True)[:3]
+    if len(found) < 3:
+        raise SystemExit("found %d pieces, not 3: name them in art/rig/sheets.json" % len(found))
+    return {k: {"at": [f[1], f[2]]} for k, f in zip(("body", "leg", "arm"), found)}
+
+
+def sheet_px_per_unit(alpha, pieces, canon_h):
+    """The sheet's own scale, from the painted arm and leg against the template's (Gemini resizes pages)."""
+    ratios = []
+    for k in ("arm", "leg"):
+        if k in pieces:
+            _, region = piece_mask(alpha, pieces[k]["at"], pieces[k].get("crop", [0, 0, 99999, 99999]))
+            ys = np.nonzero(region.any(axis=1))[0]
+            ratios.append((ys.max() - ys.min() + 1) / canon_h[k])
+    return float(np.mean(ratios))
+
+
+def outfit_layers(rgb, alpha, cfg):
+    """The five layers of an outfit sheet: body, and the one arm and leg used on both sides."""
+    canon = json.load(open(os.path.join(ROOT, "art", "rig", "templates", "outfit.json")))
+    marks = canon["marks"][cfg.get("build", "m")]
+    pieces = cfg.get("pieces") or find_pieces(alpha)
+    ppu = float(cfg["px_per_unit"]) if "px_per_unit" in cfg else sheet_px_per_unit(alpha, pieces, marks["heights"])
+    scale = UNIT_PX / ppu
+    out = {}
+    if "body" in pieces:
+        ch, p = cut_piece(rgb, alpha, pieces["body"], "body", scale, marks["body"])
+        out["body"] = (ch, ["torso", "tabard"], {"torso": p["hip"] + p["neck"], "tabard": p["hip"] + p["hem"]},
+                       {"tabard": [0.0, 1.0]})
+    if "arm" in pieces:
+        ch, p = cut_piece(rgb, alpha, pieces["arm"], "arm", scale, marks["arm"])
+        for side in ("back", "front"):
+            out[side + "_arm"] = (ch, [side + "_upper", side + "_fore", side + "_hand"],
+                                  {side + "_upper": p["shoulder"] + p["elbow"], side + "_fore": p["elbow"] + p["wrist"],
+                                   side + "_hand": p["wrist"] + p["fist"]}, {side + "_hand": [0.0, 1.0]})
+    if "leg" in pieces:
+        ch, p = cut_piece(rgb, alpha, pieces["leg"], "leg", scale, marks["leg"])
+        for side in ("back", "front"):
+            out[side + "_leg"] = (ch, [side + "_thigh", side + "_shin", side + "_boot"],
+                                  {side + "_thigh": p["hip"] + p["knee"], side + "_shin": p["knee"] + p["ankle"],
+                                   side + "_boot": p["ankle"] + p["toe"]}, {side + "_boot": [1.0, 0.0]})
+    return out
+
+
+def sheets(only=None, cfg_path=None, src=None):
+    cfg_path = cfg_path or os.path.join(ROOT, "art", "rig", "sheets.json")
+    cfg_all = json.load(open(cfg_path)) if os.path.exists(cfg_path) else {}
+    src = src or SRC
+    # A sheet saved as <armor>_t<tier>_<build>.png needs no entry: armour, tier and build come from its name.
+    import re
+    for f in sorted(os.listdir(src)) if os.path.isdir(src) else []:
+        m = re.fullmatch(r"([a-z]+)_t([0-9])_([mf])\.(png|jpe?g|webp)", f)
+        if m and m.group(0).rsplit(".", 1)[0] not in cfg_all:
+            cfg_all[m.group(0).rsplit(".", 1)[0]] = {"armor": m.group(1), "tier": int(m.group(2)), "build": m.group(3)}
+    if not [n for n in cfg_all if not n.startswith("_")]:
+        print("no outfit sheets yet: save them as art/rig/src/<armor>_t<tier>_<m|f>.png")
+    for name, cfg in cfg_all.items():
+        if name.startswith("_") or (only and name not in only):
+            continue
+        path = next((os.path.join(src, name + e) for e in (".png", ".jpg", ".jpeg", ".webp")
+                     if os.path.exists(os.path.join(src, name + e))), None)
+        if path is None:
+            print("%-18s no painted sheet yet (art/rig/src/%s.png)" % (name, name))
+            continue
+        a = np.asarray(Image.open(path).convert("RGB")).astype(np.float32)
+        r, g, b = a[..., 0], a[..., 1], a[..., 2]
+        green = g - np.maximum(r, b)
+        alpha = np.clip((120.0 - green) / 70.0, 0.0, 1.0)
+        rgb = np.dstack([r, np.minimum(g, np.maximum(r, b) + np.clip(green, 0, 12)), b])
+        layers = {}
+        for ln, (chans, bones, segs, dirs) in outfit_layers(rgb, alpha, cfg).items():
+            layers[ln] = save_layer(name, ln, chans, bones, segs, dirs)
+        write_set(name, {"armor": cfg["armor"], "build": cfg.get("build", "m"), "tier": cfg.get("tier", 0),
+                         "source": "sheet"}, layers)
+
+
+def selftest():
+    """Cuts a made-up sheet: the outfit template's pieces striped in the key colours, moved and enlarged the way Gemini
+    rearranges a page. Checks every layer comes out with its joints and the painted bones in the template's proportions."""
+    import tempfile
+    global OUT
+    tmp = tempfile.mkdtemp()
+    t = np.asarray(Image.open(os.path.join(ROOT, "art", "rig", "templates", "outfit_m.png")).convert("RGB")).astype(int)
+    grey = (abs(t[..., 0] - t[..., 1]) < 8) & (abs(t[..., 1] - t[..., 2]) < 8) & (t[..., 0] > 60)
+    yy, xx = np.mgrid[0:t.shape[0], 0:t.shape[1]]
+    col = np.where(((yy // 24) % 2 == 0)[..., None], np.array([32, 80, 224]), np.array([20, 50, 150]))
+    col = np.where(((xx // 30) % 3 == 0)[..., None], np.array([224, 32, 192]), col)
+    pix = np.where(grey[..., None], col, np.array([0, 255, 0]))
+    img = Image.fromarray(pix.astype(np.uint8))
+    page = Image.new("RGB", (1400, 2000), (0, 255, 0))
+    for box, at in (((130, 150, 560, 1200), (820, 200)), ((600, 200, 780, 1000), (120, 900)),
+                    ((880, 160, 1180, 1120), (300, 150))):
+        c = img.crop(box)
+        c = c.resize((int(c.width * 1.25), int(c.height * 1.25)))
+        m = np.asarray(c).astype(int)
+        page.paste(c, at, Image.fromarray(((m[..., 1] - np.maximum(m[..., 0], m[..., 2])) < 90).astype(np.uint8) * 255))
+    page.save(os.path.join(tmp, "selftest_t0_m.png"))
+    cfg = {"selftest_t0_m": {"armor": "plate", "build": "m"}}   # pieces and scale found by the cutter
+    with open(os.path.join(tmp, "sheets.json"), "w") as f:
+        json.dump(cfg, f)
+    OUT = tmp
+    sheets(None, os.path.join(tmp, "sheets.json"), tmp)
+    s = json.load(open(os.path.join(tmp, "selftest_t0_m.json")))
+    canon = {"front_upper": 50, "front_fore": 46, "front_thigh": 64, "front_shin": 60, "torso": 104}
+    bad = []
+    assert sorted(s["layers"]) == sorted(LAYERS), s["layers"].keys()
+    for ln, ld in s["layers"].items():
+        for b, seg in ld["seg"].items():
+            if b in canon:
+                got = np.hypot(seg[2] - seg[0], seg[3] - seg[1]) / UNIT_PX
+                if abs(got / canon[b] - 1.0) > 0.12:
+                    bad.append("%s %.1f (want %d)" % (b, got, canon[b]))
+    print("selftest:", "OK" if not bad else "FAILED " + ", ".join(bad))
+    return not bad
 
 
 if __name__ == "__main__":
-    if "--placeholders" in sys.argv:
-        for b in ("m", "f"):
-            cut("placeholder_%s" % b, os.path.join(TEMPLATES, "base_%s.png" % b), b, placeholder=True)
+    args = sys.argv[1:]
+    if "--selftest" in args:
+        sys.exit(0 if selftest() else 1)
+    if "--library" in args:
+        library()
     else:
-        args = [a for a in sys.argv[1:] if not a.startswith("--")]
-        build = sys.argv[sys.argv.index("--build") + 1] if "--build" in sys.argv else "m"
-        args = [a for a in args if a not in ("m", "f")]
-        cut(args[0], args[1], build)
+        sheets([a for a in args if not a.startswith("-")] or None)

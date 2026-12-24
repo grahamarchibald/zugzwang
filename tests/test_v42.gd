@@ -7,6 +7,7 @@ const UNSTRETCHED_CHILDREN := ["head", "hair", "hair_back", "beard", "headgear",
 
 
 func test_builds_have_distinct_shoulder_and_waist_widths_for_every_armor() -> void:
+	ArtFigure.skins_setting = false   # the part-drawn figure (0.54 skinned bodies carry the builds in their own sets)
 	var tag := "painted"
 	for armor: String in ARMORS:
 		var fm := ArtFigure.humanoid({"build": "m", "armor": armor, "tier": 1, "main": "sword", "off": "shield"})
@@ -31,6 +32,7 @@ func test_builds_have_distinct_shoulder_and_waist_widths_for_every_armor() -> vo
 		fm.free()
 		ff.free()
 		fd.free()
+	ArtFigure.skins_setting = true
 
 
 func test_children_not_stretched_and_helpers_stay_accurate() -> void:

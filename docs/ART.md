@@ -219,6 +219,14 @@ older per-set mode.
 
 <img src="art/paint_templates.jpg" width="640">
 
+## Skinned bodies and the Gemini overhaul (0.54)
+
+- Bodies (torso, skirt, arms and legs) are skinned meshes that bend at the joints without gaps; heads, hair, gear and
+  weapons stay painted parts. How it works: [art/CHARACTER_RIG.md](art/CHARACTER_RIG.md).
+- Every Gemini prompt for the overhaul (outfit sheets, scenes, weapons and gear, creatures) is in
+  [art/GEMINI_OVERHAUL.md](art/GEMINI_OVERHAUL.md). Painted scenes go in `art/gemini/scenes/` and are cut by
+  `tools/cut_scene.py` into `assets/art/painted_scenes/`, which the game prefers over the vector paintings.
+
 ## How the parts work
 
 - One SVG per part, drawn **with its joint at (0, 0)**: a thigh hangs down from the hip at (0, 0), a sword's grip

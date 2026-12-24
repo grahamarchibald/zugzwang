@@ -989,3 +989,40 @@ The S tier and the first A items from `docs/REVIEW_0.47.md`.
 - Tests 296/0 (new `tests/test_v53.gd`), smoke OK, fuzz clean on 5 seeds.
 
   ![Teacher Alicia in the Abbey garden; the new Ediccar on the quay and in his spar](devnotes/53_alicia_ediccar.jpg)
+
+## 0.54 · Skinned bodies and the Gemini prompt pack
+
+**Figures bend without gaps**
+- Heroes, foes and townsfolk now wear **skinned bodies**. The torso, skirt, arms and legs are each one continuous
+  painting that bends at the elbow, wrist, knee and ankle, so no gap opens at a joint in any move.
+- The heads, hair, helmets, cloaks, shoulder guards and weapons stay as painted parts. The sword still sits between
+  the forearm and the fist.
+- For now the bodies are composed from the phase-1 painted parts, so they look as before, only joined up.
+- **Settings → Visuals → Skinned figures** switches them off to compare (on by default).
+
+**Ready for Gemini**
+- `docs/art/GEMINI_OVERHAUL.md` has every prompt for the art overhaul, in batches:
+  1. 11 outfit sheets (homespun, the traveller, and three tiers each of robe, leather and plate);
+  2. the scene trial;
+  3. all 20 world screens and the 7 battle backdrops;
+  4. weapons, shields, helmets, cloaks and shoulder guards;
+  5. the 8 creatures;
+  6. feminine outfits (optional).
+- New templates:
+  - the outfit sheets `art/rig/templates/outfit_m.png` and `outfit_f.png` (body, arm, leg);
+  - 14 part sheets in `art/painted/templates/`.
+- **The cutters need no hand measuring:**
+  - `tools/cut_rig.py` finds the body, arm and leg on an outfit sheet, bridges copied guide lines, and measures the
+    sheet's scale itself;
+  - `tools/cut_scene.py` lines a painted scene's ground up with the floor the figures walk on.
+  - Save a sheet under its name and it is picked up.
+- Scenes, outfits, gear and creatures switch over one by one as the paintings arrive. Until then the current art
+  stays, so nothing ever shows as a hole.
+
+**Removed:** the 0.47 `RigFigure` experiment and its placeholder art; the skinning now lives inside the figure the
+whole game already uses.
+
+- Tests 301/0 (new `tests/test_v54.gd`), smoke OK, fuzz clean. `python3 tools/cut_rig.py --selftest` and
+  `python3 tools/cut_scene.py --selftest` check the cutters.
+
+  ![Drawn parts (left) and skinned bodies (right) in four poses; below, a skinned mage against Ediccar](devnotes/54_skinned.jpg)

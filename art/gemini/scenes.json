@@ -1,0 +1,3 @@
+{
+ "_doc": "Optional help for tools/cut_scene.py, per painting in art/gemini/scenes/: stand = fraction of the painting's height where the figures' feet go (default 0.78 for world screens, 0.70 for battle scenes); x = which part of a too-wide painting to keep (0 left .. 1 right); warmth = -1..1 colour shift; contrast = e.g. 1.1"
+}

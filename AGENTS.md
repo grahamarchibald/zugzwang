@@ -39,6 +39,7 @@ screens, take quests and fight 1v1 battles, and German is woven in as you play. 
 | Play | `godot --path .` |
 | Fuzz test (random buttons, keys, clicks; must end `0 distinct error(s)`) | `FUZZ_SEED=1 FUZZ_STEPS=3000 godot --headless --path . -s res://tests/fuzz_play.gd` |
 | Seed check for flaky tests (shifts every test's seed) | `TEST_SEED=101 godot --headless --path . -s res://tests/run_tests.gd` |
+| Art cutters (after Gemini sheets arrive; see docs/art/GEMINI_OVERHAUL.md) | `python3 tools/cut_rig.py`, `python3 tools/cut_scene.py`, `python3 tools/cut_parts.py --library`, then the import step |
 | Balance sims (only after balance changes) | `godot --headless --path . -s res://tests/sim_balance.gd` (also `sim_specs.gd`, `sim_dungeon.gd`) |
 
 In `-s` (script) mode the `Game` autoload is not compiled into scripts, so you will see harmless
@@ -68,6 +69,10 @@ In `-s` (script) mode the `Game` autoload is not compiled into scripts, so you w
 | `tools/class_overview.py` | `docs/CLASSES_REFERENCE.md` (rerun after class, skill or talent changes) |
 | `tools/make_scenes.py <name>` | painted scene SVGs and `assets/art/scenes.json` |
 | `tools/make_art.py`, `make_icons.py`, `make_backdrops.py` | figure, icon and backdrop art |
+| `tools/make_rig_templates.py` | outfit sheet templates `art/rig/templates/outfit_m|f.png` + `outfit.json` |
+| `tools/make_templates.py [sheet ...]` | part sheet templates in `art/painted/templates/` |
+| `tools/cut_rig.py` (`--library`) | body sets in `assets/art/rig/` |
+| `tools/cut_scene.py` | Gemini scene paintings in `assets/art/painted_scenes/` |
 | `tools/make_hair.py` | composed painted hair PNGs in `assets/art/painted/lib/` and `sheet = "composed"` entries in `lib.json` |
 
 **Hand-edited JSON:** `data/items.json`, `enemies.json` and `skills.json` (written with 2-space indent and
@@ -165,12 +170,8 @@ new-rig spec and templates (`docs/art/CHARACTER_RIG.md`, `tools/make_rig_templat
   `tests/test_v45.gd` + `tests/v45_shots.gd`.
 - **0.46 (done):** see the current-version note above; tests in `tests/test_v46.gd`, shots in `tests/v46_shots.gd`.
 
-- **0.47 part 1 (done):** the rig engine (`scripts/ui/rig_figure.gd`, class `RigFigure`), the cutter
-  (`tools/cut_rig.py`; `--placeholders` builds `assets/art/rig/placeholder_m|f`), `tests/test_v47.gd` and the preview
-  sheet `tests/rig_shots.gd`. **Next (0.47 part 2), once the owner sends Gemini sheets painted on
-  `art/rig/templates/base_*.png`:** run `python3 tools/cut_rig.py <set> <sheet.png> --build m|f`, check
-  `tests/rig_shots.gd`, then give `RigFigure` the `ArtFigure` API that `scripts/ui/battle.gd` and the world use
-  (`play_clip`, `react`/death, `casting`, `height`, chest point, `family`) and switch figures over behind a setting.
+- **0.47 part 1 (superseded in 0.54):** a separate `RigFigure` (Skeleton2D). Retired: the skinning moved into
+  `ArtFigure` instead.
 
 - **Review after 0.47:** `docs/REVIEW_0.47.md` ranks function, QoL and fun work (quests, menus, combat, stats) in
   S/A/B/C tiers, apart from the art overhaul.
@@ -195,6 +196,16 @@ new-rig spec and templates (`docs/art/CHARACTER_RIG.md`, `tools/make_rig_templat
   `BountyPanel` opens from NPCs with `"board": true`. `Delve` (tiers on `Game.dungeon["tier"]`, `room_foes`,
   `apply_foe`/`apply_player`, `reward_clear` from `Game._dungeon_progress`; `CharacterData.delve_best`). Tests in
   `tests/test_v49.gd`, shots `tests/v49_shots.gd`, tier sim `TIER=n tests/sim_dungeon.gd`.
+- **0.54 (done): skinned bodies and the Gemini prompt pack.** `ArtFigure` skins body sets (`assets/art/rig/<set>.json`)
+  on its own joints: `skin_set_for`, `load_skin`, `_dress`, `_skin_binds`, `_skin_deform`, `_draw_skin`; setting
+  `rig_bodies` (`ArtFigure.skins_setting` overrides it in tests). Sets come from `tools/cut_rig.py` (`--library`
+  composes them from the painted library via `tests/dump_rig_rest.gd`; plain runs cut Gemini outfit sheets from
+  `art/rig/src/`). Scenes: `Scenery.painted_path` prefers `assets/art/painted_scenes/<id>.jpg` from
+  `tools/cut_scene.py`. Creature parts take painted twins named `wolf_front_leg` and so on. Spec:
+  `docs/art/CHARACTER_RIG.md`. **All prompts: `docs/art/GEMINI_OVERHAUL.md`.** When the owner sends sheets, cut them,
+  check them with `tests/v54_shots.gd`, and adjust `art/rig/sheets.json`, `art/gemini/scenes.json` or
+  `art/painted/library.json` (part sheets need an `at` pixel per piece there). Then move the clickable door rects in
+  `data/maps.json` onto the painted doors. Tests: `tests/test_v54.gd`.
 - **0.53 (done): housekeeping and Alicia.** Teacher Alicia (speaker `alicia`, Abbey garden) and `sq_cats`; Ediccar's new look and `dawn_prayer`. Figures are always painted (`ArtFigure.use_library` and the Settings switch are gone). Each test runs from `seed(hash(test name) + TEST_SEED)`; other generators take `randi()` from it. `tests/fuzz_play.gd` catches script errors through a `Logger`. `tools/build_world.py` and `tools/build_duel_hall.py` were retired: edit `data/maps.json` and `data/duel_hall.json` directly. Names and their sources: `docs/NAMES.md`.
 - **0.52 (done): inside jokes I.** Mentor speakers blkpally/ediccar/plaguez (+ blackplaguez) with class-gated side quests (`if_class` on a quest, `CharacterData.quest_for_me`) giving heirlooms in data/heirlooms.json; Duel Hall duellists renamed for chess masters (ids unchanged); scholar NPCs and offstage figures are chatter only.
 - **0.51 (done): gold mine and troll.** Kupferberg shows as Goldberg (ids unchanged); copper_king is "The Golden God", revealed through the quest texts; `rod_troll` replaces dire_bear in q_bear; ArtFigure reads appearance `size`.
@@ -229,5 +240,5 @@ sheets painted on our templates** (the owner generates them, the agent cuts and 
 - **0.50: content milestone.** A second dungeon and a dungeon map; boss gear sets (2- and 4-piece bonuses) so bosses
   are worth re-fighting; Duel Hall class trials.
 
-1. **Art:** `docs/art/GEMINI_DORNFELD.md` holds image prompts for a trial of painted scenes. Integration (cutting
-   images into layers) is not started.
+1. **Art:** `docs/art/GEMINI_OVERHAUL.md` holds every Gemini prompt (outfits, scenes, gear, creatures). The game and
+   the cutters are ready; the paintings are the owner's to generate.

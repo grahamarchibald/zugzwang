@@ -75,9 +75,9 @@ func test_figures_are_always_painted() -> void:
 	fig._build()
 	var painted := 0
 	for it: Dictionary in fig._items:
-		if String(it["part"]).begins_with("painted:lib/"):
+		if String(it["part"]).begins_with("painted:lib/") or it.has("mesh"):
 			painted += 1
-	check(painted >= 10, "a leather hero is painted (%d parts)" % painted)
+	check(painted >= 10, "a leather hero is painted (%d parts and body meshes)" % painted)
 	fig.free()
 
 
