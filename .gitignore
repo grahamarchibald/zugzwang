@@ -9,3 +9,6 @@ builds/
 # Art reference images (kept local: they may be copyrighted)
 art/reference/
 __pycache__/
+
+# Gemini CLI scratch output (tools/gemini_paint.py works in temp folders; this is for manual runs)
+nanobanana-output/

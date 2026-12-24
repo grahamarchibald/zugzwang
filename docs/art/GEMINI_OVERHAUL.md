@@ -27,7 +27,40 @@ So nothing breaks halfway, and you can stop after any batch.
 Batch 6 is optional: a masculine outfit also dresses feminine figures, made a little narrower at the shoulders and
 waist. Paint a feminine sheet only where the cut or the drape should differ, for example the robes.
 
-## How to run a batch
+## By script (no copy and paste): `tools/gemini_paint.py`
+
+Every prompt below is also a job for `tools/gemini_paint.py`. It sends the jobs one after another and saves each
+picture where the cutters look. It skips pictures that already exist, so you can stop and start again at any time.
+The chat setup message is sent with every picture, so each picture stands alone.
+
+**Pick a way to run it:**
+
+| Way | What you need | Cost | Notes |
+|---|---|---|---|
+| Gemini CLI (`--via cli`, the default) | `npm install -g @google/gemini-cli`, then `gemini extensions install https://github.com/gemini-cli-extensions/nanobanana` and `export NANOBANANA_API_KEY=...` | Billed per picture: a few cents each | The extension takes one input picture. Sheets get their template; the style comes from the words only. |
+| Gemini API (`--via api`) | `pip3 install google-genai` and `export GEMINI_API_KEY=...` | The same | Sends the style references as well, and fixes the picture's shape. Closest to the existing art. |
+| Antigravity agent | Open the repo in Antigravity and ask: "paint the outfits batch with tools/gemini_paint.py" | Your plan's image quota (the free plan included) | Slow if the quota is small. The agent follows AGENTS.md: `--next`, paint, `--done`. |
+
+Get a key at aistudio.google.com/apikey. It stays in your shell; the script never stores it.
+
+```
+python3 tools/gemini_paint.py --list                          # all jobs; x = painted
+python3 tools/gemini_paint.py --batch outfits --dry-run       # see exactly what would be sent
+python3 tools/gemini_paint.py --batch outfits --budget 3      # try three first and look at them
+python3 tools/gemini_paint.py --batch outfits --cut           # the rest, then cut them into the game
+python3 tools/gemini_paint.py --only plate_t2_m --redo --takes 3   # three new takes of one sheet (saved as .takeN)
+python3 tools/gemini_paint.py --batch trial                   # the orchard in styles A, B and C
+python3 tools/gemini_paint.py --pick-style B                  # your favourite becomes the scenes' style reference
+python3 tools/gemini_paint.py --batch scenes --cut
+python3 tools/gemini_paint.py --batch gear; python3 tools/gemini_paint.py --batch creatures
+godot --headless --path . --import
+```
+- **Choosing between takes:** rename the take you like to the plain name (e.g. `plate_t2_m.png`) and delete the
+  others.
+- **Record:** `art/gemini/paint_log.json` lists each picture's job, model and time.
+- **Model:** set `GEMINI_IMAGE_MODEL` to change it, e.g. `gemini-3-pro-image-preview` for the slower, finer model.
+
+## How to run a batch by hand
 
 1. Start **one new Gemini chat per batch** and keep the whole batch in it, so the style holds.
 2. Send the batch's **setup message** with the style references attached. Gemini replies "ready".

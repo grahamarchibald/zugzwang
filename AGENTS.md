@@ -39,6 +39,7 @@ screens, take quests and fight 1v1 battles, and German is woven in as you play. 
 | Play | `godot --path .` |
 | Fuzz test (random buttons, keys, clicks; must end `0 distinct error(s)`) | `FUZZ_SEED=1 FUZZ_STEPS=3000 godot --headless --path . -s res://tests/fuzz_play.gd` |
 | Seed check for flaky tests (shifts every test's seed) | `TEST_SEED=101 godot --headless --path . -s res://tests/run_tests.gd` |
+| Paint the Gemini jobs by script (needs an API key, or an agent's image tool) | `python3 tools/gemini_paint.py --list` / `--batch outfits` / `--next` |
 | Art cutters (after Gemini sheets arrive; see docs/art/GEMINI_OVERHAUL.md) | `python3 tools/cut_rig.py`, `python3 tools/cut_scene.py`, `python3 tools/cut_parts.py --library`, then the import step |
 | Balance sims (only after balance changes) | `godot --headless --path . -s res://tests/sim_balance.gd` (also `sim_specs.gd`, `sim_dungeon.gd`) |
 
@@ -206,6 +207,23 @@ new-rig spec and templates (`docs/art/CHARACTER_RIG.md`, `tools/make_rig_templat
   check them with `tests/v54_shots.gd`, and adjust `art/rig/sheets.json`, `art/gemini/scenes.json` or
   `art/painted/library.json` (part sheets need an `at` pixel per piece there). Then move the clickable door rects in
   `data/maps.json` onto the painted doors. Tests: `tests/test_v54.gd`.
+- **0.54.1: painting by script.** `tools/gemini_paint.py` turns every prompt in `docs/art/GEMINI_OVERHAUL.md` into a
+  job and paints the jobs through the Gemini CLI with the nanobanana extension (`--via cli`) or the Gemini API
+  (`--via api`). Each picture is saved where the cutters look. **If you are an agent with an image tool (Antigravity),
+  paint jobs like this:**
+  1. Run `python3 tools/gemini_paint.py --batch <batch> --next`. It prints one job as JSON: `prompt`, `template` (the
+     picture to paint over, or null), `refs` (style pictures) and `out`.
+  2. Generate one picture with your image tool. Give it the template and the refs as input images, and the prompt
+     word for word.
+  3. Run `python3 tools/gemini_paint.py --done <id> --file <your picture>`.
+  4. Repeat until `--next` prints `{}`, or your quota runs out.
+
+  Rules:
+  - Never rewrite a prompt.
+  - Never paint a job whose `out` file already exists.
+  - Never commit an API key.
+
+  Batch order: outfits, trial (the owner then picks a style with `--pick-style`), scenes, gear, creatures, feminine.
 - **0.53 (done): housekeeping and Alicia.** Teacher Alicia (speaker `alicia`, Abbey garden) and `sq_cats`; Ediccar's new look and `dawn_prayer`. Figures are always painted (`ArtFigure.use_library` and the Settings switch are gone). Each test runs from `seed(hash(test name) + TEST_SEED)`; other generators take `randi()` from it. `tests/fuzz_play.gd` catches script errors through a `Logger`. `tools/build_world.py` and `tools/build_duel_hall.py` were retired: edit `data/maps.json` and `data/duel_hall.json` directly. Names and their sources: `docs/NAMES.md`.
 - **0.52 (done): inside jokes I.** Mentor speakers blkpally/ediccar/plaguez (+ blackplaguez) with class-gated side quests (`if_class` on a quest, `CharacterData.quest_for_me`) giving heirlooms in data/heirlooms.json; Duel Hall duellists renamed for chess masters (ids unchanged); scholar NPCs and offstage figures are chatter only.
 - **0.51 (done): gold mine and troll.** Kupferberg shows as Goldberg (ids unchanged); copper_king is "The Golden God", revealed through the quest texts; `rod_troll` replaces dire_bear in q_bear; ArtFigure reads appearance `size`.

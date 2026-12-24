@@ -1026,3 +1026,16 @@ whole game already uses.
   `python3 tools/cut_scene.py --selftest` check the cutters.
 
   ![Drawn parts (left) and skinned bodies (right) in four poses; below, a skinned mage against Ediccar](devnotes/54_skinned.jpg)
+
+## 0.54.1 · Painting by script
+
+- `tools/gemini_paint.py` sends every prompt of the Gemini art overhaul to Gemini by itself, one after another, and
+  saves each picture where the cutters look for it.
+- It can stop and pick up where it left off, retries a failed picture, and can make several takes of a sheet to choose
+  from. It can stop after a set number of pictures, as a budget.
+- **Three ways to run it:**
+  - the Gemini CLI with the nanobanana extension;
+  - the Gemini API directly, which also sends the style pictures;
+  - an Antigravity agent using its own image quota, through `--next` and `--done` (steps in AGENTS.md).
+- The scene trial ends with `--pick-style A|B|C`. Your favourite becomes the style reference for every scene.
+- Checked with stand-ins for the CLI and the API. The cutters picked up both outfit sheets and both scenes they made.
