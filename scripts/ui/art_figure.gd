@@ -51,8 +51,8 @@ const PAINTED_HEAD_DROP := 10.0
 ## drawn rig: the arms, the pauldron and the cloak move in so the front arm hangs from the shoulder (not the chin) and
 ## the cloak from the back of the neck (not behind it).
 const PAINTED_JOINT_SHIFT := {
-	"front_upper": Vector2(-6.0, 0.0),
-	"pauldron": Vector2(-6.0, 1.0),
+	"front_upper": Vector2(-20.0, 15.0),
+	"pauldron": Vector2(-20.0, 16.0),
 	"back_upper": Vector2(3.0, 0.0),
 	"cape": Vector2(6.0, 2.0),
 }
@@ -1042,6 +1042,12 @@ func _dress(s: Dictionary) -> void:
 	if s.is_empty():
 		skin_name = ""
 		return
+	# An outfit whose shoulder socket is painted off the usual place moves its arm (and pauldron) there
+	# (art/rig/sheets.json "joint_shift", written into the set by tools/cut_rig.py).
+	var shift: Dictionary = s.get("joint_shift", {})
+	for jn: String in shift:
+		if _joints.has(jn):
+			(_joints[jn] as Node2D).position += Vector2(float(shift[jn][0]), float(shift[jn][1]))
 	var z_of := {}
 	for j: Dictionary in _rig_data().get("joints", []):
 		z_of[String(j["name"])] = int(j["z"])

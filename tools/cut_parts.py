@@ -275,6 +275,8 @@ def build_library(only=None, src=SRC):
             ys, xs = np.nonzero(m)
             bx0, by0, bx1, by1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
             pw, ph = bx1 - bx0, by1 - by0
+            if c.get("drop_grey"):
+                keep &= ~template_knob(rgb, keep, by0, by0 + int(ph * 0.35))
             fit = c.get("fit", "h")
             if fit == "box":
                 sx, sy = (tx1 - tx0) / pw, (ty1 - ty0) / ph
@@ -327,6 +329,26 @@ def build_library(only=None, src=SRC):
     with open(lib_json, "w") as f:
         json.dump(lib, f, indent=1, sort_keys=True)
     print("library: %d parts" % len(lib["parts"]))
+
+
+def template_knob(rgb, keep, y0, y1):
+    """The template's grey mannequin neck that Gemini left standing on a cloak (a knob above the collar), with its ink
+    outline: neutral grey in the top rows of the piece, grown a little to take the outline. Cloth is never neutral."""
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    sat = np.maximum(np.maximum(r, g), b) - np.minimum(np.minimum(r, g), b)
+    lum = (r + g + b) / 3.0
+    band = np.zeros_like(keep)
+    band[y0:y1] = True
+    grey = keep & band & (sat < 20) & (lum > 100) & (lum < 220)
+    grey = np.asarray(Image.fromarray((grey * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5))) > 0
+    # only the grey that reaches the top of the piece: a silver brooch lower down stays
+    im = Image.fromarray((grey * 255).astype(np.uint8), "L").copy()
+    for yy, xx in zip(*np.nonzero(grey[y0:y0 + 24])):
+        if im.getpixel((int(xx), int(yy) + y0)) == 255:
+            ImageDraw.floodfill(im, (int(xx), int(yy) + y0), 128)
+    grey = np.asarray(im) == 128
+    near = np.asarray(Image.fromarray((grey * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9))) > 0
+    return near & (sat < 28)
 
 
 def main():

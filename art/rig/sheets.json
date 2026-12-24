@@ -1,3 +1,6 @@
 {
- "_doc": "Outfit sheets from Gemini (docs/art/GEMINI_OVERHAUL.md). A sheet saved as art/rig/src/<armor>_t<tier>_<m|f>.png is cut without an entry here. Add one only to help a stubborn sheet, e.g. \"plate_t2_m\": {\"armor\": \"plate\", \"tier\": 2, \"build\": \"m\", \"pieces\": {\"body\": {\"at\": [330, 600]}, \"arm\": {\"at\": [680, 500]}, \"leg\": {\"at\": [1000, 900]}}, \"marks\": {\"arm\": {\"elbow\": 0.46}}}. Then: python3 tools/cut_rig.py && godot --headless --path . --import"
+ "_doc": "Outfit sheets from Gemini (docs/art/GEMINI_OVERHAUL.md). A sheet saved as art/rig/src/<armor>_t<tier>_<m|f>.png is cut without an entry here. Add one only to help a stubborn sheet, e.g. \"plate_t2_m\": {\"armor\": \"plate\", \"tier\": 2, \"build\": \"m\", \"pieces\": {\"body\": {\"at\": [330, 600]}, \"arm\": {\"at\": [680, 500]}, \"leg\": {\"at\": [1000, 900]}}, \"marks\": {\"arm\": {\"elbow\": 0.46}}}. Then: python3 tools/cut_rig.py && godot --headless --path . --import",
+ "cloth_t1_m": {"armor": "cloth", "tier": 1, "build": "m", "pieces": {"body": {"erase": [[200, 110], [275, 110], [275, 185], [200, 165]]}}},
+ "cloth_t1_f": {"armor": "cloth", "tier": 1, "build": "f", "pieces": {"body": {"erase": [[200, 110], [275, 110], [275, 205], [200, 165]]}}},
+ "cloth_t2_m": {"armor": "cloth", "tier": 2, "build": "m", "joint_shift": {"front_upper": [-10, 11], "pauldron": [-10, 11]}}
 }

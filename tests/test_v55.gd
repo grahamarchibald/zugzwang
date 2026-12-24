@@ -57,7 +57,27 @@ func test_front_arm_hangs_from_the_shoulder_not_the_chin() -> void:
 	check(front.x - head.x <= 5.0, "front shoulder at most 5 units ahead of the neck (%.1f)" % (front.x - head.x))
 	check(head.x - back.x <= 14.0, "back shoulder at most 14 units behind the neck (%.1f)" % (head.x - back.x))
 	check(f.joint("pauldron").position.distance_to(front) < 2.0, "the pauldron sits on the front shoulder")
+	# 0.55.5: the arm hangs from the socket painted on the torso, below and behind the collar, not from under the chin
+	check(front.y - head.y >= 12.0, "the front shoulder is well below the neck (%.1f)" % (front.y - head.y))
+	check(front.x < head.x, "the front shoulder is behind the throat (%.1f)" % (front.x - head.x))
 	f.free()
+
+
+func test_an_outfit_can_move_its_shoulder_to_its_painted_socket() -> void:
+	ArtFigure.skins_setting = true
+	var plain := ArtFigure.humanoid({"armor": "cloth", "tier": 1, "build": "m", "main": "none", "off": "none"})
+	plain._build()
+	var robe := ArtFigure.humanoid({"armor": "cloth", "tier": 2, "build": "m", "main": "none", "off": "none"})
+	robe._build()
+	check_eq(robe.skin_name, "cloth_t2_m", "the tier-2 robe is the painted set")
+	var shift: Dictionary = ArtFigure.load_skin("cloth_t2_m").get("joint_shift", {})
+	check(shift.has("front_upper"), "its set carries a shoulder shift (art/rig/sheets.json)")
+	var d := robe.joint("front_upper").position - plain.joint("front_upper").position
+	check(d.distance_to(Vector2(shift["front_upper"][0], shift["front_upper"][1])) < 0.5,
+		"the shift moves the shoulder of that outfit only (%s)" % d)
+	plain.free()
+	robe.free()
+	ArtFigure.skins_setting = null
 
 
 func test_the_inn_tables_are_not_walkable() -> void:

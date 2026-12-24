@@ -32,7 +32,7 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
@@ -389,6 +389,15 @@ def cut_piece(rgb, alpha, cfg, kind, scale, marks, skin=None):
     al = alpha[sl] * region[sl]
     al[region[sl] & ~m[sl] & (alpha[sl] > 0.5)] = 0.0    # the outline of a filled hole
     col, al = fill_breaks(rgb[sl], al, region[sl])
+    if "erase" in cfg:
+        # a polygon in sheet pixels where only the uncoloured paint goes: the template's grey neck standing in a collar,
+        # with its shading, while the coloured collar around it stays
+        poly = Image.new("L", (alpha.shape[1], alpha.shape[0]), 0)
+        ImageDraw.Draw(poly).polygon([tuple(pt) for pt in cfg["erase"]], fill=255)
+        c = rgb[sl]
+        sat = np.max(c, axis=2) - np.min(c, axis=2)
+        al[(np.asarray(poly)[sl] > 0) & (sat < 30)] = 0.0
+        col[(np.asarray(poly)[sl] > 0) & (sat < 30)] = 0.0
     mreg = region[sl]
     if cfg.get("extend_to", 0) > col.shape[0]:
         col, al, mreg = extend_up(col, al, mreg, int(cfg["extend_to"]))
@@ -574,7 +583,17 @@ def outfit_layers(rgb, alpha, cfg):
     """The five layers of an outfit sheet: body, and the one arm and leg used on both sides."""
     canon = json.load(open(os.path.join(ROOT, "art", "rig", "templates", "outfit.json")))
     marks = canon["marks"][cfg.get("build", "m")]
-    pieces = cfg.get("pieces") or find_pieces(alpha)
+    # pieces found on the sheet, with any keys an entry gives for one (an "erase" alone, or a whole "at" for a stubborn
+    # sheet) laid over them
+    given = cfg.get("pieces", {})
+    try:
+        pieces = find_pieces(alpha)
+    except (SystemExit, Exception):
+        if not all("at" in given.get(k, {}) for k in ("body", "arm", "leg")):
+            raise
+        pieces = {}
+    for k, v in given.items():
+        pieces[k] = dict(pieces.get(k, {}), **v)
     ppu = float(cfg["px_per_unit"]) if "px_per_unit" in cfg else sheet_px_per_unit(alpha, pieces, marks["heights"])
     scale = UNIT_PX / ppu
     skin = fist_skin(rgb, alpha, pieces["arm"]) if "arm" in pieces else None
@@ -637,8 +656,10 @@ def sheets(only=None, cfg_path=None, src=None):
             continue
         for ln, (chans, bones, segs, dirs) in cut.items():
             layers[ln] = save_layer(name, ln, chans, bones, segs, dirs)
-        write_set(name, {"armor": cfg["armor"], "build": cfg.get("build", "m"), "tier": cfg.get("tier", 0),
-                         "source": "sheet"}, layers)
+        meta = {"armor": cfg["armor"], "build": cfg.get("build", "m"), "tier": cfg.get("tier", 0), "source": "sheet"}
+        if "joint_shift" in cfg:   # rig units, for a shoulder socket painted off the usual place
+            meta["joint_shift"] = cfg["joint_shift"]
+        write_set(name, meta, layers)
 
 
 def selftest():

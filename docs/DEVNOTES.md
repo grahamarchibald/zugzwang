@@ -1142,3 +1142,16 @@ whole game already uses.
 - Saved builds move below the tree and the specialisation.
 - `TalentTreeView` gains `select_mode` (click picks, `selected` signal), `node_size`, `top` and the panel look; the
   battle spellbook keeps its compact version.
+
+## 0.55.5 · Arms in their sockets
+
+![The hero before and after: the arm now hangs from the shoulder socket painted on the jerkin](devnotes/55_5_shoulder.jpg)
+
+- The front arm hangs from the round shoulder socket painted on every outfit's torso, below and behind the collar,
+  instead of from just under the chin (`ArtFigure.PAINTED_JOINT_SHIFT`). Pauldrons ride on that shoulder too.
+- An outfit whose socket is painted elsewhere moves its own arm there: `joint_shift` in `art/rig/sheets.json`, written
+  into the set by `tools/cut_rig.py` and applied in `ArtFigure._dress`. The ornate robe (cloth tier 2) no longer shows
+  a dark armhole behind the arm.
+- The painting template's grey mannequin necks are gone: from the three capes (`drop_grey` in
+  `art/painted/library.json`, which keeps the cloak's silver brooch) and from the tier-1 robe collars (`erase` polygons
+  in `art/rig/sheets.json`, which keep the coloured collar).

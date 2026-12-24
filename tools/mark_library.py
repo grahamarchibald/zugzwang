@@ -35,7 +35,8 @@ SKIP = {"offhands": ("off_brazier", "off_censer", "off_root", "off_snowglass")}
 # keeps part of a piece at the whole piece's size and place.
 OVERRIDE = {
     "wolf": {"wolf_body": {"at": [414, 653], "mask": [[0, 0], [600, 0], [600, 525], [645, 560], [675, 640], [700, 1264], [0, 1264]]}},   # painted with its neck and head on
-    "capes": {"cape_cloth_t2": {"at": [453, 445], "mask": [[0, 0], [848, 0], [848, 671], [530, 671], [300, 665], [0, 665]]}},   # stood on a rocker
+    "capes": {"cape_cloth_t2": {"at": [453, 445], "mask": [[0, 0], [848, 0], [848, 671], [530, 671], [300, 665], [0, 665]], "drop_grey": True},   # stood on a rocker
+              "cape_cloak_t2": {"at": [171, 456], "drop_grey": True}, "cape_plate_t2": {"at": [714, 422], "drop_grey": True}},   # template necks
     "golem": {"golem_fist": {"at": [700, 860], "crop": [598, 760, 830, 960]}},   # painted as a forearm block + fist
 }
 
