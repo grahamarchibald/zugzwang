@@ -44,17 +44,31 @@ The chat setup message is sent with every picture, so each picture stands alone.
 Get a key at aistudio.google.com/apikey. It stays in your shell; the script never stores it.
 
 ```
-python3 tools/gemini_paint.py --list                          # all jobs; x = painted
-python3 tools/gemini_paint.py --batch outfits --dry-run       # see exactly what would be sent
-python3 tools/gemini_paint.py --batch outfits --budget 3      # try three first and look at them
-python3 tools/gemini_paint.py --batch outfits --cut           # the rest, then cut them into the game
-python3 tools/gemini_paint.py --only plate_t2_m --redo --takes 3   # three new takes of one sheet (saved as .takeN)
-python3 tools/gemini_paint.py --batch trial                   # the orchard in styles A, B and C
-python3 tools/gemini_paint.py --pick-style B                  # your favourite becomes the scenes' style reference
+python3 tools/gemini_paint.py --list
+python3 tools/gemini_paint.py --batch outfits --dry-run
+python3 tools/gemini_paint.py --batch outfits --budget 3
+python3 tools/gemini_paint.py --batch outfits --cut
+python3 tools/gemini_paint.py --batch trial
+python3 tools/gemini_paint.py --pick-style B
 python3 tools/gemini_paint.py --batch scenes --cut
-python3 tools/gemini_paint.py --batch gear; python3 tools/gemini_paint.py --batch creatures
+python3 tools/gemini_paint.py --batch gear
+python3 tools/gemini_paint.py --batch creatures
 godot --headless --path . --import
 ```
+In order, these:
+1. list every job (x = painted);
+2. show exactly what would be sent, without sending it;
+3. paint the first three outfits, so you can look at them;
+4. paint the rest of the outfits and cut them into the game;
+5. paint the orchard trial in styles A, B and C;
+6. make your favourite trial the style for every scene;
+7. paint the scenes and cut them in;
+8. and 9. paint the gear and creature sheets;
+10. import the new pictures into Godot.
+
+Three new takes of one sheet, to choose from: `python3 tools/gemini_paint.py --only plate_t2_m --redo --takes 3`
+(saved as `.takeN`). The commands carry no `#` comments on purpose: zsh on a Mac does not treat pasted `#` as a
+comment.
 - **Choosing between takes:** rename the take you like to the plain name (e.g. `plate_t2_m.png`) and delete the
   others.
 - **Record:** `art/gemini/paint_log.json` lists each picture's job, model and time.
