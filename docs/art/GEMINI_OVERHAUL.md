@@ -66,6 +66,9 @@ In order, these:
 8. and 9. paint the gear and creature sheets;
 10. import the new pictures into Godot.
 
+Everything left, in order, in one go (pick the trial style first, or the scenes wait):
+`caffeinate -i python3 tools/gemini_paint.py --batch all --via api --cut --budget 90`
+
 Three new takes of one sheet, to choose from: `python3 tools/gemini_paint.py --only plate_t2_m --redo --takes 3`
 (saved as `.takeN`). The commands carry no `#` comments on purpose: zsh on a Mac does not treat pasted `#` as a
 comment.

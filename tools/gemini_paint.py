@@ -10,7 +10,8 @@ after another, each saved where the cutters look for it. Resumable: a job whose 
     python3 tools/gemini_paint.py --next                     # for an agent (Antigravity): the next job, as JSON
     python3 tools/gemini_paint.py --done plate_t2_m --file /path/to/picture.png
 
-Batches, in order: outfits, trial, scenes, gear, creatures, feminine. Scenes wait until you pick a trial style:
+Batches, in order: outfits, trial, scenes, gear, creatures, feminine (--batch all runs them all). Scenes wait until
+you pick a trial style:
     python3 tools/gemini_paint.py --pick-style B             # copies trial B as the style reference for the scenes
 
 Backends
@@ -318,7 +319,7 @@ def cut():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--batch", choices=BATCHES)
+    ap.add_argument("--batch", choices=BATCHES + ["all"], help="one batch, or all of them in order")
     ap.add_argument("--only", nargs="+", metavar="ID")
     ap.add_argument("--via", choices=["cli", "api"], default="cli")
     ap.add_argument("--gemini", default="gemini", help="the Gemini CLI command")
@@ -337,7 +338,7 @@ def main():
     args = ap.parse_args()
     orchard_layout()
     all_jobs = jobs()
-    sel = [j for j in all_jobs if (not args.batch or j["batch"] == args.batch) and (not args.only or j["id"] in args.only)]
+    sel = [j for j in all_jobs if (not args.batch or args.batch == "all" or j["batch"] == args.batch) and (not args.only or j["id"] in args.only)]
 
     if args.models:
         try:
@@ -391,7 +392,7 @@ def main():
     if not sel:
         sys.exit("no jobs match")
     if not args.batch and not args.only and not args.dry_run:
-        sys.exit("name a --batch (in order: %s) or --only ids" % ", ".join(BATCHES))
+        sys.exit("name a --batch (in order: %s; or all) or --only ids" % ", ".join(BATCHES))
     made = run(sel, args)
     print("%d picture(s) made" % made)
     if args.cut and made:
