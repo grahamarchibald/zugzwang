@@ -1232,7 +1232,11 @@
     }
    ],
    "foes": [],
-   "dark": false
+   "dark": false,
+   "stash": [
+    935,
+    676
+   ]
   },
   "mine_mouth": {
    "name": "Goldberg",
@@ -2908,7 +2912,11 @@
     }
    ],
    "foes": [],
-   "dark": false
+   "dark": false,
+   "stash": [
+    400,
+    682
+   ]
   },
   "ef_hall": {
    "name": "The Duel Hall",

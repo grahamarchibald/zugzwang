@@ -29,6 +29,14 @@ var equip_button: Button = null
 var drop_button: Button = null
 
 var _detail_host: MarginContainer = null
+## 0.65: filter tab buttons (filter id -> Button), the sort button, the lock button in the detail panel, and the drop
+## that waits for a yes (rare and better).
+var filter_buttons: Dictionary = {}
+var sort_button: Button = null
+var lock_button: Button = null
+var confirm_drop := ""
+## Called after a lock or a bag-view change so the host can save (the Journal passes Game.save); may be empty.
+var on_changed: Callable
 
 
 func _init(p_char: CharacterData, p_on_equip: Callable, p_on_unequip: Callable, p_on_drop: Callable,
@@ -203,13 +211,37 @@ func _build_bag_panel() -> Control:
 	var cap: int = c.bag_slots
 	var full: bool = used >= cap
 	head.add_child(UiKit.label("%d / %d slots%s" % [used, cap, "  · full" if full else ""], 14,
-		UiKit.BAD if full else UiKit.MUTED))
+		UiKit.BAD if full else (UiKit.WARN if cap - used <= 2 else UiKit.MUTED)))
 	head.add_child(UiKit.spacer())
+	head.add_child(UiKit.label("Double- or right-click: equip · Shift-click: drop · L: lock", 12, UiKit.MUTED))
 	col.add_child(head)
+
+	var view: Dictionary = Bag.view(c)
+	var bar := UiKit.hbox(4)
+	filter_buttons.clear()
+	for f: String in Bag.FILTERS:
+		var fb := UiKit.button(String(Bag.FILTER_NAMES[f]), _set_filter.bind(f), 0)
+		fb.name = "filter_" + f
+		fb.toggle_mode = true
+		fb.button_pressed = String(view["filter"]) == f
+		fb.custom_minimum_size.y = 26
+		fb.add_theme_font_size_override("font_size", 13)
+		fb.focus_mode = Control.FOCUS_NONE
+		filter_buttons[f] = fb
+		bar.add_child(fb)
+	bar.add_child(UiKit.spacer())
+	sort_button = UiKit.button("Sort: %s" % Bag.SORT_NAMES[String(view["sort"])], _cycle_sort, 0)
+	sort_button.name = "SortButton"
+	sort_button.custom_minimum_size.y = 26
+	sort_button.add_theme_font_size_override("font_size", 13)
+	sort_button.focus_mode = Control.FOCUS_NONE
+	sort_button.tooltip_text = "Order the bag by slot, item level, sale value or what came in last"
+	bar.add_child(sort_button)
+	col.add_child(bar)
 
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size = Vector2(0, 248)
+	scroll.custom_minimum_size = Vector2(0, 186)
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(scroll)
@@ -220,8 +252,9 @@ func _build_bag_panel() -> Control:
 	grid.add_theme_constant_override("v_separation", 5)
 	scroll.add_child(grid)
 
-	var cells: Array[Dictionary] = c.bag_cells()
-	var total: int = maxi(c.bag_slots, cells.size())
+	var cells: Array[Dictionary] = Bag.cells(c, String(view["filter"]), String(view["sort"]))
+	var filtered: bool = String(view["filter"]) != "all"
+	var total: int = cells.size() if filtered else maxi(c.bag_slots, cells.size())
 	var db: GameDB = GameDB.get_db()
 	for i: int in total:
 		var btn: _ItemSquareButton
@@ -234,6 +267,7 @@ func _build_bag_panel() -> Control:
 			var dimmed: bool = is_gear and not bool(c.equip_check(item_id)["ok"])
 			btn = _ItemSquareButton.new(c, item_id, count, String(item.get("slot", "")), true, dimmed)
 			btn.pressed.connect(select_bag.bind(item_id))
+			btn.quick.connect(quick_action)
 		else:
 			btn = _ItemSquareButton.new(c, "", 0, "", true, false)
 			btn.disabled = true
@@ -242,9 +276,108 @@ func _build_bag_panel() -> Control:
 		bag_buttons.append(btn)
 		grid.add_child(btn)
 
-	col.add_child(UiKit.label("Health Potions: %d  (max 2 per fight)" % int(c.inventory.get("health_potion", 0)),
+	if filtered and cells.is_empty():
+		grid.add_child(UiKit.label("Nothing here.", 14, UiKit.MUTED))
+	var foot := UiKit.hbox(14)
+	foot.add_child(UiKit.label("Health Potions: %d  (in your belt, max 2 per fight)" % int(c.inventory.get("health_potion", 0)),
 		14, UiKit.GOOD))
+	col.add_child(foot)
+	# The key ring (0.65): quest pickups in progress. They never take a bag slot.
+	var ring: Array = Bag.key_ring(c)
+	var rl := UiKit.label("", 13, UiKit.TEXT)
+	rl.name = "KeyRing"
+	rl.clip_text = true
+	rl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	rl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rl.mouse_filter = Control.MOUSE_FILTER_STOP
+	if ring.is_empty():
+		rl.text = "Key ring: empty (quest pickups go here, not in the bag)"
+		rl.add_theme_color_override("font_color", UiKit.MUTED)
+	else:
+		rl.text = "Key ring: " + "  ·  ".join(ring.map(func(e: Dictionary) -> String:
+			return "%s %d/%d" % [e["name"], int(e["have"]), int(e["need"])]))
+		rl.tooltip_text = "\n".join(ring.map(func(e: Dictionary) -> String:
+			return "%s %d/%d  (%s)" % [e["name"], int(e["have"]), int(e["need"]), e["quest"]]))
+	col.add_child(rl)
 	return frame
+
+
+# --------------------------------------------------------------------------- 0.65 quick actions
+
+func _set_filter(f: String) -> void:
+	c.bag_view["filter"] = f
+	_changed()
+	_rebuild()
+
+
+func _cycle_sort() -> void:
+	Bag.next_sort(c)
+	_changed()
+	_rebuild()
+
+
+func _changed() -> void:
+	if on_changed.is_valid():
+		on_changed.call()
+
+
+## Rebuilds the whole view in place (filters, sort, locks).
+func _rebuild() -> void:
+	for ch in get_children():
+		remove_child(ch)
+		ch.queue_free()
+	_detail_host = null
+	_build_ui()
+
+
+## A bag square's quick action: "equip" (double- or right-click), "drop" (shift-click), "lock" (L).
+func quick_action(item_id: String, action: String) -> void:
+	if int(c.inventory.get(item_id, 0)) <= 0:
+		return
+	var item: Dictionary = GameDB.get_db().get_item(item_id)
+	match action:
+		"equip":
+			if Bag.is_gear(item) and bool(c.equip_check(item_id)["ok"]):
+				_on_equip.call(item_id)
+			else:
+				select_bag(item_id)
+		"drop":
+			if Bag.is_locked(c, item_id):
+				select_bag(item_id)
+				return
+			if Bag.needs_confirm(item) and confirm_drop != item_id:
+				confirm_drop = item_id
+				select_bag(item_id)
+				return
+			confirm_drop = ""
+			_on_drop.call(item_id)
+		"lock":
+			toggle_lock(item_id)
+
+
+func toggle_lock(item_id: String) -> void:
+	if int(c.inventory.get(item_id, 0)) <= 0:
+		return
+	Bag.toggle_lock(c, item_id)
+	confirm_drop = ""
+	_changed()
+	var keep := item_id
+	_rebuild()
+	select_bag(keep)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var k := event as InputEventKey
+	if k == null or not k.pressed or k.echo or not is_visible_in_tree():
+		return
+	if k.keycode == KEY_L:
+		var hovered := get_viewport().gui_get_hovered_control()
+		var id := selected_bag_id
+		if hovered is _ItemSquareButton and (hovered as _ItemSquareButton).is_bag and (hovered as _ItemSquareButton).item_id != "":
+			id = (hovered as _ItemSquareButton).item_id
+		if id != "":
+			toggle_lock(id)
+			get_viewport().set_input_as_handled()
 
 
 func _build_detail_shell() -> Control:
@@ -483,16 +616,61 @@ func _build_bag_detail(item_id: String) -> Control:
 			actions.add_child(UiKit.wrap_label(reason, 12, UiKit.BAD))
 
 	var is_junk: bool = String(item.get("slot", "")) == "junk"
+	var is_locked: bool = Bag.is_locked(c, item_id)
+	var lbtn := UiKit.button("Unlock" if is_locked else "Lock", toggle_lock.bind(item_id), 160)
+	lbtn.name = "LockButton"
+	lbtn.focus_mode = Control.FOCUS_ALL
+	lbtn.tooltip_text = "Locked things can't be dropped or sold, and are never offered to make room (L)"
+	lock_button = lbtn
+	actions.add_child(lbtn)
+	var asking: bool = confirm_drop == item_id
 	var dlabel: String = "Drop all (%d)" % count if is_junk and count > 1 else "Drop"
-	var dbtn := UiKit.button(dlabel, func() -> void: _on_drop.call(item_id), 160)
+	if asking:
+		dlabel = "Really drop?"
+	var dbtn := UiKit.button(dlabel, func() -> void:
+		if Bag.needs_confirm(item) and confirm_drop != item_id:
+			confirm_drop = item_id
+			_rebuild_detail()
+			return
+		confirm_drop = ""
+		_on_drop.call(item_id), 160)
 	dbtn.focus_mode = Control.FOCUS_ALL
-	dbtn.tooltip_text = "Throw it away (sell it at a shop instead for credits)"
+	dbtn.disabled = is_locked
+	dbtn.tooltip_text = "Locked: unlock it first" if is_locked else "Throw it away (sell it at a shop instead for credits)"
+	if asking:   # light text on the dark button, warm red
+		dbtn.add_theme_color_override("font_color", Color("#ffc2b0"))
+		dbtn.add_theme_color_override("font_hover_color", Color("#ffd8cc"))
 	drop_button = dbtn
 	actions.add_child(dbtn)
+	if is_locked:
+		var pl := Padlock.new()
+		pl.custom_minimum_size = Vector2(16, 18)
+		head.add_child(pl)
+		head.add_child(UiKit.label("Locked", 13, UiKit.ACCENT))
+	if Bag.is_outgrown(c, item_id):
+		head.add_child(UiKit.label("Outgrown", 13, UiKit.MUTED))
 	return row
 
 
 # --------------------------------------------------------------------------- inner controls
+
+## A little inked padlock (0.65 locks): drawn, not a font glyph.
+class Padlock:
+	extends Control
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		custom_minimum_size = Vector2(14, 16)
+
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		var body := Rect2(Vector2(1, h * 0.45), Vector2(w - 2, h * 0.55 - 1))
+		draw_arc(Vector2(w * 0.5, h * 0.45), w * 0.3, PI, TAU, 10, Color("#3a2a18"), 2.4)
+		draw_rect(body, Color("#c89a3a"))
+		draw_rect(body, Color("#3a2a18"), false, 1.4)
+		draw_circle(body.get_center(), 1.6, Color("#3a2a18"))
+
 
 class _HeroStage:
 	extends Control
@@ -640,6 +818,9 @@ class _ItemGlyph:
 class _ItemSquareButton:
 	extends Button
 	## Square button for an equipped gear slot or a bag grid cell, with rarity border and custom rich tooltip.
+	## 0.65 bag cells: double- or right-click asks to equip, shift-click to drop (signal quick); a padlock shows locks.
+
+	signal quick(item_id: String, action: String)
 
 	var c: CharacterData
 	var item_id: String = ""
@@ -664,6 +845,19 @@ class _ItemSquareButton:
 	func set_selected(v: bool) -> void:
 		_selected = v
 		_apply_style()
+
+	func _gui_input(event: InputEvent) -> void:
+		if not is_bag or item_id == "":
+			return
+		var mb := event as InputEventMouseButton
+		if mb == null or not mb.pressed:
+			return
+		if mb.button_index == MOUSE_BUTTON_RIGHT or (mb.button_index == MOUSE_BUTTON_LEFT and mb.double_click):
+			accept_event()
+			quick.emit(item_id, "equip")
+		elif mb.button_index == MOUSE_BUTTON_LEFT and mb.shift_pressed:
+			accept_event()
+			quick.emit(item_id, "drop")
 
 	func _setup_content() -> void:
 		var item: Dictionary = GameDB.get_db().get_item(item_id) if item_id != "" else {}
@@ -704,6 +898,24 @@ class _ItemSquareButton:
 					nb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 					badge.add_child(nb)
 					add_child(badge)
+				if c.locked.has(item_id):
+					var lk := Padlock.new()
+					lk.name = "Padlock"
+					lk.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+					lk.offset_left = 3
+					lk.offset_top = -19
+					lk.offset_right = 17
+					lk.offset_bottom = -3
+					add_child(lk)
+				elif Bag.is_outgrown(c, item_id):
+					var og := UiKit.label("▾", 14, UiKit.MUTED)
+					og.mouse_filter = Control.MOUSE_FILTER_IGNORE
+					og.tooltip_text = "Outgrown"
+					og.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+					og.offset_left = 4
+					og.offset_top = -20
+					og.offset_bottom = -2
+					add_child(og)
 				if count > 1:
 					var cl := UiKit.label(str(count), 12, UiKit.TEXT)
 					cl.add_theme_font_override("font", UiKit.font("bold"))

@@ -22,13 +22,11 @@ func test_bag_cells_stack_split_and_bag_used() -> void:
 	c.add_item("worn_longsword", 2)
 	var cells: Array[Dictionary] = c.bag_cells()
 	check_eq(cells.size(), c.bag_used(), "cells.size() equals bag_used()")
-	check_eq(cells.size(), 6, "2 swords + 2 potion stacks + 2 pelt stacks")
+	check_eq(cells.size(), 4, "2 swords + 2 pelt stacks (0.65: potions are not in the grid)")
 	check_eq(cells[0], {"id": "worn_longsword", "count": 1}, "first non-stacking gear cell")
 	check_eq(cells[1], {"id": "worn_longsword", "count": 1}, "second non-stacking gear cell")
-	check_eq(cells[2], {"id": "health_potion", "count": 20}, "first potion stack is 20")
-	check_eq(cells[3], {"id": "health_potion", "count": 5}, "second potion stack is 5")
-	check_eq(cells[4], {"id": "torn_pelt", "count": 10}, "first junk stack is 10")
-	check_eq(cells[5], {"id": "torn_pelt", "count": 3}, "second junk stack is 3")
+	check_eq(cells[2], {"id": "torn_pelt", "count": 10}, "first junk stack is 10")
+	check_eq(cells[3], {"id": "torn_pelt", "count": 3}, "second junk stack is 3")
 
 
 func test_bag_cells_order_and_determinism() -> void:
@@ -54,9 +52,8 @@ func test_bag_cells_order_and_determinism() -> void:
 		"iron_shield",
 		"wooden_shield",
 		"chipped_dice",
-		"health_potion",
 		"torn_pelt",
-	], "gear by SLOTS then iLvl desc then id, then non-gear by id")
+	], "gear by SLOTS then iLvl desc then id, then non-gear by id (0.65: no potions in the grid)")
 	check_eq(c.bag_cells(), cells, "deterministic across calls")
 
 

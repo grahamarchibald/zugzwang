@@ -127,6 +127,8 @@ func _apply_scale() -> void:
 
 ## Height of the figure above the feet, in canvas pixels.
 func figure_height() -> float:
+	if kind == "chest":
+		return 48.0 * depth_scale(position.y)
 	if figure == null:
 		return 120.0
 	return figure.height() * absf(figure.scale.y)
@@ -177,6 +179,8 @@ func plate_rect() -> Rect2:
 
 
 func _draw() -> void:
+	if kind == "chest":
+		_draw_chest()
 	if ring_alpha > 0.0 and aggro_range > 0.0:   # the foe's notice range, flattened like the floor (depth x3)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 1.0 / 3.0))
 		draw_arc(Vector2.ZERO, aggro_range, 0, TAU, 64, Color(name_color, 0.45 * ring_alpha), 3.0, true)
@@ -236,3 +240,37 @@ func _draw_marker(p: Vector2) -> void:
 	var w := font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
 	draw_string_outline(font, p + Vector2(-w / 2.0, 14), shown, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 8, Color("#2a1f15"))
 	draw_string(font, p + Vector2(-w / 2.0, 14), shown, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, col)
+
+
+## The stash chest (0.65): an iron-banded wooden chest standing on the floor, drawn here (no painting yet).
+func _draw_chest() -> void:
+	var k := depth_scale(position.y)
+	var w := 62.0 * k
+	var h := 36.0 * k
+	var lid := 15.0 * k
+	draw_set_transform(Vector2(0, 2), 0.0, Vector2(1.0, 0.25))
+	draw_circle(Vector2.ZERO, w * 0.6, Color(0, 0, 0, 0.35))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var body := Rect2(-w / 2.0, -h, w, h)
+	var ink := Color("#24170d")
+	var wood := Color("#7a4e2a").lightened(0.1 if hovered else 0.0)
+	draw_rect(body, wood)
+	for i in 3:
+		var y := -h + h * (0.3 + 0.3 * i)
+		draw_line(Vector2(-w / 2.0, y), Vector2(w / 2.0, y), Color("#5a3a1e"), 1.2 * k)
+	var lid_pts := PackedVector2Array()
+	for i in 13:
+		var t := float(i) / 12.0
+		lid_pts.append(Vector2(-w / 2.0 + w * t, -h - sin(t * PI) * lid))
+	lid_pts.append(Vector2(w / 2.0, -h))
+	lid_pts.append(Vector2(-w / 2.0, -h))
+	draw_colored_polygon(lid_pts, wood.darkened(0.12))
+	draw_polyline(lid_pts, ink, 2.0 * k, true)
+	var iron := Color("#8a8f96")
+	for x in [-w * 0.32, w * 0.32]:
+		draw_rect(Rect2(x - 4 * k, -h - lid * 0.75, 8 * k, h + lid * 0.75), iron)
+		draw_rect(Rect2(x - 4 * k, -h - lid * 0.75, 8 * k, h + lid * 0.75), ink, false, 1.2 * k)
+	draw_rect(body, ink, false, 2.0 * k)
+	draw_rect(Rect2(-7 * k, -h - 4 * k, 14 * k, 16 * k), UiKit.GOLD.darkened(0.15))
+	draw_rect(Rect2(-7 * k, -h - 4 * k, 14 * k, 16 * k), ink, false, 1.4 * k)
+	draw_circle(Vector2(0, -h + 4 * k), 2.2 * k, ink)

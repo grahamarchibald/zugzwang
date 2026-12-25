@@ -13,6 +13,8 @@ var _list: VBoxContainer
 var _credits: Label
 var _tabs_row: HBoxContainer
 var _note: Label
+## 0.65: what you sold this visit, newest first ({id, price, rolled}); bought back at the price you got.
+var buyback: Array = []
 
 
 static func open(parent: Node, p_shop: String) -> ShopPanel:
@@ -81,6 +83,10 @@ func refresh() -> void:
 	var tabs: Array = [["buy", "Buy"], ["sell", "Sell"]]
 	if shop == "smith":
 		tabs.append(["forge", "Hone & Reforge"])
+	if not buyback.is_empty():
+		tabs.append(["buyback", "Buy back (%d)" % buyback.size()])
+	elif _tab == "buyback":
+		_tab = "sell"
 	for t: Array in tabs:
 		_tabs_row.add_child(UiKit.button(("✓ " if _tab == t[0] else "") + t[1], func():
 			_tab = t[0]
@@ -93,19 +99,22 @@ func refresh() -> void:
 			_list.add_child(_offer_row(offer))
 	elif _tab == "forge":
 		_build_forge()
+	elif _tab == "buyback":
+		_build_buyback()
 	else:
 		_note.text = "%s pays %d%% of what a thing is worth (junk: all of it)." % [Loot.SHOPS[shop]["keeper"], int(Loot.SELL_SHARE * 100)]
-		var junk := 0
-		for id: String in c.inventory:
-			var it := GameDB.get_db().get_item(id)
-			if it.get("slot", "") == "junk":
-				junk += Loot.sell_value(it) * int(c.inventory[id])
-		if junk > 0:
-			_list.add_child(UiKit.button("Sell all junk  (+%d credits)" % junk, func():
-				Loot.sell_junk(c)
+		var jo: Dictionary = Bag.junk_and_outgrown(c)
+		if int(jo["credits"]) > 0:
+			var outgrown := (jo["ids"] as Array).filter(func(id: String) -> bool:
+				return GameDB.get_db().get_item(id).get("slot", "") != "junk").size()
+			var sj := UiKit.button(("Sell junk and outgrown  (+%d credits)" if outgrown > 0 else "Sell all junk  (+%d credits)") % int(jo["credits"]), func():
+				Bag.sell_junk_and_outgrown(c, buyback)
 				Sfx.play("coin", -4.0)
 				Game.save()
-				refresh(), 260))
+				refresh(), 320)
+			sj.name = "SellJunkOutgrown"
+			sj.tooltip_text = "Junk, and gear worse in every way than what you wear (or that your class can't wear). Locked things stay; you can buy anything back before you leave."
+			_list.add_child(sj)
 		var any := false
 		var ids: Array = c.inventory.keys()
 		ids.sort()
@@ -182,19 +191,48 @@ func _offer_row(offer: Dictionary) -> Control:
 
 func _sell_row(id: String, item: Dictionary) -> Control:
 	var count := int(c.inventory[id])
-	var r := _row(item, (" x%d" % count) if count > 1 else "", UiKit.PANEL)
+	var locked := Bag.is_locked(c, id)
+	var tag := "   · locked" if locked else ("   · outgrown" if Bag.is_outgrown(c, id) else "")
+	var r := _row(item, ((" x%d" % count) if count > 1 else "") + tag, UiKit.PANEL)
 	var row: HBoxContainer = r[1]
 	var pl := UiKit.label("%d credits" % Loot.sell_value(item), 17, UiKit.TEXT)
 	pl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(pl)
 	var sb := UiKit.button("Sell", func():
-		Loot.sell(c, id)
+		Bag.sell(c, id, buyback)
 		Sfx.play("click")
 		Game.save()
 		refresh(), 100)
+	sb.disabled = locked
+	sb.tooltip_text = "Locked: unlock it in your bag (B) first" if locked else ""
 	sb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(sb)
 	return r[0]
+
+
+## Buy back (0.65): the last few things sold here this visit, at the price they fetched.
+func _build_buyback() -> void:
+	_note.text = "Sold by mistake? Buy it back for what %s paid you. The list is forgotten when you leave." % Loot.SHOPS[shop]["keeper"]
+	for i in buyback.size():
+		var e: Dictionary = buyback[i]
+		var item: Dictionary = Loot.merged(e["rolled"]) if e["rolled"] != null else GameDB.get_db().get_item(String(e["id"]))
+		var r := _row(item, "", UiKit.PANEL)
+		var row: HBoxContainer = r[1]
+		var pl := UiKit.label("%d credits" % int(e["price"]), 17, UiKit.TEXT)
+		pl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(pl)
+		var b := UiKit.button("Buy back", func():
+			var why := Bag.buy_back(c, buyback, i)
+			if why == "":
+				Sfx.play("coin", -4.0)
+				Game.save()
+			else:
+				_note.text = why
+			refresh(), 120)
+		b.disabled = c.credits < int(e["price"]) or not c.has_room_for(String(e["id"]))
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(b)
+		_list.add_child(r[0])
 
 
 ## Hiltrud's services: hone a piece (up to +3: more damage / armour and a little of its stat) or reforge a rare or

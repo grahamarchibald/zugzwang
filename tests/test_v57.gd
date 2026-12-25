@@ -85,7 +85,7 @@ func test_settings_list_the_controls() -> void:
 	check(sv.find_child("Controls", true, false) != null, "Settings show the Controls")
 	check_eq(sv.get_child_count(), 3, "Sound, Visuals, Controls side by side")
 	sv.free()
-	check(FileAccess.get_file_as_string("res://scripts/ui/journal.gd").contains("return SettingsView.new()"), "the journal's Settings tab is the same page")
+	check(FileAccess.get_file_as_string("res://scripts/ui/journal.gd").contains("v.add_child(SettingsView.new())"), "the journal's Settings tab is the same page")
 
 
 func test_title_screen_settings_open_as_their_own_window() -> void:

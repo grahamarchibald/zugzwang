@@ -16,7 +16,7 @@ var _equip_slot: String = ""
 var _equip_bag_id: String = ""
 var equipment_view: Control = null
 var _build_state: Dictionary = {}
-const MODE_TABS := {"journal": ["Quests", "Words", "Bestiary", "Settings"], "hero": ["Character", "Talents", "Equipment", "Abilities"]}
+const MODE_TABS := {"journal": ["Quests", "Words", "Bestiary", "Tips", "Settings"], "hero": ["Character", "Talents", "Equipment", "Abilities"]}
 var mode := "journal"
 ## Quests tab: which quests the log lists ("all", "main", "side", "offered", "done"), and the quest whose Abandon
 ## button is waiting for its second press.
@@ -56,7 +56,7 @@ func _ready() -> void:
 	_tabs = TabContainer.new()
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(_tabs)
-	for tab_name in ["Quests", "Character", "Talents", "Equipment", "Abilities", "Words", "Bestiary", "Settings"]:
+	for tab_name in ["Quests", "Character", "Talents", "Equipment", "Abilities", "Words", "Bestiary", "Tips", "Settings"]:
 		var scroll := ScrollContainer.new()
 		scroll.name = tab_name
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -92,12 +92,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	var ke := event as InputEventKey
 	if ke == null or not ke.pressed or ke.echo:
 		return
-	if ke.keycode == KEY_ESCAPE or (ke.keycode == KEY_J and mode == "journal") or (ke.keycode == KEY_T and mode == "hero"):
+	var on_bag: bool = mode == "hero" and _tabs != null and _tabs.get_current_tab_control() != null \
+		and _tabs.get_current_tab_control().name == "Equipment"
+	if ke.keycode == KEY_ESCAPE or (ke.keycode == KEY_J and mode == "journal") or (ke.keycode == KEY_T and mode == "hero" and not on_bag) \
+			or (ke.keycode == KEY_B and on_bag):
 		get_viewport().set_input_as_handled()
 		_close()
+	elif ke.keycode == KEY_B and not view_only:   # 0.65: B is the bag
+		get_viewport().set_input_as_handled()
+		show_tab("Equipment")
 	elif ke.keycode in [KEY_J, KEY_T] and not view_only:
 		get_viewport().set_input_as_handled()
-		set_mode("journal" if ke.keycode == KEY_J else "hero")
+		if ke.keycode == KEY_T and on_bag:
+			show_tab("Character")
+		else:
+			set_mode("journal" if ke.keycode == KEY_J else "hero")
 
 
 func refresh() -> void:
@@ -118,6 +127,7 @@ func refresh() -> void:
 	if cur_tab != null and cur_tab.name == "Bestiary":
 		_fill_bestiary()
 	_title_bestiary()
+	_fill_tab("Tips", _build_tips())
 	_fill_tab("Settings", _build_settings())
 	var stat_pts := c.stat_points_unspent()
 	var tal_pts := c.talent_points_unspent()
@@ -136,7 +146,7 @@ func refresh() -> void:
 
 ## View only: every button that would change the hero is greyed out (selecting an item to read it still works).
 const _CHANGES := ["+", "−", "Confirm", "Undo", "Recommended", "Reset", "Equip", "Unequip", "Drop", "Learn", "Save", "Load",
-	"Rename", "Clear", "Choose", "Sell", "Use"]
+	"Rename", "Clear", "Choose", "Sell", "Use", "Lock", "Unlock"]
 
 
 func _lock(n: Node) -> void:
@@ -666,6 +676,7 @@ func _build_talents() -> Control:
 
 func _build_equipment() -> Control:
 	var view := EquipmentView.new(c, _on_equip, _on_unequip, _on_drop, _equip_slot, _equip_bag_id)
+	view.on_changed = func() -> void: Game.save()
 	view.selection_changed.connect(func(slot: String, bag_id: String) -> void:
 		_equip_slot = slot
 		_equip_bag_id = bag_id)
@@ -687,7 +698,76 @@ var _word_legend: RichTextLabel
 
 
 func _build_settings() -> Control:
-	return SettingsView.new()
+	var v := UiKit.vbox(18)
+	v.add_child(_tips_help())
+	v.add_child(SettingsView.new())
+	return v
+
+
+## Settings, Help (0.65): first-time tips on or off, and "Show all tips again".
+func _tips_help() -> Control:
+	var box := UiKit.hbox(16)
+	box.name = "Help"
+	box.add_child(UiKit.label("Help", 22, UiKit.ACCENT))
+	var on := CheckBox.new()
+	on.name = "TipsOn"
+	on.text = "First-time tips"
+	on.button_pressed = c.tips_on
+	on.add_theme_font_size_override("font_size", 15)
+	on.tooltip_text = "A small card the first time something new comes up: the bag, a shop, a glowing ability..."
+	on.toggled.connect(func(v: bool) -> void:
+		Tips.set_on(c, v)
+		Game.save())
+	box.add_child(on)
+	var again := UiKit.button("Show all tips again", func() -> void:
+		Tips.reset(c)
+		Game.save()
+		refresh.call_deferred(), 200)
+	again.name = "TipsAgain"
+	box.add_child(again)
+	box.add_child(UiKit.label("%d of %d seen" % [Tips.seen(c).size(), Tips.all().size()], 14, UiKit.MUTED))
+	return box
+
+
+## The Tips page (0.65): every first-time tip this hero has seen, to read again.
+func _build_tips() -> Control:
+	var v := UiKit.vbox(10)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_child(_tips_help())
+	var seen := Tips.seen(c)
+	if seen.is_empty():
+		v.add_child(UiKit.wrap_label("No tips yet. They come the first time something new happens: your first fight, a shop, a full bag." if c.tips_on
+			else "Tips are off. Turn them on above to see them as you play.", 15, UiKit.MUTED))
+		return v
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 10)
+	v.add_child(grid)
+	for t: Dictionary in seen:
+		var p := UiKit.panel(UiKit.PANEL_LIGHT, 10)
+		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		p.custom_minimum_size.x = 520
+		var tv := UiKit.vbox(3)
+		p.add_child(tv)
+		var head := UiKit.hbox(10)
+		tv.add_child(head)
+		var tl := UiKit.label(String(t["title"]), 17, UiKit.ACCENT)
+		tl.add_theme_font_override("font", UiKit.font("bold"))
+		head.add_child(tl)
+		if String(t.get("de", "")) != "":
+			var col := Color(String(Deutsch.GENDER_COLORS.get(String(t.get("g", "")), Deutsch.GENDER_COLORS[""])))
+			var de := String(t["de"])
+			var wb := UiKit.button("▶ " + de, func() -> void: Speech.say(de), 0)
+			wb.flat = true
+			wb.add_theme_color_override("font_color", col)
+			head.add_child(wb)
+			head.add_child(UiKit.label(String(t.get("en", "")), 13, UiKit.MUTED))
+		var body := UiKit.wrap_label(String(t["text"]), 14, UiKit.TEXT)
+		body.custom_minimum_size.x = 490
+		tv.add_child(body)
+		grid.add_child(p)
+	return v
 
 
 func _build_words() -> Control:

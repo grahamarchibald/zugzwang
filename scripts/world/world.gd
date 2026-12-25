@@ -194,6 +194,13 @@ func _rebuild_actors() -> void:
 		_actors_node.add_child(a)
 		a.face_towards(player.position)
 		_actors.append(a)
+	if map.has("stash"):   # 0.65: die Truhe, the stash chest shared by every hero
+		var st: Array = map["stash"]
+		var ch := ScreenActor.create("chest", "Die Truhe (stash)", null, Vector2(float(st[0]), float(st[1])))
+		ch.name_color = Color("#f0d890")
+		ch.data = {"stash": true}
+		_actors_node.add_child(ch)
+		_actors.append(ch)
 	for s: Dictionary in c.search_spots(map_id):   # quest search spots: a glint to click
 		var at: Array = s["at"]
 		var a := ScreenActor.create("search", Deutsch.weave(c, String(s["label"]), false), null, Vector2(float(at[0]), float(at[1])))
@@ -506,6 +513,10 @@ func _process(delta: float) -> void:
 	if c == null:
 		return
 	_tick += delta
+	_tip_tick += delta
+	if _tip_tick >= 1.0:
+		_tip_tick = 0.0
+		tip_checks()
 	if not c.is_rested() and _rast == null:   # Rast heals by answers only
 		c.regen(delta)
 	if _tick >= 0.1:
@@ -634,6 +645,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_T:
 				if _menu == null and _journal == null and _mapview == null and not _story_open():
 					_toggle_sheet()
+					get_viewport().set_input_as_handled()
+				return
+			KEY_B:
+				if _menu == null and _journal == null and _mapview == null and not _story_open():
+					open_bag()
 					get_viewport().set_input_as_handled()
 				return
 			KEY_M:
@@ -766,6 +782,8 @@ func _interact(a: ScreenActor) -> void:
 	player.goal = null
 	player.face_towards(a.position)
 	match a.kind:
+		"chest":
+			_open_stash()
 		"spot":
 			_open_story(String(a.data["quest"]), "@spot")
 		"search":
@@ -838,6 +856,59 @@ func _interact(a: ScreenActor) -> void:
 
 
 # --------------------------------------------------------------------------- story & battles
+
+## 0.65 first-time tips: the world's moments, checked once a second (Tips.trigger ignores tips already seen or
+## queued). Battle tips are triggered by the battle screen, the class and spec choice ones by the story panel.
+var tips: TipHost
+var _tip_tick := 0.0
+func tip_checks() -> void:
+	if not c.tips_on:
+		return
+	Tips.trigger(c, "walk")
+	var marks := _actors.filter(func(a: ScreenActor) -> bool: return is_instance_valid(a))
+	if marks.any(func(a: ScreenActor) -> bool: return a.marker == "!"):
+		Tips.trigger(c, "quest_npc")
+	if not c.objectives().is_empty():
+		Tips.trigger(c, "tracker")
+	if Deutsch.is_on(c) and not c.de_seen.is_empty():
+		Tips.trigger(c, "german")
+	if c.new_items.any(func(id: String) -> bool: return c.inventory.has(id)):
+		Tips.trigger(c, "new_item")
+	if c.bag_slots - c.bag_used() <= 2:
+		Tips.trigger(c, "bag_full")
+	if c.level >= 2 and c.stat_points_unspent() + c.talent_points_unspent() > 0:
+		Tips.trigger(c, "level_up")
+	if marks.any(func(a: ScreenActor) -> bool: return a.kind == "npc" and a.data.has("shop")):
+		Tips.trigger(c, "shop")
+	if not c.is_rested() and c.hp_frac < 0.7:
+		Tips.trigger(c, "rast")
+	if c.de_seen.size() >= 12:
+		Tips.trigger(c, "uebung")
+	if c.explored.size() >= 3:
+		Tips.trigger(c, "map")
+	if marks.any(func(a: ScreenActor) -> bool: return a.kind == "npc" and a.data.get("heals", false)):
+		Tips.trigger(c, "hearth")
+	if marks.any(func(a: ScreenActor) -> bool: return a.kind == "foe"):
+		Tips.trigger(c, "roaming")
+	if marks.any(func(a: ScreenActor) -> bool: return a.kind == "npc" and a.data.get("board", false)):
+		Tips.trigger(c, "bounty")
+	if map_id == "ef_hall":
+		Tips.trigger(c, "duel_hall")
+	if not c.foes_seen.is_empty():
+		Tips.trigger(c, "bestiary")
+	if map.has("stash"):
+		Tips.trigger(c, "stash")
+	if c.level >= CharacterData.MAX_LEVEL:
+		Tips.trigger(c, "renown")
+
+
+## The class or spec choice on screen in a story panel, as its tip id ("" for none).
+func _choice_open() -> String:
+	for ch in _ui.get_children():
+		if ch is StoryPanel and not ch.is_queued_for_deletion():
+			return String((ch as StoryPanel).choice_tip)
+	return ""
+
 
 func _story_open() -> bool:
 	for ch in _ui.get_children():
@@ -913,6 +984,7 @@ func _build_ui() -> void:
 	hud.map_pressed.connect(_hud_button.bind("map"))
 	hud.menu_pressed.connect(_hud_button.bind("menu"))
 	hud.rast_pressed.connect(open_rast)
+	hud.bag_pressed.connect(_hud_button.bind("bag"))
 	_ui = CanvasLayer.new()
 	_ui.layer = 10
 	add_child(_ui)
@@ -920,6 +992,15 @@ func _build_ui() -> void:
 	top.layer = 20
 	add_child(top)
 	top.add_child(UiKit.paper_overlay())
+	var tip_layer := CanvasLayer.new()
+	tip_layer.layer = 15
+	add_child(tip_layer)
+	tips = TipHost.new()
+	tips.scene = "world"
+	tips.blocked = func() -> bool: return _overlay_open()
+	tips.choice_open = _choice_open
+	tips.anchor_rect = hud.anchor_rect
+	tip_layer.add_child(tips)
 	_fade = ColorRect.new()
 	_fade.color = Color(0, 0, 0, 1)
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -930,12 +1011,17 @@ func _build_ui() -> void:
 
 ## A HUD button: opens its panel (or closes it if it is the one open); ignored while something else is open.
 func _hud_button(which: String) -> void:
-	var open: Control = {"journal": _journal, "character": _journal, "map": _mapview, "menu": _menu}[which]
+	var open: Control = {"journal": _journal, "character": _journal, "bag": _journal, "map": _mapview, "menu": _menu}[which]
 	if _busy and open == null:
 		return
 	match which:
 		"journal":
 			_toggle_journal()
+		"bag":
+			if _journal != null:
+				_toggle_journal(_journal.mode)
+			else:
+				open_bag()
 		"character":
 			_toggle_sheet()
 		"map":
@@ -967,6 +1053,15 @@ func _toggle_journal(p_mode: String = "journal") -> void:
 	_ui.add_child(_journal)
 
 
+## 0.65: B (or the bag on the bar) opens the hero book at the Equipment tab.
+func open_bag() -> void:
+	if _busy:
+		return
+	_toggle_journal("hero")
+	if _journal != null:
+		_journal.show_tab("Equipment")
+
+
 ## Rast (R, or the campfire button when hurt): a vocabulary round that restores health and mana by right answers.
 func open_rast() -> void:
 	if _busy or c.is_rested():
@@ -994,6 +1089,23 @@ func _open_shop(which: String) -> void:
 		_busy = false
 		Game.save()
 		player.figure.set_appearance(c.doll_appearance())
+		hud.refresh())
+
+
+## The stash chest (0.65).
+var _stash: StashPanel = null
+func _open_stash() -> void:
+	if _busy:
+		return
+	_busy = true
+	player.goal = null
+	_set_hover(null)
+	_stash = StashPanel.open(_ui)
+	_stash.closed.connect(func():
+		_stash.queue_free()
+		_stash = null
+		_busy = false
+		Game.save()
 		hud.refresh())
 
 

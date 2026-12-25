@@ -52,7 +52,12 @@ In `-s` (script) mode the `Game` autoload is not compiled into scripts, so you w
   `deutsch.gd` (German weave), `duel_hall.gd`, `playtest.gd`, `bestiary.gd` (0.64: foe pages, met/beaten/mastered
   state from `foes_seen` and `victories`; page text in `data/bestiary.json` from `tools/build_bestiary.py`, which
   fails if a foe in enemies.json has no entry: add one there for every new foe, then rerun `tests/dump_speech.gd`
-  and `tools/make_voice.py`). **Put new logic here** so tests can reach it.
+  and `tools/make_voice.py`), `bag.gd` (0.65: locks, bag filters and sorting, outgrown gear, buyback, the stash
+  shared by every hero in `stash.json` beside the save slots, the key ring, the loot window's swap) and `tips.gd`
+  (0.65: first-time tips from `data/tips.json`; `Tips.trigger(c, id)` queues one, a `TipHost` in the world or the
+  battle screen shows it when nothing else is open; a new tip needs an entry there and a trigger, which
+  `tests/test_v65.gd` checks; its German word goes in the voice pack through `tests/dump_speech.gd`).
+  **Put new logic here** so tests can reach it.
 - `scripts/world/`: the walkable world. Includes `world.gd` (screens, actors, interact, travel, hearth),
   `world_hud.gd` (bottom bar and quest tracker), `story_panel.gd` (dialogue, choices, rewards),
   `screen_actor.gd`, `walkable.gd` (0.63: the floor minus the props painted on it, from maps.json `no_walk` rects

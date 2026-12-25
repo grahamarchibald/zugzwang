@@ -13,6 +13,9 @@ var _list: VBoxContainer
 var _head: Label
 var _take_all: Button
 var _room: VBoxContainer
+var _take_up: Button
+## 0.65: the loot item a Swap is picking a bag item for ("" when none).
+var swap_for := ""
 
 
 static func open(parent: Node, p_c: CharacterData, p_enemy_name: String) -> LootWindow:
@@ -42,6 +45,10 @@ func _init() -> void:
 	v.add_child(row)
 	_take_all = UiKit.button("Take all", take_all, 150)
 	row.add_child(_take_all)
+	_take_up = UiKit.button("Take upgrades", take_upgrades, 160)
+	_take_up.name = "TakeUpgrades"
+	_take_up.tooltip_text = "Coins, potions and anything better than what you wear; the rest stays"
+	row.add_child(_take_up)
 	row.add_child(UiKit.button("Close", hide, 110))
 
 
@@ -65,20 +72,95 @@ func refresh() -> void:
 	if c.unclaimed.is_empty():
 		_list.add_child(UiKit.label("Nothing left.", 15, UiKit.MUTED))
 	_take_all.disabled = c.unclaimed.is_empty()
-	var blocked := (c.unclaimed.get("items", []) as Array).filter(func(id: String) -> bool: return not c.has_room_for(id))
-	if not blocked.is_empty():
-		_build_room()
+	var ups := Bag.loot_upgrades(c)
+	_take_up.visible = not ups.is_empty() and ups.size() < (c.unclaimed.get("items", []) as Array).size()
+	if not (c.unclaimed.get("items", []) as Array).has(swap_for):
+		swap_for = ""
+	if swap_for != "":
+		_build_swap()
+	else:
+		var blocked := (c.unclaimed.get("items", []) as Array).filter(func(id: String) -> bool: return not c.has_room_for(id))
+		if not blocked.is_empty():
+			_build_room()
+	var left := Bag.left_behind(c)
+	if not left.is_empty():
+		_room.add_child(UiKit.wrap_label("Left behind if you go on now: %s" % ", ".join(left.map(func(id: String) -> String:
+			return String(GameDB.get_db().get_item(id).get("name", id)))), 13, UiKit.WARN))
 	reset_size()
+
+
+## What you could give up for loot: unlocked things, outgrown and junk first, then the cheapest.
+func _room_candidates() -> Array:
+	var db := GameDB.get_db()
+	var ids: Array = c.inventory.keys().filter(func(id: String) -> bool:
+		return db.get_item(id).get("slot", "") != "consumable" and not Bag.is_locked(c, id))
+	ids.sort_custom(func(a: String, b: String) -> bool:
+		var ra := 0 if (db.get_item(a).get("slot", "") == "junk" or Bag.is_outgrown(c, a)) else 1
+		var rb := 0 if (db.get_item(b).get("slot", "") == "junk" or Bag.is_outgrown(c, b)) else 1
+		if ra != rb:
+			return ra < rb
+		return Loot.sell_value(db.get_item(a)) < Loot.sell_value(db.get_item(b)))
+	return ids
+
+
+## Swap: pick what to leave in its place.
+func _build_swap() -> void:
+	var db := GameDB.get_db()
+	var head := UiKit.hbox(8)
+	var l := UiKit.wrap_label("Swap %s for:" % db.get_item(swap_for).get("name", swap_for), 14, UiKit.ACCENT)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(l)
+	head.add_child(UiKit.button("Cancel", func() -> void:
+		swap_for = ""
+		refresh(), 90))
+	_room.add_child(head)
+	var ids := _room_candidates()
+	if ids.is_empty():
+		_room.add_child(UiKit.wrap_label("Everything you carry is locked.", 13, UiKit.MUTED))
+	for id: String in ids.slice(0, 6):
+		var item := db.get_item(id)
+		var h := UiKit.hbox(8)
+		var n := int(c.inventory[id])
+		var tag := "  ·  outgrown" if Bag.is_outgrown(c, id) else ""
+		var t := UiKit.label("%s%s  ·  worth %d%s" % [item.get("name", id), " x%d" % n if n > 1 else "", Loot.sell_value(item), tag], 14,
+			UiKit.rarity_color(item))
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(t)
+		h.add_child(UiKit.button("Swap", do_swap.bind(swap_for, id), 80))
+		_room.add_child(h)
+
+
+func do_swap(loot_id: String, bag_id: String) -> void:
+	if Bag.swap(c, loot_id, bag_id) == "":
+		Sfx.play("click", -4.0)
+		swap_for = ""
+		Game.save()
+		changed.emit()
+	refresh()
+	if c.unclaimed.is_empty():
+		hide()
+
+
+## Coins, potions and upgrades that fit; the rest stays to look at.
+func take_upgrades() -> void:
+	var ups := Bag.loot_upgrades(c)
+	c.take_loot("coins")
+	for id: String in (c.unclaimed.get("items", []) as Array).duplicate():
+		if (ups.has(id) or GameDB.get_db().get_item(id).get("slot", "") == "consumable") and c.has_room_for(id):
+			c.take_loot(id)
+	Sfx.play("coin", -4.0)
+	Game.save()
+	changed.emit()
+	refresh()
+	if c.unclaimed.is_empty():
+		hide()
 
 
 ## The bag is full: the cheapest things you carry, junk first, each with Drop.
 func _build_room() -> void:
 	_room.add_child(UiKit.wrap_label("Your bag is full. Drop something to make room; whatever doesn't fit when you go on is left behind.",
 		13, UiKit.BAD))
-	var ids: Array = c.inventory.keys().filter(func(id: String) -> bool:
-		return GameDB.get_db().get_item(id).get("slot", "") != "consumable")
-	ids.sort_custom(func(a: String, b: String) -> bool:
-		return Loot.sell_value(GameDB.get_db().get_item(a)) < Loot.sell_value(GameDB.get_db().get_item(b)))
+	var ids := _room_candidates()
 	for id: String in ids.slice(0, 5):
 		var item := GameDB.get_db().get_item(id)
 		var h := UiKit.hbox(8)
@@ -130,10 +212,16 @@ func _row(item: Variant, text: String, color: Color, tip: String, what: String) 
 		v.add_child(UiKit.label(tip, 12, UiKit.MUTED))
 	h.add_child(v)
 	var fits := item == null or c.has_room_for(what)
-	var take := UiKit.button("Take" if fits else "Bag full", take.bind(what), 90)
-	take.disabled = not fits
-	take.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	h.add_child(take)
+	var tb: Button
+	if fits:
+		tb = UiKit.button("Take", take.bind(what), 90)
+	else:   # 0.65: one click to give something up for it
+		tb = UiKit.button("Swap…", func() -> void:
+			swap_for = what
+			refresh(), 90)
+		tb.tooltip_text = "Your bag is full: pick something to leave here in its place"
+	tb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(tb)
 	return p
 
 

@@ -216,9 +216,9 @@ static func sell_junk(c: CharacterData) -> int:
 	var gain := 0
 	for id: String in c.inventory.keys():
 		var item := db().get_item(id)
-		if String(item.get("slot", "")) == "junk":
+		if String(item.get("slot", "")) == "junk" and not c.locked.has(id):
 			gain += sell_value(item) * int(c.inventory[id])
-			c.inventory.erase(id)
+			c.remove_item(id, int(c.inventory[id]))
 			c.new_items.erase(id)
 	c.credits += gain
 	return gain
@@ -394,7 +394,7 @@ static func sell(c: CharacterData, item_id: String) -> int:
 	if int(c.inventory.get(item_id, 0)) <= 0:
 		return 0
 	var item := db().get_item(item_id)
-	if item.is_empty() or item.get("slot", "") == "consumable" or item.get("quest", false):
+	if item.is_empty() or item.get("slot", "") == "consumable" or item.get("quest", false) or c.locked.has(item_id):
 		return 0
 	var gain := sell_value(item)
 	c.remove_item(item_id)

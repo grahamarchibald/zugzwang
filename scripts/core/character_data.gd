@@ -47,6 +47,15 @@ var victories: Dictionary = {}
 ## 0.64 Bestiary: foes you have fought (enemy_id -> true) and beaten foes whose page you have opened.
 var foes_seen: Dictionary = {}
 var bestiary_read: Dictionary = {}
+## 0.65 bag (scripts/core/bag.gd): locked item ids, when each kind of item came into the bag (for "Newest"), and the
+## bag grid's filter and sort.
+var locked: Dictionary = {}
+var acquired: Dictionary = {}
+var acquire_seq := 0
+var bag_view: Dictionary = {}
+## 0.65 first-time tips (scripts/core/tips.gd): on or off for this hero, and the ones already shown.
+var tips_on := true
+var tips_seen: Dictionary = {}
 ## Story progress: quest_id -> index of the next step to play; finished quest ids; story flags.
 var quest_steps: Dictionary = {}
 var quests_done: Array = []
@@ -1173,7 +1182,10 @@ const STACKS := {"consumable": 20, "junk": 10}
 func slots_for(item_id: String, count: int) -> int:
 	if count <= 0:
 		return 0
-	var st := int(STACKS.get(String(db().get_item(item_id).get("slot", "")), 1))
+	var kind := String(db().get_item(item_id).get("slot", ""))
+	if kind == "consumable":
+		return 0   # 0.65: potions ride in your belt, not the bag (the line under the bag counts them)
+	var st := int(STACKS.get(kind, 1))
 	return int(ceil(float(count) / float(st)))
 
 
@@ -1200,7 +1212,7 @@ func bag_cells() -> Array[Dictionary]:
 	var ids: Array[String] = []
 	for raw_id: Variant in inventory.keys():
 		var item_id: String = String(raw_id)
-		if int(inventory[raw_id]) > 0:
+		if int(inventory[raw_id]) > 0 and String(db().get_item(item_id).get("slot", "")) != "consumable":
 			ids.append(item_id)
 	ids.sort_custom(func(a: String, b: String) -> bool:
 		var ia: Dictionary = db().get_item(a)
@@ -1280,11 +1292,15 @@ func equip_check(item_id: String) -> Dictionary:
 
 
 ## Throws an item away (from the bag, never from the hero). Rolled instances are forgotten.
-func drop_item(item_id: String, count: int = 1) -> void:
+## Throws it away. Locked things (0.65) are kept: returns false.
+func drop_item(item_id: String, count: int = 1) -> bool:
+	if locked.has(item_id) or int(inventory.get(item_id, 0)) <= 0:
+		return false
 	remove_item(item_id, count)
 	if not inventory.has(item_id) and rolled.has(item_id) and not equipped.values().has(item_id):
 		rolled.erase(item_id)
 	new_items.erase(item_id)
+	return true
 
 
 ## Takes one thing from the fallen enemy: "coins" or an item id. Returns false if it is not there (or the bag is full).
@@ -1334,6 +1350,11 @@ func owns_item(base_id: String) -> bool:
 
 
 func add_item(item_id: String, count: int = 1) -> void:
+	if not inventory.has(item_id):
+		acquire_seq += 1
+		acquired[item_id] = acquire_seq
+		if Bag.auto_locked(db().get_item(item_id)):
+			locked[item_id] = true
 	inventory[item_id] = int(inventory.get(item_id, 0)) + count
 
 
@@ -1341,6 +1362,9 @@ func remove_item(item_id: String, count: int = 1) -> void:
 	var n := int(inventory.get(item_id, 0)) - count
 	if n <= 0:
 		inventory.erase(item_id)
+		acquired.erase(item_id)
+		if not equipped.values().has(item_id):
+			locked.erase(item_id)
 	else:
 		inventory[item_id] = n
 
@@ -2252,13 +2276,15 @@ func to_dict() -> Dictionary:
 	_ensure_saved_build_slots()
 	_sync_direct_talents()
 	return {
-		"version": 17,
+		"version": 18,
 		"renown_xp": renown_xp, "bounty": bounty.duplicate(true), "delve_best": delve_best.duplicate(),
 		"hide_untracked": hide_untracked, "play_seconds": play_seconds, "level_seconds": level_seconds.duplicate(),
 		"name": char_name, "class_id": class_id, "spec_id": spec_id, "spec_path": spec_path, "spec_picks": spec_picks.duplicate(), "level": level, "xp": xp, "credits": credits,
 		"stat_alloc": stat_alloc.duplicate(), "talents": talents.duplicate(),
 		"equipped": equipped.duplicate(), "inventory": inventory.duplicate(), "victories": victories.duplicate(),
 		"foes_seen": foes_seen.keys(), "bestiary_read": bestiary_read.keys(),
+		"locked": locked.keys(), "acquired": acquired.duplicate(), "acquire_seq": acquire_seq, "bag_view": bag_view.duplicate(),
+		"tips_on": tips_on, "tips_seen": tips_seen.keys(),
 		"quest_steps": quest_steps.duplicate(), "quests_done": quests_done.duplicate(), "flags": flags.duplicate(),
 		"quests_taken": quests_taken.keys(), "track_pin": track_pin.duplicate(), "track_off": track_off.keys(),
 		"appearance": appearance.duplicate(), "german": german.duplicate(), "de_seen": de_seen.duplicate(),
@@ -2336,6 +2362,21 @@ static func from_dict(d: Dictionary) -> CharacterData:
 		c.foes_seen[String(k)] = true
 	for k: Variant in d.get("bestiary_read", []):
 		c.bestiary_read[String(k)] = true
+	for k: Variant in d.get("locked", []):
+		c.locked[String(k)] = true
+	if int(d.get("version", 1)) < 18:   # heirlooms and set pieces already in the bag lock themselves
+		for k: Variant in c.inventory.keys():
+			if Bag.auto_locked(c.db().get_item(String(k))):
+				c.locked[String(k)] = true
+	for k: Variant in (d.get("acquired", {}) as Dictionary):
+		c.acquired[String(k)] = int(d["acquired"][k])
+	c.acquire_seq = int(d.get("acquire_seq", c.acquired.size()))
+	for k: Variant in (d.get("bag_view", {}) as Dictionary):
+		c.bag_view[String(k)] = String(d["bag_view"][k])
+	# Tips came in 0.65: a hero already past level 3 starts with them off (Settings turns them on again).
+	c.tips_on = bool(d.get("tips_on", int(d.get("level", 1)) <= 3))
+	for k: Variant in d.get("tips_seen", []):
+		c.tips_seen[String(k)] = true
 	for k in d.get("quest_steps", {}).keys():
 		c.quest_steps[k] = int(d["quest_steps"][k])
 	for q in d.get("quests_done", []):

@@ -9,6 +9,7 @@ signal menu_pressed
 signal character_pressed
 signal map_pressed
 signal rast_pressed
+signal bag_pressed
 
 const BAR_H := 104.0
 const IRON := Color("#15100c")
@@ -34,6 +35,8 @@ var _purse_l: Label
 var _char_btn: RoundButton
 var _journal_btn: RoundButton
 var _rast_btn: RoundButton
+var _bag_btn: RoundButton
+var _map_btn: RoundButton
 var _banner: VBoxContainer
 var _banner_title: Label
 var _banner_sub: Label
@@ -137,7 +140,11 @@ func _ready() -> void:
 	btns.add_child(_rast_btn)
 	_journal_btn = RoundButton.new("book", "J", "Journal (J)", func(): journal_pressed.emit())
 	btns.add_child(_journal_btn)
-	btns.add_child(RoundButton.new("map", "M", "Map (M)", func(): map_pressed.emit()))
+	_bag_btn = RoundButton.new("bag", "B", "Bag (B)", func(): bag_pressed.emit())
+	_bag_btn.name = "BagButton"
+	btns.add_child(_bag_btn)
+	_map_btn = RoundButton.new("map", "M", "Map (M)", func(): map_pressed.emit())
+	btns.add_child(_map_btn)
 	btns.add_child(RoundButton.new("cog", "Esc", "Menu (Esc)", func(): menu_pressed.emit()))
 
 	# Screen-name banner.
@@ -172,6 +179,13 @@ func _ready() -> void:
 	refresh()
 
 
+## Where a first-time tip's arrow points (0.65): a bar button or the quest tracker, in screen coordinates.
+func anchor_rect(anchor: String) -> Rect2:
+	var n: Control = {"bag": _bag_btn, "hero": _char_btn, "journal": _journal_btn, "rast": _rast_btn, "map": _map_btn,
+		"tracker": _obj_l}.get(anchor, null)
+	return n.get_global_rect() if n != null and n.is_visible_in_tree() else Rect2()
+
+
 func refresh() -> void:
 	_name_l.text = c.char_name
 	_level_badge.queue_redraw()
@@ -191,6 +205,13 @@ func refresh() -> void:
 	var fresh := c.new_items.filter(func(id): return c.inventory.has(id)).size()
 	_journal_btn.badge = fresh > 0
 	_journal_btn.tooltip_text = "Journal (J)" + ("  ·  %d new item%s in your bag (Equipment)" % [fresh, "" if fresh == 1 else "s"] if fresh > 0 else "")
+	var used := c.bag_used()
+	var free := c.bag_slots - used
+	_bag_btn.key_text = "B %d/%d" % [used, c.bag_slots]
+	_bag_btn.key_color = UiKit.BAD.lightened(0.25) if free <= 0 else (Color("#e0a040") if free <= 2 else Color("#a89a86"))
+	_bag_btn.badge = fresh > 0
+	_bag_btn.tooltip_text = "Bag (B): %d of %d slots used%s" % [used, c.bag_slots,
+		"  ·  full: new loot won't fit" if free <= 0 else ("  ·  nearly full" if free <= 2 else "")]
 	var objs := c.objectives()
 	if objs.is_empty():
 		_obj_l.text = "[i]%s[/i]" % _after_chapter_text()
@@ -303,6 +324,7 @@ class RoundButton:
 	const R := 25.0
 	var glyph := ""
 	var key_text := ""
+	var key_color := Color("#a89a86")
 	## A gold dot: something to look at (unspent points, new loot in the bag).
 	var badge := false:
 		set(v):
@@ -351,6 +373,13 @@ class RoundButton:
 				draw_polyline(pts, ink, 2.5, true)
 				draw_line(ctr + Vector2(-4, -11), ctr + Vector2(-4, 9), ink, 1.5)
 				draw_line(ctr + Vector2(4, -8), ctr + Vector2(4, 12), ink, 1.5)
+			"bag":   # a tied sack
+				var sack := PackedVector2Array([ctr + Vector2(-6, -7), ctr + Vector2(6, -7), ctr + Vector2(12, 3), ctr + Vector2(11, 10),
+					ctr + Vector2(6, 13), ctr + Vector2(-6, 13), ctr + Vector2(-11, 10), ctr + Vector2(-12, 3), ctr + Vector2(-6, -7)])
+				draw_polyline(sack, ink, 2.5, true)
+				draw_line(ctr + Vector2(-7, -7), ctr + Vector2(7, -7), ink, 3.0)
+				draw_line(ctr + Vector2(-4, -8), ctr + Vector2(-7, -13), ink, 2.0)
+				draw_line(ctr + Vector2(4, -8), ctr + Vector2(7, -13), ink, 2.0)
 			"rast":   # a small campfire: two crossed logs and a flame
 				draw_line(ctr + Vector2(-12, 11), ctr + Vector2(10, 5), ink, 3.5)
 				draw_line(ctr + Vector2(12, 11), ctr + Vector2(-10, 5), ink, 3.5)
@@ -369,7 +398,7 @@ class RoundButton:
 			draw_circle(ctr + Vector2(R * 0.72, -R * 0.72), 4.5, UiKit.GOLD)
 		var f := UiKit.font("bold")
 		var sz := f.get_string_size(key_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
-		draw_string(f, Vector2((size.x - sz.x) / 2.0, R * 2 + 20), key_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#a89a86"))
+		draw_string(f, Vector2((size.x - sz.x) / 2.0, R * 2 + 20), key_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, key_color)
 
 
 ## The objective line once Chapter 1's quests are done: point at the Duel Hall instead of a dead end.

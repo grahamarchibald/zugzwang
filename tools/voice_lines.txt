@@ -490,6 +490,7 @@ das Irrlicht
 das Jahr
 das Kapitel
 das Kloster
+das Kopfgeld
 das Korn
 das Kürbisfeld
 das Lager
@@ -512,14 +513,17 @@ das Stadttor
 das Stroh
 das Stück
 das Tal
+das Tier
 das Urteil
 das Vergiften
 das Verhärten
 das Versteck
 das Wergeld
 das Wetter
+das Wort
 das Zelt
 das Zerfleischen
+das Ziel
 das Öl
 dass
 davon
@@ -562,6 +566,7 @@ der Eisenhut
 der Fangstoß
 der Faule Hohlmann
 der Fehler
+der Feind
 der Felsen
 der Feuerball
 der Feuerstoß
@@ -576,6 +581,7 @@ der Fuß
 der Fäulnisgriff
 der Garten
 der Gegenzauber
+der Glanz
 der Gletscherdorn
 der Glutschlag
 der Golem
@@ -591,6 +597,7 @@ der Hafen
 der Hammer
 der Hammer der Gerechtigkeit
 der Heiltrank
+der Herd
 der Hering
 der Heuboden
 der Hexenschuss
@@ -618,6 +625,7 @@ der Kopf
 der Krieger
 der Krug
 der Kuchen
+der Laden
 der Leuchtturm
 der Lichtblitz
 der Lohn
@@ -637,6 +645,7 @@ der Nesselstich
 der Novize
 der Osten
 der Paladin
+der Pfad
 der Pfennig
 der Plan
 der Priester
@@ -645,6 +654,7 @@ der Rest
 der Richtspruch
 der Rohling
 der Roten Laterne
+der Ruhm
 der Räuber
 der Sack
 der Salbei
@@ -682,6 +692,7 @@ der Sturmschlag
 der Tag
 der Tee
 der Tisch
+der Trank
 der Troll
 der Tunnelboss
 der Turm
@@ -698,12 +709,14 @@ der Wächter
 der Zaun
 der Zug
 der Zugzwang
+der Zweikampf
 der Zwillingsschnitt
 der, die, das
 des
 dich
 dich, dir
 die
+die Absicht
 die Abwehr
 die Apfelbäume
 die Asche
@@ -715,6 +728,7 @@ die Beete
 die Befehle
 die Bergleute
 die Beschwörung
+die Beute
 die Bienen
 die Blutung
 die Boote
@@ -801,6 +815,7 @@ die Panik
 die Pest
 die Phönixflamme
 die Raserei
+die Rast
 die Reihen
 die Reinigung
 die Roten Laternen
@@ -820,14 +835,19 @@ die Spitze
 die Stadt
 die Stiefel
 die Straße
+die Stufe
 die Tage
+die Tasche
 die Tasse
 die Teufel
+die Tiefe
+die Truhe
 die Tür
 die Vogelscheuche
 die Vogelscheuchen
 die Vögtin
 die Waffe
+die Wahl
 die Weihe
 die Weile
 die Woche
@@ -839,6 +859,7 @@ die Zeit
 die Zelte
 die Zurechtweisung
 die Äpfel
+die Übung
 diese
 dieser
 diesmal
@@ -1279,6 +1300,7 @@ vier
 vierhundert
 vierzehn
 vierzig
+voll
 vom
 von
 vor

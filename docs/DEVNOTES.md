@@ -1344,3 +1344,39 @@ tutorial toasts sitting over name plates near the bottom of the screen.
   the word list's). Field notes are read from the game's own data, so they stay right when foes change.
 - Tests (`tests/test_v64.gd`): every foe has a full page, numbering has no gaps, articles and adjective endings are
   right, every name and example can be heard, fights and wins fill pages, saves keep them, the tab shows them.
+
+## 0.65 · A better bag, the stash and first-time tips
+
+![The bag, a full-bag swap, a tip and the stash](devnotes/65_bag_tips.jpg)
+
+- **B opens the bag** (the Equipment tab), from the map or from the hero book. A new bag button on the bar shows
+  how full it is: amber with two slots left, red when full.
+- **Quick actions on bag squares:** double-click or right-click to put a thing on; shift-click to drop it (rare and
+  better ask "Really drop?" first); L locks the square under the mouse. Hovering still compares with what you wear.
+- **Filters and sorting:** All · Gear · For me (what your class can wear) · Upgrades · Junk & other, and a sort button
+  that cycles Slot, Item level, Value and Newest. Both are remembered with the hero.
+- **Potions ride in your belt now:** they take no bag slot (the line under the bag counts them).
+- **Locks:** a padlock on the square. Locked things can't be dropped, sold, swapped away or sold by any "sell all"
+  button, and are never offered to make room. Set pieces and heirlooms lock themselves when they come in; you can
+  unlock them.
+- **The loot window with a full bag:** each item that doesn't fit has **Swap…**, which lists what you could leave in
+  its place (unlocked things, junk and outgrown gear first) and swaps in one click. **Take upgrades** takes the coins,
+  potions and anything better than what you wear. A line says what would be left behind if you went on now.
+- **Outgrown gear** (a small mark on the square): worse than what you wear in every way that counts, or gear your
+  class can never wear. Shops have one button for **Sell junk and outgrown (+N)**, which skips anything locked.
+- **Buy back:** what you sold at a shop this visit, the last ten things, at the price you got for them, rolled bonus
+  stats and all. The list is forgotten when you leave.
+- **Die Truhe, the stash:** a chest in the Tatzelwurm and one on the Eisenfurt quay. 40 slots, shared by every hero
+  on the computer, so one hero can put something away for another. Click a square to move it across.
+- **The key ring:** quest pickups in progress (jugs of lamp oil, pelts...) listed under the bag. They never take a slot.
+- **First-time tips:** 26 small parchment cards, each shown once per hero the first time it matters (your first fight,
+  a glowing ability, a foe's intent, low health, loot, a shop, a full bag, the class choice, the stash, renown...).
+  Each has an arrow at what it explains, a German word to hear (die Tasche, der Laden, die Truhe...), **Got it** and
+  **Turn tips off**. One at a time, at least 20 seconds apart, never during a dialogue, a menu or the foe's turn (the
+  class and spec tips show over their choice). Settings has a Help row (tips on/off, Show all tips again) and the
+  Journal has a **Tips** page for the ones you've seen. Heroes from older saves past level 3 start with tips off.
+- The words for every tip are in `data/tips.json`; the new German words are in the voice pack.
+- Saves are version 18: locks, the bag's filter and sort, and tips. Older saves load as before.
+- Tests (`tests/test_v65.gd`): locks, filters, sorting, outgrown gear, sell and buy back, the stash (shared, saved, 40
+  slots), the key ring, swap and take upgrades, the bag screen's quick actions, every tip complete and triggered, the
+  tip queue, tips off and reset, old saves, and the tip card.

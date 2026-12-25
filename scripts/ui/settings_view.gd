@@ -10,6 +10,7 @@ const CONTROLS := [
 		["E, Space, Enter", "talk, or use a door"],
 		["J", "journal: quests, words, settings"],
 		["T", "hero: stats, talents, gear, abilities"],
+		["B", "bag (L locks the item under the mouse)"],
 		["M", "map"],
 		["R", "Rast: rest over German words"],
 		["H", "hearth stone: home to your inn"],

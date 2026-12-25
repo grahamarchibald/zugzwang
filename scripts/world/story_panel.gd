@@ -9,6 +9,8 @@ extends Control
 signal closed
 signal battle_requested(enemy_id: String, level: int, quest_id: String, scene: String)
 
+## The tip for the class or spec choice on screen ("class_choice", "spec_choice"), "" otherwise.
+var choice_tip := ""
 var c: CharacterData
 var quest: Dictionary = {}
 var source := ""
@@ -337,6 +339,11 @@ func _show_choice(step: Dictionary) -> void:
 	_box_text.visible_ratio = 1.0
 	_clear_buttons()
 	var opts: Array = c.visible_options(step)
+	# 0.65: the first class or spec choice brings its tip, which may show over this panel (TipHost.choice_open).
+	choice_tip = "class_choice" if opts.any(func(o: Dictionary) -> bool: return o.has("set_class")) else (
+		"spec_choice" if opts.any(func(o: Dictionary) -> bool: return o.has("set_spec")) else "")
+	if choice_tip != "":
+		Tips.trigger(c, choice_tip)
 	for i in opts.size():
 		var btn := UiKit.button(Deutsch.weave(c, opts[i]["text"], false), _choose.bind(i))
 		if opts[i].has("set_spec"):
@@ -355,6 +362,7 @@ func _spec_tip(sid: String) -> String:
 
 
 func _choose(i: int) -> void:
+	choice_tip = ""
 	var lines := c.choose_option(quest["id"], i)
 	source = "auto"
 	Game.save()

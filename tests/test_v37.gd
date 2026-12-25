@@ -14,11 +14,11 @@ func test_bag_slots_and_stacks() -> void:
 	var c := _hero()
 	check_eq(c.bag_slots, CharacterData.BAG_START, "starting bag")
 	c.add_item("health_potion", 25)
-	check_eq(c.bag_used(), 2, "25 potions take two slots (20 a stack)")
+	check_eq(c.bag_used(), 0, "0.65: potions ride in the belt, not the bag")
 	c.add_item("torn_pelt", 3)
-	check_eq(c.bag_used(), 3, "junk stacks")
+	check_eq(c.bag_used(), 1, "junk stacks")
 	c.add_item("worn_longsword", 2)
-	check_eq(c.bag_used(), 5, "gear does not stack")
+	check_eq(c.bag_used(), 3, "gear does not stack")
 	check(c.has_room_for("torn_pelt"), "room in the pelt stack")
 
 

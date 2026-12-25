@@ -901,6 +901,7 @@ func _update_all() -> void:
 	_update_buttons()
 	_update_warning()
 	_update_turn()
+	_tip_moments()
 
 
 func _update_turn() -> void:
@@ -1238,6 +1239,7 @@ func _update_buttons() -> void:
 		var interrupts: bool = skill.get("effects", []).any(func(e): return e.get("type", "") == "interrupt")
 		if check["ok"] and (turned or not engine.proc_for(player, sid).is_empty()):
 			glow.mode = "proc"
+			Tips.trigger(Game.character, "proc")
 		elif check["ok"] and enemy_casting and interrupts:
 			glow.mode = "interrupt"
 		else:
@@ -1384,6 +1386,49 @@ func _toggle_big_log() -> void:
 	_refill_log(rt)
 
 
+# --------------------------------------------------------------------------- first-time tips (0.65)
+
+var tips: TipHost
+
+
+func _add_tips() -> void:
+	var c := Game.character
+	if c == null:
+		return
+	tips = TipHost.new()
+	tips.scene = "battle"
+	tips.blocked = func() -> bool: return not ((_waiting_input and _spellbook == null) or engine.over)
+	tips.anchor_rect = _tip_anchor
+	add_child(tips)
+	Tips.trigger(c, "battle")
+	if not Game.dungeon.is_empty():
+		Tips.trigger(c, "dungeon")
+
+
+func _tip_anchor(anchor: String) -> Rect2:
+	match anchor:
+		"abilities":
+			return _actions.get_global_rect() if _actions != null and _actions.is_visible_in_tree() else Rect2()
+		"foe":
+			return (_panels[enemy.id]["root"] as Control).get_global_rect() if _panels.has(enemy.id) else Rect2()
+		"loot":
+			return _loot_btn.get_global_rect() if is_instance_valid(_loot_btn) and _loot_btn.is_visible_in_tree() else Rect2()
+	return Rect2()
+
+
+## The fight's tip moments, after every change on screen.
+func _tip_moments() -> void:
+	var c := Game.character
+	if c == null or not c.tips_on or engine.over:
+		return
+	if player.is_alive() and player.hp_frac() < 0.4 and int(player.consumables.get("health_potion", 0)) > 0:
+		Tips.trigger(c, "low_health")
+	for f: Fighter in enemies:
+		if f.is_alive() and (f.intent != "" or not f.casting.is_empty()):
+			Tips.trigger(c, "intent")
+			break
+
+
 # --------------------------------------------------------------------------- battle loop
 
 func _run_battle() -> void:
@@ -1391,6 +1436,7 @@ func _run_battle() -> void:
 	_info.text = "[color=#a89a86]Hover an action for details. Number keys select actions; K opens your Spellbook, T your character.[/color]"
 	if not Game.duel.is_empty():
 		_duel_intro()
+	_add_tips()
 	await _play(engine.start())
 	_targeting_tip()
 	while not engine.over:
@@ -2153,6 +2199,7 @@ func _show_results(won: bool) -> void:
 			_glint.position = _sprites[enemies[0].id].position + Vector2(0, -40)
 			_arena.add_child(_glint)
 			_loot_btn = UiKit.button("✦ Loot %s" % (enemies[0].display_name if _lootable_count() == 1 else "the fallen"), _open_loot, 260)
+			Tips.trigger(Game.character, "loot")
 			v.add_child(_loot_btn)
 			v.add_child(UiKit.label("Whatever you leave is gathered into your bag when you go on.", 12, UiKit.MUTED))
 		else:

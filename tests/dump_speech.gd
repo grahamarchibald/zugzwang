@@ -25,6 +25,9 @@ func _init() -> void:
 		for p: Dictionary in e.get("parts", []):
 			lines[String(p["de"])] = true
 		lines[String(e["say"]["de"])] = true
+	# 0.65 first-time tips: each card's German word.
+	for t: Dictionary in Tips.all():
+		lines[String(t.get("de", ""))] = true
 	# Number words are built from these pieces (Speech.clips_for).
 	for p: String in Speech.number_pieces():
 		lines[p] = true
