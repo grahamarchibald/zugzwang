@@ -231,7 +231,10 @@ def build_library(only=None, src=SRC):
     for sheet, parts in lib_cfg.items():
         if sheet.startswith("_") or (only and sheet not in only):
             continue
-        t = json.load(open(os.path.join(tdir, sheet + ".json")))
+        # 0.66: a sheet painted on another sheet's template (heads_ch2 on heads) names it in "_template"; its pieces
+        # name the template part they are laid onto in "as" (weapon_sword_t2_ch2 as weapon_sword_t2).
+        t = json.load(open(os.path.join(tdir, parts.get("_template", sheet) + ".json")))
+        parts = {k: v for k, v in parts.items() if not k.startswith("_")}
         path = next((os.path.join(src, sheet + e) for e in (".png", ".jpg", ".jpeg", ".webp")
                      if os.path.exists(os.path.join(src, sheet + e))), None)
         if path is None:
@@ -246,7 +249,7 @@ def build_library(only=None, src=SRC):
         rgb = np.dstack([r, np.minimum(g, np.maximum(r, b) + np.clip(green, 0, 12)), b])
         k = float(t["scale"])
         for part, c in parts.items():
-            tp = t["parts"][part]
+            tp = t["parts"][c.get("as", part)]
             if "fill" in c:
                 rgb = fill_ellipses(rgb, alpha, c["fill"])
             px, py = tp["pivot"]
@@ -313,7 +316,7 @@ def build_library(only=None, src=SRC):
                      "gain": round(GAIN, 4), "layers": {}}
             if "slots" in c:
                 entry["slots"] = c["slots"]
-            masks = key_masks(col, part)
+            masks = key_masks(col, c.get("as", part))
             if lib_cfg.get("_style", {}).get("woodcut"):
                 col = woodcut(col, al, masks.get("skin"), seed=len(part))
             if "hair" not in masks:
@@ -323,7 +326,7 @@ def build_library(only=None, src=SRC):
                 if layer is not None:
                     entry["layers"][key] = save(layer, part + "_" + key)
             lib["parts"][part] = entry
-            for alias in tp.get("also", []):
+            for alias in ([] if "as" in c else tp.get("also", [])):
                 lib["parts"][alias] = dict(entry)
         print("%-13s cut %d parts" % (sheet, len(parts)))
     with open(lib_json, "w") as f:

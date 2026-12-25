@@ -242,8 +242,12 @@ func test_paint_templates_match_drawn_parts() -> void:
 	check_eq(ArtFigure.library_twin("humanoid/off_brazier"), "", "the glowing off-hand things stay drawn")
 	for part: String in ArtFigure._library():
 		var e: Dictionary = ArtFigure._library()[part]
-		var creature := part.substr(0, part.find("_")) + "/" + part.substr(part.find("_") + 1)
-		check(ArtFigure.data()["parts"].has("humanoid/" + part) or ArtFigure.data()["parts"].has(creature),
+		var drawn_as := part.trim_suffix("_ch2")   # 0.66: kit pieces stand in for the same drawn part
+		for kit: String in ArtFigure.CREATURE_KITS:
+			if part.begins_with(kit + "_"):
+				drawn_as = String(ArtFigure.CREATURE_KITS[kit]) + part.substr(kit.length())
+		var creature := drawn_as.substr(0, drawn_as.find("_")) + "/" + drawn_as.substr(drawn_as.find("_") + 1)
+		check(ArtFigure.data()["parts"].has("humanoid/" + drawn_as) or ArtFigure.data()["parts"].has(creature),
 			"painted %s replaces a drawn part" % part)
 		if e.has("png"):
 			check(ResourceLoader.exists(String(e["png"])), "%s picture exists" % part)

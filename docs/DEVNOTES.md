@@ -1380,3 +1380,24 @@ tutorial toasts sitting over name plates near the bottom of the screen.
 - Tests (`tests/test_v65.gd`): locks, filters, sorting, outgrown gear, sell and buy back, the stash (shared, saved, 40
   slots), the key ring, swap and take upgrades, the bag screen's quick actions, every tip complete and triggered, the
   tip queue, tips off and reset, old saves, and the tip card.
+
+## 0.65.1 — Chapter 2's paintings cut and fitted
+
+![König Zark, the town crier, the Moss-Wife, the four new creatures and four Chapter 2 screens](devnotes/66_chapter2_art.jpg)
+
+Everything painted for Chapter 2 is cut and in the game's files, ready for the Chapter 2 maps (0.66).
+
+- **Heroes look better now:** every outfit was repainted in strict profile, and those paintings replace the first
+  ones. Four of them had a bare skin armhole that showed when the arm swung; it is painted over in the cloth now. The
+  plate tier-2 masculine repaint couldn't be cut (its leg is painted joined to the body), so that outfit keeps its first
+  painting.
+- **Tier-3 gear:** ash-steel plate, ash-leather and ash-silk robes for both builds. Level 11+ gear wears them.
+- **Chapter 2's people:** König Zark (curls under an open crown of black spikes, ember-cracked plate), the Face Guard
+  and their captain, the bell-founder, the town crier, the charcoal burner and the Moss-Wife, each with their own
+  outfit, and new heads, hair, hats and helms, weapons, off-hands, capes and pauldrons. Their looks are ready in
+  `data/looks_ch2.json`.
+- **Four new creatures:** the ashhound, the coal golem, the gargoyle and the Feuermann.
+- **19 Chapter 2 scenes:** Eisenfurt's bridge, guild hall, cathedral square, Wall of Faces and cellars; the toll house,
+  kilns, burned farm and grotto of the Ember Wood; the road, gate, Mirror Hall, pit and crater of the Ashen Barrow;
+  and five battle backdrops.
+- Tests (`tests/test_v66.gd`): the scenes, outfits, pieces, kits and creatures are all there and are worn.

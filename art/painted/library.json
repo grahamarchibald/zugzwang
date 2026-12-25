@@ -1,202 +1,1983 @@
 {
  "_doc": "Which painted piece on each sheet (art/painted/src/<sheet>) stands in for which drawn part. at = a sheet pixel on the piece; crop = keep only this sheet box [x0,y0,x1,y1] of it (trims mannequin knobs); fit = how it is laid onto the drawn part's outline: h (match height), w (match width), box (stretch), hole (match height, then put the fist's hole on the weapon grip); dx, dy (art units) and s (scale) nudge it. See tools/cut_parts.py --library. slots: which look colour tints a key (default main=body, accent=trim).",
- "_style": {"woodcut": true},
+ "_style": {
+  "woodcut": true
+ },
  "homespun": {
-  "torso_homespun": {"at": [370, 498], "fit": "box", "fill": [[203, 332, 66, 140]]},
-  "tabard_homespun": {"at": [935, 512], "crop": [0, 265, 9999, 9999], "fit": "box"},
-  "upper_homespun": {"at": [1072, 1150], "fit": "h"},
-  "fore_homespun": {"at": [839, 1559], "fit": "h"},
-  "hand_homespun": {"at": [1118, 1700], "fit": "hole"},
-  "thigh_homespun": {"at": [255, 1194], "fit": "h"},
-  "shin_homespun": {"at": [558, 1357], "fit": "h"},
-  "boot_homespun": {"at": [304, 1783], "fit": "box"}
+  "torso_homespun": {
+   "at": [
+    370,
+    498
+   ],
+   "fit": "box",
+   "fill": [
+    [
+     203,
+     332,
+     66,
+     140
+    ]
+   ]
+  },
+  "tabard_homespun": {
+   "at": [
+    935,
+    512
+   ],
+   "crop": [
+    0,
+    265,
+    9999,
+    9999
+   ],
+   "fit": "box"
+  },
+  "upper_homespun": {
+   "at": [
+    1072,
+    1150
+   ],
+   "fit": "h"
+  },
+  "fore_homespun": {
+   "at": [
+    839,
+    1559
+   ],
+   "fit": "h"
+  },
+  "hand_homespun": {
+   "at": [
+    1118,
+    1700
+   ],
+   "fit": "hole"
+  },
+  "thigh_homespun": {
+   "at": [
+    255,
+    1194
+   ],
+   "fit": "h"
+  },
+  "shin_homespun": {
+   "at": [
+    558,
+    1357
+   ],
+   "fit": "h"
+  },
+  "boot_homespun": {
+   "at": [
+    304,
+    1783
+   ],
+   "fit": "box"
+  }
  },
  "cloak": {
-  "cape_cloak": {"at": [409, 805], "fit": "h", "mask": [[0, 0], [520, 0], [520, 470], [590, 620], [590, 1500], [0, 1500]], "slots": {"main": "trim", "accent": "body"}},
-  "pauldron_cloak": {"at": [931, 1595], "fit": "box", "slots": {"main": "trim", "accent": "body"}}
+  "cape_cloak": {
+   "at": [
+    409,
+    805
+   ],
+   "fit": "h",
+   "mask": [
+    [
+     0,
+     0
+    ],
+    [
+     520,
+     0
+    ],
+    [
+     520,
+     470
+    ],
+    [
+     590,
+     620
+    ],
+    [
+     590,
+     1500
+    ],
+    [
+     0,
+     1500
+    ]
+   ],
+   "slots": {
+    "main": "trim",
+    "accent": "body"
+   }
+  },
+  "pauldron_cloak": {
+   "at": [
+    931,
+    1595
+   ],
+   "fit": "box",
+   "slots": {
+    "main": "trim",
+    "accent": "body"
+   }
+  }
  },
  "robe_body": {
-  "torso_cloth_t1": {"at": [399, 571], "fit": "box", "fill": [[271, 373, 66, 118]]},
-  "tabard_cloth_t1": {"at": [934, 883], "crop": [0, 525, 9999, 9999], "fit": "box"},
-  "thigh_cloth": {"at": [393, 1441], "crop": [0, 0, 9999, 1480], "fit": "h"},
-  "shin_cloth": {"at": [393, 1441], "crop": [0, 1430, 9999, 9999], "fit": "h"}
+  "torso_cloth_t1": {
+   "at": [
+    399,
+    571
+   ],
+   "fit": "box",
+   "fill": [
+    [
+     271,
+     373,
+     66,
+     118
+    ]
+   ]
+  },
+  "tabard_cloth_t1": {
+   "at": [
+    934,
+    883
+   ],
+   "crop": [
+    0,
+    525,
+    9999,
+    9999
+   ],
+   "fit": "box"
+  },
+  "thigh_cloth": {
+   "at": [
+    393,
+    1441
+   ],
+   "crop": [
+    0,
+    0,
+    9999,
+    1480
+   ],
+   "fit": "h"
+  },
+  "shin_cloth": {
+   "at": [
+    393,
+    1441
+   ],
+   "crop": [
+    0,
+    1430,
+    9999,
+    9999
+   ],
+   "fit": "h"
+  }
  },
  "robe_arms": {
-  "upper_cloth_t1": {"at": [363, 492], "fit": "h"},
-  "fore_cloth_t1": {"at": [932, 599], "fit": "h"},
-  "hand_cloth_t1": {"at": [378, 1207], "fit": "hole"},
-  "pauldron_cloth_t1": {"at": [935, 1305], "fit": "box"},
-  "boot_cloth": {"at": [592, 1743], "fit": "box"}
+  "upper_cloth_t1": {
+   "at": [
+    363,
+    492
+   ],
+   "fit": "h"
+  },
+  "fore_cloth_t1": {
+   "at": [
+    932,
+    599
+   ],
+   "fit": "h"
+  },
+  "hand_cloth_t1": {
+   "at": [
+    378,
+    1207
+   ],
+   "fit": "hole"
+  },
+  "pauldron_cloth_t1": {
+   "at": [
+    935,
+    1305
+   ],
+   "fit": "box"
+  },
+  "boot_cloth": {
+   "at": [
+    592,
+    1743
+   ],
+   "fit": "box"
+  }
  },
  "leather_body": {
-  "torso_leather_t1": {"at": [368, 496], "fit": "box", "fill": [[206, 338, 74, 142]]},
-  "tabard_leather_t1": {"at": [944, 727], "crop": [0, 445, 9999, 9999], "fit": "box"},
-  "thigh_leather": {"at": [355, 1264], "fit": "h"},
-  "shin_leather_t1": {"at": [934, 1530], "fit": "h"}
+  "torso_leather_t1": {
+   "at": [
+    368,
+    496
+   ],
+   "fit": "box",
+   "fill": [
+    [
+     206,
+     338,
+     74,
+     142
+    ]
+   ]
+  },
+  "tabard_leather_t1": {
+   "at": [
+    944,
+    727
+   ],
+   "crop": [
+    0,
+    445,
+    9999,
+    9999
+   ],
+   "fit": "box"
+  },
+  "thigh_leather": {
+   "at": [
+    355,
+    1264
+   ],
+   "fit": "h"
+  },
+  "shin_leather_t1": {
+   "at": [
+    934,
+    1530
+   ],
+   "fit": "h"
+  }
  },
  "leather_arms": {
-  "upper_leather_t1": {"at": [354, 466], "fit": "h"},
-  "fore_leather_t1": {"at": [943, 546], "fit": "h"},
-  "hand_leather_t1": {"at": [367, 1208], "fit": "hole"},
-  "pauldron_leather_t1": {"at": [951, 1263], "fit": "box"},
-  "boot_leather": {"at": [640, 1751], "fit": "box"}
+  "upper_leather_t1": {
+   "at": [
+    354,
+    466
+   ],
+   "fit": "h"
+  },
+  "fore_leather_t1": {
+   "at": [
+    943,
+    546
+   ],
+   "fit": "h"
+  },
+  "hand_leather_t1": {
+   "at": [
+    367,
+    1208
+   ],
+   "fit": "hole"
+  },
+  "pauldron_leather_t1": {
+   "at": [
+    951,
+    1263
+   ],
+   "fit": "box"
+  },
+  "boot_leather": {
+   "at": [
+    640,
+    1751
+   ],
+   "fit": "box"
+  }
  },
  "plate_body": {
-  "torso_plate_t1": {"at": [368, 494], "fit": "box"},
-  "tabard_plate_t1": {"at": [945, 744], "crop": [0, 430, 9999, 9999], "fit": "box"},
-  "thigh_plate_t1": {"at": [367, 1324], "fit": "h"},
-  "shin_plate_t1": {"at": [935, 1530], "fit": "h"}
+  "torso_plate_t1": {
+   "at": [
+    368,
+    494
+   ],
+   "fit": "box"
+  },
+  "tabard_plate_t1": {
+   "at": [
+    945,
+    744
+   ],
+   "crop": [
+    0,
+    430,
+    9999,
+    9999
+   ],
+   "fit": "box"
+  },
+  "thigh_plate_t1": {
+   "at": [
+    367,
+    1324
+   ],
+   "fit": "h"
+  },
+  "shin_plate_t1": {
+   "at": [
+    935,
+    1530
+   ],
+   "fit": "h"
+  }
  },
  "plate_arms": {
-  "upper_plate_t1": {"at": [366, 473], "fit": "h"},
-  "fore_plate_t1": {"at": [933, 496], "fit": "h"},
-  "hand_plate_t1": {"at": [358, 1267], "fit": "hole"},
-  "pauldron_plate_t1": {"at": [940, 1260], "fit": "box"},
-  "boot_plate_t1": {"at": [711, 1775], "fit": "box"}
+  "upper_plate_t1": {
+   "at": [
+    366,
+    473
+   ],
+   "fit": "h"
+  },
+  "fore_plate_t1": {
+   "at": [
+    933,
+    496
+   ],
+   "fit": "h"
+  },
+  "hand_plate_t1": {
+   "at": [
+    358,
+    1267
+   ],
+   "fit": "hole"
+  },
+  "pauldron_plate_t1": {
+   "at": [
+    940,
+    1260
+   ],
+   "fit": "box"
+  },
+  "boot_plate_t1": {
+   "at": [
+    711,
+    1775
+   ],
+   "fit": "box"
+  }
  },
  "heads": {
-  "head": {"at": [365, 498], "fit": "w", "cut_below": true},
-  "head_f": {"at": [951, 510], "fit": "w", "cut_below": true},
-  "beard_stubble": {"at": [233, 1299], "fit": "w"},
-  "beard_short": {"at": [646, 1306], "fit": "w"},
-  "beard_full": {"at": [1059, 1342], "fit": "w"},
-  "beard_moustache": {"at": [675, 1668], "fit": "w"}
+  "head": {
+   "at": [
+    365,
+    498
+   ],
+   "fit": "w",
+   "cut_below": true
+  },
+  "head_f": {
+   "at": [
+    951,
+    510
+   ],
+   "fit": "w",
+   "cut_below": true
+  },
+  "beard_stubble": {
+   "at": [
+    233,
+    1299
+   ],
+   "fit": "w"
+  },
+  "beard_short": {
+   "at": [
+    646,
+    1306
+   ],
+   "fit": "w"
+  },
+  "beard_full": {
+   "at": [
+    1059,
+    1342
+   ],
+   "fit": "w"
+  },
+  "beard_moustache": {
+   "at": [
+    675,
+    1668
+   ],
+   "fit": "w"
+  }
  },
  "hair_a": {
-  "hair_short": {"at": [313, 320], "fit": "w"},
-  "hair_cropped": {"at": [888, 348], "fit": "w"},
-  "hair_curly": {"at": [319, 932], "fit": "w"},
-  "hair_bun": {"at": [883, 929], "fit": "w"},
-  "hair_long": {"at": [294, 1523], "fit": "w"},
-  "hair_back_long": {"at": [946, 1586], "fit": "h"}
+  "hair_short": {
+   "at": [
+    313,
+    320
+   ],
+   "fit": "w"
+  },
+  "hair_cropped": {
+   "at": [
+    888,
+    348
+   ],
+   "fit": "w"
+  },
+  "hair_curly": {
+   "at": [
+    319,
+    932
+   ],
+   "fit": "w"
+  },
+  "hair_bun": {
+   "at": [
+    883,
+    929
+   ],
+   "fit": "w"
+  },
+  "hair_long": {
+   "at": [
+    294,
+    1523
+   ],
+   "fit": "w"
+  },
+  "hair_back_long": {
+   "at": [
+    946,
+    1586
+   ],
+   "fit": "h"
+  }
  },
  "hair_b": {
-  "hair_ponytail": {"at": [212, 435], "fit": "w"},
-  "hair_braid": {"at": [644, 411], "fit": "w"},
-  "hair_braids": {"at": [1026, 421], "fit": "w"},
-  "hair_back_ponytail": {"at": [270, 1213], "fit": "h"},
-  "hair_back_braid": {"at": [671, 1253], "fit": "h"},
-  "hair_back_braids": {"at": [1052, 1238], "fit": "h"}
+  "hair_ponytail": {
+   "at": [
+    212,
+    435
+   ],
+   "fit": "w"
+  },
+  "hair_braid": {
+   "at": [
+    644,
+    411
+   ],
+   "fit": "w"
+  },
+  "hair_braids": {
+   "at": [
+    1026,
+    421
+   ],
+   "fit": "w"
+  },
+  "hair_back_ponytail": {
+   "at": [
+    270,
+    1213
+   ],
+   "fit": "h"
+  },
+  "hair_back_braid": {
+   "at": [
+    671,
+    1253
+   ],
+   "fit": "h"
+  },
+  "hair_back_braids": {
+   "at": [
+    1052,
+    1238
+   ],
+   "fit": "h"
+  }
  },
  "headgear": {
-  "gear_helm_t1": {"at": [375, 502], "fit": "w"},
-  "gear_crown_helm": {"at": [957, 647], "fit": "w"},
-  "gear_hood": {"at": [336, 1383], "fit": "w"},
-  "gear_hat": {"at": [915, 1450], "fit": "w", "dy": 11}
+  "gear_helm_t1": {
+   "at": [
+    375,
+    502
+   ],
+   "fit": "w"
+  },
+  "gear_crown_helm": {
+   "at": [
+    957,
+    647
+   ],
+   "fit": "w"
+  },
+  "gear_hood": {
+   "at": [
+    336,
+    1383
+   ],
+   "fit": "w"
+  },
+  "gear_hat": {
+   "at": [
+    915,
+    1450
+   ],
+   "fit": "w",
+   "dy": 11
+  }
  },
  "blades": {
-  "weapon_scythe": {"fit": "h", "at": [88, 312]},
-  "weapon_sword": {"fit": "h", "at": [390, 352]},
-  "weapon_sword_t1": {"fit": "h", "at": [560, 350]},
-  "weapon_sword_t2": {"fit": "h", "at": [119, 977]},
-  "weapon_training_sword": {"fit": "h", "at": [289, 940]},
-  "weapon_hirschfanger": {"fit": "h", "at": [432, 900]},
-  "weapon_dagger": {"fit": "h", "at": [566, 836]}
+  "weapon_scythe": {
+   "fit": "h",
+   "at": [
+    88,
+    312
+   ]
+  },
+  "weapon_sword": {
+   "fit": "h",
+   "at": [
+    390,
+    352
+   ]
+  },
+  "weapon_sword_t1": {
+   "fit": "h",
+   "at": [
+    560,
+    350
+   ]
+  },
+  "weapon_sword_t2": {
+   "fit": "h",
+   "at": [
+    119,
+    977
+   ]
+  },
+  "weapon_training_sword": {
+   "fit": "h",
+   "at": [
+    289,
+    940
+   ]
+  },
+  "weapon_hirschfanger": {
+   "fit": "h",
+   "at": [
+    432,
+    900
+   ]
+  },
+  "weapon_dagger": {
+   "fit": "h",
+   "at": [
+    566,
+    836
+   ]
+  }
  },
  "hafts": {
-  "weapon_staff_t2": {"fit": "h", "at": [100, 366]},
-  "weapon_staff": {"fit": "h", "at": [254, 402]},
-  "weapon_bow": {"fit": "h", "at": [385, 369]},
-  "weapon_warhammer": {"fit": "h", "at": [574, 241]},
-  "weapon_axe": {"fit": "h", "at": [92, 936]},
-  "weapon_mace": {"fit": "h", "at": [269, 911]},
-  "weapon_branch": {"fit": "h", "at": [409, 904]},
-  "weapon_club": {"fit": "h", "at": [564, 897]},
-  "weapon_wand": {"fit": "h", "at": [707, 879]}
+  "weapon_staff_t2": {
+   "fit": "h",
+   "at": [
+    100,
+    366
+   ]
+  },
+  "weapon_staff": {
+   "fit": "h",
+   "at": [
+    254,
+    402
+   ]
+  },
+  "weapon_bow": {
+   "fit": "h",
+   "at": [
+    385,
+    369
+   ]
+  },
+  "weapon_warhammer": {
+   "fit": "h",
+   "at": [
+    574,
+    241
+   ]
+  },
+  "weapon_axe": {
+   "fit": "h",
+   "at": [
+    92,
+    936
+   ]
+  },
+  "weapon_mace": {
+   "fit": "h",
+   "at": [
+    269,
+    911
+   ]
+  },
+  "weapon_branch": {
+   "fit": "h",
+   "at": [
+    409,
+    904
+   ]
+  },
+  "weapon_club": {
+   "fit": "h",
+   "at": [
+    564,
+    897
+   ]
+  },
+  "weapon_wand": {
+   "fit": "h",
+   "at": [
+    707,
+    879
+   ]
+  }
  },
  "offhands": {
-  "off_shield_t2": {"fit": "h", "slots": {"main": "off"}, "at": [152, 257]},
-  "off_shield_t1": {"fit": "h", "slots": {"main": "off"}, "at": [395, 252]},
-  "off_dagger": {"fit": "h", "slots": {"main": "off"}, "at": [566, 675]},
-  "off_shield": {"fit": "h", "slots": {"main": "off"}, "at": [154, 963]},
-  "off_tome": {"fit": "w", "slots": {"main": "off"}, "at": [582, 951]}
+  "off_shield_t2": {
+   "fit": "h",
+   "slots": {
+    "main": "off"
+   },
+   "at": [
+    152,
+    257
+   ]
+  },
+  "off_shield_t1": {
+   "fit": "h",
+   "slots": {
+    "main": "off"
+   },
+   "at": [
+    395,
+    252
+   ]
+  },
+  "off_dagger": {
+   "fit": "h",
+   "slots": {
+    "main": "off"
+   },
+   "at": [
+    566,
+    675
+   ]
+  },
+  "off_shield": {
+   "fit": "h",
+   "slots": {
+    "main": "off"
+   },
+   "at": [
+    154,
+    963
+   ]
+  },
+  "off_tome": {
+   "fit": "w",
+   "slots": {
+    "main": "off"
+   },
+   "at": [
+    582,
+    951
+   ]
+  }
  },
  "capes": {
-  "cape_cloak_t2": {"fit": "h", "at": [171, 456], "drop_grey": true},
-  "cape_cloth_t2": {"fit": "h", "at": [453, 445], "mask": [[0, 0], [848, 0], [848, 671], [530, 671], [300, 665], [0, 665]], "drop_grey": true},
-  "cape_plate_t2": {"fit": "h", "at": [714, 422], "drop_grey": true},
-  "pauldron_plate_t2": {"fit": "box", "at": [100, 866]},
-  "pauldron_leather_t2": {"fit": "box", "at": [264, 858]},
-  "pauldron_cloth_t2": {"fit": "box", "at": [434, 867]},
-  "pauldron_cloak_t2": {"fit": "box", "at": [608, 864]}
+  "cape_cloak_t2": {
+   "fit": "h",
+   "at": [
+    171,
+    456
+   ],
+   "drop_grey": true
+  },
+  "cape_cloth_t2": {
+   "fit": "h",
+   "at": [
+    453,
+    445
+   ],
+   "mask": [
+    [
+     0,
+     0
+    ],
+    [
+     848,
+     0
+    ],
+    [
+     848,
+     671
+    ],
+    [
+     530,
+     671
+    ],
+    [
+     300,
+     665
+    ],
+    [
+     0,
+     665
+    ]
+   ],
+   "drop_grey": true
+  },
+  "cape_plate_t2": {
+   "fit": "h",
+   "at": [
+    714,
+    422
+   ],
+   "drop_grey": true
+  },
+  "pauldron_plate_t2": {
+   "fit": "box",
+   "at": [
+    100,
+    866
+   ]
+  },
+  "pauldron_leather_t2": {
+   "fit": "box",
+   "at": [
+    264,
+    858
+   ]
+  },
+  "pauldron_cloth_t2": {
+   "fit": "box",
+   "at": [
+    434,
+    867
+   ]
+  },
+  "pauldron_cloak_t2": {
+   "fit": "box",
+   "at": [
+    608,
+    864
+   ]
+  }
  },
  "pauldrons": {
-  "pauldron_cloth": {"fit": "box", "at": [245, 298]},
-  "pauldron_leather": {"fit": "box", "at": [212, 723]},
-  "pauldron_plate": {"fit": "box", "at": [603, 708]}
+  "pauldron_cloth": {
+   "fit": "box",
+   "at": [
+    245,
+    298
+   ]
+  },
+  "pauldron_leather": {
+   "fit": "box",
+   "at": [
+    212,
+    723
+   ]
+  },
+  "pauldron_plate": {
+   "fit": "box",
+   "at": [
+    603,
+    708
+   ]
+  }
  },
  "wolf": {
-  "wolf_back_leg": {"fit": "box", "at": [136, 249]},
-  "wolf_front_leg": {"fit": "box", "at": [302, 260]},
-  "wolf_body": {"fit": "box", "at": [414, 653], "mask": [[0, 0], [600, 0], [600, 525], [645, 560], [675, 640], [700, 1264], [0, 1264]]},
-  "wolf_head": {"fit": "box", "dx": -12, "dy": 16, "at": [196, 1092]},
-  "wolf_tail": {"fit": "box", "at": [532, 1014]}
+  "wolf_back_leg": {
+   "fit": "box",
+   "at": [
+    136,
+    249
+   ]
+  },
+  "wolf_front_leg": {
+   "fit": "box",
+   "at": [
+    302,
+    260
+   ]
+  },
+  "wolf_body": {
+   "fit": "box",
+   "at": [
+    414,
+    653
+   ],
+   "mask": [
+    [
+     0,
+     0
+    ],
+    [
+     600,
+     0
+    ],
+    [
+     600,
+     525
+    ],
+    [
+     645,
+     560
+    ],
+    [
+     675,
+     640
+    ],
+    [
+     700,
+     1264
+    ],
+    [
+     0,
+     1264
+    ]
+   ]
+  },
+  "wolf_head": {
+   "fit": "box",
+   "dx": -12,
+   "dy": 16,
+   "at": [
+    196,
+    1092
+   ]
+  },
+  "wolf_tail": {
+   "fit": "box",
+   "at": [
+    532,
+    1014
+   ]
+  }
  },
  "jackal": {
-  "jackal_back_leg": {"fit": "box", "at": [115, 247]},
-  "jackal_front_leg": {"fit": "box", "at": [253, 253]},
-  "jackal_body": {"fit": "box", "at": [399, 679]},
-  "jackal_head": {"fit": "box", "at": [610, 257]},
-  "jackal_tail": {"fit": "box", "at": [512, 976]}
+  "jackal_back_leg": {
+   "fit": "box",
+   "at": [
+    115,
+    247
+   ]
+  },
+  "jackal_front_leg": {
+   "fit": "box",
+   "at": [
+    253,
+    253
+   ]
+  },
+  "jackal_body": {
+   "fit": "box",
+   "at": [
+    399,
+    679
+   ]
+  },
+  "jackal_head": {
+   "fit": "box",
+   "at": [
+    610,
+    257
+   ]
+  },
+  "jackal_tail": {
+   "fit": "box",
+   "at": [
+    512,
+    976
+   ]
+  }
  },
  "bear": {
-  "bear_body": {"fit": "box", "at": [397, 353]},
-  "bear_leg": {"fit": "box", "at": [138, 868]},
-  "bear_head": {"fit": "box", "at": [446, 787]},
-  "bear_tail": {"fit": "box", "at": [736, 688]}
+  "bear_body": {
+   "fit": "box",
+   "at": [
+    397,
+    353
+   ]
+  },
+  "bear_leg": {
+   "fit": "box",
+   "at": [
+    138,
+    868
+   ]
+  },
+  "bear_head": {
+   "fit": "box",
+   "at": [
+    446,
+    787
+   ]
+  },
+  "bear_tail": {
+   "fit": "box",
+   "at": [
+    736,
+    688
+   ]
+  }
  },
  "bat": {
-  "bat_body": {"fit": "box", "at": [195, 275]},
-  "bat_wing": {"fit": "box", "at": [278, 661]},
-  "bat_head": {"fit": "box", "at": [167, 1064]}
+  "bat_body": {
+   "fit": "box",
+   "at": [
+    195,
+    275
+   ]
+  },
+  "bat_wing": {
+   "fit": "box",
+   "at": [
+    278,
+    661
+   ]
+  },
+  "bat_head": {
+   "fit": "box",
+   "at": [
+    167,
+    1064
+   ]
+  }
  },
  "golem": {
-  "golem_torso": {"fit": "box", "at": [249, 380]},
-  "golem_upper": {"fit": "box", "at": [597, 238]},
-  "golem_thigh": {"fit": "box", "at": [119, 872]},
-  "golem_fore": {"fit": "box", "at": [307, 872]},
-  "golem_fist": {"fit": "box", "at": [700, 860], "crop": [598, 760, 830, 960]},
-  "golem_head": {"fit": "box", "at": [134, 1130]},
-  "golem_foot": {"fit": "box", "at": [389, 1137]}
+  "golem_torso": {
+   "fit": "box",
+   "at": [
+    249,
+    380
+   ]
+  },
+  "golem_upper": {
+   "fit": "box",
+   "at": [
+    597,
+    238
+   ]
+  },
+  "golem_thigh": {
+   "fit": "box",
+   "at": [
+    119,
+    872
+   ]
+  },
+  "golem_fore": {
+   "fit": "box",
+   "at": [
+    307,
+    872
+   ]
+  },
+  "golem_fist": {
+   "fit": "box",
+   "at": [
+    700,
+    860
+   ],
+   "crop": [
+    598,
+    760,
+    830,
+    960
+   ]
+  },
+  "golem_head": {
+   "fit": "box",
+   "at": [
+    134,
+    1130
+   ]
+  },
+  "golem_foot": {
+   "fit": "box",
+   "at": [
+    389,
+    1137
+   ]
+  }
  },
  "warden": {
-  "warden_torso": {"fit": "box", "at": [236, 366]},
-  "warden_shroud": {"fit": "box", "at": [591, 392]},
-  "warden_upper": {"fit": "box", "at": [123, 856]},
-  "warden_head": {"fit": "box", "at": [323, 838]},
-  "warden_thigh": {"fit": "box", "at": [514, 838]},
-  "warden_fore": {"fit": "box", "at": [688, 844]},
-  "warden_fist": {"fit": "box", "at": [129, 1119]},
-  "warden_foot": {"fit": "box", "at": [354, 1082]}
+  "warden_torso": {
+   "fit": "box",
+   "at": [
+    236,
+    366
+   ]
+  },
+  "warden_shroud": {
+   "fit": "box",
+   "at": [
+    591,
+    392
+   ]
+  },
+  "warden_upper": {
+   "fit": "box",
+   "at": [
+    123,
+    856
+   ]
+  },
+  "warden_head": {
+   "fit": "box",
+   "at": [
+    323,
+    838
+   ]
+  },
+  "warden_thigh": {
+   "fit": "box",
+   "at": [
+    514,
+    838
+   ]
+  },
+  "warden_fore": {
+   "fit": "box",
+   "at": [
+    688,
+    844
+   ]
+  },
+  "warden_fist": {
+   "fit": "box",
+   "at": [
+    129,
+    1119
+   ]
+  },
+  "warden_foot": {
+   "fit": "box",
+   "at": [
+    354,
+    1082
+   ]
+  }
  },
  "burrowkin": {
-  "burrowkin_pick": {"fit": "box", "at": [195, 251]},
-  "burrowkin_head": {"fit": "box", "at": [574, 349]},
-  "burrowkin_torso": {"fit": "box", "at": [211, 825]},
-  "burrowkin_upper": {"fit": "box", "at": [473, 738]},
-  "burrowkin_thigh": {"fit": "box", "at": [619, 695]},
-  "burrowkin_fore": {"fit": "box", "at": [91, 1129]},
-  "burrowkin_hand": {"fit": "box", "at": [245, 1115]},
-  "burrowkin_foot": {"fit": "box", "at": [422, 1114]}
+  "burrowkin_pick": {
+   "fit": "box",
+   "at": [
+    195,
+    251
+   ]
+  },
+  "burrowkin_head": {
+   "fit": "box",
+   "at": [
+    574,
+    349
+   ]
+  },
+  "burrowkin_torso": {
+   "fit": "box",
+   "at": [
+    211,
+    825
+   ]
+  },
+  "burrowkin_upper": {
+   "fit": "box",
+   "at": [
+    473,
+    738
+   ]
+  },
+  "burrowkin_thigh": {
+   "fit": "box",
+   "at": [
+    619,
+    695
+   ]
+  },
+  "burrowkin_fore": {
+   "fit": "box",
+   "at": [
+    91,
+    1129
+   ]
+  },
+  "burrowkin_hand": {
+   "fit": "box",
+   "at": [
+    245,
+    1115
+   ]
+  },
+  "burrowkin_foot": {
+   "fit": "box",
+   "at": [
+    422,
+    1114
+   ]
+  }
  },
  "scarecrow": {
-  "scarecrow_scythe": {"fit": "box", "at": [70, 287]},
-  "scarecrow_torso": {"fit": "box", "at": [398, 304]},
-  "scarecrow_head": {"fit": "box", "at": [661, 228]},
-  "scarecrow_thigh": {"fit": "box", "at": [77, 805]},
-  "scarecrow_shin": {"fit": "box", "at": [226, 798]},
-  "scarecrow_upper": {"fit": "box", "at": [371, 784]},
-  "scarecrow_fore": {"fit": "box", "at": [517, 774]},
-  "scarecrow_hand": {"fit": "box", "at": [671, 750]},
-  "scarecrow_foot": {"fit": "box", "at": [93, 1012], "crop": [39, 985, 139, 1031]}
+  "scarecrow_scythe": {
+   "fit": "box",
+   "at": [
+    70,
+    287
+   ]
+  },
+  "scarecrow_torso": {
+   "fit": "box",
+   "at": [
+    398,
+    304
+   ]
+  },
+  "scarecrow_head": {
+   "fit": "box",
+   "at": [
+    661,
+    228
+   ]
+  },
+  "scarecrow_thigh": {
+   "fit": "box",
+   "at": [
+    77,
+    805
+   ]
+  },
+  "scarecrow_shin": {
+   "fit": "box",
+   "at": [
+    226,
+    798
+   ]
+  },
+  "scarecrow_upper": {
+   "fit": "box",
+   "at": [
+    371,
+    784
+   ]
+  },
+  "scarecrow_fore": {
+   "fit": "box",
+   "at": [
+    517,
+    774
+   ]
+  },
+  "scarecrow_hand": {
+   "fit": "box",
+   "at": [
+    671,
+    750
+   ]
+  },
+  "scarecrow_foot": {
+   "fit": "box",
+   "at": [
+    93,
+    1012
+   ],
+   "crop": [
+    39,
+    985,
+    139,
+    1031
+   ]
+  }
  },
  "headgear_b": {
-  "gear_hat_t2": {"fit": "w", "at": [157, 290]},
-  "gear_helm_t2": {"fit": "w", "at": [446, 241]},
-  "gear_helm": {"fit": "w", "at": [710, 188]},
-  "gear_hood_t2": {"fit": "w", "at": [171, 778]},
-  "gear_crown_helm_t2": {"fit": "w", "at": [417, 681]},
-  "gear_scarf": {"fit": "w", "at": [610, 696]},
-  "gear_straw": {"fit": "w", "s": 1.25, "dy": -12, "at": [159, 1008]}
+  "gear_hat_t2": {
+   "fit": "w",
+   "at": [
+    157,
+    290
+   ]
+  },
+  "gear_helm_t2": {
+   "fit": "w",
+   "at": [
+    446,
+    241
+   ]
+  },
+  "gear_helm": {
+   "fit": "w",
+   "at": [
+    710,
+    188
+   ]
+  },
+  "gear_hood_t2": {
+   "fit": "w",
+   "at": [
+    171,
+    778
+   ]
+  },
+  "gear_crown_helm_t2": {
+   "fit": "w",
+   "at": [
+    417,
+    681
+   ]
+  },
+  "gear_scarf": {
+   "fit": "w",
+   "at": [
+    610,
+    696
+   ]
+  },
+  "gear_straw": {
+   "fit": "w",
+   "s": 1.25,
+   "dy": -12,
+   "at": [
+    159,
+    1008
+   ]
+  }
+ },
+ "heads_ch2": {
+  "_template": "heads",
+  "head_ch2": {
+   "fit": "w",
+   "cut_below": true,
+   "as": "head",
+   "at": [
+    153,
+    254
+   ]
+  },
+  "head_f_ch2": {
+   "fit": "w",
+   "cut_below": true,
+   "as": "head_f",
+   "at": [
+    423,
+    245
+   ]
+  }
+ },
+ "hair_ch2": {
+  "_template": "hair_a",
+  "hair_back_long_ch2": {
+   "fit": "h",
+   "as": "hair_back_long",
+   "at": [
+    406,
+    279
+   ]
+  },
+  "hair_curly_ch2": {
+   "fit": "w",
+   "as": "hair_curly",
+   "at": [
+    135,
+    187
+   ]
+  },
+  "hair_bun_ch2": {
+   "fit": "w",
+   "as": "hair_bun",
+   "at": [
+    648,
+    187
+   ]
+  },
+  "hair_long_ch2": {
+   "fit": "w",
+   "as": "hair_long",
+   "at": [
+    117,
+    733
+   ]
+  },
+  "hair_short_ch2": {
+   "fit": "w",
+   "as": "hair_short",
+   "at": [
+    394,
+    626
+   ]
+  },
+  "hair_cropped_ch2": {
+   "fit": "w",
+   "as": "hair_cropped",
+   "at": [
+    625,
+    635
+   ]
+  }
+ },
+ "headgear_ch2": {
+  "_template": "headgear_b",
+  "gear_crown_helm_t2_ch2": {
+   "fit": "w",
+   "as": "gear_crown_helm_t2",
+   "at": [
+    460,
+    188
+   ],
+   "s": 0.82,
+   "dy": -10
+  },
+  "gear_helm_t2_ch2": {
+   "fit": "w",
+   "as": "gear_helm_t2",
+   "at": [
+    689,
+    239
+   ]
+  },
+  "gear_hood_t2_ch2": {
+   "fit": "w",
+   "as": "gear_hood_t2",
+   "at": [
+    218,
+    739
+   ]
+  },
+  "gear_helm_ch2": {
+   "fit": "w",
+   "as": "gear_helm",
+   "at": [
+    431,
+    700
+   ]
+  },
+  "gear_hat_t2_ch2": {
+   "fit": "w_bottom",
+   "as": "gear_hat_t2",
+   "at": [
+    614,
+    613
+   ]
+  },
+  "gear_scarf_ch2": {
+   "fit": "w",
+   "as": "gear_scarf",
+   "at": [
+    154,
+    1032
+   ]
+  },
+  "gear_straw_ch2": {
+   "fit": "w",
+   "s": 1.25,
+   "dy": -12,
+   "as": "gear_straw",
+   "at": [
+    659,
+    1026
+   ]
+  },
+  "gear_hat_ch2": {
+   "fit": "w",
+   "as": "gear_hat_t2",
+   "at": [
+    157,
+    284
+   ]
+  }
+ },
+ "blades_ch2": {
+  "_template": "blades",
+  "weapon_scythe_ch2": {
+   "fit": "h",
+   "as": "weapon_scythe",
+   "at": [
+    93,
+    302
+   ]
+  },
+  "weapon_sword_ch2": {
+   "fit": "h",
+   "as": "weapon_sword",
+   "at": [
+    390,
+    353
+   ]
+  },
+  "weapon_sword_t1_ch2": {
+   "fit": "h",
+   "as": "weapon_sword_t1",
+   "at": [
+    559,
+    353
+   ]
+  },
+  "weapon_sword_t2_ch2": {
+   "fit": "h",
+   "as": "weapon_sword_t2",
+   "at": [
+    119,
+    980
+   ]
+  },
+  "weapon_training_sword_ch2": {
+   "fit": "h",
+   "as": "weapon_training_sword",
+   "at": [
+    289,
+    941
+   ]
+  },
+  "weapon_hirschfanger_ch2": {
+   "fit": "h",
+   "as": "weapon_hirschfanger",
+   "at": [
+    430,
+    890
+   ]
+  },
+  "weapon_dagger_ch2": {
+   "fit": "h",
+   "as": "weapon_dagger",
+   "at": [
+    566,
+    834
+   ]
+  }
+ },
+ "hafts_ch2": {
+  "_template": "hafts",
+  "weapon_staff_t2_ch2": {
+   "fit": "h",
+   "as": "weapon_staff_t2",
+   "at": [
+    100,
+    366
+   ]
+  },
+  "weapon_staff_ch2": {
+   "fit": "h",
+   "as": "weapon_staff",
+   "at": [
+    254,
+    381
+   ]
+  },
+  "weapon_bow_ch2": {
+   "fit": "h",
+   "as": "weapon_bow",
+   "at": [
+    388,
+    368
+   ]
+  },
+  "weapon_warhammer_ch2": {
+   "fit": "h",
+   "as": "weapon_warhammer",
+   "at": [
+    574,
+    243
+   ]
+  },
+  "weapon_axe_ch2": {
+   "fit": "h",
+   "as": "weapon_axe",
+   "at": [
+    93,
+    936
+   ]
+  },
+  "weapon_mace_ch2": {
+   "fit": "h",
+   "as": "weapon_mace",
+   "at": [
+    270,
+    903
+   ]
+  },
+  "weapon_branch_ch2": {
+   "fit": "h",
+   "as": "weapon_branch",
+   "at": [
+    408,
+    921
+   ]
+  },
+  "weapon_club_ch2": {
+   "fit": "h",
+   "as": "weapon_club",
+   "at": [
+    564,
+    896
+   ]
+  },
+  "weapon_wand_ch2": {
+   "fit": "h",
+   "as": "weapon_wand",
+   "at": [
+    707,
+    873
+   ]
+  }
+ },
+ "offhands_ch2": {
+  "_template": "offhands",
+  "off_shield_t2_ch2": {
+   "fit": "h",
+   "slots": {
+    "main": "off"
+   },
+   "as": "off_shield_t2",
+   "at": [
+    147,
+    253
+   ]
+  },
+  "off_shield_t1_ch2": {
+   "fit": "h",
+   "slots": {
+    "main": "off"
+   },
+   "as": "off_shield_t1",
+   "at": [
+    394,
+    249
+   ]
+  },
+  "off_censer_ch2": {
+   "fit": "h",
+   "as": "off_censer",
+   "at": [
+    657,
+    219
+   ]
+  },
+  "off_brazier_ch2": {
+   "fit": "h",
+   "as": "off_brazier",
+   "at": [
+    186,
+    653
+   ]
+  },
+  "off_root_ch2": {
+   "fit": "h",
+   "as": "off_root",
+   "at": [
+    428,
+    674
+   ]
+  },
+  "off_dagger_ch2": {
+   "fit": "h",
+   "slots": {
+    "main": "off"
+   },
+   "as": "off_dagger",
+   "at": [
+    567,
+    677
+   ]
+  },
+  "off_shield_ch2": {
+   "fit": "h",
+   "slots": {
+    "main": "off"
+   },
+   "as": "off_shield",
+   "at": [
+    154,
+    963
+   ]
+  },
+  "off_snowglass_ch2": {
+   "fit": "h",
+   "as": "off_snowglass",
+   "at": [
+    391,
+    948
+   ]
+  },
+  "off_tome_ch2": {
+   "fit": "w",
+   "slots": {
+    "main": "off"
+   },
+   "as": "off_tome",
+   "at": [
+    582,
+    942
+   ]
+  }
+ },
+ "capes_ch2": {
+  "_template": "capes",
+  "cape_cloak_t2_ch2": {
+   "fit": "h",
+   "drop_grey": true,
+   "as": "cape_cloak_t2",
+   "at": [
+    160,
+    445
+   ]
+  },
+  "cape_cloth_t2_ch2": {
+   "fit": "h",
+   "drop_grey": true,
+   "as": "cape_cloth_t2",
+   "at": [
+    446,
+    461
+   ]
+  },
+  "cape_plate_t2_ch2": {
+   "fit": "h",
+   "drop_grey": true,
+   "as": "cape_plate_t2",
+   "at": [
+    703,
+    369
+   ]
+  },
+  "pauldron_plate_t2_ch2": {
+   "fit": "box",
+   "as": "pauldron_plate_t2",
+   "at": [
+    108,
+    890
+   ]
+  },
+  "pauldron_leather_t2_ch2": {
+   "fit": "box",
+   "as": "pauldron_leather_t2",
+   "at": [
+    269,
+    896
+   ]
+  },
+  "pauldron_cloth_t2_ch2": {
+   "fit": "box",
+   "as": "pauldron_cloth_t2",
+   "at": [
+    432,
+    888
+   ]
+  },
+  "pauldron_cloak_t2_ch2": {
+   "fit": "box",
+   "as": "pauldron_cloak_t2",
+   "at": [
+    595,
+    906
+   ]
+  }
+ },
+ "capes_p": {
+  "_template": "capes",
+  "cape_cloak_t2": {
+   "fit": "h",
+   "drop_grey": true,
+   "as": "cape_cloak_t2",
+   "at": [
+    154,
+    439
+   ]
+  },
+  "cape_cloth_t2": {
+   "fit": "h",
+   "drop_grey": true,
+   "as": "cape_cloth_t2",
+   "at": [
+    437,
+    446
+   ]
+  },
+  "cape_plate_t2": {
+   "fit": "h",
+   "drop_grey": true,
+   "as": "cape_plate_t2",
+   "at": [
+    699,
+    404
+   ]
+  },
+  "pauldron_plate_t2": {
+   "fit": "box",
+   "as": "pauldron_plate_t2",
+   "at": [
+    100,
+    875
+   ]
+  },
+  "pauldron_leather_t2": {
+   "fit": "box",
+   "as": "pauldron_leather_t2",
+   "at": [
+    268,
+    896
+   ]
+  },
+  "pauldron_cloth_t2": {
+   "fit": "box",
+   "as": "pauldron_cloth_t2",
+   "at": [
+    438,
+    887
+   ]
+  },
+  "pauldron_cloak_t2": {
+   "fit": "box",
+   "as": "pauldron_cloak_t2",
+   "at": [
+    594,
+    876
+   ]
+  }
+ },
+ "pauldrons_p": {
+  "_template": "pauldrons",
+  "pauldron_cloth": {
+   "fit": "box",
+   "as": "pauldron_cloth",
+   "at": [
+    278,
+    399
+   ]
+  },
+  "pauldron_leather": {
+   "fit": "box",
+   "as": "pauldron_leather",
+   "at": [
+    231,
+    945
+   ]
+  },
+  "pauldron_plate": {
+   "fit": "box",
+   "as": "pauldron_plate",
+   "at": [
+    612,
+    965
+   ]
+  }
+ },
+ "ashhound": {
+  "_template": "wolf",
+  "ashhound_back_leg": {
+   "fit": "box",
+   "as": "wolf_back_leg",
+   "at": [
+    135,
+    251
+   ]
+  },
+  "ashhound_front_leg": {
+   "fit": "box",
+   "as": "wolf_front_leg",
+   "at": [
+    301,
+    261
+   ]
+  },
+  "ashhound_body": {
+   "fit": "box",
+   "as": "wolf_body",
+   "at": [
+    320,
+    715
+   ]
+  },
+  "ashhound_head": {
+   "fit": "box",
+   "dx": -12,
+   "dy": 16,
+   "as": "wolf_head",
+   "at": [
+    200,
+    1099
+   ]
+  },
+  "ashhound_tail": {
+   "fit": "box",
+   "as": "wolf_tail",
+   "at": [
+    540,
+    951
+   ]
+  }
+ },
+ "coalgolem": {
+  "_template": "golem",
+  "coalgolem_torso": {
+   "fit": "box",
+   "as": "golem_torso",
+   "at": [
+    249,
+    392
+   ]
+  },
+  "coalgolem_upper": {
+   "fit": "box",
+   "as": "golem_upper",
+   "at": [
+    592,
+    239
+   ]
+  },
+  "coalgolem_thigh": {
+   "fit": "box",
+   "as": "golem_thigh",
+   "at": [
+    119,
+    874
+   ]
+  },
+  "coalgolem_fore": {
+   "fit": "box",
+   "as": "golem_fore",
+   "at": [
+    307,
+    874
+   ]
+  },
+  "coalgolem_fist": {
+   "fit": "box",
+   "as": "golem_fist",
+   "at": [
+    511,
+    857
+   ]
+  },
+  "coalgolem_head": {
+   "fit": "box",
+   "as": "golem_head",
+   "at": [
+    132,
+    1132
+   ]
+  },
+  "coalgolem_foot": {
+   "fit": "box",
+   "as": "golem_foot",
+   "at": [
+    344,
+    1087
+   ]
+  }
+ },
+ "gargoyle": {
+  "_template": "bat",
+  "gargoyle_body": {
+   "fit": "box",
+   "as": "bat_body",
+   "at": [
+    212,
+    279
+   ]
+  },
+  "gargoyle_wing": {
+   "fit": "box",
+   "as": "bat_wing",
+   "at": [
+    567,
+    394
+   ]
+  },
+  "gargoyle_head": {
+   "fit": "box",
+   "as": "bat_head",
+   "at": [
+    243,
+    964
+   ]
+  }
+ },
+ "feuermann": {
+  "_template": "warden",
+  "feuermann_torso": {
+   "fit": "box",
+   "as": "warden_torso",
+   "at": [
+    226,
+    319
+   ]
+  },
+  "feuermann_shroud": {
+   "fit": "box",
+   "as": "warden_shroud",
+   "at": [
+    612,
+    310
+   ]
+  },
+  "feuermann_upper": {
+   "fit": "box",
+   "as": "warden_upper",
+   "at": [
+    124,
+    810
+   ]
+  },
+  "feuermann_head": {
+   "fit": "box",
+   "as": "warden_head",
+   "at": [
+    455,
+    701
+   ]
+  },
+  "feuermann_thigh": {
+   "fit": "box",
+   "as": "warden_thigh",
+   "at": [
+    378,
+    1041
+   ]
+  },
+  "feuermann_fore": {
+   "fit": "box",
+   "as": "warden_fore",
+   "at": [
+    701,
+    809
+   ]
+  },
+  "feuermann_fist": {
+   "fit": "box",
+   "as": "warden_fist",
+   "at": [
+    135,
+    1114
+   ]
+  },
+  "feuermann_foot": {
+   "fit": "box",
+   "as": "warden_foot",
+   "at": [
+    637,
+    1116
+   ]
+  }
  }
 }

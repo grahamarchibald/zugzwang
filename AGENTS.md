@@ -219,6 +219,15 @@ new-rig spec and templates (`docs/art/CHARACTER_RIG.md`, `tools/make_rig_templat
   check them with `tests/v54_shots.gd`, and adjust `art/rig/sheets.json`, `art/gemini/scenes.json` or
   `art/painted/library.json` (part sheets need an `at` pixel per piece there). Then move the clickable door rects in
   `data/maps.json` onto the painted doors. Tests: `tests/test_v54.gd`.
+- **0.66: Chapter 2's art is cut, waiting for its maps.** 19 scenes and battle backdrops in
+  `assets/art/painted_scenes/` (`art/gemini/scenes.json` may give a painting a `crop` box and `pad`, which blurs its
+  edges out to the canvas, for a picture painted inside a letterbox); 12 tier-3 and NPC outfits (`art/rig/sheets.json`
+  `"outfit": true`) and the profile repaints of every outfit. A profile entry may `patch` a seed pixel: a bare armhole
+  is repainted in the cloth around it. In `ArtFigure`: level 11+ gear is tier 3 (`MAX_SKIN_TIER`); a look's `outfit`
+  names a body set outright; a look's `kit` ("ch2", or {joint: "ch2"}) swaps library pieces for `<piece>_ch2`
+  (`_kit_twin`); `CREATURE_KITS` dresses new creatures (ashhound, coalgolem, gargoyle, feuermann) on an existing rig
+  with their own pieces. `art/painted/library.json` sheets may name a `_template` and give pieces `as` (the template
+  piece they stand for). Ready-made looks for the Chapter 2 people: `data/looks_ch2.json`. Tests: `tests/test_v66.gd`.
 - **0.54.1: painting by script.** `tools/gemini_paint.py` turns every prompt in `docs/art/GEMINI_OVERHAUL.md` into a
   job and paints the jobs through the Gemini CLI with the nanobanana extension (`--via cli`) or the Gemini API
   (`--via api`). Each picture is saved where the cutters look. **If you are an agent with an image tool (Antigravity),

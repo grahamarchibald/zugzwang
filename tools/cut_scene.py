@@ -14,7 +14,9 @@ Where the stand line is in the painting is guessed (the asked-for 78% of the hei
 `art/gemini/scenes.json` can say better, per painting:
     {"tf_orchard": {"stand": 0.8, "x": 0.5, "warmth": 0.0}}
 stand: fraction of the painting's height where feet go; x: which part of a too-wide painting to keep (0 left .. 1
-right); warmth: -1..1 shifts the colour toward blue or gold to sit with the neighbouring screens. Then run Godot's
+right); warmth: -1..1 shifts the colour toward blue or gold to sit with the neighbouring screens; crop: [left, top, right,
+bottom] pixels, for a frame the trimmer misses; pad: true scales a too-wide painting to the canvas width and runs its
+top and bottom edges on, so nothing at its sides is lost. Then run Godot's
 --import so the new pictures load.
 """
 import json
@@ -50,6 +52,38 @@ def fit(img, stand_src, stand_dst, x=0.5):
     oy = min(max(oy, 0), big.height - H)
     ox = round((big.width - W) * min(max(x, 0.0), 1.0))
     return big.crop((ox, oy, ox + W, oy + H))
+
+
+def pad_fit(img, stand_src, stand_dst, seam=48):
+    """For a painting too wide to cover the canvas without losing its edges: scales it to the canvas width, puts its
+    stand line on `stand_dst`, and fills what is left above and below by stretching the painting's own top and bottom
+    rows, blurred (the ceiling also darkened toward the top), faded into the painting over `seam` pixels."""
+    import numpy as np
+    from PIL import ImageFilter
+    k = W / img.width
+    big = img.resize((W, round(img.height * k)), Image.LANCZOS)
+    top = round(stand_dst - stand_src * big.height)
+    band = max(8, big.height // 10)
+    canvas = np.zeros((H, W, 3), np.float32)
+    if top > 0:
+        strip = big.crop((0, 0, W, band)).resize((W, top + seam), Image.BICUBIC).filter(ImageFilter.GaussianBlur(10))
+        a = np.asarray(strip, np.float32)
+        shade = np.linspace(0.35, 0.75, top + seam)[:, None, None]
+        canvas[:top + seam] = a * shade
+    below = H - (top + big.height)
+    if below > 0:
+        strip = big.crop((0, big.height - band, W, big.height)).resize((W, below + seam), Image.BICUBIC)
+        a = np.asarray(strip.filter(ImageFilter.GaussianBlur(4)), np.float32) * 0.92
+        canvas[top + big.height - seam:] = a[:H - (top + big.height - seam)]
+    p = np.asarray(big, np.float32)
+    alpha = np.ones((big.height, 1, 1), np.float32)
+    if top > 0:
+        alpha[:seam, 0, 0] = np.linspace(0, 1, seam)
+    if below > 0:
+        alpha[-seam:, 0, 0] = np.linspace(1, 0, seam)
+    y0, y1 = max(top, 0), min(top + big.height, H)
+    canvas[y0:y1] = p[y0 - top:y1 - top] * alpha[y0 - top:y1 - top] + canvas[y0:y1] * (1 - alpha[y0 - top:y1 - top])
+    return Image.fromarray(np.clip(canvas, 0, 255).astype(np.uint8))
 
 
 def trim_bars(img):
@@ -99,10 +133,17 @@ def cut(scene, cfg, src_dir=SRC, out_dir=OUT):
             break
     else:
         raise SystemExit("no painting for %s in %s" % (scene, src_dir))
-    img = trim_bars(Image.open(path).convert("RGB"))
     c = cfg.get(scene, {})
+    img = Image.open(path).convert("RGB")
+    if c.get("crop"):   # [left, top, right, bottom] in the painting's pixels: a frame the trimmer misses
+        img = img.crop(tuple(int(v) for v in c["crop"]))
+    else:
+        img = trim_bars(img)
     guess = 0.70 if scene in BATTLES else 0.78
-    out = fit(img, float(c.get("stand", guess)), stand_line(scene), float(c.get("x", 0.5)))
+    if c.get("pad"):
+        out = pad_fit(img, float(c.get("stand", guess)), stand_line(scene))
+    else:
+        out = fit(img, float(c.get("stand", guess)), stand_line(scene), float(c.get("x", 0.5)))
     out = warm(out, float(c.get("warmth", 0.0)))
     if c.get("contrast"):
         out = ImageEnhance.Contrast(out).enhance(float(c["contrast"]))

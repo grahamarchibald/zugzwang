@@ -70,11 +70,21 @@ func test_an_outfit_can_move_its_shoulder_to_its_painted_socket() -> void:
 	var robe := ArtFigure.humanoid({"armor": "cloth", "tier": 2, "build": "m", "main": "none", "off": "none"})
 	robe._build()
 	check_eq(robe.skin_name, "cloth_t2_m", "the tier-2 robe is the painted set")
-	var shift: Dictionary = ArtFigure.load_skin("cloth_t2_m").get("joint_shift", {})
-	check(shift.has("front_upper"), "its set carries a shoulder shift (art/rig/sheets.json)")
+	# 0.66: the profile repaint of this robe has its socket in the usual place, so lend its set a shift for the test
+	var robe_set := ArtFigure.load_skin("cloth_t2_m")
+	var had: Variant = robe_set.get("joint_shift")
+	robe_set["joint_shift"] = {"front_upper": [-10, 11]}
+	var shift: Dictionary = robe_set["joint_shift"]
+	robe.free()
+	robe = ArtFigure.humanoid({"armor": "cloth", "tier": 2, "build": "m", "main": "none", "off": "none"})
+	robe._build()
 	var d := robe.joint("front_upper").position - plain.joint("front_upper").position
 	check(d.distance_to(Vector2(shift["front_upper"][0], shift["front_upper"][1])) < 0.5,
 		"the shift moves the shoulder of that outfit only (%s)" % d)
+	if had == null:
+		robe_set.erase("joint_shift")
+	else:
+		robe_set["joint_shift"] = had
 	plain.free()
 	robe.free()
 	ArtFigure.skins_setting = null

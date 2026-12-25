@@ -381,6 +381,28 @@ def fill_breaks(col, al, region):
     return out, np.where(region, np.maximum(al, w.clip(0, 1)), al)
 
 
+def patch_socket(rgb, alpha, seed, tol=55.0):
+    """0.66: some profile repaints show bare skin in the body's armhole, which shows when the arm swings away. Repaints
+    the patch of like colour at `seed` (sheet pixels) in the cloth around it, keeping its shading and hatching."""
+    from scipy import ndimage
+    x, y = int(seed[0]), int(seed[1])
+    like = (np.sqrt(((rgb - rgb[y, x]) ** 2).sum(axis=2)) < tol) & (alpha > 0.5)
+    lab, _ = ndimage.label(like)
+    reg = lab == lab[y, x]
+    reg = ndimage.binary_closing(reg, iterations=3) & (alpha > 0.5)
+    ring = ndimage.binary_dilation(reg, iterations=28) & ~ndimage.binary_dilation(reg, iterations=5) & (alpha > 0.9)
+    mx, mn = rgb.max(axis=2), rgb.min(axis=2)
+    cloth = ring & (mx > 70) & ((mx - mn) / np.maximum(mx, 1) > 0.3)
+    if cloth.sum() < 50:
+        return rgb
+    target = np.median(rgb[cloth], axis=0)
+    lum = rgb.mean(axis=2)
+    shade = np.clip(lum / max(1.0, float(np.median(lum[reg]))), 0.0, 1.3)
+    out = rgb.copy()
+    out[reg] = np.clip(target[None, :] * shade[reg][:, None], 0, 255)
+    return out
+
+
 def cut_piece(rgb, alpha, cfg, kind, scale, marks, skin=None):
     """One painted piece: keyed out, cropped, scaled to the set's pixels per unit; channels and landmarks."""
     m, region = piece_mask(alpha, cfg["at"], cfg.get("crop", [0, 0, 99999, 99999]))
@@ -644,7 +666,7 @@ def sheets(only=None, cfg_path=None, src=None):
         path = next((os.path.join(src, name + e) for e in (".png", ".jpg", ".jpeg", ".webp")
                      if os.path.exists(os.path.join(src, name + e))), None)
         # 0.56: a profile repaint (art/rig/src_profile/<name>.png, tools/gemini_paint.py --batch profile) wins over
-        # the first painting. Its fixes are its own: the per-sheet erase, pieces and joint_shift tuned for the old
+        # the first painting. Its fixes are its own: the per-sheet erase, pieces, joint_shift and patch (0.66) tuned for the old
         # picture are dropped, and a "profile" entry in sheets.json can hold new ones.
         if src == SRC:
             prof = next((os.path.join(SRC_PROFILE, name + e) for e in (".png", ".jpg", ".jpeg", ".webp")
@@ -661,6 +683,8 @@ def sheets(only=None, cfg_path=None, src=None):
         alpha = np.clip((120.0 - green) / 70.0, 0.0, 1.0)
         alpha[template_grey(a)] = 0.0
         rgb = np.dstack([r, np.minimum(g, np.maximum(r, b) + np.clip(green, 0, 12)), b])
+        for seed in cfg.get("patch", []):
+            rgb = patch_socket(rgb, alpha, seed)
         layers = {}
         try:
             cut = outfit_layers(rgb, alpha, cfg)

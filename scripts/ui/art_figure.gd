@@ -18,7 +18,9 @@ extends Node2D
 ##   armor (plate|leather|cloth|homespun|cloak), body, trim,
 ##   helm (helm|crown_helm|hood|hat|captain|straw|scarf|bald|none), main (sword|training_sword|mace|club|dagger|scythe|staff|wand|branch|none),
 ##   main_color, main_rarity, off (shield|tome|dagger|none), off_color, tier / main_tier / off_tier (0 plain, 1 trimmed,
-##   2 ornate; see gear_tier()), size (scales the whole figure; 1.0 default).
+##   2 ornate, 3 Chapter 2 body sets; see gear_tier()), size (scales the whole figure; 1.0 default), outfit (a named
+##   body set such as zark_m, faceguard_m, founder_m, crier_m, burner_m, mosswife_f: an NPC's own painted clothes),
+##   kit ("ch2", or {joint: "ch2"}: Chapter 2's painted heads, hair, headgear, weapons and capes; see _kit_twin).
 
 const DATA_PATH := "res://assets/art/figures.json"
 const SRC_DIR := "res://art/figures/"
@@ -46,6 +48,9 @@ const RELAXED_ARMS := {"front_upper": -6.0, "front_fore": -14.0, "back_upper": 4
 const HOLD_OFF := {"shield": 80.0, "tome": 85.0, "dagger": 230.0}
 ## Legacy enemy shapes (data/enemies.json "shape") to rigs, for enemies without a "rig".
 const SHAPE_RIGS := {"beast": "wolf", "golem": "golem", "burrowkin": "burrowkin", "scarecrow": "scarecrow"}
+## Chapter 2 creatures (0.66): a new painted skin on an existing skeleton. Their pieces in the part library are named
+## like the base rig's with the kit in front (ashhound_body for wolf_body), cut from art/painted/src/<kit>.png.
+const CREATURE_KITS := {"ashhound": "wolf", "coalgolem": "golem", "gargoyle": "bat", "feuermann": "warden"}
 const QUADRUPEDS := ["wolf", "jackal", "bear"]
 ## How far the painted head sits lower than the drawn one, in rig units.
 const PAINTED_HEAD_DROP := 10.0
@@ -146,6 +151,7 @@ const CLOSED_HELMS := ["helm", "crown_helm", "hood"]
 ## (composed from the painted part library by tools/cut_rig.py --library); see skin_set_for().
 const SKIN_DIR := "res://assets/art/rig/"
 const SKIN_ARMORS := ["plate", "leather", "cloth", "homespun", "cloak"]
+const MAX_SKIN_TIER := 3   # painted outfit sets go to tier 3 (Chapter 2: ash-silk, ash-hide, ash-steel)
 ## Width factors when a set painted for the masculine build dresses the feminine one (the inverse for the reverse).
 const CROSS_BUILD_W := {"torso": 0.86, "tabard": 0.98, "back_upper": 0.78, "front_upper": 0.78, "back_fore": 0.8,
 	"front_fore": 0.8, "back_hand": 0.9, "front_hand": 0.9, "back_thigh": 0.86, "front_thigh": 0.86,
@@ -163,6 +169,8 @@ static var _box_cache: Dictionary = {}   # part -> Rect2 from its viewBox (origi
 static var _painted: Dictionary = {}     # painted set name -> its manifest (assets/art/painted/<set>.json)
 
 var rig_id: String = "humanoid"
+## A creature's painted kit on its rig (CREATURE_KITS), "" for the rig's own parts.
+var creature_kit: String = ""
 var appearance: Dictionary = {}
 var body_color: Color = Color("#808080")
 var is_boss: bool = false
@@ -245,6 +253,9 @@ static func humanoid(look: Dictionary, boss: bool = false) -> ArtFigure:
 
 static func creature(rig: String, color: Color, boss: bool = false) -> ArtFigure:
 	var f := ArtFigure.new()
+	if CREATURE_KITS.has(rig):
+		f.creature_kit = rig
+		rig = String(CREATURE_KITS[rig])
 	f.rig_id = rig if RIG_INFO.has(rig) else "wolf"
 	f.body_color = color
 	f.is_boss = boss
@@ -363,8 +374,13 @@ func _build() -> void:
 		_joints[jn] = n
 		_rest[jn] = n.rotation
 		var part: String = String(j["part"]) if j.has("part") else _humanoid_part(jn)
-		if part != "" and not _is_painted(part) and library_twin(part) != "":
-			part = "painted:lib/" + library_twin(part)
+		if part != "" and not _is_painted(part):
+			# the painted twin, or (with a kit) the kit's painted piece even where the drawn part has no twin of its
+			# own (Chapter 2's crucible and handbell stand in for the drawn brazier and censer)
+			var twin := library_twin(part)
+			var kitted := _kit_twin(twin if twin != "" else _lib_name(part), jn)
+			if _library().has(kitted):
+				part = "painted:lib/" + kitted
 		if part != "" and _has_part(part):
 			# Painted rear-scalp underlay above head (z=20) and below front hair (z=21) so no bare scalp strip
 			# shows between front hair and hair_back on either old or new long/braided styles.
@@ -502,7 +518,7 @@ func _humanoid_part(joint: String) -> String:
 			if helm == "bald":   # cleanly bald: the drawn fringe read as a lump at the back of a painted skull
 				return ""
 			var st := _hair_style()
-			if helm != "none":
+			if helm != "none" and not _open_headgear():
 				if FLAT_UNDER_HELM.has(st):
 					st = String(FLAT_UNDER_HELM[st])
 				elif st == "low_bun" and helm in CLOSED_HELMS:
@@ -536,6 +552,13 @@ func _humanoid_part(joint: String) -> String:
 	return ""
 
 
+## Headgear that leaves the hair as it is: Chapter 2's crown (König Zark's open circlet of spikes, worn over his curls).
+func _open_headgear() -> bool:
+	var k: Variant = appearance.get("kit", "")
+	var kit := String((k as Dictionary).get("headgear", "")) if k is Dictionary else String(k)
+	return kit == "ch2" and String(appearance.get("helm", "none")) == "crown_helm"
+
+
 ## `base`_t<tier> if drawn, else the next lower tier, else `base` itself (which may not exist: nothing shows).
 static func _tiered(base: String, tier: int) -> String:
 	var parts: Dictionary = data()["parts"]
@@ -545,10 +568,13 @@ static func _tiered(base: String, tier: int) -> String:
 	return base
 
 
-## Gear tier from an item: 2 (ornate) for epics and level 8+, 1 (trimmed) for rares and level 4+, else 0 (plain).
+## Gear tier from an item: 3 (Chapter 2's outfits) for level 11+, 2 (ornate) for epics and level 8+, 1 (trimmed)
+## for rares and level 4+, else 0 (plain). Parts and pieces stop at 2 (_tiered); body sets go to 3.
 static func gear_tier(item: Dictionary) -> int:
 	var rarity := String(item.get("rarity", "common"))
 	var level := int(item.get("level", 1))
+	if level >= 11:   # Chapter 2 gear (0.66): the ash-silk, ash-hide and ash-steel outfits; parts stop at 2
+		return 3
 	if rarity in ["epic", "legendary"] or level >= 8:
 		return 2
 	if rarity == "rare" or level >= 4:
@@ -568,7 +594,7 @@ static func _library() -> Dictionary:
 ## set has one finish so far, so plain and ornate gear borrow it rather than mix styles). "" when there is none.
 static func library_twin(part: String) -> String:
 	var lib := _library()
-	var name := part.trim_prefix("humanoid/") if part.begins_with("humanoid/") else part.replace("/", "_")
+	var name := _lib_name(part)
 	if lib.has(name):
 		return name
 	var base := name
@@ -578,6 +604,29 @@ static func library_twin(part: String) -> String:
 		if lib.has(c):
 			return c
 	return ""
+
+
+## The kit's version of a library piece where one is painted, else the piece itself. A creature kit renames the
+## rig's pieces (wolf_body -> ashhound_body); a humanoid's look can carry "kit": "ch2" (every joint) or a dictionary
+## of joint -> kit ({"head": "ch2", "headgear": "ch2"}), which picks <piece>_<kit> (weapon_sword_t2_ch2).
+func _kit_twin(twin: String, joint: String) -> String:
+	var lib := _library()
+	if rig_id != "humanoid":
+		if creature_kit != "" and twin.begins_with(rig_id + "_"):
+			var alt := creature_kit + twin.substr(rig_id.length())
+			if lib.has(alt):
+				return alt
+		return twin
+	var k: Variant = appearance.get("kit", "")
+	var suffix := String((k as Dictionary).get(joint, "")) if k is Dictionary else String(k)
+	if suffix != "" and lib.has(twin + "_" + suffix):
+		return twin + "_" + suffix
+	return twin
+
+
+## A drawn part's name in the part library: humanoid/weapon_sword -> weapon_sword, wolf/front_leg -> wolf_front_leg.
+static func _lib_name(part: String) -> String:
+	return part.trim_prefix("humanoid/") if part.begins_with("humanoid/") else part.replace("/", "_")
 
 
 ## A painted set's manifest ({} if there is none).
@@ -1002,15 +1051,19 @@ static func skins_on() -> bool:
 static func skin_set_for(look: Dictionary) -> String:
 	if not skins_on():
 		return ""
+	# A named outfit (an NPC's own clothes, e.g. "zark_m" from art/rig/src_profile/) wins when it is painted.
+	var outfit := String(look.get("outfit", ""))
+	if outfit != "" and not load_skin(outfit).is_empty():
+		return outfit
 	var armor := String(look.get("armor", "cloth"))
 	if not armor in SKIN_ARMORS:
 		armor = "cloth"
 	var build := "f" if String(look.get("build", "m")) == "f" else "m"
-	var tier := clampi(int(look.get("tier", 0)), 0, 2)
+	var tier := clampi(int(look.get("tier", 0)), 0, MAX_SKIN_TIER)
 	var tiers: Array = []
 	for t in range(tier, -1, -1):
 		tiers.append(t)
-	for t in range(tier + 1, 3):
+	for t in range(tier + 1, MAX_SKIN_TIER + 1):
 		tiers.append(t)
 	var names: Array = []
 	for b: String in [build, "m" if build == "f" else "f"]:
