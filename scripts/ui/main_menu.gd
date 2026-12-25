@@ -8,6 +8,7 @@ var _new_game_box: VBoxContainer
 var _title_box: VBoxContainer
 var _menu_panel: PanelContainer
 var _new_panel: PanelContainer
+var _settings_panel: PanelContainer
 var _preview: ArtFigure
 var _slots_box: VBoxContainer
 var _continue_btn: Button
@@ -78,19 +79,30 @@ func _ready() -> void:
 	_new_btn = UiKit.button("New Game", func(): _show_new_game(), 360)
 	_new_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_menu_box.add_child(_new_btn)
-	var sound := UiKit.vbox(8)
-	sound.visible = false
-	sound.add_child(UiKit.label("Sound", 18, UiKit.ACCENT))
-	sound.add_child(SoundSettings.new())
-	sound.add_child(UiKit.label("Visuals", 18, UiKit.ACCENT))
-	sound.add_child(VisualSettings.new())
-	_menu_box.add_child(UiKit.button("Settings", func(): sound.visible = not sound.visible, 360))
-	_menu_box.add_child(sound)
+	# 0.57: Settings open as their own window over the title (they used to unfold inside the menu and ran off
+	# the bottom of a 720-high screen, hiding Visuals and Quit).
+	_menu_box.add_child(UiKit.button("Settings", func(): _show_settings(true), 360))
 	_menu_box.add_child(UiKit.button("Quit", func(): get_tree().quit(), 360))
 	for b in _menu_box.get_children():
 		if b is Button:
 			b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_refresh_slots()
+
+	_settings_panel = UiKit.framed_panel(16)
+	_settings_panel.name = "SettingsPanel"
+	_settings_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_settings_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_settings_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	var sv := UiKit.vbox(12)
+	_settings_panel.add_child(sv)
+	var head := UiKit.hbox(10)
+	sv.add_child(head)
+	head.add_child(UiKit.label("Settings", 26, UiKit.ACCENT))
+	head.add_child(UiKit.spacer())
+	head.add_child(UiKit.button("Close", func(): _show_settings(false), 110))
+	sv.add_child(SettingsView.new(UiKit.TEXT, true))
+	_settings_panel.visible = false
+	add_child(_settings_panel)
 
 	_new_panel = UiKit.framed_panel(14)
 	root.add_child(_new_panel)
@@ -102,8 +114,18 @@ func _ready() -> void:
 		toggle_playtest()
 
 
+func _show_settings(on: bool) -> void:
+	_settings_panel.visible = on
+	_menu_panel.visible = not on
+	_title_box.visible = not on
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	var ke := event as InputEventKey
+	if ke != null and ke.pressed and not ke.echo and ke.keycode == KEY_ESCAPE and _settings_panel.visible:
+		_show_settings(false)
+		get_viewport().set_input_as_handled()
+		return
 	if ke != null and ke.pressed and not ke.echo and ke.keycode == KEY_F9 and not is_instance_valid(_playtest):
 		toggle_playtest()
 		get_viewport().set_input_as_handled()

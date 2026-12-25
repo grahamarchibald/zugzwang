@@ -82,6 +82,19 @@ static func make_theme() -> Theme:
 	t.set_stylebox("pressed", "Button", _box(WOOD_DARK, GOLD.darkened(0.2), 3, 10, 2))
 	t.set_stylebox("disabled", "Button", _box(Color("#8c7a62"), Color("#6b5b46"), 3, 10, 2))
 	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
+	# 0.57: a check box looks the same ticked or not (only the tick changes), with light lettering on dark wood:
+	# before, an unticked box took the light button plaque with the page's dark text and read as greyed out.
+	var check_box := _box(WOOD_DARK, Color(GOLD.darkened(0.45), 0.9), 3, 8, 1)
+	var check_hover := _box(WOOD_DARK.lightened(0.1), GOLD.darkened(0.2), 3, 8, 1)
+	for st: String in ["normal", "pressed"]:
+		t.set_stylebox(st, "CheckBox", check_box)
+	for st: String in ["hover", "hover_pressed"]:
+		t.set_stylebox(st, "CheckBox", check_hover)
+	for col: String in ["font_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		t.set_color(col, "CheckBox", BUTTON_TEXT)
+	t.set_color("font_hover_color", "CheckBox", Color.WHITE)
+	t.set_icon("unchecked", "CheckBox", _unchecked_icon())
+	t.set_icon("unchecked_disabled", "CheckBox", _unchecked_icon())
 	t.set_stylebox("panel", "PanelContainer", _parchment(12))
 	t.set_stylebox("panel", "TabContainer", _parchment(14))
 	t.set_stylebox("tab_selected", "TabContainer", _tab(PANEL, BORDER))
@@ -105,6 +118,16 @@ static func make_theme() -> Theme:
 	t.set_color("font_color", "TooltipLabel", TEXT)
 	t.set_font("font", "TooltipLabel", font("body"))
 	return t
+
+
+## An empty tick box with a light rim (Godot's own is dark grey and vanishes on the dark wood a check box sits on).
+static func _unchecked_icon() -> ImageTexture:
+	var n := 16
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	img.fill_rect(Rect2i(1, 1, n - 2, n - 2), Color(BUTTON_TEXT, 0.85))
+	img.fill_rect(Rect2i(3, 3, n - 6, n - 6), Color(0.08, 0.05, 0.03, 0.55))
+	return ImageTexture.create_from_image(img)
 
 
 static func _box(bg: Color, border: Color, radius: int, pad: int, border_w: int = 1) -> StyleBoxFlat:

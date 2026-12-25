@@ -345,7 +345,7 @@ func _build_ui() -> void:
 	bar_row.add_child(log_panel)
 	var lv := UiKit.vbox(2)
 	log_panel.add_child(lv)
-	var log_head := UiKit.hbox(4)
+	var log_head := UiKit.hbox(2)
 	lv.add_child(log_head)
 	var log_title := UiKit.label("Chronicle", 13, GILT)
 	log_title.add_theme_font_override("font", UiKit.font("title"))
@@ -694,8 +694,10 @@ func _build_action_buttons() -> void:
 	var rest := order.size() - 1
 	var cols := maxi(5, ceili(rest / 2.0))
 	var gap := 5 if cols >= 9 else SLOT_GAP
-	# Fit 1280x720 even at 9-10 columns (18-20 buttons): 1240 inner bar width - 220 log - 132 side - 36 bar_row gaps = 852.
-	var slot_px := SLOT if cols <= 8 else clampi(floori((852.0 - cols * gap) / float(cols + 2)), 60, SLOT)
+	# 0.57: size the squares to the window. The row holds the log (220), the double-size first action (2 squares and a
+	# gap), `cols` squares with gaps, the side buttons (132) and four 12 px row gaps, inside 12 px screen margins and
+	# the bar's 8 px padding. (Before, a fixed 852 px budget left a level-10 bar 18 px wider than a 1280 screen.)
+	var slot_px := bar_slot_px(get_viewport_rect().size.x, cols, gap)
 	var bar_h := slot_px * 2 + gap
 	_hero_slot.custom_minimum_size = Vector2(bar_h, bar_h)
 	if _log_panel != null:
@@ -721,6 +723,12 @@ func _build_action_buttons() -> void:
 		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		slot.add_theme_stylebox_override("panel", UiKit._box(Color("#0e0a07", 0.7), IRON_EDGE, 4, 0, 1))
 		_actions.add_child(slot)
+
+
+## The side of an action square for a bar of `cols` columns in a window `view_w` wide (see _build_action_buttons).
+static func bar_slot_px(view_w: float, cols: int, gap: int) -> int:
+	var room := view_w - 24.0 - 16.0 - 220.0 - 132.0 - 4 * 12.0
+	return clampi(floori((room - cols * gap) / float(cols + 2)), 60, SLOT)
 
 
 ## A square action button: icon, name, hotkey (top left) and cost (top right). The first action gets a double-size one.
@@ -1315,6 +1323,11 @@ func _log_button(text: String, cb: Callable) -> Button:
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_size_override("font_size", 11)
 	b.custom_minimum_size = Vector2(0, 18)
+	# 0.57: slim padding. With the theme's 10 px a side the Chronicle's five little buttons needed ~300 px, wider
+	# than the 220 px log, and pushed Spellbook / Character / Speed / Flee off a 1280-wide screen at level 10.
+	b.add_theme_stylebox_override("normal", UiKit._box(UiKit.WOOD, UiKit.WOOD_DARK, 3, 3, 1))
+	b.add_theme_stylebox_override("hover", UiKit._box(UiKit.WOOD.lightened(0.12), GILT, 3, 3, 1))
+	b.add_theme_stylebox_override("pressed", UiKit._box(UiKit.WOOD_DARK, GILT, 3, 3, 1))
 	b.pressed.connect(cb)
 	return b
 

@@ -392,10 +392,14 @@ func _build_exit_tags() -> void:
 				tag.text = Deutsch.weave(c, String(e.get("label", "")), false)
 				tag.position = Vector2(float(r[0]) + float(r[2]) / 2.0, float(r[1]) - 18.0)
 		tag.home = tag.position
+		tag.side = String(e["side"])
 		_tags_node.add_child(tag)
 
 
 ## A sign the hero stands under rises above the hero's head; two raised signs that would touch stack one above the other.
+const PLATE_NUDGES := [0.0, -24.0, 24.0, -48.0, 48.0, -72.0, 72.0, -100.0, 100.0]
+
+
 func _lift_tags() -> void:
 	var head := player.position.y - player.figure_height() - 38.0
 	var placed: Array[Rect2] = []
@@ -410,6 +414,70 @@ func _lift_tags() -> void:
 					r.position.y = y - 16.0
 			placed.append(r)
 		tag.position.y = lerpf(tag.position.y, y, 0.5)
+		tag.position.x = _tag_x(tag)
+
+
+## 0.57: in a window narrower than the painting (4:3, a tall window) the side exits are off screen; their signs
+## slide in to stay just inside the edge of what is shown, so you always see which way each road goes.
+func _tag_x(tag: ExitTag) -> float:
+	var k := stage.scale.x
+	return tag_x(tag.home.x, tag.side, tag.half_width(), -stage.position.x / k, (get_viewport_rect().size.x - stage.position.x) / k)
+
+
+## Where a sign hangs across: a side exit's sign stays within [lo, hi] (the shown part of the painting); a door's
+## sign stays over its door.
+static func tag_x(home_x: float, side: String, half_w: float, lo: float, hi: float) -> float:
+	var m := half_w + 12.0
+	if side == "right":
+		return minf(home_x, maxf(hi - m, lo + m))
+	if side == "left":
+		return maxf(home_x, minf(lo + m, hi - m))
+	return home_x
+
+
+## Name plates of figures standing close would print over each other. The nearest figure (lowest on screen) keeps
+## its plate under its feet; each further plate takes the spot that overlaps the plates already placed least: as it
+## is, nudged sideways a little, or one row lower (or higher, over the feet). Never more than that, so a plate stays
+## by its own figure.
+func _spread_plates() -> void:
+	var who: Array = []
+	for a: Variant in _actors + _foes.values() + [player]:
+		if is_instance_valid(a) and (a as ScreenActor).visible and (a as ScreenActor).display_name != "":
+			who.append(a)
+	who.sort_custom(func(p: ScreenActor, q: ScreenActor) -> bool: return p.position.y > q.position.y)
+	var rects: Array[Rect2] = []
+	for a: ScreenActor in who:
+		var r := a.plate_rect()
+		r.position += a.position
+		rects.append(r)
+	var shifts := spread_plates(rects)
+	for i in who.size():
+		(who[i] as ScreenActor).plate_shift = shifts[i]
+
+
+## The shift for each plate (nearest figure first), so that none sits on another: as it is, nudged sideways, one row
+## lower or higher, or two rows lower (three figures in a huddle), whichever overlaps the plates already placed least
+## and moves least.
+static func spread_plates(rects: Array[Rect2]) -> Array[Vector2]:
+	var placed: Array[Rect2] = []
+	var out: Array[Vector2] = []
+	for r: Rect2 in rects:
+		var best := Vector2.ZERO
+		var best_score := INF
+		var row := r.size.y + 2.0
+		for dy: float in [0.0, row, -row, 2.0 * row]:
+			for dx: float in PLATE_NUDGES:
+				var rr := Rect2(r.position + Vector2(dx, dy), r.size)
+				var hit := 0.0
+				for other: Rect2 in placed:
+					hit += other.grow(2.0).intersection(rr).get_area()
+				var score := hit * 4.0 + absf(dx) * 3.0 + absf(dy) * (6.0 if dy > 0.0 else 9.0)
+				if score < best_score:
+					best_score = score
+					best = Vector2(dx, dy)
+		placed.append(Rect2(r.position + best, r.size))
+		out.append(best)
+	return out
 
 
 func _travel(e: Dictionary) -> void:
@@ -436,6 +504,7 @@ func _process(delta: float) -> void:
 		hud.refresh_vitals()
 		_sync_foes()
 		_lift_tags()
+		_spread_plates()
 	if not no_walk.is_empty() and player.goal != null:
 		player.position = _clamp_floor(player.position)
 	if stage.position.x != _view_x():
@@ -1186,6 +1255,7 @@ class ExitTag:
 	extends Node2D
 	var text := ""
 	var locked := false
+	var side := ""             ## "left", "right", or a door's side
 	var home := Vector2.ZERO   ## where the sign hangs when the hero isn't under it
 
 	func half_width() -> float:

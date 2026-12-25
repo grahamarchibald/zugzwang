@@ -35,6 +35,12 @@ var hovered := false:
 var name_color := Color("#f6ead0")
 ## Small second line under the name ("Level 3", "Story").
 var sub_text := ""
+## 0.57: where this figure's name plate is moved so it doesn't sit on a neighbour's (World._spread_plates).
+var plate_shift := Vector2.ZERO:
+	set(v):
+		if v.distance_to(plate_shift) > 0.05:
+			plate_shift = v
+			queue_redraw()
 var figure: ArtFigure
 ## 1 = facing right, -1 = facing left.
 var facing := 1
@@ -145,6 +151,15 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+## The name plate's box (name and the line under it), in this actor's own space, before any plate_shift.
+func plate_rect() -> Rect2:
+	var w := UiKit.font("bold").get_string_size(display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+	if sub_text != "":
+		w = maxf(w, UiKit.font("body").get_string_size(sub_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x)
+	w += 20.0 if quest_foe else 0.0
+	return Rect2(-w / 2.0 - 8.0, 7.0, w + 16.0, 21.0 + (15.0 if sub_text != "" else 0.0))
+
+
 func _draw() -> void:
 	if ring_alpha > 0.0 and aggro_range > 0.0:   # the foe's notice range, flattened like the floor (depth x3)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 1.0 / 3.0))
@@ -154,24 +169,25 @@ func _draw() -> void:
 	var font := UiKit.font("bold")
 	var size := 17
 	var w := font.get_string_size(display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	var y := 22.0
+	var y := 22.0 + plate_shift.y
 	var qpad := 20.0 if quest_foe else 0.0
-	var text_x := -w / 2.0 + qpad * 0.5
+	var px := plate_shift.x
+	var text_x := px - w / 2.0 + qpad * 0.5
 	if kind != "player" or hovered:
-		var plate := Rect2(-(w + qpad) / 2.0 - 8, y - 15, w + qpad + 16, 21 + (15 if sub_text != "" else 0))
+		var plate := Rect2(px - (w + qpad) / 2.0 - 8, y - 15, w + qpad + 16, 21 + (15 if sub_text != "" else 0))
 		draw_rect(plate, Color(0.06, 0.04, 0.03, 0.62 if hovered else 0.42))
 		if hovered:
 			draw_rect(plate, Color(UiKit.GOLD, 0.8), false, 1.5)
 	if quest_foe:
-		UiKit.draw_quest_foe_mark(self, Vector2(-(w + qpad) / 2.0 + 7.0, y - 5.5), 8.5)
+		UiKit.draw_quest_foe_mark(self, Vector2(px - (w + qpad) / 2.0 + 7.0, y - 5.5), 8.5)
 	draw_string_outline(font, Vector2(text_x, y), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 5, Color(0.08, 0.05, 0.03, 0.9))
 	draw_string(font, Vector2(text_x, y), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, size,
 		name_color.lightened(0.2) if hovered else name_color)
 	if sub_text != "":
 		var f2 := UiKit.font("body")
 		var w2 := f2.get_string_size(sub_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-		draw_string_outline(f2, Vector2(-w2 / 2.0, y + 15), sub_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0.08, 0.05, 0.03, 0.9))
-		draw_string(f2, Vector2(-w2 / 2.0, y + 15), sub_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#d8c8a8"))
+		draw_string_outline(f2, Vector2(px - w2 / 2.0, y + 15), sub_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0.08, 0.05, 0.03, 0.9))
+		draw_string(f2, Vector2(px - w2 / 2.0, y + 15), sub_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#d8c8a8"))
 	if marker == "search":
 		_draw_marker(Vector2.ZERO)
 	elif marker != "":

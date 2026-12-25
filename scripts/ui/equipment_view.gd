@@ -8,7 +8,7 @@ signal selection_changed(slot: String, bag_id: String)
 
 const LEFT_SLOTS: Array[String] = ["head", "shoulder", "chest", "back"]
 const RIGHT_SLOTS: Array[String] = ["main_hand", "off_hand", "ranged", "trinket"]
-const BAG_COLS := 7
+const BAG_COLS := 9   # 0.57: nine across fills the bag panel at 1280 wide (seven left a third of it empty)
 const SLOT_BTN_SIZE := 54
 const BAG_BTN_SIZE := 58
 const TOP_HEIGHT := 314.0
@@ -288,11 +288,70 @@ func _rebuild_detail() -> void:
 	elif selected_bag_id != "" and int(c.inventory.get(selected_bag_id, 0)) > 0:
 		_detail_host.add_child(_build_bag_detail(selected_bag_id))
 	else:
-		var hint := UiKit.wrap_label(
-			"Select a gear slot to see items in your bag that fit it, or select a bag square to inspect, equip or drop it.",
-			15, UiKit.MUTED)
-		hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		_detail_host.add_child(hint)
+		_detail_host.add_child(_build_worn_overview())
+
+
+## 0.57: with nothing selected the detail panel lists what is worn in every slot (it used to be one line of help in
+## a big empty box). Each row opens its slot.
+func _build_worn_overview() -> Control:
+	var db: GameDB = GameDB.get_db()
+	var root := UiKit.vbox(4)
+	root.name = "WornOverview"
+	root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var head := UiKit.hbox(12)
+	var title := UiKit.label("What you're wearing", 17, UiKit.ACCENT)
+	title.add_theme_font_override("font", UiKit.font("title"))
+	head.add_child(title)
+	head.add_child(UiKit.label("Pick a slot or a bag square to change, compare or drop gear.", 13, UiKit.MUTED))
+	root.add_child(head)
+	var grid := GridContainer.new()
+	grid.columns = 3   # three rows of three fit the panel's 168 px without a scrollbar on a 720-high screen
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 0)
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	root.add_child(grid)
+	for slot: String in CharacterData.SLOTS:
+		var item_id := String(c.equipped.get(slot, ""))
+		var row := Button.new()
+		row.name = "worn_" + slot
+		row.flat = true
+		row.focus_mode = Control.FOCUS_NONE
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.custom_minimum_size = Vector2(0, 38)
+		row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		row.add_theme_stylebox_override("hover", UiKit._box(Color(UiKit.ACCENT, 0.08), Color(UiKit.ACCENT, 0.35), 3, 6, 1))
+		row.pressed.connect(select_slot.bind(slot))
+		var line := UiKit.hbox(8)
+		line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		line.offset_left = 6
+		line.offset_right = -6
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(line)
+		var slot_l := UiKit.label(String(CharacterData.SLOT_NAMES.get(slot, slot)), 13, UiKit.MUTED)
+		slot_l.custom_minimum_size.x = 72
+		line.add_child(slot_l)
+		var txt := UiKit.vbox(0)
+		txt.alignment = BoxContainer.ALIGNMENT_CENTER
+		txt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.add_child(txt)
+		if item_id == "":
+			txt.add_child(UiKit.label("—  empty", 14, UiKit.MUTED))
+		else:
+			var it: Dictionary = db.get_item(item_id)
+			var nm := UiKit.label("%s   ·  iLvl %d" % [String(it.get("name", item_id)), Loot.item_level(it)], 14, UiKit.rarity_color(it))
+			nm.add_theme_font_override("font", UiKit.font("bold"))
+			txt.add_child(nm)
+			var sum := UiKit.item_summary(it).replace("\n", " · ")
+			if sum != "":
+				var sl := UiKit.label(sum, 12, UiKit.TEXT)
+				sl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+				sl.clip_text = true
+				txt.add_child(sl)
+		for ch in txt.get_children():
+			(ch as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		grid.add_child(row)
+	return root
 
 
 func _build_slot_detail(slot: String) -> Control:

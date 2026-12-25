@@ -170,13 +170,25 @@ class Board:
 	func _process(_delta: float) -> void:
 		queue_redraw()
 
+	## 0.57: centre the screens that are drawn (known or next to a known one), not the whole grid: early on most
+	## of the grid is unknown and the known part sat pressed into a corner of a big empty board.
 	func _origin() -> Vector2:
-		var cols := 0
-		var rows := 0
-		for m: Dictionary in GameDB.get_db().maps.values():
-			cols = maxi(cols, int(m["grid"][0]) + 1)
-			rows = maxi(rows, int(m["grid"][1]) + 1)
-		return (size - Vector2(cols, rows) * CELL) / 2.0
+		var db := GameDB.get_db()
+		var lo := Vector2(INF, INF)
+		var hi := -lo
+		for sid: String in db.maps.keys():
+			if view.screen_state(sid) == "":
+				continue
+			var g: Array = db.maps[sid]["grid"]
+			lo = lo.min(Vector2(float(g[0]), float(g[1])))
+			hi = hi.max(Vector2(float(g[0]), float(g[1])))
+		if lo.x == INF:
+			for m: Dictionary in db.maps.values():
+				var g: Array = m["grid"]
+				lo = lo.min(Vector2(float(g[0]), float(g[1])))
+				hi = hi.max(Vector2(float(g[0]), float(g[1])))
+		var span := (hi - lo + Vector2.ONE) * CELL
+		return ((size - span) / 2.0 - lo * CELL).round()
 
 	func _card(m: Dictionary, o: Vector2) -> Rect2:
 		var g: Array = m["grid"]

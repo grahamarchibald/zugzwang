@@ -667,19 +667,7 @@ var _word_legend: RichTextLabel
 
 
 func _build_settings() -> Control:
-	var cols := UiKit.hbox(40)
-	var snd := UiKit.vbox(10)
-	snd.custom_minimum_size.x = 420
-	cols.add_child(snd)
-	snd.add_child(UiKit.label("Sound", 22, UiKit.ACCENT))
-	snd.add_child(SoundSettings.new())
-	snd.add_child(UiKit.wrap_label("Each area has its own tune and sounds: surf and gulls on the quay and the cliffs, birds in the fields and woods, the fire in the Tatzelwurm, dripping water underground. Fights have their own music, and bosses louder.", 13, UiKit.MUTED))
-	var vis := UiKit.vbox(10)
-	vis.custom_minimum_size.x = 380
-	cols.add_child(vis)
-	vis.add_child(UiKit.label("Visuals", 22, UiKit.ACCENT))
-	vis.add_child(VisualSettings.new())
-	return cols
+	return SettingsView.new()
 
 
 func _build_words() -> Control:

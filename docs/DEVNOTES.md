@@ -1193,3 +1193,30 @@ current sheets; they go with the profile repaint. `capes_p` and `pauldrons_p` ne
   7 px; a new one replaces the one running, and it runs on real time, so a hit-stop can't freeze it.
 - The battle backdrop is painted a few pixels past the screen edges (`Scenery.bleed`), so a shake never shows a bare
   strip.
+
+## 0.57 · Menus, Settings and screen-fit audit
+
+![0.57](devnotes/57_audit.jpg)
+
+- **Name plates** no longer print over each other when figures stand close (three thugs on the cliff, the hero beside
+  a townsperson on the quay). The nearest figure keeps its plate under its feet; the others slide a little sideways
+  or one row up or down (`World.spread_plates`, `ScreenActor.plate_shift`).
+- **Settings** is one page (`SettingsView`), the same in the journal and on the title screen: Sound, Visuals and a new
+  **Controls** list of every key, in the world and in a fight. On the title screen it opens as its own window
+  (Close or Esc) instead of unfolding inside the menu, where it ran off a 720-high screen and hid Visuals and Quit.
+- **Check boxes** look the same ticked or not, light lettering on dark wood, with a light-rimmed empty box. Unticked
+  boxes used to take a pale plaque with dark text and looked greyed out. The box names are short; hover one for the
+  full explanation.
+- **Map (M)** centres the screens you know instead of the whole grid, so early on the map no longer sits in a corner
+  of an empty board.
+- **Exit signs** for the side roads stay on screen in a narrow or 4:3 window; before, "MÜHLBACH ▶" was cut off at the
+  edge.
+- **Equipment**, with nothing picked, lists what you wear in every slot (name, rarity colour, item level, stats); click
+  a row to open that slot. The bag is nine squares wide, filling its panel.
+- **Battle bar fix:** at level 10 on a 1280-wide screen, the bar was 18 px too wide and pushed Spellbook, Character,
+  Speed and Flee half off the right edge. The action squares now size to the window, and the Chronicle's filter
+  buttons are slimmer (`Battle.bar_slot_px`).
+
+**For a look by eye:** dialogue portraits (most speakers show a staff icon or a letter), crowding on Mühlbach Quay,
+the title screen's "New Game" button next to each slot's "New character", the ultrawide crop of the world, and
+tutorial toasts sitting over name plates near the bottom of the screen.
