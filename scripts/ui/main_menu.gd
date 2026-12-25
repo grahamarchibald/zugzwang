@@ -1,6 +1,6 @@
 extends Control
 ## Title screen: Continue (the character played last), the character list (up to SaveSystem.SLOTS heroes, each with
-## Play and Delete), New Game (name and looks, into an empty slot; the class is chosen in the story), Sound, Quit.
+## Play and Delete; an empty slot offers New character: name and looks; the class is chosen in the story), Sound, Quit.
 
 var _name_edit: LineEdit
 var _menu_box: VBoxContainer
@@ -12,7 +12,6 @@ var _settings_panel: PanelContainer
 var _preview: ArtFigure
 var _slots_box: VBoxContainer
 var _continue_btn: Button
-var _new_btn: Button
 var _slot_label: Label
 ## The slot a new character will be saved in.
 var _new_slot := 1
@@ -76,9 +75,6 @@ func _ready() -> void:
 	_menu_box.add_child(_continue_btn)
 	_slots_box = UiKit.vbox(6)
 	_menu_box.add_child(_slots_box)
-	_new_btn = UiKit.button("New Game", func(): _show_new_game(), 360)
-	_new_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_menu_box.add_child(_new_btn)
 	# 0.57: Settings open as their own window over the title (they used to unfold inside the menu and ran off
 	# the bottom of a 720-high screen, hiding Visuals and Quit).
 	_menu_box.add_child(UiKit.button("Settings", func(): _show_settings(true), 360))
@@ -281,7 +277,7 @@ func _show_menu() -> void:
 
 
 ## The character list: one row per slot, a saved hero (portrait, name, level, class, where they are; Play, Delete) or
-## an empty slot (New character). Continue and New Game follow what is there.
+## an empty slot (New character). Continue follows what is there.
 func _refresh_slots() -> void:
 	for ch in _slots_box.get_children():
 		ch.queue_free()
@@ -291,11 +287,11 @@ func _refresh_slots() -> void:
 	if last > 0:
 		var lc: CharacterData = chars[last]
 		_continue_btn.text = "Continue — %s, Lv %d" % [lc.char_name, lc.level]
-	var free := SaveSystem.first_empty_slot()
-	_new_btn.disabled = free == 0
-	_new_btn.text = "New Game" if free != 0 else "New Game (all %d slots full)" % SaveSystem.SLOTS
-	_new_btn.tooltip_text = "" if free != 0 else "Delete a character to make room."
-	var head := UiKit.label("Characters  %d / %d" % [chars.size(), SaveSystem.SLOTS], 15, UiKit.MUTED)
+	# 0.58: no separate New Game button; each empty slot has its own "New character" (and with all slots full the
+	# heading says how to make room).
+	var full := SaveSystem.first_empty_slot() == 0
+	var head := UiKit.label("Characters  %d / %d%s" % [chars.size(), SaveSystem.SLOTS, "  ·  delete one to make room" if full else ""],
+		15, UiKit.MUTED)
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_slots_box.add_child(head)
 	for s in range(1, SaveSystem.SLOTS + 1):

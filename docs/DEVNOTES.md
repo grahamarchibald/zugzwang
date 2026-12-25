@@ -1220,3 +1220,19 @@ current sheets; they go with the profile repaint. `capes_p` and `pauldrons_p` ne
 **For a look by eye:** dialogue portraits (most speakers show a staff icon or a letter), crowding on Mühlbach Quay,
 the title screen's "New Game" button next to each slot's "New character", the ultrawide crop of the world, and
 tutorial toasts sitting over name plates near the bottom of the screen.
+
+## 0.58 · Real dialogue portraits; no separate New Game button
+
+![0.58](devnotes/58_portraits.jpg)
+
+- **Dialogue portraits** show the speaker's own painted figure, head and shoulders, in the gilt medallion, facing
+  their words, instead of a letter or the quill. Everyone has one: townsfolk as they stand in the world, monks with
+  their tonsure, and speakers you never meet on a screen (Captain Venn has her own look; Jörg and Blackplaguez are
+  drawn as the foes you fight). The narrator keeps the quill.
+- A **battle intro** shows the foe you are about to fight, and **"Your choice"** shows your own hero.
+- Townsfolk who are not story speakers (the Old Sailor, the card player) show their own figure in their one-liners.
+- How it works: `Portrait` (`scripts/ui/portrait.gd`) paints the figure in a small offscreen view and cuts it into a
+  circle. `Portrait.look_for` finds a speaker's figure: a `look` on the speaker in `data/story.json`, else their NPC's
+  `look` in `data/maps.json`, else the foe named by the speaker's `enemy`.
+- **Title screen:** the separate "New Game" button is gone; each empty slot has its own "New character". With every
+  slot full, the heading says to delete one to make room.

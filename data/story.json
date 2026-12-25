@@ -54,23 +54,38 @@
   },
   "venn": {
    "name": "Captain Ranna Venn",
-   "color": "#d05a4a"
+   "color": "#d05a4a",
+   "look": {
+    "armor": "leather",
+    "body": "#8e2a22",
+    "trim": "#d8b070",
+    "skin": "#e8c3a0",
+    "hair": "#2a1a12",
+    "build": "f",
+    "hair_style": "ponytail",
+    "main": "sword",
+    "off": "none"
+   }
   },
   "tunnelboss": {
    "name": "Kobold Tunnel-boss",
-   "color": "#c08a46"
+   "color": "#c08a46",
+   "enemy": "burrowkin_tunnelboss"
   },
   "jory": {
    "name": "\"Two-Knife\" Jörg",
-   "color": "#d05a4a"
+   "color": "#d05a4a",
+   "enemy": "two_knife_jory"
   },
   "magus": {
    "name": "The Irrlicht",
-   "color": "#ff9a50"
+   "color": "#ff9a50",
+   "enemy": "cinder_magus"
   },
   "warden": {
    "name": "The Draugr",
-   "color": "#8fe6ff"
+   "color": "#8fe6ff",
+   "enemy": "grave_warden"
   },
   "anselm": {
    "name": "Brother Anselm",
@@ -102,7 +117,8 @@
   },
   "blackplaguez": {
    "name": "Blackplaguez",
-   "color": "#8a8a8a"
+   "color": "#8a8a8a",
+   "enemy": "blackplaguez"
   },
   "scribe": {
    "name": "Apprentice Amandus",

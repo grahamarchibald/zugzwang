@@ -109,7 +109,7 @@ func _run() -> void:
 	var idx := Deutsch.word_index()
 	Deutsch.set_status(c, idx["Mauer|wall"], "learning")
 	Deutsch.set_status(c, idx["kommen|to come"], "learning")
-	sp._show_lines([{"speaker": "hedwig", "text": "You're the one who cleared the cellar? Then come and look at my wall."}], func(): pass)
+	sp._show_lines([{"speaker": "hester", "text": "You're the one who cleared the cellar? Then come and look at my wall."}], func(): pass)
 	await _frames(90)
 	await _shot("05b_world_german_line")
 	var card: WordCard = sp._box_text.get_child(0) if sp._box_text.get_child_count() > 0 else null

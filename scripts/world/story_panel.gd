@@ -17,14 +17,13 @@ var _box_name: Label
 var _box_text: RichTextLabel
 var _fmt := ""   # the current reader text, for redrawing it (see _set_reader)
 var _raw := ""
-var _portrait: Control
+var _portrait: Portrait
 var _buttons: HBoxContainer
 var _lines: Array = []
 var _line_i := 0
 var _after_lines: Callable
 var _portrait_speaker := ""
 var _portrait_color := Color("#8a6a4a")
-var _portrait_letter := ""
 var _showed_anything := false
 
 
@@ -51,9 +50,8 @@ func _ready() -> void:
 	col.add_child(_box)
 	var row := UiKit.hbox(16)
 	_box.add_child(row)
-	_portrait = Control.new()
-	_portrait.custom_minimum_size = Vector2(110, 110)
-	_portrait.draw.connect(_draw_portrait)
+	_portrait = Portrait.new()
+	_portrait.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	row.add_child(_portrait)
 	var v := UiKit.vbox(6)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -88,11 +86,13 @@ func play(quest_id: String, p_source: String) -> bool:
 	return _showed_anything
 
 
-## One-off line from a townsperson.
-func chatter(name_text: String, speaker_id: String, col: Color, text: String) -> void:
+## One-off line from a townsperson. `look` is their figure's look, for townsfolk who are not story speakers.
+func chatter(name_text: String, speaker_id: String, col: Color, text: String, look: Dictionary = {}) -> void:
 	quest = {}
-	_set_portrait(speaker_id, name_text, col)
-	_show_lines([{"speaker": speaker_id, "text": text, "name": name_text}], _close)
+	var line := {"speaker": speaker_id, "text": text, "name": name_text}
+	if not look.is_empty():
+		line["look"] = look
+	_show_lines([line], _close)
 
 
 func _close() -> void:
@@ -102,28 +102,22 @@ func _close() -> void:
 
 # --------------------------------------------------------------------------- portraits
 
-func _set_portrait(speaker_id: String, name_text := "", col := Color("#8a6a4a")) -> void:
+## The speaker's name above the line and their portrait: their own figure (Portrait.look_for, or `src` when given),
+## else a letter medallion; the quill for the narrator.
+func _set_portrait(speaker_id: String, name_text := "", col := Color("#8a6a4a"), src: Dictionary = {}) -> void:
 	_portrait_speaker = speaker_id
 	if speaker_id != "" and speaker_id != "narrator":
 		var sp := GameDB.get_db().get_speaker(speaker_id)
 		name_text = sp.get("name", name_text)
 		col = Color(sp.get("color", "#8a6a4a"))
 	_portrait_color = col
-	_portrait_letter = name_text.replace("\"", "").substr(0, 1)
 	_box_name.text = name_text
 	_box_name.add_theme_color_override("font_color", UiKit.ink_tone(col) if speaker_id != "narrator" else UiKit.MUTED)
-	_portrait.queue_redraw()
-
-
-func _draw_portrait() -> void:
-	var center := _portrait.size / 2.0
-	if _portrait_speaker == "narrator" or _portrait_letter == "":
-		_portrait.draw_circle(center, 50, Color("#e2cfa3"))
-		_portrait.draw_arc(center, 50, 0, TAU, 48, UiKit.TEXT, 2.5, true)
-		_portrait.draw_line(center + Vector2(-22, 24), center + Vector2(20, -26), UiKit.TEXT, 3.0, true)
-		_portrait.draw_colored_polygon(PackedVector2Array([center + Vector2(20, -26), center + Vector2(2, -8), center + Vector2(26, -14)]), UiKit.ACCENT)
+	var letter := name_text.replace("\"", "").substr(0, 1)
+	if speaker_id == "narrator" or (letter == "" and src.is_empty()):
+		_portrait.show_quill()
 		return
-	UiKit.draw_medallion(_portrait, center, 54, _portrait_letter, _portrait_color)
+	_portrait.show_source(src if not src.is_empty() else Portrait.look_for(speaker_id), letter, col)
 
 
 func _clear_buttons() -> void:
@@ -244,10 +238,11 @@ func _show_lines(lines: Array, then: Callable) -> void:
 func _show_line() -> void:
 	var line: Dictionary = _lines[_line_i]
 	var sp: String = line.get("speaker", "narrator")
+	var src: Dictionary = {"look": line["look"]} if line.get("look", null) is Dictionary else {}
 	if line.has("name"):
-		_set_portrait(sp, line["name"], _portrait_color)
+		_set_portrait(sp, line["name"], _portrait_color, src)
 	else:
-		_set_portrait(sp)
+		_set_portrait(sp, "", Color("#8a6a4a"), src)
 	var raw: String = line.get("text", "")
 	_set_reader("[i]%s[/i]" if sp == "narrator" else "%s", raw)
 	_box_text.visible_ratio = 0.0
@@ -312,7 +307,8 @@ func _show_battle_intro(step: Dictionary) -> void:
 	_showed_anything = true
 	_lines = []
 	var enemy := GameDB.get_db().get_enemy(step["enemy"])
-	_set_portrait("narrator")
+	# 0.58: the foe you are about to fight looks out of the portrait.
+	_set_portrait("", String(enemy.get("name", "?")), Color("#8a3a2a"), {"enemy": String(step["enemy"])})
 	var lvl := int(step.get("level", enemy.get("level", 1)))
 	_box_name.text = "%s  ·  Level %d%s" % [Deutsch.weave(c, String(enemy.get("name", "?")), false), lvl, "  ·  Boss" if enemy.get("boss", false) else ""]
 	_box_name.add_theme_color_override("font_color", UiKit.BAD)
@@ -333,7 +329,8 @@ func _fight(step: Dictionary, lvl: int) -> void:
 func _show_choice(step: Dictionary) -> void:
 	_showed_anything = true
 	_lines = []
-	_set_portrait("narrator")
+	# 0.58: your own hero looks out of the portrait when the choice is yours.
+	_set_portrait("", c.char_name, Color("#5a7a9a"), {"look": c.doll_appearance()})
 	_box_name.text = Deutsch.ui(c, "Your choice")
 	_box_name.add_theme_color_override("font_color", UiKit.ACCENT)
 	_set_reader("[i]%s[/i]", step.get("prompt", ""))

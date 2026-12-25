@@ -825,7 +825,7 @@ func _interact(a: ScreenActor) -> void:
 					text += "\n[i]You rest a while. Health and mana are restored.[/i]"
 					Game.save()
 			var col := Color(GameDB.get_db().get_speaker(a.speaker).get("color", "#8a6a4a")) if a.speaker != "" else Color("#8a6a4a")
-			_new_panel().chatter(a.display_name, a.speaker, col, text)
+			_new_panel().chatter(a.display_name, a.speaker, col, text, a.data.get("look", {}) if a.data.get("look", null) is Dictionary else {})
 
 
 # --------------------------------------------------------------------------- story & battles
