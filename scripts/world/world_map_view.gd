@@ -15,11 +15,56 @@ const MUTED := Color("#a89a86")
 
 var c: CharacterData
 var map_id := ""
+## 0.66: each chapter has a board of its own ("board" in data/maps.json, "ch1" if none). A screen on two boards (the
+## Eisenfurt quay and Duel Hall) gives its place on the other in "boards": {board: [x, y]}.
+var board := "ch1"
+const BOARD_NAMES := {"ch1": "Chapter 1", "ch2": "Chapter 2"}
+var _board_node: Control
 
 
 func _init(p_char: CharacterData, p_map_id: String) -> void:
 	c = p_char
 	map_id = p_map_id
+	board = default_board()
+
+
+## The board a screen sits on first.
+static func board_of(m: Dictionary) -> String:
+	return String(m.get("board", "ch1"))
+
+
+## A screen's cell on the shown board, or null if it isn't on it.
+func grid_of(m: Dictionary) -> Variant:
+	if board_of(m) == board:
+		return m["grid"]
+	return (m.get("boards", {}) as Dictionary).get(board)
+
+
+## The boards the map can show: the current screen's own, and every other chapter where the hero knows a screen.
+func boards_here() -> Array:
+	var db := GameDB.get_db()
+	var own := board_of(db.get_map(map_id))
+	var out := []
+	for b: String in BOARD_NAMES:
+		if b == own:
+			out.append(b)
+			continue
+		for sid: String in db.maps:
+			if board_of(db.maps[sid]) == b and c.map_known(sid):
+				out.append(b)
+				break
+	return out
+
+
+## The map opens on the current screen's own board; a screen that joins two chapters (Eisenfurt Quay) opens on the
+## later one once the hero knows it.
+func default_board() -> String:
+	var here := GameDB.get_db().get_map(map_id)
+	var pick := board_of(here)
+	for b: String in boards_here():
+		if (here.get("boards", {}) as Dictionary).has(b):
+			pick = b
+	return pick
 
 
 func _ready() -> void:
@@ -49,11 +94,18 @@ func _ready() -> void:
 	head.add_child(title)
 	head.add_child(UiKit.label(String(here.get("area", "")), 16, MUTED))
 	head.add_child(UiKit.spacer())
+	var boards := boards_here()
+	if boards.size() > 1:
+		for b: String in boards:
+			var btn := UiKit.button(String(BOARD_NAMES.get(b, b)), func():
+				board = b
+				_board_node.queue_redraw(), 130)
+			head.add_child(btn)
 	head.add_child(UiKit.button("Close (M)", func(): closed.emit(), 120))
 	v.add_child(head)
-	var board := Board.new(self)
-	board.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(board)
+	_board_node = Board.new(self)
+	_board_node.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(_board_node)
 	v.add_child(Legend.new())
 
 
@@ -82,6 +134,8 @@ func screen_marks(sid: String) -> Dictionary:
 ## How a screen shows: "known" (a full card), "near" (next to where you stand, not explored: a faint outline) or ""
 ## (not shown).
 func screen_state(sid: String) -> String:
+	if grid_of(GameDB.get_db().get_map(sid)) == null:
+		return ""
 	if sid == map_id or c.map_known(sid):
 		return "known"
 	for e: Dictionary in GameDB.get_db().get_map(map_id).get("exits", []):
@@ -179,19 +233,21 @@ class Board:
 		for sid: String in db.maps.keys():
 			if view.screen_state(sid) == "":
 				continue
-			var g: Array = db.maps[sid]["grid"]
+			var g: Array = view.grid_of(db.maps[sid])
 			lo = lo.min(Vector2(float(g[0]), float(g[1])))
 			hi = hi.max(Vector2(float(g[0]), float(g[1])))
 		if lo.x == INF:
 			for m: Dictionary in db.maps.values():
-				var g: Array = m["grid"]
+				if view.grid_of(m) == null:
+					continue
+				var g: Array = view.grid_of(m)
 				lo = lo.min(Vector2(float(g[0]), float(g[1])))
 				hi = hi.max(Vector2(float(g[0]), float(g[1])))
 		var span := (hi - lo + Vector2.ONE) * CELL
 		return ((size - span) / 2.0 - lo * CELL).round()
 
 	func _card(m: Dictionary, o: Vector2) -> Rect2:
-		var g: Array = m["grid"]
+		var g: Array = view.grid_of(m)
 		return Rect2(o + Vector2(float(g[0]), float(g[1])) * CELL + (CELL - CARD) / 2.0, CARD)
 
 	func _draw() -> void:
@@ -217,8 +273,8 @@ class Board:
 						open = false
 				# Neighbours join straight; screens further apart (the barge to Eisenfurt) take an elbow through the
 				# gap between rows, so the path never runs across other cards.
-				var ga: Array = m["grid"]
-				var gb: Array = db.maps[e["to"]]["grid"]
+				var ga: Array = view.grid_of(m)
+				var gb: Array = view.grid_of(db.maps[e["to"]])
 				var pts := PackedVector2Array([a, b])
 				if absi(int(ga[0]) - int(gb[0])) + absi(int(ga[1]) - int(gb[1])) > 1:
 					var gy := o.y + float(maxi(int(ga[1]), int(gb[1]))) * CELL.y
@@ -232,12 +288,12 @@ class Board:
 		# Then the cards.
 		var t := Time.get_ticks_msec() / 1000.0
 		for sid: String in db.maps.keys():
+			if state[sid] == "":   # not known, or on the other chapter's board
+				continue
 			var m: Dictionary = db.maps[sid]
 			var r := _card(m, o)
 			var col := Color(String(db.areas.get(m.get("area", ""), "#6a5a4a")))
 			var here: bool = sid == view.map_id
-			if state[sid] == "":
-				continue
 			if state[sid] == "near":
 				draw_rect(r, Color(0.08, 0.06, 0.05, 0.85))
 				_dashed_rect(r, Color(col.lightened(0.1), 0.8))
@@ -277,6 +333,8 @@ class Board:
 			named[area] = true
 			var r := _card(m, o)
 			var col := Color(String(db.areas.get(area, "#6a5a4a")))
+			var tw := UiKit.font("title").get_string_size(area, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+			draw_rect(Rect2(r.position + Vector2(-4, -24), Vector2(tw + 8, 20)), Color("#1a130d"))   # over a path below
 			draw_string(UiKit.font("title"), r.position + Vector2(0, -8), area, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, col.lightened(0.25))
 
 	func _dashed_rect(r: Rect2, col: Color) -> void:

@@ -17,7 +17,9 @@
   "Dornfeld": "#8aa04a",
   "Eichwald": "#4a7a4a",
   "M\u00f6wenspitz": "#7a8ab8",
-  "Eisenfurt": "#9a9aa8"
+  "Eisenfurt": "#9a9aa8",
+  "Deep Eichwald": "#4f7a52",
+  "Aschenberg": "#9a6a5e"
  },
  "maps": {
   "abbey_garden": {
@@ -768,7 +770,10 @@
      "chatter": [
       "We did it, Warden! Married at the harbour chapel!"
      ],
-     "if_flag": "feud_eloped"
+     "if_flag": "feud_eloped",
+     "unless": [
+      "q_venn"
+     ]
     },
     {
      "speaker": "rob",
@@ -788,7 +793,10 @@
      "chatter": [
       "Hedwig's furious. Worth it."
      ],
-     "if_flag": "feud_eloped"
+     "if_flag": "feud_eloped",
+     "unless": [
+      "q_venn"
+     ]
     },
     {
      "name": "Warden Eckhard",
@@ -2794,6 +2802,19 @@
       170,
       660
      ]
+    },
+    {
+     "side": "right",
+     "to": "ef_bridge",
+     "label": "The bridges",
+     "arrive": [
+      110,
+      750
+     ],
+     "requires": [
+      "q_venn"
+     ],
+     "locked": "\"City business only,\" says the Watch at the bridge. (Chapter 2 opens once Chapter 1 is done.)"
     }
    ],
    "npcs": [
@@ -2916,7 +2937,13 @@
    "stash": [
     400,
     682
-   ]
+   ],
+   "boards": {
+    "ch2": [
+     1,
+     0
+    ]
+   }
   },
   "ef_hall": {
    "name": "The Duel Hall",
@@ -3037,7 +3064,1615 @@
     }
    ],
    "foes": [],
+   "dark": false,
+   "boards": {
+    "ch2": [
+     0,
+     0
+    ]
+   }
+  },
+  "ef_bridge": {
+   "name": "The Bridge Market",
+   "area": "Eisenfurt",
+   "zone": "eisenfurt",
+   "board": "ch2",
+   "grid": [
+    2,
+    0
+   ],
+   "floor": [
+    40,
+    708,
+    1240,
+    790
+   ],
+   "fig_scale": 1.2,
+   "no_walk": [],
+   "exits": [
+    {
+     "side": "left",
+     "to": "ef_quay",
+     "label": "Eisenfurt Quay",
+     "arrive": [
+      1040,
+      765
+     ]
+    },
+    {
+     "side": "right",
+     "to": "ef_dom",
+     "label": "Cathedral Square",
+     "arrive": [
+      110,
+      735
+     ]
+    },
+    {
+     "side": "door",
+     "to": "ef_cellars",
+     "rect": [
+      830,
+      470,
+      270,
+      235
+     ],
+     "label": "Steps down to the cellars",
+     "arrive": [
+      250,
+      735
+     ]
+    }
+   ],
+   "npcs": [
+    {
+     "name": "Selma of the Himmelsmarkt",
+     "at": [
+      190,
+      752
+     ],
+     "facing": "right",
+     "look": {
+      "armor": "cloth",
+      "build": "f",
+      "body": "#3a6a9a",
+      "trim": "#e0c060",
+      "skin": "#e8c39e",
+      "hair": "#c08040",
+      "hair_style": "bun",
+      "helm": "scarf"
+     },
+     "chatter": [
+      "Himmelsmarkt! Massage Boots, a soup spoon that warms itself, a portrait of your face in a frame of smaller portraits of your face!",
+      "We buy portraits too. Any face, no questions asked. The King's clerks pay double.",
+      "Massagestiefel! Your feet will thank you. Your feet will write you letters."
+     ]
+    },
+    {
+     "name": "Watch Captain Odila Stahl",
+     "at": [
+      480,
+      738
+     ],
+     "facing": "right",
+     "look": {
+      "armor": "plate",
+      "build": "f",
+      "body": "#7a2a24",
+      "trim": "#c0a060",
+      "skin": "#d8a882",
+      "hair": "#8a3a1a",
+      "hair_style": "bun",
+      "main": "sword",
+      "off": "none",
+      "helm": "none"
+     },
+     "chatter": [
+      "Bridge Watch. Keep your purse in front and your face to yourself.",
+      "The King's Face Guards came down from the Aschenberg last month. Now there are two watches on my bridge, and only one of them works.",
+      "Ash going missing from the bakeries, of all things. Write that in your little book, mirror."
+     ]
+    },
+    {
+     "name": "Ambrosius Blumenkohl",
+     "at": [
+      730,
+      735
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "cloth",
+      "body": "#6a7a4a",
+      "trim": "#c8b070",
+      "skin": "#e0b090",
+      "hair": "#2a1d14",
+      "hair_style": "tousled",
+      "beard": "stubble",
+      "helm": "none"
+     },
+     "chatter": [
+      "Sign my petition? 'Ten Million Strong Against the New Crier'. So far it's me. It's a strong start.",
+      "Don't look at the mirror on the pole. It looks back. I've timed it.",
+      "Somebody keeps reading my watchword off the Pinnwand. I can't think how. I only pinned it there twice.",
+      "The King climbs into my head at night and takes my paintings. I don't paint. That's how good he is."
+     ]
+    },
+    {
+     "name": "Crier Hannes",
+     "at": [
+      875,
+      724
+     ],
+     "facing": "left",
+     "look": {
+      "outfit": "crier_m",
+      "armor": "cloth",
+      "build": "m",
+      "skin": "#e0b090",
+      "hair": "#2a1a10",
+      "hair_style": "short",
+      "beard": "moustache",
+      "helm": "hat",
+      "helm_tier": 2,
+      "main": "none",
+      "off": "censer",
+      "pauldron": "none",
+      "body": "#2a4a9a",
+      "trim": "#d0a020",
+      "kit": {
+       "head": "ch2",
+       "hair": "ch2",
+       "hair_back": "ch2",
+       "headgear": "ch2",
+       "weapon": "ch2",
+       "offhand": "ch2",
+       "cape": "ch2",
+       "pauldron": "ch2"
+      }
+     },
+     "chatter": [
+      "Neuigkeiten! Neuigkeiten! The King has seen your face, and he likes it very much!",
+      "Gef\u00e4llt mir! Gef\u00e4llt mir! Everyone say it with me!",
+      "Today's news: Frau Ziegler of Kesselgasse had cabbage for supper. Again!"
+     ]
+    },
+    {
+     "name": "Face Guard",
+     "at": [
+      1060,
+      760
+     ],
+     "facing": "left",
+     "look": {
+      "outfit": "faceguard_m",
+      "armor": "plate",
+      "build": "m",
+      "skin": "#d8a882",
+      "hair": "#3a2a1a",
+      "hair_style": "cropped",
+      "helm": "helm",
+      "main": "training_sword",
+      "off": "shield",
+      "off_tier": 1,
+      "pauldron": "none",
+      "body": "#2a4a9a",
+      "trim": "#c0c0d0",
+      "kit": {
+       "head": "ch2",
+       "hair": "ch2",
+       "hair_back": "ch2",
+       "headgear": "ch2",
+       "weapon": "ch2",
+       "offhand": "ch2",
+       "cape": "ch2",
+       "pauldron": "ch2"
+      }
+     },
+     "chatter": [
+      "Move along. Smile for the mirror.",
+      "We're not watching you. The mirror is. We just stand near it."
+     ]
+    }
+   ],
+   "foes": [
+    {
+     "enemy": "bridge_thief",
+     "level": 10,
+     "at": [
+      340,
+      774
+     ],
+     "wander": 50,
+     "respawn": 90
+    },
+    {
+     "enemy": "bridge_thief",
+     "level": 10,
+     "at": [
+      610,
+      784
+     ],
+     "wander": 50,
+     "respawn": 90
+    }
+   ],
+   "dark": false,
+   "battle_scene": "bridge"
+  },
+  "ef_dom": {
+   "name": "Cathedral Square",
+   "area": "Eisenfurt",
+   "zone": "eisenfurt",
+   "board": "ch2",
+   "grid": [
+    3,
+    0
+   ],
+   "floor": [
+    40,
+    650,
+    1240,
+    790
+   ],
+   "fig_scale": 1.15,
+   "no_walk": [
+    [
+     515,
+     650,
+     765,
+     694
+    ],
+    [
+     40,
+     650,
+     330,
+     660
+    ],
+    [
+     890,
+     650,
+     1060,
+     668
+    ]
+   ],
+   "exits": [
+    {
+     "side": "left",
+     "to": "ef_bridge",
+     "label": "The Bridge Market",
+     "arrive": [
+      1170,
+      745
+     ]
+    },
+    {
+     "side": "right",
+     "to": "ef_guild",
+     "label": "Bell-Founders' Row",
+     "arrive": [
+      110,
+      750
+     ]
+    },
+    {
+     "side": "door",
+     "to": "ef_faces",
+     "rect": [
+      1062,
+      392,
+      126,
+      258
+     ],
+     "label": "The House of Faces",
+     "arrive": [
+      240,
+      745
+     ]
+    }
+   ],
+   "npcs": [
+    {
+     "name": "Sexton Pankraz",
+     "at": [
+      205,
+      712
+     ],
+     "facing": "right",
+     "look": {
+      "armor": "cloth",
+      "body": "#2a2a2a",
+      "trim": "#a08050",
+      "skin": "#e8c39e",
+      "hair": "#bcbcbc",
+      "beard": "full",
+      "helm": "none"
+     },
+     "chatter": [
+      "The cathedral bells have gone quiet. The guild took the clappers 'for repair'. In March.",
+      "A bell is only bronze until somebody rings it. Then it's everybody's business."
+     ]
+    },
+    {
+     "name": "Ignaz the Painter",
+     "at": [
+      380,
+      740
+     ],
+     "facing": "right",
+     "look": {
+      "armor": "cloth",
+      "body": "#8a4a6a",
+      "trim": "#e0c080",
+      "skin": "#f1d2b6",
+      "hair": "#6a4a2a",
+      "hair_style": "long",
+      "helm": "hat"
+     },
+     "chatter": [
+      "I dreamed a painting: a heron over a frozen mill. A week later it was on the King's banner. Herons don't even go with knots.",
+      "Nobody can steal a dream. Can they? Tell me they can't."
+     ]
+    },
+    {
+     "speaker": "tamsin",
+     "at": [
+      830,
+      745
+     ],
+     "facing": "right",
+     "look": {
+      "armor": "cloth",
+      "body": "#b07a8a",
+      "trim": "#f0e0c0",
+      "skin": "#f1d2b6",
+      "hair": "#c08040",
+      "build": "f",
+      "hair_style": "half_up"
+     },
+     "chatter": [
+      "Ruprecht and I took a bakery behind the cathedral. Every night someone steals the oven ash. Who steals ash?",
+      "Eisenfurt bread is twice the price and half the size. We're fitting in."
+     ],
+     "requires": [
+      "q_venn"
+     ]
+    },
+    {
+     "speaker": "rob",
+     "at": [
+      900,
+      740
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "leather",
+      "body": "#5a6a8a",
+      "trim": "#c0a070",
+      "skin": "#d9b08c",
+      "hair": "#2a1d14",
+      "hair_style": "tousled"
+     },
+     "chatter": [
+      "Liesl bakes, I carry. It's a fair arrangement. She says so.",
+      "The House of Faces painted us for the Book. I look surprised in mine. I was."
+     ],
+     "requires": [
+      "q_venn"
+     ]
+    },
+    {
+     "name": "Face Guard",
+     "at": [
+      1010,
+      700
+     ],
+     "facing": "left",
+     "look": {
+      "outfit": "faceguard_m",
+      "armor": "plate",
+      "build": "m",
+      "skin": "#d8a882",
+      "hair": "#3a2a1a",
+      "hair_style": "cropped",
+      "helm": "helm",
+      "main": "training_sword",
+      "off": "shield",
+      "off_tier": 1,
+      "pauldron": "none",
+      "body": "#2a4a9a",
+      "trim": "#c0c0d0",
+      "kit": {
+       "head": "ch2",
+       "hair": "ch2",
+       "hair_back": "ch2",
+       "headgear": "ch2",
+       "weapon": "ch2",
+       "offhand": "ch2",
+       "cape": "ch2",
+       "pauldron": "ch2"
+      }
+     },
+     "chatter": [
+      "Smile. The Book likes a smile.",
+      "The House of Faces is open to everyone. Everyone's in it already."
+     ]
+    }
+   ],
+   "foes": [],
    "dark": false
+  },
+  "ef_guild": {
+   "name": "Bell-Founders' Row",
+   "area": "Eisenfurt",
+   "zone": "eisenfurt",
+   "board": "ch2",
+   "grid": [
+    4,
+    0
+   ],
+   "floor": [
+    40,
+    716,
+    1240,
+    790
+   ],
+   "fig_scale": 1.2,
+   "no_walk": [
+    [
+     40,
+     716,
+     255,
+     730
+    ],
+    [
+     300,
+     716,
+     520,
+     724
+    ],
+    [
+     800,
+     716,
+     990,
+     724
+    ],
+    [
+     1020,
+     716,
+     1140,
+     722
+    ]
+   ],
+   "exits": [
+    {
+     "side": "left",
+     "to": "ef_dom",
+     "label": "Cathedral Square",
+     "arrive": [
+      1160,
+      750
+     ]
+    },
+    {
+     "side": "right",
+     "to": "ew_toll",
+     "label": "The forest road (Eichwald)",
+     "arrive": [
+      110,
+      745
+     ]
+    }
+   ],
+   "npcs": [
+    {
+     "name": "K\u00f6hler Matthes",
+     "at": [
+      300,
+      752
+     ],
+     "facing": "right",
+     "look": {
+      "outfit": "burner_m",
+      "armor": "homespun",
+      "build": "m",
+      "skin": "#b07a52",
+      "hair": "#1a1a1a",
+      "hair_style": "short",
+      "beard": "stubble",
+      "helm": "straw",
+      "main": "scythe",
+      "off": "none",
+      "pauldron": "none",
+      "body": "#7a2a2a",
+      "trim": "#5a5a3a",
+      "kit": {
+       "head": "ch2",
+       "hair": "ch2",
+       "hair_back": "ch2",
+       "headgear": "ch2",
+       "weapon": "ch2",
+       "offhand": "ch2",
+       "cape": "ch2",
+       "pauldron": "ch2"
+      }
+     },
+     "chatter": [
+      "Charcoal from the deep Eichwald! Burns hot, burns black, burns... odd, lately. Smells like somebody's kitchen.",
+      "Down the road past the toll. Seven Taler a crossing now. Seven! For a road!"
+     ]
+    },
+    {
+     "name": "Journeyman Wendelin",
+     "at": [
+      880,
+      748
+     ],
+     "facing": "left",
+     "look": {
+      "outfit": "founder_m",
+      "armor": "leather",
+      "build": "m",
+      "skin": "#c98a62",
+      "hair": "#8a4a2a",
+      "hair_style": "short",
+      "beard": "full",
+      "helm": "scarf",
+      "main": "none",
+      "off": "none",
+      "pauldron": "none",
+      "body": "#6a3a2a",
+      "trim": "#a08030",
+      "kit": {
+       "head": "ch2",
+       "hair": "ch2",
+       "hair_back": "ch2",
+       "headgear": "ch2",
+       "weapon": "ch2",
+       "offhand": "ch2",
+       "cape": "ch2",
+       "pauldron": "ch2"
+      }
+     },
+     "chatter": [
+      "Master Glockner has had the furnace roaring day and night. A great bell for the King, he says. Nobody's allowed in.",
+      "Bertl hasn't come to work in three days. The master says he's on holiday. Bertl has never had a holiday in his life."
+     ]
+    }
+   ],
+   "foes": [
+    {
+     "enemy": "choir_cantor",
+     "level": 10,
+     "at": [
+      640,
+      768
+     ],
+     "wander": 50,
+     "respawn": 90
+    }
+   ],
+   "dark": false
+  },
+  "ef_faces": {
+   "name": "The House of Faces",
+   "area": "Eisenfurt",
+   "zone": "eisenfurt",
+   "board": "ch2",
+   "grid": [
+    3,
+    1
+   ],
+   "floor": [
+    40,
+    706,
+    1240,
+    790
+   ],
+   "fig_scale": 1.3,
+   "no_walk": [
+    [
+     1215,
+     706,
+     1240,
+     712
+    ]
+   ],
+   "exits": [
+    {
+     "side": "door",
+     "to": "ef_dom",
+     "rect": [
+      25,
+      340,
+      165,
+      372
+     ],
+     "label": "Cathedral Square",
+     "arrive": [
+      1125,
+      690
+     ]
+    }
+   ],
+   "npcs": [
+    {
+     "name": "Registrar Kunigunde",
+     "at": [
+      430,
+      745
+     ],
+     "facing": "right",
+     "look": {
+      "armor": "cloth",
+      "build": "f",
+      "body": "#2a4a9a",
+      "trim": "#f0f0f0",
+      "skin": "#f2d6c4",
+      "hair": "#4a3020",
+      "hair_style": "bun",
+      "helm": "none"
+     },
+     "chatter": [
+      "Name? Never mind, we have it. Home town? We have that too. Favourite soup? Yes. We have that.",
+      "Every face in the Empire is in the Book, so old friends can find each other. And so the King can find everyone else.",
+      "Profilbild: that's your picture in the Book. Please don't make that face. It's permanent."
+     ]
+    },
+    {
+     "name": "Court Painter Veit",
+     "at": [
+      720,
+      765
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "cloth",
+      "body": "#6a3a2a",
+      "trim": "#e0c060",
+      "skin": "#e0b090",
+      "hair": "#a0a0a0",
+      "beard": "short",
+      "helm": "hat"
+     },
+     "chatter": [
+      "Hold still. Thirty-one thousand faces this year. I dream in faces now.",
+      "Then I wake up and the dream's gone. Somebody's taking them, I swear."
+     ]
+    },
+    {
+     "name": "Face Guard",
+     "at": [
+      1010,
+      742
+     ],
+     "facing": "left",
+     "look": {
+      "outfit": "faceguard_m",
+      "armor": "plate",
+      "build": "m",
+      "skin": "#d8a882",
+      "hair": "#3a2a1a",
+      "hair_style": "cropped",
+      "helm": "helm",
+      "main": "training_sword",
+      "off": "shield",
+      "off_tier": 1,
+      "pauldron": "none",
+      "body": "#2a4a9a",
+      "trim": "#c0c0d0",
+      "kit": {
+       "head": "ch2",
+       "hair": "ch2",
+       "hair_back": "ch2",
+       "headgear": "ch2",
+       "weapon": "ch2",
+       "offhand": "ch2",
+       "cape": "ch2",
+       "pauldron": "ch2"
+      }
+     },
+     "chatter": [
+      "No touching the Book. The Book touches you.",
+      "Quiet, please. The portraits are listening."
+     ]
+    }
+   ],
+   "foes": [],
+   "dark": false,
+   "battle_scene": "mirrorhall"
+  },
+  "ef_cellars": {
+   "name": "The Cellars under the Bridges",
+   "area": "Eisenfurt",
+   "zone": "eisenfurt",
+   "board": "ch2",
+   "grid": [
+    2,
+    1
+   ],
+   "floor": [
+    40,
+    692,
+    1240,
+    790
+   ],
+   "fig_scale": 1.4,
+   "no_walk": [
+    [
+     40,
+     692,
+     300,
+     702
+    ],
+    [
+     930,
+     692,
+     1180,
+     714
+    ]
+   ],
+   "exits": [
+    {
+     "side": "door",
+     "to": "ef_bridge",
+     "rect": [
+      0,
+      250,
+      130,
+      430
+     ],
+     "label": "Up to the Bridge Market",
+     "arrive": [
+      965,
+      730
+     ]
+    }
+   ],
+   "npcs": [],
+   "foes": [
+    {
+     "enemy": "bridge_thief",
+     "level": 10,
+     "at": [
+      520,
+      760
+     ],
+     "wander": 70,
+     "respawn": 90
+    },
+    {
+     "enemy": "choir_cantor",
+     "level": 10,
+     "at": [
+      760,
+      750
+     ],
+     "wander": 50,
+     "respawn": 90
+    },
+    {
+     "enemy": "bridge_thief",
+     "level": 10,
+     "at": [
+      1050,
+      770
+     ],
+     "wander": 60,
+     "respawn": 90
+    }
+   ],
+   "dark": true,
+   "battle_scene": "cellar"
+  },
+  "ew_toll": {
+   "name": "The Toll Gate",
+   "area": "Deep Eichwald",
+   "zone": "deep_eichwald",
+   "board": "ch2",
+   "grid": [
+    5,
+    0
+   ],
+   "floor": [
+    40,
+    708,
+    1240,
+    790
+   ],
+   "fig_scale": 1.15,
+   "no_walk": [],
+   "exits": [
+    {
+     "side": "left",
+     "to": "ef_guild",
+     "label": "Eisenfurt",
+     "arrive": [
+      1160,
+      755
+     ]
+    },
+    {
+     "side": "right",
+     "to": "ew_kiln",
+     "label": "The Charcoal Burners",
+     "arrive": [
+      110,
+      745
+     ]
+    }
+   ],
+   "npcs": [
+    {
+     "name": "Toll-Keeper Kasimir",
+     "at": [
+      820,
+      716
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "cloth",
+      "body": "#2a4a9a",
+      "trim": "#f0f0f0",
+      "skin": "#e8c39e",
+      "hair": "#6a4a2a",
+      "helm": "hat",
+      "beard": "moustache"
+     },
+     "chatter": [
+      "Seven Taler a crossing. Eight if you look at the mirror. Nine if you ask why.",
+      "It's not a toll, it's a subscription. You pay every time, and in return you are allowed to keep paying."
+     ]
+    },
+    {
+     "name": "Face Guard",
+     "at": [
+      690,
+      735
+     ],
+     "facing": "right",
+     "look": {
+      "outfit": "faceguard_m",
+      "armor": "plate",
+      "build": "m",
+      "skin": "#d8a882",
+      "hair": "#3a2a1a",
+      "hair_style": "cropped",
+      "helm": "helm",
+      "main": "training_sword",
+      "off": "shield",
+      "off_tier": 1,
+      "pauldron": "none",
+      "body": "#2a4a9a",
+      "trim": "#c0c0d0",
+      "kit": {
+       "head": "ch2",
+       "hair": "ch2",
+       "hair_back": "ch2",
+       "headgear": "ch2",
+       "weapon": "ch2",
+       "offhand": "ch2",
+       "cape": "ch2",
+       "pauldron": "ch2"
+      }
+     },
+     "chatter": [
+      "The road is free. Using it costs seven Taler.",
+      "The King is quick, and breaks things. It's on the banner."
+     ]
+    }
+   ],
+   "foes": [
+    {
+     "enemy": "ash_hound",
+     "level": 10,
+     "at": [
+      300,
+      765
+     ],
+     "wander": 70,
+     "respawn": 90
+    },
+    {
+     "enemy": "ash_hound",
+     "level": 10,
+     "at": [
+      990,
+      772
+     ],
+     "wander": 60,
+     "respawn": 90
+    }
+   ],
+   "dark": false
+  },
+  "ew_kiln": {
+   "name": "The Charcoal Burners",
+   "area": "Deep Eichwald",
+   "zone": "deep_eichwald",
+   "board": "ch2",
+   "grid": [
+    6,
+    0
+   ],
+   "floor": [
+    40,
+    708,
+    1240,
+    790
+   ],
+   "fig_scale": 1.15,
+   "no_walk": [],
+   "exits": [
+    {
+     "side": "left",
+     "to": "ew_toll",
+     "label": "The Toll Gate",
+     "arrive": [
+      1160,
+      750
+     ]
+    },
+    {
+     "side": "right",
+     "to": "ew_burned",
+     "label": "Brandholz",
+     "arrive": [
+      110,
+      745
+     ]
+    }
+   ],
+   "npcs": [
+    {
+     "name": "K\u00f6hler Ulf",
+     "at": [
+      830,
+      742
+     ],
+     "facing": "left",
+     "look": {
+      "outfit": "burner_m",
+      "armor": "homespun",
+      "build": "m",
+      "skin": "#b07a52",
+      "hair": "#1a1a1a",
+      "hair_style": "short",
+      "beard": "stubble",
+      "helm": "straw",
+      "main": "scythe",
+      "off": "none",
+      "pauldron": "none",
+      "body": "#7a2a2a",
+      "trim": "#5a5a3a",
+      "kit": {
+       "head": "ch2",
+       "hair": "ch2",
+       "hair_back": "ch2",
+       "headgear": "ch2",
+       "weapon": "ch2",
+       "offhand": "ch2",
+       "cape": "ch2",
+       "pauldron": "ch2"
+      }
+     },
+     "chatter": [
+      "We burn what we're paid to burn. Lately that's roof beams, and sacks of ash with no labels.",
+      "Don't stand downwind of kiln three. It hums. Charcoal shouldn't hum."
+     ]
+    }
+   ],
+   "foes": [
+    {
+     "enemy": "coal_golem",
+     "level": 10,
+     "at": [
+      430,
+      768
+     ],
+     "wander": 50,
+     "respawn": 120
+    },
+    {
+     "enemy": "ash_hound",
+     "level": 11,
+     "at": [
+      990,
+      762
+     ],
+     "wander": 60,
+     "respawn": 90
+    }
+   ],
+   "dark": false,
+   "battle_scene": "kilns"
+  },
+  "ew_burned": {
+   "name": "Brandholz",
+   "area": "Deep Eichwald",
+   "zone": "deep_eichwald",
+   "board": "ch2",
+   "grid": [
+    7,
+    0
+   ],
+   "floor": [
+    40,
+    708,
+    1240,
+    790
+   ],
+   "fig_scale": 1.15,
+   "no_walk": [],
+   "exits": [
+    {
+     "side": "left",
+     "to": "ew_kiln",
+     "label": "The Charcoal Burners",
+     "arrive": [
+      1160,
+      750
+     ]
+    },
+    {
+     "side": "right",
+     "to": "ew_grotto",
+     "label": "The Moss Grotto",
+     "arrive": [
+      120,
+      745
+     ]
+    }
+   ],
+   "npcs": [
+    {
+     "name": "Old Hilde",
+     "at": [
+      190,
+      742
+     ],
+     "facing": "right",
+     "look": {
+      "armor": "homespun",
+      "build": "f",
+      "body": "#5a4a3a",
+      "trim": "#8a7a5a",
+      "skin": "#e0b090",
+      "hair": "#d0d0d0",
+      "hair_style": "bun",
+      "helm": "scarf"
+     },
+     "chatter": [
+      "This was Brandholz. The smith's hearth went first. They came for the ash with carts.",
+      "At night he walks the street. The Feuermann. Our smith, Jost. Keep away from the well after dark.",
+      "It's always after dark now."
+     ]
+    }
+   ],
+   "foes": [
+    {
+     "enemy": "ash_hound",
+     "level": 11,
+     "at": [
+      520,
+      770
+     ],
+     "wander": 70,
+     "respawn": 90
+    },
+    {
+     "enemy": "ash_hound",
+     "level": 11,
+     "at": [
+      1000,
+      765
+     ],
+     "wander": 60,
+     "respawn": 90
+    }
+   ],
+   "dark": false,
+   "battle_scene": "ashslope"
+  },
+  "ew_grotto": {
+   "name": "The Moss Grotto",
+   "area": "Deep Eichwald",
+   "zone": "deep_eichwald",
+   "board": "ch2",
+   "grid": [
+    8,
+    0
+   ],
+   "floor": [
+    40,
+    698,
+    1240,
+    790
+   ],
+   "fig_scale": 1.2,
+   "no_walk": [
+    [
+     [
+      760,
+      716
+     ],
+     [
+      900,
+      700
+     ],
+     [
+      1110,
+      700
+     ],
+     [
+      1195,
+      722
+     ],
+     [
+      1195,
+      762
+     ],
+     [
+      1000,
+      766
+     ],
+     [
+      880,
+      760
+     ]
+    ]
+   ],
+   "exits": [
+    {
+     "side": "left",
+     "to": "ew_burned",
+     "label": "Brandholz",
+     "arrive": [
+      1160,
+      750
+     ]
+    },
+    {
+     "side": "door",
+     "to": "ab_road",
+     "rect": [
+      175,
+      330,
+      335,
+      372
+     ],
+     "label": "The old path (Aschenberg)",
+     "arrive": [
+      120,
+      745
+     ]
+    }
+   ],
+   "npcs": [
+    {
+     "name": "Moss-Wife Rautgund",
+     "at": [
+      560,
+      742
+     ],
+     "facing": "left",
+     "look": {
+      "outfit": "mosswife_f",
+      "armor": "cloth",
+      "build": "f",
+      "skin": "#d8c8a0",
+      "hair": "#7a8a5a",
+      "hair_style": "long",
+      "helm": "none",
+      "main": "branch",
+      "off": "none",
+      "pauldron": "none",
+      "body": "#5a7a3a",
+      "trim": "#c0d080",
+      "kit": {
+       "head": "ch2",
+       "hair": "ch2",
+       "hair_back": "ch2",
+       "headgear": "ch2",
+       "weapon": "ch2",
+       "offhand": "ch2",
+       "cape": "ch2",
+       "pauldron": "ch2"
+      }
+     },
+     "chatter": [
+      "Sit, child. Moss grows on everyone, given time.",
+      "Our old path climbs through the cave to the Aschenberg. The King's mirrors don't see in moss.",
+      "The mountain breathes ash now. Ash in the lungs, ash in the dreams."
+     ]
+    },
+    {
+     "name": "Moss-Wife Walburga",
+     "at": [
+      690,
+      760
+     ],
+     "facing": "left",
+     "look": {
+      "outfit": "mosswife_f",
+      "armor": "cloth",
+      "build": "f",
+      "skin": "#c8b890",
+      "hair": "#5a7a4a",
+      "hair_style": "long",
+      "helm": "none",
+      "main": "branch",
+      "off": "none",
+      "pauldron": "none",
+      "body": "#5a7a3a",
+      "trim": "#c0d080",
+      "kit": {
+       "head": "ch2",
+       "hair": "ch2",
+       "hair_back": "ch2",
+       "headgear": "ch2",
+       "weapon": "ch2",
+       "offhand": "ch2",
+       "cape": "ch2",
+       "pauldron": "ch2"
+      }
+     },
+     "chatter": [
+      "Mm.",
+      "She talks enough for both of us. Three hundred years of it."
+     ]
+    }
+   ],
+   "foes": [],
+   "dark": false
+  },
+  "ab_road": {
+   "name": "The Ash Road",
+   "area": "Aschenberg",
+   "zone": "aschenberg",
+   "board": "ch2",
+   "grid": [
+    8,
+    1
+   ],
+   "floor": [
+    40,
+    708,
+    1240,
+    790
+   ],
+   "fig_scale": 1.15,
+   "no_walk": [],
+   "exits": [
+    {
+     "side": "left",
+     "to": "ew_grotto",
+     "label": "The Moss Grotto",
+     "arrive": [
+      345,
+      735
+     ]
+    },
+    {
+     "side": "right",
+     "to": "ab_gate",
+     "label": "Burg Aschenberg",
+     "arrive": [
+      110,
+      745
+     ]
+    }
+   ],
+   "npcs": [],
+   "foes": [
+    {
+     "enemy": "bell_gargoyle",
+     "level": 11,
+     "at": [
+      400,
+      760
+     ],
+     "wander": 70,
+     "respawn": 90
+    },
+    {
+     "enemy": "choir_cantor",
+     "level": 11,
+     "at": [
+      760,
+      770
+     ],
+     "wander": 50,
+     "respawn": 90
+    },
+    {
+     "enemy": "bell_gargoyle",
+     "level": 11,
+     "at": [
+      990,
+      755
+     ],
+     "wander": 60,
+     "respawn": 90
+    }
+   ],
+   "dark": false,
+   "battle_scene": "ashslope"
+  },
+  "ab_gate": {
+   "name": "The Gate of Burg Aschenberg",
+   "area": "Aschenberg",
+   "zone": "aschenberg",
+   "board": "ch2",
+   "grid": [
+    7,
+    1
+   ],
+   "floor": [
+    40,
+    700,
+    1240,
+    790
+   ],
+   "fig_scale": 1.2,
+   "no_walk": [],
+   "exits": [
+    {
+     "side": "left",
+     "to": "ab_road",
+     "label": "The Ash Road",
+     "arrive": [
+      1160,
+      750
+     ]
+    },
+    {
+     "side": "door",
+     "to": "ab_hall",
+     "rect": [
+      700,
+      410,
+      200,
+      262
+     ],
+     "label": "The Hall of Mirrors",
+     "arrive": [
+      220,
+      735
+     ]
+    }
+   ],
+   "npcs": [],
+   "foes": [
+    {
+     "enemy": "face_guard",
+     "level": 11,
+     "at": [
+      380,
+      762
+     ],
+     "wander": 60,
+     "respawn": 90
+    },
+    {
+     "enemy": "face_guard",
+     "level": 11,
+     "at": [
+      1040,
+      768
+     ],
+     "wander": 60,
+     "respawn": 90
+    }
+   ],
+   "dark": false,
+   "battle_scene": "ashslope"
+  },
+  "ab_hall": {
+   "name": "The Hall of Mirrors",
+   "area": "Aschenberg",
+   "zone": "aschenberg",
+   "board": "ch2",
+   "grid": [
+    6,
+    1
+   ],
+   "floor": [
+    40,
+    692,
+    1240,
+    790
+   ],
+   "fig_scale": 1.3,
+   "no_walk": [],
+   "exits": [
+    {
+     "side": "door",
+     "to": "ab_gate",
+     "rect": [
+      30,
+      380,
+      170,
+      330
+     ],
+     "label": "The gate",
+     "arrive": [
+      800,
+      735
+     ]
+    },
+    {
+     "side": "door",
+     "to": "ab_pit",
+     "rect": [
+      1105,
+      420,
+      150,
+      300
+     ],
+     "label": "Down to the Bell Pit",
+     "arrive": [
+      245,
+      740
+     ]
+    }
+   ],
+   "npcs": [],
+   "foes": [
+    {
+     "enemy": "face_guard",
+     "level": 11,
+     "at": [
+      480,
+      762
+     ],
+     "wander": 50,
+     "respawn": 90
+    },
+    {
+     "enemy": "choir_cantor",
+     "level": 11,
+     "at": [
+      840,
+      758
+     ],
+     "wander": 50,
+     "respawn": 90
+    }
+   ],
+   "dark": false,
+   "battle_scene": "mirrorhall"
+  },
+  "ab_pit": {
+   "name": "The Bell Pit",
+   "area": "Aschenberg",
+   "zone": "aschenberg",
+   "board": "ch2",
+   "grid": [
+    6,
+    2
+   ],
+   "floor": [
+    40,
+    708,
+    1240,
+    790
+   ],
+   "fig_scale": 1.25,
+   "no_walk": [],
+   "exits": [
+    {
+     "side": "door",
+     "to": "ab_hall",
+     "rect": [
+      60,
+      300,
+      150,
+      405
+     ],
+     "label": "Up to the Hall of Mirrors",
+     "arrive": [
+      1110,
+      745
+     ]
+    },
+    {
+     "side": "right",
+     "to": "ab_crater",
+     "label": "The bell shaft (the Crater Rim)",
+     "arrive": [
+      110,
+      745
+     ]
+    }
+   ],
+   "npcs": [],
+   "foes": [
+    {
+     "enemy": "choir_cantor",
+     "level": 11,
+     "at": [
+      380,
+      770
+     ],
+     "wander": 50,
+     "respawn": 90
+    },
+    {
+     "enemy": "coal_golem",
+     "level": 11,
+     "at": [
+      640,
+      768
+     ],
+     "wander": 40,
+     "respawn": 120
+    },
+    {
+     "enemy": "bell_gargoyle",
+     "level": 11,
+     "at": [
+      960,
+      760
+     ],
+     "wander": 60,
+     "respawn": 90
+    }
+   ],
+   "dark": true
+  },
+  "ab_crater": {
+   "name": "The Crater Rim",
+   "area": "Aschenberg",
+   "zone": "aschenberg",
+   "board": "ch2",
+   "grid": [
+    7,
+    2
+   ],
+   "floor": [
+    40,
+    708,
+    1240,
+    790
+   ],
+   "fig_scale": 1.15,
+   "no_walk": [],
+   "exits": [
+    {
+     "side": "left",
+     "to": "ab_pit",
+     "label": "The Bell Pit",
+     "arrive": [
+      1160,
+      752
+     ]
+    }
+   ],
+   "npcs": [],
+   "foes": [
+    {
+     "enemy": "bell_gargoyle",
+     "level": 11,
+     "at": [
+      520,
+      760
+     ],
+     "wander": 70,
+     "respawn": 90
+    },
+    {
+     "enemy": "bell_gargoyle",
+     "level": 11,
+     "at": [
+      900,
+      770
+     ],
+     "wander": 70,
+     "respawn": 90
+    }
+   ],
+   "dark": false,
+   "battle_scene": "ashslope"
   }
  }
 }

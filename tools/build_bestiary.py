@@ -19,6 +19,7 @@ FAMILIES = [
     ["choir", "The Ashen Choir", "der Aschenchor"],
     ["unquiet", "The Unquiet and the Made", "Untote und Gebilde"],
     ["friends", "Mentors and Rivals", "Lehrer und Rivalen"],
+    ["crown", "The King's Men", "des Königs Leute"],
 ]
 
 # The name after der/die/das, where an adjective's ending changes.
@@ -164,6 +165,43 @@ ENTRIES = [
      "Der Schwarze Tod (the Black Death) swept Europe in the 1340s. Blackplaguez is Deadlyplaguez's long-lost "
      "brother.",
      ["Die Schwarze Pest trägt einen Schal vor dem Mund.", "The Black Plague wears a scarf over his mouth."]],
+    # 0.66: Chapter 2
+    ["bridge_thief", "lanterns", "Brückendieb", "m", "die Brückendiebe",
+     [["die Brücke", "bridge"], ["der Dieb", "thief (plural: die Diebe)"]],
+     "A compound takes the gender of its last part: die Brücke + der Dieb = der Brückendieb. The first part only "
+     "says what kind.",
+     "Eisenfurt's bridges carry whole streets of houses, like the Krämerbrücke in Erfurt, which still has shops and "
+     "homes along it.",
+     ["Der Brückendieb schneidet dir den Geldbeutel ab.", "The bridge thief cuts off your purse."]],
+    ["face_guard", "crown", "Gesichtswächter", "m", "die Gesichtswächter",
+     [["das Gesicht", "face"], ["der Wächter", "guard, watchman, from wachen (to keep watch)"]],
+     "A linking -s joins many compounds: das Gesicht + der Wächter = der Gesichtswächter, like Geburtstag and "
+     "Arbeitsplatz.",
+     "König Zark's guards wear mirrors for faces, so whoever looks at them sees only themselves.",
+     ["Der Gesichtswächter schaut in jedes Fenster.", "The Face Guard looks into every window."]],
+    ["choir_cantor", "choir", "Chorsänger", "m", "die Chorsänger",
+     [["der Chor", "choir (Ch said like k)"], ["der Sänger", "singer, from singen (to sing)"]],
+     "Add -er to a verb for the person who does it: singen → der Sänger. For a woman, add -in: die Sängerin.",
+     "The Choir's hymn is 'Gefällt mir!' (it pleases me): the words on the Like button in German.",
+     ["Der Chorsänger läutet seine kleine Glocke.", "The choir singer rings his little bell."]],
+    ["ash_hound", "beasts", "Aschehund", "m", "die Aschehunde",
+     [["die Asche", "ash"], ["der Hund", "dog (plural: die Hunde)"]],
+     "Most masculine nouns of one syllable make the plural with -e: der Hund → die Hunde, der Tag → die Tage.",
+     "In old tales, black dogs with burning eyes walk lonely roads at night, and travellers who meet one hurry home.",
+     ["Der Aschehund schnüffelt an der kalten Feuerstelle.", "The ash-hound sniffs at the cold hearth."]],
+    ["coal_golem", "unquiet", "Kohlengolem", "m", "die Kohlengolems",
+     [["die Kohle", "coal, charcoal"], ["der Golem", "golem"]],
+     "Kohle + Golem joins with a linking -n: der Kohlengolem, like der Aschenkantor. Charcoal is die Holzkohle: wood "
+     "coal.",
+     "A Köhler, a charcoal burner, lived deep in the woods for weeks tending smoking kilns. In fairy tales the "
+     "Köhler is often the poor, honest man who helps the hero.",
+     ["Der Kohlengolem glüht von innen.", "The coal golem glows from inside."]],
+    ["bell_gargoyle", "unquiet", "Glockenwasserspeier", "m", "die Glockenwasserspeier",
+     [["die Glocke", "bell"], ["das Wasser", "water"], ["der Speier", "spitter, from speien (to spew)"]],
+     "Three words in one: Glocke + n + Wasser + Speier. The last part, der Speier, decides the gender.",
+     "A Wasserspeier, 'water-spitter', is German for a gargoyle: a stone drain spout carved as a beast, spitting rain "
+     "off a church roof.",
+     ["Der Glockenwasserspeier hockt auf dem Dach.", "The bell gargoyle crouches on the roof."]],
 ]
 
 
@@ -176,7 +214,9 @@ FIX = {
     "Grubenfledermaus": "ˈɡʁuːbənˌfleːdɐmaʊs", "Fledermaus": "ˈfleːdɐmaʊs", "Hohlmann": "ˈhoːlˌman",
     "Dornfell": "ˈdɔʁnˌfɛl", "Aschenkantor": "ˈaʃənˌkantoːɐ̯", "Kantor": "ˈkantoːɐ̯", "Draugr": "ˈdʁaʊɡɐ",
     "Zwei-Messer-Jörg": "ˌtsvaɪˈmɛsɐˌjœʁk", "Stollenboss": "ˈʃtɔlənˌbɔs", "Ediccar": "ˈɛdɪkaʁ",
-    "Kobold": "ˈkoːbɔlt", "Kobolde": "ˈkoːbɔldə", "Hohlmänner": "ˈhoːlˌmɛnɐ", "Staubschakale": "ˈʃtaʊpʃaˌkaːlə",
+    "Kobold": "ˈkoːbɔlt", "Brückendieb": "ˈbʁʏkənˌdiːp", "Gesichtswächter": "ɡəˈzɪçtsˌvɛçtɐ",
+    "Chorsänger": "ˈkoːɐ̯ˌzɛŋɐ", "Aschehund": "ˈaʃəˌhʊnt", "Kohlengolem": "ˈkoːlənˌɡoːlɛm",
+    "Glockenwasserspeier": "ˈɡlɔkənˌvasɐʃpaɪɐ", "Kobolde": "ˈkoːbɔldə", "Hohlmänner": "ˈhoːlˌmɛnɐ", "Staubschakale": "ˈʃtaʊpʃaˌkaːlə",
     "Chornovize": "ˈkoːɐ̯noˌviːtsə", "murmelt": "ˈmʊʁməlt", "Troll": "ˈtʁɔl", "namens": "ˈnaːməns", "Rod": "ˈʁɔt",
 }
 

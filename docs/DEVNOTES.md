@@ -1401,3 +1401,47 @@ Everything painted for Chapter 2 is cut and in the game's files, ready for the C
   kilns, burned farm and grotto of the Ember Wood; the road, gate, Mirror Hall, pit and crater of the Ashen Barrow;
   and five battle backdrops.
 - Tests (`tests/test_v66.gd`): the scenes, outfits, pieces, kits and creatures are all there and are worn.
+
+## 0.66 — Chapter 2's maps
+
+![Six of the new screens and the Chapter 2 map](devnotes/66b_chapter2_maps.jpg)
+
+Chapter 2's 14 screens are built and walkable, with their people and roaming foes. Its quests and bosses come next.
+
+- **The way in:** once Captain Venn's quest (the end of Chapter 1) is done, the bridge at the right of Eisenfurt Quay
+  opens. Before then, the Watch turns you back.
+- **Eisenfurt:** the Bridge Market (the Pinnwand, the Himmelsmarkt stall, steps down to the cellars), Cathedral Square
+  (the door of the House of Faces), Bell-Founders' Row, the House of Faces and the Cellars under the Bridges.
+- **The deep Eichwald:** the Toll Gate, the Charcoal Burners, Brandholz and the Moss Grotto. The grotto's cave is the
+  old path up the mountain.
+- **The Aschenberg:** the Ash Road, the Gate of Burg Aschenberg, the Hall of Mirrors, the Bell Pit and the Crater Rim.
+- **People to talk to:** Selma of the Himmelsmarkt, Watch Captain Odila Stahl, Crier Hannes, Sexton Pankraz, Ignaz the
+  Painter, Köhler Matthes and Köhler Ulf, the Registrar and the Court Painter, Toll-Keeper Kasimir, Old Hilde, two
+  Moss-Wives, and König Zark's Face Guards. Liesl and Ruprecht move from Mühlbach to Cathedral Square after Chapter 1.
+- **Six new foes**, each with a Bestiary page, its German name and a spoken example:
+  - Bridge Thief (der Brückendieb);
+  - Face Guard (der Gesichtswächter);
+  - Choir Cantor (der Chorsänger);
+  - Ash-Hound (der Aschehund);
+  - Coal Golem (der Kohlengolem);
+  - Bell Gargoyle (der Glockenwasserspeier).
+
+  They are levels 10 and 11 for now. They move up when the level cap rises to 15.
+- **Battles** in Chapter 2 are fought in front of its own backdrops: the bridge, the cellar, the kilns, the ash slope
+  and the Hall of Mirrors. Every new screen has its own music and ambience.
+- **The map (M)** has a board for each chapter. It opens on the chapter you are in; once you know both, buttons at the
+  top switch between them. Eisenfurt Quay and the Duel Hall show on both boards.
+- **Fixed:** the map no longer stops drawing when a path leads to a screen on the other chapter's board.
+- Tests (`tests/test_v66.gd`):
+  - every Chapter 2 screen is on its board and can be walked to from the quay;
+  - the bridge waits for Chapter 1;
+  - Liesl and Ruprecht move;
+  - the new foes exist and have pages;
+  - every screen has music and its battle backdrop;
+  - the map boards switch and fit.
+
+### Not done yet
+- Chapter 2's quests (0.67 to 0.69) and its bosses: Hartmut Glockner, the Feuermann, the Arch-Cantor and König Zark,
+  plus the Face Guard Captain.
+- Level cap 15, the new talent row and abilities. Until then, Chapter 2's foes stay at levels 10 and 11.
+- The foundry has no inside yet, so Bell-Founders' Row has no door.

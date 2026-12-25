@@ -406,7 +406,7 @@ func _after_chapter_text() -> String:
 	if not c.quests_done.has("q_venn"):
 		return "The chapter is complete. More to come."
 	if not DuelHall.joined(c):
-		return "Chapter 1 is complete. The barge on Mühlbach Quay sails upriver to Eisenfurt and its Duel Hall."
+		return "Chapter 1 is complete. Take the barge on Mühlbach Quay to Eisenfurt: the Duel Hall is there, and the bridge into the city is open (Chapter 2)."
 	if DuelHall.cleared(c):
-		return "Großmeister of Eisenfurt: the ladder is yours. Chapter 2 is still to come."
+		return "Großmeister of Eisenfurt: the ladder is yours. Cross the bridge from Eisenfurt Quay and explore Chapter 2."
 	return "Climb the Duel Hall ladder in Eisenfurt: you are %s." % DuelHall.title(c)

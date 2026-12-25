@@ -228,6 +228,14 @@ new-rig spec and templates (`docs/art/CHARACTER_RIG.md`, `tools/make_rig_templat
   (`_kit_twin`); `CREATURE_KITS` dresses new creatures (ashhound, coalgolem, gargoyle, feuermann) on an existing rig
   with their own pieces. `art/painted/library.json` sheets may name a `_template` and give pieces `as` (the template
   piece they stand for). Ready-made looks for the Chapter 2 people: `data/looks_ch2.json`. Tests: `tests/test_v66.gd`.
+- **0.66: Chapter 2's maps.** 14 screens in `data/maps.json` with `"board": "ch2"`. The map (`WorldMapView`) has one
+  board per chapter (`BOARD_NAMES`, `board_of`, `grid_of`, `boards_here`, `default_board`). Grid cells are unique per
+  board. A screen may also stand on another board through `"boards": {"ch2": [x, y]}` (Eisenfurt Quay and the Duel
+  Hall do). A map's `"battle_scene"` names the backdrop for its roaming fights (a Gemini painting such as `bridge`,
+  `cellar`, `kilns`, `ashslope` or `mirrorhall`); without it, the screen's own painting is used. The quay's bridge
+  needs `q_venn`. New foes: `bridge_thief`, `face_guard`, `choir_cantor`, `ash_hound`, `coal_golem` and
+  `bell_gargoyle`, at levels 10 to 11 until the cap rises. Music for every screen is in `Music.MAPS`. Tests:
+  `tests/test_v66.gd`.
 - **0.54.1: painting by script.** `tools/gemini_paint.py` turns every prompt in `docs/art/GEMINI_OVERHAUL.md` into a
   job and paints the jobs through the Gemini CLI with the nanobanana extension (`--via cli`) or the Gemini API
   (`--via api`). Each picture is saved where the cutters look. **If you are an agent with an image tool (Antigravity),

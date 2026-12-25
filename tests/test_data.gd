@@ -253,9 +253,13 @@ func test_maps_well_formed() -> void:
 		var m: Dictionary = db.maps[mid]
 		check(Scenery.has_screen_painting(mid), "screen %s has no painting (tools/make_scenes.py)" % mid)
 		check(db.areas.has(m.get("area", "")), "screen %s: area %s has no colour" % [mid, m.get("area", "")])
-		var cell := Vector2i(int(m["grid"][0]), int(m["grid"][1]))
-		check(not cells.has(cell), "screens %s and %s share a map cell" % [mid, cells.get(cell, "")])
-		cells[cell] = mid
+		# 0.66: one board per chapter; a screen may stand on a second board too ("boards")
+		var places := {String(m.get("board", "ch1")): m["grid"]}
+		places.merge(m.get("boards", {}))
+		for b: String in places:
+			var cell := "%s:%d,%d" % [b, int(places[b][0]), int(places[b][1])]
+			check(not cells.has(cell), "screens %s and %s share a map cell" % [mid, cells.get(cell, "")])
+			cells[cell] = mid
 		var fl := _floor(m)
 		check(fl.position.y >= 600 and fl.end.y <= 800, "screen %s: floor must stay between y 600 and 800 (above the HUD)" % mid)
 		for n in m.get("npcs", []):

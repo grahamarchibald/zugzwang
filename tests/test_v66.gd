@@ -108,3 +108,127 @@ func test_chapter2_looks_are_complete() -> void:
 		if l.has("outfit"):
 			check(not ArtFigure.load_skin(String(l["outfit"])).is_empty(), "%s's outfit is painted" % k)
 		check(l.has("kit"), "%s wears Chapter 2's pieces" % k)
+
+
+# ---------------------------------------------------------------- 0.66: Chapter 2's maps
+
+const CH2_MAPS := ["ef_bridge", "ef_dom", "ef_guild", "ef_faces", "ef_cellars", "ew_toll", "ew_kiln", "ew_burned",
+	"ew_grotto", "ab_road", "ab_gate", "ab_hall", "ab_pit", "ab_crater"]
+
+
+func test_chapter2_screens_stand_on_their_own_board() -> void:
+	var db := GameDB.get_db()
+	for sid: String in CH2_MAPS:
+		check(db.maps.has(sid), "%s is built" % sid)
+		check_eq(WorldMapView.board_of(db.get_map(sid)), "ch2", "%s is on the Chapter 2 board" % sid)
+	for sid: String in ["ef_quay", "ef_hall"]:
+		check_eq(WorldMapView.board_of(db.get_map(sid)), "ch1", "%s stays on Chapter 1's board" % sid)
+		check(db.get_map(sid).get("boards", {}).has("ch2"), "and is drawn on Chapter 2's too, to join them up")
+	for sid: String in db.maps:
+		if WorldMapView.board_of(db.maps[sid]) == "ch1":
+			check(not CH2_MAPS.has(sid), "nothing of Chapter 2 on Chapter 1's board")
+
+
+func test_every_chapter2_screen_is_reached_from_eisenfurt_quay() -> void:
+	var db := GameDB.get_db()
+	var seen := {"ef_quay": true}
+	var todo := ["ef_quay"]
+	while not todo.is_empty():
+		var sid: String = todo.pop_back()
+		for e: Dictionary in db.get_map(sid)["exits"]:
+			if not seen.has(e["to"]):
+				seen[e["to"]] = true
+				todo.append(e["to"])
+	for sid: String in CH2_MAPS:
+		check(seen.has(sid), "%s can be walked to" % sid)
+
+
+func test_the_bridge_opens_once_chapter1_is_done() -> void:
+	var db := GameDB.get_db()
+	var gate: Dictionary = {}
+	for e: Dictionary in db.get_map("ef_quay")["exits"]:
+		if e["to"] == "ef_bridge":
+			gate = e
+	check_eq(gate.get("requires", []), ["q_venn"], "the quay's bridge waits for Captain Venn's quest")
+	check(String(gate.get("locked", "")).contains("Chapter 2"), "and the Watch says why")
+	var c := Playtest.build("warrior", 10, "", "story", "auto", "normal")
+	check(c.quests_done.has("q_venn"), "a level-10 playtest hero can cross")
+
+
+func test_liesl_and_ruprecht_move_to_cathedral_square() -> void:
+	var db := GameDB.get_db()
+	for sid: String in ["mb_square", "ef_dom"]:
+		for n: Dictionary in db.get_map(sid)["npcs"]:
+			if ["tamsin", "rob"].has(n.get("speaker", "")):
+				if sid == "mb_square":
+					check_eq(n.get("unless", []), ["q_venn"], "%s leaves Mühlbach after Chapter 1" % n["speaker"])
+				else:
+					check_eq(n.get("requires", []), ["q_venn"], "%s waits in Eisenfurt after it" % n["speaker"])
+
+
+func test_chapter2_foes_are_known_and_have_pages() -> void:
+	var db := GameDB.get_db()
+	var pages := {}
+	for e: Dictionary in Bestiary.entries():
+		pages[e["id"]] = e
+	for eid: String in ["bridge_thief", "face_guard", "choir_cantor", "ash_hound", "coal_golem", "bell_gargoyle"]:
+		check(db.enemies.has(eid), "%s is defined" % eid)
+		check(pages.has(eid), "%s has a Bestiary page" % eid)
+		var rig := String(db.enemies[eid].get("rig", ""))
+		if rig != "":
+			check(ArtFigure.CREATURE_KITS.has(rig), "%s wears its Chapter 2 creature kit" % eid)
+	for sid: String in CH2_MAPS:
+		for f: Dictionary in db.get_map(sid).get("foes", []):
+			check(int(f["level"]) >= 10, "%s's foes start at level 10" % sid)
+
+
+func test_chapter2_screens_have_music_and_battle_backdrops() -> void:
+	var db := GameDB.get_db()
+	for sid: String in CH2_MAPS:
+		check(Music.MAPS.has(sid), "%s has a tune" % sid)
+		var scene := String(db.get_map(sid).get("battle_scene", sid))
+		if scene == "none":
+			continue
+		var s := Scenery.new()
+		s.scene = scene
+		check_eq(s.scene, scene, "%s fights in front of the %s painting" % [sid, scene])
+		s.free()
+
+
+func test_the_map_shows_the_chapter_you_are_in() -> void:
+	var c := Playtest.build("warrior", 10, "", "story", "auto", "normal")
+	var db := GameDB.get_db()
+	var v := WorldMapView.new(c, "ef_dom")
+	check_eq(v.board, "ch2", "in the cathedral square the map opens on Chapter 2")
+	check_eq(v.boards_here(), ["ch1", "ch2"], "with Chapter 1 a click away")
+	check(v.grid_of(db.get_map("ef_quay")) != null, "with the quay at its edge")
+	check(v.grid_of(db.get_map("mb_square")) == null, "and Mühlbach off it")
+	v.free()
+	var fresh := CharacterData.create("Ana", CharacterData.WANDERER)
+	fresh.visit("ef_quay")
+	var w := WorldMapView.new(fresh, "ef_quay")
+	check_eq(w.boards_here(), ["ch1"], "before the bridge, the quay shows only Chapter 1")
+	w.free()
+	var q := WorldMapView.new(c, "ef_quay")
+	check_eq(q.boards_here(), ["ch1", "ch2"], "after it, both chapters")
+	q.board = "ch1"
+	check(q.grid_of(db.get_map("ef_bridge")) == null, "Chapter 1's board leaves the bridge off")
+	q.free()
+
+
+func test_each_board_draws_without_screens_from_the_other() -> void:
+	var c := Playtest.build("warrior", 10, "", "story", "auto", "normal")
+	for b: String in ["ch1", "ch2"]:
+		var v := WorldMapView.new(c, "ef_quay")
+		v.board = b
+		var board: Control = WorldMapView.Board.new(v)
+		board.size = Vector2(1140, 470)
+		var shown := 0
+		for sid: String in GameDB.get_db().maps:
+			if v.screen_state(sid) != "":
+				shown += 1
+				var r: Rect2 = board.call("_card", GameDB.get_db().get_map(sid), board.call("_origin"))
+				check(Rect2(Vector2.ZERO, board.size).encloses(r), "%s's card fits the %s board" % [sid, b])
+		check(shown >= 3, "the %s board shows the screens you know (%d)" % [b, shown])
+		board.free()
+		v.free()

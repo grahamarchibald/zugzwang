@@ -13,7 +13,8 @@ const ZONE_SCENES := {"thornvale": "meadow", "dustreach": "fields"}
 ## A battle scene name from SCENES, or an exploration screen id (its painting from assets/art/scenes.json).
 var scene := "meadow":
 	set(v):
-		scene = v if v in SCENES or has_screen_painting(v) else "meadow"
+		# 0.66: or a battle backdrop that is only a Gemini painting (Chapter 2's bridge, cellar, kilns...)
+		scene = v if v in SCENES or has_screen_painting(v) or painted_path(v) != "" else "meadow"
 		queue_redraw()
 const PAINTINGS := "res://assets/art/backdrops.json"
 const PAINTING_SRC := "res://art/backdrops/"
@@ -100,13 +101,14 @@ static func screens() -> Dictionary:
 
 
 static func has_screen_painting(screen_id: String) -> bool:
-	return screens()["scenes"].has(screen_id)
+	# 0.66: Chapter 2's screens are only Gemini paintings, with no vector painting behind them
+	return screens()["scenes"].has(screen_id) or (painted_path(screen_id) != "" and GameDB.get_db().maps.has(screen_id))
 
 
 ## The painting's SVG for a scene or screen ("" if it has none).
 static func painting_svg(scene_name: String) -> String:
 	var key: String = PAINTING_ALIAS.get(scene_name, scene_name)
-	if has_screen_painting(key):
+	if screens()["scenes"].has(key):
 		var spath := SCREEN_SRC + key + ".svg"
 		if FileAccess.file_exists(spath):
 			return FileAccess.get_file_as_string(spath)

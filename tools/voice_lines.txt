@@ -10,6 +10,7 @@ Apfelbäume
 Arkane Geschosse
 Arkane Woge
 Asche
+Aschehund
 Aschenkantor
 Aschenmagier
 Aufgabe
@@ -40,23 +41,31 @@ Brennnesseltee
 Brief
 Brot
 Bruder
+Brückendieb
 Buße
 Bär
 Bäume
 Chor
 Chornovize
+Chorsänger
 Dame
 Dank
+Der Aschehund schnüffelt an der kalten Feuerstelle.
 Der Aschenmagier ruft Feuer aus der Asche.
+Der Brückendieb schneidet dir den Geldbeutel ab.
 Der Chornovize murmelt ein dunkles Lied.
+Der Chorsänger läutet seine kleine Glocke.
 Der Draugr
 Der Draugr erhebt sich aus dem Wrack.
+Der Gesichtswächter schaut in jedes Fenster.
+Der Glockenwasserspeier hockt auf dem Dach.
 Der Goldene Gott
 Der Goldene Gott glaubt seinen eigenen Liedern.
 Der Hohlmann ist voller grauer Asche.
 Der Kampf beginnt
 Der Kantor singt mit heiserer Stimme.
 Der Kobold gräbt einen Tunnel unter der Mauer.
+Der Kohlengolem glüht von innen.
 Der Räuber hat nur eine Sense und Hunger.
 Der Schläger tritt nach dir!
 Der Schwarze Paladin
@@ -131,11 +140,13 @@ Gemeiner Tritt
 Gerechter Schlag
 Geschichte
 Gesegneter Schutz
+Gesichtswächter
 Gezeiten
 Gezielter Schuss
 Gift
 Glas
 Gletscherdorn
+Glockenwasserspeier
 Glutschlag
 Glückswoche
 Gold
@@ -210,6 +221,7 @@ Kobold
 Kobold-Stollenboss
 Kobolde
 Koboldgräber
+Kohlengolem
 Kopf
 Korn
 Krieger
@@ -480,6 +492,7 @@ das Feld
 das Fell
 das Fenster
 das Feuer
+das Gesicht
 das Gift
 das Glas
 das Gold
@@ -518,6 +531,7 @@ das Urteil
 das Vergiften
 das Verhärten
 das Versteck
+das Wasser
 das Wergeld
 das Wetter
 das Wort
@@ -539,6 +553,7 @@ der Aderlass
 der Alpdruck
 der Anführer
 der Ansturm
+der Aschehund
 der Aschenkantor
 der Aschenmagier
 der Ausweichschritt
@@ -551,10 +566,13 @@ der Boss
 der Brennnesseltee
 der Brief
 der Bruder
+der Brückendieb
 der Bär
 der Chor
 der Chornovize
+der Chorsänger
 der Dank
+der Dieb
 der Donar
 der Doppelschnitt
 der Dorn
@@ -581,8 +599,10 @@ der Fuß
 der Fäulnisgriff
 der Garten
 der Gegenzauber
+der Gesichtswächter
 der Glanz
 der Gletscherdorn
+der Glockenwasserspeier
 der Glutschlag
 der Golem
 der Gott
@@ -602,6 +622,7 @@ der Hering
 der Heuboden
 der Hexenschuss
 der Hieb
+der Hund
 der Hügel
 der Kai
 der Kampf
@@ -621,6 +642,7 @@ der Knopf
 der Kobold
 der Kobold-Stollenboss
 der Koboldgräber
+der Kohlengolem
 der Kopf
 der Krieger
 der Krug
@@ -677,6 +699,7 @@ der Seelenraub
 der Sensenschwung
 der Sonnenstrahl
 der Spaß
+der Speier
 der Springer
 der Sprung
 der Stab
@@ -689,6 +712,7 @@ der Steinschlag
 der Steinwurf
 der Stollen
 der Sturmschlag
+der Sänger
 der Tag
 der Tee
 der Tisch
@@ -734,6 +758,7 @@ die Blutung
 die Boote
 die Borkenhaut
 die Brandwoche
+die Brücke
 die Buße
 die Bäume
 die Dame
@@ -759,6 +784,7 @@ die Füße
 die Geduld
 die Geschichte
 die Gezeiten
+die Glocke
 die Glückswoche
 die Goldhügel
 die Grube
@@ -788,6 +814,7 @@ die Klinge
 die Klippe
 die Klippen
 die Kobolde
+die Kohle
 die Kriegerin
 die Krüge
 die Küche

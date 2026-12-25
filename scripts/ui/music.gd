@@ -25,10 +25,18 @@ const MAPS := {
 	"lw_path": ["wilds", "birds", 1.0],
 	"lw_camp": ["coast", "wind", 0.9], "lw_den": ["coast", "wind", 0.7],
 	"gp_cliffs": ["coast", "surf", 1.0], "gp_cave": ["mine", "drips", 1.0], "gp_hold": ["coast", "surf", 0.6],
+	# 0.66: Chapter 2
+	"ef_bridge": ["town", "surf", 0.4], "ef_dom": ["town", "birds", 0.4], "ef_guild": ["town", "hearth", 0.6],
+	"ef_faces": ["town", "hearth", 0.3], "ef_cellars": ["mine", "drips", 0.9],
+	"ew_toll": ["wilds", "birds", 0.9], "ew_kiln": ["wilds", "hearth", 0.6], "ew_burned": ["wilds", "wind", 0.8],
+	"ew_grotto": ["wilds", "drips", 0.8],
+	"ab_road": ["coast", "wind", 1.0], "ab_gate": ["coast", "wind", 0.8], "ab_hall": ["mine", "hearth", 0.6],
+	"ab_pit": ["mine", "hearth", 0.9], "ab_crater": ["coast", "wind", 1.0],
 }
 ## Battle scenes that are not exploration screens.
 const SCENE_AMBIENCE := {"meadow": "birds", "fields": "birds", "forest": "birds", "town": "", "cave": "drips",
-	"crypt": "drips", "ruins": "wind", "menu": "surf"}
+	"crypt": "drips", "ruins": "wind", "menu": "surf", "bridge": "surf", "cellar": "drips", "kilns": "hearth",
+	"ashslope": "wind", "mirrorhall": "hearth"}
 
 static var music_volume := 0.6
 static var ambience_volume := 0.7

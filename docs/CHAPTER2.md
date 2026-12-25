@@ -172,9 +172,9 @@ ranks start after level 15.
   *Profilbild*.
 
 ## Build order
-1. **0.65:** bag improvements and first-time tips (`docs/PLAN_BAG_TIPS.md`).
-2. **0.66:** groundwork: level cap 15, talents and abilities, tier-3 gear, new foes with stand-in art, Zark's fight
-   engine.
-3. **0.67:** Eisenfurt (needs the `ef_*` scenes and the people sheets).
-4. **0.68:** the deep Eichwald.
-5. **0.69:** the Aschenberg and the finale.
+1. **0.65:** bag improvements and first-time tips (`docs/PLAN_BAG_TIPS.md`). **0.65.1:** the art is cut.
+2. **0.66 (done):** the 14 screens, their people, six roaming foes with Bestiary pages, and the map's chapter boards.
+3. **Next:** the groundwork: level cap 15, talents and abilities, Zark's fight engine and the bosses.
+4. **0.67:** Eisenfurt's quests.
+5. **0.68:** the deep Eichwald.
+6. **0.69:** the Aschenberg and the finale.

@@ -34,6 +34,11 @@
    "id": "friends",
    "name": "Mentors and Rivals",
    "de": "Lehrer und Rivalen"
+  },
+  {
+   "id": "crown",
+   "name": "The King's Men",
+   "de": "des Königs Leute"
   }
  ],
  "entries": [
@@ -664,6 +669,166 @@
     "de": "Die Schwarze Pest trägt einen Schal vor dem Mund.",
     "en": "The Black Plague wears a scarf over his mouth.",
     "ipa": "diː ˈʃvaʁtsə pɛst tʁɛːkt ˈaɪnən ʃaːl foːʁ deːm mʊnt"
+   }
+  },
+  {
+   "id": "bridge_thief",
+   "no": 24,
+   "family": "lanterns",
+   "de": "Brückendieb",
+   "g": "m",
+   "plural": "die Brückendiebe",
+   "ipa": "ˈbʁʏkənˌdiːp",
+   "parts": [
+    {
+     "de": "die Brücke",
+     "en": "bridge"
+    },
+    {
+     "de": "der Dieb",
+     "en": "thief (plural: die Diebe)"
+    }
+   ],
+   "grammar": "A compound takes the gender of its last part: die Brücke + der Dieb = der Brückendieb. The first part only says what kind.",
+   "note": "Eisenfurt's bridges carry whole streets of houses, like the Krämerbrücke in Erfurt, which still has shops and homes along it.",
+   "say": {
+    "de": "Der Brückendieb schneidet dir den Geldbeutel ab.",
+    "en": "The bridge thief cuts off your purse.",
+    "ipa": "dɛʁ ˈbʁʏkənˌdiːp ˈʃnaɪdət diːʁ deːn ˈɡɛldbɔʏtəl ap"
+   }
+  },
+  {
+   "id": "face_guard",
+   "no": 25,
+   "family": "crown",
+   "de": "Gesichtswächter",
+   "g": "m",
+   "plural": "die Gesichtswächter",
+   "ipa": "ɡəˈzɪçtsˌvɛçtɐ",
+   "parts": [
+    {
+     "de": "das Gesicht",
+     "en": "face"
+    },
+    {
+     "de": "der Wächter",
+     "en": "guard, watchman, from wachen (to keep watch)"
+    }
+   ],
+   "grammar": "A linking -s joins many compounds: das Gesicht + der Wächter = der Gesichtswächter, like Geburtstag and Arbeitsplatz.",
+   "note": "König Zark's guards wear mirrors for faces, so whoever looks at them sees only themselves.",
+   "say": {
+    "de": "Der Gesichtswächter schaut in jedes Fenster.",
+    "en": "The Face Guard looks into every window.",
+    "ipa": "dɛʁ ɡəˈzɪçtsˌvɛçtɐ ʃaʊt ɪn ˈjeːdəs ˈfɛnstɐ"
+   }
+  },
+  {
+   "id": "choir_cantor",
+   "no": 26,
+   "family": "choir",
+   "de": "Chorsänger",
+   "g": "m",
+   "plural": "die Chorsänger",
+   "ipa": "ˈkoːɐ̯ˌzɛŋɐ",
+   "parts": [
+    {
+     "de": "der Chor",
+     "en": "choir (Ch said like k)"
+    },
+    {
+     "de": "der Sänger",
+     "en": "singer, from singen (to sing)"
+    }
+   ],
+   "grammar": "Add -er to a verb for the person who does it: singen → der Sänger. For a woman, add -in: die Sängerin.",
+   "note": "The Choir's hymn is 'Gefällt mir!' (it pleases me): the words on the Like button in German.",
+   "say": {
+    "de": "Der Chorsänger läutet seine kleine Glocke.",
+    "en": "The choir singer rings his little bell.",
+    "ipa": "dɛʁ ˈkoːɐ̯ˌzɛŋɐ ˈlɔʏtət ˈzaɪnə ˈklaɪnə ˈɡlɔkə"
+   }
+  },
+  {
+   "id": "ash_hound",
+   "no": 27,
+   "family": "beasts",
+   "de": "Aschehund",
+   "g": "m",
+   "plural": "die Aschehunde",
+   "ipa": "ˈaʃəˌhʊnt",
+   "parts": [
+    {
+     "de": "die Asche",
+     "en": "ash"
+    },
+    {
+     "de": "der Hund",
+     "en": "dog (plural: die Hunde)"
+    }
+   ],
+   "grammar": "Most masculine nouns of one syllable make the plural with -e: der Hund → die Hunde, der Tag → die Tage.",
+   "note": "In old tales, black dogs with burning eyes walk lonely roads at night, and travellers who meet one hurry home.",
+   "say": {
+    "de": "Der Aschehund schnüffelt an der kalten Feuerstelle.",
+    "en": "The ash-hound sniffs at the cold hearth.",
+    "ipa": "dɛʁ ˈaʃəˌhʊnt ˈʃnʏfəlt an dɛʁ ˈkaltən ˈfɔʏɐˌʃtɛlə"
+   }
+  },
+  {
+   "id": "coal_golem",
+   "no": 28,
+   "family": "unquiet",
+   "de": "Kohlengolem",
+   "g": "m",
+   "plural": "die Kohlengolems",
+   "ipa": "ˈkoːlənˌɡoːlɛm",
+   "parts": [
+    {
+     "de": "die Kohle",
+     "en": "coal, charcoal"
+    },
+    {
+     "de": "der Golem",
+     "en": "golem"
+    }
+   ],
+   "grammar": "Kohle + Golem joins with a linking -n: der Kohlengolem, like der Aschenkantor. Charcoal is die Holzkohle: wood coal.",
+   "note": "A Köhler, a charcoal burner, lived deep in the woods for weeks tending smoking kilns. In fairy tales the Köhler is often the poor, honest man who helps the hero.",
+   "say": {
+    "de": "Der Kohlengolem glüht von innen.",
+    "en": "The coal golem glows from inside.",
+    "ipa": "dɛʁ ˈkoːlənˌɡoːlɛm ɡlyːt fɔn ˈɪnən"
+   }
+  },
+  {
+   "id": "bell_gargoyle",
+   "no": 29,
+   "family": "unquiet",
+   "de": "Glockenwasserspeier",
+   "g": "m",
+   "plural": "die Glockenwasserspeier",
+   "ipa": "ˈɡlɔkənˌvasɐʃpaɪɐ",
+   "parts": [
+    {
+     "de": "die Glocke",
+     "en": "bell"
+    },
+    {
+     "de": "das Wasser",
+     "en": "water"
+    },
+    {
+     "de": "der Speier",
+     "en": "spitter, from speien (to spew)"
+    }
+   ],
+   "grammar": "Three words in one: Glocke + n + Wasser + Speier. The last part, der Speier, decides the gender.",
+   "note": "A Wasserspeier, 'water-spitter', is German for a gargoyle: a stone drain spout carved as a beast, spitting rain off a church roof.",
+   "say": {
+    "de": "Der Glockenwasserspeier hockt auf dem Dach.",
+    "en": "The bell gargoyle crouches on the roof.",
+    "ipa": "dɛʁ ˈɡlɔkənˌvasɐʃpaɪɐ hɔkt aʊf deːm dax"
    }
   }
  ]

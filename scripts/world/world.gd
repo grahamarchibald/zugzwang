@@ -798,7 +798,9 @@ func _interact(a: ScreenActor) -> void:
 			hud.refresh()
 		"foe":
 			a.face_towards(player.position)
-			_start_battle(String(a.data["enemy"]), int(a.data["level"]), "", map_id, String(a.data["key"]))
+			# a screen may fight on a battle backdrop of its own (0.66: "battle_scene" in data/maps.json)
+			_start_battle(String(a.data["enemy"]), int(a.data["level"]), "", String(map.get("battle_scene", map_id)),
+				String(a.data["key"]))
 		_:
 			a.face_towards(player.position)
 			if a.speaker != "":
@@ -956,7 +958,7 @@ func _remind_talents() -> void:
 
 
 func _on_battle_requested(enemy_id: String, level: int, quest_id: String, scene: String) -> void:
-	_start_battle(enemy_id, level, quest_id, scene if scene != "" else map_id, "")
+	_start_battle(enemy_id, level, quest_id, scene if scene != "" else String(map.get("battle_scene", map_id)), "")
 
 
 func _start_battle(enemy_id: String, level: int, quest_id: String, scene: String, roamer_key: String) -> void:

@@ -1976,5 +1976,445 @@
       "main_color": "#b8c0b0",
       "off": "none"
     }
+  },
+  "bridge_thief": {
+    "name": "Bridge Thief",
+    "level": 10,
+    "shape": "humanoid",
+    "color": "#5a4a3a",
+    "description": "A cutpurse of the Eisenfurt bridges, left over from the Red Lanterns. Two knives and no manners: poisons, quick cuts, and a kick when you least want one.",
+    "hp": 500,
+    "iron": 30,
+    "tide": 22,
+    "flame": 2,
+    "salt": 10,
+    "armor": 26,
+    "ward": 14,
+    "weapon": {
+      "damage": 22,
+      "stat": "iron"
+    },
+    "resource": {
+      "name": "Energy",
+      "max": 60,
+      "start": 60,
+      "regen": 10
+    },
+    "skills": [
+      "strike",
+      "twin_slash",
+      "envenom",
+      "dirty_kick"
+    ],
+    "ai": [
+      {
+        "use": "dirty_kick",
+        "if": [
+          {
+            "cond": "target_lacks_status",
+            "status": "stun"
+          },
+          {
+            "cond": "chance",
+            "value": 0.35
+          }
+        ]
+      },
+      {
+        "use": "envenom",
+        "if": [
+          {
+            "cond": "chance",
+            "value": 0.5
+          }
+        ]
+      },
+      {
+        "use": "twin_slash",
+        "if": []
+      }
+    ],
+    "xp": 640,
+    "credits": 55,
+    "loot": [
+      {
+        "item": "health_potion",
+        "chance": 0.5
+      }
+    ],
+    "appearance": {
+      "skin": "#d9a77e",
+      "hair": "#3a2a1a",
+      "armor": "leather",
+      "body": "#4a3a2a",
+      "trim": "#8a2a24",
+      "helm": "hood",
+      "main": "dagger",
+      "off": "dagger"
+    }
+  },
+  "face_guard": {
+    "name": "Face Guard",
+    "level": 11,
+    "shape": "humanoid",
+    "color": "#2a4a9a",
+    "description": "König Zark's guard, in blue livery, with a polished mirror for a face. Slow, heavily armoured, and patient: it steels itself, then brings down a crushing blow.",
+    "hp": 620,
+    "iron": 32,
+    "tide": 10,
+    "flame": 2,
+    "salt": 14,
+    "armor": 46,
+    "ward": 22,
+    "weapon": {
+      "damage": 24,
+      "stat": "iron"
+    },
+    "resource": {
+      "name": "Energy",
+      "max": 60,
+      "start": 60,
+      "regen": 10
+    },
+    "skills": [
+      "strike",
+      "defend",
+      "crushing_blow",
+      "rally"
+    ],
+    "ai": [
+      {
+        "use": "rally",
+        "if": [
+          {
+            "cond": "self_hp_below",
+            "value": 0.6
+          },
+          {
+            "cond": "chance",
+            "value": 0.5
+          }
+        ]
+      },
+      {
+        "use": "crushing_blow",
+        "if": [
+          {
+            "cond": "chance",
+            "value": 0.6
+          }
+        ]
+      },
+      {
+        "use": "defend",
+        "if": [
+          {
+            "cond": "self_hp_below",
+            "value": 0.3
+          },
+          {
+            "cond": "chance",
+            "value": 0.3
+          }
+        ]
+      }
+    ],
+    "xp": 760,
+    "credits": 65,
+    "loot": [
+      {
+        "item": "health_potion",
+        "chance": 0.4
+      }
+    ],
+    "appearance": {
+      "outfit": "faceguard_m",
+      "armor": "plate",
+      "build": "m",
+      "skin": "#d8a882",
+      "hair": "#3a2a1a",
+      "hair_style": "cropped",
+      "helm": "helm",
+      "main": "training_sword",
+      "off": "shield",
+      "off_tier": 1,
+      "pauldron": "none",
+      "body": "#2a4a9a",
+      "trim": "#c0c0d0",
+      "kit": {
+        "head": "ch2",
+        "hair": "ch2",
+        "hair_back": "ch2",
+        "headgear": "ch2",
+        "weapon": "ch2",
+        "offhand": "ch2",
+        "cape": "ch2",
+        "pauldron": "ch2"
+      }
+    }
+  },
+  "choir_cantor": {
+    "name": "Choir Cantor",
+    "level": 10,
+    "shape": "robed",
+    "color": "#4a3060",
+    "description": "A singer of the Ashen Choir with a handbell. Sings 'Gefällt mir!' over burning ash, whips you with fire and knits its own wounds: interrupt the mending.",
+    "hp": 430,
+    "iron": 8,
+    "tide": 12,
+    "flame": 32,
+    "salt": 14,
+    "armor": 14,
+    "ward": 34,
+    "weapon": {
+      "damage": 12,
+      "stat": "flame"
+    },
+    "resource": {
+      "name": "Mana",
+      "max": 120,
+      "start": 120,
+      "regen": 14
+    },
+    "skills": [
+      "strike",
+      "shadow_bolt",
+      "flame_lash",
+      "dark_mend"
+    ],
+    "ai": [
+      {
+        "use": "dark_mend",
+        "if": [
+          {
+            "cond": "self_hp_below",
+            "value": 0.45
+          }
+        ]
+      },
+      {
+        "use": "flame_lash",
+        "if": [
+          {
+            "cond": "target_lacks_status",
+            "status": "burn"
+          }
+        ]
+      },
+      {
+        "use": "shadow_bolt",
+        "if": []
+      }
+    ],
+    "xp": 640,
+    "credits": 55,
+    "loot": [
+      {
+        "item": "health_potion",
+        "chance": 0.4
+      }
+    ],
+    "appearance": {
+      "skin": "#b89070",
+      "hair": "#2a2428",
+      "armor": "cloth",
+      "body": "#3d284d",
+      "trim": "#c9a8e0",
+      "helm": "hood",
+      "main": "staff",
+      "off": "censer",
+      "kit": {
+        "offhand": "ch2"
+      }
+    }
+  },
+  "ash_hound": {
+    "name": "Ash-Hound",
+    "level": 10,
+    "shape": "beast",
+    "rig": "ashhound",
+    "color": "#6a6460",
+    "description": "A grey hound with embers glowing between its ribs, bred on hearth ash. Hunts in pairs; its bite keeps bleeding and its howl makes it fiercer.",
+    "hp": 470,
+    "iron": 30,
+    "tide": 24,
+    "flame": 4,
+    "salt": 8,
+    "armor": 20,
+    "ward": 14,
+    "weapon": {
+      "damage": 23,
+      "stat": "iron"
+    },
+    "resource": {
+      "name": "Energy",
+      "max": 60,
+      "start": 40,
+      "regen": 10
+    },
+    "skills": [
+      "strike",
+      "savage_bite",
+      "howl"
+    ],
+    "ai": [
+      {
+        "use": "howl",
+        "if": [
+          {
+            "cond": "self_lacks_status",
+            "status": "enraged"
+          },
+          {
+            "cond": "chance",
+            "value": 0.4
+          }
+        ]
+      },
+      {
+        "use": "savage_bite",
+        "if": []
+      }
+    ],
+    "xp": 620,
+    "credits": 40,
+    "loot": [
+      {
+        "item": "health_potion",
+        "chance": 0.3
+      }
+    ]
+  },
+  "coal_golem": {
+    "name": "Coal Golem",
+    "level": 10,
+    "shape": "golem",
+    "rig": "coalgolem",
+    "color": "#3a3030",
+    "description": "A kiln's worth of charcoal heaped into a man, glowing red in its cracks. Slow and armoured: it raises its fists before it slams, so defend or interrupt.",
+    "hp": 720,
+    "iron": 34,
+    "tide": 4,
+    "flame": 6,
+    "salt": 6,
+    "armor": 50,
+    "ward": 12,
+    "weapon": {
+      "damage": 26,
+      "stat": "iron"
+    },
+    "resource": {
+      "name": "Energy",
+      "max": 60,
+      "start": 60,
+      "regen": 10
+    },
+    "skills": [
+      "strike",
+      "stone_slam",
+      "harden"
+    ],
+    "ai": [
+      {
+        "use": "stone_slam",
+        "if": [
+          {
+            "cond": "chance",
+            "value": 0.7
+          }
+        ]
+      },
+      {
+        "use": "harden",
+        "if": [
+          {
+            "cond": "self_hp_below",
+            "value": 0.7
+          },
+          {
+            "cond": "chance",
+            "value": 0.5
+          }
+        ]
+      }
+    ],
+    "xp": 820,
+    "credits": 60,
+    "loot": [
+      {
+        "item": "health_potion",
+        "chance": 0.5
+      }
+    ],
+    "weak_to": {
+      "physical": -0.1,
+      "magic": 0.15
+    }
+  },
+  "bell_gargoyle": {
+    "name": "Bell Gargoyle",
+    "level": 11,
+    "shape": "beast",
+    "rig": "gargoyle",
+    "color": "#9a9488",
+    "airborne": true,
+    "description": "A stone gargoyle that clings to the Aschenberg's shrine bells and flies at travellers. Its shriek rings in your skull; it throws rocks, and spells crack it better than steel.",
+    "hp": 440,
+    "iron": 26,
+    "tide": 24,
+    "flame": 2,
+    "salt": 8,
+    "armor": 36,
+    "ward": 16,
+    "weapon": {
+      "damage": 20,
+      "stat": "iron"
+    },
+    "resource": {
+      "name": "Energy",
+      "max": 60,
+      "start": 60,
+      "regen": 10
+    },
+    "skills": [
+      "strike",
+      "shriek",
+      "rock_toss"
+    ],
+    "ai": [
+      {
+        "use": "shriek",
+        "if": [
+          {
+            "cond": "chance",
+            "value": 0.4
+          }
+        ]
+      },
+      {
+        "use": "rock_toss",
+        "if": [
+          {
+            "cond": "target_lacks_status",
+            "status": "stun"
+          },
+          {
+            "cond": "chance",
+            "value": 0.5
+          }
+        ]
+      }
+    ],
+    "xp": 700,
+    "credits": 45,
+    "loot": [
+      {
+        "item": "health_potion",
+        "chance": 0.3
+      }
+    ],
+    "weak_to": {
+      "magic": 0.2
+    }
   }
 }
