@@ -158,11 +158,9 @@ func _ready() -> void:
 	_banner_sub.add_theme_constant_override("outline_size", 6)
 	_banner.add_child(_banner_sub)
 
-	# Toast, just above the bar.
+	# Toast, near the top under the screen-name banner (0.59: it used to sit just above the bar, over the name plates
+	# of anyone standing at the front of the screen). Placed by hand in toast().
 	_toast = UiKit.framed_panel(12)
-	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, BAR_H + 16)
-	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_toast.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toast.modulate.a = 0.0
 	add_child(_toast)
@@ -282,9 +280,15 @@ func _on_saved() -> void:
 	tw.tween_property(_saved_l, "modulate:a", 0.0, 0.8)
 
 
+## Where a toast's top edge sits: under the screen-name banner (y 70, about 70 px tall), over the sky and rooftops of
+## every scene, clear of figures, their name plates and the exit signs.
+const TOAST_Y := 150.0
+
+
 func toast(text: String, seconds := 2.8) -> void:
 	_toast_l.text = text
 	_toast.reset_size()
+	_toast.position = Vector2(roundf((size.x - _toast.size.x) / 2.0), TOAST_Y)
 	if _toast_tw != null:
 		_toast_tw.kill()
 	_toast.modulate.a = 1.0

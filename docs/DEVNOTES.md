@@ -1236,3 +1236,15 @@ tutorial toasts sitting over name plates near the bottom of the screen.
   `look` in `data/maps.json`, else the foe named by the speaker's `enemy`.
 - **Title screen:** the separate "New Game" button is gone; each empty slot has its own "New character". With every
   slot full, the heading says to delete one to make room.
+
+## 0.59 · Room on the quay; toasts up top
+
+![0.59](devnotes/59_quay_toasts.jpg)
+
+- **Mühlbach Quay** is no longer crowded. The five people there used to stand in one line along the back of the pier,
+  so anyone walking up landed in a huddle. Now the Old Sailor leans by the tavern's bollard, August Möbius stands
+  in front of the steps, Harbourmaster Ubbo by the barge, Ediccar at the lamp post and Edda Moor by the boat, clear
+  of the "Möwenspitz" sign. Nobody on any screen stands so far forward that their name hides under the bar.
+- **Toasts** ("4 talent points to spend…", "Healed.", locked doors and so on) appear near the top of the screen under
+  the place name, over the sky and rooftops. They used to sit just above the bar, over the names of anyone standing
+  at the front.

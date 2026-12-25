@@ -802,7 +802,7 @@
      "speaker": "pell",
      "at": [
       760,
-      700
+      704
      ],
      "facing": "left",
      "look": {
@@ -823,8 +823,8 @@
     {
      "speaker": "edda",
      "at": [
-      1050,
-      720
+      1045,
+      718
      ],
      "facing": "left",
      "look": {
@@ -847,8 +847,8 @@
     {
      "name": "Old Sailor",
      "at": [
-      470,
-      728
+      300,
+      758
      ],
      "facing": "right",
      "look": {
@@ -873,8 +873,8 @@
     {
      "speaker": "ediccar",
      "at": [
-      920,
-      716
+      900,
+      748
      ],
      "facing": "left",
      "requires": [
@@ -904,10 +904,10 @@
     {
      "name": "August M\u00f6bius",
      "at": [
-      610,
-      724
+      560,
+      766
      ],
-     "facing": "left",
+     "facing": "right",
      "look": {
       "skin": "#e0b892",
       "hair": "#6a4a2a",
