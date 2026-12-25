@@ -158,6 +158,10 @@ const SLOT := 80
 const SLOT_GAP := 6
 
 var _scenery: Scenery
+var _shake_tween: Tween
+const SHAKE_GAIN := 0.6     # screen shake: pixels per unit of strength,
+const SHAKE_MAX := 7.0      # never more than this (the backdrop bleeds this far past the screen edge),
+const SHAKE_TIME := 0.26    # over this many real seconds
 var _overlay_root: Control
 var _spellbook: Control
 var _turn_label: Label
@@ -185,6 +189,7 @@ static func _iron_box(pad: int, alpha: float = 0.92) -> StyleBoxFlat:
 
 func _build_ui() -> void:
 	_scenery = Scenery.new(_battle_scene())
+	_scenery.bleed = SHAKE_MAX + 1.0   # painted past the edges, so a shake never shows a bare strip
 	add_child(_scenery)
 	_arena = Control.new()
 	_arena.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -1686,9 +1691,7 @@ func _play_event(ev: Dictionary, events: Array = [], idx: int = 0) -> void:
 					else:
 						BattleFx.impact(_fx, h_at, "stun", {"color": "#ffd85a", "core": "#fff6c8", "big": true}, kk, speed)
 				_play_skip_sound(is_frozen, true)
-				_update_all()
-				_shake(7.5)
-				await _hit_stop(0.07)
+				_update_all()   # 0.56: no screen shake or hit-stop here: the burst and the shout carry it
 			else:
 				_log_line(ev["text"], LOG_COLORS["debuff"] if ev.get("debuff", false) else LOG_COLORS["buff"])
 				_float_text(ev["target"], _de(st_def.get("name", "")),
@@ -2011,15 +2014,28 @@ func _play_skip_sound(is_frozen: bool, landed: bool) -> void:
 		Sfx.play("proc", -3.5 if landed else -6.5, 0.04, 0.78 if landed else 0.92)
 
 
-## Rattles the whole battle screen.
+## Rattles the battlefield (backdrop, fighters, effects) like a camera knock; the HUD, bars and log stay still.
+## 0.56: one shake at a time (a new one replaces the old), a smooth fading wobble, and on real time, so a hit-stop's
+## slow motion can't freeze the field part-way out of place.
 func _shake(strength: float) -> void:
-	if not VisualSettings.shake_on():
+	if not VisualSettings.shake_on() or _scenery == null:
 		return
-	var tw := create_tween()
-	for i in 5:
-		var k := strength * (1.0 - i / 5.0)
-		tw.tween_property(self, "position", Vector2(randf_range(-k, k), randf_range(-k, k)), 0.03 / speed)
-	tw.tween_property(self, "position", Vector2.ZERO, 0.03 / speed)
+	if _shake_tween != null and _shake_tween.is_valid():
+		_shake_tween.kill()
+	var amp := minf(strength * SHAKE_GAIN, SHAKE_MAX)
+	var dir := Vector2.from_angle(randf() * TAU)
+	_shake_tween = create_tween().set_ignore_time_scale(true)
+	_shake_tween.tween_method(func(t: float) -> void:
+		var off := dir * amp * (1.0 - t) * sin(t * TAU * 2.5) + dir.orthogonal() * amp * 0.35 * (1.0 - t) * sin(t * TAU * 1.7)
+		_set_field_offset(off.round()), 0.0, 1.0, SHAKE_TIME)
+	_shake_tween.tween_callback(_set_field_offset.bind(Vector2.ZERO))
+
+
+func _set_field_offset(off: Vector2) -> void:
+	if is_instance_valid(_scenery):
+		_scenery.position = off
+	if is_instance_valid(_arena):
+		_arena.position = off
 
 
 ## A heartbeat of slow motion on big hits.

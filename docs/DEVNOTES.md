@@ -1182,3 +1182,14 @@ whole game already uses.
 **Not done yet:** the robe's undershirt bib, its mid-calf length and the flat shoulder mantle are painted into the
 current sheets; they go with the profile repaint. `capes_p` and `pauldrons_p` need an `at` pixel per piece in
 `art/painted/library.json` once painted.
+
+## 0.56.1 · No more screen jolt on a stun
+
+- Stunning or freezing a fighter no longer shakes the screen. It used to shake the whole battle window, HUD and all,
+  and pause in slow motion at the same moment, which froze the window part-way out of place and then snapped it back.
+  The stun burst, the "STUNNED!" shout and the sound remain.
+- Other shakes (crits, staggers, a boss's phase) move only the battlefield (backdrop, fighters, effects), like a
+  camera knock. The bars, action bar and log stay still. A shake is now a short, smooth, fading wobble, capped at
+  7 px; a new one replaces the one running, and it runs on real time, so a hit-stop can't freeze it.
+- The battle backdrop is painted a few pixels past the screen edges (`Scenery.bleed`), so a shake never shows a bare
+  strip.

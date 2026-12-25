@@ -34,6 +34,8 @@ var seed_value := 7
 var ground_ratio := 0.72
 ## Where the fighters stand (the worn path is drawn here), as a fraction of the height.
 var stand_ratio := 0.84
+## Pixels a painted backdrop reaches past each edge (0.56: the battle screen shakes its field by up to this much).
+var bleed := 0.0
 var _tex: Texture2D   # held: a draw call keeps no reference to its texture
 
 
@@ -195,8 +197,8 @@ func _draw_painting(w: float, h: float) -> bool:
 		canvas = Vector2(data["size"][0], data["size"][1])
 	var stand := float(data.get("stand", canvas.y * 0.7))
 	# Cover the area; line the painted stand line up with the fighters' feet as far as the painting allows.
-	var k := maxf(w / canvas.x, h / canvas.y)
-	var oy := clampf(h * stand_ratio - stand * k, h - canvas.y * k, 0.0)
+	var k := maxf((w + 2.0 * bleed) / canvas.x, (h + 2.0 * bleed) / canvas.y)
+	var oy := clampf(h * stand_ratio - stand * k, h + bleed - canvas.y * k, -bleed)
 	var ox := (w - canvas.x * k) * 0.5
 	var shown := k * absf(get_screen_transform().get_scale().y)
 	var raster := clampf(snappedf(shown, 0.125), 0.25, 4096.0 / canvas.x)

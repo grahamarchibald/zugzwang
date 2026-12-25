@@ -91,3 +91,44 @@ func test_the_profile_repaint_is_set_up() -> void:
 	var tool := FileAccess.get_file_as_string("res://tools/gemini_paint.py")
 	check(tool.contains('"profile"') and tool.contains("art/rig/src_profile/"), "gemini_paint.py paints the batch")
 	check(FileAccess.get_file_as_string("res://tools/cut_rig.py").contains("SRC_PROFILE"), "the cutter prefers it")
+
+
+func test_a_stun_does_not_shake_the_screen() -> void:
+	var src := FileAccess.get_file_as_string("res://scripts/ui/battle.gd")
+	var a := src.find('var shout := "FROZEN!" if is_frozen else "STUNNED!"')
+	var b := src.find("else:", src.find("_play_skip_sound(is_frozen, true)", a))
+	check(a > 0 and b > a, "found the stun/freeze handling")
+	var block := src.substr(a, b - a)
+	check(not block.contains("_shake("), "stunned or frozen: no screen shake")
+	check(not block.contains("_hit_stop("), "and no slow-motion pause")
+
+
+func test_a_shake_moves_the_field_not_the_hud() -> void:
+	var src := FileAccess.get_file_as_string("res://scripts/ui/battle.gd")
+	var body := src.substr(src.find("func _shake("), 1400)
+	check(not body.contains('tween_property(self, "position"'), "the battle screen itself (and its HUD) never moves")
+	check(body.contains("set_ignore_time_scale(true)"), "the shake runs on real time, through any hit-stop")
+	check(body.contains("_shake_tween.kill()"), "a new shake replaces the one running")
+	var battle: Control = (load("res://scripts/ui/battle.gd") as GDScript).new()
+	var scen := Scenery.new("meadow")
+	var arena := Control.new()
+	battle.set("_scenery", scen)
+	battle.set("_arena", arena)
+	battle.call("_set_field_offset", Vector2(3, -4))
+	check_eq(scen.position, Vector2(3, -4), "the backdrop moves")
+	check_eq(arena.position, Vector2(3, -4), "the fighters and effects move with it")
+	check_eq(battle.position, Vector2.ZERO, "the screen and its HUD stay put")
+	var gain: float = battle.get("SHAKE_GAIN")
+	var most: float = battle.get("SHAKE_MAX")
+	check(14.0 * gain >= most and most <= 8.0, "the hardest shake is capped at %.0f px" % most)
+	scen.free()
+	arena.free()
+	battle.free()
+
+
+func test_the_battle_backdrop_bleeds_past_the_edges() -> void:
+	var src := FileAccess.get_file_as_string("res://scripts/ui/battle.gd")
+	check(src.contains("_scenery.bleed = SHAKE_MAX + 1.0"), "the battle backdrop is painted past the screen edges")
+	var scen := Scenery.new("meadow")
+	check_eq(scen.bleed, 0.0, "other screens draw edge to edge as before")
+	scen.free()
