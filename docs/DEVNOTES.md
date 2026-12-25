@@ -1300,3 +1300,27 @@ tutorial toasts sitting over name plates near the bottom of the screen.
   DEVNOTES heading, so each version gets its own download.
 - Export presets leave out tests, art sources, docs and tools; the Mac build needed the ETC2/ASTC texture setting
   for Apple Silicon. Checked here: both exports build, and the smoke test passes inside the exported game.
+
+## 0.63 · Walking round things
+
+![Marked props and the way round them](devnotes/63_walkable.jpg)
+
+- Every screen now marks the props painted on its floor: the quay's rope coil, bollards, lobster pots and crates, the
+  inn's table and bar, the square's well and market stalls, the camp's crates, fire and tents, the mine's cart and
+  rock piles, the lane's hedge, Eisenfurt's gangway steps and bales, and so on across all 21 screens
+  (`no_walk` in `data/maps.json`, as rects or polygons).
+- People walk **round** them now, instead of through them or onto them. A click on a prop walks you to the nearest
+  spot beside it (in front when that is as near). The path takes the shortest way round over the props' corners
+  (`scripts/world/walkable.gd`), so on the quay you go between the coil and the pots, not through the coil.
+- Roaming foes do the same: they wander, chase and walk home round the props. Keys slide you along a prop's edge, and
+  you can still leave a screen by an edge with a rock beside it.
+- Low props can be passed behind (a figure only draws upward from its feet, so it never covers them); tall ones you
+  pass in front of. Standing behind tall things (a counter, a cart) needs foreground layers cut from the paintings,
+  which is a separate job (B2 on the list).
+- Moved to free ground: the arrival from Möwenspitz onto the quay (now in front of the crates), the tangled-net search
+  spot, the Travelling Duellist and the Card Player in the inn, the arrivals into the sea cave and the smugglers' hold,
+  and Bargewoman Wilma. Coming off the barge in Eisenfurt you now arrive at the foot of the gangway, not halfway up it.
+- The Windows and Mac builds now take their version number from `project.godot`.
+- Tests (`tests/test_v63.gd`): nobody stands in a prop, every NPC, spot, door, edge and bounty can be reached from
+  every arrival on its screen, routes bend round props without long detours, a walking hero and a roaming foe never
+  step into one, and a route is quick enough to replan for chasing foes.

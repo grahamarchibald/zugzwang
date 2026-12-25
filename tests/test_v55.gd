@@ -83,15 +83,10 @@ func test_an_outfit_can_move_its_shoulder_to_its_painted_socket() -> void:
 func test_the_inn_tables_are_not_walkable() -> void:
 	var inn: Dictionary = _maps()["mb_inn"]
 	check(not (inn.get("no_walk", []) as Array).is_empty(), "the inn marks its tables as no-walk")
-	var world: GDScript = load("res://scripts/world/world.gd")
-	var w: Node = world.new()
-	w.set("floor_rect", Rect2(150, 650, 1030, 140))
-	var nw: Array[Rect2] = [Rect2(150, 600, 250, 158)]
-	w.set("no_walk", nw)
-	var p: Vector2 = w.call("_clamp_floor", Vector2(200, 700))
-	check(p.y > 758.0, "a step among the tables lands in front of them (y %.0f)" % p.y)
-	check_eq(w.call("_clamp_floor", Vector2(600, 700)), Vector2(600, 700), "the open floor is untouched")
-	w.free()
+	var g := Walkable.from_map(inn)   # 0.63: the inn's tables are one of the screen's props
+	var p := g.free_point(Vector2(200, 700))
+	check(p.y > 758.0 or p.x > 438.0, "a step among the tables lands beside or in front of them (%s)" % p)
+	check_eq(g.free_point(Vector2(600, 720)), Vector2(600, 720), "the open floor is untouched")
 
 
 func test_talents_tab_is_an_icon_tree_with_a_detail_panel() -> void:

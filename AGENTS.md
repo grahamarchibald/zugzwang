@@ -52,7 +52,10 @@ In `-s` (script) mode the `Game` autoload is not compiled into scripts, so you w
   `deutsch.gd` (German weave), `duel_hall.gd`, `playtest.gd`. **Put new logic here** so tests can reach it.
 - `scripts/world/`: the walkable world. Includes `world.gd` (screens, actors, interact, travel, hearth),
   `world_hud.gd` (bottom bar and quest tracker), `story_panel.gd` (dialogue, choices, rewards),
-  `screen_actor.gd` and `shop_panel.gd`.
+  `screen_actor.gd`, `walkable.gd` (0.63: the floor minus the props painted on it, from maps.json `no_walk` rects
+  or polygons; `route()` paths round them, and setting an actor's `goal` follows that route) and `shop_panel.gd`.
+  When a screen's painting changes, re-mark its props and run `tests/test_v63.gd` (nobody inside a prop, every place
+  reachable from every arrival).
 - `scripts/ui/`: menus, battle screen, character sheet, journal, loot window, figures, music and sound.
 - `scripts/game_state.gd`: the `Game` autoload (current character, travel, save).
 - `data/*.json`: all content. `scenes/`, `assets/`, `art/`: scenes and generated art.
@@ -261,3 +264,9 @@ sheets painted on our templates** (the owner generates them, the agent cuts and 
 
 1. **Art:** `docs/art/GEMINI_OVERHAUL.md` holds every Gemini prompt (outfits, scenes, gear, creatures). The game and
    the cutters are ready; the paintings are the owner's to generate.
+
+### Releases (0.62)
+Windows and Mac apps are built by `.github/workflows/release.yml` on push to `main` whenever
+`project.godot`'s `config/version` has no GitHub Release yet. Bump that version with every DEVNOTES heading
+(`tests/test_v62.gd` enforces it); the workflow runs the tests, exports both presets and publishes
+`Zugzwang-<version>-Windows.zip` / `-Mac.zip` with the version's DEVNOTES as release notes.

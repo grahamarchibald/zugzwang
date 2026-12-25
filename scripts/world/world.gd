@@ -19,9 +19,8 @@ var c: CharacterData
 var map_id := ""
 var map: Dictionary = {}
 var floor_rect := Rect2(40, 640, 1200, 150)
-## Parts of the floor painted full of furniture (maps.json "no_walk": [x0, y0, x1, y1]); a step into one lands in
-## front of it, so the hero walks round the inn's tables instead of through them.
-var no_walk: Array[Rect2] = []
+## Where feet can go on this screen: the floor minus the props painted on it (maps.json "no_walk", see Walkable).
+var ground: Walkable
 var stage: Node2D
 var player: ScreenActor
 var hud: WorldHud
@@ -63,9 +62,8 @@ func _ready() -> void:
 	Music.for_map(map_id)
 	var fl: Array = map.get("floor", [40, 640, 1240, 790])
 	floor_rect = Rect2(float(fl[0]), float(fl[1]), float(fl[2]) - float(fl[0]), float(fl[3]) - float(fl[1]))
-	no_walk.clear()
-	for r: Array in map.get("no_walk", []):
-		no_walk.append(Rect2(float(r[0]), float(r[1]), float(r[2]) - float(r[0]), float(r[3]) - float(r[1])))
+	ground = Walkable.from_map(map)
+	ScreenActor.ground = ground
 
 	ScreenActor.scene_tint = Scenery.light_tint(map_id)
 	ScreenActor.map_scale = float(map.get("fig_scale", 1.0))
@@ -155,11 +153,7 @@ func _view_x() -> float:
 
 
 func _clamp_floor(p: Vector2) -> Vector2:
-	var q := Vector2(clampf(p.x, floor_rect.position.x, floor_rect.end.x), clampf(p.y, floor_rect.position.y, floor_rect.end.y))
-	for r: Rect2 in no_walk:
-		if r.has_point(q):
-			q.y = minf(r.end.y + 1.0, floor_rect.end.y)
-	return q
+	return ground.free_point(p) if ground != null else p.clamp(floor_rect.position, floor_rect.end)
 
 
 # --------------------------------------------------------------------------- people and foes
@@ -382,6 +376,8 @@ func _door_at(p: Vector2) -> Dictionary:
 
 
 func _door_foot(e: Dictionary) -> Vector2:
+	if e.get("foot") is Array:   # where you stand to use it, when that isn't just below it (a gangway's foot)
+		return _clamp_floor(Vector2(float(e["foot"][0]), float(e["foot"][1])))
 	var r: Array = e["rect"]
 	return _clamp_floor(Vector2(float(r[0]) + float(r[2]) / 2.0, float(r[1]) + float(r[3]) + 14.0))
 
@@ -518,8 +514,6 @@ func _process(delta: float) -> void:
 		_sync_foes()
 		_lift_tags()
 		_spread_plates()
-	if not no_walk.is_empty() and player.goal != null:
-		player.position = _clamp_floor(player.position)
 	if stage.position.x != _view_x():
 		stage.position.x = lerpf(stage.position.x, _view_x(), minf(1.0, delta * 8.0))
 	_update_aggro(delta)
@@ -536,11 +530,13 @@ func _process(delta: float) -> void:
 		key.y = 1
 	if key != Vector2.ZERO:
 		_pending = {}
-		var to := _clamp_floor(player.position + key.normalized() * KEY_SPEED * delta * Vector2(1.0, 0.6))
+		var to := ground.slide(player.position, player.position + key.normalized() * KEY_SPEED * delta * Vector2(1.0, 0.6))
 		player.goal = to
-		if key.x < 0 and player.position.x <= floor_rect.position.x + 1:
+		# at the edge, or held up by a prop near it (a rock at the cave's mouth), you leave by that side
+		var stuck := absf(to.x - player.position.x) < 0.01
+		if key.x < 0 and (player.position.x <= floor_rect.position.x + 1 or stuck and player.position.x <= floor_rect.position.x + EDGE_ZONE * 2.0):
 			_try_edge("left")
-		elif key.x > 0 and player.position.x >= floor_rect.end.x - 1:
+		elif key.x > 0 and (player.position.x >= floor_rect.end.x - 1 or stuck and player.position.x >= floor_rect.end.x - EDGE_ZONE * 2.0):
 			_try_edge("right")
 	elif player.goal == null and not _pending.is_empty():
 		_arrive()

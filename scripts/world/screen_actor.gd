@@ -45,8 +45,21 @@ var figure: ArtFigure
 ## 1 = facing right, -1 = facing left.
 var facing := 1
 var speed := 300.0
-## Where this actor is walking to (null when standing).
-var goal: Variant = null
+## Where this actor is walking to (null when standing). Setting it plans a way round the screen's props (0.63,
+## Walkable.route) when `ground` is set, so the actor goes round a rope coil rather than through it; the goal itself
+## moves onto free floor if it was inside one.
+var goal: Variant = null:
+	set(v):
+		_route = PackedVector2Array()
+		if v == null or ground == null:
+			goal = v
+			return
+		_route = ground.route(position, v)
+		goal = _route[_route.size() - 1]
+## The screen's walkable ground (World sets it per screen; null in battles and tests = straight lines).
+static var ground: Walkable = null
+## Waypoints left on the way to goal (the last one is goal).
+var _route := PackedVector2Array()
 ## Roaming: home point, how far it wanders, and the pause before its next stroll.
 var home := Vector2.ZERO
 var wander := 0.0
@@ -129,12 +142,15 @@ func hit_rect() -> Rect2:
 func _process(delta: float) -> void:
 	_time += delta
 	if goal != null:
-		var g: Vector2 = goal
+		var g: Vector2 = _route[0] if not _route.is_empty() else goal
 		var step := speed * delta
 		var d := g - position
 		if d.length() <= step:
 			position = g
-			goal = null
+			if _route.size() > 1:
+				_route.remove_at(0)
+			else:
+				goal = null
 		else:
 			position += d.normalized() * step
 			if absf(d.x) > 2.0:

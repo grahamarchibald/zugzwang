@@ -229,8 +229,8 @@ func _on_floor(m: Dictionary, at: Variant) -> bool:
 	if not (at is Array and (at as Array).size() == 2):
 		return false
 	var p := Vector2(float(at[0]), float(at[1]))
-	for r: Array in m.get("no_walk", []):   # furniture: nobody stands inside it
-		if Rect2(float(r[0]), float(r[1]), float(r[2]) - float(r[0]), float(r[3]) - float(r[1])).has_point(p):
+	for r: Array in m.get("no_walk", []):   # furniture: nobody stands inside it (rects or polygons, see Walkable)
+		if Geometry2D.is_point_in_polygon(p, Walkable.shape_of(r)):
 			return false
 	return _floor(m).grow(0.5).has_point(p)
 
