@@ -74,6 +74,7 @@ In `-s` (script) mode the `Game` autoload is not compiled into scripts, so you w
 | `tools/make_templates.py [sheet ...]` | part sheet templates in `art/painted/templates/` |
 | `tools/cut_rig.py` (`--library`) | body sets in `assets/art/rig/` |
 | `tools/cut_scene.py` | Gemini scene paintings in `assets/art/painted_scenes/` |
+| `tools/make_hat.py` | the painted captain's bicorne `assets/art/painted/lib/gear_captain.png` and its `sheet = "drawn_hat"` entry in `lib.json` (0.61) |
 | `tools/make_hair.py` | composed painted hair PNGs in `assets/art/painted/lib/` and `sheet = "composed"` entries in `lib.json` |
 
 **Hand-edited JSON:** `data/items.json`, `enemies.json` and `skills.json` (written with 2-space indent and

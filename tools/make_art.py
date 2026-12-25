@@ -1131,6 +1131,15 @@ PARTS["humanoid/gear_straw"] = [
     ("s", "M -16 -46 C -14 -62 16 -64 22 -46 Z", STRAW, "v"), ("ql", "M -16 -46 C -14 -62 16 -64 22 -46 Z", 3.5, "v", 0.5),
     ("s", "M -16 -50 C -2 -53 12 -53 22 -50 L 22 -46 C 12 -49 -2 -49 -16 -46 Z", TRIM, "h"),
 ]
+# 0.61: Captain Venn's fore-and-aft bicorne, black felt with gold edging and a cockade (painted twin: tools/make_hat.py).
+FELT = fixed("#1e2433")
+PARTS["humanoid/gear_captain"] = [
+    ("s", "M -36 -47 C -30 -62 -16 -80 4 -81 C 24 -80 36 -62 42 -47 C 26 -52 -20 -52 -36 -47 Z", FELT, "v"),
+    ("l", "M -32 -50 C -26 -63 -13 -77 4 -78 C 22 -77 33 -63 38 -50", GOLD, 1.8),
+    ("s", "M -30 -48 C -14 -52 24 -52 36 -48 L 36 -45 C 24 -49 -14 -49 -30 -45 Z", GOLD, "h", "metal"),
+    ("e", 12, -61, 4.5, 4.5, fixed("#e9e2d2")),
+    ("e", 12, -61, 2.2, 2.2, fixed("#9c2a22")),
+]
 PARTS["humanoid/gear_scarf"] = [
     ("s", "M -20 -38 C -24 -58 -8 -70 8 -68 C 20 -66 26 -58 25 -48 C 16 -52 2 -52 -8 -46 L -12 -30 L -24 -22 C -24 -28 -22 -34 "
           "-20 -38 Z", TRIM, "v"),

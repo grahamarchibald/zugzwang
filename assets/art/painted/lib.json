@@ -426,6 +426,18 @@
    ],
    "sheet": "plate_arms"
   },
+  "gear_captain": {
+   "gain": 1.6667,
+   "layers": {},
+   "png": "res://assets/art/painted/lib/gear_captain.png",
+   "rect": [
+    -37.25,
+    -79.0,
+    80.5,
+    37.75
+   ],
+   "sheet": "drawn_hat"
+  },
   "gear_crown_helm": {
    "gain": 1.6667,
    "layers": {},

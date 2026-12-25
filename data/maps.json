@@ -738,7 +738,7 @@
    ],
    "floor": [
     40,
-    640,
+    712,
     1240,
     790
    ],
@@ -760,7 +760,7 @@
       110,
       480,
       90,
-      160
+      195
      ],
      "label": "The Tatzelwurm",
      "arrive": [
@@ -784,7 +784,7 @@
       800,
       500,
       170,
-      140
+      180
      ],
      "label": "Barge to Eisenfurt",
      "requires": [
@@ -801,8 +801,8 @@
     {
      "speaker": "pell",
      "at": [
-      760,
-      704
+      805,
+      724
      ],
      "facing": "left",
      "look": {
@@ -823,10 +823,10 @@
     {
      "speaker": "edda",
      "at": [
-      1045,
-      718
+      410,
+      770
      ],
-     "facing": "left",
+     "facing": "right",
      "look": {
       "armor": "cloth",
       "body": "#9a6a4a",
@@ -847,8 +847,8 @@
     {
      "name": "Old Sailor",
      "at": [
-      300,
-      758
+      250,
+      764
      ],
      "facing": "right",
      "look": {
@@ -873,8 +873,8 @@
     {
      "speaker": "ediccar",
      "at": [
-      900,
-      748
+      680,
+      770
      ],
      "facing": "left",
      "requires": [
@@ -904,8 +904,8 @@
     {
      "name": "August M\u00f6bius",
      "at": [
-      560,
-      766
+      520,
+      724
      ],
      "facing": "right",
      "look": {
@@ -964,8 +964,8 @@
      ],
      "label": "Out to the quay",
      "arrive": [
-      155,
-      658
+      160,
+      722
      ]
     }
    ],
@@ -973,8 +973,8 @@
     {
      "speaker": "dobbs",
      "at": [
-      780,
-      690
+      790,
+      716
      ],
      "facing": "left",
      "look": {
@@ -997,7 +997,7 @@
     {
      "name": "Travelling Duellist",
      "at": [
-      420,
+      450,
       730
      ],
      "facing": "right",
@@ -1057,7 +1057,7 @@
     {
      "speaker": "scribe",
      "at": [
-      600,
+      620,
       728
      ],
      "facing": "right",
@@ -1565,7 +1565,7 @@
     {
      "speaker": "hester",
      "at": [
-      240,
+      210,
       730
      ],
      "facing": "right",
@@ -1592,8 +1592,8 @@
     {
      "speaker": "tamsin",
      "at": [
-      1010,
-      716
+      338,
+      714
      ],
      "facing": "left",
      "look": {
@@ -1615,7 +1615,7 @@
     {
      "speaker": "rob",
      "at": [
-      1090,
+      418,
       706
      ],
      "facing": "left",
@@ -1861,7 +1861,7 @@
    ],
    "floor": [
     40,
-    640,
+    660,
     1240,
     790
    ],
@@ -1974,7 +1974,7 @@
      "label": "Up to the Point",
      "arrive": [
       1175,
-      658
+      666
      ]
     },
     {
@@ -2084,8 +2084,8 @@
      ],
      "label": "Barge to M\u00fchlbach",
      "arrive": [
-      885,
-      654
+      690,
+      722
      ]
     },
     {
@@ -2153,8 +2153,8 @@
     {
      "name": "Bargewoman Wilma",
      "at": [
-      330,
-      724
+      400,
+      730
      ],
      "facing": "right",
      "look": {

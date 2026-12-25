@@ -10,6 +10,7 @@ extends Control
 const RADIUS := 54.0
 const WINDOW := 0.82   ## the picture's share of the radius, inside the gilt rings
 const VIEW_PX := 192   ## the offscreen picture is painted at about twice the window's size, for crisp edges
+const TALL_HATS := ["captain", "hat", "crown_helm"]
 
 var mode := "quill"    ## "quill", "letter" or "figure"
 var letter := ""
@@ -141,8 +142,10 @@ func _fit() -> void:
 	# A person's head and shoulders; a creature (kobold, draugr) a little wider, so its stooped head and face show.
 	var k := float(VIEW_PX) / (h * (0.37 if figure.rig_id == "humanoid" else 0.6))
 	_holder.scale = Vector2(k, k)
-	# The head sits a little above the middle, so the shoulders show below it.
-	_holder.position = Vector2(VIEW_PX, VIEW_PX) / 2.0 + Vector2(0, -VIEW_PX * 0.05) - at * k
+	# The head sits about the middle, so the shoulders show below it; a tall hat moves everyone down a little more,
+	# so its crown stays inside the frame.
+	var drop := 0.03 + (0.07 if String(figure.appearance.get("helm", "none")) in TALL_HATS else 0.0)
+	_holder.position = Vector2(VIEW_PX, VIEW_PX) / 2.0 + Vector2(0, VIEW_PX * drop) - at * k
 	_window.queue_redraw()
 
 

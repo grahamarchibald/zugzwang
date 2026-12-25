@@ -65,7 +65,7 @@ func test_painted_heads_sit_back_and_beards_are_smaller() -> void:
 	fig._build()
 	var head := fig.joint("head")
 	var beard := fig.joint("beard")
-	check(head.scale.x > 1.0, "the painted head is a touch larger")
+	check(is_equal_approx(head.scale.x, ArtFigure.PAINTED_HEAD_SCALE), "the painted head takes the painted head scale (0.61: 0.96)")
 	check(beard.scale.x < 0.9, "the painted beard is smaller")
 	check(head.position.x < 0.0, "the head sits back of the torso's middle (x %.1f)" % head.position.x)
 	check(fig.joint("front_upper").position.x < head.position.x, "the shoulder stays behind the neck")

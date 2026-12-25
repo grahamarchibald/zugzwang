@@ -57,14 +57,19 @@
    "color": "#d05a4a",
    "look": {
     "armor": "leather",
-    "body": "#8e2a22",
+    "tier": 2,
+    "body": "#1f2a40",
     "trim": "#d8b070",
-    "skin": "#e8c3a0",
+    "skin": "#e0b894",
     "hair": "#2a1a12",
     "build": "f",
-    "hair_style": "ponytail",
+    "hair_style": "low_bun",
+    "helm": "captain",
     "main": "sword",
-    "off": "none"
+    "off": "none",
+    "cape": "cloak",
+    "cape_tier": 1,
+    "cape_color": "#1a2236"
    }
   },
   "tunnelboss": {

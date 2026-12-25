@@ -1260,3 +1260,27 @@ tutorial toasts sitting over name plates near the bottom of the screen.
 - 16:9, 16:10 and 4:3 screens look exactly as before.
 - How it works: `World.world_scale` caps the zoom so at most `MAX_TOP_CROP` (180 px, what 16:9 cuts) leaves the top;
   `Backdrop.side_room` drives `_draw_sides` and `_draw_edge_shadows`.
+
+## 0.61 · A captain's hat, smaller heads, and everyone standing somewhere sensible
+
+![0.61](devnotes/61_venn_places.jpg)
+
+- **Captain Venn** dresses like a ship's captain: a black fore-and-aft bicorne with gold edging and a cockade, a navy
+  coat with gold trim, a dark cloak, and her sword. The hat is new (`helm: "captain"`): a drawn part in
+  `tools/make_art.py` and a painted twin from `tools/make_hat.py`. Portraits move tall hats down a little so the crown
+  stays in the frame.
+- **Heads are 10% smaller** on every painted figure, in the world, in battle and in portraits
+  (`ArtFigure.PAINTED_HEAD_SCALE` 1.07 → 0.96). Portraits now centre the head.
+- **Nobody stands on scenery.** Every screen with people on it was checked against its painting:
+  - Mühlbach Quay: Harbourmaster Ubbo stood at the water's edge, Ediccar on the rope coil and Edda Moor on the bollard.
+    All five now stand on the open stones between the tavern and the coil, clear of the search spots (nets, the cat).
+    You can no longer walk out over the water either (the floor starts at the pier's edge), and arriving off the barge
+    or out of the tavern puts you on the stones.
+  - The Tatzelwurm: Kuno stood in the fireplace's hearth; he now stands in front of it. The travelling duellist steps
+    clear of the bench.
+  - Eschbach Orchard: Liesl and Ruprecht stood on top of the painted figure by the scarecrow; they now stand by the
+    fence with Hedwig, away from the jackals.
+  - Eisenfurt: Bargewoman Wilma stood on the gangway stairs; she now stands beside them.
+  - Möwenspitz: the cliff top's walkable ground stops short of the sea.
+  - The other screens (garden, yard, road, square, farm, mine, vein, Duel Hall) were already fine.
+- A new test checks that no NPC stands on a quest search spot or where you arrive on a screen.

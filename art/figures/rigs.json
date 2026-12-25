@@ -3663,6 +3663,12 @@
     -60
    ]
   },
+  "humanoid/gear_captain": {
+   "origin": [
+    -35,
+    -75
+   ]
+  },
   "humanoid/gear_scarf": {
    "origin": [
     -25,

@@ -16,7 +16,7 @@ extends Node2D
 ##   ponytail|braid|braids|bun|curly|bob|low_bun|topknot|half_up|crown_braid|warrior_braids|waves|long_curls|
 ##   swept_back|tousled; unknown falls back to short), beard (none|stubble|short|full|moustache),
 ##   armor (plate|leather|cloth|homespun|cloak), body, trim,
-##   helm (helm|crown_helm|hood|hat|straw|scarf|bald|none), main (sword|training_sword|mace|club|dagger|scythe|staff|wand|branch|none),
+##   helm (helm|crown_helm|hood|hat|captain|straw|scarf|bald|none), main (sword|training_sword|mace|club|dagger|scythe|staff|wand|branch|none),
 ##   main_color, main_rarity, off (shield|tome|dagger|none), off_color, tier / main_tier / off_tier (0 plain, 1 trimmed,
 ##   2 ornate; see gear_tier()), size (scales the whole figure; 1.0 default).
 
@@ -62,7 +62,7 @@ const PAINTED_JOINT_SHIFT := {
 }
 ## 0.56: painted heads a touch larger (they read small on the painted bodies) and painted beards a touch smaller
 ## (a full beard rested on the pauldron). Beards shrink about the jaw line (head units), so they keep their place.
-const PAINTED_HEAD_SCALE := 1.07
+const PAINTED_HEAD_SCALE := 0.96
 const PAINTED_BEARD_SCALE := 0.84
 const BEARD_PIVOT := Vector2(9.0, -28.0)
 ## Horizontal slices used when drawing a height-warped part (torso, tabard, cape).
