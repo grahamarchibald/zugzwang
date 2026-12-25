@@ -550,5 +550,533 @@
   "model": "gemini-3.1-flash-image-preview",
   "seconds": 7,
   "at": "2026-12-24 15:07"
+ },
+ {
+  "id": "ef_bridge",
+  "file": "art/gemini/scenes/ef_bridge.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 9,
+  "at": "2026-12-25 15:58"
+ },
+ {
+  "id": "ef_guild",
+  "file": "art/gemini/scenes/ef_guild.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-25 15:58"
+ },
+ {
+  "id": "ef_dom",
+  "file": "art/gemini/scenes/ef_dom.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-25 15:58"
+ },
+ {
+  "id": "ef_faces",
+  "file": "art/gemini/scenes/ef_faces.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-25 15:59"
+ },
+ {
+  "id": "ef_cellars",
+  "file": "art/gemini/scenes/ef_cellars.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 9,
+  "at": "2026-12-25 15:59"
+ },
+ {
+  "id": "ew_toll",
+  "file": "art/gemini/scenes/ew_toll.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 9,
+  "at": "2026-12-25 15:59"
+ },
+ {
+  "id": "ew_kiln",
+  "file": "art/gemini/scenes/ew_kiln.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 8,
+  "at": "2026-12-25 15:59"
+ },
+ {
+  "id": "ew_burned",
+  "file": "art/gemini/scenes/ew_burned.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-25 15:59"
+ },
+ {
+  "id": "ew_grotto",
+  "file": "art/gemini/scenes/ew_grotto.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-25 16:00"
+ },
+ {
+  "id": "ab_road",
+  "file": "art/gemini/scenes/ab_road.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 9,
+  "at": "2026-12-25 16:00"
+ },
+ {
+  "id": "ab_gate",
+  "file": "art/gemini/scenes/ab_gate.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 8,
+  "at": "2026-12-25 16:00"
+ },
+ {
+  "id": "ab_hall",
+  "file": "art/gemini/scenes/ab_hall.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-25 16:00"
+ },
+ {
+  "id": "ab_pit",
+  "file": "art/gemini/scenes/ab_pit.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-25 16:01"
+ },
+ {
+  "id": "ab_crater",
+  "file": "art/gemini/scenes/ab_crater.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 9,
+  "at": "2026-12-25 16:01"
+ },
+ {
+  "id": "bridge",
+  "file": "art/gemini/scenes/bridge.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-25 16:01"
+ },
+ {
+  "id": "cellar",
+  "file": "art/gemini/scenes/cellar.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 8,
+  "at": "2026-12-25 16:01"
+ },
+ {
+  "id": "kilns",
+  "file": "art/gemini/scenes/kilns.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 9,
+  "at": "2026-12-25 16:02"
+ },
+ {
+  "id": "ashslope",
+  "file": "art/gemini/scenes/ashslope.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-25 16:02"
+ },
+ {
+  "id": "mirrorhall",
+  "file": "art/gemini/scenes/mirrorhall.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-25 16:02"
+ },
+ {
+  "id": "zark_m",
+  "file": "art/rig/src_profile/zark_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-25 16:02"
+ },
+ {
+  "id": "faceguard_m",
+  "file": "art/rig/src_profile/faceguard_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-25 16:12"
+ },
+ {
+  "id": "founder_m",
+  "file": "art/rig/src_profile/founder_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-25 16:13"
+ },
+ {
+  "id": "crier_m",
+  "file": "art/rig/src_profile/crier_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 9,
+  "at": "2026-12-25 16:13"
+ },
+ {
+  "id": "burner_m",
+  "file": "art/rig/src_profile/burner_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-25 16:13"
+ },
+ {
+  "id": "mosswife_f",
+  "file": "art/rig/src_profile/mosswife_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 13,
+  "at": "2026-12-25 16:13"
+ },
+ {
+  "id": "cloth_t3_m",
+  "file": "art/rig/src_profile/cloth_t3_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-25 16:14"
+ },
+ {
+  "id": "cloth_t3_f",
+  "file": "art/rig/src_profile/cloth_t3_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-25 16:14"
+ },
+ {
+  "id": "leather_t3_m",
+  "file": "art/rig/src_profile/leather_t3_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-25 16:14"
+ },
+ {
+  "id": "leather_t3_f",
+  "file": "art/rig/src_profile/leather_t3_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 9,
+  "at": "2026-12-25 16:14"
+ },
+ {
+  "id": "plate_t3_m",
+  "file": "art/rig/src_profile/plate_t3_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-25 16:15"
+ },
+ {
+  "id": "plate_t3_f",
+  "file": "art/rig/src_profile/plate_t3_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-25 16:15"
+ },
+ {
+  "id": "heads_ch2",
+  "file": "art/painted/src/heads_ch2.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-25 16:15"
+ },
+ {
+  "id": "hair_ch2",
+  "file": "art/painted/src/hair_ch2.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-25 16:15"
+ },
+ {
+  "id": "headgear_ch2",
+  "file": "art/painted/src/headgear_ch2.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 12,
+  "at": "2026-12-25 16:16"
+ },
+ {
+  "id": "blades_ch2",
+  "file": "art/painted/src/blades_ch2.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-25 16:16"
+ },
+ {
+  "id": "hafts_ch2",
+  "file": "art/painted/src/hafts_ch2.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-25 16:16"
+ },
+ {
+  "id": "offhands_ch2",
+  "file": "art/painted/src/offhands_ch2.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 9,
+  "at": "2026-12-25 16:16"
+ },
+ {
+  "id": "capes_ch2",
+  "file": "art/painted/src/capes_ch2.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 12,
+  "at": "2026-12-25 16:17"
+ },
+ {
+  "id": "ashhound",
+  "file": "art/painted/src/ashhound.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 12,
+  "at": "2026-12-25 16:17"
+ },
+ {
+  "id": "coalgolem",
+  "file": "art/painted/src/coalgolem.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-25 16:17"
+ },
+ {
+  "id": "gargoyle",
+  "file": "art/painted/src/gargoyle.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-25 16:17"
+ },
+ {
+  "id": "feuermann",
+  "file": "art/painted/src/feuermann.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 12,
+  "at": "2026-12-25 16:18"
+ },
+ {
+  "id": "p_homespun_t0_m",
+  "file": "art/rig/src_profile/homespun_t0_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-25 16:20"
+ },
+ {
+  "id": "p_cloak_t0_m",
+  "file": "art/rig/src_profile/cloak_t0_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 9,
+  "at": "2026-12-25 16:20"
+ },
+ {
+  "id": "p_cloth_t0_m",
+  "file": "art/rig/src_profile/cloth_t0_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 14,
+  "at": "2026-12-25 16:20"
+ },
+ {
+  "id": "p_cloth_t1_m",
+  "file": "art/rig/src_profile/cloth_t1_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-25 16:21"
+ },
+ {
+  "id": "p_cloth_t2_m",
+  "file": "art/rig/src_profile/cloth_t2_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-25 16:21"
+ },
+ {
+  "id": "p_leather_t0_m",
+  "file": "art/rig/src_profile/leather_t0_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-25 16:21"
+ },
+ {
+  "id": "p_leather_t1_m",
+  "file": "art/rig/src_profile/leather_t1_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 9,
+  "at": "2026-12-25 16:21"
+ },
+ {
+  "id": "p_leather_t2_m",
+  "file": "art/rig/src_profile/leather_t2_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-25 16:22"
+ },
+ {
+  "id": "p_plate_t0_m",
+  "file": "art/rig/src_profile/plate_t0_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-25 16:22"
+ },
+ {
+  "id": "p_plate_t1_m",
+  "file": "art/rig/src_profile/plate_t1_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-25 16:22"
+ },
+ {
+  "id": "p_plate_t2_m",
+  "file": "art/rig/src_profile/plate_t2_m.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 11,
+  "at": "2026-12-25 16:22"
+ },
+ {
+  "id": "p_homespun_t0_f",
+  "file": "art/rig/src_profile/homespun_t0_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 12,
+  "at": "2026-12-25 16:23"
+ },
+ {
+  "id": "p_cloak_t0_f",
+  "file": "art/rig/src_profile/cloak_t0_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-25 16:23"
+ },
+ {
+  "id": "p_cloth_t0_f",
+  "file": "art/rig/src_profile/cloth_t0_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-25 16:23"
+ },
+ {
+  "id": "p_cloth_t1_f",
+  "file": "art/rig/src_profile/cloth_t1_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 8,
+  "at": "2026-12-25 16:23"
+ },
+ {
+  "id": "p_plate_t1_f",
+  "file": "art/rig/src_profile/plate_t1_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 70,
+  "at": "2026-12-25 16:30"
+ },
+ {
+  "id": "p_plate_t2_f",
+  "file": "art/rig/src_profile/plate_t2_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 9,
+  "at": "2026-12-25 16:30"
+ },
+ {
+  "id": "capes_p",
+  "file": "art/painted/src/capes_p.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 9,
+  "at": "2026-12-25 16:30"
+ },
+ {
+  "id": "pauldrons_p",
+  "file": "art/painted/src/pauldrons_p.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 9,
+  "at": "2026-12-25 16:30"
+ },
+ {
+  "id": "p_cloth_t2_f",
+  "file": "art/rig/src_profile/cloth_t2_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-25 16:44"
+ },
+ {
+  "id": "p_leather_t0_f",
+  "file": "art/rig/src_profile/leather_t0_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 9,
+  "at": "2026-12-25 16:44"
+ },
+ {
+  "id": "p_leather_t1_f",
+  "file": "art/rig/src_profile/leather_t1_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 8,
+  "at": "2026-12-25 16:44"
+ },
+ {
+  "id": "p_leather_t2_f",
+  "file": "art/rig/src_profile/leather_t2_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 10,
+  "at": "2026-12-25 16:45"
+ },
+ {
+  "id": "p_plate_t0_f",
+  "file": "art/rig/src_profile/plate_t0_f.png",
+  "via": "api",
+  "model": "gemini-3.1-flash-image-preview",
+  "seconds": 9,
+  "at": "2026-12-25 16:45"
  }
 ]
