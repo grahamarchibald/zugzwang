@@ -1155,3 +1155,30 @@ whole game already uses.
 - The painting template's grey mannequin necks are gone: from the three capes (`drop_grey` in
   `art/painted/library.json`, which keeps the cloak's silver brooch) and from the tier-1 robe collars (`erase` polygons
   in `art/rig/sheets.json`, which keep the coloured collar).
+
+## 0.56 · Re-fitted figures, the monks' tonsure, and the profile repaint
+
+![The hero with the head set back and the cloak hanging flat, the two Abbey monks with the tonsure, and the new profile template](devnotes/56_refit.jpg)
+
+- Brother Anselm and Brother Benet wear a tonsure: a ring of hair round the back and sides, the crown shaved
+  (`hair_tonsure`, composed from the painted short cut in `tools/make_hair.py`, with a drawn twin in
+  `tools/make_art.py`). They no longer wear the mage's gold-edged cape over the habit.
+- A bald head is cleanly bald: the drawn fringe that showed as a dark lump at the back of the skull is gone.
+- Empty-handed figures (townsfolk, monks) let their arms hang at their sides instead of holding two fists up at the
+  chest (`ArtFigure.RELAXED_ARMS`).
+- Painted heads sit further back over the shoulders and a touch larger, and painted beards are smaller, shrunk about
+  the jaw so they keep their place (`PAINTED_JOINT_SHIFT["head"]`, `PAINTED_HEAD_SCALE`, `PAINTED_BEARD_SCALE`).
+- The patched traveller's cloak hangs from the shoulders: its hood lump and the sliver in front of the throat are cut
+  away, it sits lower on the back, and its sewn-on patches take the cloak's colour, so they no longer show as brown
+  rags beside the jerkin.
+- **Gemini, batch 7 "profile"** (`docs/art/GEMINI_OVERHAUL.md`): the outfit sheets were painted three-quarter while the
+  heads are pure profile, which is what puts heads ahead of bodies, collars at the throat and capes off the back. The
+  new templates `art/rig/templates/outfit_profile_m|f.png` draw a true side-view torso with the arm socket ringed, and
+  a stricter setup message asks for one shoulder, no front lacing and a collar that wraps the neck. 24 jobs: all 22
+  outfits (into `art/rig/src_profile/`, which `tools/cut_rig.py` prefers, so the old sheets stay until each new one is
+  in) plus `capes_p` and `pauldrons_p` (hood lying flat, a cowl that wraps the neck).
+  `python3 tools/gemini_paint.py --batch profile`.
+
+**Not done yet:** the robe's undershirt bib, its mid-calf length and the flat shoulder mantle are painted into the
+current sheets; they go with the profile repaint. `capes_p` and `pauldrons_p` need an `at` pixel per piece in
+`art/painted/library.json` once painted.

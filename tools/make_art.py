@@ -887,6 +887,12 @@ PARTS["humanoid/hair_short"] = [
           "C -18 -30 -19 -34 -18 -38 Z", HAIR, "v"), STRANDS, FRINGE,
 ]
 PARTS["humanoid/hair_bald"] = [("s", "M -16 -38 C -19 -32 -17 -26 -12 -24 L -9 -34 Z", HAIR, "v"), FRINGE]
+# 0.56: the monks' tonsure: a ring of hair round the back and sides at ear height, the crown shaved, a thin fringe at
+# the brow (its painted twin is composed by tools/make_hair.py)
+PARTS["humanoid/hair_tonsure"] = [
+    ("s", "M -18 -38 C -20 -44 -18 -48 -14 -50 C -8 -46 -2 -45 4 -46 C 4 -42 -2 -40 -6 -38 L -12 -26 "
+          "C -16 -30 -18 -34 -18 -38 Z", HAIR, "v"), FRINGE,
+]
 PARTS["humanoid/hair_cropped"] = [
     ("s", "M -17 -40 C -19 -55 -8 -65 6 -63 C 16 -61 22 -55 22 -49 C 14 -52 4 -52 -2 -49 C -6 -46 -8 -42 -10 -38 "
           "L -14 -33 C -16 -35 -17 -37 -17 -40 Z", HAIR, "v"),

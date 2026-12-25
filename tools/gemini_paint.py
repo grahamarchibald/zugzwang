@@ -9,8 +9,9 @@ after another, each saved where the cutters look for it. Resumable: a job whose 
     python3 tools/gemini_paint.py --only plate_t2_m --redo --takes 3   # three new takes of one sheet
     python3 tools/gemini_paint.py --next                     # for an agent (Antigravity): the next job, as JSON
     python3 tools/gemini_paint.py --done plate_t2_m --file /path/to/picture.png
+    python3 tools/gemini_paint.py --batch profile            # 0.56: every outfit again in strict profile, + capes
 
-Batches, in order: outfits, trial, scenes, gear, creatures, feminine (--batch all runs them all). Scenes wait until
+Batches, in order: outfits, trial, scenes, gear, creatures, feminine, profile (--batch all runs them all). Scenes wait until
 you pick a trial style:
     python3 tools/gemini_paint.py --pick-style B             # copies trial B as the style reference for the scenes
 
@@ -52,7 +53,7 @@ LOG = os.path.join(GEM, "paint_log.json")
 REFS = [os.path.join(ROOT, "art", "painted", "src", "paladin_body.jpg"),
         os.path.join(ROOT, "docs", "art", "painted_library.jpg")]
 ORCHARD_LAYOUT = os.path.join(GEM, "refs", "orchard_layout.jpg")
-BATCHES = ["outfits", "trial", "scenes", "gear", "creatures", "feminine"]
+BATCHES = ["outfits", "trial", "scenes", "gear", "creatures", "feminine", "profile"]
 EXTS = (".png", ".jpg", ".jpeg", ".webp")
 MODEL = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-3.1-flash-image-preview")
 # Tried in order when MODEL is not offered to this key (cheap and fast before Pro); --models lists what the key can use.
@@ -137,6 +138,21 @@ def jobs():
         add("creatures", cid, cid, setup_p1 + '\n\nTemplate "%s": %s Each piece is one cut-out part of a puppet, '
             "seen from the side, facing right; natural colours (no cobalt or magenta)." % (cid, _flat(desc)),
             "art/painted/templates/%s.png" % cid, REFS, "art/painted/src/%s.png" % cid, "2:3")
+    # profile (0.56): every outfit again on the side-view template, into art/rig/src_profile/ (the cutter prefers it),
+    # and the cloak and shoulder-piece sheets again; see "Batch 7" in the doc
+    psec = md[md.index("### Batch 7"):md.index("## Batches 2 and 3")]
+    psetup = _block_after(psec, "#### Profile setup message")
+    extra = dict(re.findall(r"- \*\*`([a-z]+)`:\*\* (.*)", psec))
+    for build in ("m", "f"):
+        s = psetup if build == "m" else psetup.replace("of a man seen", "of a woman seen")
+        for sid, title, body in sheets:
+            sid = sid[:-2] + "_" + build
+            more = extra.get(sid.split("_t")[0], "")
+            add("profile", "p_" + sid, title.strip() + " (profile)", s + "\n\n" + body.strip() + ("\n" + more if more else ""),
+                "art/rig/templates/outfit_profile_%s.png" % build, REFS, "art/rig/src_profile/%s.png" % sid, "2:3")
+    for gid, tpl, body in re.findall(r"\*\*`([a-z_]+)`\*\* \(attach `([a-z_]+)\.png`\)\n```\n(.*?)```", psec, re.S):
+        add("profile", gid, gid.replace("_", " "), setup_p1 + "\n\n" + body.strip(),
+            "art/painted/templates/%s.png" % tpl, REFS, "art/painted/src/%s.png" % gid, "2:3")
     return out
 
 

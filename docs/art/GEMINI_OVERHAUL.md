@@ -241,6 +241,68 @@ Outfit "plate, ornate": a champion's engraved plate.
 Same chat or a new one with the setup message, but attach `art/rig/templates/outfit_f.png` and say "a woman" in
 place of "a man". Reuse the 11 outfit messages and save as `<armor>_t<tier>_f.png`.
 
+### Batch 7 (0.56): profile repaint
+
+The first outfit sheets came back painted three-quarter or front-on (front lacing, both shoulders, a deep chest)
+while the heads are pure profile, so the heads sat ahead of the bodies, collars showed at the throat and cloaks and
+shoulder capes stood off the back. This batch paints every outfit again on `outfit_profile_<m|f>.png`: the same
+pieces at the same landmarks, but the body drawn as a true side view with the arm's socket ringed. The pictures go to
+`art/rig/src_profile/`, which the cutter prefers over `art/rig/src/`, so the old sheets stay until each new one is in.
+The cloak and shoulder-piece sheets are painted again too (`capes_p`, `pauldrons_p`).
+
+```
+python3 tools/gemini_paint.py --batch profile --dry-run
+python3 tools/gemini_paint.py --batch profile
+python3 tools/gemini_paint.py --only p_cloth_t1_m --redo --takes 3
+```
+
+#### Profile setup message (sent with every outfit picture in this batch)
+
+```
+I am making a 2D side-view RPG. Its characters are skinned paper puppets: the game bends one continuous painted arm at the elbow and wrist, one painted leg at the knee and ankle, and hangs a separate head, drawn in exact profile, on the neck. Please paint the clothing for them, in exact profile too.
+
+STYLE: a hand-coloured late-medieval German woodcut print (Bilderbogen), like the attached references: firm dark-brown ink outlines, fine parallel hatching in the shadows, flat muted watercolour fills, pale paper-white highlights. No gradients, no airbrush, no 3D-render look, no photo realism.
+
+Attached is the TEMPLATE: a flat green page with three grey silhouettes, BODY, ARM and LEG, of a man seen EXACTLY from the side, facing right, like a figure on a coin. Paint over it:
+1. Replace each grey silhouette with that piece of the named outfit, worn on the body. Keep each piece in the same place, at the same size and with the same outline. Never move, enlarge or shrink a piece.
+2. BODY, a strict side view: the chest faces right, the back faces left, and we see ONE shoulder only, with the arm's socket where the dark-green ring is. Show nothing that is only seen from the front: no front lacing, no buttons or clasp down the middle, no second shoulder, no V of a collar opening towards us. Laces, clasps and the front edge of a coat sit on the right-hand outline, seen edge-on.
+3. The neck rises from the back half of the shoulders, as in the template, and stops at the neck line in a close collar that wraps the neck: no shirt, bib or undershirt showing below the throat. No head.
+4. The armhole is closed (the arm is painted separately). Below the hip line, the tunic, coat or skirt hangs down to the hem line; under it the legs are not shown.
+5. ARM: the whole sleeve from the shoulder down, hanging straight, as ONE continuous piece, seen from the side. At the bottom, the hand closed in a solid fist (no hole through it: the game draws the weapon in the hand).
+6. LEG: the whole leg from the hip down, hanging straight, as ONE continuous piece, ending in the boot or shoe with the toe pointing right.
+7. No mannequin, no joint balls, no bare body inside the clothes, no seams across the elbow or knee.
+8. Keep the background flat pure green (#00FF00) everywhere else: no shadow, ground, texture, frame or text. Pieces must not touch each other. Leave out the dark-green guide lines, the ring and the labels; they are only guides.
+9. Colour rules, so the game can recolour the pieces:
+   - MAIN cloth: bright cobalt blue (#2050E0), with normal shading and hatching.
+   - ACCENT cloth and trim: bright magenta (#E020C0).
+   - Skin (neck, hands, bare wrists): one natural medium skin tone.
+   - Everything else in natural colours: steel, brass and gold, brown leather, undyed cream linen, dark wood.
+   - Never use any green inside a piece.
+```
+
+#### Extra lines per armour (added after the outfit's own message from Batch 1)
+
+- **`homespun`:** The neck cord ties at the right-hand edge of the collar, seen side-on.
+- **`cloak`:** No cloak and no hood on this sheet: only the clothes worn under it.
+- **`cloth`:** The robe is one long garment from the neck to the long-robe hem line (the dashed line near the bottom of the page): it covers the legs to the ankles, so only the tips of the shoes would show below it. No undershirt at the throat; no shoulder cape (the game adds it). It hangs straight down, falling a little forward of the body at the hem, never swept back.
+- **`leather`:** The jerkin is laced at the side or at the right-hand edge, never down a front we can see.
+- **`plate`:** The breastplate is seen in profile: its curve bulges to the right; the backplate is flat on the left.
+
+#### Cloaks and shoulder pieces (same setup message as Batch 4)
+
+**`capes_p`** (attach `capes.png`)
+```
+Template "capes", painted again in exact profile, facing right, to hang on a puppet seen from the side. Each cloak hangs from the shoulders straight down the back and falls in a few soft vertical folds, close to the body: it is not a stiff flat board and does not stand off the back. A hood, where there is one, lies flat down the back between the shoulders, folded, below the neck line: never bunched up behind the head. Nothing of the cloak shows in front of the throat: the brooch or clasp sits on the shoulder, seen edge-on.
+- traveller's cloak (ornate): heavy MAIN wool, ACCENT lining showing at the edge, a silver brooch.
+- mage's mantle (ornate): MAIN with an embroidered ACCENT border of stars.
+- knight's cape (ornate): MAIN with a gold-fringed hem.
+- shoulder pieces (ornate): cloak cape with a brooch; robe mantle with ACCENT embroidery; tooled leather spaulder; engraved steel pauldron with gold edging.
+```
+**`pauldrons_p`** (attach `pauldrons.png`)
+```
+Template "pauldrons", painted again in exact profile, facing right: shoulder pieces as they sit on ONE shoulder seen from the side, curving down over the top of the arm, not flat shelves. - robe mantle: a short MAIN cowl that wraps round the neck like a collar and falls over the shoulder in soft folds to the upper arm, round at the front and the back alike (not a flap on the back half of the shoulder). - leather: a brown leather spaulder with rivets, domed over the shoulder; any fur trim lies flat along its top edge. - plate: a plain steel pauldron with one lame, domed over the shoulder.
+```
+
 ---
 
 ## Batches 2 and 3 · Scenes

@@ -378,6 +378,11 @@ def build_all():
     # Flat sleek crown for under-helmet use (slightly lowered crown so nothing pokes above shallow hats or helms).
     composed["hair_flat_sleek"] = xform(sleek_crown, dx=0.0, dy=2.5, sx=0.98, sy=0.93, pivot=(2.0, -35.0))
 
+    # Tonsure (0.56, the Abbey's monks): the short cut shaved above a level line just over the ear, leaving the ring of
+    # hair round the back and sides and a thin fringe at the brow; the shaved edge gets an inked contour.
+    composed["hair_tonsure"] = apply_mask_with_ink(p["hair_short"], Y_GRID + 47.0 + 0.22 * X_GRID, feather=0.6,
+                                                   ink_width=0.9)
+
     # Remove any previous composed entries before writing fresh ones (keeps drops clean).
     for k in list(lib["parts"].keys()):
         if lib["parts"][k].get("sheet") == "composed":

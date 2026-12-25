@@ -41,6 +41,8 @@ const RIG_INFO := {
 }
 ## Weapon and off-hand angles in the hand (degrees), per item.
 const HOLD_MAIN := {"sword": 109.0, "training_sword": 109.0, "branch": 118.0, "mace": 105.0, "club": 105.0, "dagger": 150.0, "hirschfanger": 112.0, "scythe": 100.0, "staff": 95.0, "wand": 120.0}
+## Rest angles of an empty-handed figure's arms (degrees), in place of the rig's fists-up stance.
+const RELAXED_ARMS := {"front_upper": -6.0, "front_fore": -14.0, "back_upper": 4.0, "back_fore": -10.0}
 const HOLD_OFF := {"shield": 80.0, "tome": 85.0, "dagger": 230.0}
 ## Legacy enemy shapes (data/enemies.json "shape") to rigs, for enemies without a "rig".
 const SHAPE_RIGS := {"beast": "wolf", "golem": "golem", "burrowkin": "burrowkin", "scarecrow": "scarecrow"}
@@ -53,9 +55,16 @@ const PAINTED_HEAD_DROP := 10.0
 const PAINTED_JOINT_SHIFT := {
 	"front_upper": Vector2(-20.0, 15.0),
 	"pauldron": Vector2(-20.0, 16.0),
-	"back_upper": Vector2(3.0, 0.0),
-	"cape": Vector2(6.0, 2.0),
+	"back_upper": Vector2(9.0, 2.0),
+	"cape": Vector2(6.0, 9.0),
+	# 0.56: the painted heads sat ahead of the painted bodies, on a long neck; set them back over the shoulders
+	"head": Vector2(-5.0, 1.0),
 }
+## 0.56: painted heads a touch larger (they read small on the painted bodies) and painted beards a touch smaller
+## (a full beard rested on the pauldron). Beards shrink about the jaw line (head units), so they keep their place.
+const PAINTED_HEAD_SCALE := 1.07
+const PAINTED_BEARD_SCALE := 0.84
+const BEARD_PIVOT := Vector2(9.0, -28.0)
 ## Horizontal slices used when drawing a height-warped part (torso, tabard, cape).
 const WARP_STRIPS := 12
 ## Per-build body proportions for humanoids (drawn and painted parts alike; skipped for creatures and custom painted sets).
@@ -333,7 +342,17 @@ func _build() -> void:
 			n.position.y += PAINTED_HEAD_DROP
 		if rig_id == "humanoid" and PAINTED_JOINT_SHIFT.has(jn):
 			n.position += PAINTED_JOINT_SHIFT[jn] as Vector2
+		if rig_id == "humanoid" and jn == "head":
+			n.scale = Vector2(PAINTED_HEAD_SCALE, PAINTED_HEAD_SCALE)
+		elif rig_id == "humanoid" and jn == "beard":
+			n.scale = Vector2(PAINTED_BEARD_SCALE, PAINTED_BEARD_SCALE)
+			n.position += BEARD_PIVOT * (1.0 - PAINTED_BEARD_SCALE)
 		var rot := float(j["rot"])
+		# Empty-handed (townsfolk, monks): arms hang relaxed at the sides instead of the fighting stance's fists at the
+		# chest, which read as pushing something invisible. Clips still play on top (they add to the rest angles).
+		if rig_id == "humanoid" and String(appearance.get("main", "none")) == "none" \
+				and String(appearance.get("off", "none")) == "none" and RELAXED_ARMS.has(jn):
+			rot = float(RELAXED_ARMS[jn])
 		if jn == "weapon":
 			rot = float(HOLD_MAIN.get(appearance.get("main", ""), rot))
 		elif jn == "offhand":
@@ -480,8 +499,8 @@ func _humanoid_part(joint: String) -> String:
 		"head":
 			return "humanoid/head_f" if appearance.get("build", "m") == "f" else "humanoid/head"
 		"hair":
-			if helm == "bald":
-				return "humanoid/hair_bald"
+			if helm == "bald":   # cleanly bald: the drawn fringe read as a lump at the back of a painted skull
+				return ""
 			var st := _hair_style()
 			if helm != "none":
 				if FLAT_UNDER_HELM.has(st):

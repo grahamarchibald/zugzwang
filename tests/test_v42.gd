@@ -40,11 +40,17 @@ func test_children_not_stretched_and_helpers_stay_accurate() -> void:
 		var fig := ArtFigure.humanoid({"build": bid, "armor": "plate", "tier": 1, "helm": "helm",
 			"hair_style": "waves", "main": "sword", "off": "shield", "cape": "cloak", "pauldron": "plate"})
 		fig._build()
-		# Every joint Node2D remains unscaled so animation rotations never shear children.
+		# Every joint Node2D keeps an even scale so animation rotations never shear children: 1, or (0.56) the
+		# painted head's and beard's own even size.
 		for jn: String in fig._joints:
 			var j: Node2D = fig._joints[jn]
-			check_near(j.scale.x, 1.0, 0.001, "%s: joint %s node scale.x is 1" % [bid, jn])
-			check_near(j.scale.y, 1.0, 0.001, "%s: joint %s node scale.y is 1" % [bid, jn])
+			var want := 1.0
+			if jn == "head":
+				want = ArtFigure.PAINTED_HEAD_SCALE
+			elif jn == "beard":
+				want = ArtFigure.PAINTED_BEARD_SCALE
+			check_near(j.scale.x, want, 0.001, "%s: joint %s node scale.x is %.2f" % [bid, jn, want])
+			check_near(j.scale.y, want, 0.001, "%s: joint %s node scale.y is %.2f" % [bid, jn, want])
 		# Child parts (hands, weapons, shields, head, hair, helmet, boots) have no part scale or warp.
 		for it: Dictionary in fig._items:
 			var jn := String(it["name"])

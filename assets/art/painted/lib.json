@@ -307,7 +307,7 @@
    ],
    "sheet": "cloak",
    "slots": {
-    "accent": "body",
+    "accent": "cape",
     "main": "cape"
    }
   },
@@ -1009,6 +1009,19 @@
     -61.5,
     38.5,
     46.0
+   ],
+   "sheet": "composed"
+  },
+  "hair_tonsure": {
+   "gain": 1.6667,
+   "layers": {
+    "hair": "res://assets/art/painted/lib/hair_tonsure_hair.png"
+   },
+   "rect": [
+    -17.83,
+    -52.33,
+    40.33,
+    30.67
    ],
    "sheet": "composed"
   },

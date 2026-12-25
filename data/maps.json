@@ -189,9 +189,10 @@
       "armor": "cloth",
       "body": "#e4dccb",
       "trim": "#c9a24f",
-      "helm": "bald",
+      "hair_style": "tonsure",
       "skin": "#e8c39e",
-      "hair": "#9a9a9a"
+      "hair": "#9a9a9a",
+      "cape": "none"
      },
      "chatter": [
       "The Abbey has stood on this cliff for four hundred years, {name}. It will stand a while longer.",
@@ -238,9 +239,10 @@
       "armor": "cloth",
       "body": "#8a7a62",
       "trim": "#c9a24f",
-      "helm": "bald",
+      "hair_style": "tonsure",
       "skin": "#e0b892",
-      "hair": "#5a3a22"
+      "hair": "#5a3a22",
+      "cape": "none"
      },
      "chatter": [
       "I'm fine. They'll grow back.",

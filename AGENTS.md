@@ -70,7 +70,7 @@ In `-s` (script) mode the `Game` autoload is not compiled into scripts, so you w
 | `tools/class_overview.py` | `docs/CLASSES_REFERENCE.md` (rerun after class, skill or talent changes) |
 | `tools/make_scenes.py <name>` | painted scene SVGs and `assets/art/scenes.json` |
 | `tools/make_art.py`, `make_icons.py`, `make_backdrops.py` | figure, icon and backdrop art |
-| `tools/make_rig_templates.py` | outfit sheet templates `art/rig/templates/outfit_m|f.png` + `outfit.json` |
+| `tools/make_rig_templates.py` | outfit sheet templates `art/rig/templates/outfit_m|f.png`, `outfit_profile_m|f.png` (0.56) + `outfit.json` |
 | `tools/make_templates.py [sheet ...]` | part sheet templates in `art/painted/templates/` |
 | `tools/cut_rig.py` (`--library`) | body sets in `assets/art/rig/` |
 | `tools/cut_scene.py` | Gemini scene paintings in `assets/art/painted_scenes/` |
@@ -223,7 +223,7 @@ new-rig spec and templates (`docs/art/CHARACTER_RIG.md`, `tools/make_rig_templat
   - Never paint a job whose `out` file already exists.
   - Never commit an API key.
 
-  Batch order: outfits, trial (the owner then picks a style with `--pick-style`), scenes, gear, creatures, feminine.
+  Batch order: outfits, trial (the owner then picks a style with `--pick-style`), scenes, gear, creatures, feminine, profile (0.56: every outfit again in strict profile into `art/rig/src_profile/`, plus `capes_p` and `pauldrons_p`).
 - **0.53 (done): housekeeping and Alicia.** Teacher Alicia (speaker `alicia`, Abbey garden) and `sq_cats`; Ediccar's new look and `dawn_prayer`. Figures are always painted (`ArtFigure.use_library` and the Settings switch are gone). Each test runs from `seed(hash(test name) + TEST_SEED)`; other generators take `randi()` from it. `tests/fuzz_play.gd` catches script errors through a `Logger`. `tools/build_world.py` and `tools/build_duel_hall.py` were retired: edit `data/maps.json` and `data/duel_hall.json` directly. Names and their sources: `docs/NAMES.md`.
 - **0.52 (done): inside jokes I.** Mentor speakers blkpally/ediccar/plaguez (+ blackplaguez) with class-gated side quests (`if_class` on a quest, `CharacterData.quest_for_me`) giving heirlooms in data/heirlooms.json; Duel Hall duellists renamed for chess masters (ids unchanged); scholar NPCs and offstage figures are chatter only.
 - **0.51 (done): gold mine and troll.** Kupferberg shows as Goldberg (ids unchanged); copper_king is "The Golden God", revealed through the quest texts; `rod_troll` replaces dire_bear in q_bear; ArtFigure reads appearance `size`.

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Outfit template sheets for the skinned bodies (0.54; docs/art/CHARACTER_RIG.md, docs/art/GEMINI_OVERHAUL.md):
     python3 tools/make_rig_templates.py
-Writes art/rig/templates/outfit_m.png, outfit_f.png and outfit.json.
+Writes art/rig/templates/outfit_m.png, outfit_f.png and outfit.json, and (0.56) outfit_profile_m.png and
+outfit_profile_f.png: the same pieces at the same landmarks, but the BODY drawn as a true side view (a slim torso,
+chest forward, back behind, the neck at the back of the shoulders, the arm's socket ringed) for the "profile" repaint.
 
 - **The PNG** is a flat pure-green page with three grey silhouettes at one scale, sized from the figure's own rig
   (assets/art/figures.json): the BODY from the neck to the skirt hem (no head: heads, hair and helmets are separate
@@ -64,7 +66,33 @@ def mark(d, x0, x1, y, label, dashed=False):
     d.text((x1 + 8, y - 13), label, fill=GUIDE, font=font(22))
 
 
-def sheet(build):
+def _profile_body(d, B, cx, neck_y, sh_y, hip_y, hem_y):
+    """A man (or woman) seen exactly side-on: the torso is as deep as a real chest (front to back), not as wide as a
+    front view's shoulders. The neck rises from the back half of the shoulders and leans a little forward; the arm's
+    socket sits at the middle of the shoulder, ringed in guide green."""
+    depth = B["chest"] * K * (0.86 if B["title"] == "masculine" else 0.8)
+    front, back = cx + depth * 0.52, cx - depth * 0.48
+    nk = 13 * K
+    d.polygon([(cx - nk * 0.75, neck_y), (cx + nk * 0.45, neck_y + 2 * K), (cx + nk * 0.75, sh_y),
+               (cx - nk * 0.95, sh_y)], fill=FILL, outline=EDGE)
+    waist = B["waist"] * K * 0.72
+    hips = B["hips"] * K * 0.72
+    chest_y = sh_y + 16 * K
+    poly = [(back + 2 * K, sh_y - 6 * K), (cx - nk * 0.2, sh_y - 8 * K), (front - 6 * K, sh_y - 3 * K),
+            (front, chest_y), (cx + waist * 0.52, hip_y - 22 * K), (cx + hips * 0.55, hip_y),
+            (cx + hips * 0.62, hem_y), (cx - hips * 0.58, hem_y), (cx - hips * 0.5, hip_y),
+            (cx - waist * 0.48, hip_y - 26 * K), (back, chest_y - 6 * K)]
+    d.polygon(poly, fill=FILL, outline=EDGE)
+    d.polygon([(cx - nk * 0.7, neck_y + 2), (cx + nk * 0.43, neck_y + 2 * K + 2), (cx + nk * 0.7, sh_y),
+               (cx - nk * 0.9, sh_y)], fill=FILL)
+    sx, sy, r = cx - 1 * K, sh_y + 4 * K, B["arm_w"][0] * K * 0.55
+    d.ellipse([sx - r, sy - r, sx + r, sy + r], outline=GUIDE, width=3)
+    d.text((sx - r - 4, sy + r + 4), "arm socket", fill=GUIDE, font=font(20))
+    d.text((front + 10, chest_y - 40), "chest:\nfacing\nright", fill=GUIDE, font=font(22))
+    d.text((back - 12 * K, chest_y - 14), "back", fill=GUIDE, font=font(22))
+
+
+def sheet(build, profile=False):
     B = BUILDS[build]
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
@@ -79,13 +107,17 @@ def sheet(build):
     sh_y = neck_y + (B["neck"] + 10) * K
     d.text((cx - 150, top - 120), "BODY", fill=GUIDE, font=font(40))
     d.text((cx - 150, top - 72), "neck to hem, no head", fill=GUIDE, font=font(24))
-    capsule(d, (cx + 6, neck_y + 8), (cx + 4, sh_y), 24 * K * 0.55)
+    if profile:
+        _profile_body(d, B, cx, neck_y, sh_y, hip_y, hem_y)
+    else:
+        capsule(d, (cx + 6, neck_y + 8), (cx + 4, sh_y), 24 * K * 0.55)
     poly = [(cx - B["chest"] * K * 0.42, sh_y - 4 * K), (cx + B["chest"] * K * 0.46, sh_y - 2 * K),
             (cx + B["chest"] * K * 0.52, sh_y + 30 * K), (cx + B["waist"] * K * 0.5, hip_y - 20 * K),
             (cx + B["hips"] * K * 0.5, hip_y), (cx + B["hips"] * K * 0.58, hem_y),
             (cx - B["hips"] * K * 0.56, hem_y), (cx - B["hips"] * K * 0.5, hip_y),
             (cx - B["waist"] * K * 0.5, hip_y - 20 * K), (cx - B["chest"] * K * 0.5, sh_y + 26 * K)]
-    d.polygon(poly, fill=FILL, outline=EDGE)
+    if not profile:
+        d.polygon(poly, fill=FILL, outline=EDGE)
     x0, x1 = cx - B["hips"] * K * 0.62, cx + B["hips"] * K * 0.62
     mark(d, x0, x1, neck_y, "neck")
     mark(d, x0, x1, hip_y, "hip")
@@ -142,6 +174,7 @@ def main():
     for build in BUILDS:
         img, marks = sheet(build)
         img.save(os.path.join(OUT, "outfit_%s.png" % build), optimize=True)
+        sheet(build, profile=True)[0].save(os.path.join(OUT, "outfit_profile_%s.png" % build), optimize=True)
         meta["marks"][build] = marks
     with open(os.path.join(OUT, "outfit.json"), "w") as f:
         json.dump(meta, f, indent=1)

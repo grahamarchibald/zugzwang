@@ -41,6 +41,7 @@ from cut_parts import GAIN, key_masks, tone_layer, woodcut  # noqa: E402
 
 OUT = os.path.join(ROOT, "assets", "art", "rig")
 SRC = os.path.join(ROOT, "art", "rig", "src")
+SRC_PROFILE = os.path.join(ROOT, "art", "rig", "src_profile")
 PAINTED = os.path.join(ROOT, "assets", "art", "painted")
 UNIT_PX = 4.0              # sheet pixels per rig unit in the sets we write
 CELL = 20                  # mesh cell, sheet pixels (5 rig units)
@@ -628,7 +629,10 @@ def sheets(only=None, cfg_path=None, src=None):
     src = src or SRC
     # A sheet saved as <armor>_t<tier>_<build>.png needs no entry: armour, tier and build come from its name.
     import re
-    for f in sorted(os.listdir(src)) if os.path.isdir(src) else []:
+    names = sorted(os.listdir(src)) if os.path.isdir(src) else []
+    if src == SRC and os.path.isdir(SRC_PROFILE):
+        names += sorted(os.listdir(SRC_PROFILE))
+    for f in names:
         m = re.fullmatch(r"([a-z]+)_t([0-9])_([mf])\.(png|jpe?g|webp)", f)
         if m and m.group(0).rsplit(".", 1)[0] not in cfg_all:
             cfg_all[m.group(0).rsplit(".", 1)[0]] = {"armor": m.group(1), "tier": int(m.group(2)), "build": m.group(3)}
@@ -639,6 +643,15 @@ def sheets(only=None, cfg_path=None, src=None):
             continue
         path = next((os.path.join(src, name + e) for e in (".png", ".jpg", ".jpeg", ".webp")
                      if os.path.exists(os.path.join(src, name + e))), None)
+        # 0.56: a profile repaint (art/rig/src_profile/<name>.png, tools/gemini_paint.py --batch profile) wins over
+        # the first painting. Its fixes are its own: the per-sheet erase, pieces and joint_shift tuned for the old
+        # picture are dropped, and a "profile" entry in sheets.json can hold new ones.
+        if src == SRC:
+            prof = next((os.path.join(SRC_PROFILE, name + e) for e in (".png", ".jpg", ".jpeg", ".webp")
+                         if os.path.exists(os.path.join(SRC_PROFILE, name + e))), None)
+            if prof:
+                path = prof
+                cfg = dict({k: cfg[k] for k in ("armor", "tier", "build") if k in cfg}, **cfg.get("profile", {}))
         if path is None:
             print("%-18s no painted sheet yet (art/rig/src/%s.png)" % (name, name))
             continue

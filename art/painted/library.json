@@ -12,7 +12,7 @@
   "boot_homespun": {"at": [304, 1783], "fit": "box"}
  },
  "cloak": {
-  "cape_cloak": {"at": [409, 805], "fit": "h", "slots": {"main": "trim", "accent": "body"}},
+  "cape_cloak": {"at": [409, 805], "fit": "h", "mask": [[0, 0], [520, 0], [520, 470], [590, 620], [590, 1500], [0, 1500]], "slots": {"main": "trim", "accent": "body"}},
   "pauldron_cloak": {"at": [931, 1595], "fit": "box", "slots": {"main": "trim", "accent": "body"}}
  },
  "robe_body": {
