@@ -27,7 +27,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "art", "gemini", "scenes")
 OUT = os.path.join(ROOT, "assets", "art", "painted_scenes")
 W, H = 1280, 900
-BATTLES = ("meadow", "town", "forest", "cave", "fields", "ruins", "crypt", "menu")
+BATTLES = ("meadow", "town", "forest", "cave", "fields", "ruins", "crypt", "menu",
+           "bridge", "cellar", "kilns", "ashslope", "mirrorhall")   # Chapter 2 (docs/art/GEMINI_CHAPTER2.md)
 
 
 def stand_line(scene):

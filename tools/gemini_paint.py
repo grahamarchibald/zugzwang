@@ -11,7 +11,10 @@ after another, each saved where the cutters look for it. Resumable: a job whose 
     python3 tools/gemini_paint.py --done plate_t2_m --file /path/to/picture.png
     python3 tools/gemini_paint.py --batch profile            # 0.56: every outfit again in strict profile, + capes
 
-Batches, in order: outfits, trial, scenes, gear, creatures, feminine, profile (--batch all runs them all). Scenes wait until
+    python3 tools/gemini_paint.py --batch ch2                # Chapter 2: docs/art/GEMINI_CHAPTER2.md (42 pictures)
+
+Batches, in order: outfits, trial, scenes, gear, creatures, feminine, profile, then Chapter 2's ch2_scenes,
+ch2_people, ch2_parts, ch2_creatures (--batch ch2 runs those four; --batch all runs everything). Scenes wait until
 you pick a trial style:
     python3 tools/gemini_paint.py --pick-style B             # copies trial B as the style reference for the scenes
 
@@ -53,7 +56,9 @@ LOG = os.path.join(GEM, "paint_log.json")
 REFS = [os.path.join(ROOT, "art", "painted", "src", "paladin_body.jpg"),
         os.path.join(ROOT, "docs", "art", "painted_library.jpg")]
 ORCHARD_LAYOUT = os.path.join(GEM, "refs", "orchard_layout.jpg")
-BATCHES = ["outfits", "trial", "scenes", "gear", "creatures", "feminine", "profile"]
+CH2 = os.path.join(ROOT, "docs", "art", "GEMINI_CHAPTER2.md")
+CH2_BATCHES = ["ch2_scenes", "ch2_people", "ch2_parts", "ch2_creatures"]
+BATCHES = ["outfits", "trial", "scenes", "gear", "creatures", "feminine", "profile"] + CH2_BATCHES
 EXTS = (".png", ".jpg", ".jpeg", ".webp")
 MODEL = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-3.1-flash-image-preview")
 # Tried in order when MODEL is not offered to this key (cheap and fast before Pro); --models lists what the key can use.
@@ -153,6 +158,46 @@ def jobs():
     for gid, tpl, body in re.findall(r"\*\*`([a-z_]+)`\*\* \(attach `([a-z_]+)\.png`\)\n```\n(.*?)```", psec, re.S):
         add("profile", gid, gid.replace("_", " "), setup_p1 + "\n\n" + body.strip(),
             "art/painted/templates/%s.png" % tpl, REFS, "art/painted/src/%s.png" % gid, "2:3")
+    out += ch2_jobs(setup3, psetup, setup_p1)
+    return out
+
+
+def ch2_jobs(setup3, psetup, setup_p1):
+    """Chapter 2 (docs/art/GEMINI_CHAPTER2.md): scenes and battle backdrops, outfit sheets on the profile templates,
+    parts and creatures on the existing phase-1 templates."""
+    md = open(CH2).read()
+    out = []
+
+    def add(batch, jid, title, prompt, template, refs, dest, aspect):
+        out.append({"id": jid, "batch": batch, "title": title, "prompt": prompt, "template": template,
+                    "refs": refs, "out": dest, "aspect": aspect})
+
+    sec = md[md.index("### The 14 screens"):md.index("### The 5 battle backdrops")]
+    for m in re.finditer(r"\d+\. \*\*`([a-z_]+)` ([^*]+)\*\*(.*?)(?=\n\d+\. \*\*|\n\*\*[A-Z]|\Z)", sec, re.S):
+        q = re.search(r'\*"(.*?)"\*', m.group(3), re.S)
+        add("ch2_scenes", m.group(1), m.group(2).strip(), setup3 + "\n\nSCENE: " + _flat(q.group(1)), None,
+            [STYLE_REF], "art/gemini/scenes/%s.png" % m.group(1), "3:2")
+    pre = ("A battle backdrop: an open road or clearing runs left to right across the lower third, with the fighters' "
+           "feet at about 70% of the image height.")
+    bsec = md[md.index("### The 5 battle backdrops"):md.index("## Batch ch2_people")]
+    for sid, desc in re.findall(r'- \*\*`([a-z]+)`:\*\* \*"(.*?)"\*', bsec, re.S):
+        add("ch2_scenes", sid, "Battle: " + sid, setup3.replace("about 78% of the image height", "about 70% of the image height")
+            + "\n\nSCENE: " + _flat(desc) + " " + pre, None, [STYLE_REF], "art/gemini/scenes/%s.png" % sid, "3:2")
+    psec = md[md.index("## Batch ch2_people"):md.index("## Batch ch2_parts")]
+    for sid, title, body in re.findall(r"\*\*\d+ · `([a-z_0-9]+)`: ([^*]+)\*\*\n```\n(.*?)```", psec, re.S):
+        build = sid.rsplit("_", 1)[1]
+        s = psetup if build == "m" else psetup.replace("of a man seen", "of a woman seen")
+        add("ch2_people", sid, title.strip(), s + "\n\n" + body.strip(), "art/rig/templates/outfit_profile_%s.png" % build,
+            REFS, "art/rig/src_profile/%s.png" % sid, "2:3")
+    gsec = md[md.index("## Batch ch2_parts"):md.index("## Batch ch2_creatures")]
+    for gid, tpl, body in re.findall(r"\*\*`([a-z_0-9]+)`\*\* \(attach `([a-z_]+)\.png`\)\n```\n(.*?)```", gsec, re.S):
+        add("ch2_parts", gid, gid.replace("_", " "), setup_p1 + "\n\n" + body.strip(),
+            "art/painted/templates/%s.png" % tpl, REFS, "art/painted/src/%s.png" % gid, "2:3")
+    csec = md[md.index("## Batch ch2_creatures"):md.index("## After painting")]
+    for cid, tpl, desc in re.findall(r'- \*\*`([a-z]+)`\*\* \(attach `([a-z_]+)\.png`\): \*"(.*?)"\*', csec, re.S):
+        add("ch2_creatures", cid, cid, setup_p1 + '\n\nTemplate "%s", painted as a new creature: %s Each piece is one cut-out '
+            "part of a puppet, seen from the side, facing right; natural colours (no cobalt or magenta)." % (tpl, _flat(desc)),
+            "art/painted/templates/%s.png" % tpl, REFS, "art/painted/src/%s.png" % cid, "2:3")
     return out
 
 
@@ -163,7 +208,7 @@ def painted(job):
 
 def ready(job):
     """Why a job cannot run yet ("" if it can)."""
-    if job["batch"] == "scenes" and not (os.path.exists(STYLE_REF) and os.path.exists(STYLE_LINE)):
+    if job["batch"] in ("scenes", "ch2_scenes") and not (os.path.exists(STYLE_REF) and os.path.exists(STYLE_LINE)):
         return "pick a trial style first: --pick-style A|B|C"
     for p in ([job["template"]] if job["template"] else []) + job["refs"]:
         if not os.path.exists(os.path.join(ROOT, p)):
@@ -343,7 +388,8 @@ def cut():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--batch", choices=BATCHES + ["all"], help="one batch, or all of them in order")
+    ap.add_argument("--batch", choices=BATCHES + ["all", "ch2"], help="one batch, all of them in order, or ch2 (the "
+                    "four Chapter 2 batches)")
     ap.add_argument("--only", nargs="+", metavar="ID")
     ap.add_argument("--via", choices=["cli", "api"], default="cli")
     ap.add_argument("--gemini", default="gemini", help="the Gemini CLI command")
@@ -362,7 +408,9 @@ def main():
     args = ap.parse_args()
     orchard_layout()
     all_jobs = jobs()
-    sel = [j for j in all_jobs if (not args.batch or args.batch == "all" or j["batch"] == args.batch) and (not args.only or j["id"] in args.only)]
+    sel = [j for j in all_jobs if (not args.batch or args.batch == "all" or j["batch"] == args.batch
+                                   or (args.batch == "ch2" and j["batch"] in CH2_BATCHES))
+           and (not args.only or j["id"] in args.only)]
 
     if args.models:
         try:
