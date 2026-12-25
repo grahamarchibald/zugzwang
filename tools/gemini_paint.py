@@ -4,7 +4,7 @@ after another, each saved where the cutters look for it. Resumable: a job whose 
 
     python3 tools/gemini_paint.py --list                     # the jobs and which are painted
     python3 tools/gemini_paint.py --batch outfits --dry-run  # what would be sent
-    python3 tools/gemini_paint.py --batch outfits            # paint them through the Gemini CLI (default)
+    python3 tools/gemini_paint.py --batch outfits            # the Gemini CLI if installed, else the API
     python3 tools/gemini_paint.py --batch outfits --via api  # or call the Gemini API directly
     python3 tools/gemini_paint.py --only plate_t2_m --redo --takes 3   # three new takes of one sheet
     python3 tools/gemini_paint.py --next                     # for an agent (Antigravity): the next job, as JSON
@@ -238,8 +238,12 @@ def via_cli(job, dest, gemini="gemini"):
     env = dict(os.environ)
     if "NANOBANANA_API_KEY" not in env and "GEMINI_API_KEY" in env:
         env["NANOBANANA_API_KEY"] = env["GEMINI_API_KEY"]
-    r = subprocess.run([gemini, "--yolo", "--allowed-mcp-server-names", "nanobanana", "-p", instruction],
-                       cwd=work, env=env, capture_output=True, text=True, timeout=600)
+    try:
+        r = subprocess.run([gemini, "--yolo", "--allowed-mcp-server-names", "nanobanana", "-p", instruction],
+                           cwd=work, env=env, capture_output=True, text=True, timeout=600)
+    except FileNotFoundError:
+        raise Fatal("the Gemini CLI ('%s') is not installed. Use the API instead: pip3 install google-genai, "
+                    "export GEMINI_API_KEY=..., then add --via api" % gemini)
     made = sorted(glob.glob(os.path.join(work, "nanobanana-output", "*")), key=os.path.getmtime)
     if r.returncode != 0 or not made:
         tail = (r.stderr or r.stdout or "").strip().splitlines()[-6:]
@@ -391,7 +395,8 @@ def main():
     ap.add_argument("--batch", choices=BATCHES + ["all", "ch2"], help="one batch, all of them in order, or ch2 (the "
                     "four Chapter 2 batches)")
     ap.add_argument("--only", nargs="+", metavar="ID")
-    ap.add_argument("--via", choices=["cli", "api"], default="cli")
+    ap.add_argument("--via", choices=["auto", "cli", "api"], default="auto",
+                    help="auto: the Gemini CLI if it is installed, else the API")
     ap.add_argument("--gemini", default="gemini", help="the Gemini CLI command")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--redo", action="store_true", help="paint again even if a picture exists (saved as .takeN)")
@@ -406,6 +411,8 @@ def main():
     ap.add_argument("--pick-style", choices=["A", "B", "C"])
     ap.add_argument("--models", action="store_true", help="list the image models your API key can use")
     args = ap.parse_args()
+    if args.via == "auto":
+        args.via = "cli" if shutil.which(args.gemini) else "api"
     orchard_layout()
     all_jobs = jobs()
     sel = [j for j in all_jobs if (not args.batch or args.batch == "all" or j["batch"] == args.batch
