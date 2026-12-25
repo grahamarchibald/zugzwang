@@ -1324,3 +1324,23 @@ tutorial toasts sitting over name plates near the bottom of the screen.
 - Tests (`tests/test_v63.gd`): nobody stands in a prop, every NPC, spot, door, edge and bounty can be reached from
   every arrival on its screen, routes bend round props without long detours, a walking hero and a roaming foe never
   step into one, and a route is quick enough to replan for chasing foes.
+
+## 0.64 · The Bestiary
+
+![The Bestiary in the Journal](devnotes/64_bestiary.jpg)
+
+- A new **Bestiary** tab in the Journal (J): a numbered page for each of the 23 foes, grouped by kind (Kobolds,
+  Beasts, the Red Lanterns, the Dustreach, the Ash Choir, the Unquiet and the Made, Mentors and Rivals).
+- Cards start as dark silhouettes. Fighting a foe opens its page; beating it fills in the field notes (level,
+  health, weaknesses, moves, where it is found, what it drops); beating it 5 times masters it (a gold star) and shows
+  its drop chances. Beaten pages you haven't read yet say NEW, and the tab counts them.
+- Every page teaches the foe's German name: with its article and gender colour (der Graue Wolf, die
+  Grubenfledermaus), its plural, its IPA, a "Hear it" button, the words it is built from (linked to the word list
+  where the game already teaches them), one grammar point, a note on folklore or word history (Kobold, Draugr,
+  Fledermaus, Golem, Kantor...) and an example sentence with its IPA, a play button and the English.
+- Every name and example is in the recorded voice pack (`assets/voice/`).
+- Saves keep which foes you've met and which pages you've read; old saves count every foe you've beaten as met.
+- Page data lives in `data/bestiary.json`, written by `tools/build_bestiary.py` (IPA from espeak-ng, tidied like
+  the word list's). Field notes are read from the game's own data, so they stay right when foes change.
+- Tests (`tests/test_v64.gd`): every foe has a full page, numbering has no gaps, articles and adjective endings are
+  right, every name and example can be heard, fights and wins fill pages, saves keep them, the tab shows them.

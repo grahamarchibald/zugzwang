@@ -18,6 +18,13 @@ func _init() -> void:
 			lines[Deutsch.form(c, e)] = true
 			for f in e.get("forms", []):
 				lines[String(f)] = true
+	# 0.64 Bestiary: each foe's German name (as shown, and bare), the parts it is built from, and its example line.
+	for e: Dictionary in Bestiary.entries():
+		lines[Bestiary.german(e)] = true
+		lines[String(e["de"])] = true
+		for p: Dictionary in e.get("parts", []):
+			lines[String(p["de"])] = true
+		lines[String(e["say"]["de"])] = true
 	# Number words are built from these pieces (Speech.clips_for).
 	for p: String in Speech.number_pieces():
 		lines[p] = true

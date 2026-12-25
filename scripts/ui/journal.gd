@@ -16,7 +16,7 @@ var _equip_slot: String = ""
 var _equip_bag_id: String = ""
 var equipment_view: Control = null
 var _build_state: Dictionary = {}
-const MODE_TABS := {"journal": ["Quests", "Words", "Settings"], "hero": ["Character", "Talents", "Equipment", "Abilities"]}
+const MODE_TABS := {"journal": ["Quests", "Words", "Bestiary", "Settings"], "hero": ["Character", "Talents", "Equipment", "Abilities"]}
 var mode := "journal"
 ## Quests tab: which quests the log lists ("all", "main", "side", "offered", "done"), and the quest whose Abandon
 ## button is waiting for its second press.
@@ -56,12 +56,13 @@ func _ready() -> void:
 	_tabs = TabContainer.new()
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(_tabs)
-	for tab_name in ["Quests", "Character", "Talents", "Equipment", "Abilities", "Words", "Settings"]:
+	for tab_name in ["Quests", "Character", "Talents", "Equipment", "Abilities", "Words", "Bestiary", "Settings"]:
 		var scroll := ScrollContainer.new()
 		scroll.name = tab_name
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		_tabs.add_child(scroll)
 	_tabs.tab_changed.connect(func(i: int): if _tabs.get_child(i).name == "Equipment": saw_bag = true)
+	_tabs.tab_changed.connect(func(i: int): if _tabs.get_child(i).name == "Bestiary" and _bestiary_dirty: _fill_bestiary())
 	_tabs.tab_changed.connect(func(i: int): if _tabs.get_child(i).name != "Character" and not pending_stats.is_empty():
 		_keep_plan()
 		_fill_tab("Character", _build_character()))
@@ -113,6 +114,10 @@ func refresh() -> void:
 	_fill_tab("Equipment", _build_equipment())
 	_fill_tab("Abilities", _build_abilities())
 	_fill_tab("Words", _build_words())
+	_bestiary_dirty = true   # 0.64: built only when you open it (it draws a figure for every foe)
+	if cur_tab != null and cur_tab.name == "Bestiary":
+		_fill_bestiary()
+	_title_bestiary()
 	_fill_tab("Settings", _build_settings())
 	var stat_pts := c.stat_points_unspent()
 	var tal_pts := c.talent_points_unspent()
@@ -144,6 +149,21 @@ func _lock(n: Node) -> void:
 				b.tooltip_text = "View only during battle."
 	for ch in n.get_children():
 		_lock(ch)
+
+
+var _bestiary_dirty := true
+
+
+func _fill_bestiary() -> void:
+	_bestiary_dirty = false
+	_fill_tab("Bestiary", BestiaryView.create(c, func():
+		_title_bestiary()
+		Game.save()))
+
+
+func _title_bestiary() -> void:
+	var unread := int(Bestiary.counts(c)["unread"])
+	_tabs.set_tab_title(_tabs.get_node("Bestiary").get_index(), "Bestiary (%d new)" % unread if unread > 0 else "Bestiary")
 
 
 func _fill_tab(tab_name: String, content: Control) -> void:

@@ -110,6 +110,7 @@ func _ready() -> void:
 			f.make_minion()
 			Difficulty.apply(f, Game.character.difficulty, not Game.dungeon.is_empty())
 			enemies.append(f)
+		Bestiary.see(Game.character, [enemy_id] + Game.current_adds.map(func(a: Array): return a[0]))   # 0.64
 	if Game.duel.is_empty():
 		var tier := int(Game.dungeon.get("tier", 0))   # delve tiers (0.49)
 		for f: Fighter in enemies:

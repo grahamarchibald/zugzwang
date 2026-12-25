@@ -3,12 +3,14 @@ Abwehr
 Ackerhof
 Aderlass
 Alpdruck
+Alter Graukiefer
 Anführer
 Ansturm
 Apfelbäume
 Arkane Geschosse
 Arkane Woge
 Asche
+Aschenkantor
 Aschenmagier
 Aufgabe
 Auge
@@ -45,16 +47,44 @@ Chor
 Chornovize
 Dame
 Dank
+Der Aschenmagier ruft Feuer aus der Asche.
+Der Chornovize murmelt ein dunkles Lied.
+Der Draugr
+Der Draugr erhebt sich aus dem Wrack.
+Der Goldene Gott
+Der Goldene Gott glaubt seinen eigenen Liedern.
+Der Hohlmann ist voller grauer Asche.
 Der Kampf beginnt
+Der Kantor singt mit heiserer Stimme.
+Der Kobold gräbt einen Tunnel unter der Mauer.
+Der Räuber hat nur eine Sense und Hunger.
+Der Schläger tritt nach dir!
+Der Schwarze Paladin
+Der Schwarze Paladin heilt sich, wenn du ihn lässt.
+Der Steingolem hebt langsam die Fäuste.
+Der Stollenboss trägt einen Topf als Helm.
+Der alte Graukiefer kennt jede Falle.
+Die Kapitänin ruft ihre Bande zusammen.
+Die Schwarze Pest
+Die Schwarze Pest trägt einen Schal vor dem Mund.
+Die Staubschakale jagen im Rudel.
 Donar
 Donnerschwingen
 Donnerurteil
 Doppelschnitt
+Dornfell
+Dornfell schleicht zwischen den Eichen.
 Drohschrei
 Dunkle Heilung
 Durchatmen
 Dämmerung
 Ebbe
+Ediccar
+Ediccar betet über allem, was er anzündet.
+Ein Troll namens Rod
+Ein Troll namens Rod wohnt jetzt in der Höhle.
+Ein grauer Wolf heult im Wald.
+Eine Fledermaus fliegt über deinen Kopf.
 Einsturz
 Eisblock
 Eisenhut
@@ -111,11 +141,14 @@ Glückswoche
 Gold
 Goldener Gott
 Goldhügel
+Goldknopf
+Goldknopf pfeift, und alle Kobolde rennen.
 Grabhieb
 Grauer Wolf
 Groll
 Großmeister
 Großvater
+Grubenfledermaus
 Guten Tag! Ich spreche Deutsch.
 Göttlicher Schild
 Göttlicher Schutz
@@ -145,6 +178,7 @@ Hühner
 Irrlicht
 Jahr
 Jahre
+Jörg
 Kai
 Kampf
 Kapelle
@@ -352,6 +386,8 @@ Zermalmender Schlag
 Zug
 Zugzwang
 Zurechtweisung
+Zwei-Messer-Jörg
+Zwei-Messer-Jörg wirft ein Messer nach dir.
 Zwillingsschnitt
 ab
 aber
@@ -441,6 +477,7 @@ das Durchatmen
 das Ende
 das Fass
 das Feld
+das Fell
 das Fenster
 das Feuer
 das Gift
@@ -464,6 +501,7 @@ das Messer
 das Mittagessen
 das Morgenlicht
 das Niederstrecken
+das Reich
 das Reißen
 das Salz
 das Sammeln
@@ -497,6 +535,7 @@ der Aderlass
 der Alpdruck
 der Anführer
 der Ansturm
+der Aschenkantor
 der Aschenmagier
 der Ausweichschritt
 der Bauer
@@ -504,6 +543,7 @@ der Bauernhof
 der Baum
 der Blutmond
 der Blutschild
+der Boss
 der Brennnesseltee
 der Brief
 der Bruder
@@ -513,11 +553,14 @@ der Chornovize
 der Dank
 der Donar
 der Doppelschnitt
+der Dorn
+der Draugr
 der Drohschrei
 der Einsturz
 der Eisblock
 der Eisenhut
 der Fangstoß
+der Faule Hohlmann
 der Fehler
 der Felsen
 der Feuerball
@@ -535,10 +578,14 @@ der Garten
 der Gegenzauber
 der Gletscherdorn
 der Glutschlag
+der Golem
+der Gott
 der Grabhieb
+der Graue Wolf
 der Groll
 der Großmeister
 der Großvater
+der Gräber
 der Hackenschlag
 der Hafen
 der Hammer
@@ -551,9 +598,11 @@ der Hieb
 der Hügel
 der Kai
 der Kampf
+der Kantor
 der Karren
 der Keller
 der Kerl
+der Kiefer
 der Kiefernstammhieb
 der Klatsch
 der Klingensturm
@@ -561,6 +610,7 @@ der Klostergarten
 der Klosterhof
 der Klosterkeller
 der Knaufschlag
+der Knopf
 der Kobold
 der Kobold-Stollenboss
 der Koboldgräber
@@ -584,18 +634,23 @@ der Monat
 der Morgen
 der Name
 der Nesselstich
+der Novize
 der Osten
 der Paladin
 der Pfennig
 der Plan
+der Priester
 der Rekrut
 der Rest
 der Richtspruch
 der Rohling
+der Roten Laterne
+der Räuber
 der Sack
 der Salbei
 der Saupacker
 der Schaden
+der Schakal
 der Schattenblitz
 der Schatz
 der Scheiterhaufen
@@ -605,6 +660,7 @@ der Schildwall
 der Schlachtruf
 der Schlag
 der Schlamm
+der Schläger
 der Schläger der Roten Laterne
 der Schuss
 der Seelenraub
@@ -614,8 +670,10 @@ der Spaß
 der Springer
 der Sprung
 der Stab
+der Staub
 der Staubreich-Räuber
 der Staubschakal
+der Stein
 der Steingolem
 der Steinschlag
 der Steinwurf
@@ -632,6 +690,7 @@ der Wald
 der Waldweg
 der Weckruf im Bau
 der Weg
+der Wiedergänger
 der Winter
 der Wolf
 der Wuchtschlag
@@ -673,6 +732,7 @@ die Entzündung
 die Familie
 die Felsen
 die Flammenpeitsche
+die Fledermaus
 die Flut
 die Flutwoche
 die Freundin
@@ -687,6 +747,8 @@ die Geschichte
 die Gezeiten
 die Glückswoche
 die Goldhügel
+die Grube
+die Grubenfledermaus
 die Hafengebühren
 die Hafenkapelle
 die Hand
@@ -736,6 +798,7 @@ die Nacht
 die Nächte
 die Oststraße
 die Panik
+die Pest
 die Phönixflamme
 die Raserei
 die Reihen
@@ -818,6 +881,7 @@ etwas
 fahren
 fallen
 fast
+faul
 fehler
 flut
 flutwoche
@@ -869,6 +933,7 @@ gewinnst
 gezeiten
 gibt
 glückswoche
+golden
 goldhügeln
 grau
 graue
@@ -887,6 +952,7 @@ habe
 haben
 hafengebühren
 hafenkapelle
+halb
 hallo
 halte
 halten
@@ -917,6 +983,7 @@ hinter
 hintereinander
 hinunter
 hoch
+hohl
 hundert
 hör
 hören
@@ -1107,6 +1174,7 @@ schon
 schreiben
 schreibt
 schuld
+schwarz
 schön
 schöner
 schönes

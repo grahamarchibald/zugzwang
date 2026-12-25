@@ -1,0 +1,670 @@
+{
+ "families": [
+  {
+   "id": "kobolds",
+   "name": "Kobolds",
+   "de": "die Kobolde"
+  },
+  {
+   "id": "beasts",
+   "name": "Beasts",
+   "de": "die Tiere"
+  },
+  {
+   "id": "lanterns",
+   "name": "The Red Lanterns",
+   "de": "die Rote Laterne"
+  },
+  {
+   "id": "dustreach",
+   "name": "Folk of the Dustreach",
+   "de": "die Leute aus dem Staubreich"
+  },
+  {
+   "id": "choir",
+   "name": "The Ashen Choir",
+   "de": "der Aschenchor"
+  },
+  {
+   "id": "unquiet",
+   "name": "The Unquiet and the Made",
+   "de": "Untote und Gebilde"
+  },
+  {
+   "id": "friends",
+   "name": "Mentors and Rivals",
+   "de": "Lehrer und Rivalen"
+  }
+ ],
+ "entries": [
+  {
+   "id": "burrowkin_digger",
+   "no": 1,
+   "family": "kobolds",
+   "de": "Koboldgräber",
+   "g": "m",
+   "plural": "die Koboldgräber",
+   "ipa": "ˈkoːbɔltˌɡʁɛːbɐ",
+   "parts": [
+    {
+     "de": "der Kobold",
+     "en": "kobold, a house or mine spirit"
+    },
+    {
+     "de": "der Gräber",
+     "en": "digger, from graben (to dig)"
+    }
+   ],
+   "grammar": "Add -er to a verb and you get the person who does it: graben → der Gräber, schlagen → der Schläger, wandern → der Wanderer.",
+   "note": "Kobolds are the spirits of German houses and mines. Miners blamed them for ore that wouldn't smelt, and the metal cobalt is named after them.",
+   "say": {
+    "de": "Der Kobold gräbt einen Tunnel unter der Mauer.",
+    "en": "The kobold digs a tunnel under the wall.",
+    "ipa": "dɛʁ ˈkoːbɔlt ɡʁɛːpt ˈaɪnən ˈtʊnəl ˈʊntɐ dɛʁ ˈmaʊɐ"
+   }
+  },
+  {
+   "id": "grey_wolf",
+   "no": 2,
+   "family": "beasts",
+   "de": "Grauer Wolf",
+   "g": "m",
+   "plural": "graue Wölfe",
+   "ipa": "ˈɡʁaʊɐ vɔlf",
+   "parts": [
+    {
+     "de": "grau",
+     "en": "grey"
+    },
+    {
+     "de": "der Wolf",
+     "en": "wolf (plural: die Wölfe)"
+    }
+   ],
+   "grammar": "Adjective endings show the gender when there is no der: ein grauer Wolf, but der graue Wolf, and in the plural graue Wölfe.",
+   "note": "Many short masculine nouns take an umlaut in the plural: Wolf → Wölfe, Fuchs → Füchse, Bart → Bärte.",
+   "say": {
+    "de": "Ein grauer Wolf heult im Wald.",
+    "en": "A grey wolf howls in the forest.",
+    "ipa": "aɪn ˈɡʁaʊɐ vɔlf hɔʏlt ɪm valt"
+   },
+   "def": "Graue Wolf"
+  },
+  {
+   "id": "old_greyjaw",
+   "no": 3,
+   "family": "beasts",
+   "de": "Alter Graukiefer",
+   "g": "m",
+   "plural": "",
+   "ipa": "ˈaltɐ ˈɡʁaʊˌkiːfɐ",
+   "parts": [
+    {
+     "de": "alt",
+     "en": "old"
+    },
+    {
+     "de": "grau",
+     "en": "grey"
+    },
+    {
+     "de": "der Kiefer",
+     "en": "jaw"
+    }
+   ],
+   "grammar": "Same word, different gender, different meaning: der Kiefer is a jaw, but die Kiefer is a pine tree. Learn every noun with its der, die or das!",
+   "note": "German nicknames for old animals often start with Alter or Alte, like the English 'Old'.",
+   "say": {
+    "de": "Der alte Graukiefer kennt jede Falle.",
+    "en": "Old Greyjaw knows every trap.",
+    "ipa": "dɛʁ ˈaltə ˈɡʁaʊˌkiːfɐ kɛnt ˈjeːdə ˈfalə"
+   },
+   "name": true
+  },
+  {
+   "id": "kupferknopf",
+   "no": 4,
+   "family": "kobolds",
+   "de": "Goldknopf",
+   "g": "m",
+   "plural": "",
+   "ipa": "ˈɡɔltˌknɔpf",
+   "parts": [
+    {
+     "de": "das Gold",
+     "en": "gold"
+    },
+    {
+     "de": "der Knopf",
+     "en": "button, stud (plural: die Knöpfe)"
+    }
+   ],
+   "grammar": "Goldknopf is masculine because der Knopf is: the last part of a compound decides the gender, even when the first part is das Gold.",
+   "note": "When the Goldberg was still a copper mine he was called Kupferknopf: das Kupfer is copper.",
+   "say": {
+    "de": "Goldknopf pfeift, und alle Kobolde rennen.",
+    "en": "Goldknopf whistles, and all the kobolds run.",
+    "ipa": "ˈɡɔltˌknɔpf pfaɪft ʊnt ˈalə ˈkoːbɔldə ˈʁɛnən"
+   },
+   "name": true
+  },
+  {
+   "id": "burrowkin_tunnelboss",
+   "no": 5,
+   "family": "kobolds",
+   "de": "Kobold-Stollenboss",
+   "g": "m",
+   "plural": "",
+   "ipa": "ˈkoːbɔltˌʃtɔlənˌbɔs",
+   "parts": [
+    {
+     "de": "der Kobold",
+     "en": "kobold"
+    },
+    {
+     "de": "der Stollen",
+     "en": "mine tunnel, gallery"
+    },
+    {
+     "de": "der Boss",
+     "en": "boss (from English)"
+    }
+   ],
+   "grammar": "German borrows English words and gives each a gender: der Boss, das Handy (mobile phone), der Computer.",
+   "note": "Stollen is also a Christmas fruit loaf dusted with sugar. One story says it is shaped like a snowy mine tunnel; another, like a swaddled baby.",
+   "say": {
+    "de": "Der Stollenboss trägt einen Topf als Helm.",
+    "en": "The tunnel boss wears a pot as a helmet.",
+    "ipa": "dɛʁ ˈʃtɔlənˌbɔs tʁɛːkt ˈaɪnən tɔpf als hɛlm"
+   }
+  },
+  {
+   "id": "pit_bat",
+   "no": 6,
+   "family": "beasts",
+   "de": "Grubenfledermaus",
+   "g": "f",
+   "plural": "die Grubenfledermäuse",
+   "ipa": "ˈɡʁuːbənˌfleːdɐmaʊs",
+   "parts": [
+    {
+     "de": "die Grube",
+     "en": "pit, mine"
+    },
+    {
+     "de": "die Fledermaus",
+     "en": "bat: literally a 'flutter-mouse'"
+    }
+   ],
+   "grammar": "Fledermaus is feminine because die Maus is, and it shares her plural: Maus → Mäuse, Fledermaus → Fledermäuse.",
+   "note": "Die Fledermaus is also a famous Viennese operetta by Johann Strauss.",
+   "say": {
+    "de": "Eine Fledermaus fliegt über deinen Kopf.",
+    "en": "A bat flies over your head.",
+    "ipa": "ˈaɪnə ˈfleːdɐmaʊs fliːkt ˈyːbɐ ˈdaɪnən kɔpf"
+   }
+  },
+  {
+   "id": "copper_king",
+   "no": 7,
+   "family": "kobolds",
+   "de": "Der Goldene Gott",
+   "g": "m",
+   "plural": "",
+   "ipa": "dɛʁ ˈɡɔldənə ɡɔt",
+   "parts": [
+    {
+     "de": "golden",
+     "en": "golden"
+    },
+    {
+     "de": "der Gott",
+     "en": "god (plural: die Götter)"
+    }
+   ],
+   "grammar": "After der the adjective ends in -e (der goldene Gott); after ein it shows the gender with -er (ein goldener Gott).",
+   "note": "Old miners' tales tell of mine spirits who guard the richest veins and lead greedy miners astray.",
+   "say": {
+    "de": "Der Goldene Gott glaubt seinen eigenen Liedern.",
+    "en": "The Golden God believes its own hymns.",
+    "ipa": "dɛʁ ˈɡɔldənə ɡɔt ɡlaʊpt ˈzaɪnən ˈaɪɡənən ˈliːdɐn"
+   }
+  },
+  {
+   "id": "bandit_thug",
+   "no": 8,
+   "family": "lanterns",
+   "de": "Schläger der Roten Laterne",
+   "g": "m",
+   "plural": "die Schläger der Roten Laterne",
+   "ipa": "ˈʃlɛːɡɐ dɛʁ ˈʁoːtən laˈtɛʁnə",
+   "parts": [
+    {
+     "de": "der Schläger",
+     "en": "thug, brawler, from schlagen (to hit)"
+    },
+    {
+     "de": "der Roten Laterne",
+     "en": "of the Red Lantern"
+    }
+   ],
+   "grammar": "The genitive means 'of': die Rote Laterne → der Roten Laterne. Feminine nouns take der in the genitive, and the adjective ends in -en.",
+   "note": "A Schläger is anything that hits: a tennis racket, a bat, a whisk, or a thug.",
+   "say": {
+    "de": "Der Schläger tritt nach dir!",
+    "en": "The thug kicks at you!",
+    "ipa": "dɛʁ ˈʃlɛːɡɐ tʁɪt naːx diːʁ"
+   }
+  },
+  {
+   "id": "bandit_captain",
+   "no": 9,
+   "family": "lanterns",
+   "de": "Kapitänin der Roten Laterne",
+   "g": "f",
+   "plural": "die Kapitäninnen",
+   "ipa": "kapiˈtɛːnɪn dɛʁ ˈʁoːtən laˈtɛʁnə",
+   "parts": [
+    {
+     "de": "die Kapitänin",
+     "en": "captain (a woman); der Kapitän for a man"
+    },
+    {
+     "de": "der Roten Laterne",
+     "en": "of the Red Lantern"
+    }
+   ],
+   "grammar": "-in makes a feminine word for a person: Kapitän → Kapitänin, Wächter → Wächterin, Lehrer → Lehrerin. The plural doubles the n: Kapitäninnen.",
+   "note": "Red lanterns on the rocks were the wreckers' trick: ships steered for the light and ran aground.",
+   "say": {
+    "de": "Die Kapitänin ruft ihre Bande zusammen.",
+    "en": "The captain rallies her gang.",
+    "ipa": "diː kapiˈtɛːnɪn ʁʊft ˈiːʁə ˈbandə tsuːˈzamən"
+   }
+  },
+  {
+   "id": "two_knife_jory",
+   "no": 10,
+   "family": "lanterns",
+   "de": "Zwei-Messer-Jörg",
+   "g": "m",
+   "plural": "",
+   "ipa": "ˌtsvaɪˈmɛsɐˌjœʁk",
+   "parts": [
+    {
+     "de": "zwei",
+     "en": "two"
+    },
+    {
+     "de": "das Messer",
+     "en": "knife (plural: die Messer)"
+    },
+    {
+     "de": "Jörg",
+     "en": "a short form of Georg (George)"
+    }
+   ],
+   "grammar": "Hyphens join a phrase into one name: Zwei-Messer-Jörg. Messer is neuter, and its plural doesn't change: ein Messer, zwei Messer.",
+   "note": "Nouns ending in -er often keep the same form in the plural: das Messer, der Lehrer, der Wanderer.",
+   "say": {
+    "de": "Zwei-Messer-Jörg wirft ein Messer nach dir.",
+    "en": "Two-Knife Jörg throws a knife at you.",
+    "ipa": "ˌtsvaɪˈmɛsɐˌjœʁk vɪʁft aɪn ˈmɛsɐ naːx diːʁ"
+   },
+   "name": true
+  },
+  {
+   "id": "dust_jackal",
+   "no": 11,
+   "family": "beasts",
+   "de": "Staubschakal",
+   "g": "m",
+   "plural": "die Staubschakale",
+   "ipa": "ˈʃtaʊpʃaˌkaːl",
+   "parts": [
+    {
+     "de": "der Staub",
+     "en": "dust"
+    },
+    {
+     "de": "der Schakal",
+     "en": "jackal"
+    }
+   ],
+   "grammar": "Sch is one sound, like English sh: Schakal, Schwert, Schild. St at the start of a word sounds like 'scht': Staub, Stein, Stadt.",
+   "note": "Staubsauger, a 'dust-sucker', is the German word for a vacuum cleaner.",
+   "say": {
+    "de": "Die Staubschakale jagen im Rudel.",
+    "en": "The dust jackals hunt in a pack.",
+    "ipa": "diː ˈʃtaʊpʃaˌkaːlə ˈjaːɡən ɪm ˈʁuːdəl"
+   }
+  },
+  {
+   "id": "blighted_hollowman",
+   "no": 12,
+   "family": "unquiet",
+   "de": "Fauler Hohlmann",
+   "g": "m",
+   "plural": "faule Hohlmänner",
+   "ipa": "ˈfaʊlɐ ˈhoːlˌman",
+   "parts": [
+    {
+     "de": "faul",
+     "en": "rotten (also: lazy)"
+    },
+    {
+     "de": "hohl",
+     "en": "hollow"
+    },
+    {
+     "de": "der Mann",
+     "en": "man (plural: die Männer)"
+    }
+   ],
+   "grammar": "faul means both rotten and lazy: ein fauler Apfel (a rotten apple), ein fauler Schüler (a lazy pupil).",
+   "note": "A scarecrow is eine Vogelscheuche, a 'bird-shooer', from der Vogel (bird) and scheuchen (to shoo away).",
+   "say": {
+    "de": "Der Hohlmann ist voller grauer Asche.",
+    "en": "The hollowman is full of grey ash.",
+    "ipa": "dɛʁ ˈhoːlˌman ɪst ˈfɔlɐ ˈɡʁaʊɐ ˈaʃə"
+   },
+   "def": "Faule Hohlmann"
+  },
+  {
+   "id": "dustreach_raider",
+   "no": 13,
+   "family": "dustreach",
+   "de": "Staubreich-Räuber",
+   "g": "m",
+   "plural": "die Staubreich-Räuber",
+   "ipa": "ˈʃtaʊpʁaɪçˌʁɔʏbɐ",
+   "parts": [
+    {
+     "de": "der Staub",
+     "en": "dust"
+    },
+    {
+     "de": "das Reich",
+     "en": "realm, empire"
+    },
+    {
+     "de": "der Räuber",
+     "en": "robber, from rauben (to rob)"
+    }
+   ],
+   "grammar": "When -er makes a person, the vowel often takes an umlaut: rauben → der Räuber, graben → der Gräber.",
+   "note": "Die Räuber (The Robbers) is a famous play by Friedrich Schiller, about a nobleman who becomes a robber.",
+   "say": {
+    "de": "Der Räuber hat nur eine Sense und Hunger.",
+    "en": "The raider has only a scythe and hunger.",
+    "ipa": "dɛʁ ˈʁɔʏbɐ hat nuːʁ ˈaɪnə ˈzɛnzə ʊnt ˈhʊŋɐ"
+   }
+  },
+  {
+   "id": "dornfell",
+   "no": 14,
+   "family": "beasts",
+   "de": "Dornfell",
+   "g": "n",
+   "plural": "",
+   "ipa": "ˈdɔʁnˌfɛl",
+   "parts": [
+    {
+     "de": "der Dorn",
+     "en": "thorn (plural: die Dornen)"
+    },
+    {
+     "de": "das Fell",
+     "en": "fur, pelt"
+    }
+   ],
+   "grammar": "Dornfell is neuter because das Fell is, even though the wolf is male: the last part wins.",
+   "note": "Dornröschen, 'little thorn-rose', is the German name for Sleeping Beauty, asleep behind her hedge of thorns.",
+   "say": {
+    "de": "Dornfell schleicht zwischen den Eichen.",
+    "en": "Dornfell creeps between the oaks.",
+    "ipa": "ˈdɔʁnˌfɛl ʃlaɪçt ˈtsvɪʃən deːn ˈaɪçən"
+   },
+   "name": true
+  },
+  {
+   "id": "rod_troll",
+   "no": 15,
+   "family": "beasts",
+   "de": "Ein Troll namens Rod",
+   "g": "m",
+   "plural": "die Trolle",
+   "ipa": "aɪn tʁɔl ˈnaːməns ʁɔt",
+   "parts": [
+    {
+     "de": "der Troll",
+     "en": "troll (plural: die Trolle)"
+    },
+    {
+     "de": "namens",
+     "en": "named, by the name of"
+    }
+   ],
+   "grammar": "namens ('by the name of') is an old genitive of der Name, used like a preposition: ein Hund namens Bello.",
+   "note": "Trolls come from Norse folklore: huge, slow, fond of caves, and in many tales turned to stone by daylight.",
+   "say": {
+    "de": "Ein Troll namens Rod wohnt jetzt in der Höhle.",
+    "en": "A troll named Rod lives in the cave now.",
+    "ipa": "aɪn tʁɔl ˈnaːməns ʁɔt voːnt jɛtst ɪn dɛʁ ˈhøːlə"
+   }
+  },
+  {
+   "id": "cult_acolyte",
+   "no": 16,
+   "family": "choir",
+   "de": "Chornovize",
+   "g": "m",
+   "plural": "die Chornovizen",
+   "ipa": "ˈkoːɐ̯noˌviːtsə",
+   "parts": [
+    {
+     "de": "der Chor",
+     "en": "choir (Ch said like k)"
+    },
+    {
+     "de": "der Novize",
+     "en": "novice"
+    }
+   ],
+   "grammar": "Ch is said like k in words from Greek: Chor, Charakter, Chronik. Elsewhere it is soft (ich) or throaty (Buch).",
+   "note": "The Ashen Choir is der Aschenchor. A Novize is a beginner in a holy order, from Latin novus, new.",
+   "say": {
+    "de": "Der Chornovize murmelt ein dunkles Lied.",
+    "en": "The Choir initiate mutters a dark song.",
+    "ipa": "dɛʁ ˈkoːɐ̯noˌviːtsə ˈmʊʁməlt aɪn ˈdʊŋkləs liːt"
+   }
+  },
+  {
+   "id": "aschekantor",
+   "no": 17,
+   "family": "choir",
+   "de": "Aschenkantor",
+   "g": "m",
+   "plural": "die Aschenkantoren",
+   "ipa": "ˈaʃənˌkantoːɐ̯",
+   "parts": [
+    {
+     "de": "die Asche",
+     "en": "ash"
+    },
+    {
+     "de": "der Kantor",
+     "en": "cantor: the leader of a church choir"
+    }
+   ],
+   "grammar": "Asche + Kantor: a linking -n joins them (Aschen-). Many compounds have a linking sound: Sonnenlicht, Hundehütte, Liebesbrief.",
+   "note": "Kantor comes from Latin cantor, 'singer'. Johann Sebastian Bach was the Thomaskantor of Leipzig.",
+   "say": {
+    "de": "Der Kantor singt mit heiserer Stimme.",
+    "en": "The cantor sings in a hoarse voice.",
+    "ipa": "dɛʁ ˈkantoːɐ̯ zɪŋt mɪt ˈhaɪzəʁɐ ˈʃtɪmə"
+   }
+  },
+  {
+   "id": "stone_golem",
+   "no": 18,
+   "family": "unquiet",
+   "de": "Steingolem",
+   "g": "m",
+   "plural": "die Steingolems",
+   "ipa": "ˈʃtaɪnˌɡoːləm",
+   "parts": [
+    {
+     "de": "der Stein",
+     "en": "stone"
+    },
+    {
+     "de": "der Golem",
+     "en": "golem"
+    }
+   ],
+   "grammar": "Words borrowed from other languages often make the plural with -s: der Golem → die Golems, das Auto → die Autos.",
+   "note": "In Jewish folklore from Prague, the golem is a figure of clay brought to life to protect its makers.",
+   "say": {
+    "de": "Der Steingolem hebt langsam die Fäuste.",
+    "en": "The stone golem slowly raises its fists.",
+    "ipa": "dɛʁ ˈʃtaɪnˌɡoːləm heːpt ˈlaŋzaːm diː ˈfɔʏstə"
+   }
+  },
+  {
+   "id": "cinder_magus",
+   "no": 19,
+   "family": "choir",
+   "de": "Aschenmagier",
+   "g": "m",
+   "plural": "die Aschenmagier",
+   "ipa": "ˈaʃənˌmaːɡi̯ɐ",
+   "parts": [
+    {
+     "de": "die Asche",
+     "en": "ash"
+    },
+    {
+     "de": "der Magier",
+     "en": "mage, magician"
+    }
+   ],
+   "grammar": "Magier keeps the same form in the plural, like most nouns ending in -er: ein Magier, zwei Magier.",
+   "note": "In Chapter 1 he is the Irrlicht: a will-o'-the-wisp, the false light that leads travellers into the marsh (irren, to stray + das Licht, light).",
+   "say": {
+    "de": "Der Aschenmagier ruft Feuer aus der Asche.",
+    "en": "The cinder magus calls fire out of the ash.",
+    "ipa": "dɛʁ ˈaʃənˌmaːɡi̯ɐ ʁʊft ˈfɔʏɐ aʊs dɛʁ ˈaʃə"
+   }
+  },
+  {
+   "id": "grave_warden",
+   "no": 20,
+   "family": "unquiet",
+   "de": "Der Draugr",
+   "g": "m",
+   "plural": "die Draugar",
+   "ipa": "dɛʁ ˈdʁaʊɡɐ",
+   "parts": [
+    {
+     "de": "der Draugr",
+     "en": "Old Norse: a dead man who walks"
+    },
+    {
+     "de": "der Wiedergänger",
+     "en": "German: a revenant, 'one who walks again'"
+    }
+   ],
+   "grammar": "wieder (again) + gehen (to walk) → der Wiedergänger. Don't mix up wieder (again) with wider (against).",
+   "note": "Draugar guard their burial mounds and treasure. Heroes in the Icelandic sagas wrestle them, because steel alone won't do.",
+   "say": {
+    "de": "Der Draugr erhebt sich aus dem Wrack.",
+    "en": "The draugr rises from the wreck.",
+    "ipa": "dɛʁ ˈdʁaʊɡɐ ɛʁˈheːpt zɪç aʊs deːm vʁak"
+   }
+  },
+  {
+   "id": "blkpally_spar",
+   "no": 21,
+   "family": "friends",
+   "de": "Der Schwarze Paladin",
+   "g": "m",
+   "plural": "",
+   "ipa": "dɛʁ ˈʃvaʁtsə ˈpaladiːn",
+   "parts": [
+    {
+     "de": "schwarz",
+     "en": "black"
+    },
+    {
+     "de": "der Paladin",
+     "en": "paladin, a holy knight"
+    }
+   ],
+   "grammar": "schwarz changes its ending like every adjective: der schwarze Paladin, ein schwarzer Paladin, mit dem schwarzen Paladin.",
+   "note": "The first paladins were the twelve knights of Charlemagne's court in the old French songs.",
+   "say": {
+    "de": "Der Schwarze Paladin heilt sich, wenn du ihn lässt.",
+    "en": "The Black Paladin heals himself if you let him.",
+    "ipa": "dɛʁ ˈʃvaʁtsə ˈpaladiːn haɪlt zɪç vɛn duː iːn lɛst"
+   }
+  },
+  {
+   "id": "ediccar_spar",
+   "no": 22,
+   "family": "friends",
+   "de": "Ediccar",
+   "g": "m",
+   "plural": "",
+   "ipa": "ˈɛdɪkaʁ",
+   "parts": [
+    {
+     "de": "der Magier",
+     "en": "mage"
+    },
+    {
+     "de": "der Priester",
+     "en": "priest"
+    },
+    {
+     "de": "halb",
+     "en": "half"
+    }
+   ],
+   "grammar": "halb needs no article in 'halb Magier, halb Priester' (half mage, half priest), just as in English.",
+   "note": "Two c's. He learned his fire in Azeroth.",
+   "say": {
+    "de": "Ediccar betet über allem, was er anzündet.",
+    "en": "Ediccar prays over everything he sets alight.",
+    "ipa": "ˈɛdɪkaʁ bəˈteːt ˈyːbɐ ˈaləm vas eːʁ ˈanˌtsʏndət"
+   },
+   "name": true
+  },
+  {
+   "id": "blackplaguez",
+   "no": 23,
+   "family": "friends",
+   "de": "Die Schwarze Pest",
+   "g": "f",
+   "plural": "",
+   "ipa": "diː ˈʃvaʁtsə pɛst",
+   "parts": [
+    {
+     "de": "schwarz",
+     "en": "black"
+    },
+    {
+     "de": "die Pest",
+     "en": "plague"
+    }
+   ],
+   "grammar": "die Pest stays feminine even as a man's nickname: Er ist die Schwarze Pest. Grammar gender is not about who someone is.",
+   "note": "Der Schwarze Tod (the Black Death) swept Europe in the 1340s. Blackplaguez is Deadlyplaguez's long-lost brother.",
+   "say": {
+    "de": "Die Schwarze Pest trägt einen Schal vor dem Mund.",
+    "en": "The Black Plague wears a scarf over his mouth.",
+    "ipa": "diː ˈʃvaʁtsə pɛst tʁɛːkt ˈaɪnən ʃaːl foːʁ deːm mʊnt"
+   }
+  }
+ ]
+}

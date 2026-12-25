@@ -49,7 +49,10 @@ In `-s` (script) mode the `Game` autoload is not compiled into scripts, so you w
 ## Project layout
 - `scripts/core/`: pure game logic with no UI. Examples: `character_data.gd` (the hero, quests, bag, gear, save
   data), `battle_engine.gd`, `fighter.gd`, `loot.gd`, `aggro.gd`, `game_db.gd` (loads `data/*.json`),
-  `deutsch.gd` (German weave), `duel_hall.gd`, `playtest.gd`. **Put new logic here** so tests can reach it.
+  `deutsch.gd` (German weave), `duel_hall.gd`, `playtest.gd`, `bestiary.gd` (0.64: foe pages, met/beaten/mastered
+  state from `foes_seen` and `victories`; page text in `data/bestiary.json` from `tools/build_bestiary.py`, which
+  fails if a foe in enemies.json has no entry: add one there for every new foe, then rerun `tests/dump_speech.gd`
+  and `tools/make_voice.py`). **Put new logic here** so tests can reach it.
 - `scripts/world/`: the walkable world. Includes `world.gd` (screens, actors, interact, travel, hearth),
   `world_hud.gd` (bottom bar and quest tracker), `story_panel.gd` (dialogue, choices, rewards),
   `screen_actor.gd`, `walkable.gd` (0.63: the floor minus the props painted on it, from maps.json `no_walk` rects

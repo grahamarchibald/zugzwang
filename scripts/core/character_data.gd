@@ -44,6 +44,9 @@ var rolled: Dictionary = {}
 var shop_state: Dictionary = {}
 ## enemy_id -> number of wins.
 var victories: Dictionary = {}
+## 0.64 Bestiary: foes you have fought (enemy_id -> true) and beaten foes whose page you have opened.
+var foes_seen: Dictionary = {}
+var bestiary_read: Dictionary = {}
 ## Story progress: quest_id -> index of the next step to play; finished quest ids; story flags.
 var quest_steps: Dictionary = {}
 var quests_done: Array = []
@@ -2218,6 +2221,7 @@ func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: Ran
 	result["xp"] = int(round(float(rewards["xp"]) * factor))
 	result["credits"] = roundi(int(rewards["credits"]) * Renown.coin_mult(self))
 	victories[enemy_id] = int(victories.get(enemy_id, 0)) + 1
+	foes_seen[enemy_id] = true
 	result["quest_notes"] = credit_kill(enemy_id, map_id, rng) + Bounties.credit_kill(self, enemy_id, map_id)
 	# The loot stays on the enemy until you take it (take_loot / take_all_loot).
 	take_all_loot()   # anything left from the fight before
@@ -2254,6 +2258,7 @@ func to_dict() -> Dictionary:
 		"name": char_name, "class_id": class_id, "spec_id": spec_id, "spec_path": spec_path, "spec_picks": spec_picks.duplicate(), "level": level, "xp": xp, "credits": credits,
 		"stat_alloc": stat_alloc.duplicate(), "talents": talents.duplicate(),
 		"equipped": equipped.duplicate(), "inventory": inventory.duplicate(), "victories": victories.duplicate(),
+		"foes_seen": foes_seen.keys(), "bestiary_read": bestiary_read.keys(),
 		"quest_steps": quest_steps.duplicate(), "quests_done": quests_done.duplicate(), "flags": flags.duplicate(),
 		"quests_taken": quests_taken.keys(), "track_pin": track_pin.duplicate(), "track_off": track_off.keys(),
 		"appearance": appearance.duplicate(), "german": german.duplicate(), "de_seen": de_seen.duplicate(),
@@ -2325,6 +2330,12 @@ static func from_dict(d: Dictionary) -> CharacterData:
 			c.inventory[k] = int(d["inventory"][k])
 	for k in d.get("victories", {}).keys():
 		c.victories[k] = int(d["victories"][k])
+	for k: Variant in d.get("foes_seen", []):
+		c.foes_seen[String(k)] = true
+	for k: Variant in d.get("victories", {}).keys():   # saves from before 0.64: every foe you beat, you met
+		c.foes_seen[String(k)] = true
+	for k: Variant in d.get("bestiary_read", []):
+		c.bestiary_read[String(k)] = true
 	for k in d.get("quest_steps", {}).keys():
 		c.quest_steps[k] = int(d["quest_steps"][k])
 	for q in d.get("quests_done", []):
