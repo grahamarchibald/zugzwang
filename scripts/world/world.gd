@@ -122,12 +122,25 @@ func _place_sub() -> String:
 
 # --------------------------------------------------------------------------- layout
 
+## The most of the painting's top a window may cut off: what a 16:9 window shows (0.60). Wider windows used to scale
+## the canvas up to fill their width, which cut off the top 40% of the scene (sky, roofs, signs) on an ultrawide and
+## made everyone huge; now they keep the 16:9 framing and the sides show a soft, dim extension of the painting.
+const MAX_TOP_CROP := 180.0
+
+
 ## Scale the canvas to cover the window and pin its bottom to the window's bottom (the HUD bar covers y > ~800).
 func _layout() -> void:
 	var vs := get_viewport_rect().size
-	var k := maxf(vs.x / CANVAS.x, vs.y / CANVAS.y)
+	var k := world_scale(vs)
 	stage.scale = Vector2(k, k)
 	stage.position = Vector2(_view_x(), vs.y - CANVAS.y * k)
+	_backdrop.side_room = maxf(0.0, (vs.x - CANVAS.x * k) * 0.5 / k)
+	_backdrop.queue_redraw()
+
+
+## The canvas scale for a window of size vs: cover it, but never cut more than MAX_TOP_CROP off the top.
+static func world_scale(vs: Vector2) -> float:
+	return minf(maxf(vs.x / CANVAS.x, vs.y / CANVAS.y), vs.y / (CANVAS.y - MAX_TOP_CROP))
 
 
 ## Left edge of the canvas on screen. In a window narrower than the painting the view follows the hero (clamped to the
@@ -139,7 +152,6 @@ func _view_x() -> float:
 	if spare > -1.0 or player == null:
 		return spare * 0.5
 	return clampf(vs.x * 0.5 - player.position.x * k, spare, 0.0)
-	_backdrop.queue_redraw()
 
 
 func _clamp_floor(p: Vector2) -> Vector2:
@@ -421,7 +433,8 @@ func _lift_tags() -> void:
 ## slide in to stay just inside the edge of what is shown, so you always see which way each road goes.
 func _tag_x(tag: ExitTag) -> float:
 	var k := stage.scale.x
-	return tag_x(tag.home.x, tag.side, tag.half_width(), -stage.position.x / k, (get_viewport_rect().size.x - stage.position.x) / k)
+	return tag_x(tag.home.x, tag.side, tag.half_width(), maxf(0.0, -stage.position.x / k),
+		minf(CANVAS.x, (get_viewport_rect().size.x - stage.position.x) / k))
 
 
 ## Where a sign hangs across: a side exit's sign stays within [lo, hi] (the shown part of the painting); a door's
@@ -1239,15 +1252,52 @@ class Backdrop:
 	var scene_id := ""
 	var _tex: Texture2D   # held: a draw call keeps no reference to its texture
 
+	## How far past each side of the painting the window reaches, in canvas pixels (0.60: windows wider than 16:9).
+	var side_room := 0.0
+	var _blur: Texture2D
+	var _blur_id := ""
+	const EDGE_SHADOW := 46.0
+
 	func _draw() -> void:
 		var shown := absf(get_global_transform_with_canvas().get_scale().y)
 		var raster := clampf(snappedf(shown, 0.125), 0.25, 4096.0 / 1280.0)
 		var tex := Scenery.painting_texture(scene_id, raster)
 		_tex = tex
+		if side_room > 0.5:
+			_draw_sides(tex)
 		if tex != null:
 			draw_texture_rect(tex, Rect2(Vector2.ZERO, Vector2(1280, 900)), false)
 		else:
 			draw_rect(Rect2(Vector2.ZERO, Vector2(1280, 900)), Color("#3a2a1c"))
+		if side_room > 0.5:
+			_draw_edge_shadows()
+
+	## The sides of a wide window: the same painting, widened to fill it, blurred (a tiny copy drawn large) and dimmed,
+	## so the scene seems to carry on out of focus instead of stopping at black bars.
+	func _draw_sides(tex: Texture2D) -> void:
+		var w := 1280.0 + side_room * 2.0
+		var s := w / 1280.0
+		var r := Rect2(-side_room, 900.0 - 900.0 * s, w, 900.0 * s)
+		if tex == null:
+			draw_rect(r, Color("#1e1610"))
+			return
+		if _blur == null or _blur_id != scene_id:
+			var img := tex.get_image()
+			img.resize(40, 28, Image.INTERPOLATE_BILINEAR)
+			img.resize(160, 112, Image.INTERPOLATE_BILINEAR)
+			_blur = ImageTexture.create_from_image(img)
+			_blur_id = scene_id
+		draw_texture_rect(_blur, r, false, Color(0.5, 0.45, 0.4))
+
+	## A soft shadow just outside each edge of the painting, so the sharp scene sits in front of the blurred sides.
+	func _draw_edge_shadows() -> void:
+		var dark := Color(0.06, 0.04, 0.03, 0.7)
+		var clear := Color(0.06, 0.04, 0.03, 0.0)
+		var e := minf(EDGE_SHADOW, side_room)
+		draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(-e, 0), Vector2(-e, 900), Vector2(0, 900)]),
+			PackedColorArray([dark, clear, clear, dark]))
+		draw_polygon(PackedVector2Array([Vector2(1280, 0), Vector2(1280 + e, 0), Vector2(1280 + e, 900), Vector2(1280, 900)]),
+			PackedColorArray([dark, clear, clear, dark]))
 
 
 ## A little parchment label at an exit ("◀ Garden"), with a padlock while the way is closed.

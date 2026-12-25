@@ -1248,3 +1248,15 @@ tutorial toasts sitting over name plates near the bottom of the screen.
 - **Toasts** ("4 talent points to spend…", "Healed.", locked doors and so on) appear near the top of the screen under
   the place name, over the sky and rooftops. They used to sit just above the bar, over the names of anyone standing
   at the front.
+
+## 0.60 · The world on ultrawide screens
+
+![0.60](devnotes/60_ultrawide.jpg)
+
+- On a screen wider than 16:9 (21:9, 32:9) the world used to zoom in until the painting filled the width. That cut
+  off the top 40% of every scene (sky, roofs, exit signs) and made everyone huge. Now it keeps the same framing as a
+  16:9 screen, and the sides show the scene carrying on, blurred and dimmed, with a soft shadow at the painting's
+  edges. Exit signs stay on the painting.
+- 16:9, 16:10 and 4:3 screens look exactly as before.
+- How it works: `World.world_scale` caps the zoom so at most `MAX_TOP_CROP` (180 px, what 16:9 cuts) leaves the top;
+  `Backdrop.side_room` drives `_draw_sides` and `_draw_edge_shadows`.
