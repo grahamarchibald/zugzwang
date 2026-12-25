@@ -21,6 +21,14 @@ its colour, and the Journal keeps a word list. Battles join in: skills, enemies 
 name each, and an **Übung** quiz after a fight practises the words you just met, and **Rast** heals you by the words you get right. A built-in German voice reads every word aloud. Make your hero with a choice of
 build, hairstyle, hair colour, beard and skin.
 
+## Download and play (Windows and Mac)
+Every new version is built automatically and published on this repo's **Releases** page (right-hand side on GitHub):
+`Zugzwang-<version>-Windows.zip` and `Zugzwang-<version>-Mac.zip`. No Godot needed. Unzip and double-click; the
+first launch of each version asks once because the apps aren't signed (see [docs/HOW_TO_PLAY.txt](docs/HOW_TO_PLAY.txt),
+which is also inside the Windows zip). Saves carry over between versions. The version shows in the corner of the title
+screen. To make a new download, raise `config/version` in `project.godot` (it must match the newest DEVNOTES heading)
+and push; `.github/workflows/release.yml` tests, builds and publishes it.
+
 - Design: [docs/DESIGN.md](docs/DESIGN.md)
 - Specialisations, priorities and future plans (class trials, co-op): [docs/ROADMAP.md](docs/ROADMAP.md)
 - Every class and specialisation in detail: [docs/CLASSES_REFERENCE.md](docs/CLASSES_REFERENCE.md); how they

@@ -1,0 +1,28 @@
+ZUGZWANG
+
+Windows
+1. Unzip this folder anywhere (for example your Desktop or Documents).
+2. Double-click Zugzwang.exe.
+3. The first time a new version runs, Windows may say "Windows protected your PC".
+   Click "More info", then "Run anyway". The game is not signed, which is why Windows asks.
+
+Mac
+1. Unzip the download. You get Zugzwang.app.
+2. The first time, right-click (or Control-click) Zugzwang and choose Open, then Open again.
+   After that it opens with a normal double-click.
+   On newer macOS, if that doesn't offer Open: try once, then go to System Settings > Privacy & Security,
+   scroll down and click "Open Anyway".
+
+Your saves
+Saves are kept in the game's own data folder, not next to the app, so a new version picks up your hero.
+  Windows: %APPDATA%\Godot\app_userdata\Zugzwang
+  Mac:     ~/Library/Application Support/Godot/app_userdata/Zugzwang
+To move a hero to another computer, copy that folder across.
+
+Updating
+Download the newest version from the Releases page and unzip it over the old one (or anywhere else).
+The version number is in the bottom-right corner of the title screen.
+
+Keys
+F11 fullscreen. In the world: click to walk, T hero, J journal, M map, Esc menu.
+The full list is in Settings > Controls.

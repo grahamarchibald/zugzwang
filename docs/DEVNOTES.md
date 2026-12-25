@@ -1284,3 +1284,19 @@ tutorial toasts sitting over name plates near the bottom of the screen.
   - Möwenspitz: the cliff top's walkable ground stops short of the sea.
   - The other screens (garden, yard, road, square, farm, mine, vein, Duel Hall) were already fine.
 - A new test checks that no NPC stands on a quest search spot or where you arrive on a screen.
+
+## 0.62 · Windows and Mac apps
+
+- Zugzwang now comes as apps: **`Zugzwang-<version>-Windows.zip`** (one `Zugzwang.exe`) and
+  **`Zugzwang-<version>-Mac.zip`** (`Zugzwang.app`, for Intel and Apple Silicon). No Godot needed. They are on the
+  repo's **Releases** page on GitHub.
+- A GitHub workflow (`.github/workflows/release.yml`) builds them. On every push to `main` it reads
+  `config/version` from `project.godot`; if that version has no release yet, it runs all the tests, exports both apps
+  and publishes a release named after the version, with that version's DEVNOTES as its notes. "Run workflow" in the
+  Actions tab rebuilds the current version.
+- `docs/HOW_TO_PLAY.txt` (also inside the Windows zip) explains the one-time "Windows protected your PC" and macOS
+  "Open" steps (the apps aren't signed), where saves live, and how to update. Saves carry over between versions.
+- The title screen shows the version in its bottom-right corner. A test keeps `config/version` equal to the newest
+  DEVNOTES heading, so each version gets its own download.
+- Export presets leave out tests, art sources, docs and tools; the Mac build needed the ETC2/ASTC texture setting
+  for Apple Silicon. Checked here: both exports build, and the smoke test passes inside the exported game.

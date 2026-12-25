@@ -39,6 +39,11 @@ var _value_labels := {}
 var _german := {"level": 1, "pace": 1, "help": 1, "colors": 0}
 
 
+## "Version 0.62" from project.godot's application/config/version.
+static func version_text() -> String:
+	return "Version " + String(ProjectSettings.get_setting("application/config/version", "?"))
+
+
 func _ready() -> void:
 	theme = UiKit.make_theme()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -48,6 +53,16 @@ func _ready() -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
+	# 0.62: the build's version in the corner, so you can tell which download you are playing.
+	var ver := UiKit.label(version_text(), 14, Color("#f8ecd0", 0.8))
+	ver.name = "Version"
+	ver.add_theme_color_override("font_outline_color", Color("#2e2318"))
+	ver.add_theme_constant_override("outline_size", 4)
+	ver.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 12)
+	ver.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	ver.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	ver.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(ver)
 	var root := UiKit.vbox(18)
 	center.add_child(root)
 

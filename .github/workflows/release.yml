@@ -1,0 +1,100 @@
+# Builds the Windows and Mac apps and publishes them as a GitHub Release named after the game's version
+# (project.godot: application/config/version). Runs on every push to main, but only builds when that version has no
+# release yet, so bumping the version is what makes a new download. "Run workflow" in the Actions tab rebuilds the
+# current version on demand.
+name: Build apps
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: 4.5.1
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version and whether it is new
+        id: ver
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          if gh release view "v$VER" >/dev/null 2>&1 && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+            echo "build=false" >> "$GITHUB_OUTPUT"; echo "v$VER is already released"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Cache Godot and its export templates
+        if: steps.ver.outputs.build == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-win-mac
+
+      - name: Get Godot and the Windows and Mac templates
+        if: steps.ver.outputs.build == 'true'
+        run: |
+          V=$GODOT_VERSION
+          mkdir -p ~/godot
+          if [ ! -x ~/godot/godot ]; then
+            curl -sSL -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/$V-stable/Godot_v$V-stable_linux.x86_64.zip"
+            unzip -q /tmp/godot.zip -d /tmp/godot && mv /tmp/godot/Godot_v$V-stable_linux.x86_64 ~/godot/godot
+            curl -sSL -o /tmp/tpl.tpz "https://github.com/godotengine/godot/releases/download/$V-stable/Godot_v$V-stable_export_templates.tpz"
+            unzip -q -j /tmp/tpl.tpz templates/version.txt templates/windows_release_x86_64.exe \
+              templates/windows_release_x86_64_console.exe templates/macos.zip -d ~/godot/templates
+            rm -f /tmp/tpl.tpz /tmp/godot.zip
+          fi
+          mkdir -p ~/.local/share/godot/export_templates/$V.stable
+          cp ~/godot/templates/* ~/.local/share/godot/export_templates/$V.stable/
+
+      - name: Import and test
+        if: steps.ver.outputs.build == 'true'
+        run: |
+          ~/godot/godot --headless --path . --import > /dev/null 2>&1 || true
+          ~/godot/godot --headless --path . -s res://tests/run_tests.gd > tests.log 2>&1 || true
+          tail -3 tests.log
+          grep -q " 0 failure(s)" tests.log
+
+      - name: Export Windows and Mac
+        if: steps.ver.outputs.build == 'true'
+        run: |
+          VER=${{ steps.ver.outputs.version }}
+          mkdir -p builds/windows out
+          ~/godot/godot --headless --path . --export-release "Windows Desktop" builds/windows/Zugzwang.exe
+          ~/godot/godot --headless --path . --export-release "macOS" builds/Zugzwang-Mac.zip
+          test -s builds/windows/Zugzwang.exe && test -s builds/Zugzwang-Mac.zip
+          cp docs/HOW_TO_PLAY.txt builds/windows/
+          (cd builds/windows && zip -q -9 ../../out/Zugzwang-$VER-Windows.zip Zugzwang.exe HOW_TO_PLAY.txt)
+          cp builds/Zugzwang-Mac.zip out/Zugzwang-$VER-Mac.zip
+          ls -la out
+
+      - name: Publish the release
+        if: steps.ver.outputs.build == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=${{ steps.ver.outputs.version }}
+          NOTES=$(awk -v v="## $VER " 'index($0, v) == 1 {on=1; next} /^## / {on=0} on' docs/DEVNOTES.md | grep -v '^!\[')
+          if gh release view "v$VER" >/dev/null 2>&1; then
+            gh release upload "v$VER" out/* --clobber
+          else
+            gh release create "v$VER" out/* --target "$GITHUB_SHA" --title "Zugzwang $VER" \
+              --notes "Windows: unzip and double-click Zugzwang.exe. Mac: unzip, then right-click Zugzwang and choose Open the first time.
+
+          $NOTES"
+          fi
