@@ -36,10 +36,10 @@ func _initialize() -> void:
 			var b: Dictionary = battles[i]
 			if not only.is_empty() and not String(b["enemy"]) in only:
 				continue
-			var row := "%-18s" % ("%s (%d)" % [String(b["enemy"]).substr(0, 13), int(b["level"])])
+			var row := "%-18s" % ("%s (%d)%s" % [String(b["enemy"]).substr(0, 13 if (b.get("adds", []) as Array).is_empty() else 11), int(b["level"]), "" if (b.get("adds", []) as Array).is_empty() else "+%d" % (b["adds"] as Array).size()])
 			for cid in classes:
 				var c := _make_character(cid, int(b["level"]), battles, i, mode == "drops")
-				row += " | %-26s" % _run(c, b["enemy"], int(b["level"]), runs)
+				row += " | %-26s" % _run(c, b["enemy"], int(b["level"]), runs, b.get("adds", []))
 			print(row)
 	quit(0)
 
@@ -50,7 +50,7 @@ static func story_battles() -> Array:
 	for q in GameDB.get_db().quests:
 		for st in q["steps"]:
 			if st["type"] == "battle":
-				out.append({"enemy": st["enemy"], "level": int(st["level"]), "quest": q["id"]})
+				out.append({"enemy": st["enemy"], "level": int(st["level"]), "quest": q["id"], "adds": st.get("adds", [])})
 	return out
 
 
@@ -102,7 +102,8 @@ static func _after_kit_quest(battles: Array, battle_index: int) -> bool:
 	return order.find(battles[battle_index]["quest"]) > order.find("q_kit")
 
 
-func _run(c: CharacterData, enemy_id: String, enemy_level: int, runs: int) -> String:
+## 0.71: a quest battle's "adds" fight alongside the first foe, as in the game.
+func _run(c: CharacterData, enemy_id: String, enemy_level: int, runs: int, adds: Array = []) -> String:
 	var wins := 0
 	var rounds := 0
 	var hp_left := 0.0
@@ -118,7 +119,14 @@ func _run(c: CharacterData, enemy_id: String, enemy_level: int, runs: int) -> St
 				e.hp = e.max_hp
 			if OS.get_environment("SIM_DMG") != "":
 				e.mods["difficulty_damage_pct"] = float(OS.get_environment("SIM_DMG")) - 1.0
-		var eng := BattleEngine.new([p, e], 1000 + r)
+		var side: Array = [p, e]
+		for ai in adds.size():
+			var a := Fighter.from_enemy(db.get_enemy(String(adds[ai][0])), 1, "e%d" % (ai + 2), int(adds[ai][1]))
+			a.make_minion()   # as Battle does
+			if OS.get_environment("SIM_DIFFICULTY") != "":
+				Difficulty.apply(a, OS.get_environment("SIM_DIFFICULTY"))
+			side.append(a)
+		var eng := BattleEngine.new(side, 1000 + r)
 		eng.difficulty_id = OS.get_environment("SIM_DIFFICULTY")
 		eng.start()
 		var guard := 0

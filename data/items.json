@@ -2372,5 +2372,118 @@
     },
     "color": "#c08a4a",
     "desc": "Baked in an oven whose ash nobody stole. It never goes stale, and you never quite want to eat it."
+  },
+  "koehlerkohle": {
+    "name": "Burner's Coal",
+    "slot": "trinket",
+    "type": "charm",
+    "rarity": "rare",
+    "level": 12,
+    "classes": [],
+    "stats": {
+      "flame": 3,
+      "iron": 2,
+      "max_hp": 30
+    },
+    "color": "#3a3030",
+    "desc": "A lump of the Köhlers' best charcoal, from wood and nothing else. Ulf wrapped it in a leaf. It's warm, and it stays warm."
+  },
+  "eberhards_tongs": {
+    "name": "Eberhard's Tongs",
+    "slot": "trinket",
+    "type": "charm",
+    "rarity": "rare",
+    "level": 13,
+    "classes": [],
+    "stats": {
+      "iron": 4,
+      "salt": 3,
+      "max_hp": 40
+    },
+    "mods": [
+      {
+        "type": "ash_ward",
+        "value": 0.05
+      }
+    ],
+    "effect": "Cold iron: ash-born foes deal 5% less damage to you.",
+    "color": "#5a5a60",
+    "desc": "The Brandholz smith's tongs, left on his anvil when his fire went quiet. They are cool to the touch now, for the first time in a year."
+  },
+  "moss_ward": {
+    "name": "Moss-Ward",
+    "slot": "trinket",
+    "type": "charm",
+    "rarity": "rare",
+    "level": 13,
+    "classes": [],
+    "stats": {
+      "salt": 3,
+      "tide": 2,
+      "max_hp": 35
+    },
+    "mods": [
+      {
+        "type": "ash_ward",
+        "value": 0.2
+      }
+    ],
+    "effect": "Moosschutz: ash-born foes (ash-hounds, coal golems, bell gargoyles, the Choir and the King) deal 20% less damage to you.",
+    "quest": true,
+    "color": "#4a7a3a",
+    "desc": "The Moss-Wives' ward against the mountain's ash: a ring of living moss round a stone from their spring. It must be given; it can't be sold."
+  },
+  "rods_toll_token": {
+    "name": "Rod's Toll Token",
+    "slot": "trinket",
+    "type": "trinket",
+    "rarity": "uncommon",
+    "level": 11,
+    "classes": [],
+    "stats": {
+      "iron": 3,
+      "max_hp": 30
+    },
+    "color": "#7a7a6a",
+    "desc": "A flat river stone with ROD scratched into it, very carefully. It lets you over Rod's bridge for free, for ever. Rod has no bridge yet."
+  },
+  "aschehund_mantle": {
+    "name": "Ash-Hound Mantle",
+    "slot": "back",
+    "type": "cloak",
+    "rarity": "rare",
+    "level": 12,
+    "classes": [],
+    "armor": 10,
+    "ward": 8,
+    "stats": {
+      "iron": 2,
+      "tide": 2,
+      "max_hp": 25
+    },
+    "color": "#5a5450",
+    "desc": "The pack leader's grey hide, smoked by Old Hilde over a fire with nothing in it but wood. It doesn't smell of ash any more."
+  },
+  "venns_spyglass": {
+    "name": "Venn's Spyglass",
+    "slot": "trinket",
+    "type": "trinket",
+    "rarity": "rare",
+    "level": 12,
+    "classes": [],
+    "stats": {
+      "tide": 3,
+      "crit": 3,
+      "max_hp": 20
+    },
+    "mods": [
+      {
+        "type": "initiative",
+        "value": 5
+      }
+    ],
+    "effect": "Weather eye: you are quicker to act.",
+    "color": "#b09050",
+    "desc": "Brass, dented, and older than Captain Venn. She says it has seen three kings drown. She'd like to see a fourth."
   }
 }

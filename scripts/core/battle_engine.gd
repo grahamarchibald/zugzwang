@@ -906,6 +906,11 @@ func _apply_damage(src: Fighter, tgt: Fighter, amount: int, kind: String, info: 
 	for s in tgt.statuses_of_kind("damage_taken_mod"):
 		amt *= 1.0 + float(db.get_status(s["id"]).get("pct", 0.0))
 	after_mods.append_array(_mod_notes(tgt, "damage_taken_mod"))
+	# 0.71: the Moss-Wives' charm softens every blow from something ash-born.
+	if src != null and src.ashen and tgt.mod("ash_ward") > 0.0:
+		var ward := clampf(tgt.mod("ash_ward"), 0.0, 0.6)
+		amt *= 1.0 - ward
+		after_mods.append("Moss-Ward −%d%%" % roundi(ward * 100.0))
 	var guard := guard_of(tgt)
 	if guard != null:
 		amt *= 1.0 - GUARD_CUT

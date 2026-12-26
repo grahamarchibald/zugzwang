@@ -1069,6 +1069,14 @@ func _status_chip(s: Dictionary) -> String:
 
 ## What you know about a foe (0.48), shown in the info bar while you hover it or its nameplate: level, rank, armour
 ## and ward as damage cut, weaknesses, and the moves it has.
+## The hero's Moss-Ward share (0.71), for the Inspect card.
+func _hero_ward() -> float:
+	for f: Fighter in engine.fighters if engine != null else []:
+		if f.is_player:
+			return f.mod("ash_ward")
+	return 0.0
+
+
 func _inspect_text(f: Fighter) -> String:
 	var db := GameDB.get_db()
 	var rank := "Boss" if f.is_boss else ("Helper" if f.summoned_by != "" else "Foe")
@@ -1080,6 +1088,8 @@ func _inspect_text(f: Fighter) -> String:
 	for k: String in f.weaknesses:
 		var v := float(f.weaknesses[k])
 		weak.append(("[color=#8fd17f]weak to %s +%d%%[/color]" if v > 0.0 else "[color=#e0a060]resists %s %d%%[/color]") % [k, roundi(absf(v) * 100.0)])
+	if f.ashen:
+		weak.append("[color=#a8c890]ash-born%s[/color]" % (" (your Moss-Ward softens its blows)" if _hero_ward() > 0.0 else ""))
 	if not f.immune_to.is_empty():
 		weak.append("[color=#e0a060]immune to %s[/color]" % ", ".join(f.immune_to.map(func(s: Variant) -> String:
 			return String(db.get_status(String(s)).get("name", s)).to_lower())))

@@ -229,6 +229,19 @@ WORDS = [
     w("Abbey Garden", "Klostergarten", "m", cefr="A2", at=1), w("Abbey Cellar", "Klosterkeller", "m", cefr="A2"),
     w("Abbey yard", "Klosterhof", "m", cefr="A2", at=1),
     w("Gallery", "Stollen", "m", cefr="B1", at=3, gloss="gallery (mine tunnel)"),
+    # 0.71: the deep Eichwald (after Eisenfurt's quests)
+    w(r"toll gate", "Zollschranke", "f", cefr="B1", at=40, gloss="toll gate"), w(r"(?<=the )toll(?! gate)", "Zoll", "m", cefr="B1", at=40, gloss="toll"),
+    w(r"barrier(?!['’])", "Schranke", "f", cefr="B1", at=40, gloss="barrier"),
+    w(r"goat(?!['’])", "Ziege", "f", cefr="A2", at=40), w(r"joke(?!['’])", "Witz", "m", cefr="A2", at=40),
+    w(r"charcoal", "Holzkohle", "f", cefr="B1", at=41), w(r"kilns", "Meiler", "pl", cefr="B2", at=41, sg="der Meiler", gloss="charcoal kilns"),
+    w(r"kiln(?!['’s])", "Meiler", "m", cefr="B2", at=41, gloss="charcoal kiln"),
+    w(r"silver", "Silber", "n", cefr="A2", at=41), w(r"beech", "Buche", "f", cefr="B1", at=41),
+    w(r"smithy", "Schmiede", "f", cefr="B1", at=42), w(r"(?<=the )smith(?!y)", "Schmied", "m", cefr="A2", at=42, gloss="smith"),
+    w(r"anvil", "Amboss", "m", cefr="B1", at=42), w(r"hearth(?!['’])", "Herd", "m", cefr="B1", at=42, gloss="hearth"),
+    w(r"midnight", "Mitternacht", "f", cefr="A2", at=42), w(r"tongs", "Zange", "f", cefr="B1", at=42, gloss="tongs"),
+    w(r"(?<=the )moss(?!-)", "Moos", "n", cefr="B1", at=43, gloss="moss"), w(r"birch", "Birke", "f", cefr="B1", at=43),
+    w(r"bark(?!['’])", "Rinde", "f", cefr="B1", at=43, gloss="bark (of a tree)"), w(r"(?<=the )spring(?!['’])", "Quelle", "f", cefr="B1", at=43, gloss="spring (water)"),
+    w(r"standing stones", "Menhire", "pl", cefr="B2", at=43, sg="der Menhir"),
     # Combat: the battle log (see BattleEngine), then names of skills, enemies and conditions (case-sensitive, so a
     # skill called "Strike" does not turn every "strike" in the story into German).
     *[w(en, de, g, cefr, at, cs=True, gloss=gl) for en, de, g, cefr, at, gl in COMBAT_NAMES],

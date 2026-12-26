@@ -1663,3 +1663,31 @@ crates, the great bell, the crater's edge. People were also drawn bigger than th
 - The Duel Hall: Falk steps out while his grudge match waits in the ring, so there aren't two of him.
 - The Charcoal Burners: the Ash-Hound's patrol no longer runs through Köhler Ulf.
 - Möwenspitz: a thug's patrol no longer runs through Keeper Knut.
+
+## 0.71 — The deep Eichwald
+
+![Rod at König Zark's toll gate, and the Feuermann in Brandholz](devnotes/71_eichwald.jpg)
+
+The forest road from Bell-Founders' Row now has its story: four main quests, three side quests, and the moss charm.
+
+- **Sieben Taler pro Durchgang.** König Zark has put a toll gate across the old forest road. Toll-Keeper Kasimir
+  offers four ways through: pay (40 credits), sail round with Captain Venn (if you set her free in Chapter 1), show
+  Zark's Freundesring (if you accepted his friend request), or lift the barrier yourself and fight the Face Guard
+  Captain.
+- **Die Köhler.** Köhler Ulf's kiln has been taken over by a coal golem. Search the camp for the charred door, the
+  grey sacks and the King's silver, then break the golem. The Köhler give you their best coal and the ash from the
+  old smith's hearth.
+- **Brandholz.** Hilde of the burned village asks you to deal with the Feuermann, the old smith burning at
+  midnight. Fight him, or (with the hearth ash) lay him to rest, and he leaves you his tongs.
+- **Die Moosweibchen.** Rautgund and Walburga, the Moss-Wives of the grotto, need three things from the forest to
+  weave a ward against the mountain's ash. Then the ash-hounds follow you in. You leave with the **Moss-Ward**
+  trinket, and the old path up the Aschenberg opens.
+- **Ash-born foes.** Ash-hounds, the coal golem, the Feuermann, the bell gargoyle, the Arch-Cantor, König Zark and his
+  choir are ash-born now: the Moss-Ward takes 20% off their hits (the Inspect card says so).
+- **Side quests:** *Rods Brücke* (Rod the troll has moved his toll to Zark's gate: pay with a joke, or fetch Ulf's
+  goat), *Aschenhunde* (thin the pack in Brandholz, then its leader, for a smoked hide), *Venns Flusskarten* (Venn
+  waits on Eisenfurt Quay for her charts, if she sailed).
+- **Balance:** the Feuermann and the Face Guard Captain are a little softer (warriors and mages lost them too often),
+  and the Eisenfurt cellars' second foes are weaker (a younger thief, and a Choir Initiate instead of a second
+  Cantor). The balance sim now counts a fight's extra foes.
+- 21 new German words (Zoll, Schranke, Meiler, Amboss, Moos, Birke, Quelle...) and voice lines for the new people.

@@ -354,6 +354,137 @@
      "pauldron": "ch2"
     }
    }
+  },
+  "kasimir": {
+   "name": "Toll-Keeper Kasimir",
+   "color": "#2a4a9a",
+   "look": {
+    "armor": "cloth",
+    "body": "#2a4a9a",
+    "trim": "#f0f0f0",
+    "skin": "#e8c39e",
+    "hair": "#6a4a2a",
+    "helm": "hat",
+    "beard": "moustache"
+   }
+  },
+  "ulf": {
+   "name": "Köhler Ulf",
+   "color": "#6a5a4a",
+   "look": {
+    "outfit": "burner_m",
+    "armor": "homespun",
+    "build": "m",
+    "skin": "#b07a52",
+    "hair": "#1a1a1a",
+    "hair_style": "short",
+    "beard": "stubble",
+    "helm": "straw",
+    "main": "scythe",
+    "off": "none",
+    "pauldron": "none",
+    "body": "#7a2a2a",
+    "trim": "#5a5a3a",
+    "kit": {
+     "head": "ch2",
+     "hair": "ch2",
+     "hair_back": "ch2",
+     "headgear": "ch2",
+     "weapon": "ch2",
+     "offhand": "ch2",
+     "cape": "ch2",
+     "pauldron": "ch2"
+    }
+   }
+  },
+  "hilde": {
+   "name": "Old Hilde",
+   "color": "#8a7a5a",
+   "look": {
+    "armor": "homespun",
+    "build": "f",
+    "body": "#5a4a3a",
+    "trim": "#8a7a5a",
+    "skin": "#e0b090",
+    "hair": "#d0d0d0",
+    "hair_style": "bun",
+    "helm": "scarf"
+   }
+  },
+  "rautgund": {
+   "name": "Moss-Wife Rautgund",
+   "color": "#5a8a4a",
+   "look": {
+    "outfit": "mosswife_f",
+    "armor": "cloth",
+    "build": "f",
+    "skin": "#d8c8a0",
+    "hair": "#7a8a5a",
+    "hair_style": "long",
+    "helm": "none",
+    "main": "branch",
+    "off": "none",
+    "pauldron": "none",
+    "body": "#5a7a3a",
+    "trim": "#c0d080",
+    "kit": {
+     "head": "ch2",
+     "hair": "ch2",
+     "hair_back": "ch2",
+     "headgear": "ch2",
+     "weapon": "ch2",
+     "offhand": "ch2",
+     "cape": "ch2",
+     "pauldron": "ch2"
+    }
+   }
+  },
+  "walburga": {
+   "name": "Moss-Wife Walburga",
+   "color": "#4a7a4a",
+   "look": {
+    "outfit": "mosswife_f",
+    "armor": "cloth",
+    "build": "f",
+    "skin": "#c8b890",
+    "hair": "#5a7a4a",
+    "hair_style": "long",
+    "helm": "none",
+    "main": "branch",
+    "off": "none",
+    "pauldron": "none",
+    "body": "#5a7a3a",
+    "trim": "#c0d080",
+    "kit": {
+     "head": "ch2",
+     "hair": "ch2",
+     "hair_back": "ch2",
+     "headgear": "ch2",
+     "weapon": "ch2",
+     "offhand": "ch2",
+     "cape": "ch2",
+     "pauldron": "ch2"
+    }
+   }
+  },
+  "rodtroll": {
+   "name": "Rod",
+   "color": "#6f7d4f",
+   "look": {
+    "skin": "#7f8f5c",
+    "hair": "#3a3a26",
+    "build": "m",
+    "hair_style": "tousled",
+    "beard": "full",
+    "armor": "homespun",
+    "body": "#5b4a33",
+    "trim": "#7a6a48",
+    "helm": "none",
+    "main": "club",
+    "main_color": "#6b4f2e",
+    "off": "none",
+    "size": 1.3
+   }
   }
  },
  "chapters": [
@@ -3592,7 +3723,7 @@
          "adds": [
           [
            "bridge_thief",
-           9
+           7
           ]
          ],
          "unless_flag": "jory_captured",
@@ -3623,11 +3754,11 @@
         {
          "type": "battle",
          "enemy": "choir_cantor",
-         "level": 11,
+         "level": 10,
          "adds": [
           [
-           "choir_cantor",
-           10
+           "cult_acolyte",
+           8
           ]
          ],
          "intro": "The grey hoods begin to sing. The little bells on the wall shiver in time with them.",
@@ -4544,6 +4675,914 @@
          "clear_flags": [
           "zark_friend"
          ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "deep_eichwald",
+     "name": "The Deep Eichwald",
+     "levels": "11-13",
+     "description": "The old forest past Eisenfurt, cut by the King's toll road: charcoal burners' smoke, the burned village of Brandholz, and the Moss-Wives' grotto at the mountain's foot.",
+     "quests": [
+      {
+       "id": "q_ew_toll",
+       "name": "Sieben Taler pro Durchgang",
+       "level": 11,
+       "requires": [
+        "q_ef_zark"
+       ],
+       "giver": "kasimir",
+       "summary": "Get past König Zark's toll gate on the forest road into the deep Eichwald.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "kasimir",
+           "text": "Halt! The King's road. Seven Taler a crossing."
+          },
+          {
+           "speaker": "kasimir",
+           "text": "What for? For the road. For the mirror that watches the road. For the guard who watches the mirror."
+          },
+          {
+           "speaker": "kasimir",
+           "text": "And for the barrier, which is new. Very good barrier. Striped. The King chose the stripes himself."
+          },
+          {
+           "speaker": "kasimir",
+           "text": "Ah. You're the one who said no to him in the square. Everyone's heard. He'll have heard you came this way, too.",
+           "if_flag": "zark_declined"
+          },
+          {
+           "speaker": "kasimir",
+           "text": "Ah. You wear his ring! A friend of the King. How lovely for you.",
+           "if_flag": "zark_friend"
+          }
+         ]
+        },
+        {
+         "type": "choice",
+         "prompt": "The barrier stays down. How do you get past?",
+         "options": [
+          {
+           "text": "Pay the seven Taler (40 credits, as it turns out).",
+           "if_credits": 40,
+           "credits": -40,
+           "set_flag": "toll_paid",
+           "lines": [
+            {
+             "speaker": "kasimir",
+             "text": "Seven for you. Seven for your boots. Seven for your shadow. Seven for the mirror's trouble of looking at you."
+            },
+            {
+             "speaker": "kasimir",
+             "text": "And twelve for the King's share. Forty. Thank you! Do come again. You'll have to, it's the only road."
+            }
+           ]
+          },
+          {
+           "text": "Go round by the river: Captain Venn's boat is waiting in the reeds.",
+           "if_flag": "venn_freed",
+           "set_flag": "toll_boat",
+           "lines": [
+            {
+             "speaker": "narrator",
+             "text": "Below the road, where the river bends, a little boat with a red sail noses out of the reeds."
+            },
+            {
+             "speaker": "venn",
+             "text": "Get in. The King's toll stops at the bank. The river was here before him."
+            },
+            {
+             "speaker": "narrator",
+             "text": "Ten minutes later you step off on the far side of the barrier. Behind you, Kasimir is still counting the last traveller's Taler."
+            }
+           ]
+          },
+          {
+           "text": "Hold up the Freundesring.",
+           "if_flag": "zark_friend",
+           "set_flag": "toll_ring",
+           "lines": [
+            {
+             "speaker": "kasimir",
+             "text": "Free, of course! Friends of the King cross free."
+            },
+            {
+             "speaker": "kasimir",
+             "text": "He'll want to know you came this way. Well. He knows already. Smile at the mirror."
+            }
+           ]
+          },
+          {
+           "text": "Lift the barrier yourself.",
+           "set_flag": "toll_fight",
+           "lines": [
+            {
+             "speaker": "kasimir",
+             "text": "You can't just... Captain! Captain! Somebody is touching the barrier!"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "npc": "@spot",
+         "if_flag": "toll_fight",
+         "lines": [
+          {
+           "speaker": "narrator",
+           "text": "The booth door bangs open. Out marches the Captain of the Face Guards, a mirror for a face and a kite shield on his arm."
+          },
+          {
+           "speaker": "narrator",
+           "text": "In the mirror you see yourself, very small, holding a striped barrier."
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "faceguard_captain",
+         "level": 12,
+         "if_flag": "toll_fight",
+         "intro": "\"Seven Taler,\" says the Captain's mirror, in your own voice. \"Or everything you have.\" Behind him the guard at the barrier waits for his whistle.",
+         "scene": "ew_toll",
+         "map": "ew_toll",
+         "at": [
+          600,
+          770
+         ],
+         "where": "at the toll gate"
+        },
+        {
+         "type": "dialogue",
+         "npc": "kasimir",
+         "lines": [
+          {
+           "speaker": "kasimir",
+           "text": "Oh dear. Oh dear oh dear. The Captain is lying in the road. Somebody will have to fill in a form.",
+           "if_flag": "toll_fight"
+          },
+          {
+           "speaker": "kasimir",
+           "text": "Off you go, then. Paid in full! I'll write you in the book.",
+           "if_flag": "toll_paid"
+          },
+          {
+           "speaker": "kasimir",
+           "text": "I didn't see you go past. Did I? I'll write that I didn't.",
+           "if_flag": "toll_boat"
+          },
+          {
+           "speaker": "kasimir",
+           "text": "Mind how you go, friend of the King.",
+           "if_flag": "toll_ring"
+          },
+          {
+           "speaker": "kasimir",
+           "text": "Between us: the road's no fun. The Köhlers past the bend burn things all night that aren't wood. And past them, Brandholz."
+          },
+          {
+           "speaker": "kasimir",
+           "text": "Nobody lives in Brandholz now. Except Old Hilde, and whatever walks there at night."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 1150,
+         "credits": 90
+        }
+       ]
+      },
+      {
+       "id": "q_ew_kiln",
+       "name": "Die Köhler",
+       "level": 12,
+       "requires": [
+        "q_ew_toll"
+       ],
+       "giver": "ulf",
+       "summary": "Find out what the charcoal burners are being paid to burn, and stop the golem that walked out of their kiln.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "ulf",
+           "text": "A traveller? Nobody comes past the toll. Sit, if you like the smoke."
+          },
+          {
+           "speaker": "ulf",
+           "text": "We're Köhler. We make charcoal: good beech, a slow fire, a mound of earth over it. Three days. My father did it, and his."
+          },
+          {
+           "speaker": "ulf",
+           "text": "Then the King's men came with silver. Burn this, they said. Not wood. House beams. Doors. Sacks of grey ash, to bake down finer."
+          },
+          {
+           "speaker": "ulf",
+           "text": "My brother Matthes took a load to Eisenfurt to sell and didn't come back up. And last week the big kiln got up and walked."
+          },
+          {
+           "speaker": "ulf",
+           "text": "Look around. You'll see what I mean. Then tell me I'm not mad."
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "where": "the Charcoal Burners' clearing",
+         "goals": [
+          {
+           "kind": "search",
+           "name": "What the Köhler were paid to burn",
+           "spots": [
+            {
+             "map": "ew_kiln",
+             "at": [
+              250,
+              778
+             ],
+             "label": "A charred door",
+             "text": "A front door, half burned, with a house number painted on it: Brandholz, 7. A horseshoe is still nailed above the latch."
+            },
+            {
+             "map": "ew_kiln",
+             "at": [
+              880,
+              782
+             ],
+             "label": "Grey sacks",
+             "text": "Sacks of fine grey ash, every one sealed with a raised thumb. One is labelled in a careful hand: 'Brandholz, the smithy. Hearth.'"
+            },
+            {
+             "map": "ew_kiln",
+             "at": [
+              1100,
+              770
+             ],
+             "label": "The King's silver",
+             "text": "A purse of new Taler, pressed with Zark's smiling face. The purse is from the House of Faces. So is the receipt."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "npc": "ulf",
+         "lines": [
+          {
+           "speaker": "ulf",
+           "text": "Brandholz. They're burning Brandholz's houses here. And the smith's hearth ash, in a sack, for the King's bell."
+          },
+          {
+           "speaker": "ulf",
+           "text": "We did that. With our own kilns. For silver."
+          },
+          {
+           "speaker": "narrator",
+           "text": "Behind you the earth on the big kiln cracks. Two shapes of glowing coal climb out of it and stand up."
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "coal_golem",
+         "level": 13,
+         "intro": "The kiln golems shake off their earth. Their insides glow like a forge, and they smell of other people's houses.",
+         "scene": "ew_kiln",
+         "map": "ew_kiln",
+         "at": [
+          640,
+          775
+         ],
+         "where": "in the Charcoal Burners' clearing"
+        },
+        {
+         "type": "dialogue",
+         "npc": "ulf",
+         "lines": [
+          {
+           "speaker": "ulf",
+           "text": "They went out. Just... went out. Like a fire with nothing left in it."
+          },
+          {
+           "speaker": "ulf",
+           "text": "No more. The King can keep his silver. From today we burn beech, and only beech."
+          },
+          {
+           "speaker": "ulf",
+           "text": "Take the smith's sack to Brandholz. If anyone should have it, it's Eberhard. Old Hilde will tell you who he was."
+          },
+          {
+           "speaker": "narrator",
+           "text": "You tie the sack labelled 'Brandholz, the smithy' to your belt."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 1250,
+         "credits": 95,
+         "items": [
+          "koehlerkohle"
+         ],
+         "set_flag": "smith_ash"
+        }
+       ]
+      },
+      {
+       "id": "q_ew_burned",
+       "name": "Brandholz",
+       "level": 13,
+       "requires": [
+        "q_ew_kiln"
+       ],
+       "giver": "hilde",
+       "summary": "The Feuermann walks the burned village at night. Beat him, or give him back his hearth.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "hilde",
+           "text": "Don't stand in the road, child, he'll walk right through you. Sit by me."
+          },
+          {
+           "speaker": "hilde",
+           "text": "This was Brandholz. Forty houses. A smithy at the end, Eberhard's. Best smith in the Eichwald."
+          },
+          {
+           "speaker": "hilde",
+           "text": "Last spring grey hoods came for his hearth. A smith's fire is never let out, you understand. They took it anyway, ash and all."
+          },
+          {
+           "speaker": "hilde",
+           "text": "His forge went cold, and that night it caught everything else. The whole village. Eberhard went into the fire to put it out, and didn't come back."
+          },
+          {
+           "speaker": "hilde",
+           "text": "Now he comes back every night. The Feuermann, burning, looking for his hearth. Anything he touches catches."
+          },
+          {
+           "speaker": "hilde",
+           "text": "You've got something on your belt that smells of his smithy.",
+           "if_flag": "smith_ash"
+          }
+         ]
+        },
+        {
+         "type": "choice",
+         "prompt": "At midnight the ash in the road begins to glow. A burning man walks out of the smithy.",
+         "options": [
+          {
+           "text": "Give the Feuermann back his hearth's ash.",
+           "if_flag": "smith_ash",
+           "set_flag": "feuermann_rest",
+           "lines": [
+            {
+             "speaker": "narrator",
+             "text": "You open the sack and pour the grey ash onto Eberhard's cold anvil."
+            },
+            {
+             "speaker": "narrator",
+             "text": "The burning man stops. He bends over the anvil the way a smith does, and holds his hands to it like a fire."
+            },
+            {
+             "speaker": "narrator",
+             "text": "The flames go out of him one by one, until there is only an old man in a leather apron, and then only morning."
+            }
+           ],
+           "give_items": [
+            "eberhards_tongs"
+           ]
+          },
+          {
+           "text": "Draw your weapon. He has burned enough.",
+           "set_flag": "feuermann_fought",
+           "lines": [
+            {
+             "speaker": "hilde",
+             "text": "Then make it quick, child. He was kind, once."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "feuermann",
+         "level": 13,
+         "if_flag": "feuermann_fought",
+         "intro": "The Feuermann lifts a hammer made of fire. Wherever he steps, the ash bursts into flame.",
+         "scene": "ew_burned",
+         "map": "ew_burned",
+         "at": [
+          820,
+          770
+         ],
+         "where": "in the burned village at midnight"
+        },
+        {
+         "type": "dialogue",
+         "npc": "hilde",
+         "lines": [
+          {
+           "speaker": "hilde",
+           "text": "He's gone. Properly gone. I'll sleep tonight, first time since spring.",
+           "if_flag": "feuermann_rest"
+          },
+          {
+           "speaker": "hilde",
+           "text": "He left you his tongs. They're cold. Take them: a smith's tongs should go to someone who'll use them.",
+           "if_flag": "feuermann_rest"
+          },
+          {
+           "speaker": "hilde",
+           "text": "There. The fire's out of him. Maybe he can rest now, the way he never could on his own.",
+           "if_flag": "feuermann_fought"
+          },
+          {
+           "speaker": "hilde",
+           "text": "The Moss-Wives in the grotto past the village wouldn't come near while he walked. Go and see them. They know the mountain."
+          },
+          {
+           "speaker": "hilde",
+           "text": "And child: the ash up there is worse than this. Much worse. Don't go up without their ward."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 1400,
+         "credits": 110
+        }
+       ]
+      },
+      {
+       "id": "q_ew_moss",
+       "name": "Die Moosweibchen",
+       "level": 13,
+       "requires": [
+        "q_ew_burned"
+       ],
+       "giver": "rautgund",
+       "summary": "Bring the Moss-Wives three things the ash hasn't touched, and they will ward you against the mountain.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "rautgund",
+           "text": "A big one. Walburga, look, a big one has come into the grotto, and it's put the Feuermann to bed."
+          },
+          {
+           "speaker": "walburga",
+           "text": "It smells of ash, Rautgund. They all smell of ash now."
+          },
+          {
+           "speaker": "rautgund",
+           "text": "You want to go up the Aschenberg. Everyone who comes here wants that. Most of them come back down as dust."
+          },
+          {
+           "speaker": "rautgund",
+           "text": "We can ward you. Moss lives where ash can't. But we need three things the ash hasn't touched yet, to grow it from."
+          },
+          {
+           "speaker": "walburga",
+           "text": "A green shoot from Brandholz. Bark from a birch the Köhler didn't burn. And moss from our own stones, given freely."
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "where": "the deep Eichwald",
+         "goals": [
+          {
+           "kind": "search",
+           "name": "Three things the ash hasn't touched",
+           "spots": [
+            {
+             "map": "ew_burned",
+             "at": [
+              640,
+              785
+             ],
+             "label": "A green shoot",
+             "text": "In the ash of the road, where the Feuermann used to walk, one green shoot of birch has come up overnight."
+            },
+            {
+             "map": "ew_kiln",
+             "at": [
+              1010,
+              786
+             ],
+             "label": "Unburned birch",
+             "text": "A white birch at the edge of the clearing, the only tree the Köhler never cut. Ulf peels you a strip of bark himself."
+            },
+            {
+             "map": "ew_grotto",
+             "at": [
+              300,
+              770
+             ],
+             "label": "Moss on the stones",
+             "text": "You ask the standing stones, feeling foolish. The moss comes away in your hand, warm and alive."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "npc": "rautgund",
+         "lines": [
+          {
+           "speaker": "rautgund",
+           "text": "Good. Good! Walburga, the spring, quick, before..."
+          },
+          {
+           "speaker": "walburga",
+           "text": "Too late, Rautgund. They've followed the big one in. They always follow the ash."
+          },
+          {
+           "speaker": "narrator",
+           "text": "Grey shapes slink in from the burned village. Ash-hounds, three of them, their eyes like embers."
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "ash_hound",
+         "level": 13,
+         "adds": [
+          [
+           "ash_hound",
+           11
+          ]
+         ],
+         "intro": "The ash-hounds circle the spring. Where they shake themselves, the moss on the stones goes grey.",
+         "scene": "ew_grotto",
+         "map": "ew_grotto",
+         "at": [
+          500,
+          765
+         ],
+         "where": "in the Moss Grotto"
+        },
+        {
+         "type": "dialogue",
+         "npc": "rautgund",
+         "lines": [
+          {
+           "speaker": "narrator",
+           "text": "The Moss-Wives sit by their spring and weave the shoot, the bark and the moss round a stone, singing very quietly. It takes all night."
+          },
+          {
+           "speaker": "rautgund",
+           "text": "There. The Moss-Ward. Wear it up there and the ash won't bite so hard: not the hounds, not the stone birds, not the Choir's fire."
+          },
+          {
+           "speaker": "walburga",
+           "text": "Not even the King's, they say. He's ash all the way through, that one. He's been burning for years."
+          },
+          {
+           "speaker": "rautgund",
+           "text": "And the old path is open for you, behind the grotto. It goes up the back of the mountain, where his mirrors don't look."
+          },
+          {
+           "speaker": "walburga",
+           "text": "Come back alive, big one. We liked you."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 1500,
+         "credits": 120,
+         "items": [
+          "moss_ward"
+         ],
+         "set_flag": "eichwald_done"
+        }
+       ]
+      },
+      {
+       "id": "sq_ew_rod",
+       "name": "Rods Brücke",
+       "level": 11,
+       "requires": [
+        "q_ef_zark"
+       ],
+       "giver": "rodtroll",
+       "side": true,
+       "summary": "Rod the troll is charging his own toll on the forest road, and he was there first. Pay him: a joke or a goat.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "rodtroll",
+           "text": "You. You are the one who hit Rod."
+          },
+          {
+           "speaker": "rodtroll",
+           "text": "Rod deserved it. Rod's head was full of grey then. Grey ash, from the hoods. Made Rod angry. Made Rod eat foresters."
+          },
+          {
+           "speaker": "rodtroll",
+           "text": "Now Rod's head is clear. Rod has a toll. Rod's bridge. Rod was here first. Mirror man came after."
+          },
+          {
+           "speaker": "narrator",
+           "text": "There is no bridge. There is a log lying across a ditch."
+          },
+          {
+           "speaker": "rodtroll",
+           "text": "Toll is one joke. Or one goat. Rod is not fussy about the goat."
+          }
+         ]
+        },
+        {
+         "type": "choice",
+         "prompt": "Rod waits, arms folded, blocking the log.",
+         "options": [
+          {
+           "text": "\"Why does the King's barrier have stripes? So it can charge you twice for each one.\"",
+           "set_flag": "rod_joke",
+           "lines": [
+            {
+             "speaker": "narrator",
+             "text": "Rod thinks about it for a long time."
+            },
+            {
+             "speaker": "rodtroll",
+             "text": "Ha. HA. Twice for each one. Rod will tell that to the mirror man."
+            },
+            {
+             "speaker": "narrator",
+             "text": "Behind you, Kasimir pretends he didn't hear."
+            }
+           ]
+          },
+          {
+           "text": "\"What's grey and goes round and round? A troll in a revolving door.\"",
+           "set_flag": "rod_joke",
+           "lines": [
+            {
+             "speaker": "rodtroll",
+             "text": "Rod does not know what a revolving door is."
+            },
+            {
+             "speaker": "rodtroll",
+             "text": "But Rod likes being in a joke. Rod laughs. Ha."
+            },
+            {
+             "speaker": "narrator",
+             "text": "It is the saddest laugh you have ever heard."
+            }
+           ]
+          },
+          {
+           "text": "Find him a goat.",
+           "set_flag": "rod_goat",
+           "lines": [
+            {
+             "speaker": "rodtroll",
+             "text": "A goat! Rod has not had a goat since before the grey. Not to eat. Rod wants a friend."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "if_flag": "rod_goat",
+         "where": "the Charcoal Burners' clearing",
+         "goals": [
+          {
+           "kind": "search",
+           "name": "A goat for Rod",
+           "spots": [
+            {
+             "map": "ew_kiln",
+             "at": [
+              160,
+              782
+             ],
+             "label": "Ulf's old goat",
+             "text": "Gisela, the Köhler's old goat, has eaten through her rope again. Ulf says you can have her if you take her far, far away."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "npc": "rodtroll",
+         "lines": [
+          {
+           "speaker": "rodtroll",
+           "text": "Rod will call her Rod.",
+           "if_flag": "rod_goat"
+          },
+          {
+           "speaker": "narrator",
+           "text": "Gisela eats Rod's beard. Rod has never looked happier.",
+           "if_flag": "rod_goat"
+          },
+          {
+           "speaker": "rodtroll",
+           "text": "Toll paid. Here. A Rod token. Show it at Rod's bridge and you go over free. For ever."
+          },
+          {
+           "speaker": "rodtroll",
+           "text": "Rod will build the bridge soon."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 600,
+         "credits": 40,
+         "items": [
+          "rods_toll_token"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "sq_ew_hounds",
+       "name": "Aschenhunde",
+       "level": 12,
+       "requires": [
+        "q_ew_toll"
+       ],
+       "giver": "hilde",
+       "side": true,
+       "summary": "Ash-hounds run in packs through the Eichwald now. Thin them out, then find their leader.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "hilde",
+           "text": "Hear them? The ash-hounds. They came with the grey hoods and they stayed."
+          },
+          {
+           "speaker": "hilde",
+           "text": "They were foxes once, I think, and village dogs. The ash got into them. Now they follow it, wherever it goes."
+          },
+          {
+           "speaker": "hilde",
+           "text": "Thin them out for me, child. Four or so, on the road. And then the big one, the leader, who sleeps in the smithy's ash."
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "where": "the deep Eichwald",
+         "goals": [
+          {
+           "kind": "kill",
+           "enemy": "ash_hound",
+           "count": 4,
+           "name": "Ash-Hounds",
+           "maps": [
+            "ew_burned"
+           ]
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "ash_hound",
+         "level": 13,
+         "adds": [
+          [
+           "ash_hound",
+           12
+          ]
+         ],
+         "intro": "The pack leader climbs out of the cold smithy, as big as a pony, with ash falling off it like snow. A second hound flanks you.",
+         "scene": "ew_burned",
+         "map": "ew_burned",
+         "at": [
+          330,
+          770
+         ],
+         "where": "at the burned smithy"
+        },
+        {
+         "type": "dialogue",
+         "npc": "hilde",
+         "lines": [
+          {
+           "speaker": "hilde",
+           "text": "That's the big one. You can hear the birds again. I'd forgotten there were birds."
+          },
+          {
+           "speaker": "hilde",
+           "text": "I've smoked his hide for you over a clean fire. It doesn't smell of ash now. Wear it on the mountain."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 900,
+         "credits": 70,
+         "items": [
+          "aschehund_mantle"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "sq_ew_charts",
+       "name": "Venns Flusskarten",
+       "level": 12,
+       "requires": [
+        "q_ew_toll"
+       ],
+       "giver": "venn",
+       "if_flag": "venn_freed",
+       "side": true,
+       "summary": "Captain Venn's river charts were taken at the toll booth. Get them back.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "venn",
+           "text": "Warden. You let me sail, back in Mühlbach. I haven't forgotten."
+          },
+          {
+           "speaker": "venn",
+           "text": "I came up the river to Eisenfurt and the King's men took my charts at his toll. 'Unlicensed knowledge of the river.'"
+          },
+          {
+           "speaker": "venn",
+           "text": "Without them I can't take the cliff road under the Aschenberg. With them I could take you right up to his back door."
+          },
+          {
+           "speaker": "venn",
+           "text": "They'll be in the toll booth. The Toll-Keeper keeps everything. He's never thrown away a receipt in his life."
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "where": "the Toll Gate",
+         "goals": [
+          {
+           "kind": "search",
+           "name": "Venn's charts",
+           "spots": [
+            {
+             "map": "ew_toll",
+             "at": [
+              960,
+              748
+             ],
+             "label": "The toll booth's shelf",
+             "text": "Behind Kasimir's back, on a shelf of receipts filed by date, a roll of river charts tied with red ribbon. 'Confiscated: knowledge.'"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "npc": "venn",
+         "lines": [
+          {
+           "speaker": "venn",
+           "text": "My charts. Every rock and every eddy, my father's hand and mine."
+          },
+          {
+           "speaker": "venn",
+           "text": "When you go up the Aschenberg, look for my sail below the cliffs. The King watches his front gate. He forgets about the water."
+          },
+          {
+           "speaker": "venn",
+           "text": "And take this. It's seen three kings drown. I'd like it to see a fourth."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 800,
+         "credits": 60,
+         "items": [
+          "venns_spyglass"
+         ],
+         "set_flag": "venn_charts"
         }
        ]
       }

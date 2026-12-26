@@ -1656,6 +1656,8 @@ func flags_allow(entry: Dictionary) -> bool:
 				return false
 	if entry.has("if_item") and not has_item_anywhere(String(entry["if_item"])):
 		return false
+	if entry.has("if_credits") and credits < int(entry["if_credits"]):
+		return false   # 0.71: a choice you have to pay for only shows when you can
 	return true
 
 

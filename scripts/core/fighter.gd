@@ -123,6 +123,8 @@ var escort: Array = []
 var listens := false
 ## 0.70: listens from the start if the hero has this story flag (enemies.json "listens_if_flag").
 var listens_if_flag: String = ""
+## 0.71: ash-born (enemies.json "ashen"): its blows are softened by a hero's "ash_ward" mod (the Moss-Ward).
+var ashen := false
 var counter_skill: String = ""
 var heard_skill: String = ""
 ## The last move this fighter used on an enemy (what a listening boss hears).
@@ -296,6 +298,7 @@ static func from_enemy(def: Dictionary, p_team: int, fighter_id: String, at_leve
 	f.escort = (def.get("escort", []) as Array).duplicate(true)
 	f.counter_skill = String(def.get("counter_skill", ""))
 	f.listens_if_flag = String(def.get("listens_if_flag", ""))
+	f.ashen = bool(def.get("ashen", false))
 	f.defeat_text = String(def.get("defeat_text", ""))
 	f.start_statuses = (def.get("start_statuses", []) as Array).duplicate(true)
 	f.appearance = (def.get("appearance", {}) as Dictionary).duplicate(true)

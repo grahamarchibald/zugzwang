@@ -1940,6 +1940,218 @@
    "ipa": "ˈʃtɔlən"
   },
   {
+   "en": "toll gate",
+   "de": "Zollschranke",
+   "g": "f",
+   "cefr": "B1",
+   "at": 40,
+   "gloss": "toll gate",
+   "freq": 0,
+   "ipa": "ˈtsɔlʃʁaŋkə"
+  },
+  {
+   "en": "(?<=the )toll(?! gate)",
+   "de": "Zoll",
+   "g": "m",
+   "cefr": "B1",
+   "at": 40,
+   "gloss": "toll",
+   "freq": 7479,
+   "ipa": "ˈtsɔl"
+  },
+  {
+   "en": "barrier(?!['’])",
+   "de": "Schranke",
+   "g": "f",
+   "cefr": "B1",
+   "at": 40,
+   "gloss": "barrier",
+   "freq": 32171,
+   "ipa": "ˈʃʁaŋkə"
+  },
+  {
+   "en": "goat(?!['’])",
+   "de": "Ziege",
+   "g": "f",
+   "cefr": "A2",
+   "at": 40,
+   "gloss": "goat",
+   "freq": 5676,
+   "ipa": "ˈtsiːɡə"
+  },
+  {
+   "en": "joke(?!['’])",
+   "de": "Witz",
+   "g": "m",
+   "cefr": "A2",
+   "at": 40,
+   "gloss": "joke",
+   "freq": 1142,
+   "ipa": "ˈvɪts"
+  },
+  {
+   "en": "charcoal",
+   "de": "Holzkohle",
+   "g": "f",
+   "cefr": "B1",
+   "at": 41,
+   "gloss": "charcoal",
+   "freq": 39891,
+   "ipa": "ˈhɔltskoːlə"
+  },
+  {
+   "en": "kilns",
+   "de": "Meiler",
+   "g": "pl",
+   "cefr": "B2",
+   "at": 41,
+   "gloss": "charcoal kilns",
+   "sg": "der Meiler",
+   "freq": 0,
+   "ipa": "ˈmaɪlɐ"
+  },
+  {
+   "en": "kiln(?!['’s])",
+   "de": "Meiler",
+   "g": "m",
+   "cefr": "B2",
+   "at": 41,
+   "gloss": "charcoal kiln",
+   "freq": 0,
+   "ipa": "ˈmaɪlɐ"
+  },
+  {
+   "en": "silver",
+   "de": "Silber",
+   "g": "n",
+   "cefr": "A2",
+   "at": 41,
+   "gloss": "silver",
+   "freq": 5645,
+   "ipa": "ˈzɪlbɐ"
+  },
+  {
+   "en": "beech",
+   "de": "Buche",
+   "g": "f",
+   "cefr": "B1",
+   "at": 41,
+   "gloss": "beech",
+   "freq": 20990,
+   "ipa": "ˈbuːxə"
+  },
+  {
+   "en": "smithy",
+   "de": "Schmiede",
+   "g": "f",
+   "cefr": "B1",
+   "at": 42,
+   "gloss": "smithy",
+   "freq": 22329,
+   "ipa": "ˈʃmiːdə"
+  },
+  {
+   "en": "(?<=the )smith(?!y)",
+   "de": "Schmied",
+   "g": "m",
+   "cefr": "A2",
+   "at": 42,
+   "gloss": "smith",
+   "freq": 13709,
+   "ipa": "ˈʃmiːt"
+  },
+  {
+   "en": "anvil",
+   "de": "Amboss",
+   "g": "m",
+   "cefr": "B1",
+   "at": 42,
+   "gloss": "anvil",
+   "freq": 37243,
+   "ipa": "ˈambɔs"
+  },
+  {
+   "en": "hearth(?!['’])",
+   "de": "Herd",
+   "g": "m",
+   "cefr": "B1",
+   "at": 42,
+   "gloss": "hearth",
+   "freq": 8152,
+   "ipa": "ˈheːʁt"
+  },
+  {
+   "en": "midnight",
+   "de": "Mitternacht",
+   "g": "f",
+   "cefr": "A2",
+   "at": 42,
+   "gloss": "midnight",
+   "freq": 2791,
+   "ipa": "ˈmɪtɐˌnaxt"
+  },
+  {
+   "en": "tongs",
+   "de": "Zange",
+   "g": "f",
+   "cefr": "B1",
+   "at": 42,
+   "gloss": "tongs",
+   "freq": 13528,
+   "ipa": "ˈtsaŋə"
+  },
+  {
+   "en": "(?<=the )moss(?!-)",
+   "de": "Moos",
+   "g": "n",
+   "cefr": "B1",
+   "at": 43,
+   "gloss": "moss",
+   "freq": 18706,
+   "ipa": "ˈmoːs"
+  },
+  {
+   "en": "birch",
+   "de": "Birke",
+   "g": "f",
+   "cefr": "B1",
+   "at": 43,
+   "gloss": "birch",
+   "freq": 0,
+   "ipa": "ˈbɪʁkə"
+  },
+  {
+   "en": "bark(?!['’])",
+   "de": "Rinde",
+   "g": "f",
+   "cefr": "B1",
+   "at": 43,
+   "gloss": "bark (of a tree)",
+   "freq": 27906,
+   "ipa": "ˈʁɪndə"
+  },
+  {
+   "en": "(?<=the )spring(?!['’])",
+   "de": "Quelle",
+   "g": "f",
+   "cefr": "B1",
+   "at": 43,
+   "gloss": "spring (water)",
+   "freq": 2582,
+   "ipa": "ˈkvɛlə"
+  },
+  {
+   "en": "standing stones",
+   "de": "Menhire",
+   "g": "pl",
+   "cefr": "B2",
+   "at": 43,
+   "gloss": "standing stones",
+   "sg": "der Menhir",
+   "freq": 0,
+   "ipa": "ˈmɛnhiːʁə"
+  },
+  {
    "en": "Strike",
    "de": "Schlag",
    "g": "m",

@@ -557,7 +557,7 @@ func test_level_curve_main_only_and_completionist() -> void:
 		if picked == "":
 			break
 		_sim_step_quest(full_c, picked, rng2)
-	var mine: int = db.quests.filter(func(q: Dictionary) -> bool: return full_c.quest_for_me(q)).size()
+	var mine: int = db.quests.filter(func(q: Dictionary) -> bool: return full_c.quest_for_me(q) and (full_c.quests_done.has(q["id"]) or full_c.flags_allow(q))).size()   # 0.71: a quest for another choice (Venn sailed) is not left undone
 	check_eq(full_c.quests_done.size(), mine, "completionist finished all %d quests" % mine)
 	check(lvl_before_venn > 0 and lvl_before_venn < 10,
 		"completionist level %d before q_venn (must be < 10; final level %d, main-only final level %d)" % [lvl_before_venn, full_c.level, main_c.level])

@@ -357,7 +357,8 @@ func test_story_playable_in_world() -> void:
 					check(not c.find_npc(who).is_empty(), "%s step %d: %s is not on any map" % [qid, i, who])
 				c.advance_quest(qid)
 	check(c.objectives().is_empty(), "story did not finish (stuck at %s)" % str(c.objectives().slice(0, 1)))
-	check_eq(c.quests_done.size(), db.quests.filter(func(q: Dictionary) -> bool: return c.quest_for_me(q)).size(), "quests completed")
+	# A quest for a choice this run didn't make (0.71: Venn's charts need her to sail) is not owed.
+	check_eq(c.quests_done.size(), db.quests.filter(func(q: Dictionary) -> bool: return c.quest_for_me(q) and (c.quests_done.has(q["id"]) or c.flags_allow(q))).size(), "quests completed")
 
 
 ## Every game script parses: a script with an error only breaks once its screen opens, so check them all here.

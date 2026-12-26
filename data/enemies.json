@@ -2236,7 +2236,8 @@
       "kit": {
         "offhand": "ch2"
       }
-    }
+    },
+    "ashen": true
   },
   "ash_hound": {
     "name": "Ash-Hound",
@@ -2293,7 +2294,8 @@
         "item": "health_potion",
         "chance": 0.3
       }
-    ]
+    ],
+    "ashen": true
   },
   "coal_golem": {
     "name": "Coal Golem",
@@ -2359,7 +2361,8 @@
     "weak_to": {
       "physical": -0.1,
       "magic": 0.15
-    }
+    },
+    "ashen": true
   },
   "bell_gargoyle": {
     "name": "Bell Gargoyle",
@@ -2425,7 +2428,8 @@
     ],
     "weak_to": {
       "magic": 0.2
-    }
+    },
+    "ashen": true
   },
   "hartmut_glockner": {
     "name": "Hartmut Glockner",
@@ -2577,7 +2581,8 @@
         "pauldron": "ch2"
       }
     },
-    "enrage_round": 16
+    "enrage_round": 16,
+    "ashen": true
   },
   "faceguard_captain": {
     "name": "Face Guard Captain",
@@ -2586,8 +2591,8 @@
     "color": "#2a4a9a",
     "boss": true,
     "description": "BOSS. The captain of Zark's toll gate, with a gold-trimmed mirror helm and a shield polished like a looking-glass. While the mirror is up, spells come back at you: hit him with steel, or wait. When he lifts the toll-gate bar, defend.",
-    "hp": 740,
-    "iron": 36,
+    "hp": 660,
+    "iron": 31,
     "tide": 14,
     "flame": 4,
     "salt": 16,
@@ -2621,7 +2626,7 @@
           },
           {
             "cond": "chance",
-            "value": 0.4
+            "value": 0.2
           }
         ]
       },
@@ -2722,7 +2727,7 @@
         "pauldron": "ch2"
       }
     },
-    "enrage_round": 16
+    "enrage_round": 20
   },
   "feuermann": {
     "name": "The Feuermann",
@@ -2732,7 +2737,7 @@
     "color": "#e0601a",
     "boss": true,
     "description": "BOSS. A burning ghost who walks the burned village at night: once Brandholz's smith, burned when the Choir took his hearth. Embers cling to him: strike him in melee and you catch fire. Holy light hurts him most; steel least.",
-    "hp": 820,
+    "hp": 760,
     "iron": 22,
     "tide": 12,
     "flame": 38,
@@ -2811,8 +2816,7 @@
       "burn"
     ],
     "weak_to": {
-      "holy": 0.25,
-      "physical": -0.2
+      "holy": 0.25
     },
     "defeat_text": "The Feuermann's fire gutters out. For a moment you see a smith with a hammer; then only ash.",
     "xp": 1600,
@@ -2835,7 +2839,8 @@
         "chance": 0.8
       }
     ],
-    "enrage_round": 16
+    "enrage_round": 20,
+    "ashen": true
   },
   "arch_cantor": {
     "name": "The Arch-Cantor",
@@ -2978,7 +2983,8 @@
         "pauldron": "ch2"
       }
     },
-    "enrage_round": 18
+    "enrage_round": 18,
+    "ashen": true
   },
   "koenig_zark": {
     "name": "König Zark",
@@ -3176,7 +3182,8 @@
       }
     },
     "enrage_round": 20,
-    "listens_if_flag": "zark_friend"
+    "listens_if_flag": "zark_friend",
+    "ashen": true
   },
   "falk_grudge": {
     "name": "Falk Treidler",

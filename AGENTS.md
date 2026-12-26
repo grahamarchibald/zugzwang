@@ -270,6 +270,14 @@ new-rig spec and templates (`docs/art/CHARACTER_RIG.md`, `tools/make_rig_templat
   `CharacterData.quest_adds`, used by `Game.start_battle`). Enemy key `listens_if_flag` (König Zark and
   `zark_friend`). Flags: `zark_friend` / `zark_declined`, `eisenfurt_done`, `falk_saved`, `faces_queue` /
   `faces_night`. The `ef_guild` exit to `ew_toll` needs `q_ef_zark`. Tests: `tests/test_v70.gd`.
+- **0.71: the deep Eichwald.** Zone `deep_eichwald` in Chapter 2: `q_ew_toll`, `q_ew_kiln`, `q_ew_burned`,
+  `q_ew_moss`, side `sq_ew_rod`, `sq_ew_hounds`, `sq_ew_charts`. Flags: `toll_paid` / `toll_boat` / `toll_ring` /
+  `toll_fight`, `smith_ash` (opens the Feuermann's rest option), `feuermann_rest` / `feuermann_fought`,
+  `rod_joke` / `rod_goat`, `venn_charts`, `eichwald_done`. Choice options take `if_credits` (hidden when the hero
+  has less; `CharacterData.flags_allow`). NPCs take `away_during` [[quest, step]] (hidden while that quest is at
+  that step). Enemy key `ashen` (`Fighter.ashen`) and mod `ash_ward` (damage from an ashen foe is cut by it, at most
+  60%; the Moss-Ward is 0.2). Exits gated: `ew_toll`→`ew_kiln` needs `q_ew_toll`, `ew_grotto`→`ab_road` needs
+  `q_ew_moss`. `tests/sim_balance.gd` now fights a battle step's `adds` too (as minions). Tests: `tests/test_v71.gd`.
 - **0.70.1: battle framing.** `scripts/ui/battle_frame.gd` (`BattleFrame`): `frame(scene, k, size, feet, low, foes)`
   picks how a battle shows its painting: for a screen painting, the row of the floor the feet stand on (`stand`),
   the zoom (so a fighter is as tall as `ScreenActor.scale_at(row, fig_scale)` there) and the view's centre (`cx`),

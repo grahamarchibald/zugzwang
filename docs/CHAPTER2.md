@@ -186,8 +186,11 @@ ranks start after level 15.
 5. **0.69 (done):** earned intent (a foe's next move shows once you know its habits from the Bestiary).
 6. **0.70 (done):** Eisenfurt's quests: the six main quests to Zark's friend request (the Freundesring or
    `zark_declined`) and five side quests, including *Konto löschen*. The forest road opens after it.
-7. **Next, 0.71:** the deep Eichwald.
-8. **0.72:** the Aschenberg and the finale.
+7. **0.71 (done):** the deep Eichwald: Zark's toll gate (pay, Venn's boat, the Freundesring or the Face Guard
+   Captain), the Köhler's kiln golem, the Feuermann (fight him, or lay him to rest with his smithy's ash), and the
+   Moss-Wives' ward (the moss charm, `moss_ward`: 20% less from ash-born foes). Side quests: Rod's toll, the
+   ash-hound pack, Venn's river charts. The Aschenberg path opens from the Moss Grotto after it.
+8. **Next, 0.72:** the Aschenberg and the finale.
 
-**Still to build after 0.70:** the Eichwald's and the Aschenberg's quests (0.71, 0.72), which place the bosses after
-Glockner on the map; Eisenfurt's new bounty contracts; the moss charm.
+**Still to build after 0.71:** the Aschenberg's quests (0.72), which place the Arch-Cantor and König Zark on the
+map; Eisenfurt's new bounty contracts; Rod's bridge is still a log (he'd like a real one).

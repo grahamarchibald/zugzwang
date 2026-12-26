@@ -2930,6 +2930,38 @@
       "By order of Chancellor Merkel: bounties paid in full, every week. She checks. She always checks."
      ],
      "board": true
+    },
+    {
+     "speaker": "venn",
+     "at": [
+      370,
+      748
+     ],
+     "facing": "right",
+     "look": {
+      "armor": "leather",
+      "tier": 2,
+      "body": "#1f2a40",
+      "trim": "#d8b070",
+      "skin": "#e0b894",
+      "hair": "#2a1a12",
+      "build": "f",
+      "hair_style": "low_bun",
+      "helm": "captain",
+      "main": "sword",
+      "off": "none",
+      "cape": "cloak",
+      "cape_tier": 1,
+      "cape_color": "#1a2236"
+     },
+     "if_flag": "venn_freed",
+     "requires": [
+      "q_ef_zark"
+     ],
+     "chatter": [
+      "The river's free, whatever the King says. His toll stops at the bank.",
+      "My boat's in the reeds below the forest road, if you want to skip a toll."
+     ]
     }
    ],
    "foes": [],
@@ -3934,12 +3966,15 @@
      "arrive": [
       110,
       745
-     ]
+     ],
+     "requires": [
+      "q_ew_toll"
+     ],
+     "locked": "The striped barrier is down. \"Seven Taler a crossing,\" says the Toll-Keeper, without looking up."
     }
    ],
    "npcs": [
     {
-     "name": "Toll-Keeper Kasimir",
      "at": [
       820,
       716
@@ -3957,7 +3992,8 @@
      "chatter": [
       "Seven Taler a crossing. Eight if you look at the mirror. Nine if you ask why.",
       "It's not a toll, it's a subscription. You pay every time, and in return you are allowed to keep paying."
-     ]
+     ],
+     "speaker": "kasimir"
     },
     {
      "name": "Face Guard",
@@ -3994,31 +4030,47 @@
      "chatter": [
       "The road is free. Using it costs seven Taler.",
       "The King is quick, and breaks things. It's on the banner."
+     ],
+     "away_during": [
+      [
+       "q_ew_toll",
+       3
+      ]
+     ]
+    },
+    {
+     "speaker": "rodtroll",
+     "at": [
+      400,
+      752
+     ],
+     "facing": "right",
+     "look": {
+      "skin": "#7f8f5c",
+      "hair": "#3a3a26",
+      "build": "m",
+      "hair_style": "tousled",
+      "beard": "full",
+      "armor": "homespun",
+      "body": "#5b4a33",
+      "trim": "#7a6a48",
+      "helm": "none",
+      "main": "club",
+      "main_color": "#6b4f2e",
+      "off": "none",
+      "size": 1.3
+     },
+     "requires": [
+      "q_ef_zark"
+     ],
+     "chatter": [
+      "Rod's bridge. Rod was here first.",
+      "Toll is one joke. Or one goat. Rod is not fussy about the goat.",
+      "Mirror man charges seven Taler. Rod thinks that is a lot of Taler."
      ]
     }
    ],
-   "foes": [
-    {
-     "enemy": "ash_hound",
-     "level": 11,
-     "at": [
-      300,
-      765
-     ],
-     "wander": 70,
-     "respawn": 90
-    },
-    {
-     "enemy": "ash_hound",
-     "level": 11,
-     "at": [
-      990,
-      772
-     ],
-     "wander": 60,
-     "respawn": 90
-    }
-   ],
+   "foes": [],
    "dark": false
   },
   "ew_kiln": {
@@ -4060,7 +4112,6 @@
    ],
    "npcs": [
     {
-     "name": "K\u00f6hler Ulf",
      "at": [
       830,
       742
@@ -4094,7 +4145,8 @@
      "chatter": [
       "We burn what we're paid to burn. Lately that's roof beams, and sacks of ash with no labels.",
       "Don't stand downwind of kiln three. It hums. Charcoal shouldn't hum."
-     ]
+     ],
+     "speaker": "ulf"
     }
    ],
    "foes": [
@@ -4107,16 +4159,6 @@
      ],
      "wander": 50,
      "respawn": 120
-    },
-    {
-     "enemy": "ash_hound",
-     "level": 12,
-     "at": [
-      1010,
-      786
-     ],
-     "wander": 40,
-     "respawn": 90
     }
    ],
    "dark": false,
@@ -4161,7 +4203,6 @@
    ],
    "npcs": [
     {
-     "name": "Old Hilde",
      "at": [
       190,
       742
@@ -4181,7 +4222,8 @@
       "This was Brandholz. The smith's hearth went first. They came for the ash with carts.",
       "At night he walks the street. The Feuermann. Our smith, Jost. Keep away from the well after dark.",
       "It's always after dark now."
-     ]
+     ],
+     "speaker": "hilde"
     }
    ],
    "foes": [
@@ -4189,7 +4231,7 @@
      "enemy": "ash_hound",
      "level": 12,
      "at": [
-      520,
+      480,
       770
      ],
      "wander": 70,
@@ -4300,14 +4342,17 @@
      "arrive": [
       120,
       745
-     ]
+     ],
+     "requires": [
+      "q_ew_moss"
+     ],
+     "locked": "Roots and moss close the old path. \"Not yet, little one,\" says a Moss-Wife. \"The mountain would eat you.\""
     }
    ],
    "npcs": [
     {
-     "name": "Moss-Wife Rautgund",
      "at": [
-      560,
+      630,
       742
      ],
      "facing": "left",
@@ -4339,13 +4384,13 @@
       "Sit, child. Moss grows on everyone, given time.",
       "Our old path climbs through the cave to the Aschenberg. The King's mirrors don't see in moss.",
       "The mountain breathes ash now. Ash in the lungs, ash in the dreams."
-     ]
+     ],
+     "speaker": "rautgund"
     },
     {
-     "name": "Moss-Wife Walburga",
      "at": [
-      690,
-      760
+      740,
+      762
      ],
      "facing": "left",
      "look": {
@@ -4375,7 +4420,8 @@
      "chatter": [
       "Mm.",
       "She talks enough for both of us. Three hundred years of it."
-     ]
+     ],
+     "speaker": "walburga"
     }
    ],
    "foes": [],
