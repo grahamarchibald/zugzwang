@@ -125,6 +125,19 @@ static func dress(b: Button, kind: String = "RedButton") -> Button:
 	return b
 
 
+## A stat's chessman (0.73.1: rook, king, bishop, knight), inked in its colour, to stand beside its name.
+static func stat_mark(stat: String, px: float) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = texture("emblem_" + stat)
+	t.modulate = STAT_INK[stat]
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.custom_minimum_size = Vector2(px, px)
+	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return t
+
+
 ## A wax seal in a stat's colour with its emblem pressed in; not yet earned: an inked ring with the emblem in outline.
 static func draw_seal(ci: CanvasItem, at: Vector2, radius: float, stat: String, earned: bool, fade: float = 1.0) -> void:
 	var r := Vector2(radius, radius)
@@ -132,13 +145,13 @@ static func draw_seal(ci: CanvasItem, at: Vector2, radius: float, stat: String, 
 		ci.draw_texture_rect(texture("seal_" + stat), Rect2(at - r * 1.18, r * 2.36), false, Color(1, 1, 1, fade))
 		var dark := (STAT_COLORS[stat] as Color).darkened(0.62)
 		var lite := (STAT_COLORS[stat] as Color).lightened(0.62)
-		ci.draw_texture_rect(texture("emblem_" + stat), Rect2(at - r * 0.5 + Vector2(1, 1) * radius * 0.05, r), false, Color(lite, 0.75 * fade))
-		ci.draw_texture_rect(texture("emblem_" + stat), Rect2(at - r * 0.5, r), false, Color(dark, fade))
+		ci.draw_texture_rect(texture("emblem_" + stat), Rect2(at - r * 0.64 + Vector2(1, 1) * radius * 0.05, r * 1.28), false, Color(lite, 0.75 * fade))
+		ci.draw_texture_rect(texture("emblem_" + stat), Rect2(at - r * 0.64, r * 1.28), false, Color(dark, fade))
 		return
 	ci.draw_circle(at, radius, Color(RAG, fade), true, -1.0, true)
 	ci.draw_arc(at, radius, 0, TAU, 40, Color(SOOT, 0.75 * fade), 1.5, true)
 	ci.draw_arc(at, radius * 0.8, 0, TAU, 40, Color(SOOT, 0.35 * fade), 1.0, true)
-	ci.draw_texture_rect(texture("emblem_" + stat), Rect2(at - r * 0.46, r * 0.92), false, Color(SOOT, 0.3 * fade))
+	ci.draw_texture_rect(texture("emblem_" + stat), Rect2(at - r * 0.62, r * 1.24), false, Color(SOOT, 0.34 * fade))
 
 
 ## The printer's rule: a line that swells to a diamond in the middle. Give it a width; it draws itself centred.

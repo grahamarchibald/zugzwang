@@ -1,7 +1,7 @@
 # Zugzwang
 
 A 2D turn-based PvE duel RPG: you start as a Wanderer with a club and choose Warrior, Paladin or Mage at the Abbey; talent
-trees, four stats (Iron, Salt, Flame, Tide), gear and loot, drawn in a storybook
+trees, four stats (Strength, Constitution, Intellect, Agility), gear and loot, drawn in a storybook
 oil-painting style. **V1** is **Chapter 1: Lights on the Rocks**: you click your way around 21 painted side-on screens
 (an abbey on the cliffs, the harbour town of Mühlbach, farms, a gold mine, a wood and a lighthouse), talk to the
 people there, and fight 1v1 battles across 15 quests, with branching quests, choices that change later dialogue, and a

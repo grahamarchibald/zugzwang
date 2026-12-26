@@ -1,6 +1,6 @@
 class_name StatRose
 extends Control
-## The four attributes as a compass rose (0.72): Iron north, Salt east, Flame south, Tide west. Each point reaches as
+## The four attributes as a compass rose (0.72): Strength north, Constitution east, Intellect south, Agility west. Each point reaches as
 ## far as its stat, across the three milestone rings (15, 30 and 45: StatThresholds), where a wax seal is pressed once
 ## the stat gets there. Points you have planned but not sealed show in red ahead of the inked point.
 ## Click a point (or its +) to plan one, right-click (or −) to take it back; pointing at one emits `focused`.
@@ -15,7 +15,7 @@ const RINGS := [0.30, 0.55, 0.80]
 const DIAL := 344.0
 ## Half the width of a compass point where it leaves the hub, as a fraction of the dial.
 const ARM := 0.078
-const LABEL := Vector2(118, 66)
+const LABEL := Vector2(126, 66)
 
 var now: Dictionary = {}
 var after: Dictionary = {}
@@ -103,10 +103,15 @@ func _label_for(st: String) -> Control:
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.mouse_filter = Control.MOUSE_FILTER_PASS
 	v.mouse_entered.connect(_focus_on.bind(st))
-	var nm := UiKit.label(st.capitalize(), 22, Brand.STAT_INK[st])   # Cinzel: a Textura I reads as a J
+	var nm := UiKit.label(CharacterData.stat_name(st), 19, Brand.STAT_INK[st])
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nm.add_theme_constant_override("line_spacing", 0)
-	v.add_child(nm)
+	var head := UiKit.hbox(1)
+	head.alignment = BoxContainer.ALIGNMENT_CENTER
+	head.mouse_filter = Control.MOUSE_FILTER_PASS
+	head.add_child(Brand.stat_mark(st, 22))
+	head.add_child(nm)
+	v.add_child(head)
 	var row := UiKit.hbox(7)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -131,7 +136,7 @@ func _knob(text: String, on_press: Callable, st: String, off: bool) -> Button:
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.mouse_filter = Control.MOUSE_FILTER_PASS
 	b.mouse_entered.connect(_focus_on.bind(st))
-	b.tooltip_text = ("Plan a point in %s." if text == "+" else "Take a planned point back from %s.") % st.capitalize()
+	b.tooltip_text = ("Plan a point in %s." if text == "+" else "Take a planned point back from %s.") % CharacterData.stat_name(st)
 	for look: Array in [["normal", Brand.BRASS, Brand.SOOT], ["hover", Color("#e0b65e"), Brand.SOOT], ["pressed", Brand.VERMILION, Brand.SOOT],
 			["disabled", Color(Brand.BRASS, 0.16), Color(Brand.SOOT, 0.25)]]:
 		var sb := UiKit._box(look[1], look[2], 14, 0, 2)

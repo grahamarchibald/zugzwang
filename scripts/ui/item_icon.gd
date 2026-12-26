@@ -52,7 +52,7 @@ static func boxed(p_item_id: String, side: float = 44.0) -> ItemIcon:
 
 ## "painted", "draft" or "" (only the inked shape).
 static func source_of(p_item_id: String) -> String:
-	p_item_id = Loot.base_of(p_item_id)   # "Ironbark Blade of the Tide" is a rolled ironbark_blade
+	p_item_id = Loot.base_of(p_item_id)   # "Ironbark Blade of the Knight" is a rolled ironbark_blade
 	if ResourceLoader.exists(DIR + p_item_id + ".png"):
 		return "painted"
 	return "draft" if ResourceLoader.exists(DIR + "draft/" + p_item_id + ".png") else ""

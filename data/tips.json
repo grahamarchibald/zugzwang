@@ -35,7 +35,7 @@
    "text": "Sell junk and outgrown gear at a shop, or keep things in the stash chest at the inn. Lock anything you never want to sell (L in the bag).",
    "de": "voll", "g": "", "en": "full"},
   {"id": "level_up", "scene": "world", "anchor": "hero", "title": "Points to spend",
-   "text": "A new level brings attribute points (Iron, Salt, Flame, Tide) and a talent point. T opens your hero to spend them.",
+   "text": "A new level brings attribute points (Strength, Constitution, Intellect, Agility) and a talent point. T opens your hero to spend them.",
    "de": "die Stufe", "g": "f", "en": "the level"},
   {"id": "class_choice", "scene": "choice", "anchor": "", "title": "Choosing your path",
    "text": "Each class fights its own way: hover a choice to read it. Talents can be reset later, but the class stays.",

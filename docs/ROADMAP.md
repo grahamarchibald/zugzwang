@@ -168,7 +168,7 @@ Hardcore hero back **once** (stored on the character so it can never be used twi
 
 ### How they work (as built)
 - After the class choice in the armoury, a **second piece of kit** chooses the specialisation: three per class, each
-  leaning on one of the four traits (Iron, Salt, Flame, Tide). It comes from the quest **The Second Piece** (Benet,
+  leaning on one of the four traits (Strength, Constitution, Intellect, Agility). It comes from the quest **The Second Piece** (Benet,
   level 5, after Two-Knife Jörg): Benet lays out your class's three pieces and you take one. Specs are data
   (`data/specs.json`, written by `tools/build_specs.py`).
 - A spec gives you:
@@ -186,23 +186,23 @@ Hardcore hero back **once** (stored on the character so it can never be used twi
 ### Warrior (sword)
 | Spec | Kit piece | Trait | Fantasy | Signature | Mastery | Later |
 |---|---|---|---|---|---|---|
-| **Shieldwall** | Round shield | Salt | Tank: blocks, counters, outlasting | **Shield Bash**: hit + interrupt, guaranteed block next turn | Block chance and block strength | Shield Wall upgrade, Revenge (counter after a block), Last Stand, capstone **Unbroken** |
-| **Berserker** | Bearded axe | Flame | Blood warrior (0.30): lifesteal, self-healing, a shield from overhealing | **Wergeld**: a hit that heals you for a share of the damage you took in the last two turns | Wolf's Blood: lifesteal; overhealing becomes a Blood Shield | Bloodletting (draining bleed), Thick Blood, Rampage, Red Mist, capstone **Berserkergang** |
-| **Hunter (Jäger)** | Longbow **or** Hirschfänger (two paths, 0.30) | Tide | Longbow: act first, armour-piercing shots, a boarhound. Hirschfänger: nimble melee, dodging, poison, combo points | Longbow **Aimed Shot** (instant, pierces armour); Hirschfänger **Killing Thrust** (spends Spoor) | First Strike / Fleet-foot (every hit adds Spoor; dodge 12%) | Volley, Boarhound, capstone **Freischütz**; Twin Cuts, Wolfsbane, Sidestep, capstone **Boar Spear** |
+| **Shieldwall** | Round shield | Constitution | Tank: blocks, counters, outlasting | **Shield Bash**: hit + interrupt, guaranteed block next turn | Block chance and block strength | Shield Wall upgrade, Revenge (counter after a block), Last Stand, capstone **Unbroken** |
+| **Berserker** | Bearded axe | Strength | Blood warrior (0.30): lifesteal, self-healing, a shield from overhealing | **Wergeld**: a hit that heals you for a share of the damage you took in the last two turns | Wolf's Blood: lifesteal; overhealing becomes a Blood Shield | Bloodletting (draining bleed), Thick Blood, Rampage, Red Mist, capstone **Berserkergang** |
+| **Hunter (Jäger)** | Longbow **or** Hirschfänger (two paths, 0.30) | Agility | Longbow: act first, armour-piercing shots, a boarhound. Hirschfänger: nimble melee, dodging, poison, combo points | Longbow **Aimed Shot** (instant, pierces armour); Hirschfänger **Killing Thrust** (spends Spoor) | First Strike / Fleet-foot (every hit adds Spoor; dodge 12%) | Volley, Boarhound, capstone **Freischütz**; Twin Cuts, Wolfsbane, Sidestep, capstone **Boar Spear** |
 
 ### Paladin (shield + club)
 | Spec | Kit piece | Trait | Fantasy | Signature | Mastery | Later |
 |---|---|---|---|---|---|---|
-| ★ **Donar's Hammer** | Two-handed warhammer | Iron | Holy melee, Retribution-style: build Holy Power, spend it on a thunderclap finisher | **Thunder Verdict**: big holy hit, spends 3 Holy Power | Holy damage and Judgment strength | Wings of Thunder (+damage, +healing), Storm Strike (hits twice), Final Reckoning (wind-up nuke), capstone **Donnerkeil** |
-| **Hospitaller** | Saint Wendel's reliquary | Salt | Healer and protector: mends, cleanses, shields | **Holy Shock**: damage an enemy or heal yourself, +1 Holy Power | Heals are stronger the lower your HP | Lay on Hands (1 per fight), Cleanse, Blessed Ward, capstone **Dawnlight** |
-| **Sun-priest (Sunna's Voice)** | Sun censer or prayer book | Flame | Holy caster: damage from range, burning light | **Smite**: holy bolt, +1 Holy Power | Holy fire burns longer and harder | Sunbeam (channel), Penance (three bolts), Searing Light (burn), capstone **Sunna's Wrath** |
+| ★ **Donar's Hammer** | Two-handed warhammer | Strength | Holy melee, Retribution-style: build Holy Power, spend it on a thunderclap finisher | **Thunder Verdict**: big holy hit, spends 3 Holy Power | Holy damage and Judgment strength | Wings of Thunder (+damage, +healing), Storm Strike (hits twice), Final Reckoning (wind-up nuke), capstone **Donnerkeil** |
+| **Hospitaller** | Saint Wendel's reliquary | Constitution | Healer and protector: mends, cleanses, shields | **Holy Shock**: damage an enemy or heal yourself, +1 Holy Power | Heals are stronger the lower your HP | Lay on Hands (1 per fight), Cleanse, Blessed Ward, capstone **Dawnlight** |
+| **Sun-priest (Sunna's Voice)** | Sun censer or prayer book | Intellect | Holy caster: damage from range, burning light | **Smite**: holy bolt, +1 Holy Power | Holy fire burns longer and harder | Sunbeam (channel), Penance (three bolts), Searing Light (burn), capstone **Sunna's Wrath** |
 
 ### Mage (staff)
 | Spec | Kit piece | Trait | Fantasy | Signature | Mastery | Later |
 |---|---|---|---|---|---|---|
-| **Root-witch (Moosweib)** | Mandrake root (Alraune) | Salt | Hexer and moon-caller (0.30): curses, draining DoTs, moonfire | **Witch-shot**: a magic hit that lays a Hex | Wild Growth: stronger DoTs that drain life back | Nettle Sting, Binding Roots (once a fight), Crescent Moon, Nightmare, Bark Skin, capstone **Walpurgisnacht** |
-| **Hearthfire** | Ember brazier | Flame | Burst fire and burning | **Pyroblast**: wind-up nuke | Burn damage and crit damage | Ignite (crits spread burns), Living Ember, Combustion, capstone **Phoenix Flame** |
-| ★ **Holle's Frost** | Frau Holle's snow-glass | Tide | Frost Mage: Chill, Freeze, Shatter, safety | **Frost Nova**: Freeze the enemy | Shatter: bonus damage to Chilled and Frozen targets | Ice Lance, Frozen Orb, Glacial Spike, Icy Veins (faster casts), capstone **Absolute Zero** |
+| **Root-witch (Moosweib)** | Mandrake root (Alraune) | Constitution | Hexer and moon-caller (0.30): curses, draining DoTs, moonfire | **Witch-shot**: a magic hit that lays a Hex | Wild Growth: stronger DoTs that drain life back | Nettle Sting, Binding Roots (once a fight), Crescent Moon, Nightmare, Bark Skin, capstone **Walpurgisnacht** |
+| **Hearthfire** | Ember brazier | Intellect | Burst fire and burning | **Pyroblast**: wind-up nuke | Burn damage and crit damage | Ignite (crits spread burns), Living Ember, Combustion, capstone **Phoenix Flame** |
+| ★ **Holle's Frost** | Frau Holle's snow-glass | Agility | Frost Mage: Chill, Freeze, Shatter, safety | **Frost Nova**: Freeze the enemy | Shatter: bonus damage to Chilled and Frozen targets | Ice Lance, Frozen Orb, Glacial Spike, Icy Veins (faster casts), capstone **Absolute Zero** |
 
 ### As built: abilities and rows
 What the game has, generated from `data/specs.json` with every number, is in [CLASSES_REFERENCE.md](CLASSES_REFERENCE.md);

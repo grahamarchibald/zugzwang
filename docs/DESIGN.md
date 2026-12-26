@@ -17,19 +17,21 @@ All names, art and setting are original. We take genre conventions, not another 
 4. **The random-number generator is seeded.** A seed reproduces a fight exactly, for bug reports, balance simulations and co-op sync later.
 
 ## 2. Stats
-Four stats drawn from the coast: hard **Iron**, preserving **Salt**, burning **Flame** and the turning **Tide**. (They
-replaced Might, Salt's ancestor Focus, Arcana and Finesse in 0.17; later, each class may specialise in one of them.)
+Four stats: **Strength**, **Constitution**, **Intellect** and **Agility**, each with a chess piece for its emblem (the
+rook, the king, the bishop and the knight). From 0.17 to 0.73 they were called Iron, Salt, Flame and Tide: the code, the
+data files and the saves still use `iron`, `salt`, `flame` and `tide`, and `CharacterData.stat_name(id)` gives the name
+to show. Never show a player a raw id.
 
 | Stat | Increases | Contests |
 |---|---|---|
-| **Iron** | Weapon damage, +0.5 Armor per point | Attacker's side of block |
-| **Salt** | +3 max HP per point, healing, −1% damage from poison, bleeding and burns per 1.5 points (max −30%), +1% recovery out of combat per point | Defender's side of crit |
-| **Flame** | Spell damage, +0.5 Ward per point, crit chance | Attacker's side of crit; deflect (both sides) |
-| **Tide** | Turn order, +1% Momentum gained per point | Defender's side of block |
+| **Strength** | Weapon damage, +0.5 Armor per point | Attacker's side of block |
+| **Constitution** | +3 max HP per point, healing, −1% damage from poison, bleeding and burns per 1.5 points (max −30%), +1% recovery out of combat per point | Defender's side of crit |
+| **Intellect** | Spell damage, +0.5 Ward per point, crit chance | Attacker's side of crit; deflect (both sides) |
+| **Agility** | Turn order, +1% Momentum gained per point | Defender's side of block |
 
 Derived stats:
-- **Max HP** = class base + growth × (level − 1) + 3 × Salt + gear, then × (1 + talent %).
-- **Armor** (gear + 0.5 × Iron) reduces physical damage; **Ward** (gear + 0.5 × Flame) reduces holy and magic damage.
+- **Max HP** = class base + growth × (level − 1) + 3 × Constitution + gear, then × (1 + talent %).
+- **Armor** (gear + 0.5 × Strength) reduces physical damage; **Ward** (gear + 0.5 × Intellect) reduces holy and magic damage.
 - **Resource** (Rage, Grit or Mana) depends on the class (see §5).
 
 ### Stat thresholds (0.34, `scripts/core/stat_thresholds.gd`)
@@ -38,13 +40,13 @@ gains. Heroes and duellists only. The character sheet shows them as pips after e
 
 | Stat | 15 | 30 | 45 |
 |---|---|---|---|
-| **Iron** | *Heavy Hand*: Strike and Shot +12% | *Sunder*: physical crits give −25% Armor for 2 turns | *Unstoppable*: physical hits ignore 20% Armor |
-| **Salt** | *Brine-cured*: Defend heals 5% max HP | *Salt-crust*: once a fight, below 35% HP, a shield of 15% max HP | *Pillar of Salt*: +15% healing taken, −15% from DoTs |
-| **Flame** | *Kindled*: +3% crit | *Searing*: crits burn for 3 turns (15% of the hit per turn) | *Wildfire*: crit damage +25% |
-| **Tide** | *Quick Draw*: +1 Shot per fight | *First Wave*: act first in round 1 | *Riptide*: 8% dodge |
+| **Strength** | *Heavy Hand*: Strike and Shot +12% | *Sunder*: physical crits give −25% Armor for 2 turns | *Unstoppable*: physical hits ignore 20% Armor |
+| **Constitution** | *Hardy*: Defend heals 5% max HP | *Second Wind*: once a fight, below 35% HP, a shield of 15% max HP | *Unyielding*: +15% healing taken, −15% from DoTs |
+| **Intellect** | *Kindled*: +3% crit | *Searing*: crits burn for 3 turns (15% of the hit per turn) | *Wildfire*: crit damage +25% |
+| **Agility** | *Quick Draw*: +1 Shot per fight | *First Move*: act first in round 1 | *Light-footed*: 8% dodge |
 
-A class's main stat reaches its own steps by levelling (a Mage's Flame, a Warrior's Iron); the off-stats are where
-points buy a different way to play (a Warrior with Tide 30 opens every fight; a Mage with Salt 30 survives a burst).
+A class's main stat reaches its own steps by levelling (a Mage's Intellect, a Warrior's Strength); the off-stats are where
+points buy a different way to play (a Warrior with Agility 30 opens every fight; a Mage with Constitution 30 survives a burst).
 
 ### Formulas (all in `scripts/core/battle_engine.gd`)
 ```
@@ -53,21 +55,21 @@ miss %    = 3 at equal level; +3 per level target > attacker (cap 25), −1 per 
             or interrupts vs a wind-up; a miss applies no damage/status/proc and refunds 50% resource spent)
 damage    = (base + weapon_damage × weapon_mult + stat × scale) × modifiers × random(0.9–1.1)
 mitigated = damage × 100 / (100 + armor)        # or Ward for holy/magic
-crit %    = clamp(5 + (atkFlame − defSalt) / 4 + bonuses, 0, 40)       → ×1.5   (heals: 5 + Flame / 4)
-block %   = clamp(5 + (defTide − atkIron) / 3 + bonuses, 0, 35)        → physical only, ×0.5
+crit %    = clamp(5 + (atkIntellect − defConstitution) / 4 + bonuses, 0, 40)       → ×1.5   (heals: 5 + Intellect / 4)
+block %   = clamp(5 + (defAgility − atkStrength) / 3 + bonuses, 0, 35)        → physical only, ×0.5
             (+25 while Defending, cap 60)
-deflect % = clamp(5 + (defFlame − atkFlame) / 3 + bonuses, 0, 35)      → holy/magic only, ×0.5
+deflect % = clamp(5 + (defIntellect − atkIntellect) / 3 + bonuses, 0, 35)      → holy/magic only, ×0.5
 ```
 Each chance is a contest of "my stat vs yours", and every chance is capped, so no single stat can dominate.
 
 ## 3. Turn structure
-1. **Round order:** living fighters sorted by Tide; the player's team wins ties. With co-op this becomes a per-round initiative list.
+1. **Round order:** living fighters sorted by Agility; the player's team wins ties. With co-op this becomes a per-round initiative list.
 2. **Start of turn:** resource regen → cooldowns tick → damage-over-time ticks → if Stunned or Frozen, the turn is lost
    → status durations count down.
 3. **A pending wind-up spell resolves automatically** (see §4). Otherwise the fighter **chooses one action**.
    Enemies follow the **intent** they announced (see §8).
 4. Resolve the action: roll crit, then block or deflect, apply mitigation, shields and effects.
-5. **Momentum** (0–100, players only): +8 per hit dealt, +4 more on a crit, +5 per hit taken (Tide adds a little to
+5. **Momentum** (0–100, players only): +8 per hit dealt, +4 more on a crit, +5 per hit taken (Agility adds a little to
    every gain; a Riposte hit builds double). At 100 the class **finisher** is ready; every class has its finisher from
    the moment you choose it. The bar's tooltip in battle explains all this.
 6. Check for victory or defeat.
@@ -97,7 +99,7 @@ Statuses are the building blocks of skills. Each has a kind, duration (in turns)
 |---|---|---|
 | `dot` | Bleeding, Burning, Consecrated, Poisoned | Damage at the start of the victim's turn; ignores mitigation; can be absorbed or blocked by immunity |
 | `skip` | Stunned, Frozen | Lose your turn; **interrupts a wind-up** when applied |
-| `stat_mod` | Battle Shout (+20% Iron), Chill (−3 Tide per stack) | Changes a stat |
+| `stat_mod` | Battle Shout (+20% Strength), Chill (−3 Agility per stack) | Changes a stat |
 | `stack → on_max` | Chill ×3 → Frozen | Turns into another status at max stacks |
 | `defend` | Defending | 40% damage reduction, +25% block |
 | `absorb` | Frost Barrier | Shield that soaks damage before HP |
@@ -135,9 +137,9 @@ This is the core of PvE tactics: bosses warn you before big attacks, and you get
 ## 5. Classes
 | Class | Role | Main stats | Resource |
 |---|---|---|---|
-| **Warrior** | Melee, durable | Iron, Salt | **Rage**: starts at 0, +12 per hit dealt, +30% of damage taken (max 20 per hit), no regeneration |
-| **Paladin** | Melee + healing | Iron, Salt | **Mana** (100, +8/turn) + **Holy Power** (0–3 charges) |
-| **Mage** | Ranged magic, control, fragile | Flame, Salt | **Mana** (150, +7/turn), largest pool, low HP |
+| **Warrior** | Melee, durable | Strength, Constitution | **Rage**: starts at 0, +12 per hit dealt, +30% of damage taken (max 20 per hit), no regeneration |
+| **Paladin** | Melee + healing | Strength, Constitution | **Mana** (100, +8/turn) + **Holy Power** (0–3 charges) |
+| **Mage** | Ranged magic, control, fragile | Intellect, Constitution | **Mana** (150, +7/turn), largest pool, low HP |
 
 ### Starting kits (0.25)
 Choosing a class gives **two abilities and the finisher**, nothing more. Every other ability is learned in the talent
@@ -238,7 +240,7 @@ tracked so swapping saved builds is free without bypassing `talent_reset_cost()`
 
 ## 7. Equipment
 Slots: **Main Hand** (powers Strike and weapon skills), **Off Hand** (shield = armor/block and enables shield skills;
-tome = Flame/Mana), **Armor** (plate: Warrior/Paladin; cloth: Mage; some drops wearable by all), **Trinket**.
+tome = Intellect/Mana), **Armor** (plate: Warrior/Paladin; cloth: Mage; some drops wearable by all), **Trinket**.
 Items have a level requirement, allowed classes, base numbers (damage + scaling stat, armor, ward), stat bonuses and a rarity
 (common / rare / epic).
 
@@ -250,7 +252,7 @@ Anything you leave is gathered up when you press Continue, so nothing is lost. B
 
 **Loot with bonus stats** (`scripts/core/loot.gd`, 0.24): a rare or epic that drops in battle (or sits among a shop's
 specials) comes with **bonus stats**: one (30% of the time two) on a rare, two on an epic, each with a name suffix
-(*of the Anvil* Iron, *of the Shore* Salt, *of the Hearth* Flame, *of the Tide* Tide, *of the Falcon* crit, *of the
+(*of the Rook* Strength, *of the King* Constitution, *of the Bishop* Intellect, *of the Knight* Agility, *of the Falcon* crit, *of the
 Oak* health, *of the Wall* block on shields, *of the Spring* mana regeneration). Amounts grow with item level (core
 stats 1 at level 1 to 3 at level 7; health 6 + 3 per level). Each rolled item is an instance `<base>#<hex>` saved on
 the character (`rolled`) and registered in the item table under that id; quest rewards stay fixed.
@@ -300,13 +302,13 @@ A fifth slot beside main hand, off hand, armour and trinket. A ranged weapon giv
 
 | Type | Stat | Kind | Who | Examples |
 |---|---|---|---|---|
-| Sling | Tide | physical | everyone (every hero starts with one; a Mage with a hazel wand) | Shepherd's Sling, Copper-weighted Sling |
-| Bow | Tide (witch-bow: Flame) | physical | Warrior; the Root-witch | Hunting Shortbow, Yew Witch-bow, Bow of the Wild Hunt |
-| Crossbow | Tide | physical | Warrior, Paladin | Light / Red Lantern / Storm Crossbow |
-| Thrown | Iron | physical | Warrior, Paladin | Throwing Axes, Ash Javelins |
-| Wand | Flame | magic | Mage | Hazel / Rowan / Irrlicht Wand |
+| Sling | Agility | physical | everyone (every hero starts with one; a Mage with a hazel wand) | Shepherd's Sling, Copper-weighted Sling |
+| Bow | Agility (witch-bow: Intellect) | physical | Warrior; the Root-witch | Hunting Shortbow, Yew Witch-bow, Bow of the Wild Hunt |
+| Crossbow | Agility | physical | Warrior, Paladin | Light / Red Lantern / Storm Crossbow |
+| Thrown | Strength | physical | Warrior, Paladin | Throwing Axes, Ash Javelins |
+| Wand | Intellect | magic | Mage | Hazel / Rowan / Irrlicht Wand |
 
-- **Three shots per fight** (+1 at Tide 15, +1 for the Hunter, +1 on some epics). The first is an **opening volley**
+- **Three shots per fight** (+1 at Agility 15, +1 for the Hunter, +1 on some epics). The first is an **opening volley**
   (+25%; the Hunter +50%, the Bow of the Wild Hunt +50% more).
 - Shots are never thrown back by thorns or spiked shields, and they hit **flying** foes (bats) in full, where melee
   attacks deal half. Spells hit flyers in full too.
@@ -656,8 +658,8 @@ Built in 0.29 (`scripts/core/duel_hall.gd`, `scripts/world/duel_hall_panel.gd`, 
 - **Marken** (duel tokens), earned only by winning bouts: a rank's first wins pay 10/15/20/25/30/60, a holder double,
   Falk his rank's plus 15, a practice rematch 3, and the **first win of each week +20**. Spent with Bertram.
 - **The quartermaster** sells health potions (6 Marken) and six **side-grades**, each with a minus as well as a plus,
-  gated by rank: *Pawn's Pride* (Bauer: +45 health, −2 Iron, −2 Flame), *Knight's Fork* (Springer: +6% crit, +3 Tide,
-  −20 health), *Bishop's Cross* (Läufer: +6 Salt, +4 Flame, −3 Iron), *Rook's Wall* (Turm: a heavy shield, −4 Tide),
+  gated by rank: *Pawn's Pride* (Bauer: +45 health, −2 Strength, −2 Intellect), *Knight's Fork* (Springer: +6% crit, +3 Agility,
+  −20 health), *Bishop's Cross* (Läufer: +6 Constitution, +4 Intellect, −3 Strength), *Rook's Wall* (Turm: a heavy shield, −4 Agility),
   *Queen's Staff* (Dame: a mage epic; *Queen's Gambit*, your first hit +30%; −25 health) and the *Grandmaster's Mantle*
   (Großmeister: an epic cloak, +1 potion pocket; *Zugzwang*, you always act first). One of each.
 - **Practice ring.** Rematch anyone you have beaten, Falk included, at any time.

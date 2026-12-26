@@ -67,11 +67,11 @@ func test_thorns_spare_shots_and_flyers_resist_melee() -> void:
 func test_thresholds_follow_the_stats() -> void:
 	var low := StatThresholds.reached({"iron": 14, "salt": 15, "flame": 31, "tide": 45})
 	var names: Array = low.map(func(t: Dictionary) -> String: return t["name"])
-	check(not names.has("Heavy Hand"), "Iron 14 reaches nothing")
-	check(names.has("Brine-cured"), "Salt 15 reaches the first step")
-	check(names.has("Searing") and not names.has("Wildfire"), "Flame 31: two steps")
-	check(names.has("Riptide"), "Tide 45: all three")
-	check_eq(StatThresholds.next_for("iron", 14.0).get("at", 0), 15, "next Iron step")
+	check(not names.has("Heavy Hand"), "Strength 14 reaches nothing")
+	check(names.has("Hardy"), "Constitution 15 reaches the first step")
+	check(names.has("Searing") and not names.has("Wildfire"), "Intellect 31: two steps")
+	check(names.has("Light-footed"), "Agility 45: all three")
+	check_eq(StatThresholds.next_for("iron", 14.0).get("at", 0), 15, "next Strength step")
 	for st in CharacterData.CORE_STATS:
 		check_eq((StatThresholds.TABLE[st] as Array).size(), 3, "%s has three steps" % st)
 
@@ -79,24 +79,24 @@ func test_thresholds_follow_the_stats() -> void:
 func test_threshold_effects_in_battle() -> void:
 	var c := CharacterData.create("Hero", "warrior")
 	c.level = 10
-	c.stat_alloc["tide"] = 30   # Tide 15 and 30: an extra shot, and first in round one
+	c.stat_alloc["tide"] = 30   # Agility 15 and 30: an extra shot, and first in round one
 	c.stat_alloc["salt"] = 20
 	var p := c.to_fighter()
 	check_eq(p.shots, CharacterData.BASE_SHOTS + 1, "Quick Draw: one more shot")
-	check(p.mod("first_wave") > 0.0, "First Wave")
+	check(p.mod("first_wave") > 0.0, "First Move")
 	var e := _dummy({"tide": 500})
 	var eng := BattleEngine.new([p, e], 7)
 	eng.start()
 	eng.advance()
-	check(eng.awaiting == p, "First Wave beats a faster foe in round one")
-	# Salt 15: Defend heals; Salt 30: the crust.
+	check(eng.awaiting == p, "First Move beats a faster foe in round one")
+	# Constitution 15: Defend heals; Constitution 30: the crust.
 	p.hp = int(p.max_hp * 0.5)
 	var before := p.hp
 	eng.act("defend")
-	check(p.hp > before, "Brine-cured: Defend heals")
+	check(p.hp > before, "Hardy: Defend heals")
 	p.hp = int(p.max_hp * 0.4)
 	eng._apply_damage(e, p, int(p.max_hp * 0.1), "physical", {})
-	check(p.has_status("salt_crust"), "Salt-crust rises below 35%")
+	check(p.has_status("salt_crust"), "Second Wind rises below 35%")
 
 
 func test_hunter_and_witch_bows() -> void:
@@ -104,7 +104,7 @@ func test_hunter_and_witch_bows() -> void:
 	c.level = 6
 	c.choose_spec("hunter")
 	var f := c.to_fighter()
-	var quick := 1 if float(f.stats["tide"]) >= 15.0 else 0   # Quick Draw (Tide 15) on top
+	var quick := 1 if float(f.stats["tide"]) >= 15.0 else 0   # Quick Draw (Agility 15) on top
 	check_eq(f.shots, CharacterData.BASE_SHOTS + 1 + quick, "a Hunter carries one more shot")
 	var w := CharacterData.create("Witch", "mage")
 	w.level = 6

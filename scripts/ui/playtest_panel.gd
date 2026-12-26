@@ -186,7 +186,7 @@ static func summary(c: CharacterData) -> String:
 		var id := String(c.equipped[slot])
 		if id != "":
 			gear.append(String(GameDB.get_db().get_item(id).get("name", id)))
-	return "Level %d %s%s · %s\n%d HP · Iron %d · Salt %d · Flame %d · Tide %d\nTalents: %d of %d spent%s\nGear: %s" % [
+	return "Level %d %s%s · %s\n%d HP · Strength %d · Constitution %d · Intellect %d · Agility %d\nTalents: %d of %d spent%s\nGear: %s" % [
 		c.level, c.class_def()["name"], (" (%s)" % spec["name"]) if not spec.is_empty() else "",
 		Difficulty.display_name(c.difficulty), f.max_hp, int(st.get("iron", 0)), int(st.get("salt", 0)),
 		int(st.get("flame", 0)), int(st.get("tide", 0)), c.talent_points_spent(), c.talent_points_total(),

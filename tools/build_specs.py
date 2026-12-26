@@ -212,14 +212,14 @@ spec("shieldwall", "warrior", "Shieldwall", "Schildwall", "salt", "linden_shield
        opt("sw_hold_line", "Hold the Line", "Shield Wall cooldown -2.", [mod("skill_cooldown", -2, "shield_wall")]),
        opt("sw_bracing", "Bracing", "+4 block and +3 deflect.", [mod("block", 4), mod("deflect", 3)])],
       [opt("sw_last_bastion", "Last Bastion", "Last Stand heals 50% more.", [mod("skill_heal_pct", 0.5, "last_stand")]),
-       opt("sw_iron_wall", "Wall of Iron", "+5 Salt and +3 Iron.", [mod("stat_flat", 5, "salt"), mod("stat_flat", 3, "iron")]),
+       opt("sw_iron_wall", "Wall of Iron", "+5 Constitution and +3 Strength.", [mod("stat_flat", 5, "salt"), mod("stat_flat", 3, "iron")]),
        opt("sw_angry_wall", "Grudge", "+4 Rage for every hit you deal.", [mod("rage_on_hit", 4)])]],
-     "The linden shield: Shieldwall (Salt). Block, bash, outlast.")
+     "The linden shield: Shieldwall (Constitution). Block, bash, outlast.")
 
 item("bearded_axe", "Bearded Axe", "main_hand", "axe", "warrior", "berserker", "#b8bec6",
      "A long-hafted axe with a hooked beard. Swung two-handed, it is all edge.",
      damage=19, scaling="iron", two_handed=True, stats={"flame": 3, "crit": 4, "max_hp": 20})
-spec("berserker", "warrior", "Berserker", "Berserker", "flame", "bearded_axe",
+spec("berserker", "warrior", "Berserker", "Berserker", "iron", "bearded_axe",
      "Blood for blood: every wound they give you, you take back. Wergeld heals, the axe drinks, and what overflows "
      "hardens into a Blood Shield.",
      {"name": "Wolf's Blood", "desc": "Your hits heal you for {0} of the damage dealt. Healing past full HP becomes a "
@@ -251,14 +251,15 @@ spec("berserker", "warrior", "Berserker", "Berserker", "flame", "bearded_axe",
        opt("bz_thirst", "Bloodthirst", "Your hits heal you for 5% more of the damage.", [mod("lifesteal", 0.05)]),
        opt("bz_red_mist", "Red Mist", "Up to +30% damage as your HP falls (the full bonus near death).",
            [mod("low_hp_damage", 0.3, fmt="pct")])]],
-     "The bearded axe: Berserker (Flame). Blood for blood.")
+     "The bearded axe: Berserker (Strength). Blood for blood.")
 
 item("hunting_bow", "Yew Hunting Bow", "main_hand", "bow", "warrior", "hunter", "#7a5530",
-     "A forester's yew bow and a quiver of grey-goose arrows. Draws Tide: quick hands and a steady eye.",
+     "A forester's yew bow and a quiver of grey-goose arrows. Draws on Agility: quick hands and a steady eye.",
      damage=18, scaling="tide", two_handed=True, stats={"tide": 6, "crit": 3, "max_hp": 30})
 spec("hunter", "warrior", "Hunter", "Jäger", "tide", "hunting_bow",
-     "Strike first from range: aimed shots, a boarhound at your heel and the marksman's magic bolt.",
-     {"name": "First Strike", "desc": "+{0} Tide, you act first each round, and your opening turn deals +{1} damage. "
+     "Strike first from range: aimed shots, a boarhound at your heel and the marksman's magic bolt. "
+     "A Hunter reads tracks: one win teaches you a foe's habits (its next move).",
+     {"name": "First Strike", "desc": "+{0} Agility, you act first each round, and your opening turn deals +{1} damage. "
               "A Hunter carries one more Shot per fight and looses a harder opening volley (+{4}).",
       "mods": [mod("stat_flat", 6, "tide", per_level=1), mod("initiative", 100),
                mod("opening_damage_pct", 0.5, per_level=0.05, fmt="pct"), mod("shots", 1),
@@ -277,7 +278,7 @@ spec("hunter", "warrior", "Hunter", "Jäger", "tide", "hunting_bow",
            skill=skill("volley", "Volley", "Three quick arrows, each at 75% weapon damage.",
                        [dmg(weapon=0.75, stat="weapon", scale=0.4, hits=3)], "missiles", cost={"resource": 25}, cooldown=1)),
        opt("hu_steady", "Steady Aim", "Aimed Shot deals +30% damage.", [mod("skill_damage_pct", 0.3, "aimed_shot")]),
-       opt("hu_fletcher", "Fletcher", "+3 crit chance and +3 Tide.", [mod("crit", 3), mod("stat_flat", 3, "tide")])],
+       opt("hu_fletcher", "Fletcher", "+3 crit chance and +3 Agility.", [mod("crit", 3), mod("stat_flat", 3, "tide")])],
       [opt("hu_hound", "Hound", "placeholder", [mod("skill_damage_pct", 0.0, "saupacker")]),
        opt("hu_ambush", "Ambush", "Your opening turn deals +40% more damage.", [mod("opening_damage_pct", 0.4, fmt="pct")]),
        opt("hu_quick_draw", "Quick Draw", "Aimed Shot cooldown -1 and costs 10 less Rage.",
@@ -285,7 +286,7 @@ spec("hunter", "warrior", "Hunter", "Jäger", "tide", "hunting_bow",
       [opt("hu_silver", "Silver Bolt", "Freischütz deals +40% damage.", [mod("skill_damage_pct", 0.4, "freischutz")]),
        opt("hu_hunters_eye", "Hunter's Eye", "Critical hits deal +25% more damage.", [mod("crit_damage", 0.25)]),
        opt("hu_pack_leader", "Pack Leader", "The boarhound bites 60% harder.", [mod("skill_damage_pct", 0.6, "saupacker")])]],
-     "The yew bow: Hunter (Tide). Strike first, from range.")
+     "The yew bow: Hunter (Agility). Strike first, from range.")
 
 item("hirschfanger", "Hirschfänger", "main_hand", "hirschfanger", "warrior", "hunter", "#c9c2b0",
      "A forester's short hanger with a stag-horn grip, and a boar spear slung across the back. Close work, and quick.",
@@ -295,7 +296,7 @@ path("hunter", "blade", "Hunter: Hirschfänger", "Jäger: Hirschfänger", kit="h
      desc="Close and quick, like a rogue in the woods: every hit leaves Spoor, the Killing Thrust spends it, the blade is "
           "poisoned and you are hard to hit.",
      charges={"max": 5, "name": "Spoor"},
-     mastery={"name": "Fleet-foot", "desc": "+{0} Tide, you act first each round, {2}% chance to dodge a direct hit, and "
+     mastery={"name": "Fleet-foot", "desc": "+{0} Agility, you act first each round, {2}% chance to dodge a direct hit, and "
               "every hit you land leaves {1} Spoor (up to 5).",
               "mods": [mod("stat_flat", 6, "tide", per_level=1), mod("charges_on_hit", 1), mod("evade", 12, per_level=1),
                        mod("initiative", 100)]},
@@ -327,7 +328,7 @@ path("hunter", "blade", "Hunter: Hirschfänger", "Jäger: Hirschfänger", kit="h
             opt("hb_bone", "Cut to the Bone", "Critical hits deal +30% more damage, and a critical hit leaves 1 more Spoor.",
                 [mod("crit_damage", 0.3), mod("charges_on_crit", 1)]),
             opt("hb_venom", "Strong Venom", "Poison and other damage over time deal +50% damage.", [mod("dot_pct", 0.5, fmt="pct")])]],
-     pick_text="The Hirschfänger: Hunter (Tide). Close, quick and poisoned.")
+     pick_text="The Hirschfänger: Hunter (Agility). Close, quick and poisoned.")
 
 # --------------------------------------------------------------------------- Paladin
 
@@ -361,10 +362,10 @@ spec("donar", "paladin", "Donar's Hammer", "Donars Hammer", "iron", "donars_hamm
        opt("dh_long_wings", "Long Wings", "Wings of Thunder cooldown -2.", [mod("skill_cooldown", -2, "wings_of_thunder")]),
        opt("dh_purpose", "Divine Purpose", "Divine Purpose procs 15% more often.", [mod("proc_chance", 0.15, "divine_purpose")])],
       [opt("dh_thunderhead", "Thunderhead", "Donnerkeil deals +40% damage.", [mod("skill_damage_pct", 0.4, "donnerkeil")]),
-       opt("dh_might", "Hammer-arm", "+6 Iron.", [mod("stat_flat", 6, "iron")]),
+       opt("dh_might", "Hammer-arm", "+6 Strength.", [mod("stat_flat", 6, "iron")]),
        opt("dh_storm_crit", "Eye of the Storm", "+5% crit chance and critical hits deal +20% more damage.",
            [mod("crit", 5), mod("crit_damage", 0.2)])]],
-     "Donar's hammer: Donar's Hammer (Iron). Holy thunder, two-handed.")
+     "Donar's hammer: Donar's Hammer (Strength). Holy thunder, two-handed.")
 
 item("wendels_reliquary", "Saint Wendel's Reliquary", "trinket", "trinket", "paladin", "hospitaller", "#e0c080",
      "A silver box no bigger than a fist, holding a splinter of the Saint's crook. It is warm on cold nights.",
@@ -392,7 +393,7 @@ spec("hospitaller", "paladin", "Hospitaller", "Hospitaliter", "salt", "wendels_r
                        "aegis", target="self", tags=["heal"], cost={"resource": 15}, cooldown=3, ai={"self_debuffed": True})),
        opt("ho_shock", "Bright Shock", "Holy Shock heals and hurts 30% more.",
            [mod("skill_damage_pct", 0.3, "holy_shock"), mod("skill_heal_pct", 0.3, "holy_shock")]),
-       opt("ho_devout", "Devout", "+6 Salt.", [mod("stat_flat", 6, "salt")])],
+       opt("ho_devout", "Devout", "+6 Constitution.", [mod("stat_flat", 6, "salt")])],
       [opt("ho_ward", "Blessed Ward", "Learn Blessed Ward: a shield of light that absorbs damage for 4 turns.",
            skill=skill("blessed_ward", "Blessed Ward", "A shield of light that absorbs damage for 4 turns.",
                        [status("blessed_ward", 4, base=15, stat="salt", scale=1.2)], "barrier", target="self",
@@ -402,14 +403,14 @@ spec("hospitaller", "paladin", "Hospitaller", "Hospitaliter", "salt", "wendels_r
       [opt("ho_dawn", "First Light", "Dawnlight heals 30% more.", [mod("skill_heal_pct", 0.3, "dawnlight")]),
        opt("ho_spring", "Spring of Grace", "+3 Mana each turn.", [mod("resource_regen", 3)]),
        opt("ho_martyr", "Martyr", "Mercy grows: up to +20% more healing at low HP.", [mod("low_hp_heal", 0.2, fmt="pct")])]],
-     "The reliquary: Hospitaller (Salt). Mend, shield, outlast.")
+     "The reliquary: Hospitaller (Constitution). Mend, shield, outlast.")
 
 item("sunna_censer", "Sunna's Censer", "off_hand", "censer", "paladin", "sunpriest", "#d8a040",
      "A brass censer on a chain, pierced with suns. The smoke smells of resin and summer, and it glows when you pray.",
      ward=10, stats={"flame": 8, "resource_max": 20})
 spec("sunpriest", "paladin", "Sun-priest", "Sonnenpriester", "flame", "sunna_censer",
      "Sunna's voice: holy bolts from range and burning light that will not go out.",
-     {"name": "Midsummer", "desc": "+{0} Flame, holy fire burns {1} harder, and +{2} holy damage.",
+     {"name": "Midsummer", "desc": "+{0} Intellect, holy fire burns {1} harder, and +{2} holy damage.",
       "mods": [mod("stat_flat", 4, "flame", per_level=1), mod("dot_pct", 0.2, per_level=0.04, fmt="pct"),
                mod("damage_kind_pct", 0.1, "holy", per_level=0.02, fmt="pct")]},
      [skill("smite", "Smite", "A bolt of sunlight. Grants 1 Holy Power.",
@@ -437,7 +438,7 @@ spec("sunpriest", "paladin", "Sun-priest", "Sonnenpriester", "flame", "sunna_cen
       [opt("sp_wrath", "Sunna's Fury", "Sunna's Wrath deals +40% damage.", [mod("skill_damage_pct", 0.4, "sunnas_wrath")]),
        opt("sp_purge", "Purging Fire", "Searing Light and Sunburn deal +40% damage.", [mod("skill_damage_pct", 0.4, "searing_light")]),
        opt("sp_halo", "Halo", "Mending Light heals 30% more.", [mod("skill_heal_pct", 0.3, "mending_light")])]],
-     "The censer: Sun-priest (Flame). Holy fire from range.")
+     "The censer: Sun-priest (Intellect). Holy fire from range.")
 
 # --------------------------------------------------------------------------- Mage
 
@@ -447,7 +448,7 @@ item("mandrake_root", "Mandrake Root", "off_hand", "root", "mage", "rootwitch", 
 spec("rootwitch", "mage", "Root-witch", "Moosweib", "salt", "mandrake_root",
      "The forest's patience and the witch's spite: hexes that fester, nettles that sting, moonlight that cuts, and the "
      "Alp that drinks from the sleeper.",
-     {"name": "Wild Growth", "desc": "Damage over time deals +{0} damage and heals you for {1} of it. +{2} Salt.",
+     {"name": "Wild Growth", "desc": "Damage over time deals +{0} damage and heals you for {1} of it. +{2} Constitution.",
       "mods": [mod("dot_pct", 0.2, per_level=0.04, fmt="pct"), mod("dot_drain", 0.06, per_level=0.01, fmt="pct"),
                mod("stat_flat", 3, "salt", per_level=1)]},
      [skill("hexenschuss", "Witch-shot", "The witch's shot: a stab of magic, and a Hex that festers for 5 turns.",
@@ -486,7 +487,7 @@ spec("rootwitch", "mage", "Root-witch", "Moosweib", "salt", "mandrake_root",
       [opt("rw_night", "Night", "placeholder", [mod("skill_damage_pct", 0.0, "walpurgisnacht")]),
        opt("rw_old_growth", "Old Growth", "Damage over time deals +30% more.", [mod("dot_pct", 0.3, fmt="pct")]),
        opt("rw_blood_moss", "Blood-moss", "Your damage over time heals you for 10% more of it.", [mod("dot_drain", 0.1, fmt="pct")])]],
-     "The mandrake root: Root-witch (Salt). Hexes, nettles, moonlight.")
+     "The mandrake root: Root-witch (Constitution). Hexes, nettles, moonlight.")
 
 item("ember_brazier", "Ember Brazier", "off_hand", "brazier", "mage", "hearthfire", "#e06a2a",
      "A little iron brazier on a chain, its coals lit from the Abbey's Easter fire. They have not gone out since.",
@@ -520,14 +521,14 @@ spec("hearthfire", "mage", "Hearthfire", "Herdfeuer", "flame", "ember_brazier",
       [opt("hf_phoenix", "Rebirth", "Phoenix Flame deals +40% damage.", [mod("skill_damage_pct", 0.4, "phoenix_flame")]),
        opt("hf_inferno", "Inferno", "Critical hits deal +30% more damage.", [mod("crit_damage", 0.3)]),
        opt("hf_heat", "Heat Shimmer", "+6% crit chance.", [mod("crit", 6)])]],
-     "The ember brazier: Hearthfire (Flame). Burst fire.")
+     "The ember brazier: Hearthfire (Intellect). Burst fire.")
 
 item("holle_snowglass", "Frau Holle's Snow-glass", "off_hand", "snowglass", "mage", "frost", "#bfe6f5",
      "A ball of clear ice that never melts. Shake it and snow falls inside - and, some say, outside as well.",
      stats={"flame": 5, "tide": 4, "resource_regen": 2})
 spec("frost", "mage", "Holle's Frost", "Frau Holles Frost", "tide", "holle_snowglass",
      "Frau Holle shakes her pillows: Chill, Freeze, then Shatter what is frozen.",
-     {"name": "Shatter", "desc": "+{0} damage to Chilled targets, twice that to Frozen ones. +{1} Tide.",
+     {"name": "Shatter", "desc": "+{0} damage to Chilled targets, twice that to Frozen ones. +{1} Agility.",
       "mods": [mod("shatter_pct", 0.3, per_level=0.05, fmt="pct"), mod("stat_flat", 3, "tide", per_level=1)]},
      [skill("frost_nova", "Frost Nova", "A ring of frost: the enemy is Frozen and loses its next turn.",
             [dmg("magic", base=6, stat="flame", scale=0.4), status("frozen", 1)], "snow", tags=["spell"],
@@ -557,8 +558,8 @@ spec("frost", "mage", "Holle's Frost", "Frau Holles Frost", "tide", "holle_snowg
        opt("fr_lance", "Splintering Lance", "Ice Lance deals +40% damage.", [mod("skill_damage_pct", 0.4, "ice_lance")])],
       [opt("fr_zero", "Deep Freeze", "Absolute Zero deals +40% damage.", [mod("skill_damage_pct", 0.4, "absolute_zero")]),
        opt("fr_shatter", "Shatterpoint", "Shatter bonus +25%.", [mod("shatter_pct", 0.25, fmt="pct")]),
-       opt("fr_snowfall", "Snowfall", "+3 Mana each turn and +4 Tide.", [mod("resource_regen", 3), mod("stat_flat", 4, "tide")])]],
-     "The snow-glass: Holle's Frost (Tide). Chill, Freeze, Shatter.")
+       opt("fr_snowfall", "Snowfall", "+3 Mana each turn and +4 Agility.", [mod("resource_regen", 3), mod("stat_flat", 4, "tide")])]],
+     "The snow-glass: Holle's Frost (Agility). Chill, Freeze, Shatter.")
 
 # --------------------------------------------------------------------------- Level 12 and 14 (0.67)
 # Chapter 2 raises the cap to 15: every spec (and the Hunter's blade path) gains an ability of its own at level 12, given
@@ -607,7 +608,7 @@ late("donar", skill("thunderclap", "Thunderclap", "Clap Donar's hammer to the gr
                      {"type": "charges", "amount": 1}], "holy_bolt", cost={"resource": 25}, cooldown=4),
      [opt("do_rolling", "Rolling Thunder", "Thunderclap deals +30% damage.", [mod("skill_damage_pct", 0.3, "thunderclap")]),
       opt("do_storm_front", "Storm Front", "Thunderclap cooldown -1.", [mod("skill_cooldown", -1, "thunderclap")]),
-      opt("do_blessing", "Donar's Blessing", "+4 Iron and +4 Salt.", [mod("stat_flat", 4, "iron"), mod("stat_flat", 4, "salt")])])
+      opt("do_blessing", "Donar's Blessing", "+4 Strength and +4 Constitution.", [mod("stat_flat", 4, "iron"), mod("stat_flat", 4, "salt")])])
 late("hospitaller", skill("sanctuary", "Sanctuary", "Claim the church's protection: wash away every harmful effect, heal "
                           "15% of your max HP, and take 30% less damage for 2 turns.",
                           [{"type": "cleanse", "what": "debuff"}, {"type": "heal", "pct_max_hp": 0.15},

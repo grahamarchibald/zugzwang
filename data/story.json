@@ -1352,7 +1352,7 @@
         },
         {
          "type": "choice",
-         "prompt": "Which do you take up? The sword makes a Warrior: steel, Iron and Rage. The shield makes a Paladin: holy light, healing and Salt. The staff makes a Mage: fire, frost and Flame.",
+         "prompt": "Which do you take up? The sword makes a Warrior: steel, Strength and Rage. The shield makes a Paladin: holy light, healing and Constitution. The staff makes a Mage: fire, frost and Intellect.",
          "options": [
           {
            "text": "Warrior's sword",
@@ -2096,7 +2096,7 @@
          "prompt": "Which piece do you take? It brings a new skill at once, more as you grow, and a talent row to choose from at levels 6, 8 and 10.",
          "options": [
           {
-           "text": "The linden shield: Shieldwall (Salt). Block, bash, outlast.",
+           "text": "The linden shield: Shieldwall (Constitution). Block, bash, outlast.",
            "if_class": [
             "warrior"
            ],
@@ -2113,7 +2113,7 @@
            ]
           },
           {
-           "text": "The bearded axe: Berserker (Flame). Pain into power.",
+           "text": "The bearded axe: Berserker (Strength). Pain into power.",
            "if_class": [
             "warrior"
            ],
@@ -2130,7 +2130,7 @@
            ]
           },
           {
-           "text": "The yew bow: Hunter (Tide). Strike first, from range.",
+           "text": "The yew bow: Hunter (Agility). Strike first, from range.",
            "if_class": [
             "warrior"
            ],
@@ -2147,7 +2147,7 @@
            ]
           },
           {
-           "text": "The Hirschfänger: Hunter (Tide). Close, quick and poisoned.",
+           "text": "The Hirschfänger: Hunter (Agility). Close, quick and poisoned.",
            "if_class": [
             "warrior"
            ],
@@ -2164,7 +2164,7 @@
            ]
           },
           {
-           "text": "Donar's hammer: Donar's Hammer (Iron). Holy thunder, two-handed.",
+           "text": "Donar's hammer: Donar's Hammer (Strength). Holy thunder, two-handed.",
            "if_class": [
             "paladin"
            ],
@@ -2181,7 +2181,7 @@
            ]
           },
           {
-           "text": "The reliquary: Hospitaller (Salt). Mend, shield, outlast.",
+           "text": "The reliquary: Hospitaller (Constitution). Mend, shield, outlast.",
            "if_class": [
             "paladin"
            ],
@@ -2198,7 +2198,7 @@
            ]
           },
           {
-           "text": "The censer: Sun-priest (Flame). Holy fire from range.",
+           "text": "The censer: Sun-priest (Intellect). Holy fire from range.",
            "if_class": [
             "paladin"
            ],
@@ -2215,7 +2215,7 @@
            ]
           },
           {
-           "text": "The mandrake root: Root-witch (Salt). Roots, nettles, bark.",
+           "text": "The mandrake root: Root-witch (Constitution). Roots, nettles, bark.",
            "if_class": [
             "mage"
            ],
@@ -2232,7 +2232,7 @@
            ]
           },
           {
-           "text": "The ember brazier: Hearthfire (Flame). Burst fire.",
+           "text": "The ember brazier: Hearthfire (Intellect). Burst fire.",
            "if_class": [
             "mage"
            ],
@@ -2249,7 +2249,7 @@
            ]
           },
           {
-           "text": "The snow-glass: Holle's Frost (Tide). Chill, Freeze, Shatter.",
+           "text": "The snow-glass: Holle's Frost (Agility). Chill, Freeze, Shatter.",
            "if_class": [
             "mage"
            ],

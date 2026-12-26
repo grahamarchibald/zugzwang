@@ -1,7 +1,7 @@
 class_name StatThresholds
 extends RefCounted
 ## Stat thresholds (0.34): at 15, 30 and 45 points each core stat unlocks an effect on top of its usual per-point
-## gains. They are what makes a hybrid build real (a Warrior who puts points into Tide for a bow) and they show on
+## gains. They are what makes a hybrid build real (a Warrior who puts points into Agility for a bow) and they show on
 ## the character sheet. Computed from the final stats (gear and talents included); heroes only, not monsters.
 
 const STEPS := [15, 30, 45]
@@ -15,11 +15,11 @@ const TABLE := {
 			"mods": [{"type": "armor_pierce", "value": 0.2}]},
 	],
 	"salt": [
-		{"at": 15, "name": "Brine-cured", "desc": "Defend also heals 5% of your max HP.",
+		{"at": 15, "name": "Hardy", "desc": "Defend also heals 5% of your max HP.",
 			"mods": [{"type": "defend_heal", "value": 0.05}]},
-		{"at": 30, "name": "Salt-crust", "desc": "Once a fight, dropping below 35% HP raises a shield of 15% of your max HP.",
+		{"at": 30, "name": "Second Wind", "desc": "Once a fight, dropping below 35% HP raises a shield of 15% of your max HP.",
 			"mods": [{"type": "low_hp_shield", "value": 0.15}]},
-		{"at": 45, "name": "Pillar of Salt", "desc": "Healing on you is 15% stronger; poison, bleeding and burns 15% weaker.",
+		{"at": 45, "name": "Unyielding", "desc": "Healing on you is 15% stronger; poison, bleeding and burns 15% weaker.",
 			"mods": [{"type": "heal_taken_pct", "value": 0.15}, {"type": "dot_resist", "value": 0.15}]},
 	],
 	"flame": [
@@ -33,9 +33,9 @@ const TABLE := {
 	"tide": [
 		{"at": 15, "name": "Quick Draw", "desc": "One more Shot per fight.",
 			"mods": [{"type": "shots", "value": 1}]},
-		{"at": 30, "name": "First Wave", "desc": "You always act first in the first round.",
+		{"at": 30, "name": "First Move", "desc": "You always act first in the first round.",
 			"mods": [{"type": "first_wave", "value": 1}]},
-		{"at": 45, "name": "Riptide", "desc": "8% chance to dodge a direct hit outright.",
+		{"at": 45, "name": "Light-footed", "desc": "8% chance to dodge a direct hit outright.",
 			"mods": [{"type": "evade", "value": 8}]},
 	],
 }

@@ -643,14 +643,14 @@ func _combat_grid(now: Dictionary, s: Dictionary, cd: Dictionary) -> Control:
 	var block := func(st: Dictionary) -> float: return 5.0 + float(st["tide"]) / 3.0 + float(st["block"]) + float(mods.get("block", 0.0))
 	var of := func(key: String) -> Callable: return func(st: Dictionary) -> float: return float(st[key])
 	var cells := [
-		["Max HP", of.call("max_hp"), "%d", "", "Salt adds 3 for each point."],
-		["Strike", hit, "%d", "with %s" % String(s["weapon_stat"]).capitalize(), "What a plain Strike deals before armour: your weapon's %d damage, and 0.6 for each point of %s." % [int(s["weapon_damage"]), String(s["weapon_stat"]).capitalize()]],
-		["Spells", spell, "+%d", "with Flame", "What Flame adds to a spell like Fireball: 0.9 for each point."],
+		["Max HP", of.call("max_hp"), "%d", "", "Constitution adds 3 for each point."],
+		["Strike", hit, "%d", "with %s" % CharacterData.stat_name(String(s["weapon_stat"])), "What a plain Strike deals before armour: your weapon's %d damage, and 0.6 for each point of %s." % [int(s["weapon_damage"]), CharacterData.stat_name(String(s["weapon_stat"]))]],
+		["Spells", spell, "+%d", "with Intellect", "What Intellect adds to a spell like Fireball: 0.9 for each point."],
 		[String(res["name"]), of.call("resource_max"), "%d", ("+%d a turn" % int(s["resource_regen"] + mods.get("resource_regen", 0.0))) if res["type"] == "mana" else "builds in battle", "What your abilities cost."],
-		["Armor", of.call("armor"), "%d", "−%d%% physical" % cut.call(float(s["armor"])), "Iron adds half a point for each point."],
-		["Ward", of.call("ward"), "%d", "−%d%% spells" % cut.call(float(s["ward"])), "Softens holy and magic damage. Flame adds half a point for each point."],
-		["Crit", crit, "%d%%", "less their Salt", "Your chance of a critical hit: 5%, and 1% for every 4 Flame, less 1% for every 4 Salt your foe has."],
-		["Block", block, "%d%%", "less their Iron", "Your chance to block a physical hit: 5%, and 1% for every 3 Tide, less 1% for every 3 Iron your foe has."],
+		["Armor", of.call("armor"), "%d", "−%d%% physical" % cut.call(float(s["armor"])), "Strength adds half a point for each point."],
+		["Ward", of.call("ward"), "%d", "−%d%% spells" % cut.call(float(s["ward"])), "Softens holy and magic damage. Intellect adds half a point for each point."],
+		["Crit", crit, "%d%%", "vs Constitution", "Your chance of a critical hit: 5%, and 1% for every 4 Intellect, less 1% for every 4 Constitution your foe has."],
+		["Block", block, "%d%%", "vs Strength", "Your chance to block a physical hit: 5%, and 1% for every 3 Agility, less 1% for every 3 Strength your foe has."],
 	]
 	var grid := GridContainer.new()
 	grid.name = "CombatGrid"
@@ -689,11 +689,16 @@ func _fill_stat_card(card: PanelContainer, stat: String, now: Dictionary, s: Dic
 	card.add_child(v)
 	var head := UiKit.hbox(8)
 	v.add_child(head)
-	var nm := UiKit.label(stat.capitalize(), 23, Brand.STAT_INK[stat])
-	head.add_child(nm)
+	var nm := UiKit.label(CharacterData.stat_name(stat), 21, Brand.STAT_INK[stat])
+	head.add_child(Brand.stat_mark(stat, 38))
+	var names := UiKit.vbox(-4)
+	names.alignment = BoxContainer.ALIGNMENT_CENTER
+	names.add_child(nm)
+	names.add_child(UiKit.label(String(CharacterData.STAT_GERMAN[stat]), 14, UiKit.MUTED))
+	head.add_child(names)
 	var info := UiKit.wrap_label(String(UiKit.STAT_INFO[stat]), 14, UiKit.TEXT)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.custom_minimum_size.y = 38
+	info.custom_minimum_size.y = 58   # three lines: the card is as tall for every stat
 	info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	head.add_child(info)
 	for t: Dictionary in StatThresholds.TABLE[stat]:

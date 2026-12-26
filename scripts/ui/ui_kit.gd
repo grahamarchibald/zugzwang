@@ -22,7 +22,7 @@ const RESOURCE_COLORS := {"rage": Color("#c4501c"), "mana": Color("#3a6fb0"), "e
 const RARITY_COLORS := {"poor": Color("#7d756a"), "common": Color("#3d3226"), "uncommon": Color("#2f7a2a"), "rare": Color("#2a5e9e"), "epic": Color("#7a3a9e"), "legendary": Color("#c0661a")}
 const STAT_INFO := {
 	"iron": "Weapon damage, +0.5 armour per point, and it pierces enemy blocks.",
-	"salt": "+3 max health per point, stronger heals, resists critical hits, poison and bleeding, faster recovery.",
+	"salt": "+3 max health per point, stronger heals, faster recovery; resists critical hits, poison and bleeding.",
 	"flame": "Spell damage, +0.5 ward per point, critical strike chance, deflects enemy spells.",
 	"tide": "Turn order, block chance and +1% Momentum gained per point.",
 }
@@ -360,7 +360,7 @@ static func rarity_color(item: Dictionary) -> Color:
 static func item_summary(item: Dictionary) -> String:
 	var parts: Array = []
 	if item.has("damage"):
-		parts.append("Damage %d (%s)" % [int(item["damage"]), String(item.get("scaling", "iron")).capitalize()])
+		parts.append("Damage %d (%s)" % [int(item["damage"]), CharacterData.stat_name(String(item.get("scaling", "iron")))])
 	if int(item.get("armor", 0)) > 0:
 		parts.append("Armor %d" % int(item["armor"]))
 	if int(item.get("ward", 0)) > 0:
@@ -405,7 +405,7 @@ static func item_skill_text(item: Dictionary) -> String:
 
 static func stat_nice(k: String) -> String:
 	return {"max_hp": "Max HP", "crit": "% Crit", "block": "% Block", "deflect": "% Deflect",
-		"resource_max": "Max Mana", "resource_regen": "Mana/turn"}.get(k, String(k).capitalize())
+		"resource_max": "Max Mana", "resource_regen": "Mana/turn"}.get(k, CharacterData.stat_name(k))
 
 
 static func num(v: float) -> String:

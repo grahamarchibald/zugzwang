@@ -847,7 +847,7 @@
     "stats": {},
     "color": "#b8bcc0",
     "shop": "smith",
-    "desc": "A brace of small bearded axes. Thrown with Iron, not Tide."
+    "desc": "A brace of small bearded axes. Thrown with Strength, not Agility."
   },
   "light_crossbow": {
     "name": "Light Crossbow",
@@ -931,7 +931,7 @@
       "stat": "flame",
       "scale": 0.12
     },
-    "desc": "Arrows dipped in root-sap: each shot leaves a Hex. Scales with Flame."
+    "desc": "Arrows dipped in root-sap: each shot leaves a Hex. Scales with Intellect."
   },
   "red_lantern_crossbow": {
     "name": "Red Lantern Crossbow",

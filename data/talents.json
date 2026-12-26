@@ -306,8 +306,8 @@
     "tier": 1,
     "max_rank": 2,
     "requires": [],
-    "desc": "A war cry that increases your Iron by 20% for 3 turns.",
-    "why": "+20% Iron for 3 turns raises every physical hit. Shout first, then spend the next turns on Heavy Blows. Wasted in a fight that ends in two turns.",
+    "desc": "A war cry that increases your Strength by 20% for 3 turns.",
+    "why": "+20% Strength for 3 turns raises every physical hit. Shout first, then spend the next turns on Heavy Blows. Wasted in a fight that ends in two turns.",
     "ranks": [
      {
       "text": "Learn Battle Shout.",
@@ -676,11 +676,11 @@
     "tier": 4,
     "max_rank": 2,
     "requires": [],
-    "desc": "+2 Iron and +2 Tide per rank.",
-    "why": "Harder hits and faster Momentum (Tide fills it) from every point.",
+    "desc": "+2 Strength and +2 Agility per rank.",
+    "why": "Harder hits and faster Momentum (Agility fills it) from every point.",
     "ranks": [
      {
-      "text": "+2 Iron and +2 Tide",
+      "text": "+2 Strength and +2 Agility",
       "mods": [
        {
         "type": "stat_flat",
@@ -695,7 +695,7 @@
       ]
      },
      {
-      "text": "+4 Iron and +4 Tide",
+      "text": "+4 Strength and +4 Agility",
       "mods": [
        {
         "type": "stat_flat",
@@ -848,11 +848,11 @@
     "tier": 0,
     "max_rank": 3,
     "requires": [],
-    "desc": "+2 Iron per rank.",
-    "why": "Iron is what your weapon hits with: Righteous Strike, Strike and Divine Shield all grow.",
+    "desc": "+2 Strength per rank.",
+    "why": "Strength is what your weapon hits with: Righteous Strike, Strike and Divine Shield all grow.",
     "ranks": [
      {
-      "text": "+2 Iron",
+      "text": "+2 Strength",
       "mods": [
        {
         "type": "stat_flat",
@@ -862,7 +862,7 @@
       ]
      },
      {
-      "text": "+4 Iron",
+      "text": "+4 Strength",
       "mods": [
        {
         "type": "stat_flat",
@@ -872,7 +872,7 @@
       ]
      },
      {
-      "text": "+6 Iron",
+      "text": "+6 Strength",
       "mods": [
        {
         "type": "stat_flat",
@@ -1829,11 +1829,11 @@
     "tier": 0,
     "max_rank": 3,
     "requires": [],
-    "desc": "+2 Flame per rank.",
-    "why": "Flame powers every spell and your crit chance. Your all-round damage talent.",
+    "desc": "+2 Intellect per rank.",
+    "why": "Intellect powers every spell and your crit chance. Your all-round damage talent.",
     "ranks": [
      {
-      "text": "+2 Flame",
+      "text": "+2 Intellect",
       "mods": [
        {
         "type": "stat_flat",
@@ -1843,7 +1843,7 @@
       ]
      },
      {
-      "text": "+4 Flame",
+      "text": "+4 Intellect",
       "mods": [
        {
         "type": "stat_flat",
@@ -1853,7 +1853,7 @@
       ]
      },
      {
-      "text": "+6 Flame",
+      "text": "+6 Intellect",
       "mods": [
        {
         "type": "stat_flat",

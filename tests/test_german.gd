@@ -41,7 +41,7 @@ func test_capitals_and_plurals() -> void:
 	check_eq(Deutsch.weave(c, "Three ships. And wolves.", false), "Drei Schiffe. Und Wölfe.", "sentence starts and plurals")
 	check_eq(Deutsch.weave(c, "Two-Knife Jörg's knife", false), "Two-Knife Jörg's Messer", "names stay")
 	check_eq(Deutsch.weave(c, "the wolf's den", false), "the wolf's den", "possessives stay English")
-	check(Deutsch.weave(c, "Iron, Salt and Flame", false).begins_with("Iron, Salt"), "stat names stay")
+	check(Deutsch.weave(c, "Strength, Constitution and Intellect", false).begins_with("Strength, Constitution"), "stat names stay")
 	var idx := Deutsch.word_index()
 	check_eq(Deutsch.with_article(c, idx["Keller|cellar"]), "der Keller", "nouns get their article")
 	check_eq(Deutsch.with_article(c, idx["rotes Glas|red glass"]), "rotes Glas", "adjective phrases stand alone")

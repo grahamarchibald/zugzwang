@@ -388,3 +388,21 @@ func test_the_story_leads_up_to_it() -> void:
 	for w: String in ["Zugzwang", "Zug, the move. Zwang, the must", "quiet move", "What does he hear if you don't make one?"]:
 		check(text.contains(w), "the Prior says: %s" % w)
 	check(db.get_quest("q_ab_road")["requires"].has("q_ab_prior"), "and says it before anyone climbs the mountain")
+
+
+## 0.73.1: players read Strength, Constitution, Intellect and Agility; the old ids never show.
+func test_stat_names() -> void:
+	check_eq(CharacterData.stat_name("salt"), "Constitution", "a stat id has its shown name")
+	check_eq(UiKit.stat_nice("tide"), "Agility", "on item cards too")
+	check_eq(UiKit.stat_nice("max_hp"), "Max HP", "other keys as before")
+	var old := RegEx.create_from_string("[+−-]\\d+ (Iron|Salt|Flame|Tide)\\b|\\((Iron|Salt|Flame|Tide)\\)|\\b(with|your|more) (Iron|Salt|Flame|Tide)\\b")
+	for f: String in ["specs", "talents", "items", "skills", "sets", "story", "tips"]:
+		var hit := old.search(FileAccess.get_file_as_string("res://data/%s.json" % f))
+		check(hit == null, "%s.json still says %s" % [f, hit.get_string() if hit != null else ""])
+
+
+## An item rolled before 0.73.1 keeps its bonus and takes the new suffix.
+func test_old_suffix() -> void:
+	var item := Loot.merged({"base": "iron_shield", "bonus": {"tide": 2}, "suffix": "of the Tide"})
+	check_eq(String(item["name"]), "Banded Iron Shield of the Knight", "the old suffix reads as the new one")
+	check(float((item["stats"] as Dictionary)["tide"]) >= 2.0, "its bonus stays")

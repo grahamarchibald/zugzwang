@@ -167,7 +167,7 @@
   },
   "battle_shout": {
     "name": "Battle Shout",
-    "desc": "A war cry that increases your Iron by 20% for 3 turns.",
+    "desc": "A war cry that increases your Strength by 20% for 3 turns.",
     "target": "self",
     "tags": [],
     "cost": {
@@ -459,7 +459,7 @@
   },
   "frostbolt": {
     "name": "Frostbolt",
-    "desc": "A shard of ice that Chills the target (-3 Tide per stack). At 3 stacks the target is Frozen and loses a turn.",
+    "desc": "A shard of ice that Chills the target (-3 Agility per stack). At 3 stacks the target is Frozen and loses a turn.",
     "target": "enemy",
     "tags": [
       "spell"
@@ -1391,7 +1391,7 @@
   },
   "catch_breath": {
     "name": "Catch Your Breath",
-    "desc": "Step back and steady yourself. Heals a little, more with Salt.",
+    "desc": "Step back and steady yourself. Heals a little, more with Constitution.",
     "target": "self",
     "tags": [
       "heal"

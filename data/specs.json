@@ -132,7 +132,7 @@
       {
        "id": "sw_iron_wall",
        "name": "Wall of Iron",
-       "desc": "+5 Salt and +3 Iron.",
+       "desc": "+5 Constitution and +3 Strength.",
        "mods": [
         {
          "type": "stat_flat",
@@ -201,13 +201,13 @@
      ]
     }
    ],
-   "pick": "The linden shield: Shieldwall (Salt). Block, bash, outlast."
+   "pick": "The linden shield: Shieldwall (Constitution). Block, bash, outlast."
   },
   "berserker": {
    "class": "warrior",
    "name": "Berserker",
    "de": "Berserker",
-   "trait": "flame",
+   "trait": "iron",
    "kit": "bearded_axe",
    "desc": "Blood for blood: every wound they give you, you take back. Wergeld heals, the axe drinks, and what overflows hardens into a Blood Shield.",
    "mastery": {
@@ -392,7 +392,7 @@
      ]
     }
    ],
-   "pick": "The bearded axe: Berserker (Flame). Blood for blood."
+   "pick": "The bearded axe: Berserker (Strength). Blood for blood."
   },
   "hunter": {
    "class": "warrior",
@@ -403,7 +403,7 @@
    "desc": "Strike first from range: aimed shots, a boarhound at your heel and the marksman's magic bolt. A Hunter reads tracks: one win teaches you a foe's habits (its next move).",
    "mastery": {
     "name": "First Strike",
-    "desc": "+{0} Tide, you act first each round, and your opening turn deals +{1} damage. A Hunter carries one more Shot per fight and looses a harder opening volley (+{4}).",
+    "desc": "+{0} Agility, you act first each round, and your opening turn deals +{1} damage. A Hunter carries one more Shot per fight and looses a harder opening volley (+{4}).",
     "mods": [
      {
       "type": "stat_flat",
@@ -468,7 +468,7 @@
       {
        "id": "hu_fletcher",
        "name": "Fletcher",
-       "desc": "+3 crit chance and +3 Tide.",
+       "desc": "+3 crit chance and +3 Agility.",
        "mods": [
         {
          "type": "crit",
@@ -600,7 +600,7 @@
      ]
     }
    ],
-   "pick": "The yew bow: Hunter (Tide). Strike first, from range.",
+   "pick": "The yew bow: Hunter (Agility). Strike first, from range.",
    "default_path": "bow",
    "paths": {
     "bow": {
@@ -618,7 +618,7 @@
      },
      "mastery": {
       "name": "Fleet-foot",
-      "desc": "+{0} Tide, you act first each round, {2}% chance to dodge a direct hit, and every hit you land leaves {1} Spoor (up to 5).",
+      "desc": "+{0} Agility, you act first each round, {2}% chance to dodge a direct hit, and every hit you land leaves {1} Spoor (up to 5).",
       "mods": [
        {
         "type": "stat_flat",
@@ -797,7 +797,7 @@
        ]
       }
      ],
-     "pick": "The Hirschfänger: Hunter (Tide). Close, quick and poisoned."
+     "pick": "The Hirschfänger: Hunter (Agility). Close, quick and poisoned."
     }
    }
   },
@@ -919,7 +919,7 @@
       {
        "id": "dh_might",
        "name": "Hammer-arm",
-       "desc": "+6 Iron.",
+       "desc": "+6 Strength.",
        "mods": [
         {
          "type": "stat_flat",
@@ -975,7 +975,7 @@
       {
        "id": "do_blessing",
        "name": "Donar's Blessing",
-       "desc": "+4 Iron and +4 Salt.",
+       "desc": "+4 Strength and +4 Constitution.",
        "mods": [
         {
          "type": "stat_flat",
@@ -992,7 +992,7 @@
      ]
     }
    ],
-   "pick": "Donar's hammer: Donar's Hammer (Iron). Holy thunder, two-handed."
+   "pick": "Donar's hammer: Donar's Hammer (Strength). Holy thunder, two-handed."
   },
   "hospitaller": {
    "class": "paladin",
@@ -1054,7 +1054,7 @@
       {
        "id": "ho_devout",
        "name": "Devout",
-       "desc": "+6 Salt.",
+       "desc": "+6 Constitution.",
        "mods": [
         {
          "type": "stat_flat",
@@ -1173,7 +1173,7 @@
      ]
     }
    ],
-   "pick": "The reliquary: Hospitaller (Salt). Mend, shield, outlast."
+   "pick": "The reliquary: Hospitaller (Constitution). Mend, shield, outlast."
   },
   "sunpriest": {
    "class": "paladin",
@@ -1184,7 +1184,7 @@
    "desc": "Sunna's voice: holy bolts from range and burning light that will not go out.",
    "mastery": {
     "name": "Midsummer",
-    "desc": "+{0} Flame, holy fire burns {1} harder, and +{2} holy damage.",
+    "desc": "+{0} Intellect, holy fire burns {1} harder, and +{2} holy damage.",
     "mods": [
      {
       "type": "stat_flat",
@@ -1365,7 +1365,7 @@
      ]
     }
    ],
-   "pick": "The censer: Sun-priest (Flame). Holy fire from range."
+   "pick": "The censer: Sun-priest (Intellect). Holy fire from range."
   },
   "rootwitch": {
    "class": "mage",
@@ -1376,7 +1376,7 @@
    "desc": "The forest's patience and the witch's spite: hexes that fester, nettles that sting, moonlight that cuts, and the Alp that drinks from the sleeper.",
    "mastery": {
     "name": "Wild Growth",
-    "desc": "Damage over time deals +{0} damage and heals you for {1} of it. +{2} Salt.",
+    "desc": "Damage over time deals +{0} damage and heals you for {1} of it. +{2} Constitution.",
     "mods": [
      {
       "type": "dot_pct",
@@ -1543,7 +1543,7 @@
      ]
     }
    ],
-   "pick": "The mandrake root: Root-witch (Salt). Hexes, nettles, moonlight."
+   "pick": "The mandrake root: Root-witch (Constitution). Hexes, nettles, moonlight."
   },
   "hearthfire": {
    "class": "mage",
@@ -1728,7 +1728,7 @@
      ]
     }
    ],
-   "pick": "The ember brazier: Hearthfire (Flame). Burst fire."
+   "pick": "The ember brazier: Hearthfire (Intellect). Burst fire."
   },
   "frost": {
    "class": "mage",
@@ -1739,7 +1739,7 @@
    "desc": "Frau Holle shakes her pillows: Chill, Freeze, then Shatter what is frozen.",
    "mastery": {
     "name": "Shatter",
-    "desc": "+{0} damage to Chilled targets, twice that to Frozen ones. +{1} Tide.",
+    "desc": "+{0} damage to Chilled targets, twice that to Frozen ones. +{1} Agility.",
     "mods": [
      {
       "type": "shatter_pct",
@@ -1853,7 +1853,7 @@
       {
        "id": "fr_snowfall",
        "name": "Snowfall",
-       "desc": "+3 Mana each turn and +4 Tide.",
+       "desc": "+3 Mana each turn and +4 Agility.",
        "mods": [
         {
          "type": "resource_regen",
@@ -1910,7 +1910,7 @@
      ]
     }
    ],
-   "pick": "The snow-glass: Holle's Frost (Tide). Chill, Freeze, Shatter."
+   "pick": "The snow-glass: Holle's Frost (Agility). Chill, Freeze, Shatter."
   }
  },
  "skills": {
@@ -3873,7 +3873,7 @@
    ],
    "spec": "hunter",
    "color": "#7a5530",
-   "desc": "A forester's yew bow and a quiver of grey-goose arrows. Draws Tide: quick hands and a steady eye.",
+   "desc": "A forester's yew bow and a quiver of grey-goose arrows. Draws on Agility: quick hands and a steady eye.",
    "damage": 18,
    "scaling": "tide",
    "two_handed": true,

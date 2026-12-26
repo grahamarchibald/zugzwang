@@ -88,7 +88,7 @@ func test_item_icons_fall_back_in_order() -> void:
 
 
 func test_rolled_items_find_their_picture() -> void:
-	# A shop special or a drop "of the Tide" has its own id; it is still the same blade.
+	# A shop special or a drop "of the Knight" has its own id; it is still the same blade.
 	var inst := Loot.roll("ironbark_blade", RandomNumberGenerator.new())
 	var id := String(inst.get("id", Loot.new_id("ironbark_blade", RandomNumberGenerator.new())))
 	check(id != "ironbark_blade", "a roll has its own id")

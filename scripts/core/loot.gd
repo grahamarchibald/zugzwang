@@ -15,10 +15,14 @@ const SPECIALS := 2               # rolled rares in each shop's stock, new after
 
 ## stat -> [suffix, amount at level 1, extra per level]
 const AFFIXES := {
-	"iron": ["of the Anvil", 1.0, 0.34], "salt": ["of the Shore", 1.0, 0.34], "flame": ["of the Hearth", 1.0, 0.34],
-	"tide": ["of the Tide", 1.0, 0.34], "crit": ["of the Falcon", 1.0, 0.25], "max_hp": ["of the Oak", 6.0, 3.0],
+	"iron": ["of the Rook", 1.0, 0.34], "salt": ["of the King", 1.0, 0.34], "flame": ["of the Bishop", 1.0, 0.34],
+	"tide": ["of the Knight", 1.0, 0.34], "crit": ["of the Falcon", 1.0, 0.25], "max_hp": ["of the Oak", 6.0, 3.0],
 	"block": ["of the Wall", 2.0, 0.25], "resource_regen": ["of the Spring", 1.0, 0.2],
 }
+
+## Suffixes from before 0.73.1, still written on items in older saves -> their names now.
+const OLD_SUFFIXES := {"of the Anvil": "of the Rook", "of the Shore": "of the King", "of the Hearth": "of the Bishop",
+	"of the Tide": "of the Knight"}
 
 const SHOPS := {
 	"smith": {"name": "Hiltrud's Forge", "keeper": "Hiltrud", "greeting": "Steel for the road, {name}? Look, don't lick."},
@@ -116,6 +120,7 @@ static func merged(inst: Dictionary) -> Dictionary:
 	item["bonus"] = (inst.get("bonus", {}) as Dictionary).duplicate()
 	item["base"] = inst["base"]
 	var suffix := String(inst.get("suffix", ""))
+	suffix = String(OLD_SUFFIXES.get(suffix, suffix))
 	item["name"] = String(item["name"]) + (" " + suffix if suffix != "" else "") + (" +%d" % hone if hone > 0 else "")
 	return item
 

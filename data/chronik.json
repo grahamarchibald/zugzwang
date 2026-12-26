@@ -1,22 +1,22 @@
 {
- "version": "0.73",
+ "version": "0.73.1",
  "title": "Zugzwang",
  "items": [
   [
-   "The end of Chapter 2.",
-   "The Aschenberg is open, for levels 13 to 15."
+   "The four stats have plain names.",
+   "Iron, Salt, Flame and Tide are now Strength, Constitution, Intellect and Agility."
   ],
   [
-   "A game of chess.",
-   "Before you climb, Prior Benedikt has a position to show you, and it's your move."
+   "Each has its chess piece,",
+   "pressed into the wax seals and standing beside its name."
   ],
   [
-   "Friends remember.",
-   "There are up to four ways into the fortress, depending on who you helped along the way."
+   "New names for five milestones:",
+   "Hardy, Second Wind and Unyielding (Constitution), First Move and Light-footed (Agility)."
   ],
   [
-   "The world notices.",
-   "Once the chapter is over, people all over the country have something new to say."
+   "Found gear follows suit:",
+   "a blade \"of the Tide\" is now \"of the Knight\", and there are Rooks, Kings and Bishops as well."
   ]
  ]
 }

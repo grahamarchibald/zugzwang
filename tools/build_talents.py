@@ -112,7 +112,7 @@ TREES["warrior"] = {
                 [m("rage_on_hit", 3)],
                 "More Rage means more Heavy Blows and Executes in a row. Strongest when you hit often (Rend, Strike)."),
         ability("w_battle_shout", "battle_shout", "warlord", 1,
-                "+20% Iron for 3 turns raises every physical hit. Shout first, then spend the next turns on Heavy Blows. "
+                "+20% Strength for 3 turns raises every physical hit. Shout first, then spend the next turns on Heavy Blows. "
                 "Wasted in a fight that ends in two turns.",
                 [("Rallying Cry: cooldown 5 turns to 3.", [m("skill_cooldown", -2, "battle_shout")])]),
         ability("w_intimidating_shout", "intimidating_shout", "bulwark", 2,
@@ -144,9 +144,9 @@ TREES["paladin"] = {
          "blurb": "Heal through anything: wards, quick light and deep mana."},
     ],
     "nodes": [
-        passive("p_divine_strength", "Divine Strength", "crusader", 0, 3, lambda r: "+%d Iron" % (2 * r),
+        passive("p_divine_strength", "Divine Strength", "crusader", 0, 3, lambda r: "+%d Strength" % (2 * r),
                 [m("stat_flat", 2, "iron")],
-                "Iron is what your weapon hits with: Righteous Strike, Strike and Divine Shield all grow."),
+                "Strength is what your weapon hits with: Righteous Strike, Strike and Divine Shield all grow."),
         ability("p_judgment", "judgment", "justicar", 0,
                 "A ranged hit that gives Holy Power and marks the target: the next hit it takes deals +15%. Open with "
                 "it, then follow with your biggest strike.",
@@ -226,9 +226,9 @@ TREES["mage"] = {
                 "Stops a wind-up and Silences the enemy (no spells) for its next turn. Keep 15 Mana for it against "
                 "casters and bosses.",
                 [("Quick Counter: cooldown 5 turns to 4.", [m("skill_cooldown", -1, "counterspell")])]),
-        passive("m_arcane_mind", "Arcane Mind", "arcane", 0, 3, lambda r: "+%d Flame" % (2 * r),
+        passive("m_arcane_mind", "Arcane Mind", "arcane", 0, 3, lambda r: "+%d Intellect" % (2 * r),
                 [m("stat_flat", 2, "flame")],
-                "Flame powers every spell and your crit chance. Your all-round damage talent."),
+                "Intellect powers every spell and your crit chance. Your all-round damage talent."),
         passive("m_winters_chill", "Winter's Chill", "frost", 1, 2, lambda r: "Frostbolt deals +%d%% damage" % (15 * r),
                 [m("skill_damage_pct", 0.15, "frostbolt")],
                 "Frostbolt is cheap and freezes at 3 Chill: this makes your main spell hit harder."),
@@ -316,9 +316,9 @@ TREES["warrior"]["nodes"] += [
     late(ability("w_war_banner", "war_banner", "warlord", 4,
                  "Momentum on demand: plant it early and Bladestorm comes two or three turns sooner.",
                  [("Standard-bearer: War Banner comes back a turn sooner.", [m("skill_cooldown", -1, "war_banner")])])),
-    late(passive("w_veteran", "Veteran", "warlord", 4, 2, lambda r: "+%d Iron and +%d Tide" % (2 * r, 2 * r),
+    late(passive("w_veteran", "Veteran", "warlord", 4, 2, lambda r: "+%d Strength and +%d Agility" % (2 * r, 2 * r),
                  [m("stat_flat", 2, "iron"), m("stat_flat", 2, "tide")],
-                 "Harder hits and faster Momentum (Tide fills it) from every point.")),
+                 "Harder hits and faster Momentum (Agility fills it) from every point.")),
     capstone("wc_living_fortress", "Living Fortress", "bulwark",
              "+10% max HP, +5% block, and Shield Wall comes back 2 turns sooner.",
              [m("stat_pct", 0.10, "max_hp"), m("block", 5), m("skill_cooldown", -2, "shield_wall")],

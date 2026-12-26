@@ -29,7 +29,7 @@ const BLOOD_SHIELD_CAP := 0.25
 ## Ranged slot: the first shot of a fight is an opening volley (+25%); melee attacks on airborne foes deal half.
 const OPENING_VOLLEY := 0.25
 const AIRBORNE_MELEE := 0.5
-## Salt 30 (Salt-crust): once a fight, dropping below this share of HP raises a shield.
+## Constitution 30 (Second Wind): once a fight, dropping below this share of HP raises a shield.
 ## 0.50 boss mechanics: a guard's damage cut on its lord, and the breakable shell's status id.
 const GUARD_CUT := 0.6
 const SHELL_STATUS := "iron_shell"
@@ -388,7 +388,7 @@ func _start_turn(actor: Fighter) -> bool:
 		var def := db.get_status(s["id"])
 		if def.get("kind", "") != "dot":
 			continue
-		# Salt hardens you against poison, bleeding and burns: -1% per 1.5 Salt, at most -30%.
+		# Constitution hardens you against poison, bleeding and burns: -1% per 1.5 Constitution, at most -30%.
 		var salt_resist := clampf(actor.get_stat("salt") / 150.0, 0.0, 0.3) + actor.mod("dot_resist")
 		var src := get_fighter(s.get("source", ""))
 		# Walpurgisnacht and the like: the source's DoTs burn harder while it lasts.
@@ -615,9 +615,9 @@ func _execute(actor: Fighter, skill: Dictionary, target: Fighter, ctx: Dictionar
 		actor.used_once["count_" + String(skill.get("id", ""))] = n
 		if n % every == 0:
 			add_status(target, "frozen", 1, 0.0, actor)
-	# Salt 15 (Brine-cured): Defend also heals.
+	# Constitution 15 (Hardy): Defend also heals.
 	if skill.get("id", "") == "defend" and actor.mod("defend_heal") > 0.0 and actor.is_alive():
-		_heal(actor, actor, int(round(actor.max_hp * actor.mod("defend_heal"))), {"source_name": "Brine-cured"})
+		_heal(actor, actor, int(round(actor.max_hp * actor.mod("defend_heal"))), {"source_name": "Hardy"})
 	_check_end()
 	if ctx.get("hit", false):
 		_trigger_procs(actor, "hit", skill, ctx.get("crit", false))
@@ -655,7 +655,7 @@ static func damage_kind(src: Fighter, eff: Dictionary) -> String:
 	return src.ranged_kind if k == "ranged" else k
 
 
-## Armour ignored: the effect's own pierce, plus Iron 45 (Unstoppable) on physical hits.
+## Armour ignored: the effect's own pierce, plus Strength 45 (Unstoppable) on physical hits.
 static func _pierce(src: Fighter, eff: Dictionary) -> float:
 	var p := float(eff.get("pierce", 0.0))
 	if damage_kind(src, eff) == "physical":
@@ -849,7 +849,7 @@ func _effect_damage(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictiona
 				add_status(tgt, idef.get("apply", ""), int(idef.get("apply_turns", 3)), float(s["magnitude"]), src, 1, false)
 		if info.get("crit", false):
 			ctx["crit"] = true
-			# Iron 30 (Sunder): physical crits crack armour; Flame 30 (Searing): crits set the target burning.
+			# Strength 30 (Sunder): physical crits crack armour; Intellect 30 (Searing): crits set the target burning.
 			if tgt.is_alive() and kind == "physical" and src.mod("sunder_on_crit") > 0.0:
 				add_status(tgt, "sundered", 2, 0.0, src)
 			if tgt.is_alive() and src.mod("burn_on_crit") > 0.0 and dealt > 0:
@@ -1010,7 +1010,7 @@ func _apply_damage(src: Fighter, tgt: Fighter, amount: int, kind: String, info: 
 	if tgt.uses_momentum and not is_dot:
 		_gain_momentum(tgt, MOMENTUM_ON_TAKEN)
 
-	# Salt 30 (Salt-crust): once a fight, falling low raises a shield of 15% of max HP.
+	# Constitution 30 (Second Wind): once a fight, falling low raises a shield of 15% of max HP.
 	if tgt.hp > 0 and tgt.mod("low_hp_shield") > 0.0 and tgt.hp_frac() < SALT_CRUST_AT and not tgt.used_once.has("salt_crust"):
 		tgt.used_once["salt_crust"] = true
 		add_status(tgt, "salt_crust", 3, roundf(tgt.max_hp * tgt.mod("low_hp_shield")), tgt)
@@ -1112,7 +1112,7 @@ func _effect_heal(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictionary
 
 
 func _heal(src: Fighter, tgt: Fighter, amount: int, info: Dictionary) -> void:
-	amount = int(round(amount * (1.0 + tgt.mod("heal_taken_pct"))))   # Salt 45 (Pillar of Salt)
+	amount = int(round(amount * (1.0 + tgt.mod("heal_taken_pct"))))   # Constitution 45 (Unyielding)
 	var healed := mini(amount, tgt.max_hp - tgt.hp)
 	tgt.hp += healed
 	var text := "%s restores %d HP to %s%s." % [info.get("source_name", "Heal"), healed, tgt.display_name,
@@ -1134,7 +1134,7 @@ func _heal(src: Fighter, tgt: Fighter, amount: int, info: Dictionary) -> void:
 func _status_magnitude(src: Fighter, eff: Dictionary, skill: Dictionary) -> float:
 	var magnitude := float(eff.get("base", 0))
 	if eff.has("stat"):
-		# "weapon" scales with the weapon's own stat (the Hunter's hound bites with Tide, like the bow).
+		# "weapon" scales with the weapon's own stat (the Hunter's hound bites with Agility, like the bow).
 		var stat_name: String = src.weapon_stat if eff["stat"] == "weapon" else eff["stat"]
 		magnitude += src.get_stat(stat_name) * float(eff.get("scale", 0))
 	var def := db.get_status(eff.get("status", ""))
@@ -1298,7 +1298,7 @@ func _gain_charges(f: Fighter, amount: int) -> void:
 
 func _gain_momentum(f: Fighter, amount: float) -> void:
 	var before := f.momentum
-	# Tide keeps the rhythm of a fight: +1% Momentum gained per point.
+	# Agility keeps the rhythm of a fight: +1% Momentum gained per point.
 	f.momentum = clampf(f.momentum + amount * (1.0 + f.mod("momentum_pct") + f.get_stat("tide") / 100.0), 0.0, 100.0)
 	if before < 100.0 and f.momentum >= 100.0 and f.finisher != "":
 		_emit({"type": "momentum_full", "target": f.id,

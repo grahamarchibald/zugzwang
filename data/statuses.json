@@ -1,6 +1,6 @@
 {
   "sundered": { "name": "Sundered", "kind": "stat_mod", "stat": "armor", "pct": -0.25, "debuff": true, "stacking": "refresh", "desc": "Armour cracked: 25% less Armor." },
-  "salt_crust": { "name": "Salt-crust", "kind": "absorb", "debuff": false, "stacking": "refresh", "desc": "A hard crust soaks up damage." },
+  "salt_crust": { "name": "Second Wind", "kind": "absorb", "debuff": false, "stacking": "refresh", "desc": "A last reserve of strength soaks up damage." },
   "frenzied": { "name": "Frenzied", "kind": "damage_dealt_mod", "pct": 0.5, "debuff": false, "stacking": "refresh", "desc": "The fight dragged on: 50% more damage." },
   "bleed": { "name": "Bleeding", "kind": "dot", "damage_kind": "physical", "debuff": true, "stacking": "refresh" },
   "burn": { "name": "Burning", "kind": "dot", "damage_kind": "magic", "debuff": true, "stacking": "refresh" },

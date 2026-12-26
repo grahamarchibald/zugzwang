@@ -18,6 +18,8 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
+import make_chess
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "assets", "art", "ui", "brand")
 RAG, VELLUM, SOOT, VERMILION, COBALT, PINE, BRASS, SLATE = (
@@ -210,28 +212,19 @@ def seal(colour, n=256, seed=3, out=128):
 
 # ---------------------------------------------------------------- the four stats' emblems (white, tinted in the game)
 
-EMBLEMS = {
-    # hammer over an anvil
-    "iron": '<path d="M12 40 H46 C50 40 54 38 57 35 V42 C52 47 46 49 41 50 V53 L46 58 H18 L23 53 V50 C17 49 13 46 12 40Z"/>'
-            '<g transform="rotate(-32 34 22)"><rect x="31.5" y="14" width="5" height="25" rx="1.5"/><rect x="21" y="7" width="26" height="11" rx="2"/></g>',
-    # a cluster of salt crystals
-    "salt": '<path d="M32 5 L42 17 V47 L32 57 L22 47 V17Z"/><path d="M17 27 L20 30 V51 L13 57 L7 51 V34Z"/>'
-            '<path d="M47 27 L44 30 V51 L51 57 L57 51 V34Z"/>',
-    "flame": '<path d="M34 4 C38 16 52 24 51 40 C50 52 42 60 32 60 C21 60 13 52 13 41 C13 32 18 27 21 20 C24 24 25 27 25 31 '
-             'C31 25 35 15 34 4Z"/>',
-    "tide": '<path d="M4 40 C10 18 26 8 40 12 C52 15 56 27 48 33 C44 36 38 34 38 29 C38 26 40 25 42 25 C38 20 29 22 27 31 '
-            'C26 38 32 42 39 42 C48 42 54 38 60 34 V46 C52 52 44 53 36 51 C26 48 14 50 4 54Z"/>',
-}
-CUTS = {   # the light lines cut into each emblem
-    "iron": '<path d="M18 44 H44"/>', "salt": '<path d="M32 9 V53 M26 19 V45 M12 36 V52 M52 36 V52"/>',
-    "flame": '<path d="M33 54 C27 52 24 46 27 40 C31 42 34 36 34 31 C39 37 41 46 33 54Z"/>',
-    "tide": '<path d="M12 42 C16 28 26 18 36 18 M24 46 C32 50 44 50 54 45"/>'}
+# Strength the rook, Constitution the king, Intellect the bishop, Agility the knight: the Prior's own chessmen
+EMBLEMS = {"iron": "R", "salt": "K", "flame": "B", "tide": "N"}
 
 
 def emblem(stat):
-    big = svg(64, 64, '<g fill="#ffffff">%s</g>' % EMBLEMS[stat], 4)
-    cut = svg(64, 64, '<g fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round">%s</g>' % CUTS[stat], 4)
+    """A solid white chessman with its joints and details cut out as thin lines, so it reads pressed into wax."""
+    shapes, detail = make_chess.PIECES[EMBLEMS[stat]]
+    paths = [make_chess.BASE, make_chess.FOOT] + shapes
+    box = '<g transform="translate(-3.5 -1.5) scale(1.07)">%s</g>'
+    big = svg(100, 100, box % "".join('<path d="%s" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>' % p for p in paths), 2.56)
     a = np.asarray(big).astype(float)
+    cut = svg(100, 100, box % ('<g fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round">%s</g>' %
+                              "".join('<path d="%s"/>' % p for p in ["M33 80 L67 80", "M39 71 L61 71"] + detail)), 2.56)
     a[..., 3] *= 1 - np.asarray(cut)[..., 3] / 255.0 * 0.85
     a[..., :3] = 255
     return printed(Image.fromarray(a.astype(np.uint8), "RGBA"), 1.6, 8).resize((128, 128), Image.LANCZOS)

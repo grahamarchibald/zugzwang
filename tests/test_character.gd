@@ -239,11 +239,11 @@ func test_health_carries_between_fights() -> void:
 	var boost := 1.0 + float(c.final_stats()["salt"]) / 100.0
 	c.regen(30.0)
 	check(absf(c.hp_frac - 1.0) < 0.001, "30 s out of combat recovers half the health")
-	check(absf(c.mana_frac - (0.25 + 0.5 * boost)) < 0.001, "and half the mana, a little more with Salt")
+	check(absf(c.mana_frac - (0.25 + 0.5 * boost)) < 0.001, "and half the mana, a little more with Constitution")
 	check(not c.is_rested(), "a mage is not rested until the mana is back too")
 	c.regen(15.0)
 	check(c.is_rested(), "full again")
-	check(boost > 1.0, "Salt speeds recovery")
+	check(boost > 1.0, "Constitution speeds recovery")
 	f2.hp = 0
 	c.keep_after_battle(f2, false)
 	check(absf(c.hp_frac - 0.25) < 0.001, "a lost fight leaves a quarter of your health")

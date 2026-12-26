@@ -1778,3 +1778,14 @@ A new look, starting with three screens: old German broadsheets and engraved sea
 - **The Bell Pit.** A new delve with four rooms and every tier of difficulty, for after the story.
 - Two side quests on the mountain, four new bounty contracts, and twelve new German words to collect.
 - **Fixed:** a foe's name plate no longer jumps when it carries a lot of effects.
+
+## 0.73.1 — Rook, King, Bishop, Knight
+
+![The compass with its four chessmen](devnotes/731_stats.jpg)
+
+- **The four stats have plain names.** Iron, Salt, Flame and Tide are now **Strength**, **Constitution**, **Intellect**
+  and **Agility**. They do exactly what they did before, and your hero keeps every point.
+- **Each has its chess piece,** pressed into the wax seals and standing beside its name: the rook for Strength, the king
+  for Constitution, the bishop for Intellect and the knight for Agility. The stat's card shows its German name too.
+- **New names for five milestones:** Hardy, Second Wind and Unyielding (Constitution), First Move and Light-footed (Agility).
+- **Found gear follows suit:** a blade "of the Tide" is now "of the Knight", and there are Rooks, Kings and Bishops as well.

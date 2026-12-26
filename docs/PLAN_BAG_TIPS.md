@@ -92,7 +92,7 @@ I'd build all of Tiers 1 and 2. Tier 3 is optional (11 is cheap and fits the Ger
 | First win and loot | The loot window: take all, or pick. |
 | First NEW item | NEW squares in the bag; green arrows mean upgrades; B opens the bag. |
 | First bag nearly full | The bag icon is amber: sell at a shop, or lock what you want to keep. |
-| First level up | Stat points (Iron, Salt, Flame, Tide) and talent points; T opens the hero screen. |
+| First level up | Stat points (Strength, Constitution, Intellect, Agility) and talent points; T opens the hero screen. |
 | Class choice (Abbey) | What each class does, and that talents can be reset later. |
 | Specialisation choice | Specs change your core ability; reading the cards first is worth it. |
 | First shop | Haggling in German, and selling junk. |

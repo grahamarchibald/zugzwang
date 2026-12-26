@@ -128,7 +128,7 @@ func _stats_column() -> Control:
 	var unspent := c.stat_points_unspent()
 	for stat in CharacterData.CORE_STATS:
 		var base := int(s[stat]) - int(gear.get(stat, 0))
-		var row := _row(v, stat.capitalize(), str(base), int(gear.get(stat, 0)))
+		var row := _row(v, CharacterData.stat_name(stat), str(base), int(gear.get(stat, 0)))
 		row.tooltip_text = UiKit.STAT_INFO[stat] + _threshold_tip(stat, float(s[stat]))
 		# Thresholds reached (15 / 30 / 45): gilt pips after the number; hover for what they do.
 		var n := StatThresholds.reached(s).filter(func(t: Dictionary) -> bool: return t["stat"] == stat).size()
@@ -148,7 +148,7 @@ func _stats_column() -> Control:
 	_rule(v)
 	var weapon := GameDB.get_db().get_item(c.equipped.get("main_hand", ""))
 	var off := GameDB.get_db().get_item(c.equipped.get("off_hand", ""))
-	_row(v, "Main hand", "%d dmg (%s)" % [int(s["weapon_damage"]), String(s["weapon_stat"]).capitalize()])
+	_row(v, "Main hand", "%d dmg (%s)" % [int(s["weapon_damage"]), CharacterData.stat_name(String(s["weapon_stat"]))])
 	_row(v, "", weapon.get("name", "Bare hands"), 0, 13)
 	_row(v, "Off hand", off.get("name", "None"))
 	var ranged := GameDB.get_db().get_item(c.equipped.get("ranged", ""))
@@ -158,7 +158,7 @@ func _stats_column() -> Control:
 			if m["type"] == "shots":
 				shots += int(m["value"])
 	_row(v, "Ranged", ("%s · %d dmg (%s) · %d shots" % [ranged["name"], int(ranged.get("damage", 0)),
-		String(ranged.get("scaling", "tide")).capitalize(), shots]) if not ranged.is_empty() else "None", 0, 13)
+		CharacterData.stat_name(String(ranged.get("scaling", "tide"))), shots]) if not ranged.is_empty() else "None", 0, 13)
 	var armor_pct := 100.0 - 10000.0 / (100.0 + float(s["armor"]))
 	var ward_pct := 100.0 - 10000.0 / (100.0 + float(s["ward"]))
 	_row(v, "Armor", "%d  (−%d%% physical)" % [int(s["armor"]), int(armor_pct)])

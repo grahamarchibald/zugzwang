@@ -11,11 +11,14 @@ const STAT_POINTS_PER_LEVEL := 3
 ## Specialisations are chosen around this level; masteries grow from here (see tools/build_specs.py).
 const SPEC_LEVEL := 5
 const CORE_STATS := ["iron", "salt", "flame", "tide"]
+## The names players see (0.73.1). The ids stay as they were in 0.17, so old saves and every data file still fit.
+const STAT_NAMES := {"iron": "Strength", "salt": "Constitution", "flame": "Intellect", "tide": "Agility"}
+const STAT_GERMAN := {"iron": "Stärke", "salt": "Konstitution", "flame": "Verstand", "tide": "Geschick"}
 ## 0.36: armour split into head, shoulders, chest and back (cloaks). Head and shoulders come late (levels 6-8, from bosses).
 const SLOTS := ["main_hand", "off_hand", "ranged", "head", "shoulder", "chest", "back", "trinket"]
 const SLOT_NAMES := {"main_hand": "Main Hand", "off_hand": "Off Hand", "ranged": "Ranged", "head": "Head", "shoulder": "Shoulders",
 	"chest": "Chest", "back": "Back", "trinket": "Trinket"}
-## Shots per fight with a ranged weapon (Tide 15, the Hunter and some epics add more).
+## Shots per fight with a ranged weapon (Agility 15, the Hunter and some epics add more).
 const BASE_SHOTS := 3
 const UNIVERSAL_SKILLS := ["strike", "defend", "use_potion"]
 const STARTING_POTIONS := 3
@@ -367,6 +370,11 @@ func column_points(theme_id: String, tier: int) -> int:
 		if node.get("theme", "") == theme_id and int(node.get("tier", 0)) == tier:
 			n += talent_rank(node["id"])
 	return n
+
+
+## A stat's name as the player sees it ("iron" -> "Strength"); anything else with a capital.
+static func stat_name(id: String) -> String:
+	return String(STAT_NAMES.get(id, id.capitalize()))
 
 
 func theme_name(theme_id: String) -> String:
@@ -816,7 +824,7 @@ func describe_build(slot_index: int) -> String:
 	for st: String in CORE_STATS:
 		var v := int(alloc.get(st, 0))
 		if v > 0:
-			stat_parts.append("+%d %s" % [v, st.capitalize()])
+			stat_parts.append("+%d %s" % [v, stat_name(st)])
 	if not stat_parts.is_empty():
 		parts.append(", ".join(stat_parts))
 	var eq: Dictionary = b.get("equipped", {})
@@ -1568,7 +1576,7 @@ func uses_mana() -> bool:
 
 ## Out-of-combat recovery: empty to full in REGEN_SECONDS.
 func regen(seconds: float) -> void:
-	# Salt speeds recovery: +1% per point.
+	# Constitution speeds recovery: +1% per point.
 	var rate := seconds / REGEN_SECONDS * (1.0 + float(final_stats()["salt"]) / 100.0)
 	hp_frac = minf(1.0, hp_frac + rate)
 	mana_frac = minf(1.0, mana_frac + rate)

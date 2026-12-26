@@ -433,7 +433,7 @@ static func spec_panel(c: CharacterData, on_pick: Callable = Callable()) -> Cont
 			row.add_child(SkillIcon.new(other["skills"][0]["id"], 36))
 			var t := UiKit.vbox(0)
 			t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			t.add_child(UiKit.label("%s  (%s)" % [other["name"], String(other["trait"]).capitalize()], 16, UiKit.ACCENT))
+			t.add_child(UiKit.label("%s  (%s)" % [other["name"], CharacterData.stat_name(String(other["trait"]))], 16, UiKit.ACCENT))
 			t.add_child(UiKit.wrap_label("%s Signature: %s." % [other["desc"], sig.get("name", "")], 13, UiKit.TEXT))
 			row.add_child(t)
 			v.add_child(row)
@@ -442,7 +442,7 @@ static func spec_panel(c: CharacterData, on_pick: Callable = Callable()) -> Cont
 	var title := UiKit.label("%s" % sp["name"], 22, UiKit.ACCENT)
 	title.add_theme_font_override("font", UiKit.font("title"))
 	head.add_child(title)
-	head.add_child(UiKit.label("%s  ·  %s" % [sp.get("de", ""), String(sp["trait"]).capitalize()], 15, UiKit.MUTED))
+	head.add_child(UiKit.label("%s  ·  %s" % [sp.get("de", ""), CharacterData.stat_name(String(sp["trait"]))], 15, UiKit.MUTED))
 	v.add_child(head)
 	v.add_child(UiKit.wrap_label(sp.get("desc", ""), 14, UiKit.TEXT))
 	var ms: Dictionary = sp.get("mastery", {})

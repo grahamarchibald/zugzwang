@@ -404,7 +404,7 @@ func _build_ui() -> void:
 		_panels[player.id]["momentum"] = _momentum_bar
 		_momentum_bar.mouse_filter = Control.MOUSE_FILTER_STOP
 		_momentum_bar.tooltip_text = ("Momentum (0-100) fills as the fight goes on: +%d for each hit you land (+%d more on a crit) and " +
-			"+%d for each hit you take. Tide makes it fill faster, and a Riposte hit (the attack after Defend) fills it twice as fast.\n" +
+			"+%d for each hit you take. Agility makes it fill faster, and a Riposte hit (the attack after Defend) fills it twice as fast.\n" +
 			"At 100 your finisher, %s, is ready: it spends all of it.") % [int(BattleEngine.MOMENTUM_ON_HIT),
 			int(BattleEngine.MOMENTUM_ON_CRIT), int(BattleEngine.MOMENTUM_ON_TAKEN), GameDB.get_db().get_skill(player.finisher).get("name", "")]
 	_build_action_buttons()
