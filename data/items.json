@@ -2265,5 +2265,112 @@
     },
     "color": "#b02020",
     "desc": "The head is a little bell. Shake it and somewhere a crier starts shouting."
+  },
+  "freundesring": {
+    "name": "Freundesring",
+    "slot": "trinket",
+    "type": "trinket",
+    "rarity": "rare",
+    "level": 10,
+    "classes": [],
+    "stats": {
+      "iron": 3,
+      "tide": 3,
+      "flame": 3,
+      "max_hp": 40,
+      "crit": 2
+    },
+    "color": "#3a5aba",
+    "quest": true,
+    "desc": "König Zark's friendship ring: blue, with a white endless knot. It fits perfectly; it was made to your size before you ever met him. It can't be sold. While you have it, he knows you."
+  },
+  "massagestiefel": {
+    "name": "Massagestiefel",
+    "slot": "trinket",
+    "type": "trinket",
+    "rarity": "rare",
+    "level": 10,
+    "classes": [],
+    "stats": {
+      "max_hp": 30,
+      "salt": 2,
+      "tide": 1
+    },
+    "color": "#6a8aba",
+    "desc": "Massage Boots from the Himmelsmarkt catalogue, worn round the neck on their laces because nobody can work out how to get them on. They hum."
+  },
+  "watch_badge": {
+    "name": "Bridge Watch Badge",
+    "slot": "trinket",
+    "type": "charm",
+    "rarity": "uncommon",
+    "level": 10,
+    "classes": [],
+    "stats": {
+      "iron": 2,
+      "salt": 2,
+      "max_hp": 20
+    },
+    "color": "#b04030",
+    "desc": "Odila Stahl's spare badge. It opens doors on the Bridge Market, and it frightens pickpockets."
+  },
+  "bertls_bell": {
+    "name": "Bertl's Little Bell",
+    "slot": "trinket",
+    "type": "trinket",
+    "rarity": "rare",
+    "level": 10,
+    "classes": [],
+    "stats": {
+      "flame": 3,
+      "tide": 2,
+      "crit": 2
+    },
+    "color": "#c09040",
+    "desc": "One of the little bells Bertl cast in the cellars, the only one he kept. It rings in his town's voice."
+  },
+  "heron_cloak": {
+    "name": "Heron Cloak",
+    "slot": "back",
+    "type": "cloak",
+    "rarity": "rare",
+    "level": 11,
+    "classes": [],
+    "stats": {
+      "tide": 3,
+      "salt": 3,
+      "max_hp": 30
+    },
+    "color": "#a8b8c8",
+    "desc": "Ignaz painted a heron over a frozen mill on it, his dream, back where it belongs."
+  },
+  "falks_towrope": {
+    "name": "Falk's Towrope",
+    "slot": "trinket",
+    "type": "charm",
+    "rarity": "rare",
+    "level": 10,
+    "classes": [],
+    "stats": {
+      "iron": 3,
+      "tide": 2,
+      "max_hp": 25
+    },
+    "color": "#8a6a4a",
+    "desc": "Falk's sash, a length of his father's barge rope. He gave it to you in front of the whole Hall."
+  },
+  "warm_pretzel": {
+    "name": "Liesl's Ash-Free Pretzel",
+    "slot": "trinket",
+    "type": "charm",
+    "rarity": "uncommon",
+    "level": 10,
+    "classes": [],
+    "stats": {
+      "max_hp": 35,
+      "salt": 2
+    },
+    "color": "#c08a4a",
+    "desc": "Baked in an oven whose ash nobody stole. It never goes stale, and you never quite want to eat it."
   }
 }

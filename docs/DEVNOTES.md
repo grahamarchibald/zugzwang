@@ -1590,3 +1590,49 @@ will do?). Now you have to earn it, through the Bestiary.
 - Balance: Chapter 1's story fights barely change (the Mage against Rod the troll drops from 97% to 92%). The Chapter 2
   bosses got harder without their moves on show, so Hartmut Glockner and the Feuermann were eased: Glockner hits a
   little softer, and the Feuermann has less health and a weaker ember aura.
+
+## 0.70 — Eisenfurt's quests
+
+![König Zark meets you in Cathedral Square](devnotes/70_eisenfurt.jpg)
+
+Chapter 2 begins. Once Chapter 1 is done (The Irrlicht), the bridge from Eisenfurt Quay leads into the city, and
+eleven quests wait there (levels 10 to 11).
+
+**The main story (6 quests)**
+1. **Ein Brief für die Wache:** take the Reeve's letter and the Choir's grey wax to Watch Captain Odila Stahl on the
+   Bridge Market, and find out who buys the wax: the bell-founders' guild.
+2. **Der verschwundene Lehrling:** the apprentice Bertl has been missing for three weeks. Follow the sooty footprints
+   from Bell-Founders' Row to the cellar steps.
+3. **Unter den Brücken:** fight through the Cellars under the Bridges and free Bertl from the Choir. If you brought
+   Two-Knife Jörg in alive in Chapter 1, he sends word of a secret door, and you skip the thieves.
+4. **Das Haus der Gesichter:** get into the House of Faces (queue for your portrait, or go round the back at night
+   past a Face Guard), find the King's bell order and read your own page in the Book of Faces. It remembers your
+   Chapter 1 choices.
+5. **Der Glockengießer:** Guildmaster Hartmut Glockner, in his foundry (the 0.68 boss fight).
+6. **Die Freundschaftsanfrage:** König Zark himself comes to Cathedral Square, pokes you, knows all about you and
+   holds out his friendship ring.
+   - **Decline:** his Freundschaftsanfrage can never cost you a turn in his fight.
+   - **Accept:** you get the **Freundesring**, a good ring that can't be sold. But at his fight he already knows
+     you: he hears your moves from turn 1, not from half health.
+
+   After this the forest road from Bell-Founders' Row opens. (The Eichwald's quests come next.)
+
+**Side quests (5)**
+- **Zehn Millionen stark:** collect signatures for Ambrosius Blumenkohl's petition. Nobody signs. You also find his
+  secret watchword on the Pinnwand. Reward: Massagestiefel.
+- **Das Bild im Kopf:** Ignaz dreamed a painting, and now it's on the King's banners. Find his dated sketchbook.
+  Reward: the Heron Cloak.
+- **Asche im Ofen:** Liesl and Ruprecht's new bakery loses its oven ash every night. Catch the grey hood.
+- **Falks Freundschaftsanfrage:** your Duel Hall rival got a friend request too. If you declined Zark, you can talk
+  Falk round; otherwise it's a grudge match. Reward: Falk's Towrope.
+- **Konto löschen:** only if you accepted the ring. Fill in Form Seven-B, collect three stamps around the city, and
+  answer "are you sure?" several times; the Registrar takes the ring back. (You still never declined him.)
+
+**Under the hood**
+- Quests, steps and choices can now depend on story flags and items you carry. A step that doesn't apply to you is
+  skipped (that's how Jörg's door and the queue-or-night choice work). Choices and rewards can give and take back
+  items and clear flags.
+- A quest fight can bring more than one foe.
+- The Bridge Market and Bell-Founders' Row no longer have roaming thieves (the Watch patrols there now); the cellars
+  keep one.
+- Bestiary page and German voice for Falk.

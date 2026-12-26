@@ -3019,7 +3019,6 @@
      "hall": "quartermaster"
     },
     {
-     "name": "Falk Treidler",
      "at": [
       860,
       724
@@ -3035,7 +3034,8 @@
       "beard": "stubble"
      },
      "chatter": [],
-     "hall": "rival"
+     "hall": "rival",
+     "speaker": "falk"
     },
     {
      "name": "Gottfried Leibniz",
@@ -3126,7 +3126,6 @@
    ],
    "npcs": [
     {
-     "name": "Selma of the Himmelsmarkt",
      "at": [
       190,
       752
@@ -3146,10 +3145,10 @@
       "Himmelsmarkt! Massage Boots, a soup spoon that warms itself, a portrait of your face in a frame of smaller portraits of your face!",
       "We buy portraits too. Any face, no questions asked. The King's clerks pay double.",
       "Massagestiefel! Your feet will thank you. Your feet will write you letters."
-     ]
+     ],
+     "speaker": "selma"
     },
     {
-     "name": "Watch Captain Odila Stahl",
      "at": [
       480,
       738
@@ -3171,10 +3170,10 @@
       "Bridge Watch. Keep your purse in front and your face to yourself.",
       "The King's Face Guards came down from the Aschenberg last month. Now there are two watches on my bridge, and only one of them works.",
       "Ash going missing from the bakeries, of all things. Write that in your little book, mirror."
-     ]
+     ],
+     "speaker": "odila"
     },
     {
-     "name": "Ambrosius Blumenkohl",
      "at": [
       730,
       735
@@ -3195,7 +3194,8 @@
       "Don't look at the mirror on the pole. It looks back. I've timed it.",
       "Somebody keeps reading my watchword off the Pinnwand. I can't think how. I only pinned it there twice.",
       "The King climbs into my head at night and takes my paintings. I don't paint. That's how good he is."
-     ]
+     ],
+     "speaker": "ambrosius"
     },
     {
      "name": "Crier Hannes",
@@ -3274,28 +3274,7 @@
      ]
     }
    ],
-   "foes": [
-    {
-     "enemy": "bridge_thief",
-     "level": 10,
-     "at": [
-      340,
-      774
-     ],
-     "wander": 50,
-     "respawn": 90
-    },
-    {
-     "enemy": "bridge_thief",
-     "level": 10,
-     "at": [
-      610,
-      784
-     ],
-     "wander": 50,
-     "respawn": 90
-    }
-   ],
+   "foes": [],
    "dark": false,
    "battle_scene": "bridge"
   },
@@ -3372,7 +3351,6 @@
    ],
    "npcs": [
     {
-     "name": "Sexton Pankraz",
      "at": [
       205,
       712
@@ -3390,10 +3368,10 @@
      "chatter": [
       "The cathedral bells have gone quiet. The guild took the clappers 'for repair'. In March.",
       "A bell is only bronze until somebody rings it. Then it's everybody's business."
-     ]
+     ],
+     "speaker": "pankraz"
     },
     {
-     "name": "Ignaz the Painter",
      "at": [
       380,
       740
@@ -3411,7 +3389,8 @@
      "chatter": [
       "I dreamed a painting: a heron over a frozen mill. A week later it was on the King's banner. Herons don't even go with knots.",
       "Nobody can steal a dream. Can they? Tell me they can't."
-     ]
+     ],
+     "speaker": "ignaz"
     },
     {
      "speaker": "tamsin",
@@ -3496,6 +3475,54 @@
       "Smile. The Book likes a smile.",
       "The House of Faces is open to everyone. Everyone's in it already."
      ]
+    },
+    {
+     "speaker": "zark",
+     "at": [
+      560,
+      748
+     ],
+     "facing": "left",
+     "look": {
+      "outfit": "zark_m",
+      "armor": "plate",
+      "build": "m",
+      "skin": "#ecc6a8",
+      "hair": "#6a4a32",
+      "hair_style": "curly",
+      "beard": "none",
+      "helm": "crown_helm",
+      "helm_tier": 2,
+      "main": "sword",
+      "main_tier": 2,
+      "off": "none",
+      "cape": "plate",
+      "cape_tier": 2,
+      "pauldron": "plate",
+      "pauldron_tier": 2,
+      "body": "#2a3a7a",
+      "trim": "#b02020",
+      "cape_color": "#3a2a6a",
+      "kit": {
+       "head": "ch2",
+       "hair": "ch2",
+       "hair_back": "ch2",
+       "headgear": "ch2",
+       "weapon": "ch2",
+       "offhand": "ch2",
+       "cape": "ch2",
+       "pauldron": "ch2"
+      }
+     },
+     "requires": [
+      "q_ef_glockner"
+     ],
+     "unless": [
+      "q_ef_zark"
+     ],
+     "chatter": [
+      "Hi! You look like someone I should know. I mean: someone I already know."
+     ]
     }
    ],
    "foes": [],
@@ -3560,7 +3587,11 @@
      "arrive": [
       110,
       745
-     ]
+     ],
+     "requires": [
+      "q_ef_zark"
+     ],
+     "locked": "\"The forest road is shut on the guild's orders,\" says a Face Guard. (It opens once Eisenfurt's story is done.)"
     }
    ],
    "npcs": [
@@ -3602,7 +3633,6 @@
      ]
     },
     {
-     "name": "Journeyman Wendelin",
      "at": [
       880,
       748
@@ -3636,21 +3666,41 @@
      "chatter": [
       "Master Glockner has had the furnace roaring day and night. A great bell for the King, he says. Nobody's allowed in.",
       "Bertl hasn't come to work in three days. The master says he's on holiday. Bertl has never had a holiday in his life."
+     ],
+     "speaker": "wendelin"
+    },
+    {
+     "speaker": "bertl",
+     "at": [
+      1070,
+      758
+     ],
+     "facing": "left",
+     "look": {
+      "outfit": "founder_m",
+      "armor": "leather",
+      "build": "m",
+      "skin": "#e0b090",
+      "hair": "#c08040",
+      "hair_style": "tousled",
+      "beard": "none",
+      "helm": "none",
+      "main": "none",
+      "off": "none",
+      "pauldron": "none",
+      "body": "#7a4a2a",
+      "trim": "#a08030"
+     },
+     "requires": [
+      "q_ef_cellars"
+     ],
+     "chatter": [
+      "Three weeks of little bells in the dark. I can still hear them when I close my eyes.",
+      "Master Glockner used to say a bell should sound like a town's own voice. Then the King came."
      ]
     }
    ],
-   "foes": [
-    {
-     "enemy": "choir_cantor",
-     "level": 10,
-     "at": [
-      640,
-      768
-     ],
-     "wander": 50,
-     "respawn": 90
-    }
-   ],
+   "foes": [],
    "dark": false
   },
   "ef_faces": {
@@ -3696,9 +3746,8 @@
    ],
    "npcs": [
     {
-     "name": "Registrar Kunigunde",
      "at": [
-      430,
+      470,
       745
      ],
      "facing": "right",
@@ -3716,10 +3765,10 @@
       "Name? Never mind, we have it. Home town? We have that too. Favourite soup? Yes. We have that.",
       "Every face in the Empire is in the Book, so old friends can find each other. And so the King can find everyone else.",
       "Profilbild: that's your picture in the Book. Please don't make that face. It's permanent."
-     ]
+     ],
+     "speaker": "kunigunde"
     },
     {
-     "name": "Court Painter Veit",
      "at": [
       720,
       765
@@ -3737,7 +3786,8 @@
      "chatter": [
       "Hold still. Thirty-one thousand faces this year. I dream in faces now.",
       "Then I wake up and the dream's gone. Somebody's taking them, I swear."
-     ]
+     ],
+     "speaker": "veit"
     },
     {
      "name": "Face Guard",
@@ -3838,26 +3888,6 @@
       760
      ],
      "wander": 70,
-     "respawn": 90
-    },
-    {
-     "enemy": "choir_cantor",
-     "level": 10,
-     "at": [
-      760,
-      750
-     ],
-     "wander": 50,
-     "respawn": 90
-    },
-    {
-     "enemy": "bridge_thief",
-     "level": 10,
-     "at": [
-      1050,
-      770
-     ],
-     "wander": 60,
      "respawn": 90
     }
    ],

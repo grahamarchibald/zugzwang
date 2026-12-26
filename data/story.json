@@ -132,6 +132,228 @@
   "alicia": {
    "name": "Teacher Alicia",
    "color": "#e8946a"
+  },
+  "odila": {
+   "name": "Watch Captain Odila Stahl",
+   "color": "#b04030",
+   "look": {
+    "armor": "plate",
+    "build": "f",
+    "body": "#7a2a24",
+    "trim": "#c0a060",
+    "skin": "#d8a882",
+    "hair": "#8a3a1a",
+    "hair_style": "bun",
+    "main": "sword",
+    "off": "none",
+    "helm": "none"
+   }
+  },
+  "ambrosius": {
+   "name": "Ambrosius Blumenkohl",
+   "color": "#7a8a4a",
+   "look": {
+    "armor": "cloth",
+    "body": "#6a7a4a",
+    "trim": "#c8b070",
+    "skin": "#e0b090",
+    "hair": "#2a1d14",
+    "hair_style": "tousled",
+    "beard": "stubble",
+    "helm": "none"
+   }
+  },
+  "selma": {
+   "name": "Selma of the Himmelsmarkt",
+   "color": "#3a6a9a",
+   "look": {
+    "armor": "cloth",
+    "build": "f",
+    "body": "#3a6a9a",
+    "trim": "#e0c060",
+    "skin": "#e8c39e",
+    "hair": "#c08040",
+    "hair_style": "bun",
+    "helm": "scarf"
+   }
+  },
+  "pankraz": {
+   "name": "Sexton Pankraz",
+   "color": "#6a6a6a",
+   "look": {
+    "armor": "cloth",
+    "body": "#2a2a2a",
+    "trim": "#a08050",
+    "skin": "#e8c39e",
+    "hair": "#bcbcbc",
+    "beard": "full",
+    "helm": "none"
+   }
+  },
+  "ignaz": {
+   "name": "Ignaz the Painter",
+   "color": "#8a4a6a",
+   "look": {
+    "armor": "cloth",
+    "body": "#8a4a6a",
+    "trim": "#e0c080",
+    "skin": "#f1d2b6",
+    "hair": "#6a4a2a",
+    "hair_style": "long",
+    "helm": "hat"
+   }
+  },
+  "wendelin": {
+   "name": "Journeyman Wendelin",
+   "color": "#8a5a3a",
+   "look": {
+    "outfit": "founder_m",
+    "armor": "leather",
+    "build": "m",
+    "skin": "#c98a62",
+    "hair": "#8a4a2a",
+    "hair_style": "short",
+    "beard": "full",
+    "helm": "scarf",
+    "main": "none",
+    "off": "none",
+    "pauldron": "none",
+    "body": "#6a3a2a",
+    "trim": "#a08030",
+    "kit": {
+     "head": "ch2",
+     "hair": "ch2",
+     "hair_back": "ch2",
+     "headgear": "ch2",
+     "weapon": "ch2",
+     "offhand": "ch2",
+     "cape": "ch2",
+     "pauldron": "ch2"
+    }
+   }
+  },
+  "kunigunde": {
+   "name": "Registrar Kunigunde",
+   "color": "#2a4a9a",
+   "look": {
+    "armor": "cloth",
+    "build": "f",
+    "body": "#2a4a9a",
+    "trim": "#f0f0f0",
+    "skin": "#f2d6c4",
+    "hair": "#4a3020",
+    "hair_style": "bun",
+    "helm": "none"
+   }
+  },
+  "veit": {
+   "name": "Court Painter Veit",
+   "color": "#6a3a2a",
+   "look": {
+    "armor": "cloth",
+    "body": "#6a3a2a",
+    "trim": "#e0c060",
+    "skin": "#e0b090",
+    "hair": "#a0a0a0",
+    "beard": "short",
+    "helm": "hat"
+   }
+  },
+  "falk": {
+   "name": "Falk Treidler",
+   "color": "#4a5a6a",
+   "look": {
+    "armor": "leather",
+    "body": "#4a5a6a",
+    "trim": "#c0a070",
+    "skin": "#d9b08c",
+    "hair": "#5a3a22",
+    "hair_style": "cropped",
+    "beard": "stubble"
+   }
+  },
+  "bertl": {
+   "name": "Bertl the Apprentice",
+   "color": "#c08040",
+   "look": {
+    "outfit": "founder_m",
+    "armor": "leather",
+    "build": "m",
+    "skin": "#e0b090",
+    "hair": "#c08040",
+    "hair_style": "tousled",
+    "beard": "none",
+    "helm": "none",
+    "main": "none",
+    "off": "none",
+    "pauldron": "none",
+    "body": "#7a4a2a",
+    "trim": "#a08030"
+   }
+  },
+  "glockner": {
+   "name": "Hartmut Glockner",
+   "color": "#8a4a2a",
+   "look": {
+    "outfit": "founder_m",
+    "armor": "leather",
+    "build": "m",
+    "skin": "#c98a62",
+    "hair": "#8a4a2a",
+    "hair_style": "short",
+    "beard": "full",
+    "helm": "scarf",
+    "main": "warhammer",
+    "off": "brazier",
+    "pauldron": "none",
+    "body": "#6a3a2a",
+    "trim": "#a08030",
+    "kit": {
+     "head": "ch2",
+     "hair": "ch2",
+     "hair_back": "ch2",
+     "headgear": "ch2",
+     "weapon": "ch2",
+     "offhand": "ch2",
+     "cape": "ch2",
+     "pauldron": "ch2"
+    }
+   }
+  },
+  "zark": {
+   "name": "König Zark",
+   "color": "#3a5aba",
+   "look": {
+    "outfit": "zark_m",
+    "armor": "plate",
+    "build": "m",
+    "skin": "#ecc6a8",
+    "hair": "#6a4a32",
+    "hair_style": "curly",
+    "beard": "none",
+    "helm": "crown_helm",
+    "helm_tier": 2,
+    "main": "sword",
+    "main_tier": 2,
+    "off": "none",
+    "cape": "plate",
+    "cape_tier": 2,
+    "pauldron": "plate",
+    "pauldron_tier": 2,
+    "body": "#2a3a7a",
+    "trim": "#b02020",
+    "cape_color": "#3a2a6a",
+    "kit": {
+     "head": "ch2",
+     "hair": "ch2",
+     "hair_back": "ch2",
+     "headgear": "ch2",
+     "weapon": "ch2",
+     "offhand": "ch2",
+     "cape": "ch2",
+     "pauldron": "ch2"
+    }
+   }
   }
  },
  "chapters": [
@@ -3121,6 +3343,1206 @@
          "credits": 30,
          "items": [
           "ediccar_journal"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ch2",
+   "name": "Chapter 2: Ash and Bells",
+   "zones": [
+    {
+     "id": "eisenfurt",
+     "name": "Eisenfurt",
+     "levels": "10-11",
+     "description": "The Empire's river city: bridges stacked with market stalls, the bell-founders' smoking Row, the cathedral, and the House of Faces, where everyone's portrait is painted for the King's Book.",
+     "quests": [
+      {
+       "id": "q_ef_letter",
+       "name": "Ein Brief für die Wache",
+       "level": 10,
+       "requires": [
+        "q_venn"
+       ],
+       "giver": "odila",
+       "summary": "Take Reeve Brandt's letter and the Choir's wax seals to Watch Captain Odila Stahl, and find out who buys the grey wax.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "odila",
+           "text": "Bridge Watch. Keep your purse in front of you and your... wait. You're the Warden from Mühlbach."
+          },
+          {
+           "speaker": "narrator",
+           "text": "You hand her Reeve Brandt's letter and the grey wax seals from the Choir's crates."
+          },
+          {
+           "speaker": "odila",
+           "text": "Grey wax, stamped with a bell. Ashen Choir. We get it here too: on doors, on ash-buckets, on missing people's beds."
+          },
+          {
+           "speaker": "odila",
+           "text": "Nobody in Eisenfurt sells wax this colour. Somebody buys it, though, and in bulk. Find out who."
+          },
+          {
+           "speaker": "odila",
+           "text": "Try Selma's stall, the Himmelsmarkt. She sells everything. Then the bell-founders up the Row: they burn more wax than a cathedral."
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "where": "the Bridge Market and Bell-Founders' Row",
+         "goals": [
+          {
+           "kind": "search",
+           "name": "Grey wax",
+           "spots": [
+            {
+             "map": "ef_bridge",
+             "at": [
+              330,
+              772
+             ],
+             "label": "Himmelsmarkt crates",
+             "text": "Under the Massage Boots: a crate of grey wax cakes, each stamped with a bell. A label: 'Returned. Customer wanted more blue.'"
+            },
+            {
+             "map": "ef_guild",
+             "at": [
+              200,
+              760
+             ],
+             "label": "Guild wax store",
+             "text": "The guild's wax store is full of the same grey cakes. A chalk tally on the door: 'Forty pounds. For the King's Bell. Glockner.'"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "npc": "odila",
+         "lines": [
+          {
+           "speaker": "odila",
+           "text": "The bell-founders' guild. Guildmaster Hartmut Glockner. He's cast every bell in this city for thirty years."
+          },
+          {
+           "speaker": "odila",
+           "text": "And now he's casting one 'for the King', with the Choir's wax. I don't like it. I like it even less that the King's Face Guards stand on my bridge and don't answer to me."
+          },
+          {
+           "speaker": "odila",
+           "text": "Keep this badge. It opens doors here. And Warden: ask quietly. The mirrors are listening."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 700,
+         "credits": 60,
+         "items": [
+          "watch_badge"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "q_ef_apprentice",
+       "name": "Der verschwundene Lehrling",
+       "level": 10,
+       "requires": [
+        "q_ef_letter"
+       ],
+       "giver": "wendelin",
+       "summary": "Bertl, the bell-founders' apprentice, has been missing for three weeks. Follow the sooty footprints.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "wendelin",
+           "text": "Watch business? Then you're here about Bertl. Nobody else is."
+          },
+          {
+           "speaker": "wendelin",
+           "text": "Our apprentice. Fifteen, ears like jug handles, the best ear for a bell I ever heard. Three weeks ago he went to fetch charcoal and didn't come back."
+          },
+          {
+           "speaker": "wendelin",
+           "text": "The Guildmaster says he ran home to his mother. His mother lives in the next street. She's been here every day, crying."
+          },
+          {
+           "speaker": "wendelin",
+           "text": "There were footprints in the soot by the charcoal pile that night. Bare feet and boots. Follow them, if they're still there."
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "where": "Bell-Founders' Row, Cathedral Square and the Bridge Market",
+         "goals": [
+          {
+           "kind": "search",
+           "name": "Sooty footprints",
+           "spots": [
+            {
+             "map": "ef_guild",
+             "at": [
+              440,
+              775
+             ],
+             "label": "Footprints in the soot",
+             "text": "Small bare feet, dragging, between two pairs of heavy boots. They lead away from the foundry, towards the cathedral."
+            },
+            {
+             "map": "ef_dom",
+             "at": [
+              700,
+              775
+             ],
+             "label": "Sooty smudges",
+             "text": "The soot is fainter here, round the fountain. Someone stopped to drink. The boots go on towards the bridges."
+            },
+            {
+             "map": "ef_bridge",
+             "at": [
+              800,
+              776
+             ],
+             "label": "Prints at the steps",
+             "text": "Black prints on the top step down to the cellars. The bare ones stop being bare: a little bell-shaped scrape, like a chain."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "narrator",
+           "text": "The trail goes down into the Cellars under the Bridges. Somewhere below, very faintly, small bells are ringing."
+          },
+          {
+           "speaker": "wendelin",
+           "text": "Down there? The Red Lanterns' old holes. Watch Captain Stahl won't send her people in without a reason. Go and give her one."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 650,
+         "credits": 45,
+         "items": [
+          "health_potion"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "q_ef_cellars",
+       "name": "Unter den Brücken",
+       "level": 10,
+       "requires": [
+        "q_ef_apprentice"
+       ],
+       "giver": "odila",
+       "summary": "Go down into the Cellars under the Bridges and bring Bertl out.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "odila",
+           "text": "Chains and bells under my bridges. That's a reason. I'll hold the stairs: nobody comes up behind you."
+          },
+          {
+           "speaker": "odila",
+           "text": "The cellars are the Red Lanterns' leftovers now. Bridge thieves, and lately grey hoods too."
+          },
+          {
+           "speaker": "odila",
+           "text": "Oh, and a letter came for you from Hagen's cells in Dornfeld. From someone who signs with two crossed knives.",
+           "if_flag": "jory_captured"
+          },
+          {
+           "speaker": "jory",
+           "text": "'Warden. Third barrel on the left past the steps is a door. Don't tell Hagen I told you. J.'",
+           "if_flag": "jory_captured"
+          },
+          {
+           "speaker": "odila",
+           "text": "Good luck down there. You'll need it more than the thieves will.",
+           "unless_flag": "jory_captured"
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "bridge_thief",
+         "level": 10,
+         "adds": [
+          [
+           "bridge_thief",
+           9
+          ]
+         ],
+         "unless_flag": "jory_captured",
+         "intro": "Two bridge thieves step out from behind the barrels. 'Toll's gone up,' says one, and draws both knives.",
+         "scene": "ef_cellars",
+         "map": "ef_cellars",
+         "at": [
+          700,
+          742
+         ],
+         "where": "in the Cellars under the Bridges"
+        },
+        {
+         "type": "dialogue",
+         "npc": "@spot",
+         "if_flag": "jory_captured",
+         "lines": [
+          {
+           "speaker": "narrator",
+           "text": "The third barrel on the left swings open on hinges. Behind it a dry tunnel runs straight past the thieves' den."
+          },
+          {
+           "speaker": "narrator",
+           "text": "At the end of it, two grey hoods stand guard over a boy chained to a little furnace."
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "choir_cantor",
+         "level": 11,
+         "adds": [
+          [
+           "choir_cantor",
+           10
+          ]
+         ],
+         "intro": "The grey hoods begin to sing. The little bells on the wall shiver in time with them.",
+         "scene": "ef_cellars",
+         "map": "ef_cellars",
+         "at": [
+          900,
+          742
+         ],
+         "where": "deep in the cellars"
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "narrator",
+           "text": "Behind the singers a boy sits chained to a little furnace, surrounded by hundreds of small grey bells."
+          },
+          {
+           "speaker": "bertl",
+           "text": "You're not a hood. You're not a hood! Get this off me. Please."
+          },
+          {
+           "speaker": "bertl",
+           "text": "They made me cast these. Little bells, all the same note. Practice, they said, for the big one."
+          },
+          {
+           "speaker": "bertl",
+           "text": "Master Glockner is casting a great bell for the King. Out of ash. Hearth ash, from all over. I heard them say it will be rung at the Aschenberg."
+          },
+          {
+           "speaker": "bertl",
+           "text": "He knew where I was. He told them I had the best ear in the guild. I'm going home to my mother. Then I'm going to help you."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 950,
+         "credits": 80,
+         "items": [
+          "bertls_bell"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "q_ef_faces",
+       "name": "Das Haus der Gesichter",
+       "level": 11,
+       "requires": [
+        "q_ef_cellars"
+       ],
+       "giver": "bertl",
+       "summary": "Get into the House of Faces, find the King's bell order and see what the Book knows about you.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "bertl",
+           "text": "The King's bell order. Glockner wouldn't keep it in the foundry. He'd send it where the King keeps everything: the House of Faces."
+          },
+          {
+           "speaker": "bertl",
+           "text": "They paint everyone there for the Book. 'So old friends can find each other.' My mother queued for six hours."
+          },
+          {
+           "speaker": "bertl",
+           "text": "You could queue too. Or you could go round the back at night. The Face Guards at the back door are... thorough."
+          }
+         ]
+        },
+        {
+         "type": "choice",
+         "prompt": "How do you get into the House of Faces?",
+         "options": [
+          {
+           "text": "Queue to have your portrait painted, like everyone else.",
+           "set_flag": "faces_queue",
+           "lines": [
+            {
+             "speaker": "bertl",
+             "text": "Take something to read. Something long."
+            }
+           ]
+          },
+          {
+           "text": "Go round the back at night.",
+           "set_flag": "faces_night",
+           "lines": [
+            {
+             "speaker": "bertl",
+             "text": "The guard at the back has a mirror for a face. Don't look into it for long."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "npc": "kunigunde",
+         "if_flag": "faces_queue",
+         "lines": [
+          {
+           "speaker": "narrator",
+           "text": "Six hours later the queue reaches the front."
+          },
+          {
+           "speaker": "kunigunde",
+           "text": "Name? Never mind, we have it. Home town? We have that. Favourite colour?"
+          },
+          {
+           "speaker": "kunigunde",
+           "text": "...Yes. We have that too. Sit there and look natural. Court Painter Veit will be with you shortly."
+          },
+          {
+           "speaker": "narrator",
+           "text": "While Veit mixes paint, the Registrar steps away to scold a clerk. Nobody is watching the great Book."
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "face_guard",
+         "level": 11,
+         "if_flag": "faces_night",
+         "intro": "The Face Guard at the back door turns. In the mirror where his face should be, you see yourself.",
+         "scene": "ef_faces",
+         "map": "ef_faces",
+         "at": [
+          385,
+          776
+         ],
+         "where": "at the back of the House of Faces"
+        },
+        {
+         "type": "goals",
+         "where": "the House of Faces",
+         "goals": [
+          {
+           "kind": "search",
+           "name": "The Book and the bell order",
+           "spots": [
+            {
+             "map": "ef_faces",
+             "at": [
+              1140,
+              768
+             ],
+             "label": "The Book of Faces",
+             "text": "The great Book lies open, and your own portrait looks back at you from the page."
+            },
+            {
+             "map": "ef_faces",
+             "at": [
+              560,
+              772
+             ],
+             "label": "Order chest",
+             "text": "In a chest under the copy-desks: the bell order. 'One great bell, of hearth ash. To be rung from the Aschenberg crater.' Sealed with a raised thumb."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "narrator",
+           "text": "Your page in the Book of Faces is in neat brown ink."
+          },
+          {
+           "speaker": "narrator",
+           "text": "'{name}. From Mühlbach. Walks the vale for the Abbey of Saint Wendel. A {class}.'"
+          },
+          {
+           "speaker": "narrator",
+           "text": "'Let Ranna Venn sail free. Possibly a romantic.'",
+           "if_flag": "venn_freed"
+          },
+          {
+           "speaker": "narrator",
+           "text": "'Put Ranna Venn in a cell. Possibly no fun at parties.'",
+           "if_flag": "venn_jailed"
+          },
+          {
+           "speaker": "narrator",
+           "text": "'Brought Two-Knife Jörg in alive. Merciful. Useful to know.'",
+           "if_flag": "jory_captured"
+          },
+          {
+           "speaker": "narrator",
+           "text": "'Took the bounty on Two-Knife Jörg. Practical. Useful to know.'",
+           "if_flag": "jory_bounty"
+          },
+          {
+           "speaker": "narrator",
+           "text": "'Helped two farm children elope. Sentimental.'",
+           "if_flag": "feud_eloped"
+          },
+          {
+           "speaker": "narrator",
+           "text": "'Likes: hitting things. Dislikes: lamp oil thieves. Friends: few, but they're working on it.'"
+          },
+          {
+           "speaker": "narrator",
+           "text": "Below it, in a different hand, in blue: 'Interesting. Keep an eye on this one. Z.'"
+          },
+          {
+           "speaker": "bertl",
+           "text": "He knows everything. Everything! And you've never even met him. Take the bell order to the Watch Captain. She'll want to see the seal."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 1000,
+         "credits": 90
+        }
+       ]
+      },
+      {
+       "id": "q_ef_glockner",
+       "name": "Der Glockengießer",
+       "level": 11,
+       "requires": [
+        "q_ef_faces"
+       ],
+       "giver": "odila",
+       "summary": "Confront Guildmaster Hartmut Glockner in his foundry on Bell-Founders' Row.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "odila",
+           "text": "A thumb seal. The King's own. On a bell order, with the Choir's wax, and a stolen apprentice."
+          },
+          {
+           "speaker": "odila",
+           "text": "I can't arrest the King. I can arrest a guildmaster. Glockner's in his foundry; he hasn't come out in a week. Bring him to me."
+          },
+          {
+           "speaker": "odila",
+           "text": "He's no fighter. But he's been working with molten bronze for thirty years, and he isn't afraid of it."
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "npc": "@spot",
+         "lines": [
+          {
+           "speaker": "narrator",
+           "text": "The foundry door is open. Inside, heat rolls off a crucible the size of a cart."
+          },
+          {
+           "speaker": "glockner",
+           "text": "Bertl's watchman. I wondered when you'd come."
+          },
+          {
+           "speaker": "glockner",
+           "text": "Thirty years I cast bells for this city. Weddings, funerals, fire alarms. Nobody ever paid me what a bell is worth. The King pays."
+          },
+          {
+           "speaker": "glockner",
+           "text": "And when his bell rings, nobody in Eisenfurt will ever have to tell me their business again. I'll already know it."
+          },
+          {
+           "speaker": "glockner",
+           "text": "You should have stayed in your little harbour."
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "hartmut_glockner",
+         "level": 11,
+         "intro": "Glockner raises a ladle of glowing bronze in one hand and a bell hammer in the other.",
+         "map": "ef_guild",
+         "at": [
+          640,
+          742
+         ],
+         "where": "in Glockner's foundry",
+         "scene": "ef_guild"
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "glockner",
+           "text": "Enough. Enough! My hands..."
+          },
+          {
+           "speaker": "glockner",
+           "text": "You're too late, watchman. The great bell is cast. It went up the forest road three nights ago, on a cart pulled by eight Face Guards."
+          },
+          {
+           "speaker": "glockner",
+           "text": "To the Aschenberg. To the crater. When it rings, the King hears every hearth whose ash is in it. Yours too, Mühlbach."
+          },
+          {
+           "speaker": "narrator",
+           "text": "Odila's watchmen take Glockner away in chains. Outside, a crowd is gathering in Cathedral Square. Someone important has come to town."
+          },
+          {
+           "speaker": "odila",
+           "text": "The King. Here, today. Go and see, Warden. Carefully."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 1200,
+         "credits": 120
+        }
+       ]
+      },
+      {
+       "id": "q_ef_zark",
+       "name": "Die Freundschaftsanfrage",
+       "level": 11,
+       "requires": [
+        "q_ef_glockner"
+       ],
+       "giver": "zark",
+       "summary": "König Zark has come to Cathedral Square, and he wants to meet you.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "narrator",
+           "text": "A young man in ember-cracked black plate stands by the fountain. A crown of iron spikes. A pale, round, boyish face. He does not blink."
+          },
+          {
+           "speaker": "zark",
+           "text": "Hi! {name}! From Mühlbach! It's so great to finally meet you. I feel like I already know you."
+          },
+          {
+           "speaker": "narrator",
+           "text": "He pokes you in the arm with one finger. Anstupsen. The crowd applauds."
+          },
+          {
+           "speaker": "zark",
+           "text": "I do know you, actually. Your favourite colour, your home town, what you had for breakfast. It's all in the Book. Isn't that nice?"
+          },
+          {
+           "speaker": "zark",
+           "text": "And you broke my bell-founder. That's okay! Schnell sein und Dinge zerbrechen. I respect it."
+          },
+          {
+           "speaker": "zark",
+           "text": "So here's the thing. I'd like us to be friends. Officially. Here's my Freundschaftsanfrage."
+          },
+          {
+           "speaker": "narrator",
+           "text": "He holds out a little blue ring with a white endless knot. It is exactly your size."
+          }
+         ]
+        },
+        {
+         "type": "choice",
+         "prompt": "König Zark holds out his friendship ring. The whole square is watching.",
+         "options": [
+          {
+           "text": "Accept his friend request.",
+           "set_flag": "zark_friend",
+           "give_items": [
+            "freundesring"
+           ],
+           "lines": [
+            {
+             "speaker": "zark",
+             "text": "Yay! Friends! Now I'll always know how you're doing. Always."
+            },
+            {
+             "speaker": "narrator",
+             "text": "The ring slides on and fits perfectly. It feels warm, like someone else's hand."
+            }
+           ]
+          },
+          {
+           "text": "Decline his friend request.",
+           "set_flag": "zark_declined",
+           "lines": [
+            {
+             "speaker": "zark",
+             "text": "Oh. Okay. That's... okay. Nobody's ever done that before."
+            },
+            {
+             "speaker": "zark",
+             "text": "I'll just keep your page, then. Somebody has to."
+            },
+            {
+             "speaker": "narrator",
+             "text": "For one moment his smile flickers. The crowd goes very quiet."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "zark",
+           "text": "Anyway! I have to go and ring a bell. Big day. You should come and watch. You'll hear it from anywhere."
+          },
+          {
+           "speaker": "narrator",
+           "text": "He steps into a tall mirror carried by two Face Guards, and is gone. The mirror is carried away up Bell-Founders' Row."
+          },
+          {
+           "speaker": "odila",
+           "text": "The forest road. The bell went that way, and now so has he. The guild had it shut. I've had it opened."
+          },
+          {
+           "speaker": "odila",
+           "text": "Through the Eichwald to the Aschenberg, Warden. Zark's toll gate is on the road. Seven Taler a crossing, they say."
+          },
+          {
+           "speaker": "narrator",
+           "text": "Eisenfurt is done with you for now. The road east is open."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 600,
+         "credits": 100,
+         "set_flag": "eisenfurt_done"
+        }
+       ]
+      },
+      {
+       "id": "sq_ef_petition",
+       "name": "Zehn Millionen stark",
+       "level": 10,
+       "requires": [
+        "q_ef_letter"
+       ],
+       "giver": "ambrosius",
+       "side": true,
+       "summary": "Collect signatures for Ambrosius Blumenkohl's petition against the new crier. Good luck.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "ambrosius",
+           "text": "Psst. You. Yes, you. You have an honest face. Not like the ones in the mirrors."
+          },
+          {
+           "speaker": "ambrosius",
+           "text": "My petition: 'Ten Million Strong Against the New Crier.' He shouts everyone's business in the square. Mine too! Who told him about my feet?"
+          },
+          {
+           "speaker": "ambrosius",
+           "text": "I have one signature so far. Mine. Get me three more. Konrad the Carter on the quay, Selma at the Himmelsmarkt, Sexton Pankraz at the cathedral."
+          },
+          {
+           "speaker": "ambrosius",
+           "text": "And be careful. The King climbs into people's heads at night and steals their paintings. Mine, last Tuesday. A lovely little goat."
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "where": "Eisenfurt",
+         "goals": [
+          {
+           "kind": "search",
+           "name": "Signatures asked for",
+           "spots": [
+            {
+             "map": "ef_quay",
+             "at": [
+              1040,
+              786
+             ],
+             "label": "Ask Konrad to sign",
+             "text": "Konrad reads the petition twice. 'Ten million? There aren't ten million people.' He signs it 'K. Carter (not ten million)' and then crosses it out."
+            },
+            {
+             "map": "ef_bridge",
+             "at": [
+              270,
+              786
+             ],
+             "label": "Ask Selma to sign",
+             "text": "'Sign? Against the crier? He reads out my sales!' Selma signs, then sells you the pen back for two Taler. You decline."
+            },
+            {
+             "map": "ef_dom",
+             "at": [
+              265,
+              745
+             ],
+             "label": "Ask the Sexton to sign",
+             "text": "Sexton Pankraz signs it with great care. Then he reads what it says and rubs it out. 'I thought it was for the bells.'"
+            }
+           ]
+          },
+          {
+           "kind": "search",
+           "name": "Something on the Pinnwand",
+           "spots": [
+            {
+             "map": "ef_bridge",
+             "at": [
+              640,
+              762
+             ],
+             "label": "The Pinnwand",
+             "text": "Between a lost-goat notice and the King's motto, a little slip: 'MY SECRET WATCHWORD IS BLUMENKOHL123. DO NOT READ THIS. - A.B.'"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "npc": "ambrosius",
+         "lines": [
+          {
+           "speaker": "ambrosius",
+           "text": "Nobody signed. Nobody? Well, Sexton Pankraz signed for a moment. That counts. That's two!"
+          },
+          {
+           "speaker": "narrator",
+           "text": "You tell him about the slip on the Pinnwand."
+          },
+          {
+           "speaker": "ambrosius",
+           "text": "That's where it went! I pinned it there so I wouldn't forget it. I'll pick a new one. Somewhere safe. On the Pinnwand, maybe, at the back."
+          },
+          {
+           "speaker": "ambrosius",
+           "text": "Take these for your trouble. Massage Boots, from the Himmelsmarkt catalogue. I can't get them on. Nobody can. They're wonderful."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 500,
+         "credits": 30,
+         "items": [
+          "massagestiefel"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "sq_ef_painting",
+       "name": "Das Bild im Kopf",
+       "level": 10,
+       "requires": [
+        "q_ef_letter"
+       ],
+       "giver": "ignaz",
+       "side": true,
+       "summary": "Ignaz the painter dreamed a painting, and now it's on the King's banner. Find his sketchbook as proof.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "ignaz",
+           "text": "Look at the banners on the House of Faces. The heron over the frozen mill. Beautiful, isn't it?"
+          },
+          {
+           "speaker": "ignaz",
+           "text": "I dreamed it. A month ago. I woke up and it was gone, the whole picture, like someone had lifted it out of my head. A week later it was on the King's banners."
+          },
+          {
+           "speaker": "ignaz",
+           "text": "Nobody believes me. But I sketch every dream in a little book, the moment I wake. The book's gone too. I left it in the House of Faces when they painted me."
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "where": "the House of Faces",
+         "goals": [
+          {
+           "kind": "search",
+           "name": "Ignaz's sketchbook",
+           "spots": [
+            {
+             "map": "ef_faces",
+             "at": [
+              860,
+              770
+             ],
+             "label": "Court Painter's desk",
+             "text": "Under Veit's paint pots: a little sketchbook with IGNAZ inside the cover. The last page is a heron over a frozen mill, dated a week before the banners."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "npc": "ignaz",
+         "lines": [
+          {
+           "speaker": "ignaz",
+           "text": "My heron! Dated, look, in my own hand. It was mine first."
+          },
+          {
+           "speaker": "ignaz",
+           "text": "Veit didn't steal it. Poor man dreams in faces. Someone takes the dreams, and Veit gets told what to paint."
+          },
+          {
+           "speaker": "ignaz",
+           "text": "If they can take a painting out of a sleeping head, what else can they take? I'll paint you something they can't have. Here. Wear it."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 480,
+         "credits": 40,
+         "items": [
+          "heron_cloak"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "sq_ef_bakery",
+       "name": "Asche im Ofen",
+       "level": 10,
+       "requires": [
+        "q_ef_letter"
+       ],
+       "giver": "tamsin",
+       "side": true,
+       "summary": "Someone steals the ash from Liesl and Ruprecht's new bakery oven every night. Catch the thief.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "tamsin",
+           "text": "{name}! You came all the way to Eisenfurt? Ruprecht, look who it is!"
+          },
+          {
+           "speaker": "rob",
+           "text": "We've got a bakery now. Behind the cathedral. Liesl bakes, I carry."
+          },
+          {
+           "speaker": "tamsin",
+           "text": "But every night someone empties the ash out of our oven. Just the ash. Who steals ash?"
+          },
+          {
+           "speaker": "rob",
+           "text": "I've seen him. A grey hood, with a bucket and a little bell. He comes at closing time. I'd stop him, but... you know. Look at me."
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "choir_cantor",
+         "level": 10,
+         "intro": "At closing time a grey hood slips round the back of the bakery, bucket in hand. He sees you, and starts to sing.",
+         "map": "ef_dom",
+         "at": [
+          470,
+          778
+         ],
+         "where": "behind Liesl's bakery",
+         "scene": "ef_dom"
+        },
+        {
+         "type": "dialogue",
+         "npc": "tamsin",
+         "lines": [
+          {
+           "speaker": "tamsin",
+           "text": "He was taking it to the Aschenberg? Our oven ash? Whatever for?"
+          },
+          {
+           "speaker": "rob",
+           "text": "Every hearth in the empire, the Watch Captain says. For the King's bell. I'm glad ours won't be in it."
+          },
+          {
+           "speaker": "tamsin",
+           "text": "Here, take a pretzel. Baked in our own ash-free oven. And potions from Sister Ottilie on the quay; she owed us for bread."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 450,
+         "credits": 30,
+         "items": [
+          "warm_pretzel",
+          "health_potion",
+          "health_potion"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "sq_ef_falk",
+       "name": "Falks Freundschaftsanfrage",
+       "level": 10,
+       "requires": [
+        "q_ef_zark"
+       ],
+       "giver": "falk",
+       "side": true,
+       "summary": "Your Duel Hall rival Falk has had a friend request from the King too. Talk him round, or beat it out of him.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "falk",
+           "text": "Look what came for me. A little blue ring. A friend request from the King himself."
+          },
+          {
+           "speaker": "falk",
+           "text": "Do you know what that means? A seat at his table. A Face Guard's mirror. No more hauling barges for my father."
+          },
+          {
+           "speaker": "falk",
+           "text": "You've met him. Everybody saw. So tell me why I shouldn't put it on."
+          }
+         ]
+        },
+        {
+         "type": "choice",
+         "prompt": "Falk turns the King's ring over in his fingers.",
+         "options": [
+          {
+           "text": "Tell him how you turned the King down, in front of the whole square.",
+           "if_flag": "zark_declined",
+           "set_flag": "falk_talked",
+           "lines": [
+            {
+             "speaker": "falk",
+             "text": "You said no. To him. And he just... let you?"
+            },
+            {
+             "speaker": "falk",
+             "text": "Then I can say no too. I'll send it back. With a barge-hauler's knot tied round it."
+            }
+           ]
+          },
+          {
+           "text": "Fight him for it: if you win, the ring goes back.",
+           "set_flag": "falk_duel",
+           "lines": [
+            {
+             "speaker": "falk",
+             "text": "A grudge match. Outside the ladder, no Marken, no titles. Just us. Fine!"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "falk_grudge",
+         "level": 10,
+         "if_flag": "falk_duel",
+         "intro": "The whole Duel Hall crowds round the practice ring. Falk unties his towrope sash and wraps it round his fist.",
+         "scene": "ef_hall",
+         "map": "ef_hall",
+         "at": [
+          700,
+          730
+         ],
+         "where": "in the Duel Hall's practice ring"
+        },
+        {
+         "type": "dialogue",
+         "npc": "falk",
+         "lines": [
+          {
+           "speaker": "falk",
+           "text": "All right. All right. The ring goes back.",
+           "if_flag": "falk_duel"
+          },
+          {
+           "speaker": "falk",
+           "text": "A friend who knows everything about you and tells you nothing about himself. That's not a friend. That's a mirror."
+          },
+          {
+           "speaker": "falk",
+           "text": "Take my towrope. My father's barge rope. If you ever need hauling out of trouble, it's done it before."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 520,
+         "credits": 40,
+         "items": [
+          "falks_towrope"
+         ],
+         "set_flag": "falk_saved"
+        }
+       ]
+      },
+      {
+       "id": "sq_ef_delete",
+       "name": "Konto löschen",
+       "level": 11,
+       "requires": [
+        "q_ef_zark"
+       ],
+       "if_flag": "zark_friend",
+       "if_item": "freundesring",
+       "giver": "kunigunde",
+       "side": true,
+       "summary": "Get rid of König Zark's Freundesring by deleting your page in the Book of Faces. It's easy. It says so on the form.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "kunigunde",
+           "text": "Delete your page? Of course you can! It's very easy."
+          },
+          {
+           "speaker": "kunigunde",
+           "text": "Simply fill in Form Seven-B, 'Request to Be Forgotten', and have it stamped by the Bridge Watch, the cathedral and the Crier's office on the quay."
+          },
+          {
+           "speaker": "kunigunde",
+           "text": "Then bring it back to me. Then we wait thirty days. Then I ask you if you're sure."
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "where": "Eisenfurt",
+         "goals": [
+          {
+           "kind": "search",
+           "name": "Stamps on Form Seven-B",
+           "spots": [
+            {
+             "map": "ef_bridge",
+             "at": [
+              540,
+              772
+             ],
+             "label": "Bridge Watch stamp",
+             "text": "Odila stamps it without reading it. 'Good,' she says. 'I'd stamp it twice if I could.'"
+            },
+            {
+             "map": "ef_dom",
+             "at": [
+              160,
+              762
+             ],
+             "label": "Cathedral stamp",
+             "text": "The Sexton finds the cathedral stamp in a drawer of broken bell clappers. It says 'MARRIED'. He says it's the only one."
+            },
+            {
+             "map": "ef_quay",
+             "at": [
+              820,
+              760
+             ],
+             "label": "Crier's stamp",
+             "text": "Crier Gustafsson stamps it and then reads it out to the whole quay. 'HEAR YE! THE WARDEN FROM MÜHLBACH WISHES TO BE FORGOTTEN!' Everyone will remember."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "npc": "kunigunde",
+         "lines": [
+          {
+           "speaker": "kunigunde",
+           "text": "All three stamps! Nobody's ever got all three. One of them says 'married', but we'll allow it."
+          },
+          {
+           "speaker": "kunigunde",
+           "text": "Now. Are you sure? Here's a list of your friends who'll miss you. It's one name long. It's his."
+          },
+          {
+           "speaker": "kunigunde",
+           "text": "Are you really sure? The thirty days are... oh, look, they've passed. Time flies in the House of Faces."
+          },
+          {
+           "speaker": "narrator",
+           "text": "She takes the Freundesring off your finger with a pair of silver tongs and drops it into a drawer full of identical rings."
+          },
+          {
+           "speaker": "kunigunde",
+           "text": "Your page has been deleted. We'll keep a copy, for safety. Here is your refund."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 400,
+         "credits": 1,
+         "take_items": [
+          "freundesring"
+         ],
+         "clear_flags": [
+          "zark_friend"
          ]
         }
        ]

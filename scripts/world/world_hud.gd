@@ -416,6 +416,8 @@ class RoundButton:
 func _after_chapter_text() -> String:
 	if not c.quests_done.has("q_venn"):
 		return "The chapter is complete. More to come."
+	if c.has_flag("eisenfurt_done"):   # 0.70: the end of Eisenfurt, until the Eichwald's quests come
+		return "Eisenfurt is done for now. The forest road from Bell-Founders' Row leads into the deep Eichwald: its story comes in the next update."
 	if not DuelHall.joined(c):
 		return "Chapter 1 is complete. Take the barge on Mühlbach Quay to Eisenfurt: the Duel Hall is there, and the bridge into the city is open (Chapter 2)."
 	if DuelHall.cleared(c):

@@ -142,6 +142,8 @@ func start_battle(enemy_id: String, level: int = 0, quest_id: String = "", scene
 	quick_win = false
 	if dungeon.is_empty():
 		current_adds = []
+		if quest_id != "" and character != null:   # 0.70: a quest fight can bring more foes
+			current_adds = character.quest_adds(quest_id, enemy_id)
 	current_enemy_id = enemy_id
 	current_enemy_level = level
 	current_quest_id = quest_id

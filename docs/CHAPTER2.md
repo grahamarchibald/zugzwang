@@ -184,6 +184,10 @@ ranks start after level 15.
 4. **0.68 (done):** Zark's fight engine (escorts, the hymn, "Alle hören mit!", the friend request flag
    `zark_declined`, mirror shield, ember aura, phase heals, defeat lines), the five bosses and *Des Königs Krönung*.
 5. **0.69 (done):** earned intent (a foe's next move shows once you know its habits from the Bestiary).
-6. **Next, 0.70:** Eisenfurt's quests (including declining Zark's friend request, which sets `zark_declined`).
-7. **0.71:** the deep Eichwald.
+6. **0.70 (done):** Eisenfurt's quests: the six main quests to Zark's friend request (the Freundesring or
+   `zark_declined`) and five side quests, including *Konto löschen*. The forest road opens after it.
+7. **Next, 0.71:** the deep Eichwald.
 8. **0.72:** the Aschenberg and the finale.
+
+**Still to build after 0.70:** the Eichwald's and the Aschenberg's quests (0.71, 0.72), which place the bosses after
+Glockner on the map; Eisenfurt's new bounty contracts; the moss charm.

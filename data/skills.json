@@ -2777,5 +2777,28 @@
       }
     ],
     "icon": "tower"
+  },
+  "towrope_haul": {
+    "name": "Towrope Haul",
+    "desc": "Wraps his towrope round his fist and hauls back like a barge on a rope... next turn he lets go.",
+    "target": "enemy",
+    "tags": [
+      "attack"
+    ],
+    "cost": {
+      "resource": 30
+    },
+    "cooldown": 4,
+    "wind_up": true,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "physical",
+        "weapon": 2.2,
+        "stat": "iron",
+        "scale": 1.1
+      }
+    ],
+    "icon": "fist"
   }
 }

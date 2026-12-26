@@ -416,6 +416,7 @@
     "daumensiegel": {"anim": "@heavy", "fx": "judgment"},
     "daumen_runter": {"anim": "@heavy", "fx": "execute"},
     "schlagbaum": {"anim": "@heavy", "fx": "heavy"},
+    "towrope_haul": {"anim": "@heavy", "fx": "heavy"},
     "shield_charge": {"anim": "shield_bash", "fx": "pummel"},
     "blood_oath": {"anim": "@heavy", "fx": "blood_rage"},
     "arrow_storm": {"anim": "shoot_volley", "fx": "volley"},

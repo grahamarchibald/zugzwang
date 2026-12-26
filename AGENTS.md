@@ -261,6 +261,15 @@ new-rig spec and templates (`docs/art/CHARACTER_RIG.md`, `tools/make_rig_templat
   never). The battle UI shows "Next: ?" for a hidden intent (wind-ups and shells still show); AutoPilot only braces
   for a readable intent. `apply_battle_result` sets `result["habits"]` on the win that teaches. Tests:
   `tests/test_v69.gd`.
+- **0.70: Eisenfurt's quests.** Chapter 2 is `story.json` chapters[1] (`ch2`, zone `eisenfurt`): `q_ef_letter`,
+  `q_ef_apprentice`, `q_ef_cellars`, `q_ef_faces`, `q_ef_glockner`, `q_ef_zark` and side quests `sq_ef_petition`,
+  `sq_ef_painting`, `sq_ef_bakery`, `sq_ef_falk`, `sq_ef_delete`. Story keys: `if_flag` / `unless_flag` (a flag or a
+  list) and `if_item` on quests, choice options and steps (`CharacterData.flags_allow`; steps that don't apply are
+  skipped by `advance_quest`); choice options and reward steps take `set_flags`, `clear_flags`, `give_items`,
+  `take_items` (`take_item` also takes it off the hero). Battle steps take `adds` ([[enemy, level]],
+  `CharacterData.quest_adds`, used by `Game.start_battle`). Enemy key `listens_if_flag` (König Zark and
+  `zark_friend`). Flags: `zark_friend` / `zark_declined`, `eisenfurt_done`, `falk_saved`, `faces_queue` /
+  `faces_night`. The `ef_guild` exit to `ew_toll` needs `q_ef_zark`. Tests: `tests/test_v70.gd`.
 - **0.54.1: painting by script.** `tools/gemini_paint.py` turns every prompt in `docs/art/GEMINI_OVERHAUL.md` into a
   job and paints the jobs through the Gemini CLI with the nanobanana extension (`--via cli`) or the Gemini API
   (`--via api`). Each picture is saved where the cutters look. **If you are an agent with an image tool (Antigravity),

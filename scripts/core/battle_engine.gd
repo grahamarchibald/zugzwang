@@ -116,6 +116,7 @@ func start() -> Array:
 		for call: Dictionary in f.escort:   # 0.68: a boss brings its helpers (Zark's singers)
 			_summon_call(f, call)
 		_read_habits(f)
+		_knows_you(f)
 		_plan_intent(f)
 	return _flush()
 
@@ -1307,6 +1308,18 @@ func summon(by: Fighter, enemy_id: String, at_level: int = 0, power: float = 1.0
 	_emit({"type": "summon", "target": f.id, "by": by.id,
 		"text": "%s joins the fight at %s's call!" % [f.display_name, by.display_name]})
 	return f
+
+
+## 0.70: an enemy with "listens_if_flag" listens from turn 1 when the hero facing it has that story flag (König Zark
+## and the Freundesring: he already knows you).
+func _knows_you(f: Fighter) -> void:
+	if f.is_player or f.listens_if_flag == "":
+		return
+	for p: Fighter in fighters:
+		if p.is_player and p.team != f.team and bool(p.flags.get(f.listens_if_flag, false)):
+			f.listens = true
+			_emit({"type": "phase", "target": f.id, "text": "%s smiles. \"We're friends, aren't we? I already know you.\" Alle hören mit: he hears your moves from the start!" % f.display_name})
+			return
 
 
 ## 0.69 earned intent: can the hero facing `f` read its next move? (Wind-ups always show.)

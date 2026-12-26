@@ -106,6 +106,8 @@ Eislanze
 Ende
 Entzündung
 Erzkantor
+Falk Treidler
+Falk schickt dem König den Ring zurück.
 Familie
 Fangstoß
 Fass
@@ -593,6 +595,7 @@ der Einsturz
 der Eisblock
 der Eisenhut
 der Erzkantor
+der Falke
 der Fangstoß
 der Faule Hohlmann
 der Fehler
@@ -735,6 +738,7 @@ der Tag
 der Tee
 der Tisch
 der Trank
+der Treidler
 der Troll
 der Tunnelboss
 der Turm

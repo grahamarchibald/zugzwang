@@ -3175,6 +3175,87 @@
         "pauldron": "ch2"
       }
     },
-    "enrage_round": 20
+    "enrage_round": 20,
+    "listens_if_flag": "zark_friend"
+  },
+  "falk_grudge": {
+    "name": "Falk Treidler",
+    "level": 10,
+    "shape": "humanoid",
+    "color": "#4a5a6a",
+    "boss": true,
+    "description": "SPAR. Your Duel Hall rival, in a grudge match outside the ladder. A barge-hauler's son with a towrope for a sash and a temper to match. He hits hard when he's angry, and he's angry.",
+    "hp": 620,
+    "iron": 32,
+    "tide": 18,
+    "flame": 2,
+    "salt": 14,
+    "armor": 30,
+    "ward": 16,
+    "weapon": {
+      "damage": 24,
+      "stat": "iron"
+    },
+    "resource": {
+      "name": "Rage",
+      "max": 100,
+      "start": 20,
+      "regen": 12
+    },
+    "skills": [
+      "strike",
+      "crushing_blow",
+      "dirty_kick",
+      "towrope_haul"
+    ],
+    "ai": [
+      {
+        "use": "towrope_haul",
+        "if": [
+          {
+            "cond": "turn_at_least",
+            "value": 1
+          },
+          {
+            "cond": "chance",
+            "value": 0.45
+          }
+        ]
+      },
+      {
+        "use": "dirty_kick",
+        "if": [
+          {
+            "cond": "target_lacks_status",
+            "status": "stun"
+          },
+          {
+            "cond": "chance",
+            "value": 0.3
+          }
+        ]
+      },
+      {
+        "use": "crushing_blow",
+        "if": [
+          {
+            "cond": "chance",
+            "value": 0.5
+          }
+        ]
+      }
+    ],
+    "xp": 0,
+    "credits": 0,
+    "loot": [],
+    "appearance": {
+      "armor": "leather",
+      "body": "#4a5a6a",
+      "trim": "#c0a070",
+      "skin": "#d9b08c",
+      "hair": "#5a3a22",
+      "hair_style": "cropped",
+      "beard": "stubble"
+    }
   }
 }

@@ -26,7 +26,7 @@ FAMILIES = [
 AFTER_DER = {"grey_wolf": "Graue Wolf", "blighted_hollowman": "Faule Hohlmann"}
 
 # Names said as they are, without an article.
-PROPER_NAMES = {"hartmut_glockner", "koenig_zark", "kupferknopf", "dornfell", "two_knife_jory", "ediccar_spar", "old_greyjaw"}
+PROPER_NAMES = {"falk_grudge", "hartmut_glockner", "koenig_zark", "kupferknopf", "dornfell", "two_knife_jory", "ediccar_spar", "old_greyjaw"}
 
 # id, family, German name, gender of the name (m/f/n), plural, parts [[de, en]], grammar, note, [example de, example en]
 ENTRIES = [
@@ -153,6 +153,12 @@ ENTRIES = [
      "schwarzen Paladin.",
      "The first paladins were the twelve knights of Charlemagne's court in the old French songs.",
      ["Der Schwarze Paladin heilt sich, wenn du ihn lässt.", "The Black Paladin heals himself if you let him."]],
+    ["falk_grudge", "friends", "Falk Treidler", "m", "",
+     [["der Falke", "falcon"], ["der Treidler", "a barge-hauler, who pulls boats upriver on a towrope"]],
+     "treideln is the verb (to tow a boat from the bank); add -er and you get the person who does it: der Treidler, "
+     "like backen, der Bäcker.",
+     "Before steam, barges were hauled upriver by people and horses on towpaths. Eisenfurt's river still has them.",
+     ["Falk schickt dem König den Ring zurück.", "Falk sends the King his ring back."]],
     ["ediccar_spar", "friends", "Ediccar", "m", "",
      [["der Magier", "mage"], ["der Priester", "priest"], ["halb", "half"]],
      "halb needs no article in 'halb Magier, halb Priester' (half mage, half priest), just as in English.",

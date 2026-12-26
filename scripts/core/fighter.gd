@@ -121,6 +121,8 @@ var escort: Array = []
 ## "Alle hören mit" (a phase's "listen"): after each of its turns the boss listens for the move you used on it last;
 ## use that move again next turn and it is turned back on you with `counter_skill`.
 var listens := false
+## 0.70: listens from the start if the hero has this story flag (enemies.json "listens_if_flag").
+var listens_if_flag: String = ""
 var counter_skill: String = ""
 var heard_skill: String = ""
 ## The last move this fighter used on an enemy (what a listening boss hears).
@@ -293,6 +295,7 @@ static func from_enemy(def: Dictionary, p_team: int, fighter_id: String, at_leve
 	f.enrage_round = int(def.get("enrage_round", 0))
 	f.escort = (def.get("escort", []) as Array).duplicate(true)
 	f.counter_skill = String(def.get("counter_skill", ""))
+	f.listens_if_flag = String(def.get("listens_if_flag", ""))
 	f.defeat_text = String(def.get("defeat_text", ""))
 	f.start_statuses = (def.get("start_statuses", []) as Array).duplicate(true)
 	f.appearance = (def.get("appearance", {}) as Dictionary).duplicate(true)

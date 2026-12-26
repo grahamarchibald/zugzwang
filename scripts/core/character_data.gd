@@ -1644,6 +1644,57 @@ func has_flag(flag: String) -> bool:
 	return bool(flags.get(flag, false))
 
 
+## 0.70: an entry's "if_flag" / "unless_flag" (each a flag or a list of flags; if_flag needs all, unless_flag none)
+## and "if_item" (an item you carry or wear).
+func flags_allow(entry: Dictionary) -> bool:
+	for k: String in ["if_flag", "unless_flag"]:
+		if not entry.has(k):
+			continue
+		var fl: Array = entry[k] if entry[k] is Array else [entry[k]]
+		for f: Variant in fl:
+			if has_flag(String(f)) != (k == "if_flag"):
+				return false
+	if entry.has("if_item") and not has_item_anywhere(String(entry["if_item"])):
+		return false
+	return true
+
+
+## Carried or worn.
+func has_item_anywhere(item_id: String) -> bool:
+	return int(inventory.get(item_id, 0)) > 0 or equipped.values().has(item_id)
+
+
+## 0.70: takes an item away, from the bag or off the hero (a quest takes back what it gave).
+func take_item(item_id: String) -> bool:
+	for s: String in SLOTS:
+		if equipped[s] == item_id and int(inventory.get(item_id, 0)) <= 1:
+			equipped[s] = ""
+	if int(inventory.get(item_id, 0)) <= 0:
+		return false
+	remove_item(item_id)
+	locked.erase(item_id)
+	return true
+
+
+## A choice option's or reward step's story effects: flags set and cleared, items given and taken back.
+func _apply_story_effects(e: Dictionary) -> Array:
+	var given: Array = []
+	if e.has("set_flag"):
+		flags[e["set_flag"]] = true
+	for f: Variant in e.get("set_flags", []):
+		flags[String(f)] = true
+	for f: Variant in e.get("clear_flags", []):
+		flags.erase(String(f))
+	for id: Variant in e.get("take_items", []):
+		take_item(String(id))
+	for id: Variant in e.get("give_items", []):
+		add_item(String(id))
+		given.append(String(id))
+		if not new_items.has(String(id)):
+			new_items.append(String(id))
+	return given
+
+
 ## False for a quest kept for another class (a mentor's quest has "if_class").
 func quest_for_me(q: Dictionary) -> bool:
 	return not q.has("if_class") or class_id in q["if_class"]
@@ -1663,6 +1714,8 @@ func quest_status(quest_id: String) -> String:
 		return "locked"
 	if not quest_for_me(q):
 		return "locked"   # a mentor's quest is only for their own class
+	if not flags_allow(q):
+		return "locked"   # 0.70: "if_flag" / "unless_flag" on a quest (Konto löschen only for Zark's friends)
 	if q.get("side", false) and not quests_taken.has(quest_id):
 		return "offered"   # the giver has it for you; it isn't in your log until you accept
 	return "in_progress" if int(quest_steps.get(quest_id, 0)) > 0 else "available"
@@ -1767,9 +1820,14 @@ func current_step(quest_id: String) -> Dictionary:
 
 
 func advance_quest(quest_id: String) -> void:
-	if db().get_quest(quest_id).get("side", false):
+	var q := db().get_quest(quest_id)
+	if q.get("side", false):
 		quests_taken[quest_id] = true   # getting on with a quest means you have it
 	quest_steps[quest_id] = int(quest_steps.get(quest_id, 0)) + 1
+	# 0.70: a step with "if_flag" / "unless_flag" that doesn't apply to you is skipped (Jörg's way past a fight).
+	var steps: Array = q.get("steps", [])
+	while int(quest_steps[quest_id]) < steps.size() - 1 and not flags_allow(steps[int(quest_steps[quest_id])]):
+		quest_steps[quest_id] = int(quest_steps[quest_id]) + 1
 
 
 ## Dialogue lines whose if_flag / unless_flag conditions pass, with {name} and {class} filled in.
@@ -1788,9 +1846,10 @@ func visible_lines(lines: Array) -> Array:
 	return out
 
 
-## A choice step's options that apply to you (an option with "if_class" shows only for those classes).
+## A choice step's options that apply to you (an option with "if_class" shows only for those classes; 0.70: options
+## can also need flags or an item, see flags_allow).
 func visible_options(step: Dictionary) -> Array:
-	return step.get("options", []).filter(func(o): return not o.has("if_class") or class_id in o["if_class"])
+	return step.get("options", []).filter(func(o): return (not o.has("if_class") or class_id in o["if_class"]) and flags_allow(o))
 
 
 ## Resolves a choice step; `option_index` counts the visible options. Returns the option's follow-up lines (filtered).
@@ -1800,8 +1859,7 @@ func choose_option(quest_id: String, option_index: int) -> Array:
 	if step.get("type", "") != "choice" or option_index < 0 or option_index >= options.size():
 		return []
 	var opt: Dictionary = options[option_index]
-	if opt.has("set_flag"):
-		flags[opt["set_flag"]] = true
+	_apply_story_effects(opt)
 	if opt.has("set_class"):
 		choose_class(opt["set_class"])
 	if opt.has("set_spec"):
@@ -1839,8 +1897,8 @@ func claim_reward(quest_id: String, pick: String = "") -> Dictionary:
 		result["loot"].append(kit)
 		if can_equip(kit)["ok"]:
 			equip(kit)
-	if step.has("set_flag"):
-		flags[step["set_flag"]] = true
+	for id: String in _apply_story_effects(step):
+		result["loot"].append(id)
 	result["levels_gained"] = add_xp(result["xp"])
 	result["new_level"] = level
 	quest_steps[quest_id] = int(db().get_quest(quest_id).get("steps", []).size())
@@ -2148,6 +2206,16 @@ func hand_in_npc(quest_id: String) -> String:
 		if not who in ["", "auto", "@spot"]:
 			return who
 	return ""
+
+
+## 0.70: the extra foes of a quest's current battle step ("adds": [[enemy, level]]), as Game.current_adds wants them.
+func quest_adds(quest_id: String, enemy_id: String) -> Array:
+	var step := current_step(quest_id)
+	var out: Array = []
+	if String(step.get("type", "")) == "battle" and String(step.get("enemy", "")) == enemy_id:
+		for a: Variant in step.get("adds", []):
+			out.append([String(a[0]), int(a[1])])
+	return out
 
 
 ## Battle spots to show on a map: [{quest, step, enemy, level, at, scene, where}]. A spot appears for the quest's

@@ -538,8 +538,9 @@ func test_level_curve_main_only_and_completionist() -> void:
 			if full_c.quest_status(qid) == "available":
 				if qid == "q_venn" and lvl_before_venn == 0:
 					# Finish all other quests first (e.g. q_bear, sq_choir, sq_salvage) before checking q_venn!
+					# (0.70: Chapter 2's quests open after q_venn, so only quests already open count.)
 					var others_left := db.quests.any(func(o: Dictionary) -> bool:
-						return String(o["id"]) != "q_venn" and full_c.quest_for_me(o) and full_c.quest_status(String(o["id"])) != "done")
+						return String(o["id"]) != "q_venn" and full_c.quest_for_me(o) and not full_c.quest_status(String(o["id"])) in ["done", "locked"])
 					if others_left:
 						continue
 					lvl_before_venn = full_c.level

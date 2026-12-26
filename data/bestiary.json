@@ -615,8 +615,35 @@
    }
   },
   {
-   "id": "ediccar_spar",
+   "id": "falk_grudge",
    "no": 22,
+   "family": "friends",
+   "de": "Falk Treidler",
+   "g": "m",
+   "plural": "",
+   "ipa": "falk ˈtʁaɪdlɐ",
+   "parts": [
+    {
+     "de": "der Falke",
+     "en": "falcon"
+    },
+    {
+     "de": "der Treidler",
+     "en": "a barge-hauler, who pulls boats upriver on a towrope"
+    }
+   ],
+   "grammar": "treideln is the verb (to tow a boat from the bank); add -er and you get the person who does it: der Treidler, like backen, der Bäcker.",
+   "note": "Before steam, barges were hauled upriver by people and horses on towpaths. Eisenfurt's river still has them.",
+   "say": {
+    "de": "Falk schickt dem König den Ring zurück.",
+    "en": "Falk sends the King his ring back.",
+    "ipa": "falk ʃɪkt deːm ˈkøːnɪç deːn ʁɪŋ tsuːˈʁʏk"
+   },
+   "name": true
+  },
+  {
+   "id": "ediccar_spar",
+   "no": 23,
    "family": "friends",
    "de": "Ediccar",
    "g": "m",
@@ -647,7 +674,7 @@
   },
   {
    "id": "blackplaguez",
-   "no": 23,
+   "no": 24,
    "family": "friends",
    "de": "Die Schwarze Pest",
    "g": "f",
@@ -673,7 +700,7 @@
   },
   {
    "id": "bridge_thief",
-   "no": 24,
+   "no": 25,
    "family": "lanterns",
    "de": "Brückendieb",
    "g": "m",
@@ -699,7 +726,7 @@
   },
   {
    "id": "face_guard",
-   "no": 25,
+   "no": 26,
    "family": "crown",
    "de": "Gesichtswächter",
    "g": "m",
@@ -725,7 +752,7 @@
   },
   {
    "id": "choir_cantor",
-   "no": 26,
+   "no": 27,
    "family": "choir",
    "de": "Chorsänger",
    "g": "m",
@@ -751,7 +778,7 @@
   },
   {
    "id": "ash_hound",
-   "no": 27,
+   "no": 28,
    "family": "beasts",
    "de": "Aschehund",
    "g": "m",
@@ -777,7 +804,7 @@
   },
   {
    "id": "coal_golem",
-   "no": 28,
+   "no": 29,
    "family": "unquiet",
    "de": "Kohlengolem",
    "g": "m",
@@ -803,7 +830,7 @@
   },
   {
    "id": "bell_gargoyle",
-   "no": 29,
+   "no": 30,
    "family": "unquiet",
    "de": "Glockenwasserspeier",
    "g": "m",
@@ -833,7 +860,7 @@
   },
   {
    "id": "hartmut_glockner",
-   "no": 30,
+   "no": 31,
    "family": "crown",
    "de": "Hartmut Glockner",
    "g": "m",
@@ -864,7 +891,7 @@
   },
   {
    "id": "faceguard_captain",
-   "no": 31,
+   "no": 32,
    "family": "crown",
    "de": "Hauptmann der Gesichtswache",
    "g": "m",
@@ -894,7 +921,7 @@
   },
   {
    "id": "feuermann",
-   "no": 32,
+   "no": 33,
    "family": "unquiet",
    "de": "Feuermann",
    "g": "m",
@@ -920,7 +947,7 @@
   },
   {
    "id": "arch_cantor",
-   "no": 33,
+   "no": 34,
    "family": "choir",
    "de": "Erzkantor",
    "g": "m",
@@ -946,7 +973,7 @@
   },
   {
    "id": "koenig_zark",
-   "no": 34,
+   "no": 35,
    "family": "crown",
    "de": "König Zark",
    "g": "m",
