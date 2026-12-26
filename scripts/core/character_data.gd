@@ -2164,8 +2164,13 @@ func _step_index(qid: String) -> int:
 
 
 ## True if this NPC entry (from maps.json) is present given story progress ("requires" / "unless" quest lists,
-## and an optional "if_flag" story flag).
+## and an optional "if_flag" story flag). 0.70.1: "away_during" [[quest, step], ...] sends them out of sight while that
+## quest waits on that step, so a person whose fight is waiting on this screen isn't standing there twice.
 func npc_present(entry: Dictionary) -> bool:
+	for qs in entry.get("away_during", []):
+		var st := quest_status(String(qs[0]))
+		if (st == "available" or st == "in_progress") and _step_index(String(qs[0])) == int(qs[1]):
+			return false
 	var flag: String = entry.get("if_flag", "")
 	if flag != "" and not has_flag(flag):
 		return false

@@ -3759,8 +3759,8 @@
          "scene": "ef_faces",
          "map": "ef_faces",
          "at": [
-          385,
-          776
+          330,
+          782
          ],
          "where": "at the back of the House of Faces"
         },
@@ -4300,8 +4300,8 @@
          "intro": "At closing time a grey hood slips round the back of the bakery, bucket in hand. He sees you, and starts to sing.",
          "map": "ef_dom",
          "at": [
-          470,
-          778
+          450,
+          782
          ],
          "where": "behind Liesl's bakery",
          "scene": "ef_dom"

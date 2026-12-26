@@ -1636,3 +1636,30 @@ eleven quests wait there (levels 10 to 11).
 - The Bridge Market and Bell-Founders' Row no longer have roaming thieves (the Watch patrols there now); the cellars
   keep one.
 - Bestiary page and German voice for Falk.
+
+## 0.70.1 — Fighters stand on the floor
+
+![Before and after: the cellar and Bell Pit fights](devnotes/70_1_battle_floor.jpg)
+
+Fights on a place's own painting (the Eisenfurt cellars, the Bell Pit, the abbey cellar, the crater rim...) put
+everyone in the wrong spot. The painting was stretched to fill the whole window, so its real floor ended up hidden
+under the action bar, and the fighters' feet landed on whatever was painted higher up: the cellar's boat and
+crates, the great bell, the crater's edge. People were also drawn bigger than the doors and barrels next to them.
+
+- **Feet on the floor.** A battle now frames each painting so the fighters stand near the front of that place's
+  floor, at the size people have when you walk around there. It picks the first row and view where nobody stands in
+  a painted prop (a pool, a boat, a cart), and checks again with one, two or three foes.
+- **Ultrawide windows** keep the same group spacing as 16:9, so the foes don't drift out to the edges.
+- **Fixed by hand:** the Moss Grotto (its pool's outline was too small, so foes stood in the water) and the old
+  battle-only backdrops (Crypt, Kilns, Meadow, Fields).
+- **Foe nameplates in pack fights** stay one line tall (just "Next: ?"), so the stacked plates no longer cover the
+  heads of the foes standing under them. The leader's plate still tells you how many wins are left to learn its
+  habits.
+
+**Every world screen checked** (all 35, with every person, roaming foe and quest fight placed at once):
+- Cathedral Square: the bakery's Choir Cantor no longer stands inside Ignaz and König Zark (Ignaz and Zark moved
+  over a little).
+- House of Faces: the Face Guard who catches you at night waits by the door, not inside the Registrar.
+- The Duel Hall: Falk steps out while his grudge match waits in the ring, so there aren't two of him.
+- The Charcoal Burners: the Ash-Hound's patrol no longer runs through Köhler Ulf.
+- Möwenspitz: a thug's patrol no longer runs through Keeper Knut.

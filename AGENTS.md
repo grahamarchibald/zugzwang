@@ -270,6 +270,15 @@ new-rig spec and templates (`docs/art/CHARACTER_RIG.md`, `tools/make_rig_templat
   `CharacterData.quest_adds`, used by `Game.start_battle`). Enemy key `listens_if_flag` (König Zark and
   `zark_friend`). Flags: `zark_friend` / `zark_declined`, `eisenfurt_done`, `falk_saved`, `faces_queue` /
   `faces_night`. The `ef_guild` exit to `ew_toll` needs `q_ef_zark`. Tests: `tests/test_v70.gd`.
+- **0.70.1: battle framing.** `scripts/ui/battle_frame.gd` (`BattleFrame`): `frame(scene, k, size, feet, low, foes)`
+  picks how a battle shows its painting: for a screen painting, the row of the floor the feet stand on (`stand`),
+  the zoom (so a fighter is as tall as `ScreenActor.scale_at(row, fig_scale)` there) and the view's centre (`cx`),
+  trying rows forward, then views out from the centre, then a closer zoom, until `frame_clear` (no fighter's feet in
+  a `no_walk` shape, 1..`foes`). Battle-only backdrops use `BACKDROP_FRAMES`. Per-screen overrides: maps.json
+  `"battle": {"stand", "cx", "zoom"}`. `fighter_spots(foes)` / `spot_x` place the group across a 16:9 band. Scenery
+  takes `zoom`, `frame_stand`, `frame_cx`, `cover_to` (`Scenery.layout`). NPC key `away_during` [[quest, step]]
+  hides someone while that quest waits on that step. Tests: `tests/test_v70_1.gd` (floor, coverage, scale, and
+  people on a screen keeping apart).
 - **0.54.1: painting by script.** `tools/gemini_paint.py` turns every prompt in `docs/art/GEMINI_OVERHAUL.md` into a
   job and paints the jobs through the Gemini CLI with the nanobanana extension (`--via cli`) or the Gemini API
   (`--via api`). Each picture is saved where the cutters look. **If you are an agent with an image tool (Antigravity),

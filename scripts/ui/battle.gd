@@ -633,7 +633,7 @@ func _make_panel(f: Fighter, compact: bool = false) -> Control:
 				_info.text = _inspect_text(f))
 	_panels[f.id] = {"root": p, "hp": hp, "res": res, "charges": charges, "momentum": momentum, "status": status,
 		"intent_icon": intent_icon, "intent_text": intent_text, "tag": tag_l, "base_tag": tag,
-		"skip_badge": skip_badge, "skip_label": skip_label, "quest_mark": quest_mark}
+		"skip_badge": skip_badge, "skip_label": skip_label, "quest_mark": quest_mark, "compact": compact}
 	return p
 
 
@@ -669,18 +669,24 @@ func _place_sprites() -> void:
 		feet = h * 0.62
 	var k := clampf((feet - 150.0) / 150.0, SPRITE_SCALE_MIN, SPRITE_SCALE_MAX)
 	# A lone foe stands opposite you; a group spreads out to the right, the first (the leader) nearest.
-	var spots: Array = [[0.67]] if enemies.size() == 1 else ([[0.6, 0.8]] if enemies.size() == 2 else [[0.58, 0.72, 0.87]])
+	var spots := BattleFrame.fighter_spots(enemies.size())
 	for f in _all():
 		var sp: Node2D = _sprites[f.id]
 		var kk := k if (f.team == 0 or enemies.size() == 1) else k * 0.82
 		sp.scale = Vector2(1 if f.team == 0 else -1, 1) * kk   # bosses are drawn larger by ArtFigure itself
-	_sprites[player.id].position = Vector2(w * (0.33 if enemies.size() == 1 else 0.26), feet)
+	_sprites[player.id].position = Vector2(BattleFrame.spot_x(float(spots[0]), w, h), feet)
 	for i in enemies.size():
-		_sprites[enemies[i].id].position = Vector2(w * float(spots[0][i]), feet + (0.0 if i == 0 else -10.0 * i))
+		_sprites[enemies[i].id].position = Vector2(BattleFrame.spot_x(float(spots[i + 1]), w, h), feet + (0.0 if i == 0 else -10.0 * i))
 	_place_target_mark()
 	_scenery.stand_ratio = (feet + 4.0) / h
 	_scenery.ground_ratio = _scenery.stand_ratio - 0.17
+	_scenery.cover_to = _bottom.global_position.y - _arena.global_position.y + _bottom.size.y + 24.0
+	var fr := BattleFrame.frame(_scenery.scene, k, Vector2(w, h), feet + 4.0, _scenery.cover_to, 3)   # one framing for any group size
+	_scenery.zoom = float(fr.get("zoom", 0.0))
+	_scenery.frame_stand = float(fr.get("stand", -1.0))
+	_scenery.frame_cx = float(fr.get("cx", 640.0))
 	_scenery.queue_redraw()
+
 
 
 func _build_action_buttons() -> void:
@@ -1122,7 +1128,8 @@ func _update_intent(f: Fighter, p: Dictionary) -> void:
 		var cast := db.get_skill(f.casting["skill"])
 		icon.skill_id = f.casting["skill"]
 		var what := "heal" if cast.get("target", "enemy") == "self" else "hit"
-		label.text = "[color=#f0a050][b]Winding up: %s![/b][/color] The %s lands on its next turn." % [_de(cast.get("name", "")), what]
+		label.text = "[color=#f0a050][b]Winding up: %s![/b][/color]" % _de(cast.get("name", "")) \
+			+ ("" if bool(p.get("compact", false)) else " The %s lands on its next turn." % what)
 		return
 	if f.intent == "":
 		icon.visible = false
@@ -1130,7 +1137,10 @@ func _update_intent(f: Fighter, p: Dictionary) -> void:
 		return
 	if not f.habits_known:   # 0.69: you haven't learned this foe's habits yet (wind-ups still show above)
 		icon.visible = false
-		label.text = "[color=#a89a86]%s[/color] [b]?[/b]  [color=#8a7d6a]%s[/color]" % [Deutsch.ui(Game.character, "Next:"), _habits_hint(f)] + _shell_line(f)
+		# 0.70.1: a pack's slim nameplate keeps to one line (the hint wrapped it to two, so the stacked plates grew
+		# down over the heads of the foes standing under them); the leader's plate and Inspect still explain it.
+		var hint := "" if bool(p.get("compact", false)) else "  [color=#8a7d6a]%s[/color]" % _habits_hint(f)
+		label.text = "[color=#a89a86]%s[/color] [b]?[/b]%s" % [Deutsch.ui(Game.character, "Next:"), hint] + _shell_line(f)
 		return
 	var skill := db.get_skill(f.intent)
 	icon.skill_id = f.intent

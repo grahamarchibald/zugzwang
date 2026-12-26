@@ -37,6 +37,16 @@ var ground_ratio := 0.72
 var stand_ratio := 0.84
 ## Pixels a painted backdrop reaches past each edge (0.56: the battle screen shakes its field by up to this much).
 var bleed := 0.0
+## 0.70.1: how a battle frames an exploration screen's painting. `zoom` (> 0) is the painting's scale, so the fighters
+## stand as tall against its doors and barrels as people do on that screen; `frame_stand` is the canvas row of the
+## painted floor their feet are put on (the front of the screen's walkable floor); `frame_cx` is the canvas column
+## the view centres on. `cover_to` is how far down the painting must reach (the battle's opaque action bar hides the
+## rest), so the floor can sit at the fighters' feet instead of under the bar. Unset (0 / -1): cover the whole area
+## and use the painting's own stand line, as before.
+var zoom := 0.0
+var frame_stand := -1.0
+var frame_cx := 640.0
+var cover_to := -1.0
 var _tex: Texture2D   # held: a draw call keeps no reference to its texture
 
 
@@ -190,6 +200,19 @@ static func painting_texture(scene_name: String, raster: float) -> Texture2D:
 	return _raster_cache[key]
 
 
+## Where a painting goes in an area of `size`: Vector3(scale, x offset, y offset). It covers the area's width and
+## reaches from above the top down to `low` (bleeding `bleed` past each edge); its canvas row `stand` meets the
+## fighters' feet as far as that allows. With `zoom` > 0 it is shown at least that large, centred on canvas column
+## `cx` as far as its edges allow.
+static func layout(size: Vector2, canvas: Vector2, stand: float, feet: float, low: float, p_zoom: float, cx: float, p_bleed: float) -> Vector3:
+	var k := maxf((size.x + 2.0 * p_bleed) / canvas.x, (low + 2.0 * p_bleed) / canvas.y)
+	if p_zoom > 0.0:
+		k = maxf(maxf(p_zoom, (size.x + 2.0 * p_bleed) / canvas.x), maxf((feet + p_bleed) / stand, (low + p_bleed - feet) / (canvas.y - stand)))
+	var oy := clampf(feet - stand * k, low + p_bleed - canvas.y * k, -p_bleed)
+	var ox := clampf(size.x * 0.5 - cx * k, size.x + p_bleed - canvas.x * k, -p_bleed)
+	return Vector3(k, ox, oy)
+
+
 func _draw_painting(w: float, h: float) -> bool:
 	if painting_svg(scene) == "" and painted_path(scene) == "":
 		return false
@@ -197,11 +220,12 @@ func _draw_painting(w: float, h: float) -> bool:
 	var canvas := Vector2(1280, 900)
 	if data.has("size"):
 		canvas = Vector2(data["size"][0], data["size"][1])
-	var stand := float(data.get("stand", canvas.y * 0.7))
-	# Cover the area; line the painted stand line up with the fighters' feet as far as the painting allows.
-	var k := maxf((w + 2.0 * bleed) / canvas.x, (h + 2.0 * bleed) / canvas.y)
-	var oy := clampf(h * stand_ratio - stand * k, h + bleed - canvas.y * k, -bleed)
-	var ox := (w - canvas.x * k) * 0.5
+	var stand := float(data.get("stand", canvas.y * 0.7)) if frame_stand < 0.0 else frame_stand
+	var low := h if cover_to < 0.0 else minf(cover_to, h)
+	var fit := layout(Vector2(w, h), canvas, stand, h * stand_ratio, low, zoom, frame_cx, bleed)
+	var k := fit.x
+	var ox := fit.y
+	var oy := fit.z
 	var shown := k * absf(get_screen_transform().get_scale().y)
 	var raster := clampf(snappedf(shown, 0.125), 0.25, 4096.0 / canvas.x)
 	var tex := painting_texture(scene, raster)

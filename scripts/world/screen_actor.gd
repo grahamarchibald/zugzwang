@@ -105,6 +105,11 @@ func _ready() -> void:
 	_apply_scale()
 
 
+## The figure scale on a screen with figure scale `fig` at canvas row y (depth_scale for any screen).
+static func scale_at(y: float, fig: float) -> float:
+	return lerpf(FAR_SCALE, NEAR_SCALE, clampf((y - FAR_Y) / (NEAR_Y - FAR_Y), 0.0, 1.0)) * fig
+
+
 static func depth_scale(y: float) -> float:
 	return lerpf(FAR_SCALE, NEAR_SCALE, clampf((y - FAR_Y) / (NEAR_Y - FAR_Y), 0.0, 1.0)) * map_scale
 

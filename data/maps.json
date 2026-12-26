@@ -2485,18 +2485,18 @@
      "enemy": "bandit_thug",
      "level": 3,
      "at": [
-      660,
-      725
+      680,
+      740
      ],
-     "wander": 70,
+     "wander": 50,
      "respawn": 75
     },
     {
      "enemy": "bandit_thug",
      "level": 3,
      "at": [
-      820,
-      700
+      830,
+      705
      ],
      "wander": 70,
      "respawn": 75
@@ -3035,7 +3035,13 @@
      },
      "chatter": [],
      "hall": "rival",
-     "speaker": "falk"
+     "speaker": "falk",
+     "away_during": [
+      [
+       "sq_ef_falk",
+       2
+      ]
+     ]
     },
     {
      "name": "Gottfried Leibniz",
@@ -3373,8 +3379,8 @@
     },
     {
      "at": [
-      380,
-      740
+      340,
+      732
      ],
      "facing": "right",
      "look": {
@@ -3479,8 +3485,8 @@
     {
      "speaker": "zark",
      "at": [
-      560,
-      748
+      600,
+      742
      ],
      "facing": "left",
      "look": {
@@ -4106,10 +4112,10 @@
      "enemy": "ash_hound",
      "level": 12,
      "at": [
-      990,
-      762
+      1010,
+      786
      ],
-     "wander": 60,
+     "wander": 40,
      "respawn": 90
     }
    ],
@@ -4222,8 +4228,12 @@
    "no_walk": [
     [
      [
-      760,
-      716
+      762,
+      718
+     ],
+     [
+      800,
+      710
      ],
      [
       900,
@@ -4238,16 +4248,32 @@
       722
      ],
      [
-      1195,
-      762
+      1198,
+      752
      ],
      [
-      1000,
-      766
+      1150,
+      770
+     ],
+     [
+      1060,
+      778
+     ],
+     [
+      960,
+      780
      ],
      [
       880,
-      760
+      776
+     ],
+     [
+      818,
+      762
+     ],
+     [
+      772,
+      738
      ]
     ]
    ],
@@ -4353,7 +4379,11 @@
     }
    ],
    "foes": [],
-   "dark": false
+   "dark": false,
+   "battle": {
+    "cx": 445,
+    "zoom": 1.15
+   }
   },
   "ab_road": {
    "name": "The Ash Road",
