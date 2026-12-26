@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://dbgmro5tnc00x"
-path="res://.godot/imported/UnifrakturMaguntia.ttf-b1fce638d444fc6e6996b51eca766cae.fontdata"
+uid="uid://dyuf71q56r315"
+path="res://.godot/imported/ManufacturingConsent.ttf-a23e55bade1bcc411552032554d73054.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/UnifrakturMaguntia.ttf"
-dest_files=["res://.godot/imported/UnifrakturMaguntia.ttf-b1fce638d444fc6e6996b51eca766cae.fontdata"]
+source_file="res://assets/fonts/ManufacturingConsent.ttf"
+dest_files=["res://.godot/imported/ManufacturingConsent.ttf-a23e55bade1bcc411552032554d73054.fontdata"]
 
 [params]
 

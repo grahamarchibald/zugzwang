@@ -53,18 +53,14 @@ void fragment() {
 static var _fonts: Dictionary = {}
 
 
-## Fonts: "body" (Alegreya), "bold", "italic", "title" (Cinzel), "black" (UnifrakturMaguntia, 0.72: the logo, screen
-## titles and stat names only). All SIL Open Font License, in assets/fonts.
+## Fonts: "body" (Alegreya), "bold", "italic", "title" (Cinzel), "black" (Manufacturing Consent, a Textura, 0.72.3:
+## screen titles only; the logo is drawn). All SIL Open Font License, in assets/fonts.
 static func font(kind: String = "body") -> Font:
 	if _fonts.has(kind):
 		return _fonts[kind]
 	if kind == "black":
-		var bl := FontVariation.new()
-		bl.base_font = load("res://assets/fonts/UnifrakturMaguntia.ttf")
-		# ss01: the font's modern letterforms (the old k reads as an f, the old S as a G)
-		bl.opentype_features = {TextServerManager.get_primary_interface().name_to_tag("ss01"): 1}
-		_fonts[kind] = bl
-		return bl
+		_fonts[kind] = load("res://assets/fonts/ManufacturingConsent.ttf")
+		return _fonts[kind]
 	var file: String = {"title": "Cinzel.ttf", "italic": "Alegreya-Italic.ttf"}.get(kind, "Alegreya.ttf")
 	var weight: int = {"title": 700, "bold": 800, "italic": 500}.get(kind, 500)
 	var fv := FontVariation.new()

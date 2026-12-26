@@ -103,7 +103,7 @@ func _label_for(st: String) -> Control:
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.mouse_filter = Control.MOUSE_FILTER_PASS
 	v.mouse_entered.connect(_focus_on.bind(st))
-	var nm := Brand.title(st.capitalize(), 25, Brand.STAT_INK[st])
+	var nm := UiKit.label(st.capitalize(), 22, Brand.STAT_INK[st])   # Cinzel: a Textura I reads as a J
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nm.add_theme_constant_override("line_spacing", 0)
 	v.add_child(nm)

@@ -139,9 +139,14 @@ func _build_home() -> void:
 	crest.custom_minimum_size = Vector2(0, 214)
 	crest.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(crest)
-	var logo := Brand.title("Zugzwang", 82)
-	logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_on_map(logo, 16)
+	var logo := TextureRect.new()   # 0.72.3: drawn letters (tools/make_logo.py), not a font
+	logo.name = "Logo"
+	logo.texture = Brand.texture("logo")
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	logo.custom_minimum_size = Vector2(404, 116)
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(logo)
 	_play = SealButton.new("Spielen")
 	_play.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

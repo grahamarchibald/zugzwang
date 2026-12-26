@@ -689,7 +689,7 @@ func _fill_stat_card(card: PanelContainer, stat: String, now: Dictionary, s: Dic
 	card.add_child(v)
 	var head := UiKit.hbox(8)
 	v.add_child(head)
-	var nm := Brand.title(stat.capitalize(), 26, Brand.STAT_INK[stat])
+	var nm := UiKit.label(stat.capitalize(), 23, Brand.STAT_INK[stat])
 	head.add_child(nm)
 	var info := UiKit.wrap_label(String(UiKit.STAT_INFO[stat]), 14, UiKit.TEXT)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL

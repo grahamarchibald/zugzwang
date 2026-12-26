@@ -6,7 +6,7 @@ extends RefCounted
 ## assets/art/ui/brand/; the colours below are the same as the script's.
 ##
 ## Buttons: plain ones are dark plaques; set `theme_type_variation` to "RedButton" (the one main action on a screen)
-## or "PineButton" for the others. Blackletter (UiKit.font("black")) is for the logo, screen titles and stat names only.
+## or "PineButton" for the others. Blackletter (UiKit.font("black")) is for screen titles only.
 
 const RAG := Color("#efe3c8")          # rag paper: panels
 const VELLUM := Color("#e5d7b8")       # map vellum: backgrounds, cards

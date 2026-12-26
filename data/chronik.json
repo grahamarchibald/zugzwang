@@ -1,22 +1,22 @@
 {
- "version": "0.72.2",
+ "version": "0.72.3",
  "title": "Broadsheet and atlas",
  "items": [
   [
-   "Every item its own woodcut.",
-   "All 151 items have a hand-coloured picture of their own, wherever they are shown."
-  ],
-  [
-   "A painted map.",
-   "The title screen shows a proper engraved chart of the game's lands, with its towns named."
-  ],
-  [
-   "The Locked Knights.",
-   "The crest is two knights with crossed swords under a silver chess knight, also on the app icon."
+   "Gutenberg's letters.",
+   "The game's name is drawn in upright Textura, like the first printed Bibles, and the other old-style headings match it."
   ],
   [
    "The compass rose.",
    "Your four stats are now the points of a compass: Iron north, Salt east, Flame south, Tide west."
+  ],
+  [
+   "Plan, then seal.",
+   "Points you place are only pencilled in: the rose shows them in red and the numbers beside it show what would change."
+  ],
+  [
+   "What a point does.",
+   "The combat numbers now include what a Strike deals, what Flame adds to spells, and your crit and block chances."
   ]
  ]
 }

@@ -1729,3 +1729,8 @@ A new look, starting with three screens: old German broadsheets and engraved sea
 - **A painted map.** The title screen shows a proper engraved chart of the game's lands, with its towns named.
 - **The Locked Knights.** The crest is two knights with crossed swords under a silver chess knight, also on the app icon.
 - Fixed: fleeing at the very moment a heavy blow landed could leave the game in slow motion.
+
+## 0.72.3 — Gutenberg's letters
+
+- **Gutenberg's letters.** The game's name is drawn in upright Textura, like the first printed Bibles, and the other
+  old-style headings match it. The curly Fraktur letters are gone.
