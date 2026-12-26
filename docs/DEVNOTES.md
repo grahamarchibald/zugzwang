@@ -1564,3 +1564,8 @@ then they can be fought from Playtest (F9 on the title screen).
 - Balance (12 Auto fights per spec, shop gear, at the boss's level, Normal): most specs win 60–100%. The weakest
   pairings are Shieldwall against the Arch-Cantor (about 40%), Shieldwall against the Feuermann (about 50%) and the
   Hunter against Zark (about 33%; a Hunter who declines his friend request does better).
+
+## 0.68.1 — First-time tips off
+
+- **First-time tips are off.** New heroes start without them, and saves from before 0.68.1 have them switched off once.
+  Journal → Tips (or Settings) turns them back on, and "Show all again" replays them.

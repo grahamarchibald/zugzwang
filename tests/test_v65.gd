@@ -397,17 +397,15 @@ func test_tips_queue_once_and_wait_their_turn() -> void:
 	Tips.queue.clear()
 
 
-func test_old_saves_past_level_three_start_with_tips_off() -> void:
-	var c := _hero("warrior", 5)
-	var d := c.to_dict()
-	d.erase("tips_on")
-	d.erase("tips_seen")
-	check(not CharacterData.from_dict(d).tips_on, "level 5: off")
+func test_tips_are_off_unless_turned_on() -> void:
+	check(not CharacterData.new().tips_on, "a new hero: off (0.68)")
 	var y := _hero("wanderer", 1)
-	var d2 := y.to_dict()
-	d2.erase("tips_on")
-	check(CharacterData.from_dict(d2).tips_on, "level 1: on")
-	check(CharacterData.new().tips_on, "a new hero: on")
+	var d := y.to_dict()
+	d["version"] = 18
+	d["tips_on"] = true
+	check(not CharacterData.from_dict(d).tips_on, "an older save is switched off once")
+	y.tips_on = true
+	check(CharacterData.from_dict(y.to_dict()).tips_on, "turned on again, it stays on")
 
 
 func test_tip_host_shows_a_card_only_when_free() -> void:

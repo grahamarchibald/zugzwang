@@ -56,8 +56,9 @@ var locked: Dictionary = {}
 var acquired: Dictionary = {}
 var acquire_seq := 0
 var bag_view: Dictionary = {}
-## 0.65 first-time tips (scripts/core/tips.gd): on or off for this hero, and the ones already shown.
-var tips_on := true
+## 0.65 first-time tips (scripts/core/tips.gd): on or off for this hero, and the ones already shown. Off by default
+## since 0.68 (Journal → Tips or Settings turns them on).
+var tips_on := false
 var tips_seen: Dictionary = {}
 ## Story progress: quest_id -> index of the next step to play; finished quest ids; story flags.
 var quest_steps: Dictionary = {}
@@ -2294,7 +2295,7 @@ func to_dict() -> Dictionary:
 	_ensure_saved_build_slots()
 	_sync_direct_talents()
 	return {
-		"version": 18,
+		"version": 19,
 		"renown_xp": renown_xp, "bounty": bounty.duplicate(true), "delve_best": delve_best.duplicate(),
 		"hide_untracked": hide_untracked, "play_seconds": play_seconds, "level_seconds": level_seconds.duplicate(),
 		"name": char_name, "class_id": class_id, "spec_id": spec_id, "spec_path": spec_path, "spec_picks": spec_picks.duplicate(), "level": level, "xp": xp, "credits": credits,
@@ -2391,8 +2392,9 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	c.acquire_seq = int(d.get("acquire_seq", c.acquired.size()))
 	for k: Variant in (d.get("bag_view", {}) as Dictionary):
 		c.bag_view[String(k)] = String(d["bag_view"][k])
-	# Tips came in 0.65: a hero already past level 3 starts with them off (Settings turns them on again).
-	c.tips_on = bool(d.get("tips_on", int(d.get("level", 1)) <= 3))
+	# Tips are off by default since 0.68 (save version 19): older saves have them switched off once; Settings turns
+	# them on again.
+	c.tips_on = bool(d.get("tips_on", false)) and int(d.get("version", 1)) >= 19
 	for k: Variant in d.get("tips_seen", []):
 		c.tips_seen[String(k)] = true
 	for k in d.get("quest_steps", {}).keys():
