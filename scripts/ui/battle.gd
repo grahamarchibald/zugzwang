@@ -1128,6 +1128,10 @@ func _update_intent(f: Fighter, p: Dictionary) -> void:
 		icon.visible = false
 		label.text = ""
 		return
+	if not f.habits_known:   # 0.69: you haven't learned this foe's habits yet (wind-ups still show above)
+		icon.visible = false
+		label.text = "[color=#a89a86]%s[/color] [b]?[/b]  [color=#8a7d6a]%s[/color]" % [Deutsch.ui(Game.character, "Next:"), _habits_hint(f)] + _shell_line(f)
+		return
 	var skill := db.get_skill(f.intent)
 	icon.skill_id = f.intent
 	var txt := "[color=#a89a86]%s[/color] [b]%s[/b]" % [Deutsch.ui(Game.character, "Next:"), _de(skill.get("name", f.intent))]
@@ -1144,12 +1148,28 @@ func _update_intent(f: Fighter, p: Dictionary) -> void:
 			txt += "  [color=#a89a86]~%d dmg[/color]" % int(round(est))
 		else:
 			txt += "  [color=#c99ae6](debuff)[/color]"
-	if not f.shell.is_empty():   # 0.50: the shell countdown
-		var sh := f.get_status(BattleEngine.SHELL_STATUS)
-		var left := int(f.shell["turns"])
-		txt += ("\n[color=#ffb347][b]Shell %d[/b] · break it in %d turn%s[/color]" % [int(sh.get("magnitude", 0)), left, "" if left == 1 else "s"]) if left > 0 \
-			else "\n[color=#ef6a55][b]The shell held: brace yourself![/b][/color]"
-	label.text = txt
+	label.text = txt + _shell_line(f)
+
+
+## 0.50: the shell countdown under a foe's intent ("" without a shell).
+func _shell_line(f: Fighter) -> String:
+	if f.shell.is_empty():
+		return ""
+	var sh := f.get_status(BattleEngine.SHELL_STATUS)
+	var left := int(f.shell["turns"])
+	return ("\n[color=#ffb347][b]Shell %d[/b] · break it in %d turn%s[/color]" % [int(sh.get("magnitude", 0)), left, "" if left == 1 else "s"]) if left > 0 \
+		else "\n[color=#ef6a55][b]The shell held: brace yourself![/b][/color]"
+
+
+## 0.69: why a foe's next move is hidden, and what learns it.
+func _habits_hint(f: Fighter) -> String:
+	var c := Game.character
+	if f.is_boss or c == null:
+		return "(watch for its wind-ups)"
+	var left := Bestiary.habits_left(c, f.enemy_id)
+	if left < 0:
+		return "(watch for its wind-ups)"
+	return "(win %d more to learn its habits)" % maxi(1, left)
 
 
 ## Big warning under the round banner while the enemy winds up a move, naming the player's counters.
@@ -1442,7 +1462,7 @@ func _tip_moments() -> void:
 	if player.is_alive() and player.hp_frac() < 0.4 and int(player.consumables.get("health_potion", 0)) > 0:
 		Tips.trigger(c, "low_health")
 	for f: Fighter in enemies:
-		if f.is_alive() and (f.intent != "" or not f.casting.is_empty()):
+		if f.is_alive() and ((f.intent != "" and f.habits_known) or not f.casting.is_empty()):
 			Tips.trigger(c, "intent")
 			break
 
@@ -2217,6 +2237,8 @@ func _show_results(won: bool) -> void:
 			var rk := Renown.rank_of(Game.character)
 			v.add_child(UiKit.label("RENOWN RANK %d: %s" % [rk, Renown.RANKS[rk - 1]["name"]], 20, UiKit.GOOD))
 			v.add_child(UiKit.wrap_label(String(Renown.RANKS[rk - 1]["reward"]), 14, UiKit.TEXT))
+		if result.has("habits"):   # 0.69 earned intent
+			v.add_child(UiKit.wrap_label("◆ You've learned the %s's habits: from now on its next move shows in a fight." % String(result["habits"]), 15, UiKit.GOOD))
 		if int(result["levels_gained"]) > 0:
 			Sfx.play("level_up")
 			v.add_child(UiKit.label("LEVEL UP! You are now level %d." % int(result["new_level"]), 20, UiKit.GOOD))

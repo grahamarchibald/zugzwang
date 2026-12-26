@@ -110,6 +110,12 @@ var rig: String = ""
 ## 0.68 Chapter 2 bosses.
 ## The hero's story flags (from CharacterData.flags), so a boss can know what you chose (Zark's friend request).
 var flags: Dictionary = {}
+## 0.69 earned intent. On a foe: whether the hero can read its next move (set by BattleEngine at start/summon).
+## On the hero: `sees_all` (Story difficulty, or a fighter built without a character) and `known_foes`, the enemy
+## ids whose habits the hero has learned in the Bestiary.
+var habits_known := true
+var sees_all := true
+var known_foes: Dictionary = {}
 ## Helpers a boss brings into the fight from the start: [{enemy, level, power, guard}] (an enemy's "escort").
 var escort: Array = []
 ## "Alle hören mit" (a phase's "listen"): after each of its turns the boss listens for the move you used on it last;

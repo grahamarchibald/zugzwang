@@ -20,7 +20,7 @@
    "text": "A glowing ability is free or stronger right now. Use it before the glow fades.",
    "de": "der Glanz", "g": "m", "en": "the gleam"},
   {"id": "intent", "scene": "battle", "anchor": "foe", "title": "What the foe will do",
-   "text": "The icon under a foe's name is its next move. When it's red, a big hit is coming: guard, interrupt or heal first.",
+   "text": "Beat a kind of foe 3 times and you learn its habits: its next move shows under its name (red means a big hit). A wind-up always shows: interrupt it or guard.",
    "de": "die Absicht", "g": "f", "en": "the intent"},
   {"id": "low_health", "scene": "battle", "anchor": "abilities", "title": "Running low",
    "text": "Health potions are on the ability bar. You can drink up to two in a fight, so don't save them for later.",

@@ -115,6 +115,7 @@ func start() -> Array:
 			add_status(f, String(st.get("status", "")), int(st.get("duration", 99)), float(st.get("magnitude", 0.0)), f, 1, false)
 		for call: Dictionary in f.escort:   # 0.68: a boss brings its helpers (Zark's singers)
 			_summon_call(f, call)
+		_read_habits(f)
 		_plan_intent(f)
 	return _flush()
 
@@ -1301,10 +1302,21 @@ func summon(by: Fighter, enemy_id: String, at_level: int = 0, power: float = 1.0
 		Difficulty.apply(f, difficulty_id, in_dungeon)
 	f.summoned_by = by.id
 	fighters.append(f)
+	_read_habits(f)
 	_plan_intent(f)
 	_emit({"type": "summon", "target": f.id, "by": by.id,
 		"text": "%s joins the fight at %s's call!" % [f.display_name, by.display_name]})
 	return f
+
+
+## 0.69 earned intent: can the hero facing `f` read its next move? (Wind-ups always show.)
+func _read_habits(f: Fighter) -> void:
+	if f.is_player:
+		return
+	for p: Fighter in fighters:
+		if p.is_player and p.team != f.team:
+			f.habits_known = p.sees_all or (not f.is_boss and p.known_foes.has(f.enemy_id))
+			return
 
 
 ## One helper from a phase's "summon" list or an enemy's "escort": {enemy, level, power, guard}.

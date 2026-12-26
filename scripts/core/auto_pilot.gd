@@ -99,7 +99,7 @@ static func choose(engine: BattleEngine, actor: Fighter) -> String:
 		return sid
 
 	# 3c. A heavy hit is announced: use a defensive cooldown (a free one at once, one that costs the turn only when hurt).
-	if target != null and target.intent != "":
+	if target != null and target.intent != "" and target.habits_known:   # 0.69: only a move it can read
 		var est := engine.estimate_damage(target, actor, target.intent)
 		if est >= BattleEngine.HEAVY_INTENT_FRAC * actor.max_hp:
 			var brace := _defensive(actor, usable)

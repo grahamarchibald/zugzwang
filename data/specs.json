@@ -400,7 +400,7 @@
    "de": "Jäger",
    "trait": "tide",
    "kit": "hunting_bow",
-   "desc": "Strike first from range: aimed shots, a boarhound at your heel and the marksman's magic bolt.",
+   "desc": "Strike first from range: aimed shots, a boarhound at your heel and the marksman's magic bolt. A Hunter reads tracks: one win teaches you a foe's habits (its next move).",
    "mastery": {
     "name": "First Strike",
     "desc": "+{0} Tide, you act first each round, and your opening turn deals +{1} damage. A Hunter carries one more Shot per fight and looses a harder opening volley (+{4}).",

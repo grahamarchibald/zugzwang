@@ -255,6 +255,12 @@ new-rig spec and templates (`docs/art/CHARACTER_RIG.md`, `tools/make_rig_templat
   `CharacterData.flags`, copied to the fighter) and `else_text`. AI conds `leader_hp_below`, `target_has_flag`,
   `target_lacks_flag`. Set `krone` (class "any"). `tools/cut_rig.py` mirrors legs whose foot points left and, per
   sheet, `trim_hem` on the body piece. Tests: `tests/test_v68.gd`.
+- **0.69: earned intent.** `Fighter.habits_known` (on a foe) is set by `BattleEngine._read_habits` at `start()` and
+  on every summon, from the opposing hero's `sees_all` (Story, or a fighter built without a character) and
+  `known_foes` (`Bestiary.known_foes`: `victories` ≥ `Bestiary.habits_need`, 3, or 1 for the Hunter spec; bosses
+  never). The battle UI shows "Next: ?" for a hidden intent (wind-ups and shells still show); AutoPilot only braces
+  for a readable intent. `apply_battle_result` sets `result["habits"]` on the win that teaches. Tests:
+  `tests/test_v69.gd`.
 - **0.54.1: painting by script.** `tools/gemini_paint.py` turns every prompt in `docs/art/GEMINI_OVERHAUL.md` into a
   job and paints the jobs through the Gemini CLI with the nanobanana extension (`--via cli`) or the Gemini API
   (`--via api`). Each picture is saved where the cutters look. **If you are an agent with an image tool (Antigravity),

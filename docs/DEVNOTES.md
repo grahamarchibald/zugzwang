@@ -1569,3 +1569,24 @@ then they can be fought from Playtest (F9 on the title screen).
 
 - **First-time tips are off.** New heroes start without them, and saves from before 0.68.1 have them switched off once.
   Journal → Tips (or Settings) turns them back on, and "Show all again" replays them.
+
+## 0.69 — Earned intent: learn a foe's habits
+
+![A grey wolf before and after you know its habits](devnotes/69_earned_intent.jpg)
+
+Seeing every foe's next move made fights easy to read but odd in the story (how does a farmhand know what a kobold
+will do?). Now you have to earn it, through the Bestiary.
+
+- **A foe you don't know shows "Next: ?"** under its name, with how many wins you still need. Beat that kind of foe
+  **3 times** and you know its habits: its next move (and its damage) shows from then on. The win that teaches it says
+  so on the victory screen, and its Bestiary page says "You know its habits" (or how many wins are left).
+- **Wind-ups always show.** A raised hammer is something anyone can see: "Winding up: …!" and the warning banner
+  still appear for every foe, so interrupts work as before. Glockner's bell-shell countdown still shows too.
+- **Bosses never show their everyday moves**, however often you beat them. Only their wind-ups give them away.
+- **A Hunter reads tracks:** one win is enough to learn a foe's habits.
+- **On Story difficulty every next move shows**, bosses included.
+- Helpers (Zark's singers, a summoned Face Guard) follow the same rule as any other foe.
+- Auto only braces for a big hit it can see.
+- Balance: Chapter 1's story fights barely change (the Mage against Rod the troll drops from 97% to 92%). The Chapter 2
+  bosses got harder without their moves on show, so Hartmut Glockner and the Feuermann were eased: Glockner hits a
+  little softer, and the Feuermann has less health and a weaker ember aura.

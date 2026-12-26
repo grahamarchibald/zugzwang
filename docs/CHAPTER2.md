@@ -177,6 +177,7 @@ ranks start after level 15.
    spec, tier-3 gear, Chapter 2's foes at 11 to 15.
 4. **0.68 (done):** Zark's fight engine (escorts, the hymn, "Alle hören mit!", the friend request flag
    `zark_declined`, mirror shield, ember aura, phase heals, defeat lines), the five bosses and *Des Königs Krönung*.
-5. **Next, 0.69:** Eisenfurt's quests (including declining Zark's friend request, which sets `zark_declined`).
-6. **0.70:** the deep Eichwald.
-7. **0.71:** the Aschenberg and the finale.
+5. **0.69 (done):** earned intent (a foe's next move shows once you know its habits from the Bestiary).
+6. **Next, 0.70:** Eisenfurt's quests (including declining Zark's friend request, which sets `zark_declined`).
+7. **0.71:** the deep Eichwald.
+8. **0.72:** the Aschenberg and the finale.

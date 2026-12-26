@@ -13,6 +13,13 @@ const RANKS := ["MINI-BOSS", "BOSS", "RARE", "SPAR"]
 ## Names said without an article (proper names, or names that already start with one).
 const NO_ARTICLE := ["Der ", "Die ", "Das ", "Ein ", "Eine "]
 
+## 0.69 earned intent: beat a kind of foe this many times and you know its habits (its next move shows in fights).
+## A Hunter reads tracks: one win is enough. Bosses never show their everyday moves (only the wind-ups everyone
+## can see), except on Story, where every foe's next move shows.
+const HABITS := 3
+const HABITS_HUNTER := 1
+const READER_SPEC := "hunter"
+
 static var _data: Dictionary = {}
 
 
@@ -49,6 +56,42 @@ static func state(c: CharacterData, enemy_id: String) -> String:
 	if wins > 0:
 		return "beaten"
 	return "seen" if c.foes_seen.has(enemy_id) else "unknown"
+
+
+static func habits_need(c: CharacterData) -> int:
+	return HABITS_HUNTER if c != null and c.spec_id == READER_SPEC else HABITS
+
+
+static func sees_all(c: CharacterData) -> bool:
+	return c == null or c.difficulty == "story"
+
+
+## True if the hero can read this foe's next move (bosses: only on Story).
+static func knows_habits(c: CharacterData, enemy_id: String) -> bool:
+	if sees_all(c):
+		return true
+	if bool(GameDB.get_db().get_enemy(enemy_id).get("boss", false)):
+		return false
+	return int(c.victories.get(enemy_id, 0)) >= habits_need(c)
+
+
+## Wins still needed before a foe's habits are known (0 once known; -1 for a boss, which never shows them).
+static func habits_left(c: CharacterData, enemy_id: String) -> int:
+	if knows_habits(c, enemy_id):
+		return 0
+	if bool(GameDB.get_db().get_enemy(enemy_id).get("boss", false)):
+		return -1
+	return habits_need(c) - int(c.victories.get(enemy_id, 0))
+
+
+static func known_foes(c: CharacterData) -> Dictionary:
+	var out := {}
+	if c == null:
+		return out
+	for k: Variant in c.victories.keys():
+		if knows_habits(c, String(k)):
+			out[String(k)] = true
+	return out
 
 
 ## Marks foes as met (battle start). Returns the ids that were new.

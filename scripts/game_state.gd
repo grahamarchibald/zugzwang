@@ -238,6 +238,8 @@ func finish_battle(won: bool, player_fighter: Fighter, fled: bool = false) -> Di
 			result["new_level"] = r2["new_level"]
 			(result["loot"] as Array).append_array(r2["loot"])
 			(result["quest_notes"] as Array).append_array(r2.get("quest_notes", []))
+			if r2.has("habits") and not result.has("habits"):
+				result["habits"] = r2["habits"]
 			character.unclaimed = {"coins": int(pile.get("coins", 0)) + int(character.unclaimed.get("coins", 0)),
 				"items": (pile.get("items", []) as Array) + (character.unclaimed.get("items", []) as Array)}
 	if won:

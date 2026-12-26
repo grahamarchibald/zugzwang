@@ -2435,14 +2435,14 @@
     "boss": true,
     "description": "BOSS. The Guildmaster of the bell-founders, casting a great bell for the King from stolen hearth ash. A hammer in one hand, a ladle of molten bronze in the other. Interrupt the bronze; break his bell-shell before it falls on you.",
     "hp": 820,
-    "iron": 34,
+    "iron": 30,
     "tide": 10,
     "flame": 20,
     "salt": 14,
     "armor": 40,
     "ward": 24,
     "weapon": {
-      "damage": 26,
+      "damage": 23,
       "stat": "iron"
     },
     "resource": {
@@ -2732,7 +2732,7 @@
     "color": "#e0601a",
     "boss": true,
     "description": "BOSS. A burning ghost who walks the burned village at night: once Brandholz's smith, burned when the Choir took his hearth. Embers cling to him: strike him in melee and you catch fire. Holy light hurts him most; steel least.",
-    "hp": 880,
+    "hp": 820,
     "iron": 22,
     "tide": 12,
     "flame": 38,
@@ -2804,7 +2804,7 @@
       {
         "status": "ember_aura",
         "duration": 99,
-        "magnitude": 8
+        "magnitude": 6
       }
     ],
     "immune_to": [

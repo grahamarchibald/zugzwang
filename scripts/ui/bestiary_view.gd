@@ -192,8 +192,10 @@ func show_page(id: String) -> void:
 	var wins := int(c.victories.get(id, 0))
 	if st == "seen":
 		facts.add_child(UiKit.wrap_label("Fought, not yet beaten. Win once to fill in its field notes.", 14, UiKit.MUTED))
+		facts.add_child(_habits_label(c, id))
 	else:
 		facts.add_child(UiKit.label("Level %d  ·  %d health  ·  beaten %d×" % [int(enemy.get("level", 1)), int(enemy.get("hp", 0)), wins], 15))
+		facts.add_child(_habits_label(c, id))
 		for wt: String in Bestiary.weak_text(enemy):
 			facts.add_child(UiKit.label(wt, 14, Color("#2f7a34") if wt.begins_with("Weak") else Color("#a8322e")))
 	_page.add_child(_language(e))
@@ -333,3 +335,13 @@ class FoeFigure:
 		var k := minf((size.y - 10.0) / h, (size.x - 8.0) / (h * wide))
 		_holder.scale = Vector2(k, k)
 		_holder.position = Vector2(size.x * 0.5, size.y - 6.0)
+
+
+## 0.69: whether you can read this foe's next move in a fight.
+func _habits_label(c: CharacterData, id: String) -> Control:
+	var left := Bestiary.habits_left(c, id)
+	if left == 0:
+		return UiKit.wrap_label("◆ You know its habits: its next move shows in a fight.", 14, Color("#2f7a34"))
+	if left < 0:
+		return UiKit.wrap_label("A boss keeps its everyday moves to itself. Only its wind-ups give it away.", 14, UiKit.MUTED)
+	return UiKit.wrap_label("Win %d more time%s to learn its habits (its next move will show in a fight)." % [left, "" if left == 1 else "s"], 14, UiKit.MUTED)

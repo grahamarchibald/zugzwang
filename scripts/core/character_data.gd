@@ -1502,6 +1502,8 @@ func to_fighter(p_team: int = 0, fighter_id: String = "p1") -> Fighter:
 	f.procs = known_procs()
 	f.consumables = {"health_potion": int(inventory.get("health_potion", 0))}
 	f.flags = flags.duplicate()   # 0.68: a boss may know what you chose
+	f.sees_all = Bestiary.sees_all(self)   # 0.69: whose next move you can read
+	f.known_foes = Bestiary.known_foes(self)
 	f.consumable_max = BattleEngine.MAX_CONSUMABLE_USES + pockets()
 	f.appearance = doll_appearance()
 	return f
@@ -2265,6 +2267,9 @@ func apply_battle_result(enemy_id: String, won: bool, fighter: Fighter, rng: Ran
 	result["credits"] = roundi(int(rewards["credits"]) * Renown.coin_mult(self))
 	victories[enemy_id] = int(victories.get(enemy_id, 0)) + 1
 	foes_seen[enemy_id] = true
+	if not Bestiary.sees_all(self) and Bestiary.knows_habits(self, enemy_id) \
+			and int(victories[enemy_id]) == Bestiary.habits_need(self):   # 0.69: the win that teaches its habits
+		result["habits"] = String(enemy.get("name", enemy_id))
 	result["quest_notes"] = credit_kill(enemy_id, map_id, rng) + Bounties.credit_kill(self, enemy_id, map_id)
 	# The loot stays on the enemy until you take it (take_loot / take_all_loot).
 	take_all_loot()   # anything left from the fight before
