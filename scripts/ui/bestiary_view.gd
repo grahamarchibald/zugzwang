@@ -68,7 +68,7 @@ func _build() -> void:
 		_grid.add_child(_card(e))
 	var right_scroll := _scroll()
 	right_scroll.name = "Page"
-	right_scroll.custom_minimum_size = Vector2(600, 0)
+	right_scroll.custom_minimum_size = Vector2(560, 0)
 	add_child(right_scroll)
 	var right := UiKit.panel(UiKit.PANEL, 16)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL

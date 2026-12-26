@@ -11,6 +11,8 @@ after another, each saved where the cutters look for it. Resumable: a job whose 
     python3 tools/gemini_paint.py --done plate_t2_m --file /path/to/picture.png
     python3 tools/gemini_paint.py --batch profile            # 0.56: every outfit again in strict profile, + capes
 
+    python3 tools/gemini_paint.py --batch icons --via api    # 0.72: the bag's item icons, docs/art/GEMINI_ICONS.md
+    python3 tools/gemini_paint.py --batch brand --via api    # 0.72: the title screen's crest and atlas
     python3 tools/gemini_paint.py --batch ch2                # Chapter 2: docs/art/GEMINI_CHAPTER2.md (42 pictures)
 
 Batches, in order: outfits, trial, scenes, gear, creatures, feminine, profile, then Chapter 2's ch2_scenes,
@@ -57,8 +59,10 @@ REFS = [os.path.join(ROOT, "art", "painted", "src", "paladin_body.jpg"),
         os.path.join(ROOT, "docs", "art", "painted_library.jpg")]
 ORCHARD_LAYOUT = os.path.join(GEM, "refs", "orchard_layout.jpg")
 CH2 = os.path.join(ROOT, "docs", "art", "GEMINI_CHAPTER2.md")
+ICONS = os.path.join(ROOT, "docs", "art", "GEMINI_ICONS.md")
+WOODCUT_REF = os.path.join(GEM, "refs", "broadsheet.jpg")
 CH2_BATCHES = ["ch2_scenes", "ch2_people", "ch2_parts", "ch2_creatures"]
-BATCHES = ["outfits", "trial", "scenes", "gear", "creatures", "feminine", "profile"] + CH2_BATCHES
+BATCHES = ["outfits", "trial", "scenes", "gear", "creatures", "feminine", "profile"] + CH2_BATCHES + ["icons", "brand"]
 EXTS = (".png", ".jpg", ".jpeg", ".webp")
 MODEL = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-3.1-flash-image-preview")
 # Tried in order when MODEL is not offered to this key (cheap and fast before Pro); --models lists what the key can use.
@@ -159,6 +163,29 @@ def jobs():
         add("profile", gid, gid.replace("_", " "), setup_p1 + "\n\n" + body.strip(),
             "art/painted/templates/%s.png" % tpl, REFS, "art/painted/src/%s.png" % gid, "2:3")
     out += ch2_jobs(setup3, psetup, setup_p1)
+    return out + icon_jobs()
+
+
+def icon_sheets():
+    """The icon sheets of docs/art/GEMINI_ICONS.md: [(sheet id, title, cells per side, [(item id, description)])]."""
+    md = open(ICONS).read()
+    return [(m[1], m[2].strip(), int(m[3]), re.findall(r"^- `([a-z_]+)`: (.*)$", m[4], re.M))
+            for m in re.finditer(r"\*\*`(icons_\d+)`\*\* · (.*?) · (\d)x\d\n((?:- .*\n)+)", md)]
+
+
+def icon_jobs():
+    """0.72: item icons, sixteen to a sheet on a green grid, and the title screen's two pictures."""
+    md = open(ICONS).read()
+    setup = _block_after(md, "### Icon setup message")
+    out = []
+    for sid, title, n, items in icon_sheets():
+        listing = "\n".join("Row %d, column %d: %s." % (i // n + 1, i % n + 1, d) for i, (_id, d) in enumerate(items))
+        out.append({"id": sid, "batch": "icons", "title": title, "prompt": setup.replace("[N]", str(n)) + "\n" + listing,
+                    "template": "art/gemini/refs/icon_grid_%d.png" % n, "refs": [WOODCUT_REF],
+                    "out": "art/gemini/icons/%s.png" % sid, "aspect": "1:1"})
+    for jid, title, aspect in re.findall(r"\*\*`(crest|atlas)`\*\* · (.*?) · (\d+:\d+)\n", md):
+        out.append({"id": jid, "batch": "brand", "title": title, "prompt": _flat(_block_after(md, "**`%s`**" % jid)),
+                    "template": None, "refs": [WOODCUT_REF], "out": "art/gemini/brand/%s.png" % jid, "aspect": aspect})
     return out
 
 

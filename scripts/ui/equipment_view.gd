@@ -688,133 +688,6 @@ class _HeroStage:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-class _ItemGlyph:
-	extends Control
-	## Inked silhouette icon for a gear slot, item type, consumable or junk.
-
-	var slot: String = ""
-	var item_type: String = ""
-	var tint: Color = Color("#7a6852")
-	var ghost: bool = false
-	var dimmed: bool = false
-
-	func _init(p_slot: String, p_type: String, p_tint: Color, p_ghost: bool, p_dimmed: bool) -> void:
-		slot = p_slot
-		item_type = p_type
-		tint = p_tint
-		ghost = p_ghost
-		dimmed = p_dimmed
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	func _draw() -> void:
-		var cx: float = size.x * 0.5
-		var cy: float = size.y * 0.5
-		var r: float = minf(size.x, size.y) * 0.34
-		var alpha: float = 0.35 if ghost else (0.45 if dimmed else 1.0)
-		var ink := Color(UiKit.TEXT, alpha)
-		var fill := Color(UiKit.MUTED, 0.22) if ghost else Color(tint, alpha)
-		var kind: String = slot if slot in ["head", "shoulder", "chest", "back", "trinket", "consumable", "junk"] else (item_type if item_type != "" else slot)
-		match kind:
-			"sword", "hirschfanger", "main_hand":
-				draw_line(Vector2(cx - r * 0.75, cy + r * 0.75), Vector2(cx + r * 0.8, cy - r * 0.8), fill, 5.0, true)
-				draw_line(Vector2(cx - r * 0.75, cy + r * 0.75), Vector2(cx + r * 0.8, cy - r * 0.8), ink, 1.8, true)
-				draw_line(Vector2(cx - r * 0.55, cy + r * 0.15), Vector2(cx - r * 0.1, cy + r * 0.6), ink, 3.0, true)
-			"axe":
-				draw_line(Vector2(cx - r * 0.6, cy + r * 0.8), Vector2(cx + r * 0.55, cy - r * 0.75), Color("#6b4a2a", alpha), 3.4, true)
-				var blade := PackedVector2Array([
-					Vector2(cx + r * 0.15, cy - r * 0.75), Vector2(cx + r * 0.85, cy - r * 0.35),
-					Vector2(cx + r * 0.65, cy + r * 0.25), Vector2(cx + r * 0.05, cy - r * 0.15),
-				])
-				draw_colored_polygon(blade, fill)
-				draw_polyline(blade + PackedVector2Array([blade[0]]), ink, 1.8, true)
-			"mace", "warhammer", "club":
-				draw_line(Vector2(cx - r * 0.65, cy + r * 0.75), Vector2(cx + r * 0.35, cy - r * 0.35), Color("#6b4a2a", alpha), 3.4, true)
-				draw_circle(Vector2(cx + r * 0.45, cy - r * 0.45), r * 0.38, fill)
-				draw_arc(Vector2(cx + r * 0.45, cy - r * 0.45), r * 0.38, 0.0, TAU, 16, ink, 1.8, true)
-			"staff", "wand":
-				draw_line(Vector2(cx - r * 0.65, cy + r * 0.8), Vector2(cx + r * 0.5, cy - r * 0.55), Color("#6b4a2a", alpha), 3.2, true)
-				draw_circle(Vector2(cx + r * 0.55, cy - r * 0.6), r * 0.28, fill)
-				draw_arc(Vector2(cx + r * 0.55, cy - r * 0.6), r * 0.28, 0.0, TAU, 14, ink, 1.6, true)
-			"shield", "off_hand":
-				var sh := PackedVector2Array([
-					Vector2(cx - r * 0.65, cy - r * 0.7), Vector2(cx + r * 0.65, cy - r * 0.7),
-					Vector2(cx + r * 0.55, cy + r * 0.2), Vector2(cx, cy + r * 0.85),
-					Vector2(cx - r * 0.55, cy + r * 0.2),
-				])
-				draw_colored_polygon(sh, fill)
-				draw_polyline(sh + PackedVector2Array([sh[0]]), ink, 2.0, true)
-			"tome":
-				var book := Rect2(cx - r * 0.65, cy - r * 0.75, r * 1.3, r * 1.5)
-				draw_rect(book, fill)
-				draw_rect(book, ink, false, 2.0)
-				draw_line(Vector2(cx - r * 0.35, cy - r * 0.75), Vector2(cx - r * 0.35, cy + r * 0.75), ink, 1.6)
-			"bow", "crossbow", "sling", "spear", "ranged":
-				draw_arc(Vector2(cx - r * 0.25, cy), r * 0.8, -PI * 0.42, PI * 0.42, 16, ink, 3.0, true)
-				draw_line(Vector2(cx - r * 0.05, cy - r * 0.78), Vector2(cx - r * 0.05, cy + r * 0.78), Color(UiKit.MUTED, alpha), 1.4, true)
-				draw_line(Vector2(cx - r * 0.55, cy), Vector2(cx + r * 0.75, cy), fill, 2.6, true)
-			"head", "helm", "hood", "hat":
-				draw_arc(Vector2(cx, cy + r * 0.1), r * 0.7, PI, TAU, 18, ink, 2.2, true)
-				var helm := PackedVector2Array([
-					Vector2(cx - r * 0.7, cy + r * 0.1), Vector2(cx - r * 0.55, cy - r * 0.55),
-					Vector2(cx, cy - r * 0.75), Vector2(cx + r * 0.55, cy - r * 0.55),
-					Vector2(cx + r * 0.7, cy + r * 0.1), Vector2(cx + r * 0.5, cy + r * 0.65),
-					Vector2(cx - r * 0.5, cy + r * 0.65),
-				])
-				draw_colored_polygon(helm, fill)
-				draw_polyline(helm + PackedVector2Array([helm[0]]), ink, 2.0, true)
-				draw_line(Vector2(cx - r * 0.42, cy + r * 0.15), Vector2(cx + r * 0.42, cy + r * 0.15), ink, 2.0)
-			"shoulder", "pauldrons", "mantle":
-				var pa := PackedVector2Array([
-					Vector2(cx - r * 0.85, cy + r * 0.45), Vector2(cx - r * 0.65, cy - r * 0.45),
-					Vector2(cx, cy - r * 0.6), Vector2(cx + r * 0.65, cy - r * 0.45),
-					Vector2(cx + r * 0.85, cy + r * 0.45), Vector2(cx, cy + r * 0.15),
-				])
-				draw_colored_polygon(pa, fill)
-				draw_polyline(pa + PackedVector2Array([pa[0]]), ink, 2.0, true)
-			"chest", "armour", "armor", "robe", "mail", "plate", "leather", "cloth":
-				var ch := PackedVector2Array([
-					Vector2(cx - r * 0.55, cy - r * 0.75), Vector2(cx - r * 0.25, cy - r * 0.55),
-					Vector2(cx + r * 0.25, cy - r * 0.55), Vector2(cx + r * 0.55, cy - r * 0.75),
-					Vector2(cx + r * 0.8, cy - r * 0.2), Vector2(cx + r * 0.55, cy + r * 0.8),
-					Vector2(cx - r * 0.55, cy + r * 0.8), Vector2(cx - r * 0.8, cy - r * 0.2),
-				])
-				draw_colored_polygon(ch, fill)
-				draw_polyline(ch + PackedVector2Array([ch[0]]), ink, 2.0, true)
-			"back", "cloak", "cape":
-				var cl := PackedVector2Array([
-					Vector2(cx - r * 0.45, cy - r * 0.75), Vector2(cx + r * 0.45, cy - r * 0.75),
-					Vector2(cx + r * 0.78, cy + r * 0.8), Vector2(cx, cy + r * 0.6),
-					Vector2(cx - r * 0.78, cy + r * 0.8),
-				])
-				draw_colored_polygon(cl, fill)
-				draw_polyline(cl + PackedVector2Array([cl[0]]), ink, 2.0, true)
-			"trinket", "charm", "amulet", "ring":
-				draw_arc(Vector2(cx, cy - r * 0.3), r * 0.42, PI, TAU, 14, ink, 1.8, true)
-				draw_circle(Vector2(cx, cy + r * 0.25), r * 0.45, fill)
-				draw_arc(Vector2(cx, cy + r * 0.25), r * 0.45, 0.0, TAU, 16, ink, 2.0, true)
-			"potion", "consumable":
-				# Cork seated inside a glass neck that joins straight into the flask bulb.
-				var cork := Rect2(cx - r * 0.18, cy - r * 0.84, r * 0.36, r * 0.28)
-				draw_rect(cork, Color("#8c6239", alpha))
-				draw_rect(cork, ink, false, 1.6)
-				var neck := Rect2(cx - r * 0.22, cy - r * 0.58, r * 0.44, r * 0.34)
-				draw_rect(neck, Color("#e8dfd0", alpha))
-				draw_line(Vector2(neck.position.x, neck.position.y), Vector2(neck.position.x, neck.end.y), ink, 1.8, true)
-				draw_line(Vector2(neck.end.x, neck.position.y), Vector2(neck.end.x, neck.end.y), ink, 1.8, true)
-				draw_line(Vector2(neck.position.x - r * 0.06, neck.position.y), Vector2(neck.end.x + r * 0.06, neck.position.y), ink, 2.0, true)
-				draw_circle(Vector2(cx, cy + r * 0.22), r * 0.56, Color("#c94338", alpha))
-				draw_arc(Vector2(cx, cy + r * 0.22), r * 0.56, 0.0, TAU, 18, ink, 2.0, true)
-			_:
-				var bag := PackedVector2Array([
-					Vector2(cx - r * 0.3, cy - r * 0.65), Vector2(cx + r * 0.3, cy - r * 0.65),
-					Vector2(cx + r * 0.65, cy + r * 0.1), Vector2(cx + r * 0.45, cy + r * 0.75),
-					Vector2(cx - r * 0.45, cy + r * 0.75), Vector2(cx - r * 0.65, cy + r * 0.1),
-				])
-				draw_colored_polygon(bag, fill)
-				draw_polyline(bag + PackedVector2Array([bag[0]]), ink, 1.8, true)
-
-
 class _ItemSquareButton:
 	extends Button
 	## Square button for an equipped gear slot or a bag grid cell, with rarity border and custom rich tooltip.
@@ -863,8 +736,7 @@ class _ItemSquareButton:
 		var item: Dictionary = GameDB.get_db().get_item(item_id) if item_id != "" else {}
 		if item_id != "" and not item.is_empty():
 			tooltip_text = String(item.get("name", item_id))
-			var col := Color(String(item.get("color", "#8f7553")))
-			var glyph := _ItemGlyph.new(slot_name, String(item.get("type", "")), col, false, dimmed)
+			var glyph := ItemIcon.new(item_id, false, dimmed)
 			if is_bag:
 				glyph.offset_top = 8
 				glyph.offset_bottom = -2
@@ -929,7 +801,7 @@ class _ItemSquareButton:
 					add_child(cl)
 		elif not is_bag:
 			tooltip_text = "%s — empty. Click to see items in your bag that fit." % String(CharacterData.SLOT_NAMES.get(slot_name, slot_name))
-			add_child(_ItemGlyph.new(slot_name, "", UiKit.MUTED, true, false))
+			add_child(ItemIcon.new("", true, false, slot_name))
 
 	func _apply_style() -> void:
 		var item: Dictionary = GameDB.get_db().get_item(item_id) if item_id != "" else {}
@@ -1000,8 +872,7 @@ class _ItemListButton:
 		var icon_holder := Control.new()
 		icon_holder.custom_minimum_size = Vector2(28, 28)
 		icon_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		icon_holder.add_child(_ItemGlyph.new(String(item.get("slot", "")), String(item.get("type", "")),
-			Color(String(item.get("color", "#8f7553"))), false, not p_ok))
+		icon_holder.add_child(ItemIcon.new(item_id, false, not p_ok))
 		row.add_child(icon_holder)
 
 		var name_col: Color = UiKit.rarity_color(item) if p_ok else UiKit.MUTED

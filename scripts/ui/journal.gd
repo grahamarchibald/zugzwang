@@ -37,7 +37,7 @@ func _init(p_mode: String = "journal", p_view_only: bool = false) -> void:
 
 func _ready() -> void:
 	c = Game.character
-	theme = UiKit.make_theme()
+	theme = Brand.make_theme()   # 0.72: the book is the first screen in the woodcut kit
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
@@ -47,9 +47,9 @@ func _ready() -> void:
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 28)
+		margin.add_theme_constant_override("margin_" + side, 16)
 	add_child(margin)
-	var book := UiKit.framed_panel(14)
+	var book := Brand.panel("panel")
 	margin.add_child(book)
 	var root := UiKit.vbox(10)
 	book.add_child(root)
@@ -165,7 +165,7 @@ func refresh() -> void:
 
 
 ## View only: every button that would change the hero is greyed out (selecting an item to read it still works).
-const _CHANGES := ["+", "−", "Confirm", "Undo", "Recommended", "Reset", "Equip", "Unequip", "Drop", "Learn", "Save", "Load",
+const _CHANGES := ["+", "−", "Besiegeln", "Undo", "Recommended", "Reset", "Equip", "Unequip", "Drop", "Learn", "Save", "Load",
 	"Rename", "Clear", "Choose", "Sell", "Use", "Lock", "Unlock"]
 
 
@@ -214,6 +214,7 @@ func _build_header() -> void:
 	_xp_bar = UiKit.bar(Color("#6b4f9a"), 20)
 	_xp_bar.custom_minimum_size.x = 220
 	_xp_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_xp_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if c.level >= CharacterData.MAX_LEVEL:
 		var pr := Renown.progress(c.renown_xp)
 		if int(pr["rank"]) >= Renown.max_rank():
@@ -276,10 +277,16 @@ func _on_recommend() -> void:
 
 
 func _on_confirm_stats() -> void:
+	var before := StatThresholds.reached(c.final_stats())
 	for st: String in pending_stats:
 		for i in int(pending_stats[st]):
 			c.allocate_stat(st)
 	pending_stats.clear()
+	_new_seals = []   # the milestones this plan reached: the rose stamps them (StatRose._stamp)
+	for t: Dictionary in StatThresholds.reached(c.final_stats()):
+		if not before.any(func(b: Dictionary) -> bool: return b["stat"] == t["stat"] and b["at"] == t["at"]):
+			_new_seals.append("%s@%d" % [t["stat"], int(t["at"])])
+	Sfx.play("shield" if not _new_seals.is_empty() else "block", -6.0)
 	refresh()
 
 
@@ -555,105 +562,199 @@ func _quest_row(q: Dictionary) -> Control:
 
 # --------------------------------------------------------------------------- Character
 
+## 0.72: the page is built round the compass rose (StatRose). Left, the rose; right, the combat numbers, the stat you
+## are pointing at with its three milestones, and the buttons that seal or undo a plan. Class, renown and the record
+## follow below.
+var _stat_focus := ""
+var _rose_state: Dictionary = {}
+var _new_seals: Array = []
+
+
 func _build_character() -> Control:
 	var now := c.final_stats()
 	var s := c.stats_with(pending_stats) if not pending_stats.is_empty() else now
 	var left_pts := c.stat_points_unspent() - _pending_total()
 	var cd := c.class_def()
-	var cols := UiKit.hbox(20)
-	var left := UiKit.vbox(10)
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cols.add_child(left)
-	left.add_child(UiKit.label("Attributes", 20, UiKit.ACCENT))
-	left.add_child(UiKit.label("Unspent points: %d  (3 per level)%s" % [left_pts, ("  ·  %d planned, not yet spent" % _pending_total()) if not pending_stats.is_empty() else ""], 15,
-		UiKit.GOOD if left_pts > 0 or not pending_stats.is_empty() else UiKit.MUTED))
-	for stat in CharacterData.CORE_STATS:
-		var row := UiKit.hbox(10)
-		var name_l := UiKit.label(stat.capitalize(), 17)
-		name_l.custom_minimum_size.x = 90
-		row.add_child(name_l)
-		var planned := int(pending_stats.get(stat, 0))
-		var val := UiKit.label(("%d→%d" % [int(now[stat]), int(s[stat])]) if planned > 0 else "%d" % int(s[stat]), 17, UiKit.GOOD if planned > 0 else UiKit.ACCENT)
-		val.custom_minimum_size.x = 70
-		row.add_child(val)
-		# Thresholds at 15 / 30 / 45 (StatThresholds): gilt pips, hover for the list; the next one shows below.
-		var pips := UiKit.label(StatThresholds.pips(stat, float(s[stat])), 20,
-			UiKit.WARN if float(s[stat]) >= 15.0 else UiKit.MUTED)
-		pips.custom_minimum_size.x = 64
-		pips.tooltip_text = StatThresholds.tip(stat, float(s[stat]))
-		pips.mouse_filter = Control.MOUSE_FILTER_PASS
-		row.add_child(pips)
-		var minus := UiKit.button("−", _on_unallocate.bind(stat), 30)
-		minus.disabled = planned <= 0
-		row.add_child(minus)
-		var plus := UiKit.button("+", _on_allocate.bind(stat), 30)
-		plus.disabled = left_pts <= 0
-		row.add_child(plus)
-		var alloc := int(c.stat_alloc.get(stat, 0))
-		row.add_child(UiKit.label("(+%d)" % alloc if alloc > 0 else "", 13, UiKit.MUTED))
-		var info_box := UiKit.vbox(1)
-		info_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		info_box.add_child(UiKit.wrap_label(UiKit.STAT_INFO[stat], 13))
-		var nxt := StatThresholds.next_for(stat, float(s[stat]))
-		var got := StatThresholds.reached(s).filter(func(t: Dictionary) -> bool: return t["stat"] == stat)
-		var th := ""
-		if not got.is_empty():
-			th = "Have: " + ", ".join(got.map(func(t: Dictionary) -> String: return String(t["name"])))
-		var fresh := got.filter(func(t: Dictionary) -> bool: return float(now[stat]) < float(t["at"]))
-		if not fresh.is_empty():
-			th += "   ·   NEW: " + ", ".join(fresh.map(func(t: Dictionary) -> String: return String(t["name"])))
-		if not nxt.is_empty():
-			th += ("   ·   " if th != "" else "") + "Next at %d (%d to go), %s: %s" % [int(nxt["at"]), ceili(float(nxt["at"]) - float(s[stat])), nxt["name"], nxt["desc"]]
-		info_box.add_child(UiKit.wrap_label(th, 12, UiKit.WARN))
-		info_box.tooltip_text = StatThresholds.tip(stat, float(s[stat]))
-		row.add_child(info_box)
-		left.add_child(row)
-	var acts := UiKit.hbox(8)
-	left.add_child(acts)
-	if not pending_stats.is_empty():
-		acts.add_child(UiKit.button("✓ Confirm (%d)" % _pending_total(), _on_confirm_stats, 150))
-		acts.add_child(UiKit.button("Undo", _on_undo_stats, 90))
-	elif c.stat_points_unspent() > 0:
-		var rec := UiKit.button("Recommended", _on_recommend, 150)
-		rec.tooltip_text = "Plan your points the usual way for your class (your main stat up to 45, then the next threshold of your second stat). You can still change the plan before confirming."
-		acts.add_child(rec)
-	acts.add_child(UiKit.button("Reset attribute points (free)", _on_reset_stats))
-	left.add_child(UiKit.label("Class", 20, UiKit.ACCENT))
-	left.add_child(UiKit.wrap_label(cd["description"], 14, UiKit.TEXT))
+	if _stat_focus == "":
+		_stat_focus = String((cd.get("stat_priority", ["iron"]) as Array)[0])
+	var page := UiKit.vbox(12)
+	var cols := UiKit.hbox(14)
+	page.add_child(cols)
 
-	var right := UiKit.vbox(6)
-	right.custom_minimum_size.x = 380
+	var old := _tabs.get_node("Character").find_child("StatRose", true, false) as StatRose if _tabs != null else null
+	if old != null:
+		_rose_state = old.state()
+	var rose := StatRose.create(now, s, pending_stats, left_pts, _stat_focus, String(cd["name"]).left(1), not view_only, _rose_state, _new_seals)
+	_new_seals = []
+	rose.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	rose.add.connect(_on_allocate)
+	rose.remove.connect(_on_unallocate)
+	cols.add_child(rose)
+
+	var right := UiKit.vbox(9)
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cols.add_child(right)
-	right.add_child(UiKit.label("Combat stats", 20, UiKit.ACCENT))
-	var armor_pct := 100.0 - 100.0 * 100.0 / (100.0 + float(s["armor"]))
-	var ward_pct := 100.0 - 100.0 * 100.0 / (100.0 + float(s["ward"]))
+	right.add_child(_combat_grid(now, s, cd))
+	var card := Brand.panel("card")
+	card.custom_minimum_size.y = 214
+	right.add_child(card)
+	_fill_stat_card(card, _stat_focus, now, s)
+	rose.focused.connect(func(st: String) -> void:
+		_stat_focus = st
+		_fill_stat_card(card, st, now, s))
+
+	var acts := UiKit.hbox(8)
+	right.add_child(acts)
+	var plan := _pending_total()
+	var seal := Brand.dress(UiKit.button("Besiegeln · Seal %d" % plan if plan > 0 else "Besiegeln · Seal", _on_confirm_stats, 168))
+	seal.disabled = plan <= 0 or view_only
+	seal.tooltip_text = "Seal the points you have planned. (Leaving the page seals them too, so none are lost.)"
+	acts.add_child(seal)
+	var undo := UiKit.button("Undo", _on_undo_stats, 66)
+	undo.disabled = plan <= 0 or view_only
+	acts.add_child(undo)
+	var rec := UiKit.button("Recommended", _on_recommend, 118)
+	rec.disabled = c.stat_points_unspent() <= 0 or view_only
+	rec.tooltip_text = "Plan your points the usual way for your class (your main stat up to 45, then the next threshold of your second stat). You can still change the plan before sealing it."
+	acts.add_child(rec)
+	var again := UiKit.button("Reset (free)", _on_reset_stats, 100)
+	again.disabled = view_only
+	again.tooltip_text = "Take back every attribute point and place them again. Free, as often as you like."
+	acts.add_child(again)
+	var hint := "%d point%s to place: click a point of the compass (right-click takes it back)." % [left_pts, "" if left_pts == 1 else "s"]
+	if left_pts <= 0:
+		hint = "Green numbers show your plan. Press the seal to make it real." if plan > 0 else "All points placed. You get 3 more at each level."
+	right.add_child(UiKit.label(hint, 14, UiKit.GOOD if left_pts > 0 or plan > 0 else UiKit.MUTED))
+
+	page.add_child(Brand.Rule.new())
+	page.add_child(_about_row(cd))
+	return page
+
+
+## The combat numbers as eight printed slips; a planned change shows in green beside the number.
+func _combat_grid(now: Dictionary, s: Dictionary, cd: Dictionary) -> Control:
 	var res: Dictionary = cd["resource"]
-	var lines := [
-		["Max HP", _was(now, s, "max_hp", "%d" % int(s["max_hp"]))],
-		[res["name"], "%d max, %s" % [int(s["resource_max"]), ("+%d/turn" % int(s["resource_regen"] + c.talent_mods().get("resource_regen", 0.0))) if res["type"] == "mana" else "builds in combat"]],
-		["Weapon", _was(now, s, "weapon_damage", "%d damage, scales with %s" % [int(s["weapon_damage"]), String(s["weapon_stat"]).capitalize()])],
-		["Armor", _was(now, s, "armor", "%d  (−%d%% physical)" % [int(s["armor"]), int(armor_pct)])],
-		["Ward", _was(now, s, "ward", "%d  (−%d%% holy/magic)" % [int(s["ward"]), int(ward_pct)])],
-		["Crit bonus", _was(now, s, "crit", "+%d%%  (base 5%% ± your Flame vs their Salt)" % int(s["crit"] + c.talent_mods().get("crit", 0.0)))],
-		["Block bonus", _was(now, s, "block", "+%d%%  (base 5%% ± your Tide vs their Iron)" % int(s["block"] + c.talent_mods().get("block", 0.0)))],
+	var mods := c.talent_mods()
+	var cut := func(v: float) -> int: return int(100.0 - 100.0 * 100.0 / (100.0 + v))
+	# Each number is worked out for the hero as they are and as planned, so every point you plan moves something.
+	var hit := func(st: Dictionary) -> float: return float(st["weapon_damage"]) + 0.6 * float(st.get(st["weapon_stat"], 0.0))
+	var spell := func(st: Dictionary) -> float: return 0.9 * float(st["flame"])
+	var crit := func(st: Dictionary) -> float: return 5.0 + float(st["flame"]) / 4.0 + float(st["crit"]) + float(mods.get("crit", 0.0))
+	var block := func(st: Dictionary) -> float: return 5.0 + float(st["tide"]) / 3.0 + float(st["block"]) + float(mods.get("block", 0.0))
+	var of := func(key: String) -> Callable: return func(st: Dictionary) -> float: return float(st[key])
+	var cells := [
+		["Max HP", of.call("max_hp"), "%d", "", "Salt adds 3 for each point."],
+		["Strike", hit, "%d", "with %s" % String(s["weapon_stat"]).capitalize(), "What a plain Strike deals before armour: your weapon's %d damage, and 0.6 for each point of %s." % [int(s["weapon_damage"]), String(s["weapon_stat"]).capitalize()]],
+		["Spells", spell, "+%d", "with Flame", "What Flame adds to a spell like Fireball: 0.9 for each point."],
+		[String(res["name"]), of.call("resource_max"), "%d", ("+%d a turn" % int(s["resource_regen"] + mods.get("resource_regen", 0.0))) if res["type"] == "mana" else "builds in battle", "What your abilities cost."],
+		["Armor", of.call("armor"), "%d", "−%d%% physical" % cut.call(float(s["armor"])), "Iron adds half a point for each point."],
+		["Ward", of.call("ward"), "%d", "−%d%% spells" % cut.call(float(s["ward"])), "Softens holy and magic damage. Flame adds half a point for each point."],
+		["Crit", crit, "%d%%", "less their Salt", "Your chance of a critical hit: 5%, and 1% for every 4 Flame, less 1% for every 4 Salt your foe has."],
+		["Block", block, "%d%%", "less their Iron", "Your chance to block a physical hit: 5%, and 1% for every 3 Tide, less 1% for every 3 Iron your foe has."],
 	]
-	for line in lines:
-		var row := UiKit.hbox(8)
-		var k := UiKit.label(line[0], 15, UiKit.MUTED)
-		k.custom_minimum_size.x = 110
-		row.add_child(k)
-		row.add_child(UiKit.label(line[1], 15))
-		right.add_child(row)
-	if not pending_stats.is_empty():
-		right.add_child(UiKit.wrap_label("Green numbers show your planned points. Nothing changes until you confirm.", 13, UiKit.GOOD))
-	right.add_child(UiKit.label("Record", 20, UiKit.ACCENT))
-	var total_wins := 0
+	var grid := GridContainer.new()
+	grid.name = "CombatGrid"
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	for cell: Array in cells:
+		var p := Brand.panel("card")
+		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		p.custom_minimum_size = Vector2(96, 78)
+		p.tooltip_text = String(cell[4])
+		var v := UiKit.vbox(-3)
+		v.alignment = BoxContainer.ALIGNMENT_CENTER
+		p.add_child(v)
+		var k := UiKit.label(String(cell[0]), 13, UiKit.MUTED)
+		k.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(k)
+		var val := float((cell[1] as Callable).call(s))
+		var up := roundi(val) - roundi(float((cell[1] as Callable).call(now)))
+		var num := UiKit.label((String(cell[2]) % roundi(val)) + ("  ▲%d" % up if up > 0 else ""), 22 if up <= 0 else 20, UiKit.GOOD if up > 0 else Brand.SOOT)
+		num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(num)
+		var sub := UiKit.label(String(cell[3]), 12, UiKit.MUTED)
+		sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(sub)
+		grid.add_child(p)
+	return grid
+
+
+## The stat you point at: what it does, and its three milestones with their seals.
+func _fill_stat_card(card: PanelContainer, stat: String, now: Dictionary, s: Dictionary) -> void:
+	for ch in card.get_children():
+		card.remove_child(ch)
+		ch.queue_free()
+	var v := UiKit.vbox(5)
+	card.add_child(v)
+	var head := UiKit.hbox(8)
+	v.add_child(head)
+	var nm := Brand.title(stat.capitalize(), 26, Brand.STAT_INK[stat])
+	head.add_child(nm)
+	var info := UiKit.wrap_label(String(UiKit.STAT_INFO[stat]), 14, UiKit.TEXT)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.custom_minimum_size.y = 38
+	info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	head.add_child(info)
+	for t: Dictionary in StatThresholds.TABLE[stat]:
+		var at := float(t["at"])
+		var have := float(now[stat]) >= at
+		var soon := not have and float(s[stat]) >= at
+		var row := UiKit.hbox(10)
+		row.custom_minimum_size.y = 42
+		row.add_child(SealMark.new(stat, have, soon))
+		var tx := UiKit.vbox(-2)
+		tx.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tx.alignment = BoxContainer.ALIGNMENT_CENTER
+		var state := "" if have else ("  ·  with this plan" if soon else "  ·  at %d, %d to go" % [int(at), ceili(at - float(s[stat]))])
+		var tl := UiKit.label(String(t["name"]) + state, 15, UiKit.TEXT if have else (UiKit.GOOD if soon else UiKit.MUTED))
+		tl.add_theme_font_override("font", UiKit.font("bold"))
+		tx.add_child(tl)
+		var ds := UiKit.label(String(t["desc"]), 13, UiKit.TEXT if have or soon else UiKit.MUTED)
+		ds.clip_text = true
+		ds.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		ds.tooltip_text = String(t["desc"])
+		ds.mouse_filter = Control.MOUSE_FILTER_PASS
+		tx.add_child(ds)
+		row.add_child(tx)
+		v.add_child(row)
+
+
+class SealMark:
+	extends Control
+	## A milestone's seal: pressed, about to be (planned), or the empty ring.
+	var stat := ""
+	var have := false
+	var soon := false
+
+	func _init(p_stat: String, p_have: bool, p_soon: bool) -> void:
+		stat = p_stat
+		have = p_have
+		soon = p_soon
+		custom_minimum_size = Vector2(40, 40)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		Brand.draw_seal(self, size * 0.5, 16.0, stat, have)
+		if soon:
+			Brand.draw_seal(self, size * 0.5, 16.0, stat, true, 0.5)
+
+
+## Below the fold: the class, the renown ranks and the record.
+func _about_row(cd: Dictionary) -> Control:
+	var row := UiKit.hbox(24)
+	var left := UiKit.vbox(6)
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.size_flags_stretch_ratio = 1.0
+	row.add_child(left)
+	left.add_child(UiKit.label(String(cd["name"]), 22, UiKit.ink_tone(Color(cd["color"]))))
+	left.add_child(UiKit.wrap_label(cd["description"], 15, UiKit.TEXT))
+	var wins := 0
 	for k in c.victories.keys():
-		total_wins += int(c.victories[k])
-	right.add_child(UiKit.label("Victories: %d" % total_wins, 15))
-	right.add_child(_renown_box())
-	right.add_child(UiKit.label("Played: %s  ·  this level so far: %s" % [CharacterData.fmt_time(c.play_seconds),
-		CharacterData.fmt_time(float(c.level_seconds.get(str(c.level), 0.0)))], 15))
+		wins += int(c.victories[k])
+	left.add_child(UiKit.label("Victories: %d" % wins, 15))
+	left.add_child(UiKit.label("Played: %s  ·  this level so far: %s" % [CharacterData.fmt_time(c.play_seconds),
+		CharacterData.fmt_time(float(c.level_seconds.get(str(c.level), 0.0)))], 14, UiKit.MUTED))
 	var per: Array = []
 	for lv in range(1, c.level):
 		if c.level_seconds.has(str(lv)):
@@ -661,8 +762,11 @@ func _build_character() -> Control:
 	if not per.is_empty():
 		var pl := UiKit.wrap_label("Time per level: " + "  ·  ".join(per), 13, UiKit.MUTED)
 		pl.tooltip_text = "Counted while you play on the map or in battle; idle time (2 minutes without input) and menus don't count."
-		right.add_child(pl)
-	return cols
+		left.add_child(pl)
+	var right := _renown_box()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(right)
+	return row
 
 
 ## Renown (0.49): the ten ranks and their rewards; the ones you hold in green, the next in gold.
@@ -670,7 +774,7 @@ func _renown_box() -> Control:
 	var box := UiKit.vbox(2)
 	var pr := Renown.progress(c.renown_xp)
 	var rk := int(pr["rank"])
-	box.add_child(UiKit.label("Renown", 20, UiKit.ACCENT))
+	box.add_child(UiKit.label("Renown", 22, UiKit.ACCENT))
 	if c.level < CharacterData.MAX_LEVEL:
 		box.add_child(UiKit.wrap_label("At level %d your XP starts to count as renown: ten ranks, each with a reward." % CharacterData.MAX_LEVEL, 13, UiKit.MUTED))
 		if c.renown_xp <= 0:
@@ -685,13 +789,6 @@ func _renown_box() -> Control:
 		l.tooltip_text = String(r["en"])
 		box.add_child(l)
 	return box
-
-
-## A combat-stat line with the old value in front while points are planned ("was 300 · now ...").
-func _was(now: Dictionary, after: Dictionary, key: String, text: String) -> String:
-	if is_equal_approx(float(now.get(key, 0.0)), float(after.get(key, 0.0))):
-		return text
-	return "%s   (was %d)" % [text, int(now.get(key, 0.0))]
 
 
 # --------------------------------------------------------------------------- Talents

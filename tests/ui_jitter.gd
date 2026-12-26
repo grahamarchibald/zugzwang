@@ -5,6 +5,7 @@ extends SceneTree
 ##    (the window "jumping" as a description box grows or shrinks);
 ##  - OFFSCREEN: a visible control that sticks out of the window (not clipped by a scroll area).
 ## Prints "ui jitter: N issue(s)". JITTER_SIZE=WxH to try another window size (default 1280x720).
+## JITTER_HERO=mage|warrior|paladin does one hero only: run the three at the same time, each with its own XDG_DATA_HOME.
 
 var issues := 0
 var game: Node
@@ -103,8 +104,11 @@ func probe(screen: String, base: Node) -> void:
 		if r.size.x > 2 and r.size.y > 2 and not view.encloses(r.grow(-1)) and not _clipped(cc) and cc.get_parent() != base:
 			_report("OFFSCREEN", screen, "%s at %s" % [_name(cc, base), r])
 	var hovers := 0
-	for cc: Control in all:
-		if not is_instance_valid(cc) or not cc.is_visible_in_tree() or cc.mouse_filter == Control.MOUSE_FILTER_IGNORE:
+	for each: Variant in all:   # a page may rebuild itself while it is hovered: skip the controls that are gone
+		if not is_instance_valid(each):
+			continue
+		var cc: Control = each
+		if not cc.is_visible_in_tree() or cc.mouse_filter == Control.MOUSE_FILTER_IGNORE:
 			continue
 		if not (cc is BaseButton or cc.get_signal_connection_list("mouse_entered").size() > 0):
 			continue
@@ -191,7 +195,10 @@ func _run() -> void:
 	await probe("playtest", menu)
 	menu.toggle_playtest()
 
+	var only := OS.get_environment("JITTER_HERO")
 	for setup: Array in [["mage", 5, ""], ["warrior", 10, "hunter:blade"], ["paladin", 10, "hospitaller"]]:
+		if only != "" and setup[0] != only:
+			continue
 		var c := _hero(setup[0], setup[1], setup[2])
 		var tag := "%s %d%s" % [setup[0], setup[1], (" " + setup[2]) if setup[2] != "" else ""]
 		game.character = c

@@ -37,6 +37,8 @@ var open_playtest := false
 var duel: Dictionary = {}
 ## Set when coming back from a bout: the world opens the hall panel on this tab ("" = none).
 var open_hall := ""
+## Set by the title screen's Weltkarte ("map") and Rüstkammer ("bag"): the world opens it on arrival.
+var open_first := ""
 ## More foes in the current battle besides current_enemy_id: [[enemy id, level], ...] (dungeon rooms).
 var current_adds: Array = []
 ## The dungeon run in progress ({id, room}), or empty. Rooms are fought back to back; leaving ends the run.

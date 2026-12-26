@@ -1691,3 +1691,25 @@ The forest road from Bell-Founders' Row now has its story: four main quests, thr
   and the Eisenfurt cellars' second foes are weaker (a younger thief, and a Choir Initiate instead of a second
   Cantor). The balance sim now counts a fight's extra foes.
 - 21 new German words (Zoll, Schranke, Meiler, Amboss, Moos, Birke, Quelle...) and voice lines for the new people.
+
+## 0.72 — Broadsheet and atlas
+
+![The compass rose, the bag and the title screen](devnotes/72_broadsheet.jpg)
+
+A new look, starting with three screens: old German broadsheets and engraved sea charts.
+
+- **The compass rose.** Your four stats are now the points of a compass: Iron north, Salt east, Flame south, Tide
+  west. The points grow as you spend, the rings are the milestones at 15, 30 and 45, and every milestone you reach is
+  stamped with a wax seal.
+- **Plan, then seal.** Points you place are only pencilled in: the rose shows them in red and the numbers beside it
+  show what would change. *Besiegeln* makes them count. Undo and reset are still free.
+- **What a point does.** The combat numbers now include what a Strike deals, what Flame adds to spells, and your crit
+  and block chances, so each of the four stats visibly moves something.
+- **Real pictures in the bag.** Weapons, shields, books, helms, armour and cloaks show the piece your hero wears, also
+  in loot, shops and the Duel Hall. Epics and legendaries carry a wax seal. Trinkets and junk still show the old
+  shapes: every item gets its own woodcut with the next set of paintings (docs/art/GEMINI_ICONS.md).
+- **The title screen.** A map of the game's lands, the crest of the Locked Knights, one red seal to carry on playing,
+  the last hero's map and gear a click away, and this Chronik.
+- **An app icon.** The crest on Windows and Mac, and a white chess knight where the icon is tiny.
+- Under the hood: `Brand` (scripts/ui/brand.gd) holds the palette, the woodcut panels and the buttons. A screen joins
+  the new look by using `Brand.make_theme()`; the other screens follow later.

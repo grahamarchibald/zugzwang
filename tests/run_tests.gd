@@ -50,13 +50,19 @@ const SUITES := [
 	"res://tests/test_v70.gd",
 	"res://tests/test_v70_1.gd",
 	"res://tests/test_v71.gd",
+	"res://tests/test_v72.gd",
 ]
 
 
 func _initialize() -> void:
 	var total := 0
 	var failed: Array = []
-	for path in SUITES:
+	# TEST_SHARD=1/3 runs every third suite, so three processes can share the work (give each its own XDG_DATA_HOME).
+	var shard := OS.get_environment("TEST_SHARD").split("/")
+	for i in SUITES.size():
+		if shard.size() == 2 and i % int(shard[1]) != int(shard[0]) - 1:
+			continue
+		var path: String = SUITES[i]
 		var suite: TestCase = load(path).new()
 		for m in suite.get_method_list():
 			var name: String = m["name"]

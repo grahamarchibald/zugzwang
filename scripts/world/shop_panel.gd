@@ -132,6 +132,7 @@ func _row(item: Dictionary, title_suffix: String, bg: Color = UiKit.PANEL_LIGHT,
 	var p := UiKit.panel(bg, 10)
 	var row := UiKit.hbox(12)
 	p.add_child(row)
+	row.add_child(ItemIcon.boxed(String(item["id"]), 52.0))
 	var v := UiKit.vbox(2)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(v)

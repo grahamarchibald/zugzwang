@@ -190,7 +190,7 @@ ranks start after level 15.
    Captain), the Köhler's kiln golem, the Feuermann (fight him, or lay him to rest with his smithy's ash), and the
    Moss-Wives' ward (the moss charm, `moss_ward`: 20% less from ash-born foes). Side quests: Rod's toll, the
    ash-hound pack, Venn's river charts. The Aschenberg path opens from the Moss Grotto after it.
-8. **Next, 0.72:** the Aschenberg and the finale.
+8. **Next, 0.73:** the Aschenberg and the finale.
 
-**Still to build after 0.71:** the Aschenberg's quests (0.72), which place the Arch-Cantor and König Zark on the
+**Still to build after 0.71:** the Aschenberg's quests (0.73), which place the Arch-Cantor and König Zark on the
 map; Eisenfurt's new bounty contracts; Rod's bridge is still a log (he'd like a real one).

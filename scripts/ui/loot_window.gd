@@ -120,6 +120,7 @@ func _build_swap() -> void:
 	for id: String in ids.slice(0, 6):
 		var item := db.get_item(id)
 		var h := UiKit.hbox(8)
+		h.add_child(ItemIcon.boxed(id, 30.0))
 		var n := int(c.inventory[id])
 		var tag := "  ·  outgrown" if Bag.is_outgrown(c, id) else ""
 		var t := UiKit.label("%s%s  ·  worth %d%s" % [item.get("name", id), " x%d" % n if n > 1 else "", Loot.sell_value(item), tag], 14,
@@ -164,6 +165,7 @@ func _build_room() -> void:
 	for id: String in ids.slice(0, 5):
 		var item := GameDB.get_db().get_item(id)
 		var h := UiKit.hbox(8)
+		h.add_child(ItemIcon.boxed(id, 30.0))
 		var n := int(c.inventory[id])
 		var l := UiKit.label("%s%s  ·  worth %d" % [item.get("name", id), " x%d" % n if n > 1 else "", Loot.sell_value(item)], 14,
 			UiKit.rarity_color(item))
@@ -186,10 +188,7 @@ func _row(item: Variant, text: String, color: Color, tip: String, what: String) 
 	p.tooltip_text = tip
 	var h := UiKit.hbox(10)
 	p.add_child(h)
-	var icon := ItemSwatch.new()
-	icon.item = item if item != null else {}
-	icon.coins = item == null
-	h.add_child(icon)
+	h.add_child(ItemIcon.boxed(what) if item != null else CoinSwatch.new())
 	var v := UiKit.vbox(1)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var name_row := UiKit.hbox(6)
@@ -250,29 +249,20 @@ func take_all() -> void:
 	hide()
 
 
-## A little coloured square for a loot row: the item's rarity colour (or gold coins).
-class ItemSwatch:
+## The coins of a loot row.
+class CoinSwatch:
 	extends Control
-	var item: Dictionary = {}
-	var coins := false
 
 	func _init() -> void:
-		custom_minimum_size = Vector2(40, 40)
+		custom_minimum_size = Vector2(44, 44)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
-		var r := Rect2(Vector2(2, 2), size - Vector2(4, 4))
-		draw_rect(r, Color("#2a1f15"))
-		if coins:
-			for k in 3:
-				var p := r.get_center() + Vector2(-6 + k * 6, 6 - k * 5)
-				draw_circle(p, 8, Color("#8a6a2a"))
-				draw_circle(p, 6.5, Color("#e7c56f"))
-			return
-		var col := UiKit.rarity_color(item)
-		draw_rect(r.grow(-3), Color(col, 0.35))
-		draw_rect(r, col, false, 2.0)
-		var f := UiKit.font("title")
-		var glyph: String = {"main_hand": "⚔", "off_hand": "⛨", "ranged": "➶", "head": "♜", "shoulder": "♜", "chest": "♜", "back": "♜", "trinket": "✦", "junk": "•", "bag": "◫"}.get(item.get("slot", ""), "?")
-		var sz := f.get_string_size(glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
-		draw_string(f, r.get_center() + Vector2(-sz.x / 2.0, 7), glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("#f0e0c0"))
+		var r := Rect2(Vector2.ZERO, size)
+		draw_rect(r, Color("#f6ebd1"))
+		draw_rect(r.grow(-1.0), Color(Brand.SOOT, 0.9), false, 2.0)
+		for k in 3:
+			var p := r.get_center() + Vector2(-7 + k * 7, 6 - k * 5)
+			draw_circle(p, 9, Brand.SOOT, true, -1.0, true)
+			draw_circle(p, 7.5, Color("#e0b04a"), true, -1.0, true)
+			draw_arc(p, 5, 0, TAU, 20, Color("#8a6a2a"), 1.2, true)

@@ -1,0 +1,22 @@
+{
+ "version": "0.72",
+ "title": "Broadsheet and atlas",
+ "items": [
+  [
+   "The compass rose.",
+   "Your four stats are now the points of a compass: Iron north, Salt east, Flame south, Tide west."
+  ],
+  [
+   "Plan, then seal.",
+   "Points you place are only pencilled in: the rose shows them in red and the numbers beside it show what would change."
+  ],
+  [
+   "What a point does.",
+   "The combat numbers now include what a Strike deals, what Flame adds to spells, and your crit and block chances."
+  ],
+  [
+   "Real pictures in the bag.",
+   "Weapons, shields, books, helms, armour and cloaks show the piece your hero wears, also in loot, shops and the Duel Hall."
+  ]
+ ]
+}
