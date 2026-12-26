@@ -7,7 +7,7 @@ const EVENT_DELAY := {
 	"damage": 0.32, "heal": 0.32, "status_applied": 0.18, "skip": 0.8, "cast_start": 0.8,
 	"interrupted": 0.6, "phase": 1.4, "defeated": 0.8, "immune": 0.35, "dodge": 0.35, "miss": 0.35, "momentum_full": 0.3, "charges": 0.12,
 	"resource": 0.12, "round_start": 0.15, "proc": 0.45, "cleanse": 0.3,
-	"summon": 0.9, "flee": 0.5, "shell": 1.2, "stagger": 1.0,
+	"summon": 0.9, "flee": 0.5, "shell": 1.2, "stagger": 1.0, "read": 0.6, "counter": 0.9,
 }
 ## Action-bar hotkeys, in button order (up to 20 actions: 1-= then QWER / ASDF).
 const HOTKEYS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0, KEY_MINUS, KEY_EQUAL,
@@ -23,6 +23,8 @@ const SKILL_SOUNDS := {
 }
 
 var engine: BattleEngine
+## Statuses with at least this many turns (a boss's start_statuses) show no countdown.
+const LASTING_TURNS := 50
 var player: Fighter
 ## The foe your actions aim at (click a foe or its nameplate, or press Tab, to change it).
 var enemy: Fighter
@@ -1046,11 +1048,13 @@ func _status_chip(s: Dictionary) -> String:
 		txt += " ×%d" % int(s["stacks"])
 	if def.get("kind", "") == "absorb":
 		txt += " (%d)" % int(s.get("magnitude", 0))
-	txt += " · %d" % int(s.get("turns", 0))
+	var lasting := int(s.get("turns", 0)) >= LASTING_TURNS   # 0.68: a boss's own aura lasts the whole fight
+	if not lasting:
+		txt += " · %d" % int(s.get("turns", 0))
 	var tip := "%s: %s" % [String(def.get("name", s["id"])), String(def.get("desc", ""))]
 	if def.get("kind", "") == "dot" and float(s.get("magnitude", 0.0)) > 0.0:
 		tip += " (%d a turn)" % int(s["magnitude"])
-	tip += "\n%d turn%s left" % [int(s.get("turns", 0)), "" if int(s.get("turns", 0)) == 1 else "s"]
+	tip += "\nLasts the whole fight" if lasting else "\n%d turn%s left" % [int(s.get("turns", 0)), "" if int(s.get("turns", 0)) == 1 else "s"]
 	var src := engine.get_fighter(String(s.get("source", ""))) if engine != null else null
 	if src != null:
 		tip += " · from %s" % src.display_name
@@ -1223,6 +1227,12 @@ func _update_buttons() -> void:
 			tip += "\nHit chance: %d%%" % roundi(hit_pct)
 		if not check["ok"]:
 			tip += "\n(%s)" % check["reason"]
+		var heard := _heard_by(sid)   # 0.68: a listening boss is ready for this move
+		if heard != "":
+			tip += "\n%s heard this one: aimed at him, it is turned back on you." % heard
+			(b.get_meta("sub_label") as Label).add_theme_color_override("font_color", Color("#ff7a5a"))
+		else:
+			(b.get_meta("sub_label") as Label).remove_theme_color_override("font_color")
 		b.tooltip_text = tip
 		var icon: SkillIcon = b.get_meta("icon")
 		if icon.skill_id != sid:
@@ -1230,7 +1240,7 @@ func _update_buttons() -> void:
 			(b.get_meta("name_label") as Label).text = _de(skill.get("name", sid))
 		icon.cooldown = cd
 		icon.dim = not check["ok"]
-		(b.get_meta("sub_label") as Label).text = sub
+		(b.get_meta("sub_label") as Label).text = ("Heard! " + sub) if heard != "" else sub
 		var name_l: Label = b.get_meta("name_label")
 		name_l.add_theme_color_override("font_color", UiKit.BUTTON_TEXT if check["ok"] else Color("#9a8b73"))
 		if skill.has("momentum_cost") and check["ok"]:
@@ -1244,6 +1254,14 @@ func _update_buttons() -> void:
 			glow.mode = "interrupt"
 		else:
 			glow.mode = ""
+
+
+## The name of a living foe that is listening for `sid` ("" if none), see BattleEngine._listen.
+func _heard_by(sid: String) -> String:
+	for f in _all():
+		if f.team != player.team and f.is_alive() and f.listens and f.heard_skill == sid:
+			return f.display_name
+	return ""
 
 
 func _show_skill_info(base_id: String) -> void:
@@ -1828,6 +1846,15 @@ func _play_event(ev: Dictionary, events: Array = [], idx: int = 0) -> void:
 			_screen_flash(Color(1.0, 0.4, 0.2, 0.35))
 			Sfx.play("phase" if t == "phase" else "shield")
 			_shake(12.0 if t == "phase" else 6.0)
+		"read":   # 0.68: Zark heard your last move
+			_log_line(ev["text"], LOG_COLORS["windup"], true)
+			if String(ev.get("skill", "")) != "":
+				_float_text(ev["actor"], "Alle hören mit!", Color("#ff9a6a"), 22)
+		"counter":
+			_log_line(ev["text"], LOG_COLORS["bad"], true)
+			_float_text(ev["actor"], "Gekontert!", Color("#ff6a4a"), 26)
+			Sfx.play("shield")
+			_shake(8.0)
 		"stagger":
 			_log_line(ev["text"], LOG_COLORS["gold"], true)
 			_screen_flash(Color(1.0, 0.85, 0.4, 0.3))

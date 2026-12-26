@@ -10,6 +10,8 @@ signal character_pressed
 signal map_pressed
 signal rast_pressed
 signal bag_pressed
+## 0.68: a quest name on the tracker was clicked (its id; "" for a bounty line or the log hint).
+signal quest_clicked(quest_id: String)
 
 const BAR_H := 104.0
 const IRON := Color("#15100c")
@@ -31,6 +33,8 @@ var _mana: ProgressBar
 var _xp: ProgressBar
 var _place_l: Label
 var _obj_l: RichTextLabel
+## The tracker's height: what the 104-pixel bar leaves under the place name (two lines of 14-point text); the rest scrolls.
+const TRACKER_H := 42.0
 var _purse_l: Label
 var _char_btn: RoundButton
 var _journal_btn: RoundButton
@@ -119,15 +123,22 @@ func _ready() -> void:
 	top_row.add_child(_purse_l)
 	_obj_l = RichTextLabel.new()
 	_obj_l.bbcode_enabled = true
-	_obj_l.fit_content = true
-	_obj_l.scroll_active = false
-	_obj_l.custom_minimum_size = Vector2(200, 44)
+	# 0.68: a fixed height (two lines) that scrolls with the wheel, so a long tracker never pushes the bar off
+	# the bottom of the screen; quest names are links that open the log at that quest.
+	_obj_l.fit_content = false
+	_obj_l.scroll_active = true
+	_obj_l.scroll_following = false
+	_obj_l.custom_minimum_size = Vector2(200, TRACKER_H)
+	_obj_l.meta_underlined = false
+	_obj_l.meta_clicked.connect(func(meta: Variant) -> void: quest_clicked.emit(String(meta)))
+	_obj_l.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_obj_l.add_theme_font_override("normal_font", UiKit.font("body"))
 	_obj_l.add_theme_font_override("bold_font", UiKit.font("bold"))
 	_obj_l.add_theme_font_size_override("normal_font_size", 14)
 	_obj_l.add_theme_font_size_override("bold_font_size", 14)
 	_obj_l.add_theme_color_override("default_color", LIGHT)
-	_obj_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_obj_l.mouse_filter = Control.MOUSE_FILTER_STOP
+	_obj_l.tooltip_text = "Click a quest to open it in your log. Scroll for more."
 	mv.add_child(_obj_l)
 
 	# Round buttons.
@@ -220,12 +231,12 @@ func refresh() -> void:
 		var shown := c.tracked_objectives()
 		var lines: Array = []
 		for o: Dictionary in shown:
-			lines.append("[b][color=#e7c56f]◆ %s[/color][/b]  %s" % [Deutsch.weave(c, o["name"], false), Deutsch.weave(c, o["text"], false)])
+			lines.append("[url=%s][b][color=#e7c56f]◆ %s[/color][/b][/url]  %s" % [o["quest"], Deutsch.weave(c, o["name"], false), Deutsch.weave(c, o["text"], false)])
 		var rest := objs.size() - shown.size()
 		if lines.is_empty():
 			lines.append("[color=#a89a86]Nothing tracked: pick quests to follow in the Journal (J).[/color]")
 		elif rest > 0:
-			lines[lines.size() - 1] += "   [color=#a89a86](+%d in your log: J)[/color]" % rest
+			lines.append("[url=][color=#a89a86]+%d more in your log (J)[/color][/url]" % rest)
 		_obj_l.text = "\n".join(lines)
 	# Bounties you hold (0.49), under the quests.
 	var bl: Array = []

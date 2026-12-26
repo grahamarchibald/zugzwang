@@ -2173,5 +2173,97 @@
     "color": "#c8a050",
     "shop": "market",
     "desc": "A little brass bell like Crier Hannes rings. Hear ye!"
+  },
+  "krone_crown": {
+    "name": "Crown of the Book",
+    "slot": "head",
+    "type": "crown_helm",
+    "rarity": "legendary",
+    "level": 15,
+    "classes": [],
+    "set": "krone",
+    "armor": 18,
+    "ward": 14,
+    "stats": {
+      "max_hp": 35,
+      "tide": 3,
+      "crit": 2
+    },
+    "color": "#d4af37",
+    "desc": "Iron spikes and a little round mirror set in the brow. It still feels like someone is looking out through it."
+  },
+  "krone_pauldron": {
+    "name": "Pauldron of the Raised Thumb",
+    "slot": "shoulder",
+    "type": "plate",
+    "rarity": "legendary",
+    "level": 15,
+    "classes": [],
+    "set": "krone",
+    "armor": 16,
+    "ward": 10,
+    "stats": {
+      "max_hp": 25,
+      "iron": 2,
+      "flame": 2
+    },
+    "color": "#2a3a7a",
+    "desc": "Stamped with the King's thumb seal, the Daumensiegel."
+  },
+  "krone_cape": {
+    "name": "Cape of the Endless Knot",
+    "slot": "back",
+    "type": "cloak",
+    "rarity": "legendary",
+    "level": 15,
+    "classes": [],
+    "set": "krone",
+    "armor": 8,
+    "ward": 12,
+    "stats": {
+      "max_hp": 25,
+      "salt": 3
+    },
+    "color": "#3a2a6a",
+    "desc": "Blue, with a white looped knot that never ends."
+  },
+  "krone_sword": {
+    "name": "Zark's Blade",
+    "slot": "main_hand",
+    "type": "sword",
+    "rarity": "legendary",
+    "level": 15,
+    "classes": [
+      "warrior",
+      "paladin"
+    ],
+    "set": "krone",
+    "damage": 31,
+    "scaling": "iron",
+    "stats": {
+      "iron": 6,
+      "crit": 4
+    },
+    "color": "#b02020",
+    "desc": "A king's sword that has never been in a fair fight."
+  },
+  "krone_sceptre": {
+    "name": "Zark's Sceptre",
+    "slot": "main_hand",
+    "type": "staff",
+    "rarity": "legendary",
+    "level": 15,
+    "classes": [
+      "mage"
+    ],
+    "set": "krone",
+    "damage": 15,
+    "scaling": "flame",
+    "stats": {
+      "flame": 20,
+      "crit": 3
+    },
+    "color": "#b02020",
+    "desc": "The head is a little bell. Shake it and somewhere a crier starts shouting."
   }
 }

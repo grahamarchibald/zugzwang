@@ -108,9 +108,13 @@ func start() -> Array:
 	for f: Fighter in fighters:
 		names.append(f.display_name)
 	_emit({"type": "battle_start", "text": "The battle begins: %s." % " vs ".join(names)})
-	for f: Fighter in fighters:
+	for f: Fighter in fighters.duplicate():
 		if f.mod("start_resource") > 0.0:   # Simmering Rage (keystone)
 			f.resource = minf(f.resource_max, f.resource + f.mod("start_resource"))
+		for st: Dictionary in f.start_statuses:   # 0.68: the Feuermann walks in burning
+			add_status(f, String(st.get("status", "")), int(st.get("duration", 99)), float(st.get("magnitude", 0.0)), f, 1, false)
+		for call: Dictionary in f.escort:   # 0.68: a boss brings its helpers (Zark's singers)
+			_summon_call(f, call)
 		_plan_intent(f)
 	return _flush()
 
@@ -153,7 +157,10 @@ func advance() -> Array:
 		if over or not actor.is_alive():
 			break
 		if not can_act:
-			_end_turn(actor)
+			if actor.listens and actor.heard_skill != "":
+				actor.heard_skill = ""   # stunned: it hears nothing this turn
+				_emit({"type": "read", "actor": actor.id, "skill": "", "text": "%s is dazed and hears nothing." % actor.display_name})
+			_end_turn(actor, false)
 			break
 		if not actor.casting.is_empty():
 			_resolve_cast(actor)
@@ -178,6 +185,9 @@ func act(skill_id: String, target_id: String = "") -> Array:
 	var skill := db.get_skill(skill_id)
 	var target := _pick_target(actor, skill, target_id)
 	awaiting = null
+	var heard := _heard(actor, skill_id, skill, target)
+	if target != actor and target.team != actor.team and skill.get("target", "enemy") == "enemy":
+		actor.last_used = skill_id if target.listens else ""   # what a listening boss hears: moves used on him (0.68)
 	if not actor.shell.is_empty() and skill_id == String(actor.shell["then"]) and int(actor.shell["turns"]) <= 0:
 		actor.shell = {}
 		actor.remove_status(SHELL_STATUS)
@@ -190,7 +200,9 @@ func act(skill_id: String, target_id: String = "") -> Array:
 	if skill.get("once_per_fight", false):
 		actor.used_once[skill_id] = true
 
-	if skill.get("wind_up", false):
+	if heard:
+		_counter(actor, skill, target)
+	elif skill.get("wind_up", false):
 		actor.casting = {"skill": skill_id, "target": target.id, "ctx": ctx}
 		_emit({"type": "cast_start", "actor": actor.id, "target": target.id, "skill": skill_id,
 			"text": "%s begins %s! (%s)" % [actor.display_name, skill.get("name", skill_id), skill.get("desc", "")]})
@@ -398,10 +410,12 @@ func _start_turn(actor: Fighter) -> bool:
 	return skip_status == ""
 
 
-func _end_turn(actor: Fighter) -> void:
+func _end_turn(actor: Fighter, acted: bool = true) -> void:
 	actor.turns_taken += 1
 	awaiting = null
 	_check_end()
+	if acted and actor.listens and actor.is_alive() and not over:
+		_listen(actor)
 	if not actor.shell.is_empty() and actor.is_alive() and not over:
 		actor.shell["turns"] = int(actor.shell["turns"]) - 1
 		if int(actor.shell["turns"]) <= 0 and String(actor.shell["then"]) != "":
@@ -540,8 +554,13 @@ func _execute(actor: Fighter, skill: Dictionary, target: Fighter, ctx: Dictionar
 		if over:
 			break
 		if not effect_applies(actor, eff, target):
+			if eff.has("else_text"):   # 0.68: "You declined his request: it does nothing."
+				_emit({"type": "phase", "target": target.id, "text": String(eff["else_text"])})
 			continue
 		var eff_target := actor if (skill.get("target", "enemy") == "self" or eff.get("target", "") == "self") else target
+		if eff.get("target", "") == "leader":   # 0.68: a helper's hymn heals the one it serves
+			var lead := get_fighter(actor.summoned_by)
+			eff_target = lead if lead != null and lead.is_alive() else actor
 		match eff.get("type", ""):
 			"damage":
 				_effect_damage(actor, eff_target, eff, skill, ctx)
@@ -592,6 +611,10 @@ func _execute(actor: Fighter, skill: Dictionary, target: Fighter, ctx: Dictionar
 ## An effect's "when" condition (Holy Shock heals below 60% HP and strikes above it): true if it applies now.
 func effect_applies(actor: Fighter, eff: Dictionary, tgt: Fighter = null) -> bool:
 	var w: Dictionary = eff.get("when", {})
+	if w.has("target_has_flag") and (tgt == null or not tgt.flags.get(String(w["target_has_flag"]), false)):
+		return false
+	if w.has("target_lacks_flag") and tgt != null and tgt.flags.get(String(w["target_lacks_flag"]), false):
+		return false
 	if w.has("self_hp_below") and actor.hp_frac() >= float(w["self_hp_below"]):
 		return false
 	if w.has("self_hp_at_least") and actor.hp_frac() < float(w["self_hp_at_least"]):
@@ -885,6 +908,14 @@ func _apply_damage(src: Fighter, tgt: Fighter, amount: int, kind: String, info: 
 	if guard != null:
 		amt *= 1.0 - GUARD_CUT
 		after_mods.append("guarded by %s −%d%%" % [guard.display_name, roundi(GUARD_CUT * 100.0)])
+	# A mirror shield (0.68, the Face Guard Captain) turns part of every spell back at its caster.
+	var mirrored := 0
+	if not is_dot and kind != "physical" and src != null and src != tgt:
+		for s in tgt.statuses_of_kind("mirror"):
+			var mpct := clampf(float(db.get_status(s["id"]).get("pct", 0.5)), 0.0, 1.0)
+			mirrored += int(round(amt * mpct))
+			amt *= 1.0 - mpct
+			after_mods.append("%s −%d%%" % [String(db.get_status(s["id"]).get("name", s["id"])), roundi(mpct * 100.0)])
 	info["mods"] = after_mods
 	var total_dmg := maxi(1, int(round(amt)))
 
@@ -922,6 +953,16 @@ func _apply_damage(src: Fighter, tgt: Fighter, amount: int, kind: String, info: 
 		"blocked": info.get("blocked", false), "deflected": info.get("deflected", false), "dot": is_dot,
 		"status": info.get("status", ""), "text": text, "why": _breakdown(info, kind, total_dmg, absorbed)})
 
+	if mirrored > 0 and src.is_alive():
+		_apply_damage(tgt, src, mirrored, kind, {"source_name": "the mirror", "dot": true})
+	# An aura (0.68, the Feuermann's embers) catches whoever strikes it in melee: physical blows, not shots or spells.
+	if not is_dot and kind == "physical" and not info.get("ranged", false) and src != null and src != tgt and src.is_alive() and total_dmg > 0:
+		for s in tgt.statuses_of_kind("aura"):
+			var on: Dictionary = db.get_status(s["id"]).get("on_hit_apply", {})
+			if not on.is_empty():
+				add_status(src, String(on.get("status", "")), int(on.get("duration", 2)), float(s["magnitude"]), tgt, 1, false)
+				_emit({"type": "status_applied", "target": src.id, "status": String(on.get("status", "")),
+					"text": "%s's %s catch %s." % [tgt.display_name, String(db.get_status(s["id"]).get("name", "")).to_lower(), src.display_name]})
 	# Thorns and spiked shields throw part of a direct hit back (never a reflection of a reflection, never at a shot).
 	if not is_dot and not info.get("ranged", false) and src != null and src != tgt and src.is_alive() and total_dmg > 0:
 		for s in tgt.statuses_of_kind("reflect"):
@@ -951,7 +992,7 @@ func _apply_damage(src: Fighter, tgt: Fighter, amount: int, kind: String, info: 
 	if tgt.hp <= 0:
 		tgt.hp = 0
 		tgt.casting = {}
-		_emit({"type": "defeated", "target": tgt.id, "text": "%s is defeated!" % tgt.display_name})
+		_emit({"type": "defeated", "target": tgt.id, "text": tgt.defeat_text if tgt.defeat_text != "" else "%s is defeated!" % tgt.display_name})
 		if tgt.guard:
 			var lord := get_fighter(tgt.summoned_by)
 			if lord != null and lord.is_alive() and guard_of(lord) == null:
@@ -1192,13 +1233,13 @@ func _check_phases(f: Fighter) -> void:
 				f.skills.append(sid)
 		if phase.has("ai"):
 			f.ai_rules = (phase["ai"] as Array).duplicate(true)
+		if phase.get("listen", false):   # 0.68: Zark rings the Ash Bell and starts listening
+			f.listens = true
+		if phase.has("heal_pct"):   # 0.68: the Feuermann's coals flare up
+			_heal(f, f, roundi(f.max_hp * float(phase["heal_pct"])), {"source_name": phase.get("heal_name", "a second wind")})
 		_emit({"type": "phase", "target": f.id, "text": phase.get("message", "%s grows desperate!" % f.display_name)})
 		for call: Dictionary in phase.get("summon", []):
-			var add := summon(f, String(call.get("enemy", "")), int(call.get("level", 0)), float(call.get("power", 1.0)))
-			if add != null and call.get("guard", false):
-				add.guard = true
-				_emit({"type": "phase", "target": add.id, "text": "%s guards %s: %s takes %d%% less damage while it stands. Bring it down first!" % [
-					add.display_name, f.display_name, f.display_name, roundi(GUARD_CUT * 100.0)]})
+			_summon_call(f, call)
 		if phase.has("shield"):
 			raise_shell(f, phase["shield"])
 
@@ -1264,6 +1305,44 @@ func summon(by: Fighter, enemy_id: String, at_level: int = 0, power: float = 1.0
 	_emit({"type": "summon", "target": f.id, "by": by.id,
 		"text": "%s joins the fight at %s's call!" % [f.display_name, by.display_name]})
 	return f
+
+
+## One helper from a phase's "summon" list or an enemy's "escort": {enemy, level, power, guard}.
+func _summon_call(f: Fighter, call: Dictionary) -> Fighter:
+	var add := summon(f, String(call.get("enemy", "")), int(call.get("level", 0)), float(call.get("power", 1.0)))
+	if add != null and call.get("guard", false):
+		add.guard = true
+		_emit({"type": "phase", "target": add.id, "text": "%s guards %s: %s takes %d%% less damage while it stands. Bring it down first!" % [
+			add.display_name, f.display_name, f.display_name, roundi(GUARD_CUT * 100.0)]})
+	return add
+
+
+## "Alle hören mit" (0.68): true if `target` is listening for exactly this move from `actor`.
+func _heard(actor: Fighter, skill_id: String, skill: Dictionary, target: Fighter) -> bool:
+	return target != null and target != actor and target.listens and target.is_alive() and target.heard_skill != "" \
+		and target.heard_skill == skill_id and skill.get("target", "enemy") == "enemy"
+
+
+## After its turn a listening boss hears the move you last used on it (not Defend or a potion).
+func _listen(f: Fighter) -> void:
+	var opp := first_opponent(f)
+	var sid := opp.last_used if opp != null else ""
+	if sid in ["", "defend", "use_potion"]:
+		sid = ""
+	f.heard_skill = sid
+	if sid != "":
+		_emit({"type": "read", "actor": f.id, "target": opp.id, "skill": sid,
+			"text": "Alle hören mit! %s heard your %s. Use it on him next turn and he turns it back on you." % [
+				f.display_name, db.get_skill(sid).get("name", sid)]})
+
+
+## The heard move comes to nothing, and the boss answers with its counter.
+func _counter(actor: Fighter, skill: Dictionary, boss: Fighter) -> void:
+	boss.heard_skill = ""
+	_emit({"type": "counter", "actor": boss.id, "target": actor.id, "skill": skill.get("id", ""),
+		"text": "%s heard %s coming and turns it back on %s!" % [boss.display_name, skill.get("name", "it"), actor.display_name]})
+	if boss.counter_skill != "" and not db.get_skill(boss.counter_skill).is_empty():
+		_execute(boss, db.get_skill(boss.counter_skill), actor, {})
 
 
 ## When a summoner falls, the helpers it called lose heart and run.

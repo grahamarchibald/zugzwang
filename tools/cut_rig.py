@@ -422,6 +422,10 @@ def cut_piece(rgb, alpha, cfg, kind, scale, marks, skin=None):
         al[(np.asarray(poly)[sl] > 0) & (sat < 30)] = 0.0
         col[(np.asarray(poly)[sl] > 0) & (sat < 30)] = 0.0
     mreg = region[sl]
+    if kind == "leg" and foot_points_left(mreg):
+        # 0.68: a foot painted pointing left (the homespun repaints) is mirrored, so the toe leads the way the hero faces
+        col, al, mreg = col[:, ::-1].copy(), al[:, ::-1].copy(), mreg[:, ::-1].copy()
+        print("  the foot points left: leg mirrored")
     if cfg.get("extend_to", 0) > col.shape[0]:
         col, al, mreg = extend_up(col, al, mreg, int(cfg["extend_to"]))
     masks = key_masks(col, "hand_homespun")   # main, accent and skin keys
@@ -535,6 +539,37 @@ def find_pieces(alpha):
     return {"body": {"at": body["at"]}, "arm": {"at": arm["at"]}, "leg": {"at": leg["at"]}}
 
 
+def foot_points_left(mask):
+    """True when the bottom of a leg sticks out further to the left of the shin above it than to the right."""
+    rows = np.nonzero(mask.any(axis=1))[0]
+    if rows.size < 10:
+        return False
+    right = np.array([np.nonzero(mask[r])[0].max() for r in rows])
+    left = np.array([np.nonzero(mask[r])[0].min() for r in rows])
+    n = max(1, int(len(rows) * 0.12))
+    shin = slice(int(len(rows) * 0.6), int(len(rows) * 0.8))   # the lower leg above the ankle
+    out_r = right[-n:].max() - np.median(right[shin])
+    out_l = np.median(left[shin]) - left[-n:].min()
+    return bool(out_l > out_r * 1.5 and out_l > 8)
+
+
+def trim_hem(alpha, body):
+    """0.68: a body piece painted with bare legs (or a foot) under its hem (the homespun repaints): the rows at the bottom
+    much narrower than the skirt are wiped, since the game draws the legs itself. Opt-in per sheet ("trim_hem": true on
+    the body piece in art/rig/sheets.json): a robe's own hem can narrow too."""
+    _, region = piece_mask(alpha, body["at"], body.get("crop", [0, 0, 99999, 99999]))
+    rows = np.nonzero(region.any(axis=1))[0]
+    top, bot = rows.min(), rows.max()
+    width = {r: np.ptp(np.nonzero(region[r])[0]) + 1 for r in rows}
+    skirt = max(width[r] for r in rows if r >= top + 0.55 * (bot - top))
+    cut = bot
+    while cut > top + 0.6 * (bot - top) and width.get(cut, 0) < float(body.get("hem_frac", 0.62)) * skirt:
+        cut -= 1
+    if cut < bot:
+        alpha[cut + 1:bot + 1][region[cut + 1:bot + 1]] = 0.0
+    return int(bot - cut)
+
+
 TOE = 0.35   # how far (in piece widths) a foot's toe sticks out to the right of the leg above it
 
 
@@ -621,6 +656,8 @@ def outfit_layers(rgb, alpha, cfg):
     scale = UNIT_PX / ppu
     skin = fist_skin(rgb, alpha, pieces["arm"]) if "arm" in pieces else None
     out = {}
+    if "body" in pieces and pieces["body"].get("trim_hem", False):
+        print("  %d rows of bare leg trimmed from under the hem" % trim_hem(alpha, pieces["body"]))
     if "body" in pieces:
         # the hip lies a fixed distance below the neck, whatever the hem: a long robe is longer, not lower-waisted
         _, region = piece_mask(alpha, pieces["body"]["at"], pieces["body"].get("crop", [0, 0, 99999, 99999]))

@@ -175,7 +175,8 @@ ranks start after level 15.
 2. **0.66 (done):** the 14 screens, their people, six roaming foes with Bestiary pages, and the map's chapter boards.
 3. **0.67 (done):** the groundwork: level cap 15, talent row V and capstones, a level-12 ability and level-14 row per
    spec, tier-3 gear, Chapter 2's foes at 11 to 15.
-4. **Next:** Zark's fight engine and the bosses.
-5. **0.68:** Eisenfurt's quests.
-6. **0.69:** the deep Eichwald.
-7. **0.70:** the Aschenberg and the finale.
+4. **0.68 (done):** Zark's fight engine (escorts, the hymn, "Alle hören mit!", the friend request flag
+   `zark_declined`, mirror shield, ember aura, phase heals, defeat lines), the five bosses and *Des Königs Krönung*.
+5. **Next, 0.69:** Eisenfurt's quests (including declining Zark's friend request, which sets `zark_declined`).
+6. **0.70:** the deep Eichwald.
+7. **0.71:** the Aschenberg and the finale.

@@ -245,6 +245,16 @@ new-rig spec and templates (`docs/art/CHARACTER_RIG.md`, `tools/make_rig_templat
   too. `stat_pct` mods also scale `armor` and `ward`; a skill effect `{"type": "momentum", "amount": n}` adds Momentum.
   Specs get a skill at 12 and a fourth row at 14 through `late()` in `tools/build_specs.py`. Tier-3 gear is level 11
   to 15 in `data/items.json`. Tests: `tests/test_v67.gd`.
+- **0.68: Chapter 2's bosses.** `hartmut_glockner`, `faceguard_captain`, `feuermann`, `arch_cantor`, `koenig_zark`
+  (not placed on maps yet). Enemy keys: `escort` (summon calls made at `start()`), `start_statuses`
+  ([{status, duration, magnitude}]), `counter_skill`, `defeat_text`; phase keys `listen`, `heal_pct`/`heal_name`.
+  A listening boss (`Fighter.listens`) records the hero's `last_used` move (only moves aimed at it) in `heard_skill`
+  after its turn; the same move next turn goes to `BattleEngine._counter`. Status kinds `mirror` (pct of non-physical
+  direct hits turned back) and `aura` (`on_hit_apply` to melee attackers, physical only). Skill effects take
+  `"target": "leader"` (heal the summoner), `when` keys `target_has_flag`/`target_lacks_flag` (the hero's
+  `CharacterData.flags`, copied to the fighter) and `else_text`. AI conds `leader_hp_below`, `target_has_flag`,
+  `target_lacks_flag`. Set `krone` (class "any"). `tools/cut_rig.py` mirrors legs whose foot points left and, per
+  sheet, `trim_hem` on the body piece. Tests: `tests/test_v68.gd`.
 - **0.54.1: painting by script.** `tools/gemini_paint.py` turns every prompt in `docs/art/GEMINI_OVERHAUL.md` into a
   job and paints the jobs through the Gemini CLI with the nanobanana extension (`--via cli`) or the Gemini API
   (`--via api`). Each picture is saved where the cutters look. **If you are an agent with an image tool (Antigravity),

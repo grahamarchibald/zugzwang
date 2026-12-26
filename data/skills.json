@@ -2334,5 +2334,448 @@
       }
     ],
     "icon": "missiles"
+  },
+  "bell_hammer": {
+    "name": "Bell Hammer",
+    "desc": "A founder's hammer, swung like a bell's clapper. It may leave you ringing (stunned).",
+    "target": "enemy",
+    "tags": [
+      "attack"
+    ],
+    "cost": {
+      "resource": 20
+    },
+    "cooldown": 2,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "physical",
+        "weapon": 1.4,
+        "stat": "iron",
+        "scale": 0.7
+      },
+      {
+        "type": "apply_status",
+        "status": "stun",
+        "duration": 1,
+        "chance": 0.2
+      }
+    ],
+    "icon": "hammer"
+  },
+  "molten_bronze": {
+    "name": "Molten Bronze",
+    "desc": "Tips a ladle of white-hot bronze... it splashes over you next turn and keeps burning.",
+    "target": "enemy",
+    "tags": [
+      "spell"
+    ],
+    "cost": {
+      "resource": 30
+    },
+    "cooldown": 4,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "magic",
+        "base": 26,
+        "stat": "flame",
+        "scale": 1.5
+      },
+      {
+        "type": "apply_status",
+        "status": "bronze_burn",
+        "duration": 3,
+        "base": 6,
+        "stat": "flame",
+        "scale": 0.35
+      }
+    ],
+    "wind_up": true,
+    "icon": "flame"
+  },
+  "great_toll": {
+    "name": "Great Toll",
+    "desc": "Strikes the half-cast bell: the toll shakes your bones. Magic damage; you deal 25% less for 2 turns.",
+    "target": "enemy",
+    "tags": [
+      "spell"
+    ],
+    "cost": {
+      "resource": 25
+    },
+    "cooldown": 3,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "magic",
+        "base": 12,
+        "stat": "flame",
+        "scale": 0.8
+      },
+      {
+        "type": "apply_status",
+        "status": "dazzled",
+        "duration": 2
+      }
+    ],
+    "icon": "horn"
+  },
+  "bell_drop": {
+    "name": "Bell Drop",
+    "desc": "Lets the great bell fall on you: enormous damage.",
+    "target": "enemy",
+    "tags": [
+      "attack"
+    ],
+    "cost": {},
+    "cooldown": 0,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "physical",
+        "weapon": 2.5,
+        "stat": "iron",
+        "scale": 1.4
+      }
+    ],
+    "icon": "tower"
+  },
+  "mirror_shield": {
+    "name": "Mirror Shield",
+    "desc": "Raises a polished shield: for 2 turns a third of every spell (holy and magic) is turned back at its caster. Steel goes through.",
+    "target": "self",
+    "tags": [
+      "defensive"
+    ],
+    "cost": {
+      "resource": 20
+    },
+    "cooldown": 4,
+    "effects": [
+      {
+        "type": "apply_status",
+        "status": "mirror_shield",
+        "duration": 2
+      }
+    ],
+    "icon": "shield"
+  },
+  "captains_cut": {
+    "name": "Captain's Cut",
+    "desc": "A drilled two-cut combination: two hits at 80% weapon damage.",
+    "target": "enemy",
+    "tags": [
+      "attack"
+    ],
+    "cost": {
+      "resource": 25
+    },
+    "cooldown": 2,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "physical",
+        "weapon": 0.8,
+        "stat": "iron",
+        "scale": 0.45,
+        "hits": 2
+      }
+    ],
+    "icon": "sword"
+  },
+  "ember_grasp": {
+    "name": "Ember Grasp",
+    "desc": "A burning hand closes on you: fire damage, and you are Burning.",
+    "target": "enemy",
+    "tags": [
+      "spell"
+    ],
+    "cost": {
+      "resource": 20
+    },
+    "cooldown": 1,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "magic",
+        "base": 14,
+        "stat": "flame",
+        "scale": 0.9
+      },
+      {
+        "type": "apply_status",
+        "status": "burn",
+        "duration": 3,
+        "base": 6,
+        "stat": "flame",
+        "scale": 0.3
+      }
+    ],
+    "icon": "flame"
+  },
+  "smiths_hammer": {
+    "name": "Smith's Hammer",
+    "desc": "The ghost still swings the hammer he worked with: a heavy blow wreathed in flame.",
+    "target": "enemy",
+    "tags": [
+      "attack"
+    ],
+    "cost": {
+      "resource": 25
+    },
+    "cooldown": 2,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "physical",
+        "weapon": 1.6,
+        "stat": "flame",
+        "scale": 0.8
+      }
+    ],
+    "icon": "hammer"
+  },
+  "firestorm": {
+    "name": "Firestorm",
+    "desc": "The Feuermann flares up like a hayrick... next turn the whole street burns.",
+    "target": "enemy",
+    "tags": [
+      "spell"
+    ],
+    "cost": {
+      "resource": 35
+    },
+    "cooldown": 4,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "magic",
+        "base": 30,
+        "stat": "flame",
+        "scale": 1.9
+      },
+      {
+        "type": "apply_status",
+        "status": "burn",
+        "duration": 3,
+        "base": 8,
+        "stat": "flame",
+        "scale": 0.35
+      }
+    ],
+    "wind_up": true,
+    "icon": "burst"
+  },
+  "requiem": {
+    "name": "Requiem",
+    "desc": "The Arch-Cantor begins the Choir's last hymn... it lands next turn unless you interrupt it.",
+    "target": "enemy",
+    "tags": [
+      "spell"
+    ],
+    "cost": {
+      "resource": 35
+    },
+    "cooldown": 5,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "magic",
+        "base": 30,
+        "stat": "flame",
+        "scale": 2.0
+      }
+    ],
+    "wind_up": true,
+    "icon": "skull"
+  },
+  "hush": {
+    "name": "Hush",
+    "desc": "Sssh! A word that steals your voice: magic damage, and you cannot cast spells for a turn.",
+    "target": "enemy",
+    "tags": [
+      "spell"
+    ],
+    "cost": {
+      "resource": 20
+    },
+    "cooldown": 4,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "magic",
+        "base": 8,
+        "stat": "flame",
+        "scale": 0.5,
+        "silence": 1
+      }
+    ],
+    "icon": "hex"
+  },
+  "gefaellt_mir": {
+    "name": "Gefällt mir!",
+    "desc": "The Choir sings 'It pleases me!': the one they serve heals next turn, unless you interrupt the hymn (or silence the singer for good).",
+    "target": "self",
+    "tags": [
+      "spell",
+      "heal"
+    ],
+    "cost": {
+      "resource": 25
+    },
+    "cooldown": 2,
+    "effects": [
+      {
+        "type": "heal",
+        "base": 22,
+        "stat": "flame",
+        "scale": 1.2,
+        "target": "leader"
+      }
+    ],
+    "wind_up": true,
+    "icon": "halo"
+  },
+  "anstupsen": {
+    "name": "Anstupsen",
+    "desc": "Poke! A tiny jab that marks you: the next hit you take deals 25% more.",
+    "target": "enemy",
+    "tags": [
+      "attack"
+    ],
+    "cost": {},
+    "cooldown": 0,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "physical",
+        "weapon": 0.4,
+        "stat": "iron",
+        "scale": 0.2
+      },
+      {
+        "type": "apply_status",
+        "status": "poked",
+        "duration": 3
+      }
+    ],
+    "icon": "fist"
+  },
+  "freundschaftsanfrage": {
+    "name": "Freundschaftsanfrage",
+    "desc": "Friend request! You lose your next turn deciding... unless you already declined him in Eisenfurt.",
+    "target": "enemy",
+    "tags": [],
+    "cost": {
+      "resource": 20
+    },
+    "cooldown": 6,
+    "effects": [
+      {
+        "type": "apply_status",
+        "status": "befriended",
+        "duration": 1,
+        "when": {
+          "target_lacks_flag": "zark_declined"
+        },
+        "else_text": "You already declined König Zark's friend request. He looks hurt."
+      }
+    ],
+    "icon": "hex"
+  },
+  "schnell_sein": {
+    "name": "Schnell sein und Dinge zerbrechen",
+    "desc": "Be quick and break things! A fast blow that cracks your armour: 25% less Armor for 3 turns.",
+    "target": "enemy",
+    "tags": [
+      "attack"
+    ],
+    "cost": {
+      "resource": 25
+    },
+    "cooldown": 2,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "physical",
+        "weapon": 1.2,
+        "stat": "iron",
+        "scale": 0.6
+      },
+      {
+        "type": "apply_status",
+        "status": "sundered",
+        "duration": 3
+      }
+    ],
+    "icon": "axe"
+  },
+  "daumensiegel": {
+    "name": "Daumensiegel",
+    "desc": "Zark raises his thumb seal... next turn he brings it down like a stamp.",
+    "target": "enemy",
+    "tags": [
+      "attack"
+    ],
+    "cost": {
+      "resource": 30
+    },
+    "cooldown": 4,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "physical",
+        "weapon": 2.6,
+        "stat": "iron",
+        "scale": 1.2
+      }
+    ],
+    "wind_up": true,
+    "icon": "fist"
+  },
+  "daumen_runter": {
+    "name": "Daumen runter",
+    "desc": "Thumbs down! Zark heard your move coming and answers it: a blow that cannot be blocked.",
+    "target": "enemy",
+    "tags": [
+      "attack"
+    ],
+    "cost": {},
+    "cooldown": 0,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "physical",
+        "weapon": 1.2,
+        "stat": "iron",
+        "scale": 0.7,
+        "unblockable": true
+      }
+    ],
+    "icon": "fist"
+  },
+  "schlagbaum": {
+    "name": "Schlagbaum",
+    "desc": "Swings the toll-gate bar up over his head... next turn it comes down on you.",
+    "target": "enemy",
+    "tags": [
+      "attack"
+    ],
+    "cost": {
+      "resource": 30
+    },
+    "cooldown": 4,
+    "wind_up": true,
+    "effects": [
+      {
+        "type": "damage",
+        "kind": "physical",
+        "weapon": 2.5,
+        "stat": "iron",
+        "scale": 1.2
+      }
+    ],
+    "icon": "tower"
   }
 }

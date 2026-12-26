@@ -100,6 +100,39 @@
           "text": "Ember-tongue: critical hits deal +25% damage, and you regain 2 more mana each turn."
         }
       }
+    },
+    "krone": {
+      "name": "The King's Crowning (Des Königs Krönung)",
+      "class": "any",
+      "pieces": [
+        "krone_crown",
+        "krone_pauldron",
+        "krone_cape",
+        "krone_sword",
+        "krone_sceptre"
+      ],
+      "bonuses": {
+        "2": {
+          "stats": {
+            "max_hp": 40,
+            "tide": 4
+          },
+          "text": "+40 max health and +4 Tide."
+        },
+        "4": {
+          "mods": [
+            {
+              "type": "crit",
+              "value": 5
+            },
+            {
+              "type": "lifesteal",
+              "value": 0.05
+            }
+          ],
+          "text": "Der König sieht alles: +5% critical strike chance, and you heal for 5% of the damage you deal."
+        }
+      }
     }
   }
 }

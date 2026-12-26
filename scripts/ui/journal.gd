@@ -22,6 +22,8 @@ var mode := "journal"
 ## button is waiting for its second press.
 var quest_filter := "all"
 var _confirm_abandon := ""
+## 0.68: the quest clicked on the tracker, picked out in the log ("" for none).
+var focus_quest := ""
 
 
 ## In battle (0.48.1) T opens the hero half view-only: nothing can be spent, equipped or saved.
@@ -80,6 +82,24 @@ func set_mode(p_mode: String, tab: String = "") -> void:
 	var want := tab if names.has(tab) else String(names[0])
 	_tabs.current_tab = _tabs.get_node(want).get_index()
 	_build_header()
+
+
+## 0.68: the Quests tab, scrolled to `quest_id` with its row picked out (from a click on the tracker).
+func show_quest(quest_id: String) -> void:
+	focus_quest = quest_id
+	quest_filter = "all"
+	show_tab("Quests")
+	_fill_tab("Quests", _build_quests())
+	if quest_id == "":
+		return
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	var scroll: ScrollContainer = _tabs.get_node("Quests")
+	var row := scroll.find_child("quest_" + quest_id, true, false) as Control
+	if row != null:
+		scroll.ensure_control_visible(row)
 
 
 func show_tab(tab: String) -> void:
@@ -420,6 +440,7 @@ func _build_quests() -> Control:
 func _log_row(o: Dictionary) -> Control:
 	var qid := String(o["quest"])
 	var row := UiKit.hbox(10)
+	row.name = "quest_" + qid
 	var tracked := c.is_tracked(qid)
 	var mark := UiKit.label("◆" if tracked else "◇", 18, UiKit.GOLD if tracked else UiKit.MUTED)
 	mark.custom_minimum_size.x = 22
@@ -449,6 +470,13 @@ func _log_row(o: Dictionary) -> Control:
 		if sure:
 			ab.add_theme_color_override("font_color", UiKit.BAD)
 		row.add_child(ab)
+	if qid == focus_quest:   # 0.68: clicked on the tracker: framed in gold
+		row.name = "row"
+		var hp := PanelContainer.new()
+		hp.name = "quest_" + qid
+		hp.add_theme_stylebox_override("panel", UiKit._box(Color(UiKit.GOLD, 0.12), UiKit.GOLD, 6, 6, 2))
+		hp.add_child(row)
+		return hp
 	return row
 
 

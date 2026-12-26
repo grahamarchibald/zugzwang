@@ -107,6 +107,22 @@ var shell: Dictionary = {}
 var appearance: Dictionary = {}
 ## Creature rig for the battle figure (assets/art/figures.json), e.g. "wolf"; "" = humanoid or by shape.
 var rig: String = ""
+## 0.68 Chapter 2 bosses.
+## The hero's story flags (from CharacterData.flags), so a boss can know what you chose (Zark's friend request).
+var flags: Dictionary = {}
+## Helpers a boss brings into the fight from the start: [{enemy, level, power, guard}] (an enemy's "escort").
+var escort: Array = []
+## "Alle hören mit" (a phase's "listen"): after each of its turns the boss listens for the move you used on it last;
+## use that move again next turn and it is turned back on you with `counter_skill`.
+var listens := false
+var counter_skill: String = ""
+var heard_skill: String = ""
+## The last move this fighter used on an enemy (what a listening boss hears).
+var last_used: String = ""
+## Said instead of "X is defeated!" (Zark steps into his mirror).
+var defeat_text: String = ""
+## Statuses it starts the fight with: [{status, duration, magnitude}] (the Feuermann's ember aura).
+var start_statuses: Array = []
 
 
 func is_alive() -> bool:
@@ -269,6 +285,10 @@ static func from_enemy(def: Dictionary, p_team: int, fighter_id: String, at_leve
 	f.immune_to = (def.get("immune_to", []) as Array).duplicate()
 	f.airborne = bool(def.get("airborne", false))
 	f.enrage_round = int(def.get("enrage_round", 0))
+	f.escort = (def.get("escort", []) as Array).duplicate(true)
+	f.counter_skill = String(def.get("counter_skill", ""))
+	f.defeat_text = String(def.get("defeat_text", ""))
+	f.start_statuses = (def.get("start_statuses", []) as Array).duplicate(true)
 	f.appearance = (def.get("appearance", {}) as Dictionary).duplicate(true)
 	if not f.appearance.is_empty():
 		# Gear finery follows the foe's level unless the look says otherwise (see ArtFigure.gear_tier()).

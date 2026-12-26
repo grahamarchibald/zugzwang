@@ -1500,6 +1500,7 @@ func to_fighter(p_team: int = 0, fighter_id: String = "p1") -> Fighter:
 		f.shots = f.shots_max
 	f.procs = known_procs()
 	f.consumables = {"health_potion": int(inventory.get("health_potion", 0))}
+	f.flags = flags.duplicate()   # 0.68: a boss may know what you chose
 	f.consumable_max = BattleEngine.MAX_CONSUMABLE_USES + pockets()
 	f.appearance = doll_appearance()
 	return f

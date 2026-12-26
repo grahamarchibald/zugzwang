@@ -1520,3 +1520,47 @@ The groundwork for Chapter 2: heroes can now reach level 15. Chapter 2's quests 
 - Zark's fight engine (the "counters your last move" phase), the bosses, and Chapter 2's quests (0.68 to 0.70).
 - The boss set *Des Königs Krönung* and the moss charm.
 - The new abilities use existing icons and effects; they may get their own later.
+
+## 0.68 — Chapter 2's bosses
+
+![König Zark after the Ash Bell: the move he heard is marked on the bar](devnotes/68_chapter2_bosses.jpg)
+
+Chapter 2's five bosses and the fight mechanics they need. The quests that lead to them come in 0.69 to 0.71; until
+then they can be fought from Playtest (F9 on the title screen).
+
+- **Hartmut Glockner** (level 11, the bell foundry). Guildmaster of the bell-founders. *Molten Bronze* is a wind-up
+  that splashes and keeps burning, so interrupt it. *Great Toll* weakens you. At 60% he hides under the half-cast bell:
+  break the shell in three turns or it falls on you. At 30% he kicks over the crucible and casts bronze more often.
+- **The Face Guard Captain** (level 12, the toll gate). His *Mirror Shield* turns a third of every spell back at its
+  caster for two turns (steel goes through). *Schlagbaum* lifts the toll-gate bar for a heavy blow next turn. At half
+  health he whistles up a Face Guard to guard him.
+- **The Feuermann** (level 13, the burned village). A burning ghost, once the village smith. His embers set anyone who
+  strikes him in melee Burning (shots and spells are safe). Fire can't burn him, holy light hurts him more and steel
+  less. *Firestorm* is his wind-up. Below 40% his coals flare and heal him once.
+- **The Arch-Cantor** (level 14, the Hall of Mirrors). Two choir singers come with him and sing *Gefällt mir!*, a
+  wind-up that heals him: interrupt it or bring the singers down. *Hush* silences you for a turn; *Requiem* is his
+  big wind-up. At half health a third singer steps out of the mirrors.
+- **König Zark** (level 15, the crater rim). Two singers keep him healed. He pokes you (*Anstupsen*: the next hit
+  deals 25% more), cracks your armour (*Schnell sein und Dinge zerbrechen*) and sends a *Freundschaftsanfrage* that
+  costs your turn, unless you declined his friend request in Eisenfurt (the Eisenfurt quests in 0.69 set that up).
+  **At half health he rings the Ash Bell: "Alle hören mit!"** From then on he hears the last move you used on him. Use
+  the same move on him again and it does nothing, and he answers with *Daumen runter*, a blow you can't block. The
+  move he heard is marked **Heard!** on your bar (and Auto skips it). Stun him and he hears nothing that turn.
+  *Daumensiegel* is his new wind-up. When he falls he steps into his mirror: *"Ich bin dann mal im Metaversum."*
+- **Des Königs Krönung (The King's Crowning)**, a legendary set from the Chapter 2 bosses: the Crown of the Book
+  (Arch-Cantor), the Pauldron of the Raised Thumb (Glockner), the Cape of the Endless Knot (Feuermann), and Zark's
+  Blade or Sceptre (Zark, always). Two pieces: +40 health and +4 Tide; four: +5% crit and 5% lifesteal.
+- **Bestiary pages and German voice for all five:** Hartmut Glockner, der Hauptmann der Gesichtswache, der Feuermann,
+  der Erzkantor and König Zark, with their word parts and a note each.
+- **Fixes from your screenshots:**
+  - **The quest tracker** on the bottom bar no longer runs off the bottom of the screen. It shows two lines and
+    scrolls with the wheel. Click a quest name to open the Journal on that quest, framed in gold; click "+N more" to
+    open the log.
+  - **Painted outfits:** nine outfits had their feet pointing backwards (the paintings show the foot pointing left; the
+    cutter now mirrors such a leg). The homespun clothes (the very first outfit) and the cloth_t1 robe had bare legs
+    or a foot painted under the hem, which poked out beside the real legs; these are trimmed. The homespun collar now
+    sits up around the neck, so the head no longer floats above it. All of this shows on the character creation
+    screen.
+- Balance (12 Auto fights per spec, shop gear, at the boss's level, Normal): most specs win 60–100%. The weakest
+  pairings are Shieldwall against the Arch-Cantor (about 40%), Shieldwall against the Feuermann (about 50%) and the
+  Hunter against Zark (about 33%; a Hunter who declines his friend request does better).

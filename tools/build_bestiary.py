@@ -26,7 +26,7 @@ FAMILIES = [
 AFTER_DER = {"grey_wolf": "Graue Wolf", "blighted_hollowman": "Faule Hohlmann"}
 
 # Names said as they are, without an article.
-PROPER_NAMES = {"kupferknopf", "dornfell", "two_knife_jory", "ediccar_spar", "old_greyjaw"}
+PROPER_NAMES = {"hartmut_glockner", "koenig_zark", "kupferknopf", "dornfell", "two_knife_jory", "ediccar_spar", "old_greyjaw"}
 
 # id, family, German name, gender of the name (m/f/n), plural, parts [[de, en]], grammar, note, [example de, example en]
 ENTRIES = [
@@ -202,6 +202,39 @@ ENTRIES = [
      "A Wasserspeier, 'water-spitter', is German for a gargoyle: a stone drain spout carved as a beast, spitting rain "
      "off a church roof.",
      ["Der Glockenwasserspeier hockt auf dem Dach.", "The bell gargoyle crouches on the roof."]],
+    ["hartmut_glockner", "crown", "Hartmut Glockner", "m", "",
+     [["hart", "hard"], ["der Mut", "courage"], ["der Glockner", "bell-founder, from die Glocke (bell)"]],
+     "Many German surnames are old jobs: Glockner (bell-maker), Müller (miller), Schmidt (smith), Becker (baker).",
+     "Bells were cast in pits dug in the ground, often right beside the church they were for. A crack in the casting "
+     "meant breaking the bell up and starting again.",
+     ["Hartmut Glockner gießt eine Glocke für den König.", "Hartmut Glockner is casting a bell for the King."]],
+    ["faceguard_captain", "crown", "Hauptmann der Gesichtswache", "m", "die Hauptleute",
+     [["der Hauptmann", "captain: literally 'head man'"], ["die Wache", "guard, watch"],
+      ["das Gesicht", "face"]],
+     "Hauptmann has an odd plural: die Hauptleute (head people), like der Kaufmann → die Kaufleute (merchants).",
+     "Der Hauptmann von Köpenick was a shoemaker who, in 1906, put on a captain's uniform, took over a town hall with "
+     "a squad of real soldiers and walked off with the town's cash.",
+     ["Der Hauptmann hebt seinen Spiegelschild.", "The captain raises his mirror shield."]],
+    ["feuermann", "unquiet", "Feuermann", "m", "die Feuermänner",
+     [["das Feuer", "fire"], ["der Mann", "man (plural: die Männer)"]],
+     "der Mann → die Männer: -er with an umlaut. Every compound on -mann does the same: Feuermann → Feuermänner.",
+     "In German folk belief a Feuermann is a burning ghost seen in fields at night: the soul of someone who "
+     "moved a boundary stone or did some other wrong, doomed to wander until it is set right.",
+     ["Der Feuermann geht nachts durch das Dorf.", "The fire-man walks through the village at night."]],
+    ["arch_cantor", "choir", "Erzkantor", "m", "die Erzkantoren",
+     [["erz-", "arch-, chief"], ["der Kantor", "cantor: the leader of a choir"]],
+     "erz- means arch- or chief: der Erzbischof (archbishop), der Erzengel (archangel), der Erzfeind (arch-enemy). "
+     "Das Erz on its own is ore: a different word that sounds the same.",
+     "The Choir sings for a king who wants to be liked. Its hymn, 'Gefällt mir!', is the word on the Like button in "
+     "German.",
+     ["Der Erzkantor singt das letzte Lied.", "The Arch-Cantor sings the last song."]],
+    ["koenig_zark", "crown", "König Zark", "m", "",
+     [["der König", "king (plural: die Könige)"], ["Zark", "his name"]],
+     "A title before a name takes no article: König Zark, Prior Benedikt, Frau Weber. With an adjective it does: "
+     "der junge König Zark.",
+     "'Ich bin dann mal weg' (I'm off, then) is what Germans say on leaving; it is also the title of a famous "
+     "book about walking the Way of St James.",
+     ["König Zark will, dass alle mithören.", "King Zark wants everyone to listen in."]],
 ]
 
 
@@ -217,7 +250,7 @@ FIX = {
     "Kobold": "ˈkoːbɔlt", "Brückendieb": "ˈbʁʏkənˌdiːp", "Gesichtswächter": "ɡəˈzɪçtsˌvɛçtɐ",
     "Chorsänger": "ˈkoːɐ̯ˌzɛŋɐ", "Aschehund": "ˈaʃəˌhʊnt", "Kohlengolem": "ˈkoːlənˌɡoːlɛm",
     "Glockenwasserspeier": "ˈɡlɔkənˌvasɐʃpaɪɐ", "Kobolde": "ˈkoːbɔldə", "Hohlmänner": "ˈhoːlˌmɛnɐ", "Staubschakale": "ˈʃtaʊpʃaˌkaːlə",
-    "Chornovize": "ˈkoːɐ̯noˌviːtsə", "murmelt": "ˈmʊʁməlt", "Troll": "ˈtʁɔl", "namens": "ˈnaːməns", "Rod": "ˈʁɔt",
+    "Chornovize": "ˈkoːɐ̯noˌviːtsə", "murmelt": "ˈmʊʁməlt", "Troll": "ˈtʁɔl", "Glockner": "ˈɡlɔknɐ", "Zark": "ˈtsaʁk", "Erzkantor": "ˈɛʁtsˌkantoːɐ̯", "Feuermann": "ˈfɔɪ̯ɐˌman", "Gesichtswache": "ɡəˈzɪçtsˌvaxə", "Spiegelschild": "ˈʃpiːɡl̩ˌʃɪlt", "namens": "ˈnaːməns", "Rod": "ˈʁɔt",
 }
 
 

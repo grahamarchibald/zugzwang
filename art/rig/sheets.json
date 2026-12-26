@@ -25,6 +25,13 @@
      ]
     ]
    }
+  },
+  "profile": {
+   "pieces": {
+    "body": {
+     "trim_hem": true
+    }
+   }
   }
  },
  "cloth_t1_f": {
@@ -155,6 +162,36 @@
      299
     ]
    ]
+  }
+ },
+ "homespun_t0_m": {
+  "armor": "homespun",
+  "tier": 0,
+  "build": "m",
+  "profile": {
+   "pieces": {
+    "body": {
+     "trim_hem": true,
+     "marks": {
+      "neck": 0.05
+     }
+    }
+   }
+  }
+ },
+ "homespun_t0_f": {
+  "armor": "homespun",
+  "tier": 0,
+  "build": "f",
+  "profile": {
+   "pieces": {
+    "body": {
+     "trim_hem": true,
+     "marks": {
+      "neck": 0.05
+     }
+    }
+   }
   }
  }
 }

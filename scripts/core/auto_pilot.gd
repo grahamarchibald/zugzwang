@@ -42,6 +42,8 @@ static func spend_talents(c: CharacterData) -> void:
 static func choose(engine: BattleEngine, actor: Fighter) -> String:
 	var target := engine.first_opponent(actor)
 	var usable := func(sid: String) -> bool:
+		if target != null and target.listens and target.heard_skill == sid:   # 0.68: Zark would turn it back
+			return false
 		return actor.action_ids().has(sid) and engine.can_use(actor, sid)["ok"]
 
 	# 1. Finisher as soon as it's ready.
@@ -136,6 +138,14 @@ static func choose(engine: BattleEngine, actor: Fighter) -> String:
 
 	# 6. Interrupts and Momentum side-skills are wasted as plain attacks; keep them for wind-ups or their hint.
 	var best := EnemyAI.best_damage_skill(engine, actor, target)
+	if not usable.call(best):   # 0.68: the best hit is the one Zark heard: take the next best
+		var alt_v := -1.0
+		best = "defend"
+		for sid: String in actor.action_ids():
+			var v := engine.estimate_damage(actor, target, sid)
+			if usable.call(sid) and v > alt_v:
+				alt_v = v
+				best = sid
 	var db := GameDB.get_db()
 	var hold := func(sid: String) -> bool:
 		var sk := db.get_skill(sid)

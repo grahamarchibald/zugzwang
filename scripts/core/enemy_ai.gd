@@ -137,6 +137,13 @@ static func _check(engine: BattleEngine, actor: Fighter, target: Fighter, c: Dic
 			return actor.turns_taken >= int(value)
 		"chance":
 			return engine.rng.randf() < value
+		"leader_hp_below":   # 0.68: a helper heals the one it serves
+			var lead := engine.get_fighter(actor.summoned_by)
+			return lead != null and lead.is_alive() and lead.hp_frac() < value
+		"target_has_flag":
+			return target != null and target.flags.get(String(c.get("flag", "")), false)
+		"target_lacks_flag":
+			return target != null and not target.flags.get(String(c.get("flag", "")), false)
 		_:
 			push_warning("Unknown AI condition: %s" % c.get("cond", ""))
 			return false

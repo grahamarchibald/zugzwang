@@ -830,6 +830,146 @@
     "en": "The bell gargoyle crouches on the roof.",
     "ipa": "dɛʁ ˈɡlɔkənˌvasɐʃpaɪɐ hɔkt aʊf deːm dax"
    }
+  },
+  {
+   "id": "hartmut_glockner",
+   "no": 30,
+   "family": "crown",
+   "de": "Hartmut Glockner",
+   "g": "m",
+   "plural": "",
+   "ipa": "ˈhaʁtmuːt ˈɡlɔknɐ",
+   "parts": [
+    {
+     "de": "hart",
+     "en": "hard"
+    },
+    {
+     "de": "der Mut",
+     "en": "courage"
+    },
+    {
+     "de": "der Glockner",
+     "en": "bell-founder, from die Glocke (bell)"
+    }
+   ],
+   "grammar": "Many German surnames are old jobs: Glockner (bell-maker), Müller (miller), Schmidt (smith), Becker (baker).",
+   "note": "Bells were cast in pits dug in the ground, often right beside the church they were for. A crack in the casting meant breaking the bell up and starting again.",
+   "say": {
+    "de": "Hartmut Glockner gießt eine Glocke für den König.",
+    "en": "Hartmut Glockner is casting a bell for the King.",
+    "ipa": "ˈhaʁtmuːt ˈɡlɔknɐ ɡiːst ˈaɪnə ˈɡlɔkə fyːʁ deːn ˈkøːnɪç"
+   },
+   "name": true
+  },
+  {
+   "id": "faceguard_captain",
+   "no": 31,
+   "family": "crown",
+   "de": "Hauptmann der Gesichtswache",
+   "g": "m",
+   "plural": "die Hauptleute",
+   "ipa": "ˈhaʊptman dɛʁ ɡəˈzɪçtsˌvaxə",
+   "parts": [
+    {
+     "de": "der Hauptmann",
+     "en": "captain: literally 'head man'"
+    },
+    {
+     "de": "die Wache",
+     "en": "guard, watch"
+    },
+    {
+     "de": "das Gesicht",
+     "en": "face"
+    }
+   ],
+   "grammar": "Hauptmann has an odd plural: die Hauptleute (head people), like der Kaufmann → die Kaufleute (merchants).",
+   "note": "Der Hauptmann von Köpenick was a shoemaker who, in 1906, put on a captain's uniform, took over a town hall with a squad of real soldiers and walked off with the town's cash.",
+   "say": {
+    "de": "Der Hauptmann hebt seinen Spiegelschild.",
+    "en": "The captain raises his mirror shield.",
+    "ipa": "dɛʁ ˈhaʊptman heːpt ˈzaɪnən ˈʃpiːɡl̩ˌʃɪlt"
+   }
+  },
+  {
+   "id": "feuermann",
+   "no": 32,
+   "family": "unquiet",
+   "de": "Feuermann",
+   "g": "m",
+   "plural": "die Feuermänner",
+   "ipa": "ˈfɔɪ̯ɐˌman",
+   "parts": [
+    {
+     "de": "das Feuer",
+     "en": "fire"
+    },
+    {
+     "de": "der Mann",
+     "en": "man (plural: die Männer)"
+    }
+   ],
+   "grammar": "der Mann → die Männer: -er with an umlaut. Every compound on -mann does the same: Feuermann → Feuermänner.",
+   "note": "In German folk belief a Feuermann is a burning ghost seen in fields at night: the soul of someone who moved a boundary stone or did some other wrong, doomed to wander until it is set right.",
+   "say": {
+    "de": "Der Feuermann geht nachts durch das Dorf.",
+    "en": "The fire-man walks through the village at night.",
+    "ipa": "dɛʁ ˈfɔɪ̯ɐˌman ɡeːt naxts dʊʁç das dɔʁf"
+   }
+  },
+  {
+   "id": "arch_cantor",
+   "no": 33,
+   "family": "choir",
+   "de": "Erzkantor",
+   "g": "m",
+   "plural": "die Erzkantoren",
+   "ipa": "ˈɛʁtsˌkantoːɐ̯",
+   "parts": [
+    {
+     "de": "erz-",
+     "en": "arch-, chief"
+    },
+    {
+     "de": "der Kantor",
+     "en": "cantor: the leader of a choir"
+    }
+   ],
+   "grammar": "erz- means arch- or chief: der Erzbischof (archbishop), der Erzengel (archangel), der Erzfeind (arch-enemy). Das Erz on its own is ore: a different word that sounds the same.",
+   "note": "The Choir sings for a king who wants to be liked. Its hymn, 'Gefällt mir!', is the word on the Like button in German.",
+   "say": {
+    "de": "Der Erzkantor singt das letzte Lied.",
+    "en": "The Arch-Cantor sings the last song.",
+    "ipa": "dɛʁ ˈɛʁtsˌkantoːɐ̯ zɪŋt das ˈlɛtstə liːt"
+   }
+  },
+  {
+   "id": "koenig_zark",
+   "no": 34,
+   "family": "crown",
+   "de": "König Zark",
+   "g": "m",
+   "plural": "",
+   "ipa": "ˈkøːnɪç tsaʁk",
+   "parts": [
+    {
+     "de": "der König",
+     "en": "king (plural: die Könige)"
+    },
+    {
+     "de": "Zark",
+     "en": "his name"
+    }
+   ],
+   "grammar": "A title before a name takes no article: König Zark, Prior Benedikt, Frau Weber. With an adjective it does: der junge König Zark.",
+   "note": "'Ich bin dann mal weg' (I'm off, then) is what Germans say on leaving; it is also the title of a famous book about walking the Way of St James.",
+   "say": {
+    "de": "König Zark will, dass alle mithören.",
+    "en": "King Zark wants everyone to listen in.",
+    "ipa": "ˈkøːnɪç tsaʁk vɪl das ˈalə ˈmɪtˌhøːʁən"
+   },
+   "name": true
   }
  ]
 }

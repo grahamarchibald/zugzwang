@@ -35,5 +35,10 @@
   "clearcasting": { "name": "Clearcasting", "kind": "proc", "debuff": false, "stacking": "refresh", "skills": ["arcane_missiles"], "free": true, "reset_cooldown": true, "desc": "Arcane Missiles is off cooldown and costs no Mana." },
   "rallied": { "name": "Rallied", "kind": "damage_taken_mod", "pct": -0.25, "debuff": false, "stacking": "refresh", "desc": "Steadied by a rallying cry: takes 25% less damage." },
   "bound_in_light": { "name": "Bound in Light", "kind": "damage_dealt_mod", "pct": -0.25, "debuff": true, "stacking": "refresh", "desc": "Chains of light: deals 25% less damage." },
-  "beacon_ward": { "name": "Beacon Ward", "kind": "absorb", "debuff": false, "stacking": "refresh", "desc": "A ward of dawn light absorbs damage." }
+  "beacon_ward": { "name": "Beacon Ward", "kind": "absorb", "debuff": false, "stacking": "refresh", "desc": "A ward of dawn light absorbs damage." },
+  "bronze_burn": { "name": "Bronze-burnt", "kind": "dot", "damage_kind": "magic", "debuff": true, "stacking": "refresh", "desc": "Molten bronze still burning on you." },
+  "mirror_shield": { "name": "Mirror Shield", "kind": "mirror", "pct": 0.35, "debuff": false, "stacking": "refresh", "desc": "A third of every spell is turned back at its caster. Steel goes through." },
+  "ember_aura": { "name": "Embers", "kind": "aura", "debuff": false, "stacking": "refresh", "on_hit_apply": {"status": "burn", "duration": 2}, "desc": "Strike him in melee and the embers set you Burning. Shots and spells are safe." },
+  "poked": { "name": "Poked", "kind": "vulnerable", "pct": 0.25, "debuff": true, "stacking": "refresh", "desc": "Angestupst: the next hit deals 25% more." },
+  "befriended": { "name": "Befriended", "kind": "skip", "debuff": true, "stacking": "refresh", "desc": "Busy with a friend request: loses the turn." }
 }

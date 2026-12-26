@@ -57,10 +57,13 @@ Der Chornovize murmelt ein dunkles Lied.
 Der Chorsänger läutet seine kleine Glocke.
 Der Draugr
 Der Draugr erhebt sich aus dem Wrack.
+Der Erzkantor singt das letzte Lied.
+Der Feuermann geht nachts durch das Dorf.
 Der Gesichtswächter schaut in jedes Fenster.
 Der Glockenwasserspeier hockt auf dem Dach.
 Der Goldene Gott
 Der Goldene Gott glaubt seinen eigenen Liedern.
+Der Hauptmann hebt seinen Spiegelschild.
 Der Hohlmann ist voller grauer Asche.
 Der Kampf beginnt
 Der Kantor singt mit heiserer Stimme.
@@ -102,6 +105,7 @@ Eisige Adern
 Eislanze
 Ende
 Entzündung
+Erzkantor
 Familie
 Fangstoß
 Fass
@@ -112,6 +116,7 @@ Felsen
 Fenster
 Feuer
 Feuerball
+Feuermann
 Feuerstoß
 Fisch
 Fischeintopf
@@ -171,6 +176,9 @@ Hammer
 Hammer der Gerechtigkeit
 Hand
 Handauflegen
+Hartmut Glockner
+Hartmut Glockner gießt eine Glocke für den König.
+Hauptmann der Gesichtswache
 Haus
 Heilendes Licht
 Heiliger Schock
@@ -229,6 +237,8 @@ Kriegerin
 Krug
 Krüge
 Kuchen
+König Zark
+König Zark will, dass alle mithören.
 Küche
 Küchen
 Kürbisfeld
@@ -389,6 +399,7 @@ Wuchtschlag
 Wächter
 Wächterin
 Wölfe
+Zark
 Zaun
 Zeit
 Zelt
@@ -581,12 +592,14 @@ der Drohschrei
 der Einsturz
 der Eisblock
 der Eisenhut
+der Erzkantor
 der Fangstoß
 der Faule Hohlmann
 der Fehler
 der Feind
 der Felsen
 der Feuerball
+der Feuermann
 der Feuerstoß
 der Fisch
 der Fischeintopf
@@ -603,6 +616,7 @@ der Gesichtswächter
 der Glanz
 der Gletscherdorn
 der Glockenwasserspeier
+der Glockner
 der Glutschlag
 der Golem
 der Gott
@@ -616,6 +630,8 @@ der Hackenschlag
 der Hafen
 der Hammer
 der Hammer der Gerechtigkeit
+der Hauptmann
+der Hauptmann der Gesichtswache
 der Heiltrank
 der Herd
 der Hering
@@ -647,6 +663,7 @@ der Kopf
 der Krieger
 der Krug
 der Kuchen
+der König
 der Laden
 der Leuchtturm
 der Lichtblitz
@@ -662,6 +679,7 @@ der Mittag
 der Mittsommer
 der Monat
 der Morgen
+der Mut
 der Name
 der Nesselstich
 der Novize
@@ -873,6 +891,7 @@ die Tür
 die Vogelscheuche
 die Vogelscheuchen
 die Vögtin
+die Wache
 die Waffe
 die Wahl
 die Weihe
@@ -922,6 +941,7 @@ er
 erklären
 erledigt
 ernst
+erz-
 erzählen
 es
 essen

@@ -982,6 +982,7 @@ func _build_ui() -> void:
 	hud.screen_name = ("PLAYTEST  ·  " if Game.playtest else "") + Deutsch.weave(c, String(map.get("name", "")), false) + (("  ·  " + sub) if sub != "" else "")
 	hud_layer.add_child(hud)
 	hud.journal_pressed.connect(_hud_button.bind("journal"))
+	hud.quest_clicked.connect(open_quest)
 	hud.character_pressed.connect(_hud_button.bind("character"))
 	hud.map_pressed.connect(_hud_button.bind("map"))
 	hud.menu_pressed.connect(_hud_button.bind("menu"))
@@ -1053,6 +1054,16 @@ func _toggle_journal(p_mode: String = "journal") -> void:
 	_journal = Journal.new(p_mode)
 	_journal.closed.connect(func(): if _journal != null: _toggle_journal(_journal.mode))
 	_ui.add_child(_journal)
+
+
+## 0.68: a quest clicked on the tracker opens the Journal's Quests tab with that quest picked out ("" just opens it).
+func open_quest(quest_id: String) -> void:
+	if _journal == null:
+		if _busy:
+			return
+		_toggle_journal("journal")
+	if _journal != null:
+		_journal.show_quest(quest_id)
 
 
 ## 0.65: B (or the bag on the bar) opens the hero book at the Equipment tab.
