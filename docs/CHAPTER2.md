@@ -38,7 +38,7 @@ break the bell.
   the new crier" that only he has signed, and keeps pinning his secret watchword to the Pinnwand by mistake. He is
   sure King Zark climbs into his head at night to steal paintings, and he's right.
 - **The ending:** beaten on the crater rim, Zark steps into his tall mirror and is gone (*"Ich bin dann mal im
-  Metaversum"*). That leaves him for a later chapter. Alternative: he's caught and put on trial in Eisenfurt.
+  Metaversum"*). That leaves him for a later chapter. (Decided: the mirror escape, not a trial.)
 
 ## Chapter 1 choices that carry over (all approved)
 - **Captain Venn:** if you let her sail, her ship takes you up the river past Zark's toll and gets you into the
@@ -85,8 +85,14 @@ Battle backdrops: `bridge`, `cellar`, `kilns`, `ashslope`, `mirrorhall`.
    in the Book. It knows everything you did in Chapter 1. Find the bell order under the King's thumb seal.
 5. **Der Glockengießer** (mid-chapter boss): Glockner in his foundry, with his molten bronze.
    **Then König Zark arrives:** he speaks in Cathedral Square, "pokes" you (*anstupsen*), knows your name and your
-   home town, and sends you a **friend request** (*Freundschaftsanfrage*). Choice: accept or decline. Accepting
-   gives a fine ring that later turns out to let him watch you; it matters at the end. The ash has gone to the
+   home town, and sends you a **friend request** (*Freundschaftsanfrage*). Choice: accept or decline.
+   - **Decline** sets `zark_declined`: his Freundschaftsanfrage can't cost you a turn in his fight.
+   - **Accept** sets `zark_friend` and gives the **Freundesring**, a genuinely good ring that can't be sold. The
+     catch: at his fight he "already knows you". He listens from turn 1 (not from half health), and his friend
+     request still costs you turns.
+   - **Konto löschen** (side quest): you can be rid of the ring, but it takes a small quest, a joke about how hard
+     deleting an account is. Removing it clears `zark_friend`; it does not set `zark_declined`.
+   The ash has gone to the
    Aschenberg by the forest road.
 
 **Side**
