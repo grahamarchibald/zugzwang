@@ -242,6 +242,14 @@ WORDS = [
     w(r"(?<=the )moss(?!-)", "Moos", "n", cefr="B1", at=43, gloss="moss"), w(r"birch", "Birke", "f", cefr="B1", at=43),
     w(r"bark(?!['’])", "Rinde", "f", cefr="B1", at=43, gloss="bark (of a tree)"), w(r"(?<=the )spring(?!['’])", "Quelle", "f", cefr="B1", at=43, gloss="spring (water)"),
     w(r"standing stones", "Menhire", "pl", cefr="B2", at=43, sg="der Menhir"),
+    # The Aschenberg (0.73): the Prior's game and the mountain's bells.
+    w(r"chessboard", "Schachbrett", "n", cefr="A2", at=44), w(r"pawn(?!['’])", "Bauer", "m", cefr="B1", at=44, gloss="pawn (also: farmer)"),
+    w(r"quiet move", "stiller Zug", "m", cefr="B1", at=44, gloss="quiet move"),
+    w(r"portcullis", "Fallgitter", "n", cefr="B2", at=45), w(r"gatepost", "Torpfosten", "m", cefr="B2", at=45),
+    w(r"rope(?!s|['’])", "Seil", "n", cefr="A2", at=46, gloss="rope"), w(r"winch", "Winde", "f", cefr="B1", at=46),
+    w(r"throne", "Thron", "m", cefr="B1", at=46), w(r"mirrors", "Spiegel", "pl", cefr="A2", at=46, sg="der Spiegel", gloss="mirrors"),
+    w(r"mirror(?!s|['’-])", "Spiegel", "m", cefr="A2", at=46, gloss="mirror"), w(r"clapper", "Klöppel", "m", cefr="B2", at=47),
+    w(r"crater(?!['’])", "Krater", "m", cefr="B1", at=47, gloss="crater"),
     # Combat: the battle log (see BattleEngine), then names of skills, enemies and conditions (case-sensitive, so a
     # skill called "Strike" does not turn every "strike" in the story into German).
     *[w(en, de, g, cefr, at, cs=True, gloss=gl) for en, de, g, cefr, at, gl in COMBAT_NAMES],

@@ -1,22 +1,22 @@
 {
- "version": "0.72.6",
- "title": "Broadsheet and atlas",
+ "version": "0.73",
+ "title": "Zugzwang",
  "items": [
   [
-   "The homespun woman faces forward.",
-   "Her tunic had been painted facing the other way, so her back was where her front should be."
+   "The end of Chapter 2.",
+   "The Aschenberg is open, for levels 13 to 15."
   ],
   [
-   "Women are slighter.",
-   "Narrower shoulders, a waist, and slimmer arms and legs in all 14 outfits."
+   "A game of chess.",
+   "Before you climb, Prior Benedikt has a position to show you, and it's your move."
   ],
   [
-   "Fixed:",
-   "a hole in the collar of the ranger's oak-leaf leathers."
+   "Friends remember.",
+   "There are up to four ways into the fortress, depending on who you helped along the way."
   ],
   [
-   "The compass rose.",
-   "Your four stats are now the points of a compass: Iron north, Salt east, Flame south, Tide west."
+   "The world notices.",
+   "Once the chapter is over, people all over the country have something new to say."
   ]
  ]
 }

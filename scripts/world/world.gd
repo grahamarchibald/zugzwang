@@ -70,7 +70,7 @@ func _ready() -> void:
 	stage = Node2D.new()
 	add_child(stage)
 	_backdrop = Backdrop.new()
-	_backdrop.scene_id = map_id
+	_backdrop.scene_id = c.scene_of(map_id)
 	stage.add_child(_backdrop)
 	_tags_node = Node2D.new()
 	stage.add_child(_tags_node)
@@ -799,7 +799,7 @@ func _interact(a: ScreenActor) -> void:
 		"foe":
 			a.face_towards(player.position)
 			# a screen may fight on a battle backdrop of its own (0.66: "battle_scene" in data/maps.json)
-			_start_battle(String(a.data["enemy"]), int(a.data["level"]), "", String(map.get("battle_scene", map_id)),
+			_start_battle(String(a.data["enemy"]), int(a.data["level"]), "", String(map.get("battle_scene", c.scene_of(map_id))),
 				String(a.data["key"]))
 		_:
 			a.face_towards(player.position)
@@ -830,7 +830,7 @@ func _interact(a: ScreenActor) -> void:
 			if a.data.get("travel", false):
 				_open_travel(a.display_name)
 				return
-			var lines: Array = a.data.get("chatter", [])
+			var lines := c.chatter_of(a.data)
 			var text: String = String(lines[randi() % lines.size()]) if not lines.is_empty() else "..."
 			# Townsfolk who know the way tell you about places you haven't heard of; they go on your map.
 			var tells: Dictionary = a.data.get("tells", {})
@@ -1182,7 +1182,7 @@ func _open_dungeon(dungeon_id: String, who: String) -> void:
 	var rooms: Array = d.get("rooms", [])
 	v.add_child(UiKit.wrap_label("Rooms: " + ", ".join(rooms.map(func(r): return String(r.get("name", "")))), 14, UiKit.TEXT))
 	if c.has_flag("dungeon_%s_cleared" % dungeon_id):
-		v.add_child(UiKit.label("You have cleared it before. The Golden God's hoard still pays in loot.", 13, UiKit.MUTED))
+		v.add_child(UiKit.label("You have cleared it before. %s" % String(d.get("again", "It still pays in loot.")), 13, UiKit.MUTED))
 	var low := c.level < int(d.get("min_level", 1))
 	if low:
 		v.add_child(UiKit.label("You need level %d to go down." % int(d.get("min_level", 1)), 15, UiKit.BAD))

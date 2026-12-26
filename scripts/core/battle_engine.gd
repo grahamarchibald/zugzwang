@@ -158,6 +158,10 @@ func advance() -> Array:
 		var can_act := _start_turn(actor)
 		if over or not actor.is_alive():
 			break
+		if actor.cornered:   # 0.73: it waits for your move, or has to make its own
+			_cornered_turn(actor)
+			_end_turn(actor)
+			break
 		if not can_act:
 			if actor.listens and actor.heard_skill != "":
 				actor.heard_skill = ""   # stunned: it hears nothing this turn
@@ -187,8 +191,16 @@ func act(skill_id: String, target_id: String = "") -> Array:
 	var skill := db.get_skill(skill_id)
 	var target := _pick_target(actor, skill, target_id)
 	awaiting = null
+	var hostile: bool = target != actor and target.team != actor.team and skill.get("target", "enemy") == "enemy"
+	if hostile and target.cornered:   # 0.73: nothing aimed at a cornered boss works; the move costs only the turn
+		_turned_back(actor, skill, target)
+		_end_turn(actor)
+		return _flush()
+	if not hostile and not skill.get("free_action", false):
+		for f: Fighter in opponents_of(actor):
+			f.quiet_heard = f.cornered
 	var heard := _heard(actor, skill_id, skill, target)
-	if target != actor and target.team != actor.team and skill.get("target", "enemy") == "enemy":
+	if hostile:
 		actor.last_used = skill_id if target.listens else ""   # what a listening boss hears: moves used on him (0.68)
 	if not actor.shell.is_empty() and skill_id == String(actor.shell["then"]) and int(actor.shell["turns"]) <= 0:
 		actor.shell = {}
@@ -416,7 +428,7 @@ func _end_turn(actor: Fighter, acted: bool = true) -> void:
 	actor.turns_taken += 1
 	awaiting = null
 	_check_end()
-	if acted and actor.listens and actor.is_alive() and not over:
+	if acted and actor.listens and actor.is_alive() and not actor.cornered and not over:
 		_listen(actor)
 	if not actor.shell.is_empty() and actor.is_alive() and not over:
 		actor.shell["turns"] = int(actor.shell["turns"]) - 1
@@ -433,7 +445,7 @@ func _end_turn(actor: Fighter, acted: bool = true) -> void:
 ## AI fighters announce their next move (shown to the player as an intent) and then follow it. Duellists (heroes
 ## with an ai_style) do not telegraph: they choose when their turn comes, as you do.
 func _plan_intent(f: Fighter) -> void:
-	if f.is_player or over or not f.is_alive():
+	if f.is_player or over or not f.is_alive() or f.cornered:
 		return
 	if f.ai_style != "":
 		f.intent = ""
@@ -467,6 +479,9 @@ func _resolve_cast(actor: Fighter) -> void:
 	if target == null or not target.is_alive():
 		target = first_opponent(actor)
 	if target == null:
+		return
+	if target.cornered and target.team != actor.team and skill.get("target", "enemy") == "enemy":
+		_turned_back(actor, skill, target)
 		return
 	_execute(actor, skill, target, cast.get("ctx", {}))
 
@@ -803,6 +818,7 @@ func _effect_damage(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictiona
 		# Riposte (after Defend): the next attack hits harder.
 		var riposte := src.status_sum("riposte", "pct")
 		if riposte > 0.0:
+			riposte += src.mod("riposte_bonus")   # 0.73: the quiet move, learned from Prior Benedikt
 			amount *= 1.0 + riposte
 			info["riposte"] = true
 		if eff.get("unblockable", false):
@@ -891,6 +907,8 @@ func _breakdown(info: Dictionary, kind: String, total: int, absorbed: int) -> St
 ## momentum, death and boss phases. Returns HP actually lost.
 func _apply_damage(src: Fighter, tgt: Fighter, amount: int, kind: String, info: Dictionary) -> int:
 	var is_dot: bool = info.get("dot", false)
+	if tgt.cornered:
+		return 0   # 0.73: the rest of a flurry, or an old wound: force is no use any more
 	if tgt.has_status_kind("immune"):
 		_emit({"type": "immune", "target": tgt.id, "text": "%s is immune! (%s)" % [tgt.display_name, info.get("source_name", "")]})
 		return 0
@@ -937,7 +955,7 @@ func _apply_damage(src: Fighter, tgt: Fighter, amount: int, kind: String, info: 
 				"text": "%s's %s shatters." % [tgt.display_name, db.get_status(s["id"]).get("name", "")]})
 			if s["id"] == SHELL_STATUS and not tgt.shell.is_empty():
 				_stagger(tgt)
-	var hp_loss := mini(total_dmg - absorbed, tgt.hp)
+	var hp_loss := mini(total_dmg - absorbed, tgt.hp - _zugzwang_floor(tgt))
 	tgt.hp -= hp_loss
 	tgt.taken_log[-1] = int(tgt.taken_log[-1]) + hp_loss + absorbed
 
@@ -997,18 +1015,76 @@ func _apply_damage(src: Fighter, tgt: Fighter, amount: int, kind: String, info: 
 		tgt.used_once["salt_crust"] = true
 		add_status(tgt, "salt_crust", 3, roundf(tgt.max_hp * tgt.mod("low_hp_shield")), tgt)
 	if tgt.hp <= 0:
-		tgt.hp = 0
-		tgt.casting = {}
-		_emit({"type": "defeated", "target": tgt.id, "text": tgt.defeat_text if tgt.defeat_text != "" else "%s is defeated!" % tgt.display_name})
-		if tgt.guard:
-			var lord := get_fighter(tgt.summoned_by)
-			if lord != null and lord.is_alive() and guard_of(lord) == null:
-				_emit({"type": "phase", "target": lord.id, "text": "%s is no longer guarded!" % lord.display_name})
-		_summons_flee(tgt)
-		_check_end()
+		_fall(tgt)
 	else:
 		_check_phases(tgt)
+		if not tgt.zugzwang.is_empty() and tgt.hp <= _zugzwang_floor(tgt):
+			_corner(tgt)
 	return hp_loss
+
+
+## `f` is out of the fight: its last words, its guard's post, its helpers' flight, and perhaps the end of the battle.
+func _fall(f: Fighter) -> void:
+	f.hp = 0
+	f.casting = {}
+	_emit({"type": "defeated", "target": f.id, "text": f.defeat_text if f.defeat_text != "" else "%s is defeated!" % f.display_name})
+	if f.guard:
+		var lord := get_fighter(f.summoned_by)
+		if lord != null and lord.is_alive() and guard_of(lord) == null:
+			_emit({"type": "phase", "target": lord.id, "text": "%s is no longer guarded!" % lord.display_name})
+	_summons_flee(f)
+	_check_end()
+
+
+# --------------------------------------------------------------------------- zugzwang (0.73)
+
+## The health a boss with "zugzwang" can't be forced below (0 for everyone else).
+func _zugzwang_floor(f: Fighter) -> int:
+	return 0 if f.zugzwang.is_empty() else maxi(1, ceili(f.max_hp * float(f.zugzwang.get("at", 0.1))))
+
+
+## It has nothing left but its waiting: helpers run, spells and wounds fall away on both sides, and it stands still.
+func _corner(f: Fighter) -> void:
+	f.cornered = true
+	f.quiet_heard = false
+	f.casting = {}
+	f.shell = {}
+	f.intent = ""
+	f.heard_skill = ""
+	f.statuses = []
+	for o: Fighter in opponents_of(f):
+		o.casting = {}
+		o.statuses = o.statuses.filter(func(s: Dictionary) -> bool: return not bool(db.get_status(String(s["id"])).get("debuff", false)))
+	_summons_flee(f)
+	_emit({"type": "corner", "target": f.id, "text": _to_you(f, String(f.zugzwang.get("text", "%s stands still and waits for your move." % f.display_name)))})
+
+
+## What a boss says to the hero it is fighting: "{name}" is the hero's.
+func _to_you(f: Fighter, text: String) -> String:
+	var foes := opponents_of(f)
+	return text.replace("{name}", foes[0].display_name if not foes.is_empty() else "")
+
+
+## A move aimed at a cornered boss: it saw it coming. It bites (never fatally), and the hint grows plainer.
+func _turned_back(actor: Fighter, skill: Dictionary, boss: Fighter) -> void:
+	boss.quiet_heard = false
+	boss.cornered_tries += 1
+	_emit({"type": "counter", "actor": boss.id, "target": actor.id, "skill": skill.get("id", ""),
+		"text": "%s hears %s coming and turns it aside." % [boss.display_name, skill.get("name", "it")]})
+	var bite := mini(roundi(actor.max_hp * float(boss.zugzwang.get("bite", 0.06))), actor.hp - 1)
+	if bite > 0:
+		_apply_damage(boss, actor, bite, "physical", {"source_name": boss.display_name, "dot": true})
+
+
+## A cornered boss's turn. If your last move was a quiet one, it is the one who has to move.
+func _cornered_turn(f: Fighter) -> void:
+	if f.quiet_heard:
+		_emit({"type": "zugzwang", "target": f.id, "text": String(f.zugzwang.get("move", "%s has to move, and every move is a bad one." % f.display_name))})
+		_fall(f)
+		return
+	var tries: Array = f.zugzwang.get("tries", [])
+	var hint := String(tries[mini(f.cornered_tries, tries.size()) - 1]) if f.cornered_tries > 0 and not tries.is_empty() else ""
+	_emit({"type": "waits", "actor": f.id, "hint": hint, "text": hint if hint != "" else "%s doesn't move. He is waiting for yours." % f.display_name})
 
 
 func _effect_heal(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictionary, ctx: Dictionary) -> void:

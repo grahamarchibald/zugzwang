@@ -9,6 +9,10 @@
     "delve": {"credits": 150, "marken": 12, "renown": 1000}
   },
   "contracts": [
+    {"id": "b_faceguards", "type": "hunt", "enemy": "face_guard", "count": 3, "maps": ["ab_gate", "ab_hall"], "requires": ["q_ab_gate"], "title": "Hand in Your Mirrors", "text": "Some of the King's guards still stand at their posts and stop travellers. Relieve three of them."},
+    {"id": "b_hounds", "type": "hunt", "enemy": "ash_hound", "count": 4, "maps": ["ew_burned"], "requires": ["q_ew_burned"], "title": "Hounds of Brandholz", "text": "People want to rebuild Brandholz, and the ash-hounds don't. Four of them."},
+    {"id": "b_gargoyles", "type": "hunt", "enemy": "bell_gargoyle", "count": 4, "maps": ["ab_road", "ab_crater"], "requires": ["q_ab_road"], "title": "Stone Birds", "text": "Gargoyles drop on the carts that climb the Ash Road. Bring down four."},
+    {"id": "b_golems", "type": "hunt", "enemy": "coal_golem", "count": 2, "maps": ["ab_pit", "ew_kiln"], "requires": ["q_ab_pit"], "title": "Still Warm", "text": "Kiln golems walk by night and set the hedges alight. Put two of them out."},
     {"id": "b_wolves", "type": "hunt", "enemy": "grey_wolf", "count": 5, "maps": ["lw_path", "lw_den", "mine_mouth"],
      "title": "The Wolf-Winter", "text": "The Eichwald packs have grown bold and hunt near the Goldberg track. Thin them: five grey wolves."},
     {"id": "b_thugs", "type": "hunt", "enemy": "bandit_thug", "count": 5, "maps": ["lw_camp", "lw_path", "tf_lane", "gp_cliffs"],

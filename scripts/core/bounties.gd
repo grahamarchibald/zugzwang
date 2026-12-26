@@ -75,6 +75,8 @@ static func refresh(c: CharacterData, rng: RandomNumberGenerator) -> void:
 	var pool: Array = []
 	for b: Dictionary in data().get("contracts", []):
 		var id := String(b["id"])
+		if not (b.get("requires", []) as Array).all(func(q: String) -> bool: return c.quests_done.has(q)):
+			continue   # 0.73: a contract for a place the hero hasn't reached yet
 		if not board.has(id) and not (c.bounty.get("recent", []) as Array).has(id):
 			pool.append(id)
 	while board.size() < Renown.board_size(c) and not pool.is_empty():

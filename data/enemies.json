@@ -2992,7 +2992,7 @@
     "shape": "humanoid",
     "color": "#2a3a7a",
     "boss": true,
-    "description": "FINAL BOSS. The young king of the Book of Faces, on the crater rim with the Ash Bell. He pokes, sends friend requests (decline him in Eisenfurt and they do nothing) and breaks your armour while his choir sings him back to health. Below half health he rings the bell and hears your every move: never use the same move on him twice in a row.",
+    "description": "FINAL BOSS. The young king of the Book of Faces, on the crater rim with the Ash Bell. He pokes, sends friend requests (decline him in Eisenfurt and they do nothing) and breaks your armour while his choir sings him back to health. Below half health the bell hums and he hears your every move: never use the same move on him twice in a row. And when he has almost nothing left, force won't finish it.",
     "hp": 1400,
     "iron": 40,
     "tide": 20,
@@ -3073,7 +3073,7 @@
       {
         "below": 0.5,
         "listen": true,
-        "message": "Zark rings the Ash Bell. \"Alle hören mit!\" Everyone's listening: from now on he hears every move you make, and answers the same move twice.",
+        "message": "Zark strokes the Ash Bell, and it hums. \"Alle hören mit!\" Everyone's listening: from now on he hears every move you make, and answers the same move twice.",
         "add_skills": [
           "daumensiegel"
         ],
@@ -3183,7 +3183,20 @@
     },
     "enrage_round": 20,
     "listens_if_flag": "zark_friend",
-    "ashen": true
+    "ashen": true,
+    "zugzwang": {
+      "at": 0.1,
+      "bite": 0.06,
+      "board": "3k4/3P4/4K3/8/8/8/8/8 b",
+      "losing": "d8c7",
+      "text": "König Zark lowers his sword and takes hold of the bell rope. The singers run. \"Go on, {name},\" he says. \"Your move. I'll hear it.\" He doesn't attack. He waits.",
+      "tries": [
+        "He heard that before you had finished thinking it. He has an answer ready for everything you do.",
+        "He is quite safe where he stands, for as long as you keep moving. You have seen this position before.",
+        "What does he hear if you don't make a move? Defend, or drink something: a quiet move, one that isn't aimed at him."
+      ],
+      "move": "You do nothing. You stand there, and breathe. Zark tilts his head. There is nothing to hear, and it is his turn. He can let go of the rope, or he can pull it. He pulls it, as hard as he can."
+    }
   },
   "falk_grudge": {
     "name": "Falk Treidler",

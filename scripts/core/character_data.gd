@@ -1446,6 +1446,11 @@ func pockets() -> int:
 	return n
 
 
+const QUIET_MOVE_RIPOSTE := 0.2
+## What the reward just claimed taught you, for the reward text (a reward step's "learned", 0.73). Not saved.
+var last_learned := ""
+
+
 func to_fighter(p_team: int = 0, fighter_id: String = "p1") -> Fighter:
 	var cd := class_def()
 	var s := final_stats()
@@ -1496,6 +1501,8 @@ func to_fighter(p_team: int = 0, fighter_id: String = "p1") -> Fighter:
 	f.uses_momentum = f.finisher != ""   # Momentum only matters with a finisher to spend it on
 	f.mods = talent_mods()
 	StatThresholds.apply(f.mods, s)
+	if has_flag("quiet_move"):   # 0.73: der stille Zug, from Prior Benedikt: your Riposte after Defend hits harder
+		f.mods["riposte_bonus"] = float(f.mods.get("riposte_bonus", 0.0)) + QUIET_MOVE_RIPOSTE
 	if f.ranged_type != "":
 		f.shots_max = BASE_SHOTS + int(f.mod("shots"))
 		f.shots = f.shots_max
@@ -1848,6 +1855,24 @@ func visible_lines(lines: Array) -> Array:
 	return out
 
 
+## 0.73: what a townsperson says in passing. An entry's "after" [{"quest" or "flag", "lines"}] replaces its chatter
+## once that quest is done or that flag set; the last one that holds wins.
+func chatter_of(entry: Dictionary) -> Array:
+	var lines: Array = entry.get("chatter", [])
+	for a: Dictionary in entry.get("after", []):
+		if (a.has("quest") and quests_done.has(a["quest"])) or (a.has("flag") and has_flag(String(a["flag"]))):
+			lines = a.get("lines", lines)
+	return lines
+
+
+## 0.73: the painting a screen shows, which may change with the story: maps.json "repainted" [{"quest", "scene"}].
+func scene_of(p_map_id: String) -> String:
+	for r: Dictionary in db().get_map(p_map_id).get("repainted", []):
+		if quests_done.has(r["quest"]):
+			return String(r["scene"])
+	return p_map_id
+
+
 ## A choice step's options that apply to you (an option with "if_class" shows only for those classes; 0.70: options
 ## can also need flags or an item, see flags_allow).
 func visible_options(step: Dictionary) -> Array:
@@ -1874,6 +1899,7 @@ func choose_option(quest_id: String, option_index: int) -> Array:
 ## Claims a reward step and completes the quest. Returns a summary like apply_battle_result().
 func claim_reward(quest_id: String, pick: String = "") -> Dictionary:
 	var step := current_step(quest_id)
+	last_learned = String(step.get("learned", ""))
 	var result := {"xp": int(step.get("xp", 0)), "credits": int(step.get("credits", 0)), "loot": [], "levels_gained": 0}
 	credits += result["credits"]
 	var choices := reward_choices(quest_id)

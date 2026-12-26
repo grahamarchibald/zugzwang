@@ -2152,6 +2152,131 @@
    "ipa": "ˈmɛnhiːʁə"
   },
   {
+   "en": "chessboard",
+   "de": "Schachbrett",
+   "g": "n",
+   "cefr": "A2",
+   "at": 44,
+   "gloss": "chessboard",
+   "freq": 42132,
+   "ipa": "ʃaxˈbʁɛt"
+  },
+  {
+   "en": "pawn(?!['’])",
+   "de": "Bauer",
+   "g": "m",
+   "cefr": "B1",
+   "at": 44,
+   "gloss": "pawn (also: farmer)",
+   "forms": [
+    "bauer",
+    "bauern"
+   ],
+   "freq": 3279,
+   "ipa": "ˈbaʊɐ"
+  },
+  {
+   "en": "quiet move",
+   "de": "stiller Zug",
+   "g": "m",
+   "cefr": "B1",
+   "at": 44,
+   "gloss": "quiet move",
+   "freq": 17051,
+   "ipa": "ˈʃtɪlɐ ˈtsuːk"
+  },
+  {
+   "en": "portcullis",
+   "de": "Fallgitter",
+   "g": "n",
+   "cefr": "B2",
+   "at": 45,
+   "gloss": "portcullis",
+   "freq": 0,
+   "ipa": "ˈfalɡɪtɐ"
+  },
+  {
+   "en": "gatepost",
+   "de": "Torpfosten",
+   "g": "m",
+   "cefr": "B2",
+   "at": 45,
+   "gloss": "gatepost",
+   "freq": 0,
+   "ipa": "ˈtɔʁpfɔstən"
+  },
+  {
+   "en": "rope(?!s|['’])",
+   "de": "Seil",
+   "g": "n",
+   "cefr": "A2",
+   "at": 46,
+   "gloss": "rope",
+   "freq": 3524,
+   "ipa": "ˈzaɪl"
+  },
+  {
+   "en": "winch",
+   "de": "Winde",
+   "g": "f",
+   "cefr": "B1",
+   "at": 46,
+   "gloss": "winch",
+   "freq": 10136,
+   "ipa": "ˈvɪndə"
+  },
+  {
+   "en": "throne",
+   "de": "Thron",
+   "g": "m",
+   "cefr": "B1",
+   "at": 46,
+   "gloss": "throne",
+   "freq": 4527,
+   "ipa": "ˈtʁoːn"
+  },
+  {
+   "en": "mirrors",
+   "de": "Spiegel",
+   "g": "pl",
+   "cefr": "A2",
+   "at": 46,
+   "gloss": "mirrors",
+   "sg": "der Spiegel",
+   "freq": 2502,
+   "ipa": "ˈʃpiːɡəl"
+  },
+  {
+   "en": "mirror(?!s|['’-])",
+   "de": "Spiegel",
+   "g": "m",
+   "cefr": "A2",
+   "at": 46,
+   "gloss": "mirror",
+   "freq": 2502,
+   "ipa": "ˈʃpiːɡəl"
+  },
+  {
+   "en": "clapper",
+   "de": "Klöppel",
+   "g": "m",
+   "cefr": "B2",
+   "at": 47,
+   "gloss": "clapper",
+   "freq": 0,
+   "ipa": "ˈklœpəl"
+  },
+  {
+   "en": "crater(?!['’])",
+   "de": "Krater",
+   "g": "m",
+   "cefr": "B1",
+   "at": 47,
+   "gloss": "crater",
+   "freq": 15423,
+   "ipa": "ˈkʁaːtɐ"
+  },
+  {
    "en": "Strike",
    "de": "Schlag",
    "g": "m",
@@ -7122,18 +7247,6 @@
    ],
    "freq": 100,
    "ipa": "ˈalə"
-  },
-  {
-   "de": "Bauer",
-   "gloss": "farmer, pawn (chess)",
-   "cefr": "A1",
-   "g": "m",
-   "forms": [
-    "bauer",
-    "bauern"
-   ],
-   "freq": 3279,
-   "ipa": "ˈbaʊɐ"
   },
   {
    "de": "Dame",

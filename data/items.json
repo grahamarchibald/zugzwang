@@ -2485,5 +2485,30 @@
     "effect": "Weather eye: you are quicker to act.",
     "color": "#b09050",
     "desc": "Brass, dented, and older than Captain Venn. She says it has seen three kings drown. She'd like to see a fourth."
+  },
+  "prior_pawn": {
+    "name": "The Prior's Pawn",
+    "slot": "trinket",
+    "type": "charm",
+    "rarity": "epic",
+    "level": 13,
+    "classes": [],
+    "stats": {
+      "salt": 4,
+      "tide": 4,
+      "flame": 3,
+      "iron": 3,
+      "max_hp": 30
+    },
+    "mods": [
+      {
+        "type": "momentum_pct",
+        "value": 0.1
+      }
+    ],
+    "effect": "One step from the end: you gain 10% more Momentum.",
+    "quest": true,
+    "color": "#e8d8b0",
+    "desc": "A white pawn, worn smooth. He stood one step from the last row for thirty years, until somebody took him up a mountain."
   }
 }

@@ -131,6 +131,14 @@ var heard_skill: String = ""
 var last_used: String = ""
 ## Said instead of "X is defeated!" (Zark steps into his mirror).
 var defeat_text: String = ""
+## 0.73 Zugzwang (enemies.json "zugzwang": {at, bite, text, tries[], move, board, losing}): this boss cannot be brought below
+## `at` of its health by force. There it stands and waits (`cornered`), turning back whatever is aimed at it, until its
+## opponent makes a quiet move (Defend, a potion). Then it has to move itself, and every move it has loses.
+var zugzwang: Dictionary = {}
+var cornered := false
+## How many moves it has turned back since (each brings a plainer hint), and whether the last one was a quiet move.
+var cornered_tries := 0
+var quiet_heard := false
 ## Statuses it starts the fight with: [{status, duration, magnitude}] (the Feuermann's ember aura).
 var start_statuses: Array = []
 
@@ -300,6 +308,7 @@ static func from_enemy(def: Dictionary, p_team: int, fighter_id: String, at_leve
 	f.listens_if_flag = String(def.get("listens_if_flag", ""))
 	f.ashen = bool(def.get("ashen", false))
 	f.defeat_text = String(def.get("defeat_text", ""))
+	f.zugzwang = (def.get("zugzwang", {}) as Dictionary).duplicate(true)
 	f.start_statuses = (def.get("start_statuses", []) as Array).duplicate(true)
 	f.appearance = (def.get("appearance", {}) as Dictionary).duplicate(true)
 	if not f.appearance.is_empty():

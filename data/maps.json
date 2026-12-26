@@ -227,7 +227,16 @@
        "mb_road"
       ],
       "line": "M\u00fchlbach is just east along the cliff road, {name}: a gate, a market, a quay, and more gossip than fish."
-     }
+     },
+     "after": [
+      {
+       "quest": "q_ab_home",
+       "lines": [
+        "He's answered already. Two moves in one month! At this rate we'll need more paper.",
+        "I used to think peace was when nobody had to move. I think now it's when you don't mind that it's your turn."
+       ]
+      }
+     ]
     },
     {
      "name": "Konrad the Carter",
@@ -271,6 +280,15 @@
      "chatter": [
       "I'm fine. They'll grow back.",
       "Have you ever smelled burnt eyebrow? Don't."
+     ],
+     "after": [
+      {
+       "quest": "q_ab_zark",
+       "lines": [
+        "I dreamed of soup. My own soup. Nobody took it.",
+        "They're back! The eyebrows! Look!"
+       ]
+      }
      ]
     },
     {
@@ -677,7 +695,16 @@
        "mb_inn"
       ],
       "line": "Down on the quay you'll find the Tatzelwurm. Kuno keeps a warm fire and asks for nothing."
-     }
+     },
+     "after": [
+      {
+       "quest": "q_ab_zark",
+       "lines": [
+        "You broke a king's bell, {name}. I've had to invent a form for it.",
+        "The whole of M\u00fchlbach woke up on the same morning with an opinion. It has been a long week."
+       ]
+      }
+     ]
     },
     {
      "name": "Konrad the Carter",
@@ -1148,7 +1175,16 @@
       "Someone keeps nailing lists to my door. 'Top Ten Alternatives to Goose at Harvest.' Number eight says asparagus, strawberries and meat are all vegetables.",
       "A big orange cat called Toby comes in for my fire now and then. He pays in purring."
      ],
-     "heals": true
+     "heals": true,
+     "after": [
+      {
+       "quest": "q_ab_zark",
+       "lines": [
+        "They sent me my hearth ash back in a little bag, with a note: 'Sorry.' I've put it over the bar.",
+        "On the house, Warden. It was on the house before, too, but now I mean it."
+       ]
+      }
+     ]
     },
     {
      "name": "Travelling Duellist",
@@ -2477,6 +2513,14 @@
      ],
      "requires": [
       "q_lamp"
+     ],
+     "after": [
+      {
+       "quest": "q_ab_zark",
+       "lines": [
+        "I saw it from up here. A light on the mountain, and then no light. I burned mine a bit higher, so you'd see where home was."
+       ]
+      }
      ]
     }
    ],
@@ -2861,6 +2905,15 @@
       "Everyone starts as a Bauer. Most of them stay one.",
       "And he's played the move! Interesting. Very interesting. I'd have played something else, but interesting.",
       "Welcome, welcome! Today's bouts are sponsored by nobody, because the Hall is broke."
+     ],
+     "after": [
+      {
+       "quest": "q_ab_zark",
+       "lines": [
+        "And he resigns! He has walked off through a mirror! In thirty years at this board I have never seen that. Unbelievable. Great move.",
+        "Duels today! And no news. There's no more news. It's marvellous."
+       ]
+      }
      ]
     },
     {
@@ -3209,7 +3262,16 @@
       "The King's Face Guards came down from the Aschenberg last month. Now there are two watches on my bridge, and only one of them works.",
       "Ash going missing from the bakeries, of all things. Write that in your little book, mirror."
      ],
-     "speaker": "odila"
+     "speaker": "odila",
+     "after": [
+      {
+       "quest": "q_ab_zark",
+       "lines": [
+        "A king steps into a mirror and I have to write down where he went. 'Out', I put.",
+        "The Face Guards are queuing to hand in their mirrors. Politely. I don't know what to do with them all."
+       ]
+      }
+     ]
     },
     {
      "at": [
@@ -3233,7 +3295,16 @@
       "Somebody keeps reading my watchword off the Pinnwand. I can't think how. I only pinned it there twice.",
       "The King climbs into my head at night and takes my paintings. I don't paint. That's how good he is."
      ],
-     "speaker": "ambrosius"
+     "speaker": "ambrosius",
+     "after": [
+      {
+       "quest": "q_ab_zark",
+       "lines": [
+        "The King's gone! My petition worked!",
+        "'Ten Million Strong for a Bench on the Bridge.' I've got four signatures. FOUR."
+       ]
+      }
+     ]
     },
     {
      "name": "Crier Hannes",
@@ -3428,7 +3499,16 @@
       "I dreamed a painting: a heron over a frozen mill. A week later it was on the King's banner. Herons don't even go with knots.",
       "Nobody can steal a dream. Can they? Tell me they can't."
      ],
-     "speaker": "ignaz"
+     "speaker": "ignaz",
+     "after": [
+      {
+       "quest": "q_ab_zark",
+       "lines": [
+        "The heron's back in my head where it belongs. I've given it a hat, so I'll know if anyone takes it again.",
+        "I dreamed a whole ceiling last night. A whole ceiling! And it was still there in the morning."
+       ]
+      }
+     ]
     },
     {
      "speaker": "tamsin",
@@ -3735,6 +3815,39 @@
      "chatter": [
       "Three weeks of little bells in the dark. I can still hear them when I close my eyes.",
       "Master Glockner used to say a bell should sound like a town's own voice. Then the King came."
+     ],
+     "unless": [
+      "q_ab_road"
+     ]
+    },
+    {
+     "speaker": "bertl",
+     "at": [
+      517,
+      757
+     ],
+     "facing": "right",
+     "look": {
+      "outfit": "founder_m",
+      "armor": "leather",
+      "build": "m",
+      "skin": "#e0b090",
+      "hair": "#c08040",
+      "hair_style": "tousled",
+      "beard": "none",
+      "helm": "none",
+      "main": "none",
+      "off": "none",
+      "pauldron": "none",
+      "body": "#7a4a2a",
+      "trim": "#a08030"
+     },
+     "chatter": [
+      "Master Wendelin says my first bell sounds like a dropped pan. He says his did too.",
+      "We're melting the Ash Bell down. There's enough in it for a bell in every village on the list. Plain ones. They just ring."
+     ],
+     "requires": [
+      "q_ab_zark"
      ]
     }
    ],
@@ -3804,7 +3917,16 @@
       "Every face in the Empire is in the Book, so old friends can find each other. And so the King can find everyone else.",
       "Profilbild: that's your picture in the Book. Please don't make that face. It's permanent."
      ],
-     "speaker": "kunigunde"
+     "speaker": "kunigunde",
+     "after": [
+      {
+       "quest": "q_ab_zark",
+       "lines": [
+        "Name? No, really, I'm asking. We don't have it any more.",
+        "People keep coming in to look at the empty shelf. I've started charging them nothing."
+       ]
+      }
+     ]
     },
     {
      "at": [
@@ -3993,7 +4115,16 @@
       "Seven Taler a crossing. Eight if you look at the mirror. Nine if you ask why.",
       "It's not a toll, it's a subscription. You pay every time, and in return you are allowed to keep paying."
      ],
-     "speaker": "kasimir"
+     "speaker": "kasimir",
+     "after": [
+      {
+       "quest": "q_ab_zark",
+       "lines": [
+        "It's not a toll any more, it's a donation. Nobody donates.",
+        "I've taken the mirror down. I look older than I thought. I look rather nice, actually."
+       ]
+      }
+     ]
     },
     {
      "name": "Face Guard",
@@ -4223,7 +4354,16 @@
       "At night he walks the street. The Feuermann. Our smith, Jost. Keep away from the well after dark.",
       "It's always after dark now."
      ],
-     "speaker": "hilde"
+     "speaker": "hilde",
+     "after": [
+      {
+       "quest": "q_ab_zark",
+       "lines": [
+        "Somebody has put a new roof on number seven. I don't even know them. They just started.",
+        "There's a bell coming for the smithy. A plain one. Eberhard would have found fault with it. He'd have loved it."
+       ]
+      }
+     ]
     }
    ],
    "foes": [
@@ -4385,7 +4525,16 @@
       "Our old path climbs through the cave to the Aschenberg. The King's mirrors don't see in moss.",
       "The mountain breathes ash now. Ash in the lungs, ash in the dreams."
      ],
-     "speaker": "rautgund"
+     "speaker": "rautgund",
+     "after": [
+      {
+       "quest": "q_ab_zark",
+       "lines": [
+        "The ash is going, big one. Slowly. Moss is patient.",
+        "You came back alive! Walburga, it came back alive! You owe me an acorn."
+       ]
+      }
+     ]
     },
     {
      "at": [
@@ -4465,10 +4614,49 @@
      "arrive": [
       110,
       745
+     ],
+     "requires": [
+      "q_ab_road"
+     ],
+     "locked": "The last shrine bell on the bend stirs as you come near, and you hear wings. Not while the bells can still hear you."
+    }
+   ],
+   "npcs": [
+    {
+     "speaker": "kunhild",
+     "at": [
+      200,
+      745
+     ],
+     "facing": "right",
+     "look": {
+      "armor": "cloth",
+      "build": "f",
+      "body": "#6a6470",
+      "trim": "#a89ab0",
+      "skin": "#e0b892",
+      "hair": "#5a4a3a",
+      "hair_style": "low_bun",
+      "helm": "hood",
+      "main": "none",
+      "off": "none",
+      "pauldron": "none"
+     },
+     "chatter": [
+      "The road's quieter. So am I.",
+      "I still wake up on the note. It's a very good note. That was always the trouble."
+     ],
+     "after": [
+      {
+       "quest": "q_ab_zark",
+       "lines": [
+        "It's down. I heard it go. Then I heard nothing, and nothing was lovely.",
+        "I've started a choir in the valley. Anyone can come. Nobody has to be good."
+       ]
+      }
      ]
     }
    ],
-   "npcs": [],
    "foes": [
     {
      "enemy": "bell_gargoyle",
@@ -4544,10 +4732,90 @@
      "arrive": [
       220,
       735
+     ],
+     "requires": [
+      "q_ab_gate"
+     ],
+     "locked": "The portcullis is down. Behind it, mirrors turn to look at you."
+    }
+   ],
+   "npcs": [
+    {
+     "speaker": "bertl",
+     "at": [
+      190,
+      742
+     ],
+     "facing": "right",
+     "look": {
+      "outfit": "founder_m",
+      "armor": "leather",
+      "build": "m",
+      "skin": "#e0b090",
+      "hair": "#c08040",
+      "hair_style": "tousled",
+      "beard": "none",
+      "helm": "none",
+      "main": "none",
+      "off": "none",
+      "pauldron": "none",
+      "body": "#7a4a2a",
+      "trim": "#a08030"
+     },
+     "chatter": [
+      "Nobody ever stops a bucket."
+     ],
+     "requires": [
+      "q_ab_road"
+     ],
+     "unless": [
+      "q_ab_gate"
+     ]
+    },
+    {
+     "speaker": "dietmar",
+     "at": [
+      1205,
+      745
+     ],
+     "facing": "left",
+     "look": {
+      "outfit": "faceguard_m",
+      "armor": "plate",
+      "build": "m",
+      "skin": "#d8a882",
+      "hair": "#6a4a2a",
+      "hair_style": "cropped",
+      "beard": "stubble",
+      "helm": "none",
+      "main": "none",
+      "off": "shield",
+      "off_tier": 1,
+      "pauldron": "none",
+      "body": "#2a4a9a",
+      "trim": "#c0c0d0",
+      "kit": {
+       "head": "ch2",
+       "hair": "ch2",
+       "hair_back": "ch2",
+       "headgear": "ch2",
+       "weapon": "ch2",
+       "offhand": "ch2",
+       "cape": "ch2",
+       "pauldron": "ch2"
+      }
+     },
+     "chatter": [
+      "It's draughty, having a face."
+     ],
+     "requires": [
+      "q_ab_gate"
+     ],
+     "unless": [
+      "sq_ab_face"
      ]
     }
    ],
-   "npcs": [],
    "foes": [
     {
      "enemy": "face_guard",
@@ -4619,10 +4887,47 @@
      "arrive": [
       245,
       740
+     ],
+     "requires": [
+      "q_ab_hall"
+     ],
+     "locked": "\"No one goes down to the bell,\" sings a voice from every mirror at once."
+    }
+   ],
+   "npcs": [
+    {
+     "speaker": "bertl",
+     "at": [
+      305,
+      738
+     ],
+     "facing": "right",
+     "look": {
+      "outfit": "founder_m",
+      "armor": "leather",
+      "build": "m",
+      "skin": "#e0b090",
+      "hair": "#c08040",
+      "hair_style": "tousled",
+      "beard": "none",
+      "helm": "none",
+      "main": "none",
+      "off": "none",
+      "pauldron": "none",
+      "body": "#7a4a2a",
+      "trim": "#a08030"
+     },
+     "chatter": [
+      "I keep waving at myself. It's hard to stop."
+     ],
+     "requires": [
+      "q_ab_gate"
+     ],
+     "unless": [
+      "q_ab_hall"
      ]
     }
    ],
-   "npcs": [],
    "foes": [
     {
      "enemy": "face_guard",
@@ -4688,16 +4993,83 @@
      "arrive": [
       110,
       745
-     ]
+     ],
+     "requires": [
+      "q_ab_pit"
+     ],
+     "locked": "The lift at the bell shaft is up at the rim, and the winch is guarded."
     }
    ],
-   "npcs": [],
+   "npcs": [
+    {
+     "speaker": "bertl",
+     "at": [
+      165,
+      742
+     ],
+     "facing": "right",
+     "look": {
+      "outfit": "founder_m",
+      "armor": "leather",
+      "build": "m",
+      "skin": "#e0b090",
+      "hair": "#c08040",
+      "hair_style": "tousled",
+      "beard": "none",
+      "helm": "none",
+      "main": "none",
+      "off": "none",
+      "pauldron": "none",
+      "body": "#7a4a2a",
+      "trim": "#a08030"
+     },
+     "chatter": [
+      "Too much ash, not enough tin. You can hear it in the hum."
+     ],
+     "requires": [
+      "q_ab_hall"
+     ],
+     "unless": [
+      "q_ab_zark"
+     ]
+    },
+    {
+     "speaker": "gerold",
+     "at": [
+      1075,
+      745
+     ],
+     "facing": "left",
+     "look": {
+      "armor": "leather",
+      "build": "m",
+      "body": "#5a4a3a",
+      "trim": "#a08050",
+      "skin": "#b07a52",
+      "hair": "#3a2a1a",
+      "hair_style": "short",
+      "beard": "full",
+      "helm": "scarf",
+      "main": "none",
+      "off": "none",
+      "pauldron": "none"
+     },
+     "chatter": [
+      "Up, down, up, down. I only ever turned the handle.",
+      "There are more of those things below. They baked a lot of slag."
+     ],
+     "requires": [
+      "q_ab_pit"
+     ],
+     "dungeon": "glockengrube"
+    }
+   ],
    "foes": [
     {
      "enemy": "choir_cantor",
      "level": 14,
      "at": [
-      380,
+      400,
       770
      ],
      "wander": 50,
@@ -4707,21 +5079,11 @@
      "enemy": "coal_golem",
      "level": 15,
      "at": [
-      640,
+      930,
       768
      ],
      "wander": 40,
      "respawn": 120
-    },
-    {
-     "enemy": "bell_gargoyle",
-     "level": 15,
-     "at": [
-      960,
-      760
-     ],
-     "wander": 60,
-     "respawn": 90
     }
    ],
    "dark": true
@@ -4754,13 +5116,68 @@
      ]
     }
    ],
-   "npcs": [],
+   "npcs": [
+    {
+     "speaker": "zark",
+     "at": [
+      1060,
+      745
+     ],
+     "facing": "left",
+     "look": {
+      "outfit": "zark_m",
+      "armor": "plate",
+      "build": "m",
+      "skin": "#ecc6a8",
+      "hair": "#6a4a32",
+      "hair_style": "curly",
+      "beard": "none",
+      "helm": "crown_helm",
+      "helm_tier": 2,
+      "main": "sword",
+      "main_tier": 2,
+      "off": "none",
+      "cape": "plate",
+      "cape_tier": 2,
+      "pauldron": "plate",
+      "pauldron_tier": 2,
+      "body": "#2a3a7a",
+      "trim": "#b02020",
+      "cape_color": "#3a2a6a",
+      "kit": {
+       "head": "ch2",
+       "hair": "ch2",
+       "hair_back": "ch2",
+       "headgear": "ch2",
+       "weapon": "ch2",
+       "offhand": "ch2",
+       "cape": "ch2",
+       "pauldron": "ch2"
+      }
+     },
+     "requires": [
+      "q_ab_pit"
+     ],
+     "unless": [
+      "q_ab_zark"
+     ],
+     "chatter": [
+      "Hi!"
+     ],
+     "away_during": [
+      [
+       "q_ab_zark",
+       2
+      ]
+     ]
+    }
+   ],
    "foes": [
     {
      "enemy": "bell_gargoyle",
      "level": 15,
      "at": [
-      520,
+      400,
       760
      ],
      "wander": 70,
@@ -4770,7 +5187,7 @@
      "enemy": "bell_gargoyle",
      "level": 15,
      "at": [
-      900,
+      690,
       770
      ],
      "wander": 70,
@@ -4778,7 +5195,13 @@
     }
    ],
    "dark": false,
-   "battle_scene": "ashslope"
+   "battle_scene": "ashslope",
+   "repainted": [
+    {
+     "quest": "q_ab_zark",
+     "scene": "ab_crater_after"
+    }
+   ]
   }
  }
 }

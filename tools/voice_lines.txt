@@ -111,6 +111,7 @@ Entzündung
 Erzkantor
 Falk Treidler
 Falk schickt dem König den Ring zurück.
+Fallgitter
 Familie
 Fangstoß
 Fass
@@ -231,6 +232,7 @@ Kloster
 Klostergarten
 Klosterhof
 Klosterkeller
+Klöppel
 Knaufschlag
 Kobold
 Kobold-Stollenboss
@@ -239,6 +241,7 @@ Koboldgräber
 Kohlengolem
 Kopf
 Korn
+Krater
 Krieger
 Kriegerin
 Krug
@@ -328,6 +331,7 @@ Sammeln
 Sammler
 Saufeder
 Saupacker
+Schachbrett
 Schaden
 Schals
 Schattenblitz
@@ -353,12 +357,14 @@ Schwert
 Schwester
 Seekarte
 Seelenraub
+Seil
 Sengendes Licht
 Sensenschwung
 Silber
 Sonne
 Sonnenstrahl
 Spaß
+Spiegel
 Spitze
 Springer
 Sprung
@@ -383,7 +389,9 @@ Tal
 Tasse
 Tee
 Teufel
+Thron
 Tisch
+Torpfosten
 Troll
 Tunnelboss
 Turm
@@ -407,6 +415,7 @@ Weile
 Wergeld
 Wetter
 Wilder Biss
+Winde
 Winter
 Witz
 Woche
@@ -519,6 +528,7 @@ das Brot
 das Donnerurteil
 das Durchatmen
 das Ende
+das Fallgitter
 das Fass
 das Feld
 das Fell
@@ -552,8 +562,10 @@ das Reich
 das Reißen
 das Salz
 das Sammeln
+das Schachbrett
 das Schiff
 das Schwert
+das Seil
 das Silber
 das Stadttor
 das Stroh
@@ -677,6 +689,7 @@ der Klingensturm
 der Klostergarten
 der Klosterhof
 der Klosterkeller
+der Klöppel
 der Knaufschlag
 der Knopf
 der Kobold
@@ -684,6 +697,7 @@ der Kobold-Stollenboss
 der Koboldgräber
 der Kohlengolem
 der Kopf
+der Krater
 der Krieger
 der Krug
 der Kuchen
@@ -744,6 +758,7 @@ der Sensenschwung
 der Sonnenstrahl
 der Spaß
 der Speier
+der Spiegel
 der Springer
 der Sprung
 der Stab
@@ -759,7 +774,9 @@ der Sturmschlag
 der Sänger
 der Tag
 der Tee
+der Thron
 der Tisch
+der Torpfosten
 der Trank
 der Treidler
 der Troll
@@ -915,6 +932,7 @@ die Schuld
 die Schwester
 die Seekarte
 die Sonne
+die Spiegel
 die Spitze
 die Stadt
 die Stiefel
@@ -935,6 +953,7 @@ die Waffe
 die Wahl
 die Weihe
 die Weile
+die Winde
 die Woche
 die Wracks
 die Wächter
@@ -1342,6 +1361,7 @@ steht
 stiefel
 still
 stille
+stiller Zug
 stillstehen
 stimmen
 stimmt

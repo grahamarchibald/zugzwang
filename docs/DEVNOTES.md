@@ -1764,3 +1764,17 @@ A new look, starting with three screens: old German broadsheets and engraved sea
   front should be. The homespun man's legs were back to front too.
 - **Women are slighter.** Narrower shoulders, a waist, and slimmer arms and legs in all 14 outfits.
 - **Fixed:** a hole in the collar of the ranger's oak-leaf leathers.
+
+## 0.73 — Zugzwang
+
+![Prior Benedikt's chessboard, and the Ash Road](devnotes/73_board.jpg)
+
+- **The end of Chapter 2.** The Aschenberg is open, for levels 13 to 15: seven main quests up the Ash Road, through
+  König Zark's fortress of mirrors, down into the Bell Pit and up to the crater rim, and then home again.
+- **A game of chess.** Before you climb, Prior Benedikt has a position to show you, and it's your move. Click a piece
+  and then a square, or drag it. What he teaches you is yours for good, whatever your class.
+- **Friends remember.** There are up to four ways into the fortress, depending on who you helped along the way.
+- **The world notices.** Once the chapter is over, people all over the country have something new to say.
+- **The Bell Pit.** A new delve with four rooms and every tier of difficulty, for after the story.
+- Two side quests on the mountain, four new bounty contracts, and twelve new German words to collect.
+- **Fixed:** a foe's name plate no longer jumps when it carries a lot of effects.

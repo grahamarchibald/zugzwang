@@ -179,7 +179,7 @@ func test_phase_heal_and_defeat_lines() -> void:
 	check(zark.defeat_text.contains("Metaversum"), "Zark leaves through his mirror")
 	var eng2: BattleEngine = z[0]
 	eng2._events = []
-	eng2._apply_damage(z[1], zark, zark.hp + 1000, "physical", {})
+	eng2._fall(zark)   # 0.73: force alone no longer fells him (see test_v73)
 	check(eng2._events.any(func(ev: Dictionary) -> bool: return String(ev.get("text", "")).contains("Metaversum")),
 		"and says so when he falls")
 

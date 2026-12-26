@@ -73,6 +73,82 @@
       "items": [
         "kupfer_sling"
       ]
+    },
+    "again": "The Golden God's hoard still pays in loot."
+  },
+  "glockengrube": {
+    "name": "The Bell Pit",
+    "level": 15,
+    "min_level": 13,
+    "map": "ab_pit",
+    "scene": "ab_pit",
+    "intro": "Under the casting floor the Choir dug four more pits, for bells nobody has rung yet. Things that were baked in them are still climbing out. Health and mana carry from fight to fight; you may climb out after any of them, but the delve then starts again.",
+    "again": "The slag keeps moving. The Eisenfurt founders pay for what you bring up.",
+    "rooms": [
+      {
+        "name": "The Slag Heap",
+        "text": "The heap moves. Two shapes of glowing coal stand up out of it and shake off the crust.",
+        "enemies": [
+          [
+            "coal_golem",
+            -2
+          ],
+          [
+            "coal_golem",
+            -3
+          ]
+        ]
+      },
+      {
+        "name": "The Rope Loft",
+        "text": "Bell ropes hang down into the dark like roots. Something of stone is hanging among them, upside down, and it is not alone.",
+        "enemies": [
+          [
+            "bell_gargoyle",
+            -1
+          ],
+          [
+            "bell_gargoyle",
+            -3
+          ]
+        ]
+      },
+      {
+        "name": "The Practice Room",
+        "text": "Rows of benches, a music stand, and two grey hoods who never heard that the war was over. They take a breath together.",
+        "enemies": [
+          [
+            "choir_cantor",
+            -1
+          ],
+          [
+            "choir_cantor",
+            -2
+          ]
+        ]
+      },
+      {
+        "name": "The First Bell",
+        "text": "The bell that came out wrong hums on its chain. Under it the last captain of the Face Guards stands to attention, waiting for an order that isn't coming.",
+        "enemies": [
+          [
+            "faceguard_captain",
+            -1
+          ],
+          [
+            "face_guard",
+            -3
+          ]
+        ]
+      }
+    ],
+    "first_clear": {
+      "credits": 400,
+      "items": [
+        "health_potion",
+        "health_potion",
+        "health_potion"
+      ]
     }
   }
 }

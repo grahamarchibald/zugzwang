@@ -302,6 +302,22 @@ new-rig spec and templates (`docs/art/CHARACTER_RIG.md`, `tools/make_rig_templat
   headless or in `-s` scripts.
   0.72.6: Gemini sometimes paints a piece facing left; `tests/test_v726.gd` finds a body cut that way ("mirror" in
   sheets.json turns it). Feminine sets are narrowed by the cutter (`SLIM` in `tools/cut_rig.py`), not in the game.
+- **0.73: the Aschenberg and the zugzwang finale.** Zone `aschenberg` in Chapter 2: `q_ab_prior`, `q_ab_road`,
+  `q_ab_gate`, `q_ab_hall`, `q_ab_pit`, `q_ab_zark`, `q_ab_home`, side `sq_ab_song`, `sq_ab_face`. Flags: `quiet_move`
+  (+20% Riposte, `riposte_bonus` in `CharacterData.to_fighter`), `gate_*`, `falk_castled`, `book_*`, `zark_beaten`,
+  `pawn_*`, `chapter2_complete`.
+  Chess: `ChessRules` (FEN, legal moves; no castling or en passant yet), `ChessBoard` (`scripts/ui/chess_board.gd`,
+  men from `tools/make_chess.py`). Story lines take `board` (FEN, "" clears it), `move` ("d8c7 e6e7", promotion
+  "d7d8Q"), `ask` {moves or any, show, wrong {square or "*"}, replies {move or "*"}} and `card` {over, title, sub};
+  a choice step takes `board`; a reward step takes `learned`. test_v73 plays every board through and checks it's legal.
+  Enemy key `zugzwang` {at, bite, board, losing, text, tries, move}: the boss can't go below `at` of its health; there it
+  is `cornered` (`BattleEngine._corner`, `_turned_back`, `_cornered_turn`) and only falls after a quiet move (one not
+  aimed at it). Events `corner`, `waits`, `zugzwang`.
+  Maps: NPC `after` [{quest or flag, lines}] replaces its chatter (`CharacterData.chatter_of`); a map's `repainted`
+  [{quest, scene}] changes its painting (`scene_of`; `ab_crater_after` is made by `tools/make_crater_after.py`).
+  Bounty contracts take `requires`; dungeons take `again`.
+  The test runner now fails a test that hits a script error (it used to count as a pass).
+  DEVNOTES are read by the player this game is a gift for: never spoil the finale there.
 - **0.70.1: battle framing.** `scripts/ui/battle_frame.gd` (`BattleFrame`): `frame(scene, k, size, feet, low, foes)`
   picks how a battle shows its painting: for a screen painting, the row of the floor the feet stand on (`stand`),
   the zoom (so a fighter is as tall as `ScreenActor.scale_at(row, fig_scale)` there) and the view's centre (`cx`),

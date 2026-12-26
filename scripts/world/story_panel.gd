@@ -21,12 +21,18 @@ var _fmt := ""   # the current reader text, for redrawing it (see _set_reader)
 var _raw := ""
 var _portrait: Portrait
 var _buttons: HBoxContainer
+var _gap: Control
 var _lines: Array = []
 var _line_i := 0
 var _after_lines: Callable
 var _portrait_speaker := ""
 var _portrait_color := Color("#8a6a4a")
 var _showed_anything := false
+## 0.73: a chessboard over the text box. A line's "board" (a FEN) puts one up and "" takes it away; "move" plays on it;
+## "ask" {moves, any, show, wrong, replies} waits for the player to play. "card" {title, sub} ends a chapter.
+var board: ChessBoard
+var _ask: Dictionary = {}
+var _card: Control
 
 
 func _ready() -> void:
@@ -47,6 +53,7 @@ func _ready() -> void:
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(gap)
+	_gap = gap
 	_box = UiKit.framed_panel(14)
 	_box.custom_minimum_size.y = 196
 	col.add_child(_box)
@@ -250,8 +257,108 @@ func _show_line() -> void:
 	_box_text.visible_ratio = 0.0
 	var tw := create_tween()
 	tw.tween_property(_box_text, "visible_ratio", 1.0, clampf(raw.length() / 90.0, 0.2, 1.2))
+	_show_board(line)
+	if line.has("card"):
+		_show_card(line["card"])
 	_clear_buttons()
+	_ask = line.get("ask", {}) if line.get("ask", null) is Dictionary else {}
+	if board != null:
+		board.ask = not _ask.is_empty()
+	if not _ask.is_empty():
+		_buttons.add_child(UiKit.button("Show me", _ask_play.bind(String(_ask.get("show", ""))), 140))
+		return
 	_buttons.add_child(UiKit.button(Deutsch.ui(c, "Continue ▸"), _next_line, 160))
+
+
+# --------------------------------------------------------------------------- the Prior's chessboard (0.73)
+
+func _show_board(line: Dictionary) -> void:
+	if line.has("board"):
+		var fen := String(line["board"])
+		if fen == "":
+			if board != null:
+				board.queue_free()
+				board = null
+			return
+		if board == null:
+			board = ChessBoard.create(44.0)
+			board.tried.connect(_ask_tried)
+			var center := CenterContainer.new()
+			center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_gap.add_child(center)
+			center.add_child(board)
+		board.fen = fen
+	if line.has("move") and board != null:
+		for m: String in String(line["move"]).split(" ", false):
+			board.play(m)
+
+
+## The player tried a move on the board: play it if it is one of the moves asked for, or say what's wrong with it.
+func _ask_tried(move: String) -> void:
+	if _ask.is_empty() or board == null:
+		return
+	var legal := ChessRules.moves(board.pos)
+	var ok: bool = legal.has(move) if _ask.get("any", false) else (_ask.get("moves", []) as Array).has(move)
+	if ok:
+		_ask_play(move)
+		return
+	var wrong: Dictionary = _ask.get("wrong", {})
+	var why := String(wrong.get(move.substr(2, 2), wrong.get("*", "")))
+	if why != "":
+		_set_reader("%s", why)
+		_box_text.visible_ratio = 1.0
+
+
+func _ask_play(move: String) -> void:
+	if _ask.is_empty() or board == null:
+		return
+	var replies: Dictionary = _ask.get("replies", {})
+	var reply := String(replies.get(move, replies.get("*", "")))
+	_ask = {}
+	board.ask = false
+	board.play(move)
+	if reply != "":
+		_lines.insert(_line_i + 1, {"speaker": _lines[_line_i].get("speaker", "narrator"), "text": reply})
+	_clear_buttons()
+	_box_text.visible_ratio = 1.0
+	_next_line()
+
+
+## The end of a chapter: its title over the map, behind the text.
+func _show_card(card: Dictionary) -> void:
+	if _card != null:
+		_card.queue_free()
+	_card = Control.new()
+	_card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card.modulate.a = 0.0
+	add_child(_card)
+	move_child(_card, 0)
+	var map := TextureRect.new()
+	map.texture = load(Brand.DIR + "atlas.jpg")
+	map.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	map.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_card.add_child(map)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.offset_bottom = -200
+	_card.add_child(center)
+	var p := Brand.panel("panel")
+	center.add_child(p)
+	var v := UiKit.vbox(4)
+	v.custom_minimum_size.x = 460
+	p.add_child(v)
+	var over := UiKit.label(String(card.get("over", "")), 18, Brand.VERMILION)
+	over.add_theme_font_override("font", UiKit.font("title"))
+	var title := Brand.title(String(card.get("title", "")), 64)
+	var under := UiKit.label(String(card.get("sub", "")), 20, Brand.SOOT)
+	for l: Label in [over, title, under]:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(l)
+	Sfx.play("bell", -6.0)
+	create_tween().tween_property(_card, "modulate:a", 1.0, 0.8)
 
 
 ## A line for the German reader: the whole line in German (with the English under it while help is on), or the
@@ -301,6 +408,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if ke == null or not ke.pressed or ke.echo:
 		return
 	if ke.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_E] and not _lines.is_empty() and _line_i < _lines.size():
+		if not _ask.is_empty():   # the board waits for a move, not for a key
+			get_viewport().set_input_as_handled()
+			return
 		_next_line()
 		get_viewport().set_input_as_handled()
 
@@ -337,6 +447,8 @@ func _show_choice(step: Dictionary) -> void:
 	_box_name.add_theme_color_override("font_color", UiKit.ACCENT)
 	_set_reader("[i]%s[/i]", step.get("prompt", ""))
 	_box_text.visible_ratio = 1.0
+	_ask = {}
+	_show_board(step)
 	_clear_buttons()
 	var opts: Array = c.visible_options(step)
 	# 0.65: the first class or spec choice brings its tip, which may show over this panel (TipHost.choice_open).
@@ -402,6 +514,9 @@ func _show_reward(pick: String = "") -> void:
 	for item_id in result["loot"]:
 		var item := db.get_item(item_id)
 		text += "\n[color=#%s]%s[/color]" % [UiKit.rarity_color(item).to_html(false), item.get("name", item_id)]
+	var learned := String(c.last_learned)
+	if learned != "":   # 0.73: something everyone learns from the story
+		text += "\n[color=#7a2a1c][b]Learned:[/b] %s[/color]" % learned
 	if int(result["levels_gained"]) > 0:
 		text += "\n[color=#3f6f2a][b]Level up! You are now level %d. Press T to spend your points.[/b][/color]" % int(result["new_level"])
 	var unlocked: Array = []

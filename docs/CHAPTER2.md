@@ -190,7 +190,10 @@ ranks start after level 15.
    Captain), the Köhler's kiln golem, the Feuermann (fight him, or lay him to rest with his smithy's ash), and the
    Moss-Wives' ward (the moss charm, `moss_ward`: 20% less from ash-born foes). Side quests: Rod's toll, the
    ash-hound pack, Venn's river charts. The Aschenberg path opens from the Moss Grotto after it.
-8. **Next, 0.73:** the Aschenberg and the finale.
+8. **0.73 (done):** the Aschenberg and the finale: Prior Benedikt's lesson (`q_ab_prior`), the Ash Road, four ways
+   into the fortress, the Arch-Cantor and the Book, the Bell Pit, König Zark's last stand, and the end of the Prior's
+   game (`q_ab_home`). Side quests: Kunhild's handbells, Dietmar's face. Delve `glockengrube`.
+9. **Later:** chess techniques everyone learns through the story (fork, pin, skewer, castling, promotion), then chess
+   puzzles in the Duel Hall, eased in.
 
-**Still to build after 0.71:** the Aschenberg's quests (0.73), which place the Arch-Cantor and König Zark on the
-map; Eisenfurt's new bounty contracts; Rod's bridge is still a log (he'd like a real one).
+**Still open:** Benedikt's unseen friend has no name on purpose.

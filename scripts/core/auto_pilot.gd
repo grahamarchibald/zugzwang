@@ -41,6 +41,8 @@ static func spend_talents(c: CharacterData) -> void:
 
 static func choose(engine: BattleEngine, actor: Fighter) -> String:
 	var target := engine.first_opponent(actor)
+	if target != null and target.cornered:
+		return "defend"   # 0.73: the only move that wins is a quiet one
 	var usable := func(sid: String) -> bool:
 		if target != null and target.listens and target.heard_skill == sid:   # 0.68: Zark would turn it back
 			return false

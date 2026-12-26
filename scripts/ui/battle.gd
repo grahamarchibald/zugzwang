@@ -7,7 +7,7 @@ const EVENT_DELAY := {
 	"damage": 0.32, "heal": 0.32, "status_applied": 0.18, "skip": 0.8, "cast_start": 0.8,
 	"interrupted": 0.6, "phase": 1.4, "defeated": 0.8, "immune": 0.35, "dodge": 0.35, "miss": 0.35, "momentum_full": 0.3, "charges": 0.12,
 	"resource": 0.12, "round_start": 0.15, "proc": 0.45, "cleanse": 0.3,
-	"summon": 0.9, "flee": 0.5, "shell": 1.2, "stagger": 1.0, "read": 0.6, "counter": 0.9,
+	"summon": 0.9, "flee": 0.5, "shell": 1.2, "stagger": 1.0, "read": 0.6, "counter": 0.9, "corner": 1.8, "waits": 0.8,
 }
 ## Action-bar hotkeys, in button order (up to 20 actions: 1-= then QWER / ASDF).
 const HOTKEYS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0, KEY_MINUS, KEY_EQUAL,
@@ -75,6 +75,9 @@ var _skip_banner_label: Label
 var _pending_skip: Dictionary = {}
 var _warning: PanelContainer
 var _warning_label: RichTextLabel
+var _corner_board: ChessBoard   # 0.73: the Prior's position, while a boss stands in it
+var _corner_panel: PanelContainer   # with what you can hear yourself think beside it, under the foes' nameplates
+var _corner_label: RichTextLabel
 var _hit_stopping := false
 var _inspected: Fighter = null
 var _hover: Fighter = null              # the foe under the mouse
@@ -308,6 +311,7 @@ func _build_ui() -> void:
 	_foe_col = right
 	for f: Fighter in enemies:
 		_add_foe_panel(f)
+	_build_corner()
 
 	# Middle: the open field where the fighters stand.
 	var field := Control.new()
@@ -599,8 +603,8 @@ func _make_panel(f: Fighter, compact: bool = false) -> Control:
 	status.bbcode_enabled = true
 	status.fit_content = true
 	status.scroll_active = false
-	# the hero often carries enough effects for a second line: its room is kept, so the plate never changes height
-	status.custom_minimum_size.y = 0 if compact else (38 if f.is_player else 18)
+	# a fighter often carries enough effects for a second line: its room is kept, so the plate never changes height
+	status.custom_minimum_size.y = 0 if compact else 38
 	status.add_theme_color_override("default_color", LIGHT)
 	status.add_theme_font_size_override("normal_font_size", 13)
 	status.add_theme_font_size_override("bold_font_size", 13)
@@ -1134,6 +1138,10 @@ func _update_intent(f: Fighter, p: Dictionary) -> void:
 		var word := "Frozen" if is_frozen else "Stunned"
 		label.text = "[color=%s][b]%s: loses its turn[/b][/color]" % [scol, _de(word)]
 		return
+	if f.cornered:
+		icon.visible = false
+		label.text = "[color=#a89a86]%s[/color] [b]%s[/b]" % [Deutsch.ui(Game.character, "Next:"), "your move"]
+		return
 	icon.visible = true
 	if not f.casting.is_empty():
 		var cast := db.get_skill(f.casting["skill"])
@@ -1269,7 +1277,13 @@ func _update_buttons() -> void:
 		if not check["ok"]:
 			tip += "\n(%s)" % check["reason"]
 		var heard := _heard_by(sid)   # 0.68: a listening boss is ready for this move
-		if heard != "":
+		if heard != "" and enemy.cornered:
+			tip += "\n%s is waiting for it, whatever it is." % heard
+		if sid == "defend" and player.mod("riposte_bonus") > 0.0:
+			tip += "\nDer stille Zug: your Riposte is +%d%% instead." % roundi((float(db.get_status("riposte").get("pct", 0.4)) + player.mod("riposte_bonus")) * 100.0)
+		if heard != "" and enemy.cornered:
+			(b.get_meta("sub_label") as Label).add_theme_color_override("font_color", Color("#ff7a5a"))
+		elif heard != "":
 			tip += "\n%s heard this one: aimed at him, it is turned back on you." % heard
 			(b.get_meta("sub_label") as Label).add_theme_color_override("font_color", Color("#ff7a5a"))
 		else:
@@ -1300,6 +1314,8 @@ func _update_buttons() -> void:
 ## The name of a living foe that is listening for `sid` ("" if none), see BattleEngine._listen.
 func _heard_by(sid: String) -> String:
 	for f in _all():
+		if f.team != player.team and f.is_alive() and f.cornered and GameDB.get_db().get_skill(sid).get("target", "enemy") == "enemy":
+			return f.display_name   # 0.73: he hears everything now
 		if f.team != player.team and f.is_alive() and f.listens and f.heard_skill == sid:
 			return f.display_name
 	return ""
@@ -1896,6 +1912,33 @@ func _play_event(ev: Dictionary, events: Array = [], idx: int = 0) -> void:
 			_float_text(ev["actor"], "Gekontert!", Color("#ff6a4a"), 26)
 			Sfx.play("shield")
 			_shake(8.0)
+		"corner":   # 0.73: he can't be beaten by force; the board the Prior showed you goes up
+			_log_line(ev["text"], LOG_COLORS["windup"], true)
+			_corner_board.fen = String(engine.get_fighter(String(ev["target"])).zugzwang.get("board", ""))
+			_corner_board.visible = _corner_board.fen != ""
+			for f: Fighter in enemies:   # his helpers have run: their nameplates make room for the board
+				if f.id != String(ev["target"]) and not f.is_alive() and _panels.has(f.id):
+					(_panels[f.id]["root"] as Control).visible = false
+			_corner_say(String(ev["text"]))
+			_screen_flash(Color(0.1, 0.12, 0.3, 0.5))
+			Sfx.play("bell", -8.0, 0.0, 0.8)
+		"waits":
+			_log_line(ev["text"], LOG_COLORS["windup"], true)
+			if String(ev.get("hint", "")) != "":
+				_corner_say(String(ev["text"]))
+			_float_text(ev["actor"], "...", Color("#e8dcc0"), 34)
+		"zugzwang":
+			_log_line(ev["text"], LOG_COLORS["gold"], true)
+			_corner_say(String(ev["text"]))
+			await _wait(1.2)
+			_corner_board.play(String(engine.get_fighter(String(ev["target"])).zugzwang.get("losing", "")))
+			await _wait(1.6)
+			_zugzwang_title()
+			_screen_flash(Color(1.0, 0.9, 0.6, 0.8))
+			Sfx.play("bell", 2.0, 0.0, 0.6)
+			Sfx.play("crit")
+			_shake(16.0)
+			await _wait(1.9)
 		"stagger":
 			_log_line(ev["text"], LOG_COLORS["gold"], true)
 			_screen_flash(Color(1.0, 0.85, 0.4, 0.3))
@@ -2196,6 +2239,53 @@ func _float_text(fighter_id: String, text: String, color: Color, size: int) -> v
 	tw.tween_callback(l.queue_free)
 
 
+## 0.73: the Prior's board and a few lines beside it, shown while a boss stands cornered.
+func _build_corner() -> void:
+	_corner_panel = Brand.panel("card")
+	_corner_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_corner_panel.visible = false
+	_foe_col.add_child(_corner_panel)
+	var h := UiKit.hbox(12)
+	_corner_panel.add_child(h)
+	_corner_board = ChessBoard.create(21.0)
+	_corner_board.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_corner_board.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(_corner_board)
+	_corner_label = RichTextLabel.new()
+	_corner_label.bbcode_enabled = true
+	_corner_label.scroll_active = false
+	_corner_label.custom_minimum_size = Vector2(196, _corner_board.side_px())   # one size, so new words move nothing
+	_corner_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_corner_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_corner_label.add_theme_font_size_override("normal_font_size", 15)
+	_corner_label.add_theme_color_override("default_color", Brand.SOOT)
+	h.add_child(_corner_label)
+
+
+func _corner_say(text: String) -> void:
+	_corner_label.text = _de(text)
+	_corner_panel.visible = true
+
+
+## 0.73: the word itself, once, in the logo's letters.
+func _zugzwang_title() -> void:
+	var l := Brand.title("Zugzwang", 120, Color("#f6e6c0"))
+	l.add_theme_color_override("font_outline_color", Color("#1b1815"))
+	l.add_theme_constant_override("outline_size", 18)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.offset_right = -220.0   # over the fighters, clear of the board on the right
+	l.modulate.a = 0.0
+	_overlay_root.add_child(l)
+	var tw := create_tween()
+	tw.tween_property(l, "modulate:a", 1.0, 0.15)
+	tw.tween_interval(1.5 / speed)
+	tw.tween_property(l, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(l.queue_free)
+
+
 func _screen_flash(color: Color) -> void:
 	var r := ColorRect.new()
 	r.color = color
@@ -2480,6 +2570,8 @@ func _tally(ev: Dictionary) -> void:
 				var what := ""
 				if ev.get("dot", false):
 					what = String(engine.db.get_status(String(ev.get("status", ""))).get("name", "damage over time"))
+					if src != null and src.cornered:
+						what = "your own moves, turned back"
 				else:
 					what = String(_tally_foe_skill.get(String(ev.get("source", "")), "Strike"))
 				var key := ("%s: %s" % [src.display_name, what]) if src != null and src != player else what

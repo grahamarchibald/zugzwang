@@ -485,6 +485,76 @@
     "off": "none",
     "size": 1.3
    }
+  },
+  "kunhild": {
+   "name": "Sister Kunhild",
+   "color": "#6a5a7a",
+   "look": {
+    "armor": "cloth",
+    "build": "f",
+    "body": "#6a6470",
+    "trim": "#a89ab0",
+    "skin": "#e0b892",
+    "hair": "#5a4a3a",
+    "hair_style": "low_bun",
+    "helm": "hood",
+    "main": "none",
+    "off": "none",
+    "pauldron": "none"
+   }
+  },
+  "dietmar": {
+   "name": "Dietmar",
+   "color": "#3a5aba",
+   "look": {
+    "outfit": "faceguard_m",
+    "armor": "plate",
+    "build": "m",
+    "skin": "#d8a882",
+    "hair": "#6a4a2a",
+    "hair_style": "cropped",
+    "beard": "stubble",
+    "helm": "none",
+    "main": "none",
+    "off": "shield",
+    "off_tier": 1,
+    "pauldron": "none",
+    "body": "#2a4a9a",
+    "trim": "#c0c0d0",
+    "kit": {
+     "head": "ch2",
+     "hair": "ch2",
+     "hair_back": "ch2",
+     "headgear": "ch2",
+     "weapon": "ch2",
+     "offhand": "ch2",
+     "cape": "ch2",
+     "pauldron": "ch2"
+    }
+   }
+  },
+  "gerold": {
+   "name": "Winch-Hand Gerold",
+   "color": "#8a6a3a",
+   "look": {
+    "armor": "leather",
+    "build": "m",
+    "body": "#5a4a3a",
+    "trim": "#a08050",
+    "skin": "#b07a52",
+    "hair": "#3a2a1a",
+    "hair_style": "short",
+    "beard": "full",
+    "helm": "scarf",
+    "main": "none",
+    "off": "none",
+    "pauldron": "none"
+   }
+  },
+  "arch_cantor": {
+   "name": "The Arch-Cantor",
+   "color": "#8a6ab0",
+   "enemy": "arch_cantor"
   }
  },
  "chapters": [
@@ -5257,6 +5327,10 @@
            "text": "And the old path is open for you, behind the grotto. It goes up the back of the mountain, where his mirrors don't look."
           },
           {
+           "speaker": "rautgund",
+           "text": "Go home first, though. A bald one in white asked after you, down by the sea. He has a game he wants to show you. He was rude to our crow."
+          },
+          {
            "speaker": "walburga",
            "text": "Come back alive, big one. We liked you."
           }
@@ -5583,6 +5657,1278 @@
           "venns_spyglass"
          ],
          "set_flag": "venn_charts"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "aschenberg",
+     "name": "The Aschenberg",
+     "levels": "13-15",
+     "description": "The Ash Mountain: a road of shrine bells, König Zark's fortress of mirrors, the pit where the Ash Bell was cast, and the crater rim, with the whole country lit up below it.",
+     "quests": [
+      {
+       "id": "q_ab_prior",
+       "name": "Zugzwang",
+       "level": 13,
+       "requires": [
+        "q_ew_moss"
+       ],
+       "giver": "benet",
+       "summary": "Prior Benedikt has asked for you at Saint Wendel's before you climb the Aschenberg. He has a game to show you.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "narrator",
+           "text": "A chessboard lies across the rim of the well. The rain has warped it, and there are only three men left on it."
+          },
+          {
+           "speaker": "benet",
+           "text": "{name}. The Moss-Wives sent a crow to say you were going up. It ate my lunch and then it told me."
+          },
+          {
+           "speaker": "benet",
+           "text": "Sit a moment. The mountain has waited this long."
+          },
+          {
+           "speaker": "benet",
+           "text": "An old friend and I began this game thirty years ago. We stopped here. Neither of us wanted to be the one to end it.",
+           "board": "3k4/3P4/4K3/8/8/8/8/8 b"
+          },
+          {
+           "speaker": "benet",
+           "text": "You're Black: one king, nothing else. White has a pawn a single step from the end, and my king to look after it. It's your move. Find him one.",
+           "ask": {
+            "moves": [
+             "d8c7"
+            ],
+            "show": "d8c7",
+            "wrong": {
+             "c8": "No. The pawn is looking at that square. Pawns take slantwise.",
+             "e8": "No. The pawn is looking at that square. Pawns take slantwise.",
+             "e7": "No. My king stands right beside it, and kings keep one square apart.",
+             "d7": "I'd like to see you take him. My king is standing behind him.",
+             "*": "The king goes one step, {name}. Even that one."
+            }
+           }
+          },
+          {
+           "speaker": "benet",
+           "text": "That's the only one there is. And look what it costs."
+          },
+          {
+           "speaker": "benet",
+           "text": "My king steps up. Next turn the pawn walks through, and you can't stop him any more.",
+           "move": "e6e7"
+          },
+          {
+           "speaker": "benet",
+           "text": "Now put them back, and look at him again.",
+           "board": "3k4/3P4/4K3/8/8/8/8/8 b"
+          },
+          {
+           "speaker": "benet",
+           "text": "He was perfectly safe there. If it had been my move, the best I could have had was a draw. Nobody beat him. He had to move, that's all."
+          },
+          {
+           "speaker": "benet",
+           "text": "The word for it is Zugzwang. Zug, the move. Zwang, the must."
+          },
+          {
+           "speaker": "benet",
+           "text": "I've seen it in people more often than on boards. They find a square where nothing hurts, and they stand on it. Standing still feels free."
+          },
+          {
+           "speaker": "benet",
+           "text": "But nobody ever found the square where the clock stops. You leave the harbour or you stay. You say the thing or you don't. Not choosing is a move too. It's only that somebody else gets to play it."
+          }
+         ]
+        },
+        {
+         "type": "choice",
+         "prompt": "The Prior looks at the black king for a while, and then at you.",
+         "board": "3k4/3P4/4K3/8/8/8/8/8 b",
+         "options": [
+          {
+           "text": "\"So what do you do when every move is bad?\"",
+           "lines": [
+            {
+             "speaker": "benet",
+             "text": "You pick the loss you can live with, and you make it on purpose. A bad move you chose is still yours. You can stand behind it."
+            },
+            {
+             "speaker": "benet",
+             "text": "And then it's the other fellow's turn. People always forget that part."
+            }
+           ]
+          },
+          {
+           "text": "\"Couldn't he just refuse to move?\"",
+           "lines": [
+            {
+             "speaker": "benet",
+             "text": "Everybody asks that. It's the one thing the rules don't allow, here or anywhere else."
+            },
+            {
+             "speaker": "benet",
+             "text": "But he isn't the only one they apply to. The other fellow has to move as well. People always forget that part."
+            }
+           ]
+          },
+          {
+           "text": "\"Whose move is it, in your friend's game?\"",
+           "lines": [
+            {
+             "speaker": "benet",
+             "text": "His. It has been his for thirty years. He can't bear to make it, and I can't bear to ask him."
+            },
+            {
+             "speaker": "benet",
+             "text": "You see, I'm no better at this than anybody. I only know the word for it."
+            },
+            {
+             "speaker": "benet",
+             "text": "Still. He has to move, and one day so will I. It works both ways. People always forget that part."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "benet",
+           "text": "If you have a quiet move to spare, one that threatens nothing and gives nothing away, play it. Then he has to do something. Let him.",
+           "board": "3k4/3P4/4K3/8/8/8/8/8 b"
+          },
+          {
+           "speaker": "benet",
+           "text": "They tell me the King hears every move you make, and has an answer ready. I've been thinking about that."
+          },
+          {
+           "speaker": "benet",
+           "text": "What does he hear if you don't make one?"
+          },
+          {
+           "speaker": "narrator",
+           "text": "He takes the white pawn off the board, wipes the rain from it with his sleeve, and puts it in your hand.",
+           "board": "3k4/8/4K3/8/8/8/8/8 b"
+          },
+          {
+           "speaker": "benet",
+           "text": "Take him with you. He's been one step from the end for thirty years. It'll do him good to get out."
+          },
+          {
+           "speaker": "benet",
+           "text": "Bring him back, {name}. Bring yourself back too. Then we'll finish the game."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 900,
+         "credits": 60,
+         "items": [
+          "prior_pawn"
+         ],
+         "set_flag": "quiet_move",
+         "learned": "der stille Zug, the quiet move. After you Defend, your Riposte hits for +60% instead of +40%."
+        }
+       ]
+      },
+      {
+       "id": "q_ab_road",
+       "name": "Der Aschenweg",
+       "level": 13,
+       "requires": [
+        "q_ab_prior"
+       ],
+       "giver": "kunhild",
+       "summary": "Silence the shrine bells on the Ash Road, so König Zark can't hear you coming.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "narrator",
+           "text": "A woman in a grey hood sits by the road with both hands over her ears. She has wrapped her own handbell in a stocking."
+          },
+          {
+           "speaker": "kunhild",
+           "text": "Don't ring that. Whatever you do, don't ring any of them."
+          },
+          {
+           "speaker": "kunhild",
+           "text": "They were for travellers, once. If you were lost in the snow you rang, and somebody came down with a lantern. Now you ring, and stone things come down."
+          },
+          {
+           "speaker": "kunhild",
+           "text": "I sang for the Choir for six years. I joined for the harmonies. Nobody tells you what the words are for until you know them by heart."
+          },
+          {
+           "speaker": "kunhild",
+           "text": "Every bell on this road listens for him. Stuff them with moss, all three, and bring down the gargoyles that guard them. Then he won't hear you coming. He hates that."
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "where": "the Ash Road",
+         "goals": [
+          {
+           "kind": "search",
+           "name": "Shrine bells to silence",
+           "spots": [
+            {
+             "map": "ab_road",
+             "at": [
+              250,
+              782
+             ],
+             "label": "The first shrine bell",
+             "text": "You push moss up round the clapper. The bell gives one small cough, and is quiet."
+            },
+            {
+             "map": "ab_road",
+             "at": [
+              620,
+              730
+             ],
+             "label": "The second shrine bell",
+             "text": "Somebody has scratched a name inside the rim, and under it: 'Came down with the lantern, winter of the deep snow. Thank you.' You stuff it with moss anyway."
+            },
+            {
+             "map": "ab_road",
+             "at": [
+              1130,
+              778
+             ],
+             "label": "The third shrine bell",
+             "text": "This one is already humming when you reach it, like someone about to speak. The moss stops it."
+            }
+           ]
+          },
+          {
+           "kind": "kill",
+           "enemy": "bell_gargoyle",
+           "count": 2,
+           "name": "Bell Gargoyles",
+           "maps": [
+            "ab_road"
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "npc": "kunhild",
+         "lines": [
+          {
+           "speaker": "kunhild",
+           "text": "Listen."
+          },
+          {
+           "speaker": "narrator",
+           "text": "You listen. There is only wind on the Ash Road."
+          },
+          {
+           "speaker": "kunhild",
+           "text": "I'd forgotten that was a sound."
+          },
+          {
+           "speaker": "kunhild",
+           "text": "The gate's round the last bend. I'll stay here a while and tell the pilgrims to go home. Some of them only came for the harmonies too."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 1500,
+         "credits": 120
+        }
+       ]
+      },
+      {
+       "id": "q_ab_gate",
+       "name": "Das Tor",
+       "level": 14,
+       "requires": [
+        "q_ab_road"
+       ],
+       "giver": "bertl",
+       "summary": "Get into Burg Aschenberg. The friends you made on the way have their own ideas about how.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "bertl",
+           "text": "It's me! Bertl! Don't hit me."
+          },
+          {
+           "speaker": "bertl",
+           "text": "I walked up. Nobody stops an apprentice with a bucket. I've carried this bucket past eleven Face Guards."
+          },
+          {
+           "speaker": "bertl",
+           "text": "I cast the little bells for that thing up there. If somebody's going to break it, I want to hold the lantern."
+          },
+          {
+           "speaker": "bertl",
+           "text": "The gate's been shut since the King went up. So how do we get in?"
+          }
+         ]
+        },
+        {
+         "type": "choice",
+         "prompt": "Burg Aschenberg. A portcullis, four mirrors, and a great many Face Guards.",
+         "options": [
+          {
+           "text": "Look for a red sail under the cliffs.",
+           "if_flag": "venn_charts",
+           "set_flag": "gate_cliff",
+           "lines": [
+            {
+             "speaker": "narrator",
+             "text": "Far below the wall, where the river comes out of the mountain, a red sail turns into the wind."
+            },
+            {
+             "speaker": "venn",
+             "text": "I told you he forgets about the water. There's a stair cut in the rock. My father used it for brandy."
+            },
+            {
+             "speaker": "venn",
+             "text": "Up you go. If the bell rings, I was never here. If it doesn't, I'll be telling this story in every harbour on the coast."
+            }
+           ]
+          },
+          {
+           "text": "Whistle twice, the way Two-Knife Jörg taught you.",
+           "if_flag": "jory_captured",
+           "set_flag": "gate_jory",
+           "lines": [
+            {
+             "speaker": "jory",
+             "text": "Warden. Hagen let me out for good behaviour. Well. He let me out."
+            },
+            {
+             "speaker": "jory",
+             "text": "Every castle has a cistern, and every cistern has a man who was paid to forget about it. I've two knives, and today I've also got a key."
+            },
+            {
+             "speaker": "jory",
+             "text": "You could have left me in the dirt, back on the Eichwald road. I think about that. Mind your head, it's low."
+            }
+           ]
+          },
+          {
+           "text": "Climb the Moss-Wives' old path, round the back.",
+           "set_flag": "gate_moss",
+           "lines": [
+            {
+             "speaker": "narrator",
+             "text": "The path goes up behind the wall, where the mirrors don't look. Moss grows on every step of it, green and warm."
+            },
+            {
+             "speaker": "bertl",
+             "text": "There's something on the roof. There are two somethings on the roof."
+            }
+           ]
+          },
+          {
+           "text": "Knock at the front gate.",
+           "if_flag": "falk_saved",
+           "lines": [
+            {
+             "speaker": "bertl",
+             "text": "Knock? You're going to KNOCK?"
+            },
+            {
+             "speaker": "narrator",
+             "text": "You knock."
+            },
+            {
+             "speaker": "falk",
+             "text": "You knocked. You actually knocked."
+            },
+            {
+             "speaker": "falk",
+             "text": "I followed you up from the city. Somebody has to tell the Hall how this ends. Take the captain. I'll take everybody else."
+            }
+           ],
+           "set_flag": "falk_castled"
+          },
+          {
+           "text": "Knock at the front gate.",
+           "unless_flag": "falk_saved",
+           "set_flag": "gate_front",
+           "lines": [
+            {
+             "speaker": "bertl",
+             "text": "Knock? You're going to KNOCK?"
+            },
+            {
+             "speaker": "narrator",
+             "text": "You knock."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "bell_gargoyle",
+         "level": 14,
+         "adds": [
+          [
+           "bell_gargoyle",
+           13
+          ]
+         ],
+         "if_flag": "gate_moss",
+         "intro": "Two gargoyles let go of the roof and drop on you, shrieking.",
+         "scene": "ab_gate",
+         "map": "ab_gate",
+         "at": [
+          590,
+          758
+         ],
+         "where": "behind the wall of Burg Aschenberg"
+        },
+        {
+         "type": "battle",
+         "enemy": "faceguard_captain",
+         "level": 14,
+         "if_flag": "falk_castled",
+         "intro": "The portcullis goes up by one man's height. The Captain of the gate ducks under it, looks at you, and sees himself. Behind him Falk is already busy.",
+         "scene": "ab_gate",
+         "map": "ab_gate",
+         "at": [
+          590,
+          758
+         ],
+         "where": "at the gate of Burg Aschenberg"
+        },
+        {
+         "type": "battle",
+         "enemy": "faceguard_captain",
+         "level": 14,
+         "adds": [
+          [
+           "face_guard",
+           13
+          ]
+         ],
+         "if_flag": "gate_front",
+         "intro": "The portcullis goes up by one man's height. The Captain of the gate ducks under it with a guard at his shoulder.",
+         "scene": "ab_gate",
+         "map": "ab_gate",
+         "at": [
+          590,
+          758
+         ],
+         "where": "at the gate of Burg Aschenberg"
+        },
+        {
+         "type": "dialogue",
+         "npc": "bertl",
+         "lines": [
+          {
+           "speaker": "falk",
+           "text": "Go in. I'll stand in the gate. In the Hall they call that castling: the King goes somewhere safe, and the rook does all the standing about.",
+           "if_flag": "falk_castled"
+          },
+          {
+           "speaker": "bertl",
+           "text": "We're in. We're actually in. I've still got my bucket."
+          },
+          {
+           "speaker": "bertl",
+           "text": "It's very quiet. I don't like it when he's quiet."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 1600,
+         "credits": 120
+        }
+       ]
+      },
+      {
+       "id": "q_ab_hall",
+       "name": "Der Spiegelsaal",
+       "level": 14,
+       "requires": [
+        "q_ab_gate"
+       ],
+       "giver": "bertl",
+       "summary": "The Arch-Cantor holds the Hall of Mirrors. The true Book of Faces lies beside the throne.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "bertl",
+           "text": "Nobody here. Just us. And us. And us."
+          },
+          {
+           "speaker": "bertl",
+           "text": "The throne's cold. He's gone up to the crater already."
+          },
+          {
+           "speaker": "bertl",
+           "text": "That's the Book. The real one. The one in Eisenfurt is only the copy."
+          },
+          {
+           "speaker": "narrator",
+           "text": "Behind the throne a grey hood turns its head. So does its reflection, and the reflection of that. One of them is not a reflection."
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "npc": "@spot",
+         "lines": [
+          {
+           "speaker": "arch_cantor",
+           "text": "You walked up the whole road in silence. We wondered who had taught you that."
+          },
+          {
+           "speaker": "arch_cantor",
+           "text": "You think the King thought of this. He had an idea about portraits. We gave him a bell to go with it."
+          },
+          {
+           "speaker": "arch_cantor",
+           "text": "People can't stand the quiet, you know. We only ever sold them something to put in it."
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "arch_cantor",
+         "level": 14,
+         "intro": "The Arch-Cantor raises his staff. Out of the mirrors, two singers draw breath.",
+         "scene": "ab_hall",
+         "map": "ab_hall",
+         "at": [
+          690,
+          752
+         ],
+         "where": "before the throne"
+        },
+        {
+         "type": "dialogue",
+         "npc": "auto",
+         "lines": [
+          {
+           "speaker": "arch_cantor",
+           "text": "He won't need us any more. Once it rings, he'll hear them all by himself."
+          },
+          {
+           "speaker": "arch_cantor",
+           "text": "I never asked him what he wanted to hear. Isn't that odd? In all those years."
+          },
+          {
+           "speaker": "narrator",
+           "text": "He sets his bell down on the step of the throne, very gently. It makes no sound at all."
+          }
+         ]
+        },
+        {
+         "type": "choice",
+         "prompt": "The Book of Faces lies open on its stand. The coals in the braziers are still hot.",
+         "options": [
+          {
+           "text": "Burn it.",
+           "set_flag": "book_burned",
+           "lines": [
+            {
+             "speaker": "narrator",
+             "text": "It catches at once, as if it had been waiting for somebody to ask."
+            }
+           ]
+          },
+          {
+           "text": "Look up your own page first. Then burn it.",
+           "set_flags": [
+            "book_burned",
+            "book_self"
+           ],
+           "lines": [
+            {
+             "speaker": "narrator",
+             "text": "'{name}. From Mühlbach. Predictable.' That last word has been crossed out, and written in again, and crossed out."
+            },
+            {
+             "speaker": "narrator",
+             "text": "You put it in the coals yourself. It's a good likeness. You don't need it."
+            }
+           ]
+          },
+          {
+           "text": "Look up König Zark's page. Then burn it.",
+           "set_flags": [
+            "book_burned",
+            "book_zark"
+           ],
+           "lines": [
+            {
+             "speaker": "narrator",
+             "text": "It takes a while to find. It is the only page in the Book without a picture."
+            },
+            {
+             "speaker": "narrator",
+             "text": "'Zark. Clerk at the college in Eisenfurt. Friends:' And then nothing, all the way down."
+            },
+            {
+             "speaker": "narrator",
+             "text": "The Book goes into the coals. You keep that page out of the fire a moment longer than the rest. Then you let it go too."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "npc": "auto",
+         "lines": [
+          {
+           "speaker": "narrator",
+           "text": "The smoke goes up in the shape of faces, thousands of them, and each one turns away from you and is gone."
+          },
+          {
+           "speaker": "narrator",
+           "text": "One by one the mirrors go plain. Now they show a hall, and a chair, and two people who could do with some sleep."
+          },
+          {
+           "speaker": "bertl",
+           "text": "My mother's in there. She queued for six hours."
+          },
+          {
+           "speaker": "bertl",
+           "text": "She'll be so pleased. She hated that picture."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 2000,
+         "credits": 150
+        }
+       ]
+      },
+      {
+       "id": "q_ab_pit",
+       "name": "Die Glockengrube",
+       "level": 15,
+       "requires": [
+        "q_ab_hall"
+       ],
+       "giver": "bertl",
+       "summary": "Fight down through the Bell Pit and stop the winch before the Ash Bell reaches the crater.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "bertl",
+           "text": "That's not it, up there on the chain. That's the first try. I know it, it's got my thumb in the wax. It came out wrong. All it does is hum."
+          },
+          {
+           "speaker": "bertl",
+           "text": "The real one has gone up the shaft. They're still winding. Can you hear the chains?"
+          },
+          {
+           "speaker": "bertl",
+           "text": "If you can get to the winch before the clapper goes up, he's got nothing to ring it with. A bell without a clapper is just a very big hat."
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "coal_golem",
+         "level": 14,
+         "adds": [
+          [
+           "choir_cantor",
+           13
+          ]
+         ],
+         "intro": "The casting pit cracks open. Something they baked out of the slag climbs over the edge, and a cantor steps in behind it, singing.",
+         "scene": "ab_pit",
+         "map": "ab_pit",
+         "at": [
+          730,
+          762
+         ],
+         "where": "at the casting pit"
+        },
+        {
+         "type": "goals",
+         "where": "the Bell Pit",
+         "goals": [
+          {
+           "kind": "search",
+           "name": "What went into the bell",
+           "spots": [
+            {
+             "map": "ab_pit",
+             "at": [
+              228,
+              786
+             ],
+             "label": "The ash list",
+             "text": "Page after page of hearths, each with a tick. 'Brandholz, the smithy. Eisenfurt, the bakery behind the cathedral. Mühlbach, the inn. Saint Wendel's, the kitchen.' Yours is on page nine."
+            },
+            {
+             "map": "ab_pit",
+             "at": [
+              1185,
+              786
+             ],
+             "label": "The caster's note",
+             "text": "Glockner's handwriting: 'Too much ash, not enough tin. Ring it softly and it will listen for a hundred years. He must never ring it hard. I have told him. I don't think he heard.'"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "face_guard",
+         "level": 15,
+         "adds": [
+          [
+           "face_guard",
+           14
+          ]
+         ],
+         "intro": "The winch crew sees you and runs. The guards on the winch don't.",
+         "scene": "ab_pit",
+         "map": "ab_pit",
+         "at": [
+          730,
+          762
+         ],
+         "where": "at the winch"
+        },
+        {
+         "type": "dialogue",
+         "npc": "bertl",
+         "lines": [
+          {
+           "speaker": "bertl",
+           "text": "Too late. It's up. I felt it stop."
+          },
+          {
+           "speaker": "bertl",
+           "text": "But look at this note. Not enough tin. I KNEW it looked too grey. If that bell gets one really hard pull, it'll split from top to bottom."
+          },
+          {
+           "speaker": "bertl",
+           "text": "Only he'll never do it. He knows. He just strokes it, so it hums. And nobody can make him do anything. He's the King."
+          },
+          {
+           "speaker": "narrator",
+           "text": "In your pocket, the Prior's pawn is warm."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 2200,
+         "credits": 180
+        }
+       ]
+      },
+      {
+       "id": "q_ab_zark",
+       "name": "König Zark",
+       "level": 15,
+       "requires": [
+        "q_ab_pit"
+       ],
+       "giver": "zark",
+       "summary": "König Zark is waiting on the Crater Rim, beside the Ash Bell.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "narrator",
+           "text": "The Crater Rim. The whole country lies below you in the dark, with its lamps lit: Eisenfurt, the river, and far out, very small, the light on Möwenspitz."
+          },
+          {
+           "speaker": "zark",
+           "text": "Hi, {name}! You came! I knew you would. I mean, I actually knew."
+          },
+          {
+           "speaker": "zark",
+           "text": "It's so great when friends just drop by.",
+           "if_flag": "zark_friend"
+          },
+          {
+           "speaker": "zark",
+           "text": "You said no to me. In front of everybody. I've thought about that a lot. I didn't have a page for it.",
+           "if_flag": "zark_declined"
+          },
+          {
+           "speaker": "zark",
+           "text": "You burned my Book. That's okay! I don't need it now. Look down there. Every light is a hearth, and I've got a pinch of every one of them in here."
+          },
+          {
+           "speaker": "zark",
+           "text": "When this rings, nobody down there will ever be alone again. They'll say it's terrible. They said that about the Book, too. And then they queued."
+          }
+         ]
+        },
+        {
+         "type": "choice",
+         "prompt": "He strokes the bell with one hand, and it hums. He is waiting for you to say something.",
+         "options": [
+          {
+           "text": "\"Did you ask them?\"",
+           "lines": [
+            {
+             "speaker": "zark",
+             "text": "I didn't need to. I knew what they'd say."
+            },
+            {
+             "speaker": "zark",
+             "text": "That's the whole point, {name}. Nobody ever has to ask anybody anything."
+            }
+           ]
+          },
+          {
+           "text": "\"You could have just written to someone.\"",
+           "lines": [
+            {
+             "speaker": "narrator",
+             "text": "He blinks, once. You have never seen him do that before."
+            },
+            {
+             "speaker": "zark",
+             "text": "They might not have written back."
+            }
+           ]
+          },
+          {
+           "text": "Say nothing.",
+           "set_flag": "zark_silence",
+           "lines": [
+            {
+             "speaker": "narrator",
+             "text": "You say nothing. He tilts his head, and waits, and leans closer. It seems to bother him more than anything you could have said."
+            },
+            {
+             "speaker": "zark",
+             "text": "...What? What are you thinking? Say it!"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "battle",
+         "enemy": "koenig_zark",
+         "level": 15,
+         "intro": "König Zark draws his sword. Two singers step out from behind the bell. \"Schnell sein und Dinge zerbrechen,\" he says, and pokes you in the chest.",
+         "scene": "ab_crater",
+         "map": "ab_crater",
+         "at": [
+          880,
+          752
+         ],
+         "where": "on the Crater Rim"
+        },
+        {
+         "type": "dialogue",
+         "npc": "auto",
+         "lines": [
+          {
+           "speaker": "narrator",
+           "text": "The tall mirror stands empty on the rim. Then it is only a mirror, and the person in it looks very tired."
+          },
+          {
+           "speaker": "narrator",
+           "text": "Something goes out over the country like a held breath let go. In Eisenfurt, people sit up in bed with their own ideas in their heads. A painter reaches for a pencil: a heron, a frozen mill."
+          },
+          {
+           "speaker": "bertl",
+           "text": "You did NOTHING! You just stood there! And he... it was the best thing I've ever seen anybody do!"
+          },
+          {
+           "speaker": "bertl",
+           "text": "I'm going to be a bell-founder. A real one. Somebody has to cast this lot into something decent."
+          },
+          {
+           "speaker": "narrator",
+           "text": "It is getting light. A long way off, a small plain bell begins to ring for morning. It is Saint Wendel's, and it isn't listening to anyone."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 3000,
+         "credits": 300,
+         "set_flag": "zark_beaten"
+        }
+       ]
+      },
+      {
+       "id": "q_ab_home",
+       "name": "Ein neues Spiel",
+       "level": 15,
+       "requires": [
+        "q_ab_zark"
+       ],
+       "giver": "benet",
+       "summary": "Bring the white pawn home to Prior Benedikt, and finish the game.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "benet",
+           "text": "There you are. Every bell in the Abbey rang by itself last night, once. Anselm fell out of bed."
+          },
+          {
+           "speaker": "benet",
+           "text": "Have you brought my pawn?"
+          },
+          {
+           "speaker": "narrator",
+           "text": "You put him back on his square, one step from the end.",
+           "board": "3k4/3P4/4K3/8/8/8/8/8 b"
+          },
+          {
+           "speaker": "benet",
+           "text": "I wrote to my friend, the day you left. I told him I'd sent somebody up a mountain with my good advice, and it had begun to bother me that I'd never taken it."
+          },
+          {
+           "speaker": "benet",
+           "text": "So I asked him for his move. The answer came this morning. He says he's sorry it took so long, and how is my knee."
+          },
+          {
+           "speaker": "narrator",
+           "text": "The Prior moves the black king himself, one square to the side. His hand is quite steady.",
+           "move": "d8c7"
+          },
+          {
+           "speaker": "benet",
+           "text": "And I go here. And he goes there, because he must go somewhere.",
+           "move": "e6e7 c7c6"
+          },
+          {
+           "speaker": "benet",
+           "text": "The last one is yours. You carried him all that way."
+          }
+         ]
+        },
+        {
+         "type": "choice",
+         "prompt": "The pawn stands before the last row. What does he become?",
+         "board": "8/3PK3/2k5/8/8/8/8/8 w",
+         "options": [
+          {
+           "text": "A queen.",
+           "set_flag": "pawn_queen",
+           "lines": [
+            {
+             "speaker": "benet",
+             "text": "A queen, and check. After thirty years. I ought to have made more of a speech.",
+             "move": "d7d8Q"
+            }
+           ]
+          },
+          {
+           "text": "A rook.",
+           "set_flag": "pawn_rook",
+           "lines": [
+            {
+             "speaker": "benet",
+             "text": "A rook! Modest. It wins just the same, only slower. I like you better every year.",
+             "move": "d7d8R"
+            }
+           ]
+          },
+          {
+           "text": "A knight.",
+           "set_flag": "pawn_knight",
+           "lines": [
+            {
+             "speaker": "benet",
+             "text": "A knight. With check, even. And now nobody can win, not in another thirty years.",
+             "move": "d7d8N"
+            },
+            {
+             "speaker": "benet",
+             "text": "He'll laugh until he falls off his chair. Thank you."
+            }
+           ]
+          },
+          {
+           "text": "Whatever he likes.",
+           "set_flag": "pawn_free",
+           "lines": [
+            {
+             "speaker": "benet",
+             "text": "Hm. Yes. He's earned that. We'll let him think about it."
+            },
+            {
+             "speaker": "narrator",
+             "text": "The pawn stays where he is, one step from the end, and looks, for a pawn, extremely pleased."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "benet",
+           "text": "Do you know, it took about a minute. I was so afraid of it, and it took about a minute."
+          },
+          {
+           "speaker": "narrator",
+           "text": "He sweeps the old men into a box and fetches a new set, stiff and clean. He puts them all out. Then he turns the board, so that the white side faces you.",
+           "board": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w"
+          },
+          {
+           "speaker": "benet",
+           "text": "New game. You have White. Your move.",
+           "ask": {
+            "any": true,
+            "show": "e2e4",
+            "replies": {
+             "e2e4": "King's pawn. Straight down the middle. I expected that of you.",
+             "d2d4": "Queen's pawn. Oh dear. You mean to sit here until supper.",
+             "c2c4": "The English. In my own yard.",
+             "g1f3": "A knight, and nothing given away. A quiet move! You were listening.",
+             "b1c3": "The other knight. Hm. My friend used to do that. It never once worked, and he never once stopped.",
+             "f2f4": "The Bird. You've been up a volcano, so I'll put it down to the fumes.",
+             "g2g4": "Hm. {name}. Did you hit your head up there?",
+             "b2b4": "That's the move of somebody who has slept very well, or not at all.",
+             "g2g3": "Careful. Patient. The mountain has done something to you.",
+             "b2b3": "Careful. Patient. The mountain has done something to you.",
+             "a2a3": "Ha! You give the turn straight back to me. Now I have to do something.",
+             "h2h3": "Ha! You give the turn straight back to me. Now I have to do something.",
+             "*": "Well, now. I haven't seen that one in thirty years. I don't think I missed it."
+            },
+            "wrong": {
+             "*": "Not even up a volcano, {name}. That man doesn't go there."
+            }
+           }
+          },
+          {
+           "speaker": "benet",
+           "text": "Give me a while. I'm not as quick as I was."
+          },
+          {
+           "speaker": "benet",
+           "text": "And {name}? Keep the pawn. I've carved another. That one has been places."
+          },
+          {
+           "speaker": "narrator",
+           "text": "End of Chapter 2.",
+           "board": "",
+           "card": {
+            "over": "Chapter 2: Ash and Bells",
+            "title": "Ende",
+            "sub": "The bells ring for morning, and nobody is listening in."
+           }
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 1200,
+         "credits": 100,
+         "set_flag": "chapter2_complete"
+        }
+       ]
+      },
+      {
+       "id": "sq_ab_song",
+       "name": "Das letzte Lied",
+       "level": 13,
+       "requires": [
+        "q_ab_road"
+       ],
+       "giver": "kunhild",
+       "side": true,
+       "summary": "The Choir's cantors still sing on the mountain. Bring Sister Kunhild their handbells.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "kunhild",
+           "text": "They're still up there, you know. My section. The altos."
+          },
+          {
+           "speaker": "kunhild",
+           "text": "They won't stop because you ask. I wouldn't have. But they can't sing without a bell to take the note from."
+          },
+          {
+           "speaker": "kunhild",
+           "text": "Bring me four of them. I'll melt them down and make something with no opinions. Spoons."
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "where": "the Aschenberg",
+         "goals": [
+          {
+           "kind": "collect",
+           "name": "Choir handbells",
+           "count": 4,
+           "from": [
+            "choir_cantor"
+           ],
+           "chance": 0.9,
+           "maps": [
+            "ab_road",
+            "ab_hall",
+            "ab_pit"
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "npc": "kunhild",
+         "lines": [
+          {
+           "speaker": "kunhild",
+           "text": "Four. That's half a choir."
+          },
+          {
+           "speaker": "narrator",
+           "text": "She unwraps her own from its stocking and puts it with the others."
+          },
+          {
+           "speaker": "kunhild",
+           "text": "Five. There. I'd like to sing something tonight that isn't for anybody."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 1100,
+         "credits": 120,
+         "choose": [
+          "criers_bell",
+          "moss_wife_charm"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "sq_ab_face",
+       "name": "Dietmars Gesicht",
+       "level": 14,
+       "requires": [
+        "q_ab_gate"
+       ],
+       "giver": "dietmar",
+       "side": true,
+       "summary": "Dietmar has taken off his Face Guard's mirror, and can't remember what he looks like. His portrait hangs somewhere in the fortress.",
+       "steps": [
+        {
+         "type": "dialogue",
+         "lines": [
+          {
+           "speaker": "dietmar",
+           "text": "I took it off. The mirror. I've worn it two years. You're not going to hit me, are you?"
+          },
+          {
+           "speaker": "dietmar",
+           "text": "Only I've got no idea what I look like. My wife says brown eyes. She says it as if she's guessing."
+          },
+          {
+           "speaker": "dietmar",
+           "text": "They painted every one of us before they gave us the mirror. The pictures will be in there somewhere. Could you look?"
+          }
+         ]
+        },
+        {
+         "type": "goals",
+         "where": "Burg Aschenberg",
+         "goals": [
+          {
+           "kind": "search",
+           "name": "Dietmar's portrait",
+           "spots": [
+            {
+             "map": "ab_hall",
+             "at": [
+              330,
+              772
+             ],
+             "label": "Behind the pillar",
+             "text": "A stack of small portraits, faces to the wall. None of them is Dietmar. All of them are somebody."
+            },
+            {
+             "map": "ab_hall",
+             "at": [
+              1010,
+              772
+             ],
+             "label": "Behind the brazier",
+             "text": "Under a cloth: 'Recruit 2,114. D.' A man with a big nose and a kind, surprised expression."
+            },
+            {
+             "map": "ab_pit",
+             "at": [
+              565,
+              780
+             ],
+             "label": "In a tool chest",
+             "text": "A pocket mirror, the ordinary kind that only shows what's in front of it. He might like that better than the picture."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "dialogue",
+         "npc": "dietmar",
+         "lines": [
+          {
+           "speaker": "narrator",
+           "text": "Dietmar looks at the portrait for a long time. Then he looks in the pocket mirror. Then at the portrait again."
+          },
+          {
+           "speaker": "dietmar",
+           "text": "Brown. She was right. She was right all along."
+          },
+          {
+           "speaker": "dietmar",
+           "text": "That is a very big nose."
+          },
+          {
+           "speaker": "dietmar",
+           "text": "I'm going home. If the captain asks, you never saw my face. Well. You did. You know what I mean."
+          }
+         ]
+        },
+        {
+         "type": "reward",
+         "xp": 1200,
+         "credits": 150,
+         "choose": [
+          "ash_steel_kite",
+          "book_of_bells",
+          "ash_hide_brigandine"
+         ]
         }
        ]
       }

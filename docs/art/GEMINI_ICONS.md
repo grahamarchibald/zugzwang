@@ -211,6 +211,7 @@ The objects, reading left to right, top row first:
 - `eberhards_tongs`: a pair of old blacksmith's tongs, black iron, slightly open
 - `moss_ward`: a wreath of living dark-green moss around a smooth grey stone with a carved spiral
 - `rods_toll_token`: a flat grey river stone with a very clumsily scratched picture of a bridge
+- `prior_pawn`: one white wooden chess pawn, worn smooth at the shoulders, standing upright
 - `venns_spyglass`: a dented brass telescope, half extended
 - `torn_pelt`: a ragged strip of brown fur with torn edges
 - `yellowed_fang`: one chipped old yellow animal tooth

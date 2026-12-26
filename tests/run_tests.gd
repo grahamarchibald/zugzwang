@@ -54,12 +54,26 @@ const SUITES := [
 	"res://tests/test_v724.gd",
 	"res://tests/test_v725.gd",
 	"res://tests/test_v726.gd",
+	"res://tests/test_v73.gd",
 ]
+
+
+## 0.73: a script error ends a test early without failing a check, so it used to count as a pass. Now it fails it.
+class ErrorCatcher extends Logger:
+	var errors: Array = []
+
+	func _log_error(function: String, file: String, line: int, code: String, rationale: String, _editor_notify: bool,
+			error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		var what := rationale if rationale != "" else code
+		if error_type == ERROR_TYPE_SCRIPT and not what.contains("Identifier not found: Game") and not what.contains("Failed to compile depended scripts"):
+			errors.append("%s (%s:%d in %s)" % [what, file.get_file(), line, function])
 
 
 func _initialize() -> void:
 	var total := 0
 	var failed: Array = []
+	var catcher := ErrorCatcher.new()
+	OS.add_logger(catcher)
 	# TEST_SHARD=1/3 runs every third suite, so three processes can share the work (give each its own XDG_DATA_HOME).
 	var shard := OS.get_environment("TEST_SHARD").split("/")
 	for i in SUITES.size():
@@ -78,7 +92,10 @@ func _initialize() -> void:
 			# TEST_SEED shifts every seed at once, to check that no test leans on one lucky roll.
 			seed(hash(suite.current_test) + int(OS.get_environment("TEST_SEED")))
 			var before := suite.failures.size()
+			catcher.errors.clear()
 			suite.call(name)
+			if not catcher.errors.is_empty():
+				suite.failures.append("%s: script error: %s" % [suite.current_test, catcher.errors[0]])
 			if suite.failures.size() > before:
 				failed.append_array(suite.failures.slice(before))
 	for f in failed:
