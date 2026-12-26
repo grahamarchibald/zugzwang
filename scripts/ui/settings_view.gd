@@ -34,10 +34,12 @@ func _init(text_color: Color = UiKit.TEXT, compact := false) -> void:
 	var snd := UiKit.vbox(10)
 	snd.custom_minimum_size.x = 300
 	add_child(snd)
-	snd.add_child(UiKit.label("Sound", 22, UiKit.ACCENT))
+	var head := UiKit.label("Sound", 22, UiKit.ACCENT)
+	head.mouse_filter = Control.MOUSE_FILTER_STOP
+	head.tooltip_text = "Each area has its own tune and sounds: surf and gulls on the quay and the cliffs, birds in the fields and woods, the fire in the Tatzelwurm, dripping water underground. Fights have their own music, and bosses louder."
+	snd.add_child(head)
 	snd.add_child(SoundSettings.new())
-	if not compact:
-		snd.add_child(UiKit.wrap_label("Each area has its own tune and sounds: surf and gulls on the quay and the cliffs, birds in the fields and woods, the fire in the Tatzelwurm, dripping water underground. Fights have their own music, and bosses louder.", 13, UiKit.MUTED))
+	snd.add_child(SupportRow.new())
 	var vis := UiKit.vbox(10)
 	vis.custom_minimum_size.x = 240
 	add_child(vis)

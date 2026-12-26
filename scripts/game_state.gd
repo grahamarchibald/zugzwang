@@ -98,7 +98,7 @@ func toggle_fullscreen() -> void:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 
-func new_game(p_name: String, class_id: String = CharacterData.WANDERER, look: Dictionary = {}, german: Dictionary = {}, p_slot: int = 0, p_difficulty: String = Difficulty.DEFAULT) -> void:
+func new_game(p_name: String, class_id: String = CharacterData.WANDERER, look: Dictionary = {}, german: Dictionary = {}, p_slot: int = 0, p_difficulty: String = Difficulty.DEFAULT, p_tips := false) -> void:
 	if p_slot > 0:
 		slot = p_slot
 	playtest = false
@@ -111,6 +111,7 @@ func new_game(p_name: String, class_id: String = CharacterData.WANDERER, look: D
 	for k in german.keys():
 		character.german[k] = int(german[k])
 	character.difficulty = p_difficulty
+	Tips.set_on(character, p_tips)
 	save()
 	arrived = true
 	goto_world()

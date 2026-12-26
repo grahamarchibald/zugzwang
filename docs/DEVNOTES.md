@@ -1793,3 +1793,13 @@ A new look, starting with three screens: old German broadsheets and engraved sea
 ## 0.73.2 — A sharper axe
 
 - The Berserker's **Bearded Axe** gives +3 Strength instead of +3 Intellect.
+
+## 0.73.3 — Easier to report, easier to update
+
+- **Updates and bugs,** a new part of Settings, on the title screen and in the Journal. **Copy bug report** puts your
+  version, your hero, where you are and the latest errors on the clipboard, ready to paste into a message; the game
+  sends nothing by itself. **Look for update** opens the download page, and **Save folder** shows your save files.
+- **Tips, if you want them.** Making a new hero now asks whether to show tips as you play. It's ticked for your first
+  hero. For a hero you already have, the switch is in the Journal, under Settings.
+- **A fairer fight.** Late in Chapter 2, a captain who comes with a guard no longer calls in a second one. Three against
+  one was much harder than anything around it.

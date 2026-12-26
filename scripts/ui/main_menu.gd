@@ -23,6 +23,7 @@ var _foot: HBoxContainer
 ## Holds the paper slip under the seal: whom it continues, and that hero's small Delete.
 var _last_row: HBoxContainer
 var _slot_label: Label
+var _tips_box: CheckBox
 ## The slot a new character will be saved in.
 var _new_slot := 1
 ## The slot whose Delete was pressed once (press again to confirm), or 0.
@@ -304,7 +305,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_show_chronik(false)
 		get_viewport().set_input_as_handled()
 		return
-	if ke != null and ke.pressed and not ke.echo and ke.keycode == KEY_F9 and not is_instance_valid(_playtest):
+	if ke != null and ke.pressed and not ke.echo and ke.keycode == KEY_F9 and Playtest.available() and not is_instance_valid(_playtest):
 		toggle_playtest()
 		get_viewport().set_input_as_handled()
 
@@ -387,7 +388,13 @@ func _build_new_game(root: Control) -> void:
 	_slot_label = UiKit.label("", 14, UiKit.MUTED)
 	row.add_child(_slot_label)
 	row.add_child(UiKit.spacer())
-	row.add_child(UiKit.button("Back", _show_menu, 140))
+	_tips_box = CheckBox.new()
+	_tips_box.name = "TipsAsk"
+	_tips_box.text = "Show tips as I play"
+	_tips_box.add_theme_font_size_override("font_size", 15)
+	_tips_box.tooltip_text = "A small card the first time something new comes up: the bag, a shop, a glowing ability... You can switch it any time in the Journal's settings."
+	row.add_child(_tips_box)
+	row.add_child(UiKit.button("Back", _show_menu, 120))
 	row.add_child(Brand.dress(UiKit.button("Begin adventure", _start, 220)))
 	_update_preview()
 
@@ -565,12 +572,13 @@ func _show_new_game(slot: int = 0) -> void:
 	_slot_label.text = "Saved in slot %d of %d" % [slot, SaveSystem.SLOTS]
 	_home.visible = false
 	_new_panel.visible = true
+	_tips_box.button_pressed = SaveSystem.characters().is_empty()   # 0.73.3: on for a first hero, off after that
 	_name_edit.grab_focus()
 
 
 func _start() -> void:
 	var n := _name_edit.text.strip_edges()
-	Game.new_game(n if n != "" else "Hero", CharacterData.WANDERER, _look(), _german, _new_slot, _difficulty)
+	Game.new_game(n if n != "" else "Hero", CharacterData.WANDERER, _look(), _german, _new_slot, _difficulty, _tips_box.button_pressed)
 
 
 ## The big round button of red wax. The word is pressed into it.

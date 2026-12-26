@@ -75,7 +75,7 @@ Works on Apple Silicon and Intel Macs. It uses the GL Compatibility renderer, th
   fight and you limp away with a quarter of your health; Retry starts the fight again as it was.
 - **Difficulty:** Story, Normal or Hardcore, picked when you make a hero. On Hardcore death is permanent (fleeing
   still works). Story and Normal can be switched in the pause menu.
-- **Playtest mode:** `F9` on the title screen builds a test hero of any class and level and opens an arena to fight any
+- **Playtest mode** (only when you run the project, not in the download): `F9` on the title screen builds a test hero of any class and level and opens an arena to fight any
   enemy; `F9` in the world opens the test tools. It never touches your three characters.
 - **Duel Hall:** in Eisenfurt (the barge from Mühlbach quay, after *The Irrlicht*). Gerlinde has the ladder, Bertram
   the quartermaster, Falk is your rival. Bouts cost nothing and nobody dies there.

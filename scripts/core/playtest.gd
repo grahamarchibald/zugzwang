@@ -5,6 +5,11 @@ extends RefCounted
 ## never touch the three character slots. tests/sim_balance.gd uses the same story-gear builder.
 
 const SAVE_PATH := "user://playtest.json"
+## Only when the game runs from the project. In the download F9 does nothing: the arena would give every foe away (0.73.3).
+static func available() -> bool:
+	return not OS.has_feature("template")
+
+
 const GEAR := ["start", "story", "shop"]
 const GEAR_NAMES := {"start": "Starting clothes", "story": "Story gear for the level", "shop": "Best in the shops"}
 

@@ -1,22 +1,22 @@
 {
- "version": "0.73.2",
+ "version": "0.73.3",
  "title": "Zugzwang",
  "items": [
   [
+   "Updates and bugs,",
+   "a new part of Settings, on the title screen and in the Journal."
+  ],
+  [
+   "Tips, if you want them.",
+   "Making a new hero now asks whether to show tips as you play."
+  ],
+  [
+   "A fairer fight.",
+   "Late in Chapter 2, a captain who comes with a guard no longer calls in a second one."
+  ],
+  [
    "The end of Chapter 2.",
    "The Aschenberg is open, for levels 13 to 15."
-  ],
-  [
-   "A game of chess.",
-   "Before you climb, Prior Benedikt has a position to show you, and it's your move."
-  ],
-  [
-   "Friends remember.",
-   "There are up to four ways into the fortress, depending on who you helped along the way."
-  ],
-  [
-   "The world notices.",
-   "Once the chapter is over, people all over the country have something new to say."
   ]
  ]
 }

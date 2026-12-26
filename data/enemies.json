@@ -2674,6 +2674,7 @@
       {
         "below": 0.5,
         "message": "The Captain blows his whistle: \"Wache!\" A Face Guard runs up to cover him.",
+        "with_company": "The Captain blows his whistle: \"Wache!\" Nobody comes. Everybody he has is already here.",
         "summon": [
           {
             "enemy": "face_guard",

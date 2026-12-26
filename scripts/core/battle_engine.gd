@@ -1320,9 +1320,17 @@ func _check_phases(f: Fighter) -> void:
 			f.listens = true
 		if phase.has("heal_pct"):   # 0.68: the Feuermann's coals flare up
 			_heal(f, f, roundi(f.max_hp * float(phase["heal_pct"])), {"source_name": phase.get("heal_name", "a second wind")})
-		_emit({"type": "phase", "target": f.id, "text": phase.get("message", "%s grows desperate!" % f.display_name)})
-		for call: Dictionary in phase.get("summon", []):
-			_summon_call(f, call)
+		var company := _company(f) if phase.has("with_company") else []
+		_emit({"type": "phase", "target": f.id, "text": phase.get("message", "%s grows desperate!" % f.display_name) if company.is_empty() else phase["with_company"]})
+		if company.is_empty():
+			for call: Dictionary in phase.get("summon", []):
+				_summon_call(f, call)
+		else:   # 0.73.3: whoever came with it is all the help it gets
+			for ally: Fighter in company:
+				if ally.is_alive():
+					ally.summoned_by = f.id
+					_post_guard(ally, f)
+					break
 		if phase.has("shield"):
 			raise_shell(f, phase["shield"])
 
@@ -1417,10 +1425,21 @@ func _read_habits(f: Fighter) -> void:
 func _summon_call(f: Fighter, call: Dictionary) -> Fighter:
 	var add := summon(f, String(call.get("enemy", "")), int(call.get("level", 0)), float(call.get("power", 1.0)))
 	if add != null and call.get("guard", false):
-		add.guard = true
-		_emit({"type": "phase", "target": add.id, "text": "%s guards %s: %s takes %d%% less damage while it stands. Bring it down first!" % [
-			add.display_name, f.display_name, f.display_name, roundi(GUARD_CUT * 100.0)]})
+		_post_guard(add, f)
 	return add
+
+
+## `ally` steps in front of `lord`, who takes less damage for as long as it stands.
+func _post_guard(ally: Fighter, lord: Fighter) -> void:
+	ally.guard = true
+	_emit({"type": "phase", "target": ally.id, "text": "%s guards %s: %s takes %d%% less damage while it stands. Bring it down first!" % [
+		ally.display_name, lord.display_name, lord.display_name, roundi(GUARD_CUT * 100.0)]})
+
+
+## Whoever walked into the fight at `f`'s side, standing or not (not the helpers it called later).
+func _company(f: Fighter) -> Array:
+	return fighters.filter(func(x: Variant) -> bool:
+		return x is Fighter and x != f and (x as Fighter).team == f.team and (x as Fighter).summoned_by == "")
 
 
 ## "Alle hören mit" (0.68): true if `target` is listening for exactly this move from `actor`.
