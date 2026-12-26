@@ -219,6 +219,59 @@ def hole_centre(m):
     return float(xs.mean()), float(ys.mean())
 
 
+# 0.72.4: the heads were painted as busts, with the neck flaring out to a point over the shoulders. Per head, in pixels of
+# its cut picture: the row the flare starts at and the nape's x there (None: a straight neck already), and the last clean
+# row of the neck, from which it carries on straight down into the collar.
+NECKS = {"head": ((158, 24.5), 212), "head_f": ((150, 28.5), 202), "head_ch2": (None, 208), "head_f_ch2": (None, 182)}
+NECK_DOWN = 15.0   # how far below the head joint the neck reaches, in rig units
+
+
+# 0.72.4: bits of mannequin painted onto a piece, as a polygon in pixels of its cut picture (a bare shoulder in a guard).
+WIPES = {"pauldron_leather_t1": [(-2, -2), (63, -2), (60, 5), (38, 18), (17, 34), (8, 47), (-2, 52)]}
+
+
+def wipe(entry, part):
+    for res in [entry["png"]] + list(entry["layers"].values()):
+        path = os.path.join(ROOT, res.replace("res://", ""))
+        im = Image.open(path).convert("RGBA")
+        gone = Image.new("L", im.size, 0)
+        ImageDraw.Draw(gone).polygon(WIPES[part], fill=255)
+        a = np.asarray(im).copy()
+        a[..., 3] = np.where(np.asarray(gone) > 0, 0, a[..., 3])
+        Image.fromarray(a, "RGBA").save(path, optimize=True)
+
+
+def neck_column(entry, part):
+    """Trims the flare off a head's neck and lengthens it (see NECKS): the neck is drawn behind the collar and must
+    reach down inside it."""
+    trim, last = NECKS[part]
+    x0, y0, w_u, h_u = entry["rect"]
+    H = int(round((NECK_DOWN - y0) * PX_PER_UNIT))
+    paths = [entry["png"]] + list(entry["layers"].values())
+    for n, res in enumerate(paths):
+        path = os.path.join(ROOT, res.replace("res://", ""))
+        a = np.asarray(Image.open(path).convert("RGBA")).astype(np.float32)
+        out = np.zeros((H, a.shape[1], 4), np.float32)
+        out[:last] = a[:last]
+        for y in range(last, H):                       # the last rows, there and back again, so the hatching goes on
+            t = (y - last) % 28
+            out[y] = a[last - 1 - (t if t < 14 else 27 - t)]
+        if trim:
+            ty, tx = trim
+            xs = np.arange(a.shape[1])
+            for y in range(ty, H):
+                edge = tx - 0.05 * (y - ty)
+                keep = np.clip(xs - edge + 0.5, 0, 1)
+                ink = np.clip(3.4 - (xs - edge), 0, 1) * keep
+                if n == 0:
+                    out[y, :, :3] = out[y, :, :3] * (1 - ink[:, None]) + np.array([44.0, 30.0, 20.0]) * ink[:, None]
+                    out[y, :, 3] = np.maximum(out[y, :, 3], ink * 255.0) * keep
+                else:
+                    out[y, :, 3] *= keep * (1 - ink)
+        Image.fromarray(out.clip(0, 255).astype(np.uint8), "RGBA").save(path, optimize=True)
+    entry["rect"] = [x0, y0, w_u, round(H / PX_PER_UNIT, 2)]
+
+
 def build_library(only=None, src=SRC):
     """Cut the painted sheets named in art/painted/library.json into the part library: assets/art/painted/lib/
     <drawn part>.png (+ _main/_accent/_hair/_skin tone layers for recolouring) and lib.json. Each piece is laid onto
@@ -325,6 +378,10 @@ def build_library(only=None, src=SRC):
                 layer = tone_layer(col, al, w)
                 if layer is not None:
                     entry["layers"][key] = save(layer, part + "_" + key)
+            if part in NECKS:
+                neck_column(entry, part)
+            if part in WIPES:
+                wipe(entry, part)
             lib["parts"][part] = entry
             for alias in ([] if "as" in c else tp.get("also", [])):
                 lib["parts"][alias] = dict(entry)

@@ -1653,7 +1653,6 @@
   },
   "cape_plate_t2_ch2": {
    "fit": "h",
-   "drop_grey": true,
    "as": "cape_plate_t2",
    "at": [
     703,

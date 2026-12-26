@@ -18,7 +18,8 @@ func test_venn_wears_a_captains_bicorne() -> void:
 
 
 func test_heads_are_ten_percent_smaller() -> void:
-	check(is_equal_approx(ArtFigure.PAINTED_HEAD_SCALE, 0.96), "0.96, down from 1.07")
+	for b: String in ["m", "f"]:
+		check(ArtFigure.painted_head_scale(b) < 0.97, "%s: smaller than the 1.07 before 0.61" % b)
 
 
 func test_npcs_stand_clear_of_quest_spots_and_arrivals() -> void:

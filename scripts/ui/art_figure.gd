@@ -65,9 +65,9 @@ const PAINTED_JOINT_SHIFT := {
 	# 0.56: the painted heads sat ahead of the painted bodies, on a long neck; set them back over the shoulders
 	"head": Vector2(-5.0, 1.0),
 }
-## 0.56: painted heads a touch larger (they read small on the painted bodies) and painted beards a touch smaller
-## (a full beard rested on the pauldron). Beards shrink about the jaw line (head units), so they keep their place.
-const PAINTED_HEAD_SCALE := 0.96
+## Painted heads: a figure stands about six and a half heads tall (0.72.4; the masculine head is painted bigger). Painted
+## beards are a touch smaller (0.56: a full beard rested on the pauldron) and shrink about the jaw line (head units).
+const PAINTED_HEAD_SCALE := {"m": 0.88, "f": 0.93}
 const PAINTED_BEARD_SCALE := 0.84
 const BEARD_PIVOT := Vector2(9.0, -28.0)
 ## Horizontal slices used when drawing a height-warped part (torso, tabard, cape).
@@ -158,6 +158,13 @@ const CROSS_BUILD_W := {"torso": 0.86, "tabard": 0.98, "back_upper": 0.78, "fron
 	"back_shin": 0.84, "front_shin": 0.84, "back_boot": 0.9, "front_boot": 0.9}
 ## Skinned bodies on or off (Settings > Visuals; tests set it directly). null until first read.
 const SKIN_BODY_Z := 15   # a body set's chest: over the front leg (12-14), under the skirt (16) and collar (17)
+## 0.72.4 (_fit_body): the head joint's height on the torso, how far the chin is above that joint in the painted heads,
+## the air between chin and collar, how far the painted neck stands behind the joint, and the most a shoulder may move.
+const HEAD_SEAT := -87.0
+const CHIN_ABOVE := 12.0
+const CHIN_GAP := 1.5
+const NECK_BACK := 1.5
+const FIT_REACH := 16.0
 static var skins_setting: Variant = null
 static var _skin_sets: Dictionary = {}   # set name -> loaded set ({} when missing)
 
@@ -306,6 +313,10 @@ static func data() -> Dictionary:
 	return _data
 
 
+static func painted_head_scale(build: String) -> float:
+	return float(PAINTED_HEAD_SCALE.get(build, PAINTED_HEAD_SCALE["m"]))
+
+
 func _build() -> void:
 	if _idle_tween:
 		_idle_tween.kill()
@@ -354,7 +365,7 @@ func _build() -> void:
 		if rig_id == "humanoid" and PAINTED_JOINT_SHIFT.has(jn):
 			n.position += PAINTED_JOINT_SHIFT[jn] as Vector2
 		if rig_id == "humanoid" and jn == "head":
-			n.scale = Vector2(PAINTED_HEAD_SCALE, PAINTED_HEAD_SCALE)
+			n.scale = Vector2.ONE * painted_head_scale(String(appearance.get("build", "m")))
 		elif rig_id == "humanoid" and jn == "beard":
 			n.scale = Vector2(PAINTED_BEARD_SCALE, PAINTED_BEARD_SCALE)
 			n.position += BEARD_PIVOT * (1.0 - PAINTED_BEARD_SCALE)
@@ -950,12 +961,9 @@ func _draw() -> void:
 	var info: Dictionary = RIG_INFO.get(rig_id, RIG_INFO["humanoid"])
 	var k := (BOSS_SCALE if is_boss else 1.0)
 	var rx: float = float(info["shadow"]) * k
-	var pts := PackedVector2Array()
-	for i in 28:
-		var a := TAU * i / 28.0
-		pts.append(Vector2(cos(a) * rx, 2 + sin(a) * rx * 0.2))
-	if show_shadow:
-		draw_colored_polygon(pts, Color(0, 0, 0, 0.38 if not _dead else 0.2))
+	if show_shadow:   # a soft pool of shade, darkest under the feet
+		var sh := Vector2(rx * 0.95, rx * 0.17)
+		draw_texture_rect(_shade(), Rect2(Vector2(0, -1.5) - sh, sh * 2.0), false, Color(0, 0, 0, 0.6 if not _dead else 0.32))
 	if skip_state == "frozen" and not _dead:
 		_draw_freeze_ice(rx, k, true)
 	if casting:
@@ -1003,6 +1011,24 @@ func _draw() -> void:
 			_draw_freeze_ice(rx, k, false)
 		elif skip_state == "stun":
 			_draw_stun_halo(k)
+
+
+static var _shade_tex: GradientTexture2D = null
+
+
+static func _shade() -> Texture2D:
+	if _shade_tex == null:
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+		g.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.62), Color(1, 1, 1, 0.0)])
+		_shade_tex = GradientTexture2D.new()
+		_shade_tex.gradient = g
+		_shade_tex.width = 128
+		_shade_tex.height = 128
+		_shade_tex.fill = GradientTexture2D.FILL_RADIAL
+		_shade_tex.fill_from = Vector2(0.5, 0.5)
+		_shade_tex.fill_to = Vector2(1.0, 0.5)
+	return _shade_tex
 
 
 func _draw_part(tex: Texture2D, rect: Rect2, tint: Color, it: Dictionary) -> void:
@@ -1138,6 +1164,8 @@ func _dress(s: Dictionary) -> void:
 		var ld: Dictionary = s["layers"][ln]
 		_skin_bind[ln] = _skin_binds(ld, s)
 		_skin_tex[ln] = _skin_textures(ld, s)
+		if ln == "body" and s.has("fit"):
+			_fit_body(s)
 		for jn: String in ld["chunks"]:
 			if not _joints.has(jn):
 				continue
@@ -1153,6 +1181,37 @@ func _dress(s: Dictionary) -> void:
 		return a["z"] < b["z"] or (a["z"] == b["z"] and a["order"] < b["order"]))
 	_items = keep
 	_skin = s
+
+
+## 0.72.4: seats the arms and the head on the body by where its shoulder and collar are painted ("fit" in the set, from
+## tools/cut_rig.py), not by one offset for every outfit. The neck goes down inside the collar, drawn behind it, and the
+## chin stays just clear of the collar's front edge.
+func _fit_body(s: Dictionary) -> void:
+	var fit: Dictionary = s["fit"]
+	var bind: Transform2D = _skin_bind["body"]["torso"]
+	var sh := bind * Vector2(fit["shoulder"][0], fit["shoulder"][1])
+	# the chest from back to front at the shoulder: the near arm hangs from its middle, the far one is hidden behind it
+	var row := float(fit["shoulder"][1])
+	var x0 := (bind * Vector2(fit["chest"][0], row)).x
+	var x1 := (bind * Vector2(fit["chest"][1], row)).x
+	sh.x = clampf(sh.x, lerpf(x0, x1, 0.34), lerpf(x0, x1, 0.52))
+	var front: Node2D = _joints["front_upper"]
+	var move := (sh - front.position).limit_length(FIT_REACH)
+	for jn: String in ["front_upper", "pauldron"]:
+		(_joints[jn] as Node2D).position += move
+	var arm_w := 11.0 if String(appearance.get("build", "m")) == "f" else 13.0
+	(_joints["back_upper"] as Node2D).position = Vector2(minf(front.position.x - 1.0, x1 - arm_w), front.position.y + 1.0)
+	var head: Node2D = _joints["head"]
+	var nx := float(fit["neck_x"])
+	var y := HEAD_SEAT
+	var rim: Array = fit["rim"]
+	for i: int in [2, 3]:   # the collar at the throat and under the chin
+		if rim[i] != null:
+			y = minf(y, (bind * Vector2(nx, float(rim[i]))).y + CHIN_ABOVE * head.scale.y - CHIN_GAP)
+	head.position = Vector2(clampf((bind * Vector2(nx, 0.0)).x + NECK_BACK, -8.0, 5.0), maxf(y, HEAD_SEAT - 9.0))
+	for it: Dictionary in _items:
+		if String(it.get("name", "")) == "head":
+			it["z"] = SKIN_BODY_Z - 1
 
 
 ## Bind transforms (sheet pixels -> joint space) of one layer's joints. A limb segment's painted bone (`child`) is laid

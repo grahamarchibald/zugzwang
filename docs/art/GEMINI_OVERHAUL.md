@@ -246,7 +246,8 @@ place of "a man". Reuse the 11 outfit messages and save as `<armor>_t<tier>_f.pn
 The first outfit sheets came back painted three-quarter or front-on (front lacing, both shoulders, a deep chest)
 while the heads are pure profile, so the heads sat ahead of the bodies, collars showed at the throat and cloaks and
 shoulder capes stood off the back. This batch paints every outfit again on `outfit_profile_<m|f>.png`: the same
-pieces at the same landmarks, but the body drawn as a true side view with the arm's socket ringed. The pictures go to
+pieces at the same landmarks, but the body drawn as a true side view. Since 0.72.4 the body carries a plain grey
+head and has no ring for the arm's socket, which used to come back painted as an armhole. The pictures go to
 `art/rig/src_profile/`, which the cutter prefers over `art/rig/src/`, so the old sheets stay until each new one is in.
 The cloak and shoulder-piece sheets are painted again too (`capes_p`, `pauldrons_p`).
 
@@ -265,13 +266,13 @@ STYLE: a hand-coloured late-medieval German woodcut print (Bilderbogen), like th
 
 Attached is the TEMPLATE: a flat green page with three grey silhouettes, BODY, ARM and LEG, of a man seen EXACTLY from the side, facing right, like a figure on a coin. Paint over it:
 1. Replace each grey silhouette with that piece of the named outfit, worn on the body. Keep each piece in the same place, at the same size and with the same outline. Never move, enlarge or shrink a piece.
-2. BODY, a strict side view: the chest faces right, the back faces left, and we see ONE shoulder only, with the arm's socket where the dark-green ring is. Show nothing that is only seen from the front: no front lacing, no buttons or clasp down the middle, no second shoulder, no V of a collar opening towards us. Laces, clasps and the front edge of a coat sit on the right-hand outline, seen edge-on.
-3. The neck rises from the back half of the shoulders, as in the template, and stops at the neck line in a close collar that wraps the neck: no shirt, bib or undershirt showing below the throat. No head.
-4. The armhole is closed (the arm is painted separately). Below the hip line, the tunic, coat or skirt hangs down to the hem line; under it the legs are not shown.
+2. BODY, a strict side view: the chest faces right, the back faces left, and we see ONE side only. Show nothing that is only seen from the front: no front lacing, no buttons or clasp down the middle, no second shoulder, no V of a collar opening towards us. Laces, clasps and the front edge of a coat sit on the right-hand outline, seen edge-on.
+3. The plain grey head only shows the size and place of a head. Leave it flat grey, exactly as it is: no face, no hair, no chin, no skin. The clothing ends in a close collar around the neck, one clean edge running all the way round, with nothing painted above it.
+4. The side of the body towards us is ONE UNBROKEN SURFACE of cloth, leather or steel, from the back edge to the chest and from the collar to the belt. The arm is on the page as its own piece and the game lays it on top. So on the body paint no arm, no sleeve, no shoulder guard, no armhole, no hole, no circle, no ring and no seam around a shoulder. Below the hip line, the tunic, coat or skirt hangs down to the hem line and ends in one clean hem; paint no leg, foot or stocking under it.
 5. ARM: the whole sleeve from the shoulder down, hanging straight, as ONE continuous piece, seen from the side. At the bottom, the hand closed in a solid fist (no hole through it: the game draws the weapon in the hand).
 6. LEG: the whole leg from the hip down, hanging straight, as ONE continuous piece, ending in the boot or shoe with the toe pointing right.
 7. No mannequin, no joint balls, no bare body inside the clothes, no seams across the elbow or knee.
-8. Keep the background flat pure green (#00FF00) everywhere else: no shadow, ground, texture, frame or text. Pieces must not touch each other. Leave out the dark-green guide lines, the ring and the labels; they are only guides.
+8. Keep the background flat pure green (#00FF00) everywhere else: no shadow, ground, texture, frame or text. Pieces must not touch each other. Leave out the dark-green guide lines and the labels; they are only guides.
 9. Colour rules, so the game can recolour the pieces:
    - MAIN cloth: bright cobalt blue (#2050E0), with normal shading and hatching.
    - ACCENT cloth and trim: bright magenta (#E020C0).

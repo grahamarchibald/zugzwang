@@ -64,28 +64,22 @@ func test_front_arm_hangs_from_the_shoulder_not_the_chin() -> void:
 
 
 func test_an_outfit_can_move_its_shoulder_to_its_painted_socket() -> void:
+	# 0.72.4: measured by tools/cut_rig.py ("fit" in the set) instead of a hand-set joint_shift
 	ArtFigure.skins_setting = true
-	var plain := ArtFigure.humanoid({"armor": "cloth", "tier": 1, "build": "m", "main": "none", "off": "none"})
-	plain._build()
-	var robe := ArtFigure.humanoid({"armor": "cloth", "tier": 2, "build": "m", "main": "none", "off": "none"})
+	var look := {"armor": "cloth", "tier": 2, "build": "m", "main": "none", "off": "none"}
+	var robe := ArtFigure.humanoid(look)
 	robe._build()
 	check_eq(robe.skin_name, "cloth_t2_m", "the tier-2 robe is the painted set")
-	# 0.66: the profile repaint of this robe has its socket in the usual place, so lend its set a shift for the test
-	var robe_set := ArtFigure.load_skin("cloth_t2_m")
-	var had: Variant = robe_set.get("joint_shift")
-	robe_set["joint_shift"] = {"front_upper": [-10, 11]}
-	var shift: Dictionary = robe_set["joint_shift"]
+	var was := robe.joint("front_upper").position
 	robe.free()
-	robe = ArtFigure.humanoid({"armor": "cloth", "tier": 2, "build": "m", "main": "none", "off": "none"})
+	var fit: Dictionary = ArtFigure.load_skin("cloth_t2_m")["fit"]
+	var had: Array = fit["shoulder"]
+	fit["shoulder"] = [had[0], float(had[1]) + 24.0]   # 24 px of the sheet, painted lower
+	robe = ArtFigure.humanoid(look)
 	robe._build()
-	var d := robe.joint("front_upper").position - plain.joint("front_upper").position
-	check(d.distance_to(Vector2(shift["front_upper"][0], shift["front_upper"][1])) < 0.5,
-		"the shift moves the shoulder of that outfit only (%s)" % d)
-	if had == null:
-		robe_set.erase("joint_shift")
-	else:
-		robe_set["joint_shift"] = had
-	plain.free()
+	var d := robe.joint("front_upper").position - was
+	fit["shoulder"] = had
+	check(d.y > 2.0 and absf(d.x) < 3.0, "a shoulder painted lower hangs the arm lower (%s)" % d)
 	robe.free()
 	ArtFigure.skins_setting = null
 

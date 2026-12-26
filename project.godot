@@ -7,7 +7,7 @@ config_version=5
 
 config/name="Zugzwang"
 config/description="Turn-based PvE duel RPG."
-config/version="0.72.3"
+config/version="0.72.4"
 config/icon="res://assets/icon/icon.png"
 config/windows_native_icon="res://assets/icon/icon.ico"
 config/macos_native_icon="res://assets/icon/icon.icns"

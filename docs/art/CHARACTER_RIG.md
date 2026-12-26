@@ -78,6 +78,16 @@ each pixel, so the triangles go to the right joints.
   is dropped below 0.03.
 - Triangles go to the joint that owns most of their pixels (library), or to the nearest segment (sheets).
 
+### Fitting the pieces to each other (0.72.4)
+- `art/rig/sheets.json`, `"profile"` → `socket` names the painted shoulder of each sheet. `tools/cut_rig.py` fills
+  painted armholes there, removes painted neck stumps, chins and legs under the hem, and writes the set's `fit`: the
+  shoulder, the chest's front and back at that height, and the collar's top edge.
+- `ArtFigure._fit_body` hangs the arms on that shoulder (the far one hidden behind the chest) and seats the head by that
+  collar: the neck goes down inside it, drawn behind it, and the chin stays just clear of its edge.
+- Heads end in a straight neck (`neck_column` in `tools/cut_parts.py`), not a flared bust.
+- After a repaint, set the sheet's `socket` again, with `"heal": false` if the shoulder is painted closed, and drop the
+  `neck`, `wipe`, `hem_y` and `leg_from` made for the old picture.
+
 ## Proportions
 Every humanoid is about 6.5 heads tall. The rig lengths, in units, are:
 

@@ -7,31 +7,16 @@
   "pieces": {
    "body": {
     "erase": [
-     [
-      200,
-      110
-     ],
-     [
-      275,
-      110
-     ],
-     [
-      275,
-      185
-     ],
-     [
-      200,
-      165
-     ]
+     [200, 110],
+     [275, 110],
+     [275, 185],
+     [200, 165]
     ]
    }
   },
   "profile": {
-   "pieces": {
-    "body": {
-     "trim_hem": true
-    }
-   }
+   "socket": [229, 280, 59, 85],
+   "hem_y": 1136
   }
  },
  "cloth_t1_f": {
@@ -41,24 +26,15 @@
   "pieces": {
    "body": {
     "erase": [
-     [
-      200,
-      110
-     ],
-     [
-      275,
-      110
-     ],
-     [
-      275,
-      205
-     ],
-     [
-      200,
-      165
-     ]
+     [200, 110],
+     [275, 110],
+     [275, 205],
+     [200, 165]
     ]
    }
+  },
+  "profile": {
+   "socket": [221, 271, 40, 64]
   }
  },
  "cloth_t2_m": {
@@ -66,13 +42,28 @@
   "tier": 2,
   "build": "m",
   "joint_shift": {
-   "front_upper": [
-    -10,
-    11
+   "front_upper": [-10, 11],
+   "pauldron": [-10, 11]
+  },
+  "profile": {
+   "socket": [219, 286, 55, 78],
+   "grey_min": 60,
+   "wipe": [
+    [
+     [745, 686],
+     [832, 680],
+     [834, 738],
+     [800, 728],
+     [765, 712],
+     [748, 700]
+    ]
    ],
-   "pauldron": [
-    -10,
-    11
+   "neck": [
+    [188, 136],
+    [270, 136],
+    [262, 168],
+    [220, 157],
+    [191, 152]
    ]
   }
  },
@@ -80,48 +71,71 @@
   "armor": "plate",
   "tier": 3,
   "build": "m",
-  "outfit": true
+  "outfit": true,
+  "profile": {
+   "socket": [198, 274, 72, 90]
+  }
  },
  "faceguard_m": {
   "armor": "plate",
   "tier": 3,
   "build": "m",
-  "outfit": true
+  "outfit": true,
+  "profile": {
+   "socket": [210, 245, 55, 60],
+   "heal": false
+  }
  },
  "founder_m": {
   "armor": "leather",
   "tier": 3,
   "build": "m",
-  "outfit": true
+  "outfit": true,
+  "profile": {
+   "socket": [200, 273, 57, 69]
+  }
  },
  "crier_m": {
   "armor": "cloth",
   "tier": 3,
   "build": "m",
-  "outfit": true
+  "outfit": true,
+  "profile": {
+   "socket": [216, 267, 50, 60]
+  }
  },
  "burner_m": {
   "armor": "homespun",
   "tier": 3,
   "build": "m",
-  "outfit": true
+  "outfit": true,
+  "profile": {
+   "socket": [224, 273, 55, 68]
+  }
  },
  "mosswife_f": {
   "armor": "cloth",
   "tier": 3,
   "build": "f",
-  "outfit": true
+  "outfit": true,
+  "profile": {
+   "socket": [211, 284, 55, 71]
+  }
  },
  "cloth_t0_m": {
   "armor": "cloth",
   "tier": 0,
   "build": "m",
   "profile": {
-   "patch": [
-    [
-     195,
-     268
-    ]
+   "socket": [195, 258, 59, 88],
+   "neck": [
+    [188, 60],
+    [320, 60],
+    [320, 143],
+    [272, 154],
+    [265, 158],
+    [188, 135],
+    [186, 130]
    ]
   }
  },
@@ -130,12 +144,7 @@
   "tier": 1,
   "build": "f",
   "profile": {
-   "patch": [
-    [
-     163,
-     252
-    ]
-   ]
+   "socket": [171, 255, 73, 93]
   }
  },
  "leather_t2_m": {
@@ -143,12 +152,7 @@
   "tier": 2,
   "build": "m",
   "profile": {
-   "patch": [
-    [
-     226,
-     257
-    ]
-   ]
+   "socket": [224, 278, 62, 75]
   }
  },
  "leather_t3_f": {
@@ -156,12 +160,7 @@
   "tier": 3,
   "build": "f",
   "profile": {
-   "patch": [
-    [
-     157,
-     299
-    ]
-   ]
+   "socket": [159, 305, 74, 88]
   }
  },
  "homespun_t0_m": {
@@ -169,14 +168,10 @@
   "tier": 0,
   "build": "m",
   "profile": {
-   "pieces": {
-    "body": {
-     "trim_hem": true,
-     "marks": {
-      "neck": 0.05
-     }
-    }
-   }
+   "socket": [210, 282, 62, 89],
+   "hem_y": 841,
+   "ragged": true,
+   "donor_y": 205
   }
  },
  "homespun_t0_f": {
@@ -184,14 +179,237 @@
   "tier": 0,
   "build": "f",
   "profile": {
+   "socket": [233, 261, 77, 92],
+   "hem_y": 867,
+   "ragged": true,
+   "donor_y": 175
+  }
+ },
+ "cloak_t0_f": {
+  "armor": "cloak",
+  "tier": 0,
+  "build": "f",
+  "profile": {
+   "socket": [213, 258, 44, 50]
+  }
+ },
+ "cloak_t0_m": {
+  "armor": "cloak",
+  "tier": 0,
+  "build": "m",
+  "profile": {
+   "socket": [229, 256, 59, 59],
+   "hem_y": 832
+  }
+ },
+ "cloth_t0_f": {
+  "armor": "cloth",
+  "tier": 0,
+  "build": "f",
+  "profile": {
+   "socket": [229, 261, 47, 54],
+   "neck": [
+    [120, 136],
+    [320, 136],
+    [320, 158],
+    [259, 161],
+    [196, 148],
+    [189, 145],
+    [120, 147]
+   ]
+  }
+ },
+ "cloth_t2_f": {
+  "armor": "cloth",
+  "tier": 2,
+  "build": "f",
+  "profile": {
+   "socket": [218, 275, 56, 64]
+  }
+ },
+ "cloth_t3_f": {
+  "armor": "cloth",
+  "tier": 3,
+  "build": "f",
+  "profile": {
+   "socket": [227, 269, 43, 59]
+  }
+ },
+ "cloth_t3_m": {
+  "armor": "cloth",
+  "tier": 3,
+  "build": "m",
+  "profile": {
+   "socket": [219, 266, 49, 58],
+   "neck": [
+    [204, 120],
+    [320, 120],
+    [320, 170],
+    [292, 171],
+    [284, 175],
+    [207, 151],
+    [205, 147]
+   ]
+  }
+ },
+ "leather_t0_f": {
+  "armor": "leather",
+  "tier": 0,
+  "build": "f",
+  "profile": {
+   "socket": [202, 249, 51, 66],
+   "hem_y": 750,
+   "neck": [
+    [196, 60],
+    [320, 60],
+    [320, 145],
+    [279, 154],
+    [267, 148],
+    [200, 119],
+    [197, 117]
+   ]
+  }
+ },
+ "leather_t0_m": {
+  "armor": "leather",
+  "tier": 0,
+  "build": "m",
+  "profile": {
+   "socket": [215, 276, 56, 71]
+  }
+ },
+ "leather_t1_f": {
+  "armor": "leather",
+  "tier": 1,
+  "build": "f",
+  "profile": {
+   "socket": [223, 274, 57, 74],
+   "wipe": [
+    [
+     [178, 120],
+     [285, 120],
+     [285, 215],
+     [270, 213],
+     [268, 186],
+     [183, 161]
+    ]
+   ]
+  }
+ },
+ "leather_t1_m": {
+  "armor": "leather",
+  "tier": 1,
+  "build": "m",
+  "profile": {
+   "socket": [160, 298, 70, 84]
+  }
+ },
+ "leather_t2_f": {
+  "armor": "leather",
+  "tier": 2,
+  "build": "f",
+  "profile": {
+   "socket": [184, 274, 66, 76],
+   "neck": [
+    [168, 90],
+    [320, 90],
+    [320, 152],
+    [260, 159],
+    [254, 160],
+    [173, 133],
+    [169, 130]
+   ]
+  }
+ },
+ "leather_t3_m": {
+  "armor": "leather",
+  "tier": 3,
+  "build": "m",
+  "profile": {
+   "socket": [190, 252, 58, 80],
+   "hem_y": 740,
+   "neck": [
+    [203, 30],
+    [320, 30],
+    [320, 130],
+    [288, 133],
+    [282, 137],
+    [277, 135],
+    [203, 103],
+    [200, 95]
+   ]
+  }
+ },
+ "plate_t0_f": {
+  "armor": "plate",
+  "tier": 0,
+  "build": "f",
+  "profile": {
+   "socket": [227, 260, 55, 79]
+  }
+ },
+ "plate_t0_m": {
+  "armor": "plate",
+  "tier": 0,
+  "build": "m",
+  "profile": {
+   "socket": [178, 266, 71, 99]
+  }
+ },
+ "plate_t1_m": {
+  "armor": "plate",
+  "tier": 1,
+  "build": "m",
+  "profile": {
+   "socket": [190, 263, 67, 87]
+  }
+ },
+ "plate_t2_f": {
+  "armor": "plate",
+  "tier": 2,
+  "build": "f",
+  "profile": {
+   "socket": [208, 232, 86, 114]
+  }
+ },
+ "plate_t2_m": {
+  "armor": "plate",
+  "tier": 2,
+  "build": "m",
+  "profile": {
+   "hem_y": 750,
+   "socket": [196, 222, 72, 92],
+   "wipe": [
+    [
+     [200, 655],
+     [252, 655],
+     [258, 752],
+     [168, 752]
+    ]
+   ],
+   "leg_from": [163, 757, 416, 1236],
+   "px_per_unit": 4.66,
    "pieces": {
-    "body": {
-     "trim_hem": true,
-     "marks": {
-      "neck": 0.05
-     }
+    "leg": {
+     "extend_to": 715
     }
    }
+  }
+ },
+ "plate_t3_f": {
+  "armor": "plate",
+  "tier": 3,
+  "build": "f",
+  "profile": {
+   "socket": [225, 262, 52, 81]
+  }
+ },
+ "plate_t3_m": {
+  "armor": "plate",
+  "tier": 3,
+  "build": "m",
+  "profile": {
+   "socket": [208, 271, 70, 97]
   }
  }
 }

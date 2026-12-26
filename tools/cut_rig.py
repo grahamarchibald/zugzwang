@@ -25,7 +25,12 @@ sheets     an outfit sheet (docs/art/GEMINI_OVERHAUL.md) shows three pieces on f
            body, then the leg, then the arm) and the sheet's scale itself. art/rig/sheets.json can help a stubborn
            sheet: a pixel on each piece ("at"), moved landmarks (fractions of the piece's height from the top), or
            px_per_unit. The arm and leg serve both sides; the game darkens the back ones.
-Needs Pillow and numpy.
+0.72.4, under "profile" in sheets.json: `socket` [cx, cy, rx, ry] is the shoulder on the body (the arm hangs there, and a
+           painted armhole is filled in unless "heal": false); `neck` a polygon round a painted neck, where colour alone
+           cannot find it; `hem_y` the row the skirt ends at; `wipe` polygons of stray paint; `leg_from` a leg to copy
+           out from under the skirt. The set's "fit" (shoulder, chest, collar) tells the game where arms and head go.
+Needs Pillow, numpy and scipy; filling a new armhole also opencv-contrib-python-headless (results are kept in
+art/rig/healed/).
 """
 import json
 import os
@@ -403,6 +408,154 @@ def patch_socket(rgb, alpha, seed, tol=55.0):
     return out
 
 
+def heal_socket(rgb, alpha, sock, name, donor_y=0):
+    """0.72.4: the outfit template marked an "arm socket", so most bodies were painted with an armhole that showed round the
+    arm. The ellipse `sock` (cx, cy, rx, ry in sheet pixels) is painted over with cloth from the rest of the body, folds
+    and hatching included (OpenCV's shift-map inpainting: pip install opencv-contrib-python-headless). The mended patch is
+    kept in art/rig/healed/<name>.png with its socket, so OpenCV is only needed for a new sheet or a moved socket."""
+    cx, cy, rx, ry = [int(v) for v in sock]
+    h, w = alpha.shape
+    y0, y1, x0, x1 = max(0, cy - ry - 90), min(h, cy + ry + 170), max(0, cx - rx - 120), min(w, cx + rx + 150)
+    kept = os.path.join(ROOT, "art", "rig", "healed", name + ".png")
+    tag = "%s %s" % (json.dumps([cx, cy, rx, ry] + ([donor_y] if donor_y else [])), rgb.shape[:2])
+    if os.path.exists(kept):
+        im = Image.open(kept)
+        if im.info.get("socket") == tag:
+            a = np.asarray(im.convert("RGBA")).astype(np.float32)
+            rgb, alpha = rgb.copy(), alpha.copy()
+            w1 = a[..., 3:4] / 255.0
+            rgb[y0:y1, x0:x1] = rgb[y0:y1, x0:x1] * (1 - w1) + a[..., :3] * w1
+            alpha[y0:y1, x0:x1][a[..., 3] > 254] = 1.0
+            return rgb, alpha
+    import cv2
+    cv2.setNumThreads(1)
+    c = np.clip(rgb[y0:y1, x0:x1], 0, 255).astype(np.uint8)
+    hole = np.zeros(c.shape[:2], np.uint8)
+    cv2.ellipse(hole, (cx - x0, cy - y0), (rx, ry), 0, 0, 360, 255, -1)
+    known = ((hole == 0) & (alpha[y0:y1, x0:x1] > 0.9)).astype(np.uint8) * 255
+    if donor_y:      # nothing above this row (a trimmed collar) may be copied into the hole
+        known[:max(0, donor_y - y0)] = 0
+    cv2.setRNGSeed(1)
+    out = np.zeros_like(c)
+    cv2.xphoto.inpaint(cv2.cvtColor(c, cv2.COLOR_RGB2LAB), known, out, cv2.xphoto.INPAINT_SHIFTMAP)
+    out = cv2.cvtColor(out, cv2.COLOR_LAB2RGB).astype(np.float32)
+    soft = cv2.GaussianBlur(hole, (0, 0), 1.5).astype(np.float32)[..., None] / 255.0
+    soft[hole > 0] = 1.0
+    from PIL.PngImagePlugin import PngInfo
+    info = PngInfo()
+    info.add_text("socket", tag)
+    os.makedirs(os.path.dirname(kept), exist_ok=True)
+    Image.fromarray(np.dstack([out, soft * 255]).clip(0, 255).astype(np.uint8), "RGBA").save(kept, pnginfo=info, optimize=True)
+    rgb = rgb.copy()
+    alpha = alpha.copy()
+    rgb[y0:y1, x0:x1] = rgb[y0:y1, x0:x1] * (1 - soft) + out * soft
+    alpha[y0:y1, x0:x1][hole > 0] = 1.0
+    return rgb, alpha
+
+
+def drop_neck(rgb, alpha, at):
+    """0.72.4: the painted neck stump (or half a chin) standing in a body's collar goes, with its outline. The game's
+    head has its own neck, which reaches down inside the collar."""
+    from scipy import ndimage
+    _, region = piece_mask(alpha, at, [0, 0, 99999, 99999])
+    ys, xs = np.nonzero(region)
+    top = ys.min()
+    band = np.zeros_like(region)
+    band[top:top + int(0.15 * (ys.max() - top))] = True
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    skin = region & band & (r > 150) & (r - b > 38) & (r - g > 18) & (g > b) & (g / np.maximum(r, 1) > 0.6)
+    skin = ndimage.binary_closing(skin, iterations=4) & band
+    lab, n = ndimage.label(skin)
+    gone = np.zeros_like(region)
+    for i in range(1, n + 1):
+        cy, cx = np.nonzero(lab == i)
+        if cy.size > 350 and cy.min() < top + 14:      # it reaches the top of the piece: a neck, not a leather strap
+            gone |= lab == i
+    if not gone.any():
+        return alpha
+    alpha = alpha.copy()
+    dark = rgb.max(axis=2) < 120
+    near = ndimage.binary_dilation(gone, iterations=9)
+    cols = np.nonzero(gone.any(axis=0))[0]
+    low = np.full(alpha.shape[1], -1)
+    for x in cols:
+        low[x] = np.nonzero(gone[:, x])[0].max()
+    for x in range(max(0, cols.min() - 9), min(alpha.shape[1], cols.max() + 10)):
+        lx = low[x] if low[x] >= 0 else (low[cols.min()] if x < cols.min() else low[cols.max()]) - 4
+        alpha[:lx + 1, x][(gone | (near & (dark | (alpha < 0.95))) | ~region)[:lx + 1, x]] = 0.0
+    # specks left above the collar
+    lab, n = ndimage.label((alpha > 0.3) & region)
+    if n > 1:
+        size = np.bincount(lab.ravel())
+        size[0] = 0
+        alpha[(lab > 0) & (lab != size.argmax()) & band] = 0.0
+    return alpha
+
+
+def drop_below(rgb, alpha, at, hem_y, ragged=False):
+    """0.72.4: a leg painted under the skirt (the game draws the legs): everything of the body below `hem_y` goes, and the
+    bare skin or hose showing between a ragged hem's tatters just above it."""
+    _, region = piece_mask(alpha, at, [0, 0, 99999, 99999])
+    alpha = alpha.copy()
+    low = region.copy()
+    low[:hem_y] = False
+    alpha[low] = 0.0
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    fringe = region & (r > b + 12) & (r > g) & (r > 90) & ~((r - g > 90) & (b > 90))
+    fringe[:hem_y - 30] = False
+    alpha[fringe] = 0.0
+    if ragged:      # below the lowest blue cloth of each column only its outline stays
+        blue = region & (b > r + 30) & (b > g + 15)
+        for x in np.nonzero(region.any(axis=0))[0]:
+            ys = np.nonzero(blue[:, x])[0]
+            if ys.size and ys.max() > hem_y - 170:
+                alpha[ys.max() + 6:, x][region[ys.max() + 6:, x]] = 0.0
+    return alpha
+
+
+def seat_body(ch, p, cfg, scale, ppu, marks, origin):
+    """0.72.4: the body's bones from its painted shoulder instead of the top of the picture (which was a neck on one
+    sheet and a collar on the next). Returns the set's "fit": the shoulder, and the collar's middle and top rows, all in
+    layer pixels. A robe longer than the figure's legs is shortened below the hip."""
+    a = ch["base"][..., 3] > 0.5
+    sx, sy = (cfg["socket"][0] - origin[0]) * scale, (cfg["socket"][1] - origin[1]) * scale
+    neck_y, hip_y = sy - NECK_ABOVE_SHOULDER * UNIT_PX, sy + HIP_BELOW_SHOULDER * UNIT_PX
+    top = np.nonzero(a.any(axis=1))[0].min()
+    rows = a[top:top + 10 * int(UNIT_PX)]
+    # the collar: the narrow part at the top; its middle is where the neck goes in
+    mids = [(np.nonzero(r)[0].min() + np.nonzero(r)[0].max()) / 2.0 for r in rows[2 * int(UNIT_PX):] if r.any()]
+    neck_x = float(np.median(mids))
+    p["neck"] = [neck_x, neck_y]
+    hx = np.nonzero(a[int(min(hip_y, a.shape[0] - 1))])[0]
+    p["hip"] = [float(hx.mean()) if hx.size else sx, hip_y]
+    long_px, room = a.shape[0] - hip_y, MAX_SKIRT * UNIT_PX
+    if long_px > room:
+        cut = int(hip_y)
+        for k in ch:
+            up, dn = ch[k][:cut], ch[k][cut:]
+            im = Image.fromarray(np.clip(dn * 255, 0, 255).astype(np.uint8), "RGBA").resize(
+                (dn.shape[1], int(room)), Image.LANCZOS)
+            ch[k] = np.vstack([up, np.asarray(im).astype(np.float32) / 255.0])
+        print("  robe shortened from %d to %d units below the hip" % (long_px / UNIT_PX, MAX_SKIRT))
+        a = ch["base"][..., 3] > 0.5
+    p["hem"][1] = float(a.shape[0] - 1)
+    span = np.nonzero(a[int(sy)])[0]
+    chest = [float(span.min()), float(span.max())] if span.size else [sx - 60.0, sx + 60.0]
+    # how high the collar stands at the nape, the middle and the throat
+    rim = []
+    for dx in (-8, 0, 8, 14):
+        x = int(neck_x + dx * UNIT_PX)
+        col = np.nonzero(a[:, x])[0] if 0 <= x < a.shape[1] else np.zeros(0)
+        rim.append(round(float(col.min()), 1) if col.size else None)
+    return {"shoulder": [round(sx, 1), round(sy, 1)], "rim": rim, "neck_x": round(neck_x, 1),
+            "chest": [round(v, 1) for v in chest]}
+
+
+NECK_ABOVE_SHOULDER = 24.0   # rig units, from the template
+HIP_BELOW_SHOULDER = 80.0
+MAX_SKIRT = 122.0
+
+
 def cut_piece(rgb, alpha, cfg, kind, scale, marks, skin=None):
     """One painted piece: keyed out, cropped, scaled to the set's pixels per unit; channels and landmarks."""
     m, region = piece_mask(alpha, cfg["at"], cfg.get("crop", [0, 0, 99999, 99999]))
@@ -584,7 +737,7 @@ def toe_out(mask):
     return float((right[-n:].max() - np.median(right[:len(rows) // 2])) / width)
 
 
-def template_grey(a):
+def template_grey(a, least=2500):
     """Big flat areas of the template's grey (about 167) that Gemini left unpainted: background, not clothing.
     Steel is grey too but shaded and hatched, so only large, perfectly even patches count."""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
@@ -599,7 +752,7 @@ def template_grey(a):
         return flat
     areas = np.bincount(lab.ravel(), minlength=n + 1)
     areas[0] = 0
-    big = areas >= 2500
+    big = areas >= least
     out = big[lab]
     # take the soft edge along with it
     return np.asarray(Image.fromarray((out * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3))) > 0
@@ -656,6 +809,20 @@ def outfit_layers(rgb, alpha, cfg):
     scale = UNIT_PX / ppu
     skin = fist_skin(rgb, alpha, pieces["arm"]) if "arm" in pieces else None
     out = {}
+    fit = None
+    if "body" in pieces:
+        if "hem_y" in cfg:
+            alpha = drop_below(rgb, alpha, pieces["body"]["at"], int(cfg["hem_y"]), bool(cfg.get("ragged")))
+        for poly in cfg.get("wipe", []):      # polygons in sheet pixels where all the paint goes
+            im = Image.new("L", (alpha.shape[1], alpha.shape[0]), 0)
+            ImageDraw.Draw(im).polygon([tuple(pt) for pt in poly], fill=255)
+            alpha = np.where(np.asarray(im) > 0, 0.0, alpha)
+        if "neck" in cfg:      # the painted neck and chin, outlined by hand where the shirt is as pale as the skin
+            im = Image.new("L", (alpha.shape[1], alpha.shape[0]), 0)
+            ImageDraw.Draw(im).polygon([tuple(pt) for pt in cfg["neck"]], fill=255)
+            alpha = np.where(np.asarray(im) > 0, 0.0, alpha)
+        else:
+            alpha = drop_neck(rgb, alpha, pieces["body"]["at"])
     if "body" in pieces and pieces["body"].get("trim_hem", False):
         print("  %d rows of bare leg trimmed from under the hem" % trim_hem(alpha, pieces["body"]))
     if "body" in pieces:
@@ -665,6 +832,9 @@ def outfit_layers(rgb, alpha, cfg):
         body_marks = dict(marks["body"], hip=min(0.95, marks["body"]["hip"] * marks["heights"]["body"] * ppu
                                                  / max(rows.max() - rows.min(), 1)))
         ch, p = cut_piece(rgb, alpha, pieces["body"], "body", scale, body_marks, skin)
+        if "socket" in cfg:
+            cols = np.nonzero(region.any(axis=0))[0]
+            fit = seat_body(ch, p, cfg, scale, ppu, marks, (cols.min(), rows.min()))
         out["body"] = (ch, ["torso", "tabard"], {"torso": p["hip"] + p["neck"], "tabard": p["hip"] + p["hem"]},
                        {"tabard": [0.0, 1.0]})
     if "arm" in pieces:
@@ -679,7 +849,7 @@ def outfit_layers(rgb, alpha, cfg):
             out[side + "_leg"] = (ch, [side + "_thigh", side + "_shin", side + "_boot"],
                                   {side + "_thigh": p["hip"] + p["knee"], side + "_shin": p["knee"] + p["ankle"],
                                    side + "_boot": p["ankle"] + p["toe"]}, {side + "_boot": [1.0, 0.0]})
-    return out
+    return out, fit
 
 
 def sheets(only=None, cfg_path=None, src=None):
@@ -718,19 +888,35 @@ def sheets(only=None, cfg_path=None, src=None):
         r, g, b = a[..., 0], a[..., 1], a[..., 2]
         green = g - np.maximum(r, b)
         alpha = np.clip((120.0 - green) / 70.0, 0.0, 1.0)
-        alpha[template_grey(a)] = 0.0
+        alpha[template_grey(a, int(cfg.get("grey_min", 2500)))] = 0.0
         rgb = np.dstack([r, np.minimum(g, np.maximum(r, b) + np.clip(green, 0, 12)), b])
         for seed in cfg.get("patch", []):
             rgb = patch_socket(rgb, alpha, seed)
+        if "socket" in cfg and cfg.get("heal", True):   # "heal": false keeps a painted sleeve, and only seats the body
+            rgb, alpha = heal_socket(rgb, alpha, cfg["socket"], name, int(cfg.get("donor_y", 0)))
+        if "leg_from" in cfg:   # the only painted leg stands under the skirt: copied out to the right as its own piece
+            lx0, ly0, lx1, ly1 = cfg["leg_from"]
+            pad = max(0, 800 + ly1 - ly0 + 20 - rgb.shape[0])
+            rgb = np.pad(rgb, ((0, pad), (0, 0), (0, 0)))
+            alpha = np.pad(alpha, ((0, pad), (0, 0)))
+            to = (slice(800, 800 + ly1 - ly0), slice(480, 480 + lx1 - lx0))
+            rgb[to], alpha[to] = rgb[ly0:ly1, lx0:lx1], alpha[ly0:ly1, lx0:lx1]
         layers = {}
         try:
-            cut = outfit_layers(rgb, alpha, cfg)
+            cut, fit = outfit_layers(rgb, alpha, cfg)
         except (SystemExit, Exception) as e:   # one stubborn sheet does not stop the others
             print("%-18s NOT CUT: %s" % (name, e))
             continue
         for ln, (chans, bones, segs, dirs) in cut.items():
             layers[ln] = save_layer(name, ln, chans, bones, segs, dirs)
+            if ln == "body" and fit:   # save_layer crops the picture: the same shift for the fit points
+                dx, dy = layers[ln]["seg"]["torso"][0] - segs["torso"][0], layers[ln]["seg"]["torso"][1] - segs["torso"][1]
+                fit = {"shoulder": [round(fit["shoulder"][0] + dx, 1), round(fit["shoulder"][1] + dy, 1)],
+                       "neck_x": round(fit["neck_x"] + dx, 1), "chest": [round(v + dx, 1) for v in fit["chest"]],
+                       "rim": [None if v is None else round(v + dy, 1) for v in fit["rim"]]}
         meta = {"armor": cfg["armor"], "build": cfg.get("build", "m"), "tier": cfg.get("tier", 0), "source": "sheet"}
+        if fit:
+            meta["fit"] = fit
         if "joint_shift" in cfg:   # rig units, for a shoulder socket painted off the usual place
             meta["joint_shift"] = cfg["joint_shift"]
         write_set(name, meta, layers)

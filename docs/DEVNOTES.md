@@ -1734,3 +1734,15 @@ A new look, starting with three screens: old German broadsheets and engraved sea
 
 - **Gutenberg's letters.** The game's name is drawn in upright Textura, like the first printed Bibles, and the other
   old-style headings match it. The curly Fraktur letters are gone.
+
+## 0.72.4 — Heads on shoulders
+
+![The first clothes, before and after](devnotes/724_figures.jpg)
+
+- **Heads sit in their collars.** Every neck now goes down inside the clothes instead of hovering over them, on all 34
+  painted outfits, men and women, heroes and townsfolk.
+- **Arms belong to their shoulders.** The dark armholes behind the sleeves are gone, and the far arm no longer shows
+  through the chest.
+- **Better proportions.** Heads are a little smaller, robes end above the ground, and nobody has a third leg any more.
+- **Softer shadows** under everyone's feet.
+- König Zark and the Face Guards wear the grey fur collars they were painted with.

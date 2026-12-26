@@ -46,7 +46,7 @@ func test_children_not_stretched_and_helpers_stay_accurate() -> void:
 			var j: Node2D = fig._joints[jn]
 			var want := 1.0
 			if jn == "head":
-				want = ArtFigure.PAINTED_HEAD_SCALE
+				want = ArtFigure.painted_head_scale(bid)
 			elif jn == "beard":
 				want = ArtFigure.PAINTED_BEARD_SCALE
 			check_near(j.scale.x, want, 0.001, "%s: joint %s node scale.x is %.2f" % [bid, jn, want])

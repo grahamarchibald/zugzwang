@@ -1,22 +1,22 @@
 {
- "version": "0.72.3",
+ "version": "0.72.4",
  "title": "Broadsheet and atlas",
  "items": [
   [
-   "Gutenberg's letters.",
-   "The game's name is drawn in upright Textura, like the first printed Bibles, and the other old-style headings match it."
+   "Heads sit in their collars.",
+   "Every neck now goes down inside the clothes instead of hovering over them, on all 34 painted outfits, men and women."
   ],
   [
-   "The compass rose.",
-   "Your four stats are now the points of a compass: Iron north, Salt east, Flame south, Tide west."
+   "Arms belong to their shoulders.",
+   "The dark armholes behind the sleeves are gone, and the far arm no longer shows through the chest."
   ],
   [
-   "Plan, then seal.",
-   "Points you place are only pencilled in: the rose shows them in red and the numbers beside it show what would change."
+   "Better proportions.",
+   "Heads are a little smaller, robes end above the ground, and nobody has a third leg any more."
   ],
   [
-   "What a point does.",
-   "The combat numbers now include what a Strike deals, what Flame adds to spells, and your crit and block chances."
+   "Softer shadows",
+   "under everyone's feet."
   ]
  ]
 }

@@ -3,7 +3,9 @@
     python3 tools/make_rig_templates.py
 Writes art/rig/templates/outfit_m.png, outfit_f.png and outfit.json, and (0.56) outfit_profile_m.png and
 outfit_profile_f.png: the same pieces at the same landmarks, but the BODY drawn as a true side view (a slim torso,
-chest forward, back behind, the neck at the back of the shoulders, the arm's socket ringed) for the "profile" repaint.
+chest forward, back behind, the neck at the back of the shoulders) for the "profile" repaint. 0.72.4: a plain grey head stands
+on that body, so the painter sees a whole person, and nothing marks the arm's socket: the ring of 0.56 came back painted
+as an armhole on nearly every sheet, and the bare neck stump as a second neck.
 
 - **The PNG** is a flat pure-green page with three grey silhouettes at one scale, sized from the figure's own rig
   (assets/art/figures.json): the BODY from the neck to the skirt hem (no head: heads, hair and helmets are separate
@@ -16,6 +18,7 @@ chest forward, back behind, the neck at the back of the shoulders, the arm's soc
 Needs Pillow.
 """
 import json
+import math
 import os
 
 from PIL import Image, ImageDraw, ImageFont
@@ -68,8 +71,8 @@ def mark(d, x0, x1, y, label, dashed=False):
 
 def _profile_body(d, B, cx, neck_y, sh_y, hip_y, hem_y):
     """A man (or woman) seen exactly side-on: the torso is as deep as a real chest (front to back), not as wide as a
-    front view's shoulders. The neck rises from the back half of the shoulders and leans a little forward; the arm's
-    socket sits at the middle of the shoulder, ringed in guide green."""
+    front view's shoulders. The neck rises from the back half of the shoulders and leans a little forward, and carries a
+    plain grey head at the game's size (tools/cut_rig.py drops template grey, so it may stay unpainted)."""
     depth = B["chest"] * K * (0.86 if B["title"] == "masculine" else 0.8)
     front, back = cx + depth * 0.52, cx - depth * 0.48
     nk = 13 * K
@@ -85,9 +88,15 @@ def _profile_body(d, B, cx, neck_y, sh_y, hip_y, hem_y):
     d.polygon(poly, fill=FILL, outline=EDGE)
     d.polygon([(cx - nk * 0.7, neck_y + 2), (cx + nk * 0.43, neck_y + 2 * K + 2), (cx + nk * 0.7, sh_y),
                (cx - nk * 0.9, sh_y)], fill=FILL)
-    sx, sy, r = cx - 1 * K, sh_y + 4 * K, B["arm_w"][0] * K * 0.55
-    d.ellipse([sx - r, sy - r, sx + r, sy + r], outline=GUIDE, width=3)
-    d.text((sx - r - 4, sy + r + 4), "arm socket", fill=GUIDE, font=font(20))
+    hh = 29 * K                 # chin to crown
+    hx, chin = cx + 2 * K, neck_y - 1 * K
+    pts = [(hx + hh * math.cos(t) * 0.42 - hh * 0.05, chin - hh * 0.6 - hh * math.sin(t) * 0.4)
+           for t in [math.radians(k) for k in range(0, 225, 8)]]          # brow, over the crown, to the nape
+    pts += [(cx - nk * 0.72, chin - hh * 0.1), (cx - nk * 0.75, neck_y + 3 * K), (cx + nk * 0.45, neck_y + 3 * K),
+            (cx + nk * 0.42, chin - hh * 0.06), (hx + hh * 0.3, chin), (hx + hh * 0.36, chin - hh * 0.2),
+            (hx + hh * 0.46, chin - hh * 0.32), (hx + hh * 0.36, chin - hh * 0.5)]
+    d.polygon(pts, fill=FILL, outline=EDGE)
+    d.rectangle([cx - nk * 0.75 + 2, neck_y - 2 * K, cx + nk * 0.42 - 2, neck_y + 4 * K], fill=FILL)
     d.text((front + 10, chest_y - 40), "chest:\nfacing\nright", fill=GUIDE, font=font(22))
     d.text((back - 12 * K, chest_y - 14), "back", fill=GUIDE, font=font(22))
 
@@ -98,15 +107,16 @@ def sheet(build, profile=False):
     d = ImageDraw.Draw(img)
     d.text((40, 24), "Zugzwang outfit sheet (%s build): body, arm, leg, side view facing right" % B["title"],
            fill=GUIDE, font=font(34))
-    top = 210
+    top = 285 if profile else 210       # room for the grey head
     marks = {}
     # BODY: neck stump, torso to the hip, skirt to mid-thigh.
     cx = 330
     neck_y, hip_y = top, top + (B["neck"] + B["torso"]) * K
     hem_y = hip_y + B["skirt"] * K
     sh_y = neck_y + (B["neck"] + 10) * K
-    d.text((cx - 150, top - 120), "BODY", fill=GUIDE, font=font(40))
-    d.text((cx - 150, top - 72), "neck to hem, no head", fill=GUIDE, font=font(24))
+    bx = 40 if profile else cx - 150
+    d.text((bx, top - 120), "BODY", fill=GUIDE, font=font(40))
+    d.text((bx, top - 72), "leave the\nhead grey" if profile else "neck to hem, no head", fill=GUIDE, font=font(24))
     if profile:
         _profile_body(d, B, cx, neck_y, sh_y, hip_y, hem_y)
     else:
