@@ -102,9 +102,6 @@ func _ready() -> void:
 	else:
 		_check_auto_story.call_deferred()
 		_remind_talents.call_deferred()
-		if Game.open_first != "":
-			(_toggle_map if Game.open_first == "map" else open_bag).call_deferred()   # after a story that starts by itself
-			Game.open_first = ""
 	if SaveSystem.restored_from_backup:
 		SaveSystem.restored_from_backup = false
 		hud.toast.call_deferred("Your last save couldn't be read, so the one before it was loaded.", 6.0)

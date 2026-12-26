@@ -90,7 +90,7 @@ def land(x, y):
 
 # --- rivers: smooth hand-set courses
 RIVERS = [[(1040, 215), (1005, 262), (965, 300), (905, 318), (850, 330), (800, 372), (735, 392), (660, 388), (590, 410), (510, 408), (430, 420), (330, 424), (270, 418), (150, 420)],
-          [(885, 600), (842, 560), (820, 500), (790, 440), (770, 392)], [(560, 185), (540, 240), (560, 310), (520, 360), (508, 408)]]
+          [(885, 600), (842, 560), (820, 500), (790, 440), (770, 392)], [(446, 170), (470, 225), (462, 300), (486, 360), (478, 410)]]
 
 
 def smooth(pts, n=16):
@@ -113,10 +113,11 @@ for rv in RIVERS:
         river_px[int(y), int(x)] = True
 near_river = ndimage.distance_transform_edt(~river_px)
 
-# --- places: name, x, y, kind, label offset, anchor
+# --- places: name (0.72.1: clear of the title screen's crest, name, seal and character cards, x 480-800 and y > 540)
+# --- name, x, y, kind, label offset, anchor
 PLACES = [("Sankt Wendel", 262, 178, "abbey", (22, 2), "l"), ("Möwenspitz", 192, 352, "light", (18, -6), "l"),
-          ("Mühlbach", 262, 446, "town", (46, 24), "m"), ("Goldberg", 566, 176, "mine", (0, 40), "m"),
-          ("Dornfeld", 440, 560, "village", (0, 30), "m"), ("Eichwald", 880, 440, "wood", (72, 62), "m"),
+          ("Mühlbach", 262, 446, "town", (46, 24), "m"), ("Goldberg", 440, 158, "mine", (0, 40), "m"),
+          ("Dornfeld", 392, 482, "village", (0, 30), "m"), ("Eichwald", 880, 440, "wood", (72, 62), "m"),
           ("Eisenfurt", 846, 322, "city", (0, -55), "m"), ("Aschenberg", 1075, 172, "volcano", (0, 66), "m")]
 taken = [(x, y, 62 if k in ("volcano", "wood") else 40) for _n, x, y, k, _o, _a in PLACES]
 taken += [(x + o[0] + (50 if a == "l" else 0), y + o[1], 44) for _n, x, y, _k, o, a in PLACES]
@@ -228,7 +229,7 @@ for cx, cy in ((1128, 566), (118, 250)):
         rhumb += '<path d="M%g %g L%.1f %.1f" stroke="%s" stroke-width=".55" opacity="%.2f"/>' % (
             cx, cy, cx + 1600 * math.cos(a), cy + 1600 * math.sin(a), "#a8432f" if i % 4 == 0 else BROWN, 0.34 if i % 4 == 0 else 0.2)
 # the road from the harbour to the mountain
-road = smooth([(284, 450), (390, 478), (440, 545), (560, 500), (680, 440), (790, 350), (846, 330), (900, 380), (985, 350), (1040, 260), (1046, 214)])
+road = smooth([(284, 450), (340, 478), (392, 484), (480, 486), (560, 478), (680, 440), (790, 350), (846, 330), (900, 380), (985, 350), (1040, 260), (1046, 214)])
 road_s = '<path d="%s" fill="none" stroke="#a8432f" stroke-width="1.7" stroke-dasharray="6 4.5" opacity=".9"/>' % path(road)
 
 
@@ -335,7 +336,7 @@ for name, x, y, kind, off, anchor in PLACES:
     great = kind in ("city", "volcano", "wood")
     text(name.upper() if great else name, x + off[0], y + off[1], font("Cinzel.ttf", 34 if great else 28), INK, anchor, 5 if great else 1)
 text("Mare Septentrionis", 150, 660, font("Alegreya-Italic.ttf", 38), "#35557a", "m", 5, 0)
-text("die Steinach", 640, 374, font("Alegreya-Italic.ttf", 25), "#35557a", "m", 3, 2)
+text("die Steinach", 392, 398, font("Alegreya-Italic.ttf", 25), "#35557a", "m", 3, 2)
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 img.convert("RGB").save(OUT, quality=88)
 print("wrote", os.path.relpath(OUT, ROOT), os.path.getsize(OUT) // 1024, "KB")

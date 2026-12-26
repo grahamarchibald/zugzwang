@@ -1,22 +1,22 @@
 extends Control
-## Title screen (0.72: the atlas of the game's lands under a broadsheet). Left: the Locked Knights crest, the name and
-## the wax seal Spielen, which continues the character played last (or makes the first). Middle: the character list (up to
-## SaveSystem.SLOTS heroes, each with Play and Delete; an empty slot offers New character: name and looks; the class is
-## chosen in the story), the last hero's map and gear, Settings, Quit. Right: the Chronik, what the newest update
-## brought (data/chronik.json, made from docs/DEVNOTES.md by tools/make_chronik.py).
+## Title screen (0.72.1: kept bare). The atlas of the game's lands, the Locked Knights crest, the name, and the wax seal
+## Spielen, which continues the character played last (or makes the first). Under it the other characters (up to
+## SaveSystem.SLOTS heroes in all) and New character while a slot is free. Along the foot: the Chronik (what the newest
+## update brought, data/chronik.json, made from docs/DEVNOTES.md by tools/make_chronik.py), Settings and Quit. The
+## Chronik and Settings open as windows of their own, only when asked for.
 
 var _name_edit: LineEdit
-var _menu_box: VBoxContainer
 var _new_game_box: VBoxContainer
-## The three columns: the crest and seal, the characters, the Chronik.
-var _home: HBoxContainer
+## Everything of the bare title but the map and the version.
+var _home: Control
 var _new_panel: PanelContainer
 var _settings_panel: PanelContainer
+var _chronik_panel: PanelContainer
 var _preview: ArtFigure
-var _slots_box: VBoxContainer
+var _slots_box: HBoxContainer
 var _play: SealButton
-var _play_sub: Label
-var _last_btns: Array[Button] = []
+## Holds the paper slip under the seal: whom it continues, and that hero's small Delete.
+var _last_row: HBoxContainer
 var _slot_label: Label
 ## The slot a new character will be saved in.
 var _new_slot := 1
@@ -68,11 +68,11 @@ func _ready() -> void:
 	ver.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	ver.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(ver)
-	_home = UiKit.hbox(20)
-	center.add_child(_home)
-	_home.add_child(_build_title())
-	_home.add_child(_build_menu())
-	_home.add_child(chronik_card(chronik()))
+	_home = Control.new()
+	_home.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_home.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_home)
+	_build_home()
 	_refresh_slots()
 
 	_settings_panel = Brand.panel()
@@ -91,6 +91,13 @@ func _ready() -> void:
 	sv.add_child(SettingsView.new(UiKit.TEXT, true))
 	_settings_panel.visible = false
 	add_child(_settings_panel)
+
+	_chronik_panel = chronik_card(chronik(), func(): _show_chronik(false))
+	_chronik_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_chronik_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_chronik_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_chronik_panel.visible = false
+	add_child(_chronik_panel)
 
 	_new_panel = Brand.panel()
 	center.add_child(_new_panel)
@@ -114,84 +121,69 @@ static func backdrop() -> TextureRect:
 	return t
 
 
-## Crest, name, ribbon and the wax seal.
-func _build_title() -> Control:
+## Crest, name, the wax seal, the other characters; three small buttons along the foot.
+func _build_home() -> void:
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.offset_bottom = -64.0   # clear of the buttons at the foot
+	center.offset_top = 20.0
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_home.add_child(center)
 	var v := UiKit.vbox(0)
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.custom_minimum_size.x = 288
+	center.add_child(v)
 	var crest := TextureRect.new()
 	crest.texture = Brand.texture("crest")
 	crest.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	crest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	crest.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	crest.custom_minimum_size = Vector2(0, 204)
+	crest.custom_minimum_size = Vector2(0, 214)
 	crest.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(crest)
-	var logo := Brand.title("Zugzwang", 66)
+	var logo := Brand.title("Zugzwang", 82)
 	logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	logo.add_theme_color_override("font_outline_color", Brand.RAG)
-	logo.add_theme_constant_override("outline_size", 14)
+	_on_map(logo, 16)
 	v.add_child(logo)
-	var rib := Brand.panel("ribbon")
-	rib.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var sub := UiKit.label("A tale in duels", 17)
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	rib.add_child(sub)
-	v.add_child(rib)
-	var gap := Control.new()
-	gap.custom_minimum_size.y = 10
-	v.add_child(gap)
 	_play = SealButton.new("Spielen")
 	_play.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_play.pressed.connect(_on_play)
 	v.add_child(_play)
-	_play_sub = UiKit.label("", 16)
-	_play_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_play_sub.add_theme_color_override("font_outline_color", Brand.RAG)
-	_play_sub.add_theme_constant_override("outline_size", 8)
-	v.add_child(_play_sub)
-	return v
+	_last_row = UiKit.hbox(8)
+	_last_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(_last_row)
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 12
+	v.add_child(gap)
+	_slots_box = UiKit.hbox(12)
+	_slots_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(_slots_box)
 
-
-## The character list and the smaller buttons.
-func _build_menu() -> Control:
-	var p := Brand.panel("sheet")
-	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_menu_box = UiKit.vbox(10)
-	p.add_child(_menu_box)
-	_slots_box = UiKit.vbox(6)
-	_menu_box.add_child(_slots_box)
-	_menu_box.add_child(Brand.Rule.new())
-	var g := GridContainer.new()
-	g.columns = 2
-	g.add_theme_constant_override("h_separation", 10)
-	g.add_theme_constant_override("v_separation", 8)
-	_menu_box.add_child(g)
-	for spec: Array in [["Weltkarte · Map", "map", "The world map"], ["Rüstkammer · Gear", "bag", "Bag and equipment"]]:
-		var b := UiKit.button(spec[0], _play_last.bind(spec[1]), 220)
-		b.set_meta("what", spec[2])
-		_last_btns.append(b)
-		g.add_child(b)
+	var foot := UiKit.hbox(10)
+	foot.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 40)
+	foot.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	foot.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_home.add_child(foot)
 	# 0.57: Settings open as their own window over the title (they used to unfold inside the menu and ran off
 	# the bottom of a 720-high screen, hiding Visuals and Quit).
-	g.add_child(UiKit.button("Einstellungen · Settings", func(): _show_settings(true), 220))
-	g.add_child(UiKit.button("Beenden · Quit", func(): get_tree().quit(), 220))
-	return p
+	for b: Button in [UiKit.button("Die Chronik", func(): _show_chronik(true), 130),
+			UiKit.button("Settings", func(): _show_settings(true), 130), UiKit.button("Quit", func(): get_tree().quit(), 130)]:
+		b.add_theme_font_size_override("font_size", 15)
+		foot.add_child(b)
+	(foot.get_child(0) as Button).tooltip_text = "What the newest update brought"
+
+
+## Text that stands on the map itself gets a rim of paper, so the engraving behind it does not run into the letters.
+static func _on_map(l: Control, rim: int = 8) -> void:
+	l.add_theme_color_override("font_outline_color", Brand.RAG)
+	l.add_theme_constant_override("outline_size", rim)
 
 
 ## The seal: on with the last hero, or make the first one.
 func _on_play() -> void:
-	if SaveSystem.last_played_slot() > 0:
-		_play_last("")
+	var last := SaveSystem.last_played_slot()
+	if last > 0:
+		Game.continue_game(last)
 	else:
 		_show_new_game()
-
-
-## Continues the last hero; `first` is what to open on arrival ("map", "bag" or nothing).
-func _play_last(first: String) -> void:
-	Game.open_first = first
-	if not Game.continue_game(SaveSystem.last_played_slot()):
-		Game.open_first = ""
 
 
 ## What the newest update brought: {version, title, intro, items: [[lead, text], ...]}.
@@ -201,12 +193,12 @@ static func chronik() -> Dictionary:
 
 
 ## The broadsheet: masthead, a woodcut of the update, its headline and the first few things it brought.
-static func chronik_card(d: Dictionary) -> Control:
+static func chronik_card(d: Dictionary, on_close: Callable = Callable()) -> PanelContainer:
 	var p := Brand.panel("sheet")
 	p.name = "Chronik"
 	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var v := UiKit.vbox(5)
-	v.custom_minimum_size.x = 262
+	v.custom_minimum_size.x = 440
 	p.add_child(v)
 	var mast := Brand.title("Die Chronik", 34)
 	mast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -220,7 +212,7 @@ static func chronik_card(d: Dictionary) -> Control:
 		pic.texture = load("res://assets/art/ui/brand/chronik.jpg")
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		pic.custom_minimum_size.y = 118
+		pic.custom_minimum_size.y = 190
 		v.add_child(pic)
 	var head := UiKit.wrap_label(String(d.get("title", "")), 19, UiKit.ACCENT)
 	head.add_theme_font_override("font", UiKit.font("title"))
@@ -233,11 +225,15 @@ static func chronik_card(d: Dictionary) -> Control:
 		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		r.add_theme_font_override("normal_font", UiKit.font("body"))
 		r.add_theme_font_override("bold_font", UiKit.font("bold"))
-		r.add_theme_font_size_override("normal_font_size", 14)
-		r.add_theme_font_size_override("bold_font_size", 14)
+		r.add_theme_font_size_override("normal_font_size", 15)
+		r.add_theme_font_size_override("bold_font_size", 15)
 		r.add_theme_color_override("default_color", UiKit.TEXT)
 		r.text = "[b]%s[/b] %s" % [it[0], it[1]]
 		v.add_child(r)
+	if on_close.is_valid():
+		var b := UiKit.button("Close", on_close, 130)
+		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		v.add_child(b)
 	return p
 
 
@@ -246,10 +242,19 @@ func _show_settings(on: bool) -> void:
 	_home.visible = not on
 
 
+func _show_chronik(on: bool) -> void:
+	_chronik_panel.visible = on
+	_home.visible = not on
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	var ke := event as InputEventKey
 	if ke != null and ke.pressed and not ke.echo and ke.keycode == KEY_ESCAPE and _settings_panel.visible:
 		_show_settings(false)
+		get_viewport().set_input_as_handled()
+		return
+	if ke != null and ke.pressed and not ke.echo and ke.keycode == KEY_ESCAPE and _chronik_panel.visible:
+		_show_chronik(false)
 		get_viewport().set_input_as_handled()
 		return
 	if ke != null and ke.pressed and not ke.echo and ke.keycode == KEY_F9 and not is_instance_valid(_playtest):
@@ -405,75 +410,92 @@ func _show_menu() -> void:
 	_home.visible = true
 
 
-## The character list: one row per slot, a saved hero (portrait, name, level, class, where they are; Play, Delete) or
-## an empty slot (New character). Continue follows what is there.
+## The seal's caption (whom it continues), then a card for every other hero, and New character while a slot is free.
+## With no heroes yet, the seal itself makes the first one and nothing else is shown.
 func _refresh_slots() -> void:
-	for ch in _slots_box.get_children():
-		ch.queue_free()
+	for box: Node in [_slots_box, _last_row]:
+		for ch in box.get_children():
+			box.remove_child(ch)
+			ch.queue_free()
 	var chars := SaveSystem.characters()
 	var last := SaveSystem.last_played_slot()
 	var lc: CharacterData = chars.get(last, null)
-	_play_sub.text = "Continue as %s, level %d" % [lc.char_name, lc.level] if lc != null else "Begin a new story"
-	_play.tooltip_text = _play_sub.text
-	for b in _last_btns:
-		b.disabled = lc == null
-		b.tooltip_text = "%s for %s." % [b.get_meta("what"), lc.char_name] if lc != null else "Needs a character."
-	# 0.58: no separate New Game button; each empty slot has its own "New character" (and with all slots full the
-	# heading says how to make room).
-	var full := SaveSystem.first_empty_slot() == 0
-	var head := UiKit.label("Characters  %d / %d%s" % [chars.size(), SaveSystem.SLOTS, "  ·  delete one to make room" if full else ""],
-		15, UiKit.MUTED)
-	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_slots_box.add_child(head)
+	var slip := Brand.panel("card")   # paper under the words: the map's trees ran into them
+	var line := UiKit.hbox(8)
+	slip.add_child(line)
+	var words := "Begin a new story"
+	if lc != null:
+		words = "Continue as %s, level %d" % [lc.char_name, lc.level]
+	elif SaveSystem.first_empty_slot() == 0:
+		words = "Lay a fallen hero to rest to begin anew"
+	line.add_child(UiKit.label(words, 17))
+	_last_row.add_child(slip)
+	_play.disabled = lc == null and SaveSystem.first_empty_slot() == 0
+	_play.tooltip_text = SaveSystem.describe(lc) if lc != null else ""
+	if lc != null:
+		line.add_child(_delete_btn(last, lc))
 	for s in range(1, SaveSystem.SLOTS + 1):
-		_slots_box.add_child(_slot_row(s, chars.get(s, null)))
-
-
-func _slot_row(s: int, c: CharacterData) -> Control:
-	var p := UiKit.panel(UiKit.PANEL_LIGHT, 6)
-	p.custom_minimum_size = Vector2(450, 0)
-	var h := UiKit.hbox(10)
-	p.add_child(h)
-	var stage := Control.new()
-	stage.custom_minimum_size = Vector2(54, 70)
-	stage.clip_contents = true
-	h.add_child(stage)
-	var info := UiKit.vbox(1)
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.alignment = BoxContainer.ALIGNMENT_CENTER
-	h.add_child(info)
-	if c == null:
-		info.add_child(UiKit.label("Empty slot", 17, UiKit.MUTED))
-		info.add_child(UiKit.label("Slot %d" % s, 12, UiKit.MUTED))
+		if chars.has(s) and s != last:
+			_slots_box.add_child(_slot_card(s, chars[s]))
+	# 0.58: no separate New Game button; a free slot offers "New character" (with every slot full, the small Delete
+	# says how to make room).
+	var s := SaveSystem.first_empty_slot()
+	if s > 0 and not chars.is_empty():
 		var nb := UiKit.button("New character", _show_new_game.bind(s), 150)
 		nb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		h.add_child(nb)
-		return p
+		_slots_box.add_child(nb)
+
+
+## Another hero: figure, name, level and class; Play, and a small Delete.
+func _slot_card(s: int, c: CharacterData) -> Control:
+	var p := Brand.panel("card")
+	p.tooltip_text = SaveSystem.describe(c)
+	var h := UiKit.hbox(8)
+	p.add_child(h)
+	var stage := Control.new()
+	stage.custom_minimum_size = Vector2(48, 62)
+	stage.clip_contents = true
+	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(stage)
 	var fig := ArtFigure.humanoid(c.doll_appearance())
-	fig.position = Vector2(27, 68)
-	fig.scale = Vector2(0.55, 0.55)
+	fig.position = Vector2(24, 60)
+	fig.scale = Vector2(0.48, 0.48)
 	stage.add_child(fig)
+	var info := UiKit.vbox(0)
+	info.custom_minimum_size.x = 104
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_child(info)
 	var fallen := c.is_fallen()
 	if fallen:
 		fig.modulate = Color(0.45, 0.42, 0.4, 0.8)
-		p.modulate = Color(1, 1, 1, 0.85)
-	info.add_child(UiKit.label(("† " if fallen else "") + c.char_name + ("  ☠ Hardcore" if c.difficulty == "hardcore" and not fallen else ""),
-		18, UiKit.MUTED if fallen else UiKit.TEXT))
-	info.add_child(UiKit.wrap_label(SaveSystem.describe(c), 13, UiKit.MUTED))
+	info.add_child(UiKit.label(("† " if fallen else "") + c.char_name + (" ☠" if c.difficulty == "hardcore" and not fallen else ""),
+		17, UiKit.MUTED if fallen else UiKit.TEXT))
+	info.add_child(UiKit.label("Level %d %s" % [c.level, c.class_def().get("name", "Wanderer")], 13, UiKit.MUTED))
 	if not fallen:
-		var play := UiKit.button("Play", func(): Game.continue_game(s), 90)
+		var play := UiKit.button("Play", func(): Game.continue_game(s), 72)
 		play.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(play)
-	var sure := _confirm_delete == s
-	var del_text := ("Lay to rest" if fallen else "Delete")
-	var del := UiKit.button(del_text + "?" if sure else del_text, _delete_slot.bind(s), 110 if fallen else 84)
-	del.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	del.tooltip_text = "Press again to delete %s for good." % c.char_name if sure else ("Free this slot for a new hero (asks first)." if fallen else "Delete this character (asks first).")
-	if sure:
-		del.add_theme_color_override("font_color", UiKit.BAD)
-		del.add_theme_color_override("font_hover_color", UiKit.BAD)
-	h.add_child(del)
+	h.add_child(_delete_btn(s, c))
 	return p
+
+
+## A small cross that asks before it deletes.
+func _delete_btn(s: int, c: CharacterData) -> Button:
+	var sure := _confirm_delete == s
+	var del := UiKit.button("Delete?" if sure else "×", _delete_slot.bind(s))
+	for st: String in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
+		del.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	del.add_theme_font_size_override("font_size", 16 if sure else 20)
+	for k: String in ["font_color", "font_focus_color"]:
+		del.add_theme_color_override(k, UiKit.BAD if sure else UiKit.MUTED)
+	for k: String in ["font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		del.add_theme_color_override(k, UiKit.BAD)
+	del.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	del.tooltip_text = "Press again to delete %s for good." % c.char_name if sure \
+		else ("Lay %s to rest (asks first)." if c.is_fallen() else "Delete %s (asks first).") % c.char_name
+	if not sure and SaveSystem.first_empty_slot() == 0:
+		del.tooltip_text += "\nEvery slot is full: delete one to make room for a new character."
+	return del
 
 
 ## First press asks, second press deletes.

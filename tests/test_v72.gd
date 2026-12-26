@@ -115,7 +115,11 @@ func test_the_app_has_its_icons() -> void:
 	check(ex.contains('application/icon="res://assets/icon/icon.ico"'), "Windows")
 
 
-func test_the_title_opens_the_last_heros_map_and_gear() -> void:
+func test_the_title_screen_is_bare() -> void:
+	# 0.72.1: map, crest, seal and the other heroes. The Chronik waits behind its button.
 	var menu := FileAccess.get_file_as_string("res://scripts/ui/main_menu.gd")
-	check(menu.contains("Game.open_first = first"), "the title says what to open")
-	check(FileAccess.get_file_as_string("res://scripts/world/world.gd").contains("Game.open_first"), "and the world opens it")
+	for gone: String in ["Weltkarte", "Rüstkammer"]:
+		check(not menu.contains(gone), "no %s" % gone)
+	check(menu.contains("_chronik_panel.visible = false"), "the Chronik starts closed")
+	check(menu.contains('UiKit.button("Die Chronik", func(): _show_chronik(true)'), "and has a button")
+	check(menu.contains("KEY_ESCAPE and _chronik_panel.visible"), "Esc closes it")

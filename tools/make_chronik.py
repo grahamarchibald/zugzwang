@@ -26,8 +26,13 @@ def clip(t):
 
 def main():
     md = open(os.path.join(ROOT, "docs", "DEVNOTES.md")).read()
-    last = md[md.rindex("\n## ") + 4:]
+    entries = md.split("\n## ")
+    last = entries[-1]
     version, title = last.split("\n", 1)[0].split(" — ", 1)
+    if version.count(".") == 2:      # a small fix (0.72.1) leads, then its big update (0.72) with title and picture
+        base = next(e for e in entries if e.startswith(version.rsplit(".", 1)[0] + " "))
+        title = base.split("\n", 1)[0].split(" — ", 1)[1]
+        last += "\n" + base
     items = []
     for b in re.findall(r"^- \*\*(.+?)\*\*(.*?)(?=^- |\Z|^$)", last, re.M | re.S):
         text = re.sub(r"\s+", " ", re.sub(r"[*`]", "", b[1])).strip()
