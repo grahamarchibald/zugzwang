@@ -1746,3 +1746,12 @@ A new look, starting with three screens: old German broadsheets and engraved sea
 - **Better proportions.** Heads are a little smaller, robes end above the ground, and nobody has a third leg any more.
 - **Softer shadows** under everyone's feet.
 - König Zark and the Face Guards wear the grey fur collars they were painted with.
+
+## 0.72.5 — The lamp goes out
+
+![The mountain wakes](devnotes/725_opening.jpg)
+
+- **An opening.** The first time you start the game, the map comes to life for half a minute: ships sail in by the
+  lighthouse, the lamp goes dark, and the view travels inland to the mountain before the seal comes down on the title.
+- **Any key skips it.** Settings on the title screen plays it again.
+- **Fixed:** your name plate no longer jumps in a fight when you carry a lot of effects.

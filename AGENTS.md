@@ -297,6 +297,9 @@ new-rig spec and templates (`docs/art/CHARACTER_RIG.md`, `tools/make_rig_templat
   0.72.4: figures are fitted by measurement: each painted set's `fit` (from `tools/cut_rig.py`, `socket` in
   `art/rig/sheets.json`) places arms and head in `ArtFigure._fit_body`; see "Fitting the pieces" in
   `docs/art/CHARACTER_RIG.md`. Never mark an arm socket on a Gemini template: it comes back as a hole.
+  0.72.5: the opening is `MapIntro` (`scripts/ui/map_intro.gd`), a function of time (`seek(t)`) over the title's map;
+  pieces from `tools/make_intro.py` (after `tools/letter_atlas.py`). It plays once (`intro_seen` in settings.cfg), never
+  headless or in `-s` scripts.
 - **0.70.1: battle framing.** `scripts/ui/battle_frame.gd` (`BattleFrame`): `frame(scene, k, size, feet, low, foes)`
   picks how a battle shows its painting: for a screen painting, the row of the floor the feet stand on (`stand`),
   the zoom (so a fighter is as tall as `ScreenActor.scale_at(row, fig_scale)` there) and the view's centre (`cx`),

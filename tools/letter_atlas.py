@@ -29,7 +29,8 @@ NAMES = [
 ]
 
 
-def main():
+def bare():
+    """The map at the game's size, before it is lettered (tools/make_intro.py starts from this too)."""
     im = Image.open(SRC).convert("RGB")
     k = im.width / 1376
     # the stray number: paper from beside it over it
@@ -50,6 +51,11 @@ def main():
     grain = np.asarray(Image.fromarray((rng.random((H, W)) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8)), float)
     grain = (grain - grain.mean()) / grain.std()
     im = Image.fromarray((np.asarray(im).astype(float) + grain[..., None] * 2.6).clip(0, 255).astype(np.uint8)).convert("RGBA")
+    return im
+
+
+def main():
+    im = bare()
     for s, x, y, size, gap, colour, tilt in NAMES:
         f = ImageFont.truetype(os.path.join(FONTS, "Alegreya-Italic.ttf" if colour == SEA else "Cinzel.ttf"), size)
         if colour != SEA:

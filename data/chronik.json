@@ -1,22 +1,22 @@
 {
- "version": "0.72.4",
+ "version": "0.72.5",
  "title": "Broadsheet and atlas",
  "items": [
   [
-   "Heads sit in their collars.",
-   "Every neck now goes down inside the clothes instead of hovering over them, on all 34 painted outfits, men and women."
+   "An opening.",
+   "The first time you start the game, the map comes to life for half a minute."
   ],
   [
-   "Arms belong to their shoulders.",
-   "The dark armholes behind the sleeves are gone, and the far arm no longer shows through the chest."
+   "Any key skips it.",
+   "Settings on the title screen plays it again."
   ],
   [
-   "Better proportions.",
-   "Heads are a little smaller, robes end above the ground, and nobody has a third leg any more."
+   "Fixed:",
+   "your name plate no longer jumps in a fight when you carry a lot of effects."
   ],
   [
-   "Softer shadows",
-   "under everyone's feet."
+   "The compass rose.",
+   "Your four stats are now the points of a compass: Iron north, Salt east, Flame south, Tide west."
   ]
  ]
 }

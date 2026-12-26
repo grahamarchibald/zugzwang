@@ -599,7 +599,8 @@ func _make_panel(f: Fighter, compact: bool = false) -> Control:
 	status.bbcode_enabled = true
 	status.fit_content = true
 	status.scroll_active = false
-	status.custom_minimum_size.y = 0 if compact else 18
+	# the hero often carries enough effects for a second line: its room is kept, so the plate never changes height
+	status.custom_minimum_size.y = 0 if compact else (38 if f.is_player else 18)
 	status.add_theme_color_override("default_color", LIGHT)
 	status.add_theme_font_size_override("normal_font_size", 13)
 	status.add_theme_font_size_override("bold_font_size", 13)

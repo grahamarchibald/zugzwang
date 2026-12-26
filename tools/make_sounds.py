@@ -290,12 +290,25 @@ def s_coin():
     return mix(bell(0.25, 2350, decay=0.07), bell(0.25, 2780, decay=0.06), bell(0.3, 2500, decay=0.08), at=[0.0, 0.07, 0.15])
 
 
+def s_bell():
+    """A great bell, far off (the opening, 0.72.5)."""
+    b = bell(3.6, 196.0, partials=((0.5, 0.8), (1, 1.0), (1.19, 0.55), (1.5, 0.35), (2, 0.5), (2.67, 0.2), (4.1, 0.1)), decay=1.1)
+    return gain(lowpass(b, 2200, 700), 0.42)
+
+
+def s_stamp():
+    """A seal pressed into wax."""
+    thump = apply(osc(0.3, 105, 42), env(int(0.3 * RATE), 0.002, 0.09))
+    press = apply(lowpass(noise(0.16), 1400, 300), env(int(0.16 * RATE), 0.004, 0.05))
+    return mix(gain(thump, 0.95), gain(press, 0.6))
+
+
 SOUNDS = {
     "swing": s_swing, "hit": s_hit, "crit": s_crit, "block": s_block, "spell_hit": s_spell_hit,
     "fire": s_fire, "frost": s_frost, "holy": s_holy, "heal": s_heal, "buff": s_buff, "debuff": s_debuff,
     "proc": s_proc, "cast": s_cast, "interrupt": s_interrupt, "shield": s_shield, "potion": s_potion,
     "victory": s_victory, "defeat": s_defeat, "click": s_click, "level_up": s_level_up, "dot": s_dot,
-    "phase": s_phase, "coin": s_coin,
+    "phase": s_phase, "coin": s_coin, "bell": s_bell, "stamp": s_stamp,
 }
 
 

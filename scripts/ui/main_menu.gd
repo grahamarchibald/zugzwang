@@ -15,6 +15,11 @@ var _chronik_panel: PanelContainer
 var _preview: ArtFigure
 var _slots_box: HBoxContainer
 var _play: SealButton
+var _crest: TextureRect
+var _logo: TextureRect
+var _paper: Control
+## The buttons along the foot.
+var _foot: HBoxContainer
 ## Holds the paper slip under the seal: whom it continues, and that hero's small Delete.
 var _last_row: HBoxContainer
 var _slot_label: Label
@@ -87,6 +92,7 @@ func _ready() -> void:
 	head.add_child(Brand.title("Einstellungen", 32, UiKit.ACCENT))
 	head.add_child(UiKit.label("Settings", 16, UiKit.MUTED))
 	head.add_child(UiKit.spacer())
+	head.add_child(UiKit.button("Play the opening", play_intro, 150))
 	head.add_child(UiKit.button("Close", func(): _show_settings(false), 110))
 	sv.add_child(SettingsView.new(UiKit.TEXT, true))
 	_settings_panel.visible = false
@@ -103,10 +109,43 @@ func _ready() -> void:
 	center.add_child(_new_panel)
 	_build_new_game(_new_panel)
 	_new_panel.visible = false
-	add_child(UiKit.paper_overlay())
+	_paper = UiKit.paper_overlay()
+	add_child(_paper)
 	if Game.open_playtest:
 		Game.open_playtest = false
 		toggle_playtest()
+	elif MapIntro.due():
+		play_intro()
+
+
+## 0.72.5: the opening over the map (once by itself; again from Settings), then crest, name and seal come down on it.
+func play_intro() -> void:
+	_show_settings(false)
+	_home.visible = false
+	var intro := MapIntro.new()
+	add_child(intro)
+	move_child(intro, _paper.get_index())   # under the paper grain, like the map, so the change-over does not show
+	await intro.finished
+	_home.visible = true
+	_reveal_home()
+
+
+func _reveal_home() -> void:
+	for c: CanvasItem in [_crest, _logo, _play, _last_row, _slots_box, _foot]:
+		c.modulate.a = 0.0
+	await get_tree().process_frame   # the boxes lay themselves out first
+	_play.pivot_offset = _play.size * 0.5
+	_play.scale = Vector2(2.1, 2.1)
+	var tw := create_tween()
+	tw.tween_property(_crest, "modulate:a", 1.0, 0.7)
+	tw.parallel().tween_property(_logo, "modulate:a", 1.0, 0.7).set_delay(0.35)
+	tw.tween_property(_play, "scale", Vector2.ONE, 0.2).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
+	tw.parallel().tween_property(_play, "modulate:a", 1.0, 0.1)
+	tw.tween_callback(func() -> void: Sfx.play("stamp", 0.0, 0.0))
+	tw.tween_property(_play, "scale", Vector2(1.05, 0.97), 0.05)
+	tw.tween_property(_play, "scale", Vector2.ONE, 0.12)
+	for c: CanvasItem in [_last_row, _slots_box, _foot]:
+		tw.parallel().tween_property(c, "modulate:a", 1.0, 0.5)
 
 
 ## The atlas, filling the window.
@@ -139,6 +178,7 @@ func _build_home() -> void:
 	crest.custom_minimum_size = Vector2(0, 214)
 	crest.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(crest)
+	_crest = crest
 	var logo := TextureRect.new()   # 0.72.3: drawn letters (tools/make_logo.py), not a font
 	logo.name = "Logo"
 	logo.texture = Brand.texture("logo")
@@ -148,6 +188,7 @@ func _build_home() -> void:
 	logo.custom_minimum_size = Vector2(404, 116)
 	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(logo)
+	_logo = logo
 	_play = SealButton.new("Spielen")
 	_play.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_play.pressed.connect(_on_play)
@@ -167,6 +208,7 @@ func _build_home() -> void:
 	foot.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	foot.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_home.add_child(foot)
+	_foot = foot
 	# 0.57: Settings open as their own window over the title (they used to unfold inside the menu and ran off
 	# the bottom of a 720-high screen, hiding Visuals and Quit).
 	for b: Button in [UiKit.button("Die Chronik", func(): _show_chronik(true), 130),
