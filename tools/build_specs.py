@@ -218,7 +218,7 @@ spec("shieldwall", "warrior", "Shieldwall", "Schildwall", "salt", "linden_shield
 
 item("bearded_axe", "Bearded Axe", "main_hand", "axe", "warrior", "berserker", "#b8bec6",
      "A long-hafted axe with a hooked beard. Swung two-handed, it is all edge.",
-     damage=19, scaling="iron", two_handed=True, stats={"flame": 3, "crit": 4, "max_hp": 20})
+     damage=19, scaling="iron", two_handed=True, stats={"iron": 3, "crit": 4, "max_hp": 20})
 spec("berserker", "warrior", "Berserker", "Berserker", "iron", "bearded_axe",
      "Blood for blood: every wound they give you, you take back. Wergeld heals, the axe drinks, and what overflows "
      "hardens into a Blood Shield.",

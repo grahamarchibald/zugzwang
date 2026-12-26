@@ -1789,3 +1789,7 @@ A new look, starting with three screens: old German broadsheets and engraved sea
   for Constitution, the bishop for Intellect and the knight for Agility. The stat's card shows its German name too.
 - **New names for five milestones:** Hardy, Second Wind and Unyielding (Constitution), First Move and Light-footed (Agility).
 - **Found gear follows suit:** a blade "of the Tide" is now "of the Knight", and there are Rooks, Kings and Bishops as well.
+
+## 0.73.2 — A sharper axe
+
+- The Berserker's **Bearded Axe** gives +3 Strength instead of +3 Intellect.

@@ -3857,7 +3857,7 @@
    "scaling": "iron",
    "two_handed": true,
    "stats": {
-    "flame": 3,
+    "iron": 3,
     "crit": 4,
     "max_hp": 20
    }
