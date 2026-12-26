@@ -1713,3 +1713,9 @@ A new look, starting with three screens: old German broadsheets and engraved sea
 - **An app icon.** The crest on Windows and Mac, and a white chess knight where the icon is tiny.
 - Under the hood: `Brand` (scripts/ui/brand.gd) holds the palette, the woodcut panels and the buttons. A screen joins
   the new look by using `Brand.make_theme()`; the other screens follow later.
+
+## 0.72.1 — A calmer title screen
+
+- **A calmer title screen.** Only the map, the crest, the red seal that continues your last hero, and your other
+  characters. *Die Chronik* now opens from its own button.
+- The Weltkarte and Rüstkammer buttons are gone: M and B open the map and the bag in the game.

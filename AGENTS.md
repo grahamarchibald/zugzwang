@@ -289,6 +289,7 @@ new-rig spec and templates (`docs/art/CHARACTER_RIG.md`, `tools/make_rig_templat
   `tools/cut_icons.py`. Title: `tools/make_atlas.py`, `tools/make_crest.py` (crest and app icons in `assets/icon/`).
   **Every release:** after writing DEVNOTES run `python3 tools/make_chronik.py` (the title's Chronik card; test_v72
   checks its version). `TEST_SHARD=1/3` splits the test run.
+  0.72.1: the owner wants the title screen minimal (map, crest, seal, other heroes); don't add panels to it.
 - **0.70.1: battle framing.** `scripts/ui/battle_frame.gd` (`BattleFrame`): `frame(scene, k, size, feet, low, foes)`
   picks how a battle shows its painting: for a screen painting, the row of the floor the feet stand on (`stand`),
   the zoom (so a fighter is as tall as `ScreenActor.scale_at(row, fig_scale)` there) and the view's centre (`cx`),

@@ -187,6 +187,9 @@ func _run() -> void:
 	await _frames(12)
 	var menu: Node = current_scene
 	await probe("title", menu)
+	menu._show_chronik(true)
+	await probe("chronik", menu)
+	menu._show_chronik(false)
 	menu._show_new_game(1)
 	await probe("new game", menu)
 	menu._show_menu()
