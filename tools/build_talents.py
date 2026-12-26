@@ -44,6 +44,18 @@ def keystone(nid, name, theme, text, mods, why):
             "max_rank": 1, "requires": [], "desc": text, "why": why, "ranks": [{"text": text, "mods": list(mods)}]}
 
 
+def capstone(nid, name, theme, text, mods, why):
+    """A level-15 capstone (tier VI, 0.67): one rank, one per hero, under the theme's level 11+ row."""
+    return {"id": nid, "name": name, "kind": "passive", "capstone": True, "min_level": 15, "theme": theme, "tier": 5,
+            "max_rank": 1, "requires": [], "desc": text, "why": why, "ranks": [{"text": text, "mods": list(mods)}]}
+
+
+def late(node):
+    """A node of the level 11+ row (tier V, 0.67)."""
+    node["min_level"] = 11
+    return node
+
+
 def passive(nid, name, theme, tier, max_rank, per_rank, mods, why, requires=()):
     """A passive: `per_rank` is a format string for the running total, e.g. "+{0}% max HP" with {0} = 5 x rank."""
     ranks = []
@@ -59,7 +71,7 @@ TREES = {}
 # --------------------------------------------------------------------------- Warrior
 TREES["warrior"] = {
     "name": "Warrior Talents",
-    "tier_requirements": [0, 2, 4, 6],
+    "tier_requirements": [0, 2, 4, 6, 8, 11],
     "themes": [
         {"id": "bulwark", "name": "Bulwark", "de": "Bollwerk",
          "blurb": "Stand in the gap: block, brace and outlast whatever comes."},
@@ -122,7 +134,7 @@ TREES["warrior"] = {
 # --------------------------------------------------------------------------- Paladin
 TREES["paladin"] = {
     "name": "Paladin Talents",
-    "tier_requirements": [0, 2, 4, 6],
+    "tier_requirements": [0, 2, 4, 6, 8, 11],
     "themes": [
         {"id": "crusader", "name": "Crusader", "de": "Kreuzritter",
          "blurb": "Holy steel: hit harder, set the ground alight, crit."},
@@ -185,7 +197,7 @@ TREES["paladin"] = {
 # --------------------------------------------------------------------------- Mage
 TREES["mage"] = {
     "name": "Mage Talents",
-    "tier_requirements": [0, 2, 4, 6],
+    "tier_requirements": [0, 2, 4, 6, 8, 11],
     "themes": [
         {"id": "frost", "name": "Frost", "de": "Frost",
          "blurb": "Slow, freeze and shrug off blows behind ice."},
@@ -283,6 +295,104 @@ TREES["mage"]["nodes"] += [
     keystone("mk_ley_well", "Ley Well", "arcane", "+4 Mana each turn and +15% magic damage.",
              [m("resource_regen", 4), m("damage_kind_pct", 0.15, "magic")],
              "Never run dry: Arcane Missiles every time it is ready."),
+]
+
+# --------------------------------------------------------------------------- Level 11+ row and capstones (0.67)
+# Row V opens after 8 points and at level 11 (under the keystones, which don't gate it: CharacterData.gate_tier). Each
+# theme gets one ability and one passive. Row VI holds the capstones: level 15, one per hero, like the keystones.
+TREES["warrior"]["nodes"] += [
+    late(ability("w_rallying_cry", "rallying_cry", "bulwark", 4,
+                 "Your second wind in a long fight: use it below about 60% HP, before the big hit lands, not after.",
+                 [("Hold Together: Rallying Cry heals 50% more.", [m("skill_heal_pct", 0.5, "rallying_cry")])])),
+    late(passive("w_iron_hide", "Iron Hide", "bulwark", 4, 2, lambda r: "+%d%% Armor" % (8 * r),
+                 [m("stat_pct", 0.08, "armor")],
+                 "Every physical hit hurts less, all fight long. Best with plate and a shield.")),
+    late(ability("w_bloodbath", "bloodbath", "bloodletter", 4,
+                 "Rend first, then Bloodbath into the bleed for half again the damage; it re-opens the wound for you.",
+                 [("Deeper Cut: Bloodbath deals +20% damage.", [m("skill_damage_pct", 0.2, "bloodbath")])])),
+    late(passive("w_bloodlust", "Bloodlust", "bloodletter", 4, 2, lambda r: "Heal for %d%% of the damage you deal" % (3 * r),
+                 [m("lifesteal", 0.03)],
+                 "Small, steady healing on every hit: fewer potions on a long road.")),
+    late(ability("w_war_banner", "war_banner", "warlord", 4,
+                 "Momentum on demand: plant it early and Bladestorm comes two or three turns sooner.",
+                 [("Standard-bearer: War Banner comes back a turn sooner.", [m("skill_cooldown", -1, "war_banner")])])),
+    late(passive("w_veteran", "Veteran", "warlord", 4, 2, lambda r: "+%d Iron and +%d Tide" % (2 * r, 2 * r),
+                 [m("stat_flat", 2, "iron"), m("stat_flat", 2, "tide")],
+                 "Harder hits and faster Momentum (Tide fills it) from every point.")),
+    capstone("wc_living_fortress", "Living Fortress", "bulwark",
+             "+10% max HP, +5% block, and Shield Wall comes back 2 turns sooner.",
+             [m("stat_pct", 0.10, "max_hp"), m("block", 5), m("skill_cooldown", -2, "shield_wall")],
+             "Shield Wall almost every other wind-up, on a body that already outlasts everything."),
+    capstone("wc_blood_feud", "Blood Feud", "bloodletter", "+10% physical damage, and critical hits deal +40% more.",
+             [m("damage_kind_pct", 0.10, "physical"), m("crit_damage", 0.4)],
+             "The fight ends sooner: every Heavy Blow and Execute lands like an axe on a stump."),
+    capstone("wc_field_marshal", "Field Marshal", "warlord",
+             "Momentum fills 40% faster, start every fight with 20 Rage, and +2 Rage for each hit you land.",
+             [m("momentum_pct", 0.4), m("start_resource", 20), m("rage_on_hit", 2)],
+             "Bladestorm twice in a long fight, with Rage to spare for everything in between."),
+]
+TREES["paladin"]["nodes"] += [
+    late(ability("p_holy_wrath", "holy_wrath", "crusader", 4,
+                 "A second Holy Power builder that hits hard: Judgment, then Holy Wrath into the mark.",
+                 [("Wrath of Heaven: Holy Wrath deals +20% damage.", [m("skill_damage_pct", 0.2, "holy_wrath")])])),
+    late(passive("p_zealotry", "Zealotry", "crusader", 4, 2, lambda r: "Critical hits deal +%d%% more" % (15 * r),
+                 [m("crit_damage", 0.15)],
+                 "Pairs with Sanctified Light: the crits you already land hit harder.")),
+    late(ability("p_chains_of_light", "chains_of_light", "justicar", 4,
+                 "Put it up before the enemy's big hit: a quarter of every blow for two turns is gone.",
+                 [("Heavy Chains: Chains of Light comes back a turn sooner.", [m("skill_cooldown", -1, "chains_of_light")])])),
+    late(passive("p_stern_judge", "Stern Judge", "justicar", 4, 2, lambda r: "Judgment deals +%d%% damage" % (15 * r),
+                 [m("skill_damage_pct", 0.15, "judgment")],
+                 "Judgment is cast all fight long; this makes every one count.")),
+    late(ability("p_beacon_of_dawn", "beacon_of_dawn", "lightbearer", 4,
+                 "A heal and a shield in one: use it a turn before you need Mending Light.",
+                 [("Brighter Beacon: Beacon of Dawn heals 25% more.", [m("skill_heal_pct", 0.25, "beacon_of_dawn")])])),
+    late(passive("p_grace", "Grace", "lightbearer", 4, 2, lambda r: "Your heals are %d%% stronger" % (6 * r),
+                 [m("heal_done_pct", 0.06)],
+                 "Every heal you own, from Flash of Light to a potion's worth of Mending, goes further.")),
+    capstone("pc_avenging_light", "Avenging Light", "crusader", "+10% holy damage and +6% critical strike chance.",
+             [m("damage_kind_pct", 0.10, "holy"), m("crit", 6)],
+             "Everything the Crusader does is holy damage: this is more of all of it."),
+    capstone("pc_high_judge", "High Judge", "justicar",
+             "Judgment deals +20% damage, the Judged mark counts once more on Verdict, and Hammer of Justice comes back a "
+             "turn sooner.",
+             [m("skill_damage_pct", 0.2, "judgment"), m("mark_mult", 1.0, "verdict"), m("skill_cooldown", -1, "hammer_of_justice")],
+             "Mark, stun, Verdict: the enemy spends half the fight unable to answer."),
+    capstone("pc_eternal_dawn", "Eternal Dawn", "lightbearer",
+             "Heals are 15% stronger, +3 Mana each turn and +5% max HP.",
+             [m("heal_done_pct", 0.15), m("resource_regen", 3), m("stat_pct", 0.05, "max_hp")],
+             "Heal as often as you like and still have Mana left for Judgment."),
+]
+TREES["mage"]["nodes"] += [
+    late(ability("m_cone_of_cold", "cone_of_cold", "frost", 4,
+                 "Two Chill stacks at once: Cone of Cold then Frostbolt freezes the enemy in two turns, not three.",
+                 [("Biting Cold: Cone of Cold deals +20% damage.", [m("skill_damage_pct", 0.2, "cone_of_cold")])])),
+    late(passive("m_permafrost", "Permafrost", "frost", 4, 2, lambda r: "+%d%% Ward" % (10 * r),
+                 [m("stat_pct", 0.10, "ward")],
+                 "Spells hurt less: the answer to casters and their wind-ups.")),
+    late(ability("m_flamestrike", "flamestrike", "fire", 4,
+                 "A second big fire spell between Fireballs; its Burn makes Fire Blast crit.",
+                 [("Pillar of Fire: Flamestrike deals +20% damage.", [m("skill_damage_pct", 0.2, "flamestrike")])])),
+    late(passive("m_scorching_heat", "Scorching Heat", "fire", 4, 2, lambda r: "+%d%% magic damage" % (4 * r),
+                 [m("damage_kind_pct", 0.04, "magic")],
+                 "Plain extra damage on every spell you cast.")),
+    late(ability("m_arcane_barrage", "arcane_barrage", "arcane", 4,
+                 "Free damage that pays you Mana: press it whenever it is ready and you are not interrupting.",
+                 [("Quick Barrage: Arcane Barrage comes back a turn sooner.", [m("skill_cooldown", -1, "arcane_barrage")])])),
+    late(passive("m_arcane_potency", "Arcane Potency", "arcane", 4, 2, lambda r: "+%d%% critical strike chance" % (3 * r),
+                 [m("crit", 3)],
+                 "More crits on Missiles and Barrage, which hit often.")),
+    capstone("mc_eternal_winter", "Eternal Winter", "frost",
+             "Frostbolt deals +25% damage, Frost Barrier comes back a turn sooner, and +10% max HP.",
+             [m("skill_damage_pct", 0.25, "frostbolt"), m("skill_cooldown", -1, "frost_barrier"), m("stat_pct", 0.10, "max_hp")],
+             "A frost mage who is hard to kill and freezes everything that tries."),
+    capstone("mc_living_flame", "Living Flame", "fire", "+10% magic damage, and critical hits deal +40% more.",
+             [m("damage_kind_pct", 0.10, "magic"), m("crit_damage", 0.4)],
+             "Crits were already your plan; now each one ends fights."),
+    capstone("mc_archmage", "Archmage", "arcane",
+             "+4 Mana each turn, Arcane Missiles deal +30% damage, and Evocation comes back 2 turns sooner.",
+             [m("resource_regen", 4), m("skill_damage_pct", 0.3, "arcane_missiles"), m("skill_cooldown", -2, "evocation")],
+             "Never out of Mana, and Missiles every time they are ready."),
 ]
 
 

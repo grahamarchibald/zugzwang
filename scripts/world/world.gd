@@ -1191,9 +1191,9 @@ func _open_dungeon(dungeon_id: String, who: String) -> void:
 				info.text = "The plain delve (recommended level %d)." % int(d.get("level", 1))
 			else:
 				var pay := Delve.clear_pay(c, t)
-				info.text = "Tier %s: foes level %d+.  %s\nA clear pays %d coins, %d Marken and %d renown%s." % [
-					Delve.tier_def(t)["name"], int(d.get("level", 1)) + int(Delve.tier_def(t)["levels"]) - 2, "  ".join(Delve.rules(t)),
-					int(pay["credits"]), int(pay["marken"]), int(pay["renown"]),
+				info.text = "Tier %s: foes level %d+.  %s\nA clear pays %d coins, %d Marken and %d %s%s." % [
+					Delve.tier_def(t)["name"], int(d.get("level", 1)) + int(Delve.tier_def(t)["levels"]) + Delve.lift(c, t) - 2, "  ".join(Delve.rules(t)),
+					int(pay["credits"]), int(pay["marken"]), int(pay["renown"]), "renown" if c.level >= CharacterData.MAX_LEVEL else "XP",
 					", and the first clear of this tier a boss-grade item" if t > int(c.delve_best.get(dungeon_id, 0)) else ""]
 		for t in range(0, top_tier + 1):
 			var tb := UiKit.button("Plain" if t == 0 else ["", "I", "II", "III", "IV", "V"][t], func(): show.call(t), 70)
@@ -1203,7 +1203,7 @@ func _open_dungeon(dungeon_id: String, who: String) -> void:
 		var best := int(c.delve_best.get(dungeon_id, 0))
 		v.add_child(UiKit.label("Best tier cleared: %s" % (Delve.tier_def(best)["name"] if best > 0 else "none yet") + ("" if top_tier >= Delve.MAX_TIER and best >= Delve.MAX_TIER else "  ·  clear the highest open tier to open the next"), 13, UiKit.MUTED))
 		show.call(top_tier)
-	elif c.level >= CharacterData.MAX_LEVEL and not c.has_flag("dungeon_%s_cleared" % dungeon_id):
+	elif c.level >= CharacterData.ENDGAME_LEVEL and not c.has_flag("dungeon_%s_cleared" % dungeon_id):
 		v.add_child(UiKit.label("Clear it once to open the delve tiers.", 13, UiKit.MUTED))
 	var row := UiKit.hbox(10)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER

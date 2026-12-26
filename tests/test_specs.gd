@@ -40,14 +40,15 @@ func test_every_class_has_three_specs() -> void:
 		var sp: Dictionary = db.get_spec_variant(sid)
 		check(db.items.has(sp["kit"]), "%s kit exists" % sid)
 		check_eq(db.get_item(sp["kit"]).get("spec", ""), sid.get_slice(":", 0), "%s kit is tied to the spec" % sid)
-		check_eq(sp["skills"].size(), 1, "%s has its signature at once" % sid)
+		check_eq(sp["skills"].size(), 2, "%s has its signature at once and one more at level 12" % sid)
+		check_eq(int(sp["skills"][1]["level"]), 12, "%s: the second comes at level 12 (0.67)" % sid)
 		var granting: Array = []
 		for r in sp["rows"]:
 			for o in r["options"]:
 				if o.has("skill"):
 					granting.append(int(r["level"]))
 		check(granting.has(8) and granting.has(10), "%s: a skill to choose at 8 and a capstone at 10" % sid)
-		check_eq(sp["rows"].size(), 3, "%s has three rows" % sid)
+		check_eq(sp["rows"].size(), 4, "%s has four rows (the fourth at level 14 since 0.67)" % sid)
 		for e in sp["skills"]:
 			check(db.skills.has(e["id"]), "%s skill %s exists" % [sid, e["id"]])
 			check(db.get_skill(e["id"]).has("icon"), "%s skill %s has an icon" % [sid, e["id"]])

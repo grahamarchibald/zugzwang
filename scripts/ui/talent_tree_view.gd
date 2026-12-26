@@ -15,6 +15,7 @@ const NODE := 54.0
 const ROW_GAP := 26.0
 const TOP := 46.0
 const GAP := 8.0
+const ROMAN := ["I", "II", "III", "IV", "V", "VI"]
 
 var c: CharacterData
 var editable := false
@@ -22,6 +23,7 @@ var select_mode := false
 var picked := ""   ## the talent shown in the detail panel (select mode), ringed in gold
 var node_size := NODE
 var top := TOP
+var row_gap := ROW_GAP   # 0.67: the hero screen packs six rows a little tighter
 var _centers: Dictionary = {}   # node id -> Vector2
 var _links: Array = []          # [from_id, to_id]
 var _rings: Array[Ring] = []
@@ -105,7 +107,7 @@ func _build() -> void:
 
 
 func _row_h() -> float:
-	return maxf(node_size + ROW_GAP, (size.y - top) / maxf(_tier_count(), 1))
+	return maxf(node_size + row_gap, (size.y - top) / maxf(_tier_count(), 1))
 
 
 func _layout() -> void:
@@ -155,7 +157,7 @@ func _draw() -> void:
 		var y := tp + row_h * t - 6.0
 		var req := c.tier_requirement(t)
 		var open := c.talent_points_spent() >= req
-		var label: String = ["I", "II", "III", "IV"][mini(t, 3)] + ("" if req == 0 else " · %d" % req)
+		var label: String = ROMAN[mini(t, ROMAN.size() - 1)] + ("" if req == 0 else " · %d" % req)
 		draw_string(f, Vector2(2, y + 4), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#e7c56f") if open else Color("#7d6e5c"))
 	for l in _links:
 		if not (_centers.has(l[0]) and _centers.has(l[1])):
@@ -199,12 +201,13 @@ func _draw_columns(themes: Array, col_w: float, row_h: float) -> void:
 		draw_string(body, Vector2(r.position.x + (r.size.x - sw) / 2.0, 44), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#a8977c"))
 		for t in _tier_count():
 			var y := top + row_h * t - 8.0
-			var open := c.talent_points_spent() >= c.tier_requirement(t) and (t == 0 or c.column_points(String(themes[ti]["id"]), t - 1) > 0)
-			if t == 3:
-				open = open and c.level >= CharacterData.KEYSTONE_LEVEL
+			var tid := String(themes[ti]["id"])
+			var open := c.talent_points_spent() >= c.tier_requirement(t) and (t == 0 or c.column_points(tid, c.gate_tier(tid, t)) > 0)
+			for cn: Dictionary in _cell(tid, t):   # keystones (10) and capstones (15) wait for their level
+				open = open and int(cn.get("min_level", 0)) <= c.level
 			if not open:
 				draw_rect(Rect2(r.position.x + 3, y, r.size.x - 6, nd + 16.0), Color(0, 0, 0, 0.22))
-			var label: String = ["I", "II", "III", "IV"][mini(t, 3)]
+			var label: String = ROMAN[mini(t, ROMAN.size() - 1)]
 			draw_string(f, Vector2(r.position.x + 10, y + 18), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13,
 				Color("#e7c56f") if open else Color("#6e604e"))
 	for l in _links:

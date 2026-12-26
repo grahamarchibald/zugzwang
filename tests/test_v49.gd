@@ -8,6 +8,13 @@ func _cap_hero() -> CharacterData:
 	return c
 
 
+## 0.67: the bounty board and delves open at level 10, below the cap of 15.
+func _loop_hero() -> CharacterData:
+	var c := CharacterData.create("Loop", "warrior")
+	c.level = CharacterData.ENDGAME_LEVEL
+	return c
+
+
 func test_xp_at_the_cap_becomes_renown() -> void:
 	var c := _cap_hero()
 	check_eq(c.add_xp(500), 0, "no levels past the cap")
@@ -86,7 +93,7 @@ func _force(c: CharacterData, id: String) -> void:
 
 
 func test_hunt_emboldens_counts_and_pays() -> void:
-	var c := _cap_hero()
+	var c := _loop_hero()
 	_force(c, "b_wolves")
 	check_eq(Bounties.foe_level(c, "grey_wolf", "lw_den", 6), 9, "wolves are emboldened to level 9")
 	check_eq(Bounties.foe_level(c, "grey_wolf", "tf_lane", 2), 2, "only on the contract's screens")
@@ -103,13 +110,16 @@ func test_hunt_emboldens_counts_and_pays() -> void:
 	check(Bounties.is_ready(c, "b_wolves"), "five wolves on the den: done")
 	var coins := c.credits
 	var renown := c.renown_xp
+	var xp0 := c.xp
 	var p := Bounties.claim(c, "b_wolves")
-	check(c.credits == coins + int(p["credits"]) and c.renown_xp == renown + int(p["renown"]) and int(p["marken"]) > 0, "paid: %s" % str(p))
+	check(c.credits == coins + int(p["credits"]) and int(p["marken"]) > 0, "paid: %s" % str(p))
+	# 0.67: below the cap of 15 a contract's renown is plain XP
+	check(c.renown_xp == renown and c.xp == xp0 + int(p["renown"]), "renown below the cap is XP (%d -> %d)" % [xp0, c.xp])
 	check(not Bounties.posted(c).has("b_wolves"), "off the board")
 
 
 func test_rare_and_elite_contracts() -> void:
-	var c := _cap_hero()
+	var c := _loop_hero()
 	_force(c, "b_greyjaw")
 	check(Bounties.forces_rare(c, "old_greyjaw", "mine_mouth"), "the rare always shows")
 	_force(c, "b_grimmzahn")

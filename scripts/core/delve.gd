@@ -22,7 +22,7 @@ static func tier_def(t: int) -> Dictionary:
 
 ## The highest tier this hero may choose (0: only the plain dungeon).
 static func unlocked(c: CharacterData, dungeon_id: String) -> int:
-	if c.level < CharacterData.MAX_LEVEL or not c.has_flag("dungeon_%s_cleared" % dungeon_id):
+	if c.level < CharacterData.ENDGAME_LEVEL or not c.has_flag("dungeon_%s_cleared" % dungeon_id):
 		return 0
 	return mini(MAX_TIER, int(c.delve_best.get(dungeon_id, 0)) + 1)
 
@@ -35,10 +35,15 @@ static func rules(t: int) -> Array:
 	return out
 
 
-static func room_foes(dungeon_id: String, room: int, t: int) -> Array:
+## The levels a delve tier's foes gain for a hero past level 10 (0.67), so a tier stays as hard as it was at 10.
+static func lift(c: CharacterData, t: int) -> int:
+	return maxi(0, c.level - CharacterData.ENDGAME_LEVEL) if t > 0 and c != null else 0
+
+
+static func room_foes(dungeon_id: String, room: int, t: int, up := 0) -> Array:
 	var out: Array = []
 	for e: Array in GameDB.get_db().room_foes(dungeon_id, room):
-		out.append([e[0], int(e[1]) + int(tier_def(t).get("levels", 0))])
+		out.append([e[0], int(e[1]) + int(tier_def(t).get("levels", 0)) + up])
 	return out
 
 
@@ -83,7 +88,7 @@ static func reward_clear(c: CharacterData, dungeon_id: String, t: int, rng: Rand
 	p["item"] = ""
 	if p["first"]:
 		c.delve_best[dungeon_id] = t
-		var item := Loot.battle_drop(c, CharacterData.MAX_LEVEL + t, true, rng)
+		var item := Loot.battle_drop(c, maxi(c.level, CharacterData.ENDGAME_LEVEL) + t, true, rng)
 		if item != "":
 			p["item"] = c.gain_item(item, rng, true) if c.has_room_for(Loot.base_of(item)) else ""
 	p["set_item"] = GearSets.grant(c, rng, GearSets.delve_chance(t))   # 0.50: a piece of your class's set

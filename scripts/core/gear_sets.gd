@@ -81,7 +81,7 @@ static func missing(c: CharacterData, set_id: String) -> Array:
 ## Rolls `chance` for a piece of the hero's set; on a hit, a piece they lack goes into the bag. Returns its id or "".
 static func grant(c: CharacterData, rng: RandomNumberGenerator, chance: float) -> String:
 	var sid := for_class(c)
-	if sid == "" or c.level < CharacterData.MAX_LEVEL:
+	if sid == "" or c.level < CharacterData.ENDGAME_LEVEL:
 		return ""
 	var pool := missing(c, sid)
 	if pool.is_empty() or rng.randf() >= chance:

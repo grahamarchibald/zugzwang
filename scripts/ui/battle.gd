@@ -2216,7 +2216,7 @@ func _show_results(won: bool) -> void:
 			var tp: Dictionary = dg.get("tier_pay", {})
 			if not tp.is_empty():
 				var item_name := String(GameDB.get_db().get_item(String(tp["item"])).get("name", "")) if String(tp.get("item", "")) != "" else ""
-				v.add_child(UiKit.wrap_label("+%d coins · +%d Marken · +%d renown%s%s" % [int(tp["credits"]), int(tp["marken"]), int(tp["renown"]),
+				v.add_child(UiKit.wrap_label("+%d coins · +%d Marken · +%d %s%s%s" % [int(tp["credits"]), int(tp["marken"]), int(tp["renown"]), "renown" if Game.character.level >= CharacterData.MAX_LEVEL else "XP",
 					("  ·  first clear of this tier: " + item_name) if item_name != "" else "",
 					("  ·  tier %s is open" % Delve.tier_def(int(dg["tier"]) + 1)["name"]) if bool(tp.get("first", false)) and int(dg["tier"]) < Delve.MAX_TIER else ""], 15, UiKit.GOOD))
 				if String(tp.get("set_item", "")) != "":

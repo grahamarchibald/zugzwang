@@ -236,6 +236,15 @@ new-rig spec and templates (`docs/art/CHARACTER_RIG.md`, `tools/make_rig_templat
   needs `q_venn`. New foes: `bridge_thief`, `face_guard`, `choir_cantor`, `ash_hound`, `coal_golem` and
   `bell_gargoyle`, at levels 10 to 11 until the cap rises. Music for every screen is in `Music.MAPS`. Tests:
   `tests/test_v66.gd`.
+- **0.67: level cap 15.** `CharacterData.MAX_LEVEL` is 15; `ENDGAME_LEVEL` (10) is where delve tiers, the bounty board
+  and boss-set drops open. `Delve.lift(c, tier)` adds a level to a tier's foes for every hero level past 10; renown
+  (`Renown.add`) only starts at MAX_LEVEL, and older saves keep their `renown_xp`. Talent trees have six rows
+  (`tier_requirements` [0, 2, 4, 6, 8, 11]): row V (index 4) is built with `late()` in `tools/build_talents.py`
+  (`min_level` 11), row VI holds `capstone()` nodes (`min_level` 15, one only, like `keystone`). Column gating goes
+  through `CharacterData.gate_tier(theme, tier)`, which skips rows that hold only keystones; `TalentTreeView` uses it
+  too. `stat_pct` mods also scale `armor` and `ward`; a skill effect `{"type": "momentum", "amount": n}` adds Momentum.
+  Specs get a skill at 12 and a fourth row at 14 through `late()` in `tools/build_specs.py`. Tier-3 gear is level 11
+  to 15 in `data/items.json`. Tests: `tests/test_v67.gd`.
 - **0.54.1: painting by script.** `tools/gemini_paint.py` turns every prompt in `docs/art/GEMINI_OVERHAUL.md` into a
   job and paints the jobs through the Gemini CLI with the nanobanana extension (`--via cli`) or the Gemini API
   (`--via api`). Each picture is saved where the cutters look. **If you are an agent with an image tool (Antigravity),

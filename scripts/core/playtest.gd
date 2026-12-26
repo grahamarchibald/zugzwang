@@ -189,7 +189,7 @@ static func dungeon_sim(c: CharacterData, dungeon_id: String, difficulty: String
 					p.resource = minf(p.resource_max, mana + p.resource_max * br)
 			p.consumables["health_potion"] = potions
 			var foes: Array = []
-			var list := Delve.room_foes(dungeon_id, i, tier)
+			var list := Delve.room_foes(dungeon_id, i, tier, Delve.lift(c, tier))
 			for j in list.size():
 				var e := Fighter.from_enemy(db.get_enemy(String(list[j][0])), 1, "e%d" % (j + 1), int(list[j][1]))
 				if j > 0:

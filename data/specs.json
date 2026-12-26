@@ -30,6 +30,10 @@
     {
      "id": "shield_bash",
      "level": 5
+    },
+    {
+     "id": "shield_charge",
+     "level": 12
     }
    ],
    "rows": [
@@ -150,6 +154,51 @@
        "skill": "unbroken"
       }
      ]
+    },
+    {
+     "level": 14,
+     "options": [
+      {
+       "id": "sw_iron_charge",
+       "name": "Iron Charge",
+       "desc": "Shield Charge deals +40% damage.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.4,
+         "skill": "shield_charge"
+        }
+       ]
+      },
+      {
+       "id": "sw_thorned",
+       "name": "Thorned Rim",
+       "desc": "Shield Charge cooldown -1.",
+       "mods": [
+        {
+         "type": "skill_cooldown",
+         "value": -1,
+         "skill": "shield_charge"
+        }
+       ]
+      },
+      {
+       "id": "sw_steadfast",
+       "name": "Steadfast",
+       "desc": "+8% max HP and +3% block.",
+       "mods": [
+        {
+         "type": "stat_pct",
+         "value": 0.08,
+         "stat": "max_hp"
+        },
+        {
+         "type": "block",
+         "value": 3
+        }
+       ]
+      }
+     ]
     }
    ],
    "pick": "The linden shield: Shieldwall (Salt). Block, bash, outlast."
@@ -183,6 +232,10 @@
     {
      "id": "wergeld",
      "level": 5
+    },
+    {
+     "id": "blood_oath",
+     "level": 12
     }
    ],
    "rows": [
@@ -297,6 +350,46 @@
        ]
       }
      ]
+    },
+    {
+     "level": 14,
+     "options": [
+      {
+       "id": "be_oathbound",
+       "name": "Oathbound",
+       "desc": "Blood Oath deals +30% damage.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.3,
+         "skill": "blood_oath"
+        }
+       ]
+      },
+      {
+       "id": "be_hungry_axe",
+       "name": "Hungry Axe",
+       "desc": "Heal for 5% of all damage you deal.",
+       "mods": [
+        {
+         "type": "lifesteal",
+         "value": 0.05
+        }
+       ]
+      },
+      {
+       "id": "be_thick_hide",
+       "name": "Bear-hide",
+       "desc": "+10% max HP.",
+       "mods": [
+        {
+         "type": "stat_pct",
+         "value": 0.1,
+         "stat": "max_hp"
+        }
+       ]
+      }
+     ]
     }
    ],
    "pick": "The bearded axe: Berserker (Flame). Blood for blood."
@@ -343,6 +436,10 @@
     {
      "id": "aimed_shot",
      "level": 5
+    },
+    {
+     "id": "arrow_storm",
+     "level": 12
     }
    ],
    "rows": [
@@ -461,6 +558,46 @@
        ]
       }
      ]
+    },
+    {
+     "level": 14,
+     "options": [
+      {
+       "id": "hu_heavy_arrows",
+       "name": "Heavy Arrows",
+       "desc": "Arrow Storm deals +30% damage.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.3,
+         "skill": "arrow_storm"
+        }
+       ]
+      },
+      {
+       "id": "hu_full_quiver",
+       "name": "Full Quiver",
+       "desc": "Arrow Storm cooldown -1.",
+       "mods": [
+        {
+         "type": "skill_cooldown",
+         "value": -1,
+         "skill": "arrow_storm"
+        }
+       ]
+      },
+      {
+       "id": "hu_eagle_eye",
+       "name": "Eagle Eye",
+       "desc": "+5% critical strike chance.",
+       "mods": [
+        {
+         "type": "crit",
+         "value": 5
+        }
+       ]
+      }
+     ]
     }
    ],
    "pick": "The yew bow: Hunter (Tide). Strike first, from range.",
@@ -508,6 +645,10 @@
       {
        "id": "fangstoss",
        "level": 5
+      },
+      {
+       "id": "wolfs_dance",
+       "level": 12
       }
      ],
      "rows": [
@@ -614,6 +755,46 @@
          ]
         }
        ]
+      },
+      {
+       "level": 14,
+       "options": [
+        {
+         "id": "hb_pack",
+         "name": "Pack Hunter",
+         "desc": "Wolf's Dance deals +30% damage.",
+         "mods": [
+          {
+           "type": "skill_damage_pct",
+           "value": 0.3,
+           "skill": "wolfs_dance"
+          }
+         ]
+        },
+        {
+         "id": "hb_light_feet",
+         "name": "Light on the Feet",
+         "desc": "Wolf's Dance cooldown -1.",
+         "mods": [
+          {
+           "type": "skill_cooldown",
+           "value": -1,
+           "skill": "wolfs_dance"
+          }
+         ]
+        },
+        {
+         "id": "hb_grey_coat",
+         "name": "Grey Coat",
+         "desc": "+5% chance to dodge direct hits.",
+         "mods": [
+          {
+           "type": "evade",
+           "value": 5
+          }
+         ]
+        }
+       ]
       }
      ],
      "pick": "The Hirschfänger: Hunter (Tide). Close, quick and poisoned."
@@ -651,6 +832,10 @@
     {
      "id": "thunder_verdict",
      "level": 5
+    },
+    {
+     "id": "thunderclap",
+     "level": 12
     }
    ],
    "rows": [
@@ -759,6 +944,52 @@
        ]
       }
      ]
+    },
+    {
+     "level": 14,
+     "options": [
+      {
+       "id": "do_rolling",
+       "name": "Rolling Thunder",
+       "desc": "Thunderclap deals +30% damage.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.3,
+         "skill": "thunderclap"
+        }
+       ]
+      },
+      {
+       "id": "do_storm_front",
+       "name": "Storm Front",
+       "desc": "Thunderclap cooldown -1.",
+       "mods": [
+        {
+         "type": "skill_cooldown",
+         "value": -1,
+         "skill": "thunderclap"
+        }
+       ]
+      },
+      {
+       "id": "do_blessing",
+       "name": "Donar's Blessing",
+       "desc": "+4 Iron and +4 Salt.",
+       "mods": [
+        {
+         "type": "stat_flat",
+         "value": 4,
+         "stat": "iron"
+        },
+        {
+         "type": "stat_flat",
+         "value": 4,
+         "stat": "salt"
+        }
+       ]
+      }
+     ]
     }
    ],
    "pick": "Donar's hammer: Donar's Hammer (Iron). Holy thunder, two-handed."
@@ -786,6 +1017,10 @@
     {
      "id": "holy_shock",
      "level": 5
+    },
+    {
+     "id": "sanctuary",
+     "level": 12
     }
    ],
    "rows": [
@@ -895,6 +1130,47 @@
        ]
       }
      ]
+    },
+    {
+     "level": 14,
+     "options": [
+      {
+       "id": "ho_hallowed",
+       "name": "Hallowed Ground",
+       "desc": "Sanctuary heals 40% more.",
+       "mods": [
+        {
+         "type": "skill_heal_pct",
+         "value": 0.4,
+         "skill": "sanctuary"
+        }
+       ]
+      },
+      {
+       "id": "ho_open_doors",
+       "name": "Open Doors",
+       "desc": "Sanctuary cooldown -2.",
+       "mods": [
+        {
+         "type": "skill_cooldown",
+         "value": -2,
+         "skill": "sanctuary"
+        }
+       ]
+      },
+      {
+       "id": "ho_pilgrim",
+       "name": "Pilgrim's Strength",
+       "desc": "+10% max HP.",
+       "mods": [
+        {
+         "type": "stat_pct",
+         "value": 0.1,
+         "stat": "max_hp"
+        }
+       ]
+      }
+     ]
     }
    ],
    "pick": "The reliquary: Hospitaller (Salt). Mend, shield, outlast."
@@ -935,6 +1211,10 @@
     {
      "id": "smite",
      "level": 5
+    },
+    {
+     "id": "solar_flare",
+     "level": 12
     }
    ],
    "rows": [
@@ -1042,6 +1322,47 @@
        ]
       }
      ]
+    },
+    {
+     "level": 14,
+     "options": [
+      {
+       "id": "su_high_noon",
+       "name": "High Noon",
+       "desc": "Solar Flare deals +30% damage.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.3,
+         "skill": "solar_flare"
+        }
+       ]
+      },
+      {
+       "id": "su_midsummer",
+       "name": "Midsummer",
+       "desc": "Your damage over time deals 25% more.",
+       "mods": [
+        {
+         "type": "dot_pct",
+         "value": 0.25,
+         "fmt": "pct"
+        }
+       ]
+      },
+      {
+       "id": "su_radiance",
+       "name": "Radiance",
+       "desc": "Solar Flare cooldown -1.",
+       "mods": [
+        {
+         "type": "skill_cooldown",
+         "value": -1,
+         "skill": "solar_flare"
+        }
+       ]
+      }
+     ]
     }
    ],
    "pick": "The censer: Sun-priest (Flame). Holy fire from range."
@@ -1081,6 +1402,10 @@
     {
      "id": "hexenschuss",
      "level": 5
+    },
+    {
+     "id": "wild_hunt",
+     "level": 12
     }
    ],
    "rows": [
@@ -1176,6 +1501,46 @@
        ]
       }
      ]
+    },
+    {
+     "level": 14,
+     "options": [
+      {
+       "id": "ro_riders",
+       "name": "Riders in the Storm",
+       "desc": "Wild Hunt deals +30% damage.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.3,
+         "skill": "wild_hunt"
+        }
+       ]
+      },
+      {
+       "id": "ro_endless",
+       "name": "Endless Night",
+       "desc": "Your damage-over-time effects last a turn longer.",
+       "mods": [
+        {
+         "type": "dot_turns",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "id": "ro_moss_cloak",
+       "name": "Moss Cloak",
+       "desc": "+10% max HP.",
+       "mods": [
+        {
+         "type": "stat_pct",
+         "value": 0.1,
+         "stat": "max_hp"
+        }
+       ]
+      }
+     ]
     }
    ],
    "pick": "The mandrake root: Root-witch (Salt). Hexes, nettles, moonlight."
@@ -1209,6 +1574,10 @@
     {
      "id": "pyroblast",
      "level": 5
+    },
+    {
+     "id": "falling_star",
+     "level": 12
     }
    ],
    "rows": [
@@ -1317,6 +1686,46 @@
        ]
       }
      ]
+    },
+    {
+     "level": 14,
+     "options": [
+      {
+       "id": "he_bright_star",
+       "name": "Bright Star",
+       "desc": "Falling Star deals +30% damage.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.3,
+         "skill": "falling_star"
+        }
+       ]
+      },
+      {
+       "id": "he_star_shower",
+       "name": "Star Shower",
+       "desc": "Falling Star cooldown -1.",
+       "mods": [
+        {
+         "type": "skill_cooldown",
+         "value": -1,
+         "skill": "falling_star"
+        }
+       ]
+      },
+      {
+       "id": "he_kindled",
+       "name": "Kindled Soul",
+       "desc": "+5% critical strike chance.",
+       "mods": [
+        {
+         "type": "crit",
+         "value": 5
+        }
+       ]
+      }
+     ]
     }
    ],
    "pick": "The ember brazier: Hearthfire (Flame). Burst fire."
@@ -1350,6 +1759,10 @@
     {
      "id": "frost_nova",
      "level": 5
+    },
+    {
+     "id": "blizzard",
+     "level": 12
     }
    ],
    "rows": [
@@ -1450,6 +1863,47 @@
          "type": "stat_flat",
          "value": 4,
          "stat": "tide"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 14,
+     "options": [
+      {
+       "id": "fr_heavy_snow",
+       "name": "Heavy Snow",
+       "desc": "Holle's Blizzard deals +30% damage.",
+       "mods": [
+        {
+         "type": "skill_damage_pct",
+         "value": 0.3,
+         "skill": "blizzard"
+        }
+       ]
+      },
+      {
+       "id": "fr_white_winter",
+       "name": "White Winter",
+       "desc": "Holle's Blizzard cooldown -1.",
+       "mods": [
+        {
+         "type": "skill_cooldown",
+         "value": -1,
+         "skill": "blizzard"
+        }
+       ]
+      },
+      {
+       "id": "fr_frost_ward",
+       "name": "Frost Ward",
+       "desc": "+12% Ward.",
+       "mods": [
+        {
+         "type": "stat_pct",
+         "value": 0.12,
+         "stat": "ward"
         }
        ]
       }
@@ -2864,6 +3318,314 @@
    "ai": {
     "self_missing": "icy_veins"
    }
+  },
+  "shield_charge": {
+   "name": "Shield Charge",
+   "desc": "Run in behind your shield: a heavy hit, and the rim's iron spikes reflect 30% of direct damage back for 2 turns.",
+   "target": "enemy",
+   "tags": [
+    "attack"
+   ],
+   "cost": {
+    "resource": 20
+   },
+   "cooldown": 4,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "physical",
+     "weapon": 1.2,
+     "stat": "iron",
+     "scale": 0.7
+    },
+    {
+     "type": "apply_status",
+     "status": "spiked",
+     "duration": 2,
+     "target": "self"
+    }
+   ],
+   "icon": "shield",
+   "ai": {
+    "self_missing": "spiked"
+   },
+   "requires": {
+    "offhand": "shield"
+   }
+  },
+  "blood_oath": {
+   "name": "Blood Oath",
+   "desc": "Swear on your own blood: a huge axe blow that heals you for half the damage it deals.",
+   "target": "enemy",
+   "tags": [
+    "attack"
+   ],
+   "cost": {
+    "resource": 30
+   },
+   "cooldown": 3,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "physical",
+     "weapon": 1.5,
+     "stat": "iron",
+     "scale": 0.9,
+     "lifesteal": 0.5
+    }
+   ],
+   "icon": "bleed"
+  },
+  "arrow_storm": {
+   "name": "Arrow Storm",
+   "desc": "Empty half the quiver into the sky: four arrows fall, each at 55% weapon damage.",
+   "target": "enemy",
+   "tags": [
+    "attack"
+   ],
+   "cost": {
+    "resource": 30
+   },
+   "cooldown": 3,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "physical",
+     "weapon": 0.55,
+     "stat": "weapon",
+     "scale": 0.35,
+     "hits": 4
+    }
+   ],
+   "icon": "missiles"
+  },
+  "wolfs_dance": {
+   "name": "Wolf's Dance",
+   "desc": "Two quick cuts and a step aside: 70% weapon damage twice, and you dodge half of all direct hits until your next turn.",
+   "target": "enemy",
+   "tags": [
+    "attack"
+   ],
+   "cost": {
+    "resource": 25
+   },
+   "cooldown": 4,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "physical",
+     "weapon": 0.7,
+     "stat": "weapon",
+     "scale": 0.4,
+     "hits": 2
+    },
+    {
+     "type": "apply_status",
+     "status": "sidestep",
+     "duration": 1,
+     "target": "self"
+    }
+   ],
+   "icon": "daggers",
+   "ai": {
+    "self_missing": "sidestep"
+   }
+  },
+  "thunderclap": {
+   "name": "Thunderclap",
+   "desc": "Clap Donar's hammer to the ground: holy damage, a 35% chance the enemy is Thunderstruck and loses its turn, and 1 Holy Power.",
+   "target": "enemy",
+   "tags": [
+    "attack"
+   ],
+   "cost": {
+    "resource": 25
+   },
+   "cooldown": 4,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "holy",
+     "base": 14,
+     "weapon": 0.8,
+     "stat": "iron",
+     "scale": 0.9
+    },
+    {
+     "type": "apply_status",
+     "status": "thunderstruck",
+     "duration": 1,
+     "chance": 0.35
+    },
+    {
+     "type": "charges",
+     "amount": 1
+    }
+   ],
+   "icon": "holy_bolt"
+  },
+  "sanctuary": {
+   "name": "Sanctuary",
+   "desc": "Claim the church's protection: wash away every harmful effect, heal 15% of your max HP, and take 30% less damage for 2 turns.",
+   "target": "self",
+   "tags": [
+    "defensive",
+    "heal"
+   ],
+   "cost": {
+    "resource": 30
+   },
+   "cooldown": 6,
+   "effects": [
+    {
+     "type": "cleanse",
+     "what": "debuff"
+    },
+    {
+     "type": "heal",
+     "pct_max_hp": 0.15
+    },
+    {
+     "type": "apply_status",
+     "status": "sanctuary",
+     "duration": 2
+    }
+   ],
+   "icon": "aegis",
+   "sound": "holy",
+   "ai": {
+    "hp_below": 0.55
+   }
+  },
+  "solar_flare": {
+   "name": "Solar Flare",
+   "desc": "Sunna flares: holy damage, Sunburn for 3 turns, and the enemy is Dazzled (25% less damage) for 2.",
+   "target": "enemy",
+   "tags": [
+    "spell"
+   ],
+   "cost": {
+    "resource": 30
+   },
+   "cooldown": 4,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "holy",
+     "base": 16,
+     "stat": "flame",
+     "scale": 1.1
+    },
+    {
+     "type": "apply_status",
+     "status": "sun_burn",
+     "duration": 3,
+     "base": 5,
+     "stat": "flame",
+     "scale": 0.35
+    },
+    {
+     "type": "apply_status",
+     "status": "dazzled",
+     "duration": 2
+    }
+   ],
+   "icon": "sun",
+   "sound": "holy"
+  },
+  "wild_hunt": {
+   "name": "Wild Hunt",
+   "desc": "Call the Wild Hunt across the sky: magic damage, +30% for every damage-over-time effect on the enemy, and a fresh Hex.",
+   "target": "enemy",
+   "tags": [
+    "spell"
+   ],
+   "cost": {
+    "resource": 25
+   },
+   "cooldown": 3,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "magic",
+     "base": 12,
+     "stat": "flame",
+     "scale": 0.8,
+     "per_dot_pct": 0.3
+    },
+    {
+     "type": "apply_status",
+     "status": "hexed",
+     "duration": 3,
+     "base": 3,
+     "stat": "flame",
+     "scale": 0.3
+    }
+   ],
+   "icon": "hex",
+   "sound": "buff"
+  },
+  "falling_star": {
+   "name": "Falling Star",
+   "desc": "Pull a falling star out of the night (wind-up): enormous fire damage and Burning.",
+   "target": "enemy",
+   "tags": [
+    "spell"
+   ],
+   "cost": {
+    "resource": 40
+   },
+   "cooldown": 4,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "magic",
+     "base": 30,
+     "stat": "flame",
+     "scale": 1.9
+    },
+    {
+     "type": "apply_status",
+     "status": "burn",
+     "duration": 3,
+     "base": 6,
+     "stat": "flame",
+     "scale": 0.4
+    }
+   ],
+   "icon": "burst",
+   "sound": "fire",
+   "wind_up": true
+  },
+  "blizzard": {
+   "name": "Holle's Blizzard",
+   "desc": "Frau Holle shakes out every pillow at once: three hits of driving snow and two stacks of Chill.",
+   "target": "enemy",
+   "tags": [
+    "spell"
+   ],
+   "cost": {
+    "resource": 35
+   },
+   "cooldown": 4,
+   "effects": [
+    {
+     "type": "damage",
+     "kind": "magic",
+     "base": 7,
+     "stat": "flame",
+     "scale": 0.45,
+     "hits": 3
+    },
+    {
+     "type": "apply_status",
+     "status": "chill",
+     "duration": 3,
+     "stacks": 2
+    }
+   ],
+   "icon": "snow",
+   "sound": "frost"
   }
  },
  "statuses": {
@@ -3049,6 +3811,14 @@
    "stacking": "refresh",
    "pct": 0.25,
    "desc": "+25% damage dealt."
+  },
+  "sanctuary": {
+   "name": "Sanctuary",
+   "kind": "damage_taken_mod",
+   "debuff": false,
+   "stacking": "refresh",
+   "pct": -0.3,
+   "desc": "Under the church's protection: takes 30% less damage."
   }
  },
  "items": {

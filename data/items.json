@@ -1810,5 +1810,368 @@
     },
     "color": "#7a4a8a",
     "desc": "Alicia's favourite fantasy novel, thick enough to stop an arrow. Every magic in it has rules, and the rules have rules."
+  },
+  "eisenfurt_arming_sword": {
+    "name": "Eisenfurt Arming Sword",
+    "slot": "main_hand",
+    "type": "sword",
+    "rarity": "rare",
+    "level": 11,
+    "classes": [
+      "warrior",
+      "paladin"
+    ],
+    "damage": 22,
+    "scaling": "iron",
+    "stats": {
+      "iron": 4,
+      "tide": 2
+    },
+    "color": "#b8c0cc",
+    "shop": "smith",
+    "desc": "Forged on the bridges, where every smith signs the blade with a little bell."
+  },
+  "bellfounders_mace": {
+    "name": "Bell-founder's Mace",
+    "slot": "main_hand",
+    "type": "mace",
+    "rarity": "rare",
+    "level": 12,
+    "classes": [
+      "paladin"
+    ],
+    "damage": 24,
+    "scaling": "iron",
+    "stats": {
+      "iron": 3,
+      "salt": 5
+    },
+    "color": "#c08a3a",
+    "shop": "smith",
+    "desc": "Cast in bell-bronze from the same mould as a church bell's clapper. It rings when it lands."
+  },
+  "ash_steel_greatsword": {
+    "name": "Ash-steel Greatsword",
+    "slot": "main_hand",
+    "type": "sword",
+    "rarity": "rare",
+    "level": 14,
+    "classes": [
+      "warrior"
+    ],
+    "damage": 28,
+    "scaling": "iron",
+    "stats": {
+      "iron": 6,
+      "tide": 3
+    },
+    "color": "#8a8a94",
+    "shop": "smith",
+    "desc": "Quenched in the ash of the Aschenberg kilns: grey, light and very hard."
+  },
+  "mirror_mace": {
+    "name": "Mirror-polished Mace",
+    "slot": "main_hand",
+    "type": "mace",
+    "rarity": "rare",
+    "level": 15,
+    "classes": [
+      "paladin"
+    ],
+    "damage": 29,
+    "scaling": "iron",
+    "stats": {
+      "iron": 5,
+      "salt": 6
+    },
+    "color": "#d8dde4",
+    "shop": "smith",
+    "desc": "Polished so bright that the King's guards see themselves in it. They don't like what they see."
+  },
+  "ash_wood_staff": {
+    "name": "Ash-wood Staff",
+    "slot": "main_hand",
+    "type": "staff",
+    "rarity": "rare",
+    "level": 11,
+    "classes": [
+      "mage"
+    ],
+    "damage": 13,
+    "scaling": "flame",
+    "stats": {
+      "flame": 14,
+      "salt": 3
+    },
+    "color": "#6a5a4a",
+    "shop": "market",
+    "desc": "Cut from an ash tree that grew on the burned slope and came back stronger."
+  },
+  "crater_staff": {
+    "name": "Staff of the Crater Rim",
+    "slot": "main_hand",
+    "type": "staff",
+    "rarity": "rare",
+    "level": 14,
+    "classes": [
+      "mage"
+    ],
+    "damage": 15,
+    "scaling": "flame",
+    "stats": {
+      "flame": 19,
+      "salt": 4
+    },
+    "color": "#7a3a2a",
+    "shop": "market",
+    "desc": "Its head is a lump of glassy crater stone that is never quite cold."
+  },
+  "ash_steel_kite": {
+    "name": "Ash-steel Kite Shield",
+    "slot": "off_hand",
+    "type": "shield",
+    "rarity": "rare",
+    "level": 13,
+    "classes": [
+      "warrior",
+      "paladin"
+    ],
+    "armor": 32,
+    "stats": {
+      "block": 8,
+      "max_hp": 30
+    },
+    "color": "#8a8a94",
+    "shop": "smith",
+    "desc": "Long enough to kneel behind. Its face shows a bell in a ring of ash."
+  },
+  "book_of_bells": {
+    "name": "Book of Bells",
+    "slot": "off_hand",
+    "type": "tome",
+    "rarity": "rare",
+    "level": 13,
+    "classes": [
+      "mage"
+    ],
+    "armor": 14,
+    "ward": 14,
+    "stats": {
+      "flame": 8,
+      "max_hp": 30,
+      "resource_max": 25
+    },
+    "color": "#5a4a7a",
+    "shop": "market",
+    "desc": "Every bell in Eisenfurt is written down here, with what it is for and who rang it last."
+  },
+  "ash_hide_jerkin": {
+    "name": "Ash-hide Jerkin",
+    "slot": "chest",
+    "type": "leather",
+    "rarity": "rare",
+    "level": 11,
+    "classes": [
+      "warrior",
+      "paladin",
+      "mage"
+    ],
+    "armor": 32,
+    "ward": 26,
+    "stats": {
+      "tide": 4,
+      "max_hp": 30
+    },
+    "color": "#5a4a3e",
+    "shop": "smith",
+    "desc": "Tanned with charcoal by the Köhler of the Eichwald. Smells of smoke for ever."
+  },
+  "ash_steel_cuirass": {
+    "name": "Ash-steel Cuirass",
+    "slot": "chest",
+    "type": "plate",
+    "rarity": "rare",
+    "level": 12,
+    "classes": [
+      "warrior",
+      "paladin"
+    ],
+    "armor": 60,
+    "ward": 16,
+    "stats": {
+      "max_hp": 40
+    },
+    "color": "#7c7c86",
+    "shop": "smith",
+    "desc": "Plate from the bridge forges, blued grey with kiln ash."
+  },
+  "ash_silk_robe": {
+    "name": "Ash-silk Robe",
+    "slot": "chest",
+    "type": "cloth",
+    "rarity": "rare",
+    "level": 12,
+    "classes": [
+      "mage"
+    ],
+    "armor": 12,
+    "ward": 40,
+    "stats": {
+      "flame": 6,
+      "max_hp": 15
+    },
+    "color": "#4a4250",
+    "shop": "market",
+    "desc": "Grey silk that the Moss-Wives say turns sparks aside."
+  },
+  "ash_hide_brigandine": {
+    "name": "Ash-hide Brigandine",
+    "slot": "chest",
+    "type": "leather",
+    "rarity": "rare",
+    "level": 14,
+    "classes": [
+      "warrior",
+      "paladin",
+      "mage"
+    ],
+    "armor": 38,
+    "ward": 30,
+    "stats": {
+      "tide": 5,
+      "max_hp": 40
+    },
+    "color": "#4a3e34",
+    "shop": "smith",
+    "desc": "Ash-hide over little steel plates, riveted by a journeyman on Bell-Founders' Row."
+  },
+  "watch_plate": {
+    "name": "Plate of the Bridge Watch",
+    "slot": "chest",
+    "type": "plate",
+    "rarity": "rare",
+    "level": 15,
+    "classes": [
+      "warrior",
+      "paladin"
+    ],
+    "armor": 70,
+    "ward": 18,
+    "stats": {
+      "max_hp": 55
+    },
+    "color": "#6e7078",
+    "shop": "smith",
+    "desc": "The Watch Captain's own pattern: heavy, honest, and nothing shiny on it."
+  },
+  "ash_silk_vestments": {
+    "name": "Ash-silk Vestments",
+    "slot": "chest",
+    "type": "cloth",
+    "rarity": "rare",
+    "level": 15,
+    "classes": [
+      "mage"
+    ],
+    "armor": 14,
+    "ward": 48,
+    "stats": {
+      "flame": 8,
+      "max_hp": 25
+    },
+    "color": "#3e3644",
+    "shop": "market",
+    "desc": "Layers of ash-silk stitched with silver thread in the shape of falling snow."
+  },
+  "bridgewatch_crossbow": {
+    "name": "Bridge-watch Crossbow",
+    "slot": "ranged",
+    "type": "crossbow",
+    "rarity": "rare",
+    "level": 12,
+    "classes": [
+      "warrior",
+      "paladin"
+    ],
+    "damage": 16,
+    "scaling": "tide",
+    "kind": "physical",
+    "stats": {
+      "tide": 3,
+      "crit": 2
+    },
+    "color": "#6a5a4a",
+    "shop": "smith",
+    "desc": "The Watch keeps these over the bridge gates. Some went missing."
+  },
+  "aschenberg_longbow": {
+    "name": "Aschenberg Longbow",
+    "slot": "ranged",
+    "type": "bow",
+    "rarity": "rare",
+    "level": 13,
+    "classes": [
+      "warrior"
+    ],
+    "damage": 17,
+    "scaling": "tide",
+    "kind": "physical",
+    "stats": {
+      "tide": 4,
+      "iron": 2
+    },
+    "color": "#5a4a3a",
+    "shop": "smith",
+    "desc": "Mountain yew, strung with gut. It sends an arrow across the crater."
+  },
+  "ember_wand": {
+    "name": "Ember Wand",
+    "slot": "ranged",
+    "type": "wand",
+    "rarity": "rare",
+    "level": 12,
+    "classes": [
+      "mage"
+    ],
+    "damage": 11,
+    "scaling": "flame",
+    "kind": "magic",
+    "stats": {
+      "flame": 4,
+      "salt": 1
+    },
+    "color": "#c05a2a",
+    "shop": "market",
+    "desc": "A wand with a live coal for a tip, kept in by a cage of wire."
+  },
+  "moss_wife_charm": {
+    "name": "Moss-Wife's Charm",
+    "slot": "trinket",
+    "type": "trinket",
+    "rarity": "rare",
+    "level": 12,
+    "classes": [],
+    "stats": {
+      "salt": 3,
+      "max_hp": 25
+    },
+    "color": "#5a8a4a",
+    "shop": "market",
+    "desc": "A knot of moss and a blue bead. The Moss-Wives give one to travellers they like."
+  },
+  "criers_bell": {
+    "name": "Crier's Hand-bell",
+    "slot": "trinket",
+    "type": "trinket",
+    "rarity": "rare",
+    "level": 14,
+    "classes": [],
+    "stats": {
+      "tide": 4,
+      "crit": 3
+    },
+    "color": "#c8a050",
+    "shop": "market",
+    "desc": "A little brass bell like Crier Hannes rings. Hear ye!"
   }
 }

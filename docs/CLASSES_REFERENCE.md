@@ -25,7 +25,7 @@ _Before gear, stat points and talents. Growth per level: HP 19.6, Iron 2, Salt 0
 - **Proc:** Revenge from level 1, 100% on block
 - **Proc:** Sudden Death from level 5, 10% on hit
 
-### Talent tree (tiers open at 0, 2, 4, 6 points)
+### Talent tree (tiers open at 0, 2, 4, 6, 8, 11 points)
 
 **Bulwark** (Bollwerk): Stand in the gap: block, brace and outlast whatever comes.
 
@@ -40,6 +40,12 @@ _Before gear, stat points and talents. Growth per level: HP 19.6, Iron 2, Salt 0
   _Intimidated 2t_
   - rank 2: Dread: cooldown 5 turns to 3.
 - T3 · **Unbroken Wall** (passive, 1 rank): +10% block, and every Defend heals 8% of your max HP.
+- T4 ◆ **Rallying Cry** (ability, 2 ranks): A roar that steadies you: heal 12% of your max HP and take 25% less damage for 2 turns.
+  - **Rallying Cry** (20 res, cd 6) · A roar that steadies you: heal 12% of your max HP and take 25% less damage for 2 turns.  
+  _heal (12% max HP); Rallied 2t_
+  - rank 2: Hold Together: Rallying Cry heals 50% more.
+- T4 · **Iron Hide** (passive, 2 ranks): +8% Armor per rank.
+- T5 · **Living Fortress** (passive, 1 rank): +10% max HP, +5% block, and Shield Wall comes back 2 turns sooner.
 
 **Bloodletter** (Aderlasser): Open wounds and keep the Rage flowing; finish what bleeds.
 
@@ -55,6 +61,12 @@ _Before gear, stat points and talents. Growth per level: HP 19.6, Iron 2, Salt 0
   - rank 2: Headsman: Execute deals +30% damage.
 - T2 · **Battle Trance** (passive, 1 rank): Heavy Blow costs 10 less Rage.
 - T3 · **Red Harvest** (passive, 1 rank): Heal for 8% of all damage you deal; crits deal +25% more.
+- T4 ◆ **Bloodbath** (ability, 2 ranks): A savage two-handed cut: heavy damage, +50% against a bleeding target, and the wound bleeds again for 3 turns.
+  - **Bloodbath** (30 res, cd 2) · A savage two-handed cut: heavy damage, +50% against a bleeding target, and the wound bleeds again for 3 turns.  
+  _physical dmg (1.4× weapon + 0.8× Iron); Bleeding 3t_
+  - rank 2: Deeper Cut: Bloodbath deals +20% damage.
+- T4 · **Bloodlust** (passive, 2 ranks): Heal for 3% of the damage you deal per rank.
+- T5 · **Blood Feud** (passive, 1 rank): +10% physical damage, and critical hits deal +40% more.
 
 **Warlord** (Heerführer): Command the fight: shouts, interrupts and Momentum for Bladestorm.
 
@@ -72,6 +84,12 @@ _Before gear, stat points and talents. Growth per level: HP 19.6, Iron 2, Salt 0
   - rank 2: Rallying Cry: cooldown 5 turns to 3.
 - T2 · **Unstoppable** (passive, 2 ranks): Momentum fills 20% faster per rank.
 - T3 · **Simmering Rage** (passive, 1 rank): Start every fight with 30 Rage.
+- T4 ◆ **War Banner** (ability, 2 ranks): Plant your banner in the ground: gain 35 Momentum toward Bladestorm and 15 Rage.
+  - **War Banner** (cd 6) · Plant your banner in the ground: gain 35 Momentum toward Bladestorm and 15 Rage.  
+  _momentum; resource_
+  - rank 2: Standard-bearer: War Banner comes back a turn sooner.
+- T4 · **Veteran** (passive, 2 ranks): +2 Iron and +2 Tide per rank.
+- T5 · **Field Marshal** (passive, 1 rank): Momentum fills 40% faster, start every fight with 20 Rage, and +2 Rage for each hit you land.
 
 ### Spec: Shieldwall (Schildwall)
 
@@ -80,6 +98,8 @@ Plant your feet and let them break on you: blocks, bashes and outlasting the ene
 - **Mastery: Bulwark.** +4 block chance; blocked hits lose 10% more of their damage. _(grows each level)_
 - **Signature (level 5):** **Shield Bash** (15 res, cd 3) · Slam your shield into the enemy: interrupts a wind-up, and your shield is set: every physical hit against you is blocked for 2 turns.  
   _physical dmg (0.8× weapon + 0.6× Iron); interrupt; Shield Set 2t (self)_
+- **Signature (level 12):** **Shield Charge** (20 res, cd 4) · Run in behind your shield: a heavy hit, and the rim's iron spikes reflect 30% of direct damage back for 2 turns.  
+  _physical dmg (1.2× weapon + 0.7× Iron); Spiked Rim 2t (self)_
 - **Level 6, pick one:**
   1. **Iron Rim**: Shield Bash deals +40% damage.
   2. **Quick Bash**: Shield Bash cooldown -1.
@@ -96,6 +116,10 @@ Plant your feet and let them break on you: blocks, bashes and outlasting the ene
   3. **Unbroken**: Learn Unbroken: Capstone. For 3 turns every physical hit against you is blocked and 30% of the damage you take is thrown back. Once per fight.
      - **Unbroken** (no cost) · Capstone. For 3 turns every physical hit against you is blocked and 30% of the damage you take is thrown back. Once per fight.  
   _Shield Set 3t; Spiked Rim 3t; resource_
+- **Level 14, pick one:**
+  1. **Iron Charge**: Shield Charge deals +40% damage.
+  2. **Thorned Rim**: Shield Charge cooldown -1.
+  3. **Steadfast**: +8% max HP and +3% block.
 
 ### Spec: Berserker (Berserker)
 
@@ -104,6 +128,8 @@ Blood for blood: every wound they give you, you take back. Wergeld heals, the ax
 - **Mastery: Wolf's Blood.** Your hits heal you for 5% of the damage dealt. Healing past full HP becomes a Blood Shield (50% of the overflow, up to a quarter of your max HP). _(grows each level)_
 - **Signature (level 5):** **Wergeld** (25 res) · The blood-price: a heavy blow, and you heal for 30% of the damage you took over your last two turns (at least 6% of your max HP).  
   _physical dmg (1.1× weapon + 0.6× Iron); heal (6% max HP + 30% of damage taken in your last 2 turns)_
+- **Signature (level 12):** **Blood Oath** (30 res, cd 3) · Swear on your own blood: a huge axe blow that heals you for half the damage it deals.  
+  _physical dmg (1.5× weapon + 0.9× Iron), heals 50% of the damage_
 - **Level 6, pick one:**
   1. **Blood Price**: Wergeld heals 30% more.
   2. **Deep Cuts**: Rend and its Bleed deal +60% damage.
@@ -122,6 +148,10 @@ Blood for blood: every wound they give you, you take back. Wergeld heals, the ax
   _Berserkergang 3t (self); resource_
   2. **Bloodthirst**: Your hits heal you for 5% more of the damage.
   3. **Red Mist**: Up to +30% damage as your HP falls (the full bonus near death).
+- **Level 14, pick one:**
+  1. **Oathbound**: Blood Oath deals +30% damage.
+  2. **Hungry Axe**: Heal for 5% of all damage you deal.
+  3. **Bear-hide**: +10% max HP.
 
 ### Spec: Hunter: Longbow (Jäger: Langbogen)
 
@@ -130,6 +160,8 @@ Strike first from range: aimed shots, a boarhound at your heel and the marksman'
 - **Mastery: First Strike.** +6 Tide, you act first each round, and your opening turn deals +100 damage. A Hunter carries one more Shot per fight and looses a harder opening volley (+25%). _(grows each level)_
 - **Signature (level 5):** **Aimed Shot** (20 res, cd 2) · Loose a heavy broadhead: +30% crit chance, and it ignores half the target's armour.  
   _physical dmg (2.3× weapon + 1.1× Weapon), ignores 50% armour_
+- **Signature (level 12):** **Arrow Storm** (30 res, cd 3) · Empty half the quiver into the sky: four arrows fall, each at 55% weapon damage.  
+  _physical dmg (0.55× weapon + 0.35× Weapon) ×4 hits_
 - **Level 6, pick one:**
   1. **Volley**: Learn Volley: three quick arrows at 75% weapon damage each.
      - **Volley** (25 res, cd 1) · Three quick arrows, each at 75% weapon damage.  
@@ -148,6 +180,10 @@ Strike first from range: aimed shots, a boarhound at your heel and the marksman'
   _physical dmg (2.6× weapon + 1.3× Weapon), unblockable, ignores 100% armour_
   2. **Hunter's Eye**: Critical hits deal +25% more damage.
   3. **Pack Leader**: The boarhound bites 60% harder.
+- **Level 14, pick one:**
+  1. **Heavy Arrows**: Arrow Storm deals +30% damage.
+  2. **Full Quiver**: Arrow Storm cooldown -1.
+  3. **Eagle Eye**: +5% critical strike chance.
 
 ### Spec: Hunter: Hirschfänger (Jäger: Hirschfänger)
 
@@ -157,6 +193,8 @@ Close and quick, like a rogue in the woods: every hit leaves Spoor, the Killing 
 - **Charges:** Spoor, up to 5 (this path only).
 - **Signature (level 5):** **Killing Thrust** (10 res, all charges) · The hunter's last stab: spend all Spoor for a thrust that deals more damage for every Spoor spent.  
   _physical dmg (0.85× weapon + 0.5× Weapon), per charge spent_
+- **Signature (level 12):** **Wolf's Dance** (25 res, cd 4) · Two quick cuts and a step aside: 70% weapon damage twice, and you dodge half of all direct hits until your next turn.  
+  _physical dmg (0.7× weapon + 0.4× Weapon) ×2 hits; Sidestep 1t (self)_
 - **Level 6, pick one:**
   1. **Twin Cuts**: Learn Twin Cuts: two quick cuts at 55% weapon damage (2 Spoor).
      - **Twin Cuts** (10 res) · Two quick cuts, each at 55% weapon damage.  
@@ -177,6 +215,10 @@ Close and quick, like a rogue in the woods: every hit leaves Spoor, the Killing 
   _physical dmg (2.4× weapon + 1.1× Weapon), unblockable; Pinned 1t; +3 charges_
   2. **Cut to the Bone**: Critical hits deal +30% more damage, and a critical hit leaves 1 more Spoor.
   3. **Strong Venom**: Poison and other damage over time deal +50% damage.
+- **Level 14, pick one:**
+  1. **Pack Hunter**: Wolf's Dance deals +30% damage.
+  2. **Light on the Feet**: Wolf's Dance cooldown -1.
+  3. **Grey Coat**: +5% chance to dodge direct hits.
 
 ## Paladin
 
@@ -199,7 +241,7 @@ _Before gear, stat points and talents. Growth per level: HP 13.7, Iron 1.8, Salt
 - **Proc:** Divine Purpose from level 1, 20% on hit (from Righteous Strike)
 - **Proc:** Grand Crusader from level 3, 100% on block/deflect
 
-### Talent tree (tiers open at 0, 2, 4, 6 points)
+### Talent tree (tiers open at 0, 2, 4, 6, 8, 11 points)
 
 **Crusader** (Kreuzritter): Holy steel: hit harder, set the ground alight, crit.
 
@@ -211,6 +253,12 @@ _Before gear, stat points and talents. Growth per level: HP 13.7, Iron 1.8, Salt
   - rank 2: Hallowed Ground: Consecration deals +30% damage.
 - T2 · **Sanctified Light** (passive, 1 rank): +5% critical strike chance.
 - T3 · **Final Verdict** (passive, 1 rank): Verdict deals +15% damage, and on a Judged target the mark counts four times (+60%).
+- T4 ◆ **Holy Wrath** (ability, 2 ranks): Bring down the hammer of heaven: heavy holy damage and 1 Holy Power, +25% against a Judged target.
+  - **Holy Wrath** (25 res, cd 3) · Bring down the hammer of heaven: heavy holy damage and 1 Holy Power, +25% against a Judged target.  
+  _holy dmg (1× weapon + 16 + 1× Iron); +1 charges_
+  - rank 2: Wrath of Heaven: Holy Wrath deals +20% damage.
+- T4 · **Zealotry** (passive, 2 ranks): Critical hits deal +15% more per rank.
+- T5 · **Avenging Light** (passive, 1 rank): +10% holy damage and +6% critical strike chance.
 
 **Justicar** (Richter): Judge and stop the enemy: marks, interrupts and stuns.
 
@@ -227,6 +275,12 @@ _Before gear, stat points and talents. Growth per level: HP 13.7, Iron 1.8, Salt
   _holy dmg (5 + 0.3× Iron); Stunned 1t_
   - rank 2: Heavy Hammer: cooldown 5 turns to 4, and it costs 5 less Mana.
 - T3 · **Iron Law** (passive, 1 rank): Judgment, Rebuke and Hammer of Justice come back a turn sooner.
+- T4 ◆ **Chains of Light** (ability, 2 ranks): Bind the enemy in light: holy damage, and it deals 25% less damage for 2 turns.
+  - **Chains of Light** (20 res, cd 4) · Bind the enemy in light: holy damage, and it deals 25% less damage for 2 turns.  
+  _holy dmg (10 + 0.6× Iron); Bound in Light 2t_
+  - rank 2: Heavy Chains: Chains of Light comes back a turn sooner.
+- T4 · **Stern Judge** (passive, 2 ranks): Judgment deals +15% damage per rank.
+- T5 · **High Judge** (passive, 1 rank): Judgment deals +20% damage, the Judged mark counts once more on Verdict, and Hammer of Justice comes back a turn sooner.
 
 **Lightbearer** (Lichtträger): Heal through anything: wards, quick light and deep mana.
 
@@ -246,6 +300,12 @@ _Before gear, stat points and talents. Growth per level: HP 13.7, Iron 1.8, Salt
 - T1 · **Healing Light** (passive, 2 ranks): Mending Light and Flash of Light heal +15% per rank.
 - T2 · **Wisdom** (passive, 2 ranks): +2 Mana each turn per rank.
 - T3 · **Dawn Ward** (passive, 1 rank): Heals are 20% stronger, and half of any overhealing becomes a shield.
+- T4 ◆ **Beacon of Dawn** (ability, 2 ranks): Light a beacon within: heal yourself, and a ward of dawn absorbs damage for 3 turns.
+  - **Beacon of Dawn** (30 res, cd 5) · Light a beacon within: heal yourself, and a ward of dawn absorbs damage for 3 turns.  
+  _heal (20 + 1× Salt); Beacon Ward 3t_
+  - rank 2: Brighter Beacon: Beacon of Dawn heals 25% more.
+- T4 · **Grace** (passive, 2 ranks): Your heals are 6% stronger per rank.
+- T5 · **Eternal Dawn** (passive, 1 rank): Heals are 15% stronger, +3 Mana each turn and +5% max HP.
 
 ### Spec: Donar's Hammer (Donars Hammer)
 
@@ -254,6 +314,8 @@ Holy thunder in both hands: build Holy Power, then bring the verdict down. Trait
 - **Mastery: Stormcaller.** +15% holy damage and Thunder Verdict deals +20% damage. _(grows each level)_
 - **Signature (level 5):** **Thunder Verdict** (3 charges) · Donar's Verdict: at 3 Holy Power your Righteous Strike becomes this thunderclap, harder than a plain Verdict (the Judged mark counts double too).  
   _holy dmg (2.2× weapon + 24 + 1.5× Iron)_
+- **Signature (level 12):** **Thunderclap** (25 res, cd 4) · Clap Donar's hammer to the ground: holy damage, a 35% chance the enemy is Thunderstruck and loses its turn, and 1 Holy Power.  
+  _holy dmg (0.8× weapon + 14 + 0.9× Iron); Thunderstruck 1t; +1 charges_
 - **Level 6, pick one:**
   1. **Storm Strike**: Learn Storm Strike: two quick hammer blows and 1 Holy Power.
      - **Storm Strike** (15 res, cd 2) · Two quick hammer blows (70% weapon damage each). Grants 1 Holy Power.  
@@ -274,6 +336,10 @@ Holy thunder in both hands: build Holy Power, then bring the verdict down. Trait
   _holy dmg (2.2× weapon + 30 + 1.4× Iron); Thunderstruck 1t_
   2. **Hammer-arm**: +6 Iron.
   3. **Eye of the Storm**: +5% crit chance and critical hits deal +20% more damage.
+- **Level 14, pick one:**
+  1. **Rolling Thunder**: Thunderclap deals +30% damage.
+  2. **Storm Front**: Thunderclap cooldown -1.
+  3. **Donar's Blessing**: +4 Iron and +4 Salt.
 
 ### Spec: Hospitaller (Hospitaliter)
 
@@ -282,6 +348,8 @@ Mend, shield and outlast: Holy Shock strikes the enemy or heals you, whichever i
 - **Mastery: Mercy.** Heals are up to +25% stronger the lower your HP. _(grows each level)_
 - **Signature (level 5):** **Holy Shock** (15 res, cd 1) · A burst of holy light: below 60% HP it heals you, otherwise it strikes the enemy. Grants 1 Holy Power.  
   _holy dmg (16 + 1.3× Salt); heal (5 + 0.7× Salt); +1 charges_
+- **Signature (level 12):** **Sanctuary** (30 res, cd 6) · Claim the church's protection: wash away every harmful effect, heal 15% of your max HP, and take 30% less damage for 2 turns.  
+  _cleanse; heal (15% max HP); Sanctuary 2t_
 - **Level 6, pick one:**
   1. **Cleanse**: Learn Cleanse: remove every debuff from yourself and heal a little.
      - **Cleanse** (15 res, cd 3) · Remove every debuff from yourself and heal a little.  
@@ -302,6 +370,10 @@ Mend, shield and outlast: Holy Shock strikes the enemy or heals you, whichever i
   _heal (25% max HP); cleanse; Blessed Ward 4t_
   2. **Spring of Grace**: +3 Mana each turn.
   3. **Martyr**: Mercy grows: up to +20% more healing at low HP.
+- **Level 14, pick one:**
+  1. **Hallowed Ground**: Sanctuary heals 40% more.
+  2. **Open Doors**: Sanctuary cooldown -2.
+  3. **Pilgrim's Strength**: +10% max HP.
 
 ### Spec: Sun-priest (Sonnenpriester)
 
@@ -310,6 +382,8 @@ Sunna's voice: holy bolts from range and burning light that will not go out. Tra
 - **Mastery: Midsummer.** +4 Flame, holy fire burns 20% harder, and +10% holy damage. _(grows each level)_
 - **Signature (level 5):** **Smite** (15 res) · A bolt of sunlight. Grants 1 Holy Power.  
   _holy dmg (18 + 1.2× Flame); +1 charges_
+- **Signature (level 12):** **Solar Flare** (30 res, cd 4) · Sunna flares: holy damage, Sunburn for 3 turns, and the enemy is Dazzled (25% less damage) for 2.  
+  _holy dmg (16 + 1.1× Flame); Sunburn 3t; Dazzled 2t_
 - **Level 6, pick one:**
   1. **Penance**: Learn Penance: three bolts of light.
      - **Penance** (25 res, cd 2) · Three bolts of light, each at 45% of a Smite. Grants 1 Holy Power.  
@@ -330,6 +404,10 @@ Sunna's voice: holy bolts from range and burning light that will not go out. Tra
   _holy dmg (30 + 1.8× Flame); Dazzled 3t; Sunburn 4t_
   2. **Purging Fire**: Searing Light and Sunburn deal +40% damage.
   3. **Halo**: Mending Light heals 30% more.
+- **Level 14, pick one:**
+  1. **High Noon**: Solar Flare deals +30% damage.
+  2. **Midsummer**: Your damage over time deals 25% more.
+  3. **Radiance**: Solar Flare cooldown -1.
 
 ## Mage
 
@@ -353,7 +431,7 @@ _Before gear, stat points and talents. Growth per level: HP 10.2, Iron 0.3, Salt
 - **Proc:** Heating Up from level 3, 15% on hit (from Fireball)
 - **Proc:** Clearcasting from level 7, 12% on hit
 
-### Talent tree (tiers open at 0, 2, 4, 6 points)
+### Talent tree (tiers open at 0, 2, 4, 6, 8, 11 points)
 
 **Frost** (Frost): Slow, freeze and shrug off blows behind ice.
 
@@ -369,6 +447,12 @@ _Before gear, stat points and talents. Growth per level: HP 10.2, Iron 0.3, Salt
   - rank 2: Glacial Ward: cooldown 7 turns to 5.
 - T2 · **Cold Snap** (passive, 1 rank): Frost Barrier and Ice Block cooldowns -1 turn.
 - T3 · **Deep Winter** (passive, 1 rank): Every third Frostbolt freezes the target for a turn.
+- T4 ◆ **Cone of Cold** (ability, 2 ranks): A fan of frost: magic damage and two stacks of Chill at once.
+  - **Cone of Cold** (25 res, cd 3) · A fan of frost: magic damage and two stacks of Chill at once.  
+  _magic dmg (14 + 0.9× Flame); Chilled 3t_
+  - rank 2: Biting Cold: Cone of Cold deals +20% damage.
+- T4 · **Permafrost** (passive, 2 ranks): +10% Ward per rank.
+- T5 · **Eternal Winter** (passive, 1 rank): Frostbolt deals +25% damage, Frost Barrier comes back a turn sooner, and +10% max HP.
 
 **Fire** (Feuer): Burn and blast: crits, flames and fast kills.
 
@@ -383,6 +467,12 @@ _Before gear, stat points and talents. Growth per level: HP 10.2, Iron 0.3, Salt
 - T1 · **Ignite** (passive, 2 ranks): Fireball's Burn chance +20% per rank.
 - T2 · **Critical Mass** (passive, 1 rank): +6% critical strike chance.
 - T3 · **Firestorm** (passive, 1 rank): +5% crit, and critical hits set the target Burning.
+- T4 ◆ **Flamestrike** (ability, 2 ranks): Call a pillar of fire down on the enemy: heavy fire damage and Burning for 3 turns.
+  - **Flamestrike** (35 res, cd 3) · Call a pillar of fire down on the enemy: heavy fire damage and Burning for 3 turns.  
+  _magic dmg (22 + 1.3× Flame); Burning 3t_
+  - rank 2: Pillar of Fire: Flamestrike deals +20% damage.
+- T4 · **Scorching Heat** (passive, 2 ranks): +4% magic damage per rank.
+- T5 · **Living Flame** (passive, 1 rank): +10% magic damage, and critical hits deal +40% more.
 
 **Arcane** (Arkan): Master the Mana: counterspells, Evocation and missiles.
 
@@ -401,6 +491,12 @@ _Before gear, stat points and talents. Growth per level: HP 10.2, Iron 0.3, Salt
   _magic dmg (5 + 0.45× Flame) ×3 hits_
   - rank 2: Arcane Barrage: Arcane Missiles deal +25% damage.
 - T3 · **Ley Well** (passive, 1 rank): +4 Mana each turn and +15% magic damage.
+- T4 ◆ **Arcane Barrage** (ability, 2 ranks): Loose the energy you have gathered: magic damage that costs no Mana and gives 10 back.
+  - **Arcane Barrage** (cd 2) · Loose the energy you have gathered: magic damage that costs no Mana and gives 10 back.  
+  _magic dmg (12 + 0.8× Flame); resource_
+  - rank 2: Quick Barrage: Arcane Barrage comes back a turn sooner.
+- T4 · **Arcane Potency** (passive, 2 ranks): +3% critical strike chance per rank.
+- T5 · **Archmage** (passive, 1 rank): +4 Mana each turn, Arcane Missiles deal +30% damage, and Evocation comes back 2 turns sooner.
 
 ### Spec: Root-witch (Moosweib)
 
@@ -409,6 +505,8 @@ The forest's patience and the witch's spite: hexes that fester, nettles that sti
 - **Mastery: Wild Growth.** Damage over time deals +20% damage and heals you for 6% of it. +3 Salt. _(grows each level)_
 - **Signature (level 5):** **Witch-shot** (15 res) · The witch's shot: a stab of magic, and a Hex that festers for 5 turns.  
   _magic dmg (6 + 0.45× Flame); Hex 5t_
+- **Signature (level 12):** **Wild Hunt** (25 res, cd 3) · Call the Wild Hunt across the sky: magic damage, +30% for every damage-over-time effect on the enemy, and a fresh Hex.  
+  _magic dmg (12 + 0.8× Flame), +30% per DoT on the target; Hex 3t_
 - **Level 6, pick one:**
   1. **Nettle Sting**: Learn Nettle Sting: a lash of nettles that stacks (up to 5).
      - **Nettle Sting** (12 res) · A lash of stinging nettles: adds a stack of Nettles (up to 5) and refreshes them.  
@@ -433,6 +531,10 @@ The forest's patience and the witch's spite: hexes that fester, nettles that sti
   _Walpurgisnacht 2t (self); Hex 5t; Nettles 4t_
   2. **Old Growth**: Damage over time deals +30% more.
   3. **Blood-moss**: Your damage over time heals you for 10% more of it.
+- **Level 14, pick one:**
+  1. **Riders in the Storm**: Wild Hunt deals +30% damage.
+  2. **Endless Night**: Your damage-over-time effects last a turn longer.
+  3. **Moss Cloak**: +10% max HP.
 
 ### Spec: Hearthfire (Herdfeuer)
 
@@ -441,6 +543,8 @@ Burst fire: long wind-ups, huge crits and burns that spread. Trait stat: **Flame
 - **Mastery: Kindling.** Burns deal +25% damage and critical hits +15% more. _(grows each level)_
 - **Signature (level 5):** **Pyroblast** (35 res, cd 2, wind-up) · Gather a ball of fire the size of a cart-wheel (wind-up), then hurl it: huge fire damage and Burning.  
   _magic dmg (26 + 1.8× Flame); Burning 3t_
+- **Signature (level 12):** **Falling Star** (40 res, cd 4, wind-up) · Pull a falling star out of the night (wind-up): enormous fire damage and Burning.  
+  _magic dmg (30 + 1.9× Flame); Burning 3t_
 - **Level 6, pick one:**
   1. **Ignite**: Fireball sets the target Burning 50% more often.
   2. **Hot Hands**: Pyroblast costs 10 less Mana.
@@ -459,6 +563,10 @@ Burst fire: long wind-ups, huge crits and burns that spread. Trait stat: **Flame
   _magic dmg (28 + 1.8× Flame); Burning 4t; heal (20% max HP)_
   2. **Inferno**: Critical hits deal +30% more damage.
   3. **Heat Shimmer**: +6% crit chance.
+- **Level 14, pick one:**
+  1. **Bright Star**: Falling Star deals +30% damage.
+  2. **Star Shower**: Falling Star cooldown -1.
+  3. **Kindled Soul**: +5% critical strike chance.
 
 ### Spec: Holle's Frost (Frau Holles Frost)
 
@@ -467,6 +575,8 @@ Frau Holle shakes her pillows: Chill, Freeze, then Shatter what is frozen. Trait
 - **Mastery: Shatter.** +30% damage to Chilled targets, twice that to Frozen ones. +3 Tide. _(grows each level)_
 - **Signature (level 5):** **Frost Nova** (20 res, cd 4) · A ring of frost: the enemy is Frozen and loses its next turn.  
   _magic dmg (6 + 0.4× Flame); Frozen 1t_
+- **Signature (level 12):** **Holle's Blizzard** (35 res, cd 4) · Frau Holle shakes out every pillow at once: three hits of driving snow and two stacks of Chill.  
+  _magic dmg (7 + 0.45× Flame) ×3 hits; Chilled 3t_
 - **Level 6, pick one:**
   1. **Frozen Orb**: Learn Frozen Orb: a rolling orb that hits 3 times and Chills.
      - **Frozen Orb** (30 res, cd 3) · A rolling orb of frost: three hits that Chill the enemy.  
@@ -489,6 +599,10 @@ Frau Holle shakes her pillows: Chill, Freeze, then Shatter what is frozen. Trait
   _magic dmg (30 + 1.9× Flame); Frozen 1t_
   2. **Shatterpoint**: Shatter bonus +25%.
   3. **Snowfall**: +3 Mana each turn and +4 Tide.
+- **Level 14, pick one:**
+  1. **Heavy Snow**: Holle's Blizzard deals +30% damage.
+  2. **White Winter**: Holle's Blizzard cooldown -1.
+  3. **Frost Ward**: +12% Ward.
 
 ## Wanderer
 

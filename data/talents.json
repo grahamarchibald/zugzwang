@@ -5,7 +5,9 @@
    0,
    2,
    4,
-   6
+   6,
+   8,
+   11
   ],
   "themes": [
    {
@@ -512,6 +514,298 @@
       ]
      }
     ]
+   },
+   {
+    "id": "w_rallying_cry",
+    "name": "Rallying Cry",
+    "kind": "ability",
+    "skill": "rallying_cry",
+    "theme": "bulwark",
+    "tier": 4,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "A roar that steadies you: heal 12% of your max HP and take 25% less damage for 2 turns.",
+    "why": "Your second wind in a long fight: use it below about 60% HP, before the big hit lands, not after.",
+    "ranks": [
+     {
+      "text": "Learn Rallying Cry.",
+      "mods": []
+     },
+     {
+      "text": "Hold Together: Rallying Cry heals 50% more.",
+      "mods": [
+       {
+        "type": "skill_heal_pct",
+        "value": 0.5,
+        "skill": "rallying_cry"
+       }
+      ]
+     }
+    ],
+    "min_level": 11
+   },
+   {
+    "id": "w_iron_hide",
+    "name": "Iron Hide",
+    "kind": "passive",
+    "theme": "bulwark",
+    "tier": 4,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "+8% Armor per rank.",
+    "why": "Every physical hit hurts less, all fight long. Best with plate and a shield.",
+    "ranks": [
+     {
+      "text": "+8% Armor",
+      "mods": [
+       {
+        "type": "stat_pct",
+        "value": 0.08,
+        "stat": "armor"
+       }
+      ]
+     },
+     {
+      "text": "+16% Armor",
+      "mods": [
+       {
+        "type": "stat_pct",
+        "value": 0.08,
+        "stat": "armor"
+       }
+      ]
+     }
+    ],
+    "min_level": 11
+   },
+   {
+    "id": "w_bloodbath",
+    "name": "Bloodbath",
+    "kind": "ability",
+    "skill": "bloodbath",
+    "theme": "bloodletter",
+    "tier": 4,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "A savage two-handed cut: heavy damage, +50% against a bleeding target, and the wound bleeds again for 3 turns.",
+    "why": "Rend first, then Bloodbath into the bleed for half again the damage; it re-opens the wound for you.",
+    "ranks": [
+     {
+      "text": "Learn Bloodbath.",
+      "mods": []
+     },
+     {
+      "text": "Deeper Cut: Bloodbath deals +20% damage.",
+      "mods": [
+       {
+        "type": "skill_damage_pct",
+        "value": 0.2,
+        "skill": "bloodbath"
+       }
+      ]
+     }
+    ],
+    "min_level": 11
+   },
+   {
+    "id": "w_bloodlust",
+    "name": "Bloodlust",
+    "kind": "passive",
+    "theme": "bloodletter",
+    "tier": 4,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Heal for 3% of the damage you deal per rank.",
+    "why": "Small, steady healing on every hit: fewer potions on a long road.",
+    "ranks": [
+     {
+      "text": "Heal for 3% of the damage you deal",
+      "mods": [
+       {
+        "type": "lifesteal",
+        "value": 0.03
+       }
+      ]
+     },
+     {
+      "text": "Heal for 6% of the damage you deal",
+      "mods": [
+       {
+        "type": "lifesteal",
+        "value": 0.03
+       }
+      ]
+     }
+    ],
+    "min_level": 11
+   },
+   {
+    "id": "w_war_banner",
+    "name": "War Banner",
+    "kind": "ability",
+    "skill": "war_banner",
+    "theme": "warlord",
+    "tier": 4,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Plant your banner in the ground: gain 35 Momentum toward Bladestorm and 15 Rage.",
+    "why": "Momentum on demand: plant it early and Bladestorm comes two or three turns sooner.",
+    "ranks": [
+     {
+      "text": "Learn War Banner.",
+      "mods": []
+     },
+     {
+      "text": "Standard-bearer: War Banner comes back a turn sooner.",
+      "mods": [
+       {
+        "type": "skill_cooldown",
+        "value": -1,
+        "skill": "war_banner"
+       }
+      ]
+     }
+    ],
+    "min_level": 11
+   },
+   {
+    "id": "w_veteran",
+    "name": "Veteran",
+    "kind": "passive",
+    "theme": "warlord",
+    "tier": 4,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "+2 Iron and +2 Tide per rank.",
+    "why": "Harder hits and faster Momentum (Tide fills it) from every point.",
+    "ranks": [
+     {
+      "text": "+2 Iron and +2 Tide",
+      "mods": [
+       {
+        "type": "stat_flat",
+        "value": 2,
+        "stat": "iron"
+       },
+       {
+        "type": "stat_flat",
+        "value": 2,
+        "stat": "tide"
+       }
+      ]
+     },
+     {
+      "text": "+4 Iron and +4 Tide",
+      "mods": [
+       {
+        "type": "stat_flat",
+        "value": 2,
+        "stat": "iron"
+       },
+       {
+        "type": "stat_flat",
+        "value": 2,
+        "stat": "tide"
+       }
+      ]
+     }
+    ],
+    "min_level": 11
+   },
+   {
+    "id": "wc_living_fortress",
+    "name": "Living Fortress",
+    "kind": "passive",
+    "capstone": true,
+    "min_level": 15,
+    "theme": "bulwark",
+    "tier": 5,
+    "max_rank": 1,
+    "requires": [],
+    "desc": "+10% max HP, +5% block, and Shield Wall comes back 2 turns sooner.",
+    "why": "Shield Wall almost every other wind-up, on a body that already outlasts everything.",
+    "ranks": [
+     {
+      "text": "+10% max HP, +5% block, and Shield Wall comes back 2 turns sooner.",
+      "mods": [
+       {
+        "type": "stat_pct",
+        "value": 0.1,
+        "stat": "max_hp"
+       },
+       {
+        "type": "block",
+        "value": 5
+       },
+       {
+        "type": "skill_cooldown",
+        "value": -2,
+        "skill": "shield_wall"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "wc_blood_feud",
+    "name": "Blood Feud",
+    "kind": "passive",
+    "capstone": true,
+    "min_level": 15,
+    "theme": "bloodletter",
+    "tier": 5,
+    "max_rank": 1,
+    "requires": [],
+    "desc": "+10% physical damage, and critical hits deal +40% more.",
+    "why": "The fight ends sooner: every Heavy Blow and Execute lands like an axe on a stump.",
+    "ranks": [
+     {
+      "text": "+10% physical damage, and critical hits deal +40% more.",
+      "mods": [
+       {
+        "type": "damage_kind_pct",
+        "value": 0.1,
+        "kind": "physical"
+       },
+       {
+        "type": "crit_damage",
+        "value": 0.4
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "wc_field_marshal",
+    "name": "Field Marshal",
+    "kind": "passive",
+    "capstone": true,
+    "min_level": 15,
+    "theme": "warlord",
+    "tier": 5,
+    "max_rank": 1,
+    "requires": [],
+    "desc": "Momentum fills 40% faster, start every fight with 20 Rage, and +2 Rage for each hit you land.",
+    "why": "Bladestorm twice in a long fight, with Rage to spare for everything in between.",
+    "ranks": [
+     {
+      "text": "Momentum fills 40% faster, start every fight with 20 Rage, and +2 Rage for each hit you land.",
+      "mods": [
+       {
+        "type": "momentum_pct",
+        "value": 0.4
+       },
+       {
+        "type": "start_resource",
+        "value": 20
+       },
+       {
+        "type": "rage_on_hit",
+        "value": 2
+       }
+      ]
+     }
+    ]
    }
   ]
  },
@@ -521,7 +815,9 @@
    0,
    2,
    4,
-   6
+   6,
+   8,
+   11
   ],
   "themes": [
    {
@@ -1054,6 +1350,288 @@
       ]
      }
     ]
+   },
+   {
+    "id": "p_holy_wrath",
+    "name": "Holy Wrath",
+    "kind": "ability",
+    "skill": "holy_wrath",
+    "theme": "crusader",
+    "tier": 4,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Bring down the hammer of heaven: heavy holy damage and 1 Holy Power, +25% against a Judged target.",
+    "why": "A second Holy Power builder that hits hard: Judgment, then Holy Wrath into the mark.",
+    "ranks": [
+     {
+      "text": "Learn Holy Wrath.",
+      "mods": []
+     },
+     {
+      "text": "Wrath of Heaven: Holy Wrath deals +20% damage.",
+      "mods": [
+       {
+        "type": "skill_damage_pct",
+        "value": 0.2,
+        "skill": "holy_wrath"
+       }
+      ]
+     }
+    ],
+    "min_level": 11
+   },
+   {
+    "id": "p_zealotry",
+    "name": "Zealotry",
+    "kind": "passive",
+    "theme": "crusader",
+    "tier": 4,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Critical hits deal +15% more per rank.",
+    "why": "Pairs with Sanctified Light: the crits you already land hit harder.",
+    "ranks": [
+     {
+      "text": "Critical hits deal +15% more",
+      "mods": [
+       {
+        "type": "crit_damage",
+        "value": 0.15
+       }
+      ]
+     },
+     {
+      "text": "Critical hits deal +30% more",
+      "mods": [
+       {
+        "type": "crit_damage",
+        "value": 0.15
+       }
+      ]
+     }
+    ],
+    "min_level": 11
+   },
+   {
+    "id": "p_chains_of_light",
+    "name": "Chains of Light",
+    "kind": "ability",
+    "skill": "chains_of_light",
+    "theme": "justicar",
+    "tier": 4,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Bind the enemy in light: holy damage, and it deals 25% less damage for 2 turns.",
+    "why": "Put it up before the enemy's big hit: a quarter of every blow for two turns is gone.",
+    "ranks": [
+     {
+      "text": "Learn Chains of Light.",
+      "mods": []
+     },
+     {
+      "text": "Heavy Chains: Chains of Light comes back a turn sooner.",
+      "mods": [
+       {
+        "type": "skill_cooldown",
+        "value": -1,
+        "skill": "chains_of_light"
+       }
+      ]
+     }
+    ],
+    "min_level": 11
+   },
+   {
+    "id": "p_stern_judge",
+    "name": "Stern Judge",
+    "kind": "passive",
+    "theme": "justicar",
+    "tier": 4,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Judgment deals +15% damage per rank.",
+    "why": "Judgment is cast all fight long; this makes every one count.",
+    "ranks": [
+     {
+      "text": "Judgment deals +15% damage",
+      "mods": [
+       {
+        "type": "skill_damage_pct",
+        "value": 0.15,
+        "skill": "judgment"
+       }
+      ]
+     },
+     {
+      "text": "Judgment deals +30% damage",
+      "mods": [
+       {
+        "type": "skill_damage_pct",
+        "value": 0.15,
+        "skill": "judgment"
+       }
+      ]
+     }
+    ],
+    "min_level": 11
+   },
+   {
+    "id": "p_beacon_of_dawn",
+    "name": "Beacon of Dawn",
+    "kind": "ability",
+    "skill": "beacon_of_dawn",
+    "theme": "lightbearer",
+    "tier": 4,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Light a beacon within: heal yourself, and a ward of dawn absorbs damage for 3 turns.",
+    "why": "A heal and a shield in one: use it a turn before you need Mending Light.",
+    "ranks": [
+     {
+      "text": "Learn Beacon of Dawn.",
+      "mods": []
+     },
+     {
+      "text": "Brighter Beacon: Beacon of Dawn heals 25% more.",
+      "mods": [
+       {
+        "type": "skill_heal_pct",
+        "value": 0.25,
+        "skill": "beacon_of_dawn"
+       }
+      ]
+     }
+    ],
+    "min_level": 11
+   },
+   {
+    "id": "p_grace",
+    "name": "Grace",
+    "kind": "passive",
+    "theme": "lightbearer",
+    "tier": 4,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Your heals are 6% stronger per rank.",
+    "why": "Every heal you own, from Flash of Light to a potion's worth of Mending, goes further.",
+    "ranks": [
+     {
+      "text": "Your heals are 6% stronger",
+      "mods": [
+       {
+        "type": "heal_done_pct",
+        "value": 0.06
+       }
+      ]
+     },
+     {
+      "text": "Your heals are 12% stronger",
+      "mods": [
+       {
+        "type": "heal_done_pct",
+        "value": 0.06
+       }
+      ]
+     }
+    ],
+    "min_level": 11
+   },
+   {
+    "id": "pc_avenging_light",
+    "name": "Avenging Light",
+    "kind": "passive",
+    "capstone": true,
+    "min_level": 15,
+    "theme": "crusader",
+    "tier": 5,
+    "max_rank": 1,
+    "requires": [],
+    "desc": "+10% holy damage and +6% critical strike chance.",
+    "why": "Everything the Crusader does is holy damage: this is more of all of it.",
+    "ranks": [
+     {
+      "text": "+10% holy damage and +6% critical strike chance.",
+      "mods": [
+       {
+        "type": "damage_kind_pct",
+        "value": 0.1,
+        "kind": "holy"
+       },
+       {
+        "type": "crit",
+        "value": 6
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "pc_high_judge",
+    "name": "High Judge",
+    "kind": "passive",
+    "capstone": true,
+    "min_level": 15,
+    "theme": "justicar",
+    "tier": 5,
+    "max_rank": 1,
+    "requires": [],
+    "desc": "Judgment deals +20% damage, the Judged mark counts once more on Verdict, and Hammer of Justice comes back a turn sooner.",
+    "why": "Mark, stun, Verdict: the enemy spends half the fight unable to answer.",
+    "ranks": [
+     {
+      "text": "Judgment deals +20% damage, the Judged mark counts once more on Verdict, and Hammer of Justice comes back a turn sooner.",
+      "mods": [
+       {
+        "type": "skill_damage_pct",
+        "value": 0.2,
+        "skill": "judgment"
+       },
+       {
+        "type": "mark_mult",
+        "value": 1.0,
+        "skill": "verdict"
+       },
+       {
+        "type": "skill_cooldown",
+        "value": -1,
+        "skill": "hammer_of_justice"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "pc_eternal_dawn",
+    "name": "Eternal Dawn",
+    "kind": "passive",
+    "capstone": true,
+    "min_level": 15,
+    "theme": "lightbearer",
+    "tier": 5,
+    "max_rank": 1,
+    "requires": [],
+    "desc": "Heals are 15% stronger, +3 Mana each turn and +5% max HP.",
+    "why": "Heal as often as you like and still have Mana left for Judgment.",
+    "ranks": [
+     {
+      "text": "Heals are 15% stronger, +3 Mana each turn and +5% max HP.",
+      "mods": [
+       {
+        "type": "heal_done_pct",
+        "value": 0.15
+       },
+       {
+        "type": "resource_regen",
+        "value": 3
+       },
+       {
+        "type": "stat_pct",
+        "value": 0.05,
+        "stat": "max_hp"
+       }
+      ]
+     }
+    ]
    }
   ]
  },
@@ -1063,7 +1641,9 @@
    0,
    2,
    4,
-   6
+   6,
+   8,
+   11
   ],
   "themes": [
    {
@@ -1594,6 +2174,291 @@
         "type": "damage_kind_pct",
         "value": 0.15,
         "kind": "magic"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "m_cone_of_cold",
+    "name": "Cone of Cold",
+    "kind": "ability",
+    "skill": "cone_of_cold",
+    "theme": "frost",
+    "tier": 4,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "A fan of frost: magic damage and two stacks of Chill at once.",
+    "why": "Two Chill stacks at once: Cone of Cold then Frostbolt freezes the enemy in two turns, not three.",
+    "ranks": [
+     {
+      "text": "Learn Cone of Cold.",
+      "mods": []
+     },
+     {
+      "text": "Biting Cold: Cone of Cold deals +20% damage.",
+      "mods": [
+       {
+        "type": "skill_damage_pct",
+        "value": 0.2,
+        "skill": "cone_of_cold"
+       }
+      ]
+     }
+    ],
+    "min_level": 11
+   },
+   {
+    "id": "m_permafrost",
+    "name": "Permafrost",
+    "kind": "passive",
+    "theme": "frost",
+    "tier": 4,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "+10% Ward per rank.",
+    "why": "Spells hurt less: the answer to casters and their wind-ups.",
+    "ranks": [
+     {
+      "text": "+10% Ward",
+      "mods": [
+       {
+        "type": "stat_pct",
+        "value": 0.1,
+        "stat": "ward"
+       }
+      ]
+     },
+     {
+      "text": "+20% Ward",
+      "mods": [
+       {
+        "type": "stat_pct",
+        "value": 0.1,
+        "stat": "ward"
+       }
+      ]
+     }
+    ],
+    "min_level": 11
+   },
+   {
+    "id": "m_flamestrike",
+    "name": "Flamestrike",
+    "kind": "ability",
+    "skill": "flamestrike",
+    "theme": "fire",
+    "tier": 4,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Call a pillar of fire down on the enemy: heavy fire damage and Burning for 3 turns.",
+    "why": "A second big fire spell between Fireballs; its Burn makes Fire Blast crit.",
+    "ranks": [
+     {
+      "text": "Learn Flamestrike.",
+      "mods": []
+     },
+     {
+      "text": "Pillar of Fire: Flamestrike deals +20% damage.",
+      "mods": [
+       {
+        "type": "skill_damage_pct",
+        "value": 0.2,
+        "skill": "flamestrike"
+       }
+      ]
+     }
+    ],
+    "min_level": 11
+   },
+   {
+    "id": "m_scorching_heat",
+    "name": "Scorching Heat",
+    "kind": "passive",
+    "theme": "fire",
+    "tier": 4,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "+4% magic damage per rank.",
+    "why": "Plain extra damage on every spell you cast.",
+    "ranks": [
+     {
+      "text": "+4% magic damage",
+      "mods": [
+       {
+        "type": "damage_kind_pct",
+        "value": 0.04,
+        "kind": "magic"
+       }
+      ]
+     },
+     {
+      "text": "+8% magic damage",
+      "mods": [
+       {
+        "type": "damage_kind_pct",
+        "value": 0.04,
+        "kind": "magic"
+       }
+      ]
+     }
+    ],
+    "min_level": 11
+   },
+   {
+    "id": "m_arcane_barrage",
+    "name": "Arcane Barrage",
+    "kind": "ability",
+    "skill": "arcane_barrage",
+    "theme": "arcane",
+    "tier": 4,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "Loose the energy you have gathered: magic damage that costs no Mana and gives 10 back.",
+    "why": "Free damage that pays you Mana: press it whenever it is ready and you are not interrupting.",
+    "ranks": [
+     {
+      "text": "Learn Arcane Barrage.",
+      "mods": []
+     },
+     {
+      "text": "Quick Barrage: Arcane Barrage comes back a turn sooner.",
+      "mods": [
+       {
+        "type": "skill_cooldown",
+        "value": -1,
+        "skill": "arcane_barrage"
+       }
+      ]
+     }
+    ],
+    "min_level": 11
+   },
+   {
+    "id": "m_arcane_potency",
+    "name": "Arcane Potency",
+    "kind": "passive",
+    "theme": "arcane",
+    "tier": 4,
+    "max_rank": 2,
+    "requires": [],
+    "desc": "+3% critical strike chance per rank.",
+    "why": "More crits on Missiles and Barrage, which hit often.",
+    "ranks": [
+     {
+      "text": "+3% critical strike chance",
+      "mods": [
+       {
+        "type": "crit",
+        "value": 3
+       }
+      ]
+     },
+     {
+      "text": "+6% critical strike chance",
+      "mods": [
+       {
+        "type": "crit",
+        "value": 3
+       }
+      ]
+     }
+    ],
+    "min_level": 11
+   },
+   {
+    "id": "mc_eternal_winter",
+    "name": "Eternal Winter",
+    "kind": "passive",
+    "capstone": true,
+    "min_level": 15,
+    "theme": "frost",
+    "tier": 5,
+    "max_rank": 1,
+    "requires": [],
+    "desc": "Frostbolt deals +25% damage, Frost Barrier comes back a turn sooner, and +10% max HP.",
+    "why": "A frost mage who is hard to kill and freezes everything that tries.",
+    "ranks": [
+     {
+      "text": "Frostbolt deals +25% damage, Frost Barrier comes back a turn sooner, and +10% max HP.",
+      "mods": [
+       {
+        "type": "skill_damage_pct",
+        "value": 0.25,
+        "skill": "frostbolt"
+       },
+       {
+        "type": "skill_cooldown",
+        "value": -1,
+        "skill": "frost_barrier"
+       },
+       {
+        "type": "stat_pct",
+        "value": 0.1,
+        "stat": "max_hp"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "mc_living_flame",
+    "name": "Living Flame",
+    "kind": "passive",
+    "capstone": true,
+    "min_level": 15,
+    "theme": "fire",
+    "tier": 5,
+    "max_rank": 1,
+    "requires": [],
+    "desc": "+10% magic damage, and critical hits deal +40% more.",
+    "why": "Crits were already your plan; now each one ends fights.",
+    "ranks": [
+     {
+      "text": "+10% magic damage, and critical hits deal +40% more.",
+      "mods": [
+       {
+        "type": "damage_kind_pct",
+        "value": 0.1,
+        "kind": "magic"
+       },
+       {
+        "type": "crit_damage",
+        "value": 0.4
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "mc_archmage",
+    "name": "Archmage",
+    "kind": "passive",
+    "capstone": true,
+    "min_level": 15,
+    "theme": "arcane",
+    "tier": 5,
+    "max_rank": 1,
+    "requires": [],
+    "desc": "+4 Mana each turn, Arcane Missiles deal +30% damage, and Evocation comes back 2 turns sooner.",
+    "why": "Never out of Mana, and Missiles every time they are ready.",
+    "ranks": [
+     {
+      "text": "+4 Mana each turn, Arcane Missiles deal +30% damage, and Evocation comes back 2 turns sooner.",
+      "mods": [
+       {
+        "type": "resource_regen",
+        "value": 4
+       },
+       {
+        "type": "skill_damage_pct",
+        "value": 0.3,
+        "skill": "arcane_missiles"
+       },
+       {
+        "type": "skill_cooldown",
+        "value": -2,
+        "skill": "evocation"
        }
       ]
      }

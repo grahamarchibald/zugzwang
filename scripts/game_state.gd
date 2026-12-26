@@ -180,7 +180,7 @@ func start_room() -> void:
 		var b := Delve.breather(character, tier) if tier > 0 else Renown.breather(character)
 		character.hp_frac = minf(1.0, character.hp_frac + b)
 		character.mana_frac = minf(1.0, character.mana_frac + b)
-	var foes := Delve.room_foes(String(dungeon["id"]), int(dungeon["room"]), tier)
+	var foes := Delve.room_foes(String(dungeon["id"]), int(dungeon["room"]), tier, Delve.lift(character, tier))
 	if foes.is_empty():
 		dungeon = {}
 		goto_world()

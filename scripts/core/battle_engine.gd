@@ -559,6 +559,9 @@ func _execute(actor: Fighter, skill: Dictionary, target: Fighter, ctx: Dictionar
 				_gain_resource(actor, actor.defend_gain, false)
 			"charges":
 				_gain_charges(actor, int(eff.get("amount", 1)))
+			"momentum":   # 0.67: War Banner
+				if actor.uses_momentum:
+					_gain_momentum(actor, float(eff.get("amount", 0)))
 			"interrupt":
 				_effect_interrupt(actor, eff_target, eff)
 			"cleanse":

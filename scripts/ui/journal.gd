@@ -645,7 +645,10 @@ func _renown_box() -> Control:
 	box.add_child(UiKit.label("Renown", 20, UiKit.ACCENT))
 	if c.level < CharacterData.MAX_LEVEL:
 		box.add_child(UiKit.wrap_label("At level %d your XP starts to count as renown: ten ranks, each with a reward." % CharacterData.MAX_LEVEL, 13, UiKit.MUTED))
-		return box
+		if c.renown_xp <= 0:
+			return box
+		# 0.67: a hero who reached the old cap of 10 keeps the ranks earned there
+		box.add_child(UiKit.wrap_label("You keep the ranks you earned at level 10. Renown grows again at level %d." % CharacterData.MAX_LEVEL, 13, UiKit.MUTED))
 	box.add_child(UiKit.label(("Rank %d of %d" % [rk, Renown.max_rank()]) + (("  ·  %d / %d to the next" % [int(pr["into"]), int(pr["need"])]) if rk < Renown.max_rank() else ""), 14, UiKit.TEXT))
 	for i in Renown.max_rank():
 		var r: Dictionary = Renown.RANKS[i]

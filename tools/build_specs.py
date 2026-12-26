@@ -7,7 +7,8 @@ A spec is chosen in "The Second Piece" (data/story.json, after Two-Knife Jörg).
   - a kit piece (given and put on at once),
   - a signature skill at once,
   - a mastery: modifiers that grow with level (value + per_level x (level - 5)),
-  - three pick-one-of-three rows at levels 6, 8 and 10 (free picks; an option may grant a skill). The spec's second
+  - three pick-one-of-three rows at levels 6, 8 and 10 (free picks; an option may grant a skill), and since 0.67 a
+    level-12 ability given outright and a fourth row at level 14 (late() below). The spec's second
     skill is one of the three options at level 8 and its capstone one of the three at level 10, so each is a choice
     against an upgrade, not a gift. (Each is written below with its skills; spec() moves them into the rows.)
 A spec may have paths (path() below): the Hunter's bow (the spec's own content, its default path) and blade (its own
@@ -558,6 +559,93 @@ spec("frost", "mage", "Holle's Frost", "Frau Holles Frost", "tide", "holle_snowg
        opt("fr_shatter", "Shatterpoint", "Shatter bonus +25%.", [mod("shatter_pct", 0.25, fmt="pct")]),
        opt("fr_snowfall", "Snowfall", "+3 Mana each turn and +4 Tide.", [mod("resource_regen", 3), mod("stat_flat", 4, "tide")])]],
      "The snow-glass: Holle's Frost (Tide). Chill, Freeze, Shatter.")
+
+# --------------------------------------------------------------------------- Level 12 and 14 (0.67)
+# Chapter 2 raises the cap to 15: every spec (and the Hunter's blade path) gains an ability of its own at level 12, given
+# outright like the signature, and a fourth pick-one-of-three row at level 14 that shapes it.
+LATE_SKILL_LEVEL = 12
+LATE_ROW_LEVEL = 14
+stat_def("sanctuary", "Sanctuary", "damage_taken_mod", False, pct=-0.3, desc="Under the church's protection: takes 30% less damage.")
+
+
+def late(sid, skill_id, row, pid=None):
+    v = SPECS[sid] if pid is None else SPECS[sid]["paths"][pid]
+    assert len(row) == 3 and skill_id in SKILLS, (sid, pid)
+    v["skills"] = v["skills"] + [{"id": skill_id, "level": LATE_SKILL_LEVEL}]
+    v["rows"] = v["rows"] + [{"level": LATE_ROW_LEVEL, "options": row}]
+
+
+late("shieldwall", skill("shield_charge", "Shield Charge", "Run in behind your shield: a heavy hit, and the rim's iron "
+                         "spikes reflect 30% of direct damage back for 2 turns.",
+                         [dmg(weapon=1.2, stat="iron", scale=0.7), status("spiked", 2, target="self")], "shield",
+                         cost={"resource": 20}, cooldown=4, requires={"offhand": "shield"}, ai={"self_missing": "spiked"}),
+     [opt("sw_iron_charge", "Iron Charge", "Shield Charge deals +40% damage.", [mod("skill_damage_pct", 0.4, "shield_charge")]),
+      opt("sw_thorned", "Thorned Rim", "Shield Charge cooldown -1.", [mod("skill_cooldown", -1, "shield_charge")]),
+      opt("sw_steadfast", "Steadfast", "+8% max HP and +3% block.", [mod("stat_pct", 0.08, "max_hp"), mod("block", 3)])])
+late("berserker", skill("blood_oath", "Blood Oath", "Swear on your own blood: a huge axe blow that heals you for half "
+                        "the damage it deals.",
+                        [dmg(weapon=1.5, stat="iron", scale=0.9, lifesteal=0.5)], "bleed", cost={"resource": 30}, cooldown=3),
+     [opt("be_oathbound", "Oathbound", "Blood Oath deals +30% damage.", [mod("skill_damage_pct", 0.3, "blood_oath")]),
+      opt("be_hungry_axe", "Hungry Axe", "Heal for 5% of all damage you deal.", [mod("lifesteal", 0.05)]),
+      opt("be_thick_hide", "Bear-hide", "+10% max HP.", [mod("stat_pct", 0.1, "max_hp")])])
+late("hunter", skill("arrow_storm", "Arrow Storm", "Empty half the quiver into the sky: four arrows fall, each at 55% "
+                     "weapon damage.",
+                     [dmg(weapon=0.55, stat="weapon", scale=0.35, hits=4)], "missiles", cost={"resource": 30}, cooldown=3),
+     [opt("hu_heavy_arrows", "Heavy Arrows", "Arrow Storm deals +30% damage.", [mod("skill_damage_pct", 0.3, "arrow_storm")]),
+      opt("hu_full_quiver", "Full Quiver", "Arrow Storm cooldown -1.", [mod("skill_cooldown", -1, "arrow_storm")]),
+      opt("hu_eagle_eye", "Eagle Eye", "+5% critical strike chance.", [mod("crit", 5)])])
+late("hunter", skill("wolfs_dance", "Wolf's Dance", "Two quick cuts and a step aside: 70% weapon damage twice, and you "
+                     "dodge half of all direct hits until your next turn.",
+                     [dmg(weapon=0.7, stat="weapon", scale=0.4, hits=2), status("sidestep", 1, target="self")], "daggers",
+                     cost={"resource": 25}, cooldown=4, ai={"self_missing": "sidestep"}),
+     [opt("hb_pack", "Pack Hunter", "Wolf's Dance deals +30% damage.", [mod("skill_damage_pct", 0.3, "wolfs_dance")]),
+      opt("hb_light_feet", "Light on the Feet", "Wolf's Dance cooldown -1.", [mod("skill_cooldown", -1, "wolfs_dance")]),
+      opt("hb_grey_coat", "Grey Coat", "+5% chance to dodge direct hits.", [mod("evade", 5)])], pid="blade")
+late("donar", skill("thunderclap", "Thunderclap", "Clap Donar's hammer to the ground: holy damage, a 35% chance the "
+                    "enemy is Thunderstruck and loses its turn, and 1 Holy Power.",
+                    [dmg("holy", base=14, weapon=0.8, stat="iron", scale=0.9), status("thunderstruck", 1, chance=0.35),
+                     {"type": "charges", "amount": 1}], "holy_bolt", cost={"resource": 25}, cooldown=4),
+     [opt("do_rolling", "Rolling Thunder", "Thunderclap deals +30% damage.", [mod("skill_damage_pct", 0.3, "thunderclap")]),
+      opt("do_storm_front", "Storm Front", "Thunderclap cooldown -1.", [mod("skill_cooldown", -1, "thunderclap")]),
+      opt("do_blessing", "Donar's Blessing", "+4 Iron and +4 Salt.", [mod("stat_flat", 4, "iron"), mod("stat_flat", 4, "salt")])])
+late("hospitaller", skill("sanctuary", "Sanctuary", "Claim the church's protection: wash away every harmful effect, heal "
+                          "15% of your max HP, and take 30% less damage for 2 turns.",
+                          [{"type": "cleanse", "what": "debuff"}, {"type": "heal", "pct_max_hp": 0.15},
+                           status("sanctuary", 2)], "aegis", target="self", tags=["defensive", "heal"], cost={"resource": 30},
+                          cooldown=6, ai={"hp_below": 0.55}),
+     [opt("ho_hallowed", "Hallowed Ground", "Sanctuary heals 40% more.", [mod("skill_heal_pct", 0.4, "sanctuary")]),
+      opt("ho_open_doors", "Open Doors", "Sanctuary cooldown -2.", [mod("skill_cooldown", -2, "sanctuary")]),
+      opt("ho_pilgrim", "Pilgrim's Strength", "+10% max HP.", [mod("stat_pct", 0.1, "max_hp")])])
+late("sunpriest", skill("solar_flare", "Solar Flare", "Sunna flares: holy damage, Sunburn for 3 turns, and the enemy is "
+                        "Dazzled (25% less damage) for 2.",
+                        [dmg("holy", base=16, stat="flame", scale=1.1), status("sun_burn", 3, base=5, stat="flame", scale=0.35),
+                         status("dazzled", 2)], "sun", tags=["spell"], cost={"resource": 30}, cooldown=4),
+     [opt("su_high_noon", "High Noon", "Solar Flare deals +30% damage.", [mod("skill_damage_pct", 0.3, "solar_flare")]),
+      opt("su_midsummer", "Midsummer", "Your damage over time deals 25% more.", [mod("dot_pct", 0.25, fmt="pct")]),
+      opt("su_radiance", "Radiance", "Solar Flare cooldown -1.", [mod("skill_cooldown", -1, "solar_flare")])])
+late("rootwitch", skill("wild_hunt", "Wild Hunt", "Call the Wild Hunt across the sky: magic damage, +30% for every "
+                        "damage-over-time effect on the enemy, and a fresh Hex.",
+                        [dmg("magic", base=12, stat="flame", scale=0.8, per_dot_pct=0.3),
+                         status("hexed", 3, base=3, stat="flame", scale=0.3)], "hex", tags=["spell"], cost={"resource": 25},
+                        cooldown=3),
+     [opt("ro_riders", "Riders in the Storm", "Wild Hunt deals +30% damage.", [mod("skill_damage_pct", 0.3, "wild_hunt")]),
+      opt("ro_endless", "Endless Night", "Your damage-over-time effects last a turn longer.", [mod("dot_turns", 1)]),
+      opt("ro_moss_cloak", "Moss Cloak", "+10% max HP.", [mod("stat_pct", 0.1, "max_hp")])])
+late("hearthfire", skill("falling_star", "Falling Star", "Pull a falling star out of the night (wind-up): enormous fire "
+                         "damage and Burning.",
+                         [dmg("magic", base=30, stat="flame", scale=1.9), status("burn", 3, base=6, stat="flame", scale=0.4)],
+                         "burst", tags=["spell"], cost={"resource": 40}, cooldown=4, wind_up=True),
+     [opt("he_bright_star", "Bright Star", "Falling Star deals +30% damage.", [mod("skill_damage_pct", 0.3, "falling_star")]),
+      opt("he_star_shower", "Star Shower", "Falling Star cooldown -1.", [mod("skill_cooldown", -1, "falling_star")]),
+      opt("he_kindled", "Kindled Soul", "+5% critical strike chance.", [mod("crit", 5)])])
+late("frost", skill("blizzard", "Holle's Blizzard", "Frau Holle shakes out every pillow at once: three hits of driving "
+                    "snow and two stacks of Chill.",
+                    [dmg("magic", base=7, stat="flame", scale=0.45, hits=3), status("chill", 3, stacks=2)], "snow",
+                    tags=["spell"], cost={"resource": 35}, cooldown=4),
+     [opt("fr_heavy_snow", "Heavy Snow", "Holle's Blizzard deals +30% damage.", [mod("skill_damage_pct", 0.3, "blizzard")]),
+      opt("fr_white_winter", "White Winter", "Holle's Blizzard cooldown -1.", [mod("skill_cooldown", -1, "blizzard")]),
+      opt("fr_frost_ward", "Frost Ward", "+12% Ward.", [mod("stat_pct", 0.12, "ward")])])
+
 
 def check():
     for sid, s in SPECS.items():

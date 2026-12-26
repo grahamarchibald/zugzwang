@@ -155,14 +155,13 @@ ranks start after level 15.
 | König Zark | König Zark | crater rim (final boss) | `zark_m`, his head, hair, crown, sword, cape |
 
 ## Systems Chapter 2 needs
-- **Level cap 15:**
-  - a new talent row (levels 11 to 15);
-  - one new ability per specialisation at level 12;
-  - a level-15 keystone;
-  - Renown ranks moved to start after 15.
+- **Level cap 15 (done in 0.67):**
+  - a new talent row (opens at 11) and one capstone per column at 15 (one only);
+  - one new ability per specialisation at level 12, and a fourth spec row at 14;
+  - Renown ranks moved to start at 15; delves, bounties and boss sets still open at 10 and scale with your level.
 - **Gear tier 3:**
-  - ash-silk, ash-hide and ash-steel armour (`cloth_t3`, `leather_t3`, `plate_t3`);
-  - ash-steel weapons, shields and cloaks;
+  - ash-silk, ash-hide and ash-steel armour (`cloth_t3`, `leather_t3`, `plate_t3`) (done in 0.67);
+  - ash-steel weapons and shields (done in 0.67), and cloaks;
   - a boss gear set, **Des Königs Krönung**: Zark's crown, his pauldron, his cape and his sword. The other bosses
     drop pieces too.
 - **New mechanics:** the "counters your last move" boss phase, the friend-request choice flag, and the moss charm
@@ -174,7 +173,9 @@ ranks start after level 15.
 ## Build order
 1. **0.65:** bag improvements and first-time tips (`docs/PLAN_BAG_TIPS.md`). **0.65.1:** the art is cut.
 2. **0.66 (done):** the 14 screens, their people, six roaming foes with Bestiary pages, and the map's chapter boards.
-3. **Next:** the groundwork: level cap 15, talents and abilities, Zark's fight engine and the bosses.
-4. **0.67:** Eisenfurt's quests.
-5. **0.68:** the deep Eichwald.
-6. **0.69:** the Aschenberg and the finale.
+3. **0.67 (done):** the groundwork: level cap 15, talent row V and capstones, a level-12 ability and level-14 row per
+   spec, tier-3 gear, Chapter 2's foes at 11 to 15.
+4. **Next:** Zark's fight engine and the bosses.
+5. **0.68:** Eisenfurt's quests.
+6. **0.69:** the deep Eichwald.
+7. **0.70:** the Aschenberg and the finale.

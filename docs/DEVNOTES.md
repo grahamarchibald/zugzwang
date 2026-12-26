@@ -1445,3 +1445,78 @@ Chapter 2's 14 screens are built and walkable, with their people and roaming foe
   plus the Face Guard Captain.
 - Level cap 15, the new talent row and abilities. Until then, Chapter 2's foes stay at levels 10 and 11.
 - The foundry has no inside yet, so Bell-Founders' Row has no door.
+
+## 0.67 — Level cap 15
+
+![The six-row talent tree on the hero screen and in the battle spellbook](devnotes/67_level_cap_15.jpg)
+
+The groundwork for Chapter 2: heroes can now reach level 15. Chapter 2's quests and bosses come next.
+
+- **The cap is 15.** XP from 10 to 15 follows the same curve as before. The hero gets one more talent point per level
+  (12 at 15) and three stat points per level, as always.
+- **What opens at 10 stays at 10, and grows with you:**
+  - delve tiers, the bounty board and boss-set drops still open at level 10;
+  - a delve tier's foes gain a level for every level you have past 10, so a tier is as hard at 14 as it was at 10;
+  - delve rewards drop at your level.
+- **Renown now starts at 15.** Below 15, renown from bounties and delves is paid as plain XP, and the boards say so.
+  Heroes from older saves who were already level 10 keep their renown ranks and rewards, carry on levelling from 10
+  with no XP, and earn renown again at 15. The journal's renown box says so.
+- **Talent row V (opens at 11).** Each column gets one ability and one passive (two ranks each). Like every row, it
+  needs a point in its column in the row above; the keystone row is skipped, so the keystone is never required.
+  - **Warrior:**
+    - Bulwark: *Rallying Cry* (heal 12% and take 25% less damage for 2 turns), *Iron Hide* (+8% Armor a rank);
+    - Bloodletter: *Bloodbath* (a heavy hit, +50% against bleeding or poisoned foes, then Bleed), *Bloodlust*
+      (3% lifesteal a rank);
+    - Warlord: *War Banner* (+35 Momentum and 15 Rage, free), *Veteran* (+2 Iron and +2 Tide a rank).
+  - **Paladin:**
+    - Crusader: *Holy Wrath* (holy hit, +25% against Judged, 1 Holy Power), *Zealotry* (+15% crit damage a rank);
+    - Justicar: *Chains of Light* (holy hit, the foe deals 25% less for 2 turns), *Stern Judge* (Judgment +15% a rank);
+    - Lightbearer: *Beacon of Dawn* (a heal and a shield for 3 turns), *Grace* (+6% healing a rank).
+  - **Mage:**
+    - Frost: *Cone of Cold* (frost hit and two Chill), *Permafrost* (+10% Ward a rank);
+    - Fire: *Flamestrike* (a big fire hit and Burn), *Scorching Heat* (+4% magic damage a rank);
+    - Arcane: *Arcane Barrage* (a free arcane hit that gives 10 Mana back), *Arcane Potency* (+3% crit a rank).
+- **Row VI: capstones (level 15).** One per column, and you can only take one, like the keystones. You need 11 points in
+  the tree and a point in that column's row V.
+  - **Warrior:** *Living Fortress* (+10% HP, +5% block, Shield Wall cooldown −2), *Blood Feud* (+10% physical damage,
+    +40% crit damage), *Field Marshal* (Momentum +40%, start with 20 Rage, +2 Rage a hit).
+  - **Paladin:** *Avenging Light* (+10% holy damage, +6% crit), *High Judge* (Judgment +20%, a stronger Verdict
+    mark, Hammer of Justice cooldown −1), *Eternal Dawn* (+15% healing, +3 Mana a turn, +5% HP).
+  - **Mage:** *Eternal Winter* (Frostbolt +25%, Frost Barrier cooldown −1, +10% HP), *Living Flame* (+10% magic
+    damage, +40% crit damage), *Archmage* (+4 Mana a turn, Arcane Missiles +30%, Evocation cooldown −2).
+- **Every specialisation gets an ability at 12 and a fourth row at 14** (one of three: more damage, a shorter cooldown
+  or a passive):
+  - Shieldwall: *Shield Charge* (a heavy hit, then Spiked for 2 turns; needs a shield);
+  - Berserker: *Blood Oath* (a huge axe blow that heals for half the damage);
+  - Hunter, longbow: *Arrow Storm* (four arrows at 55%);
+  - Hunter, Hirschfänger: *Wolf's Dance* (two quick cuts, then dodge half of all hits until your next turn);
+  - Donar's Hammer: *Thunderclap* (holy hit, 35% chance to Thunderstrike, 1 Holy Power);
+  - Hospitaller: *Sanctuary* (cleanse, heal 15%, take 30% less damage for 2 turns);
+  - Sun-priest: *Solar Flare* (holy hit, Sunburn and Dazzle);
+  - Root-witch: *Wild Hunt* (+30% for every damage-over-time on the foe, and a fresh Hex);
+  - Hearthfire: *Falling Star* (wind-up: enormous fire damage and Burn);
+  - Holle's Frost: *Holle's Blizzard* (three hits of snow and two Chill).
+- **Tier-3 gear (levels 11 to 15),** 19 pieces in the Eisenfurt smith's and market's stock and in drops from level-11+
+  foes: ash-steel swords and plate, a bell-founder's mace, ash-wood and crater staffs, ash-hide leather, ash-silk
+  robes, an ash-steel kite shield, the Book of Bells, crossbows, a longbow, an ember wand and two trinkets. They wear
+  the tier-3 outfits cut in 0.66.
+- **Chapter 2's foes are now 11 to 15:** Eisenfurt 10 to 11, the deep Eichwald 11 to 13, the Aschenberg 13 to 15.
+- **The talent tree** packs six rows into the hero screen and the battle spellbook.
+- Balance: in a simulation every spec at levels 11 to 15 against same-level Chapter 2 foes wins about as often, in
+  about as many rounds and with about as much HP left as at level 10 against level-10 foes.
+- Tests (`tests/test_v67.gd`):
+  - the cap, the talent points and XP turning into renown at 15;
+  - old level-10 saves keep their renown;
+  - row V waits for 11 and skips the keystone row;
+  - one capstone, at 15;
+  - every tree has its row V and capstones, every spec its level-12 ability and level-14 row;
+  - every new skill has an icon and an animation;
+  - War Banner fills Momentum;
+  - Armor and Ward percent talents;
+  - delve lift;
+  - tier-3 gear in shops and drops, and Chapter 2's foe levels.
+
+### Not done yet
+- Zark's fight engine (the "counters your last move" phase), the bosses, and Chapter 2's quests (0.68 to 0.70).
+- The boss set *Des Königs Krönung* and the moss charm.
+- The new abilities use existing icons and effects; they may get their own later.

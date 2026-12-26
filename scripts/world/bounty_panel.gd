@@ -98,7 +98,7 @@ func _card(id: String) -> Control:
 	if where != "":
 		v.add_child(UiKit.wrap_label(where, 13, UiKit.MUTED))
 	var pay := Bounties.pay(c, id)
-	v.add_child(UiKit.label("Pays %d coins · %d Marken · %d renown" % [int(pay["credits"]), int(pay["marken"]), int(pay["renown"])], 14, UiKit.WARN))
+	v.add_child(UiKit.label("Pays %d coins · %d Marken · %d %s" % [int(pay["credits"]), int(pay["marken"]), int(pay["renown"]), _renown_word()], 14, UiKit.WARN))
 	var side := UiKit.vbox(6)
 	side.custom_minimum_size.x = 170
 	row.add_child(side)
@@ -145,10 +145,15 @@ func _collect(id: String) -> void:
 	if p.is_empty():
 		return
 	Sfx.play("coin")
-	_note.text = "%s: +%d coins, +%d Marken, +%d renown%s" % [title, int(p["credits"]), int(p["marken"]), int(p["renown"]),
+	_note.text = "%s: +%d coins, +%d Marken, +%d %s%s" % [title, int(p["credits"]), int(p["marken"]), int(p["renown"]), _renown_word(),
 		("  ·  Renown rank %d: %s!" % [Renown.rank_of(c), Renown.RANKS[Renown.rank_of(c) - 1]["name"]]) if int(p.get("ranks", 0)) > 0 else ""]
 	if String(p.get("set_item", "")) != "":
 		_note.text += "  ·  The Warden hands you a set piece: %s!" % GameDB.get_db().get_item(String(p["set_item"])).get("name", "")
 	Bounties.refresh(c, Game.rng)
 	Game.save()
 	refresh()
+
+
+## 0.67: below the level cap a contract's renown is paid as XP.
+func _renown_word() -> String:
+	return "renown" if c.level >= CharacterData.MAX_LEVEL else "XP"

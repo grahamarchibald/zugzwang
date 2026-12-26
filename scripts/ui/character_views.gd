@@ -293,8 +293,8 @@ static func talents(c: CharacterData, on_learn: Callable = Callable(), on_reset:
 		return box
 	var who := c.identity()
 	box.add_child(UiKit.wrap_label(("Your path so far: %s.  " % who if who != "" else "") +
-		"Click a talent to read it. A tier opens once you hold a talent in the tier above it; tier IV holds the keystones "
-		+ "(one only, at level 10). 7 points by level 10, so choose the fighter you want to be.", 14, UiKit.TEXT))
+		"Click a talent to read it. A tier opens once you hold one in the tier above. IV: a keystone at 10; V opens at 11; "
+		+ "VI: a capstone at 15 (one of each).", 14, UiKit.TEXT))
 	box.add_child(talent_board(c, on_learn))
 	box.add_child(spec_panel(c, on_pick))
 	box.add_child(saved_builds(c, editable, on_build_changed, build_state, load_context))
@@ -322,9 +322,11 @@ static func talent_board(c: CharacterData, on_learn: Callable = Callable()) -> C
 	var tree := TalentTreeView.new(c, on_learn.is_valid())
 	tree.select_mode = true
 	tree.picked = talent_pick
-	tree.node_size = 60.0
-	tree.top = 62.0
-	tree.custom_minimum_size = Vector2(640, 470)
+	tree.node_size = 44.0   # 0.67: six rows (V opens at 11, VI holds the capstones) fit the hero screen and the spellbook
+	tree.row_gap = 18.0
+	tree.top = 54.0
+	tree.custom_minimum_size = Vector2(640, 54 + 6 * 62)
+	tree.size_flags_vertical = Control.SIZE_SHRINK_BEGIN   # keep the rows tight even when the side card is taller
 	tree.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(tree)
 	var side := UiKit.vbox(8)

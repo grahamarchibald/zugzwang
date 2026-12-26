@@ -274,6 +274,7 @@ func _talent_column() -> Control:
 	if c.identity() != "":
 		v.add_child(UiKit.label("Your path: %s" % c.identity(), 14, GOLD))
 	var view := TalentTreeView.new(c, editable)
+	view.node_size = 42.0   # 0.67: six rows
 	view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	view.hovered.connect(_show_talent)
 	view.learned.connect(_learn)

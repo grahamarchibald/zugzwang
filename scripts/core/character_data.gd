@@ -3,7 +3,10 @@ extends RefCounted
 ## A player's persistent character: class, level, stat/talent allocation, gear, inventory.
 ## Converts itself into a battle Fighter via to_fighter().
 
-const MAX_LEVEL := 10  # V1 cap (final cap 30, see docs/ROADMAP.md)
+const MAX_LEVEL := 15  # 0.67: Chapter 2 raises the cap from 10 (final cap 30, see docs/ROADMAP.md)
+## 0.67: the level-10 loop (delve tiers, the bounty board, boss-set drops) still opens here and scales with your level
+## past it; only renown waits for MAX_LEVEL.
+const ENDGAME_LEVEL := 10
 const STAT_POINTS_PER_LEVEL := 3
 ## Specialisations are chosen around this level; masteries grow from here (see tools/build_specs.py).
 const SPEC_LEVEL := 5
@@ -277,7 +280,7 @@ func talent_tree() -> Dictionary:
 
 
 ## Talent points (0.36): none while a Wanderer; one the moment a class is chosen (level 4 or earlier), then one per level
-## from level 5, so level 10 has 7. Each point is a decision, not a backlog.
+## from level 5, so level 10 has 7 and level 15 has 12. Each point is a decision, not a backlog.
 const TALENT_FREE_LEVELS := 3
 const KEYSTONE_LEVEL := 10
 
@@ -326,20 +329,34 @@ func can_learn_talent(node_id: String) -> Dictionary:
 	var need := tier_requirement(tier)
 	if talent_points_spent() < need:
 		return {"ok": false, "reason": "Spend %d points in the tree first" % need}
-	if tier > 0 and column_points(String(node.get("theme", "")), tier - 1) <= 0:
+	if tier > 0 and column_points(String(node.get("theme", "")), gate_tier(String(node.get("theme", "")), tier)) <= 0:
 		return {"ok": false, "reason": "Needs a %s talent from the row above" % theme_name(String(node.get("theme", "")))}
 	if int(node.get("min_level", 0)) > level:
 		return {"ok": false, "reason": "Requires level %d" % int(node["min_level"])}
-	if node.get("keystone", false):
-		for n: Dictionary in talent_tree().get("nodes", []):
-			if n.get("keystone", false) and n["id"] != node_id and talent_rank(n["id"]) > 0:
-				return {"ok": false, "reason": "Only one keystone: you chose %s" % n.get("name", n["id"])}
+	for one: String in ["keystone", "capstone"]:   # one level-10 keystone and one level-15 capstone (0.67)
+		if node.get(one, false):
+			for n: Dictionary in talent_tree().get("nodes", []):
+				if n.get(one, false) and n["id"] != node_id and talent_rank(n["id"]) > 0:
+					return {"ok": false, "reason": "Only one %s: you chose %s" % [one, n.get("name", n["id"])]}
 	for req in node.get("requires", []):
 		if talent_rank(req) <= 0:
 			return {"ok": false, "reason": "Requires %s" % talent_node(req).get("name", req)}
 	if not _can_commit_talent(node_id):
 		return {"ok": false, "reason": "Reset talents first to change already-spent points"}
 	return {"ok": true, "reason": ""}
+
+
+## The row whose talents open `tier` in a column: the one above it, passing over a row of keystones (one per hero, so
+## it can't be what opens the rows under it in every column). 0.67: the level 11+ row sits under the keystones.
+func gate_tier(theme_id: String, tier: int) -> int:
+	var t := tier - 1
+	while t > 0:
+		var cell := (talent_tree().get("nodes", []) as Array).filter(func(n: Dictionary) -> bool:
+			return n.get("theme", "") == theme_id and int(n.get("tier", 0)) == t)
+		if not cell.all(func(n: Dictionary) -> bool: return n.get("keystone", false)):
+			break
+		t -= 1
+	return maxi(t, 0)
 
 
 ## Points spent in one theme's nodes at one tier (a column's row).
@@ -364,7 +381,7 @@ func talent_open(node_id: String) -> bool:
 	var node := talent_node(node_id)
 	var tier := int(node.get("tier", 0))
 	return talent_points_spent() >= tier_requirement(tier) and int(node.get("min_level", 0)) <= level \
-		and (tier == 0 or column_points(String(node.get("theme", "")), tier - 1) > 0)
+		and (tier == 0 or column_points(String(node.get("theme", "")), gate_tier(String(node.get("theme", "")), tier)) > 0)
 
 
 func learn_talent(node_id: String) -> bool:
@@ -1406,8 +1423,8 @@ func final_stats() -> Dictionary:
 	var weapon := db().get_item(equipped.get("main_hand", ""))
 	s["weapon_damage"] = float(weapon.get("damage", 3))
 	s["weapon_stat"] = weapon.get("scaling", "iron")
-	s["armor"] = armor + s["iron"] * 0.5
-	s["ward"] = ward + s["flame"] * 0.5
+	s["armor"] = (armor + s["iron"] * 0.5) * (1.0 + float(mods.get("stat_pct", {}).get("armor", 0.0)))   # 0.67: Iron Hide
+	s["ward"] = (ward + s["flame"] * 0.5) * (1.0 + float(mods.get("stat_pct", {}).get("ward", 0.0)))
 	s["crit"] = extra["crit"]
 	s["block"] = extra["block"]
 	s["deflect"] = extra["deflect"]
