@@ -119,7 +119,8 @@
   "build": "f",
   "outfit": true,
   "profile": {
-   "socket": [211, 284, 55, 71]
+   "socket": [211, 284, 55, 71],
+   "slim": false
   }
  },
  "cloth_t0_m": {
@@ -152,7 +153,8 @@
   "tier": 2,
   "build": "m",
   "profile": {
-   "socket": [224, 278, 62, 75]
+   "socket": [224, 278, 62, 75],
+   "neck": [[95, 130], [375, 130], [375, 150], [269, 150], [267, 181], [262, 182], [192, 164], [187, 160], [187, 150], [95, 150]]
   }
  },
  "leather_t3_f": {
@@ -171,7 +173,8 @@
    "socket": [210, 282, 62, 89],
    "hem_y": 841,
    "ragged": true,
-   "donor_y": 205
+   "donor_y": 205,
+   "pieces": {"leg": {"foot_only": 925}}
   }
  },
  "homespun_t0_f": {
@@ -182,7 +185,8 @@
    "socket": [233, 261, 77, 92],
    "hem_y": 867,
    "ragged": true,
-   "donor_y": 175
+   "donor_y": 250,
+   "pieces": {"body": {"mirror": true}}
   }
  },
  "cloak_t0_f": {

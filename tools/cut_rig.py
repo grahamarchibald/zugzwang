@@ -25,6 +25,8 @@ sheets     an outfit sheet (docs/art/GEMINI_OVERHAUL.md) shows three pieces on f
            body, then the leg, then the arm) and the sheet's scale itself. art/rig/sheets.json can help a stubborn
            sheet: a pixel on each piece ("at"), moved landmarks (fractions of the piece's height from the top), or
            px_per_unit. The arm and leg serve both sides; the game darkens the back ones.
+0.72.6, under "profile": `pieces` {"body": {"mirror": true}} turns a body painted facing left; {"leg": {"foot_only": y}}
+           turns only the boot below that row. Feminine outfits are drawn in to the widths in SLIM ("slim": false: not).
 0.72.4, under "profile" in sheets.json: `socket` [cx, cy, rx, ry] is the shoulder on the body (the arm hangs there, and a
            painted armhole is filled in unless "heal": false); `neck` a polygon round a painted neck, where colour alone
            cannot find it; `hem_y` the row the skirt ends at; `wipe` polygons of stray paint; `leg_from` a leg to copy
@@ -438,7 +440,14 @@ def heal_socket(rgb, alpha, sock, name, donor_y=0):
     cv2.setRNGSeed(1)
     out = np.zeros_like(c)
     cv2.xphoto.inpaint(cv2.cvtColor(c, cv2.COLOR_RGB2LAB), known, out, cv2.xphoto.INPAINT_SHIFTMAP)
-    out = cv2.cvtColor(out, cv2.COLOR_LAB2RGB).astype(np.float32)
+    left = ((out.max(axis=2) == 0) & (hole > 0)).astype(np.uint8)      # 0.72.6: where it found nothing to copy
+    out = cv2.cvtColor(out, cv2.COLOR_LAB2RGB)
+    if left.any():      # the cloth round about, with a paper grain
+        left = cv2.dilate(left, np.ones((5, 5), np.uint8))
+        out = cv2.inpaint(np.where(hole[..., None] > 0, out, c), left, 9, cv2.INPAINT_TELEA)
+        grain = np.random.default_rng(1).normal(0, 7, left.shape)[..., None] * cv2.GaussianBlur(left.astype(np.float32), (0, 0), 2)[..., None]
+        out = np.clip(out + grain, 0, 255)
+    out = out.astype(np.float32)
     soft = cv2.GaussianBlur(hole, (0, 0), 1.5).astype(np.float32)[..., None] / 255.0
     soft[hole > 0] = 1.0
     from PIL.PngImagePlugin import PngInfo
@@ -513,12 +522,134 @@ def drop_below(rgb, alpha, at, hem_y, ragged=False):
     return alpha
 
 
-def seat_body(ch, p, cfg, scale, ppu, marks, origin):
+# 0.72.6: how wide the feminine figure is, in rig units, at each landmark; the painted masculine sets measure (median)
+# chest 46, waist 39, hip 51, upper arm 23, forearm 17.5, fist 18, thigh 28.5, shin 21.5. Gemini paints most feminine
+# sheets nearly as broad, so every feminine outfit is drawn in to these (never widened; bulky armour stays a bit bulkier).
+SLIM = {"chest": 37.0, "waist": 28.5, "hip": 43.0, "upper": 16.5, "fore": 12.5, "fist": 14.5, "thigh": 22.0, "shin": 16.0}
+SLIM_PULL = 0.85
+SLIM_MIN = 0.70
+
+
+def slim_factor(key, wide):
+    """How much a painted width (rig units) is drawn in."""
+    return float(np.clip((SLIM[key] / max(wide, 1.0)) ** SLIM_PULL, SLIM_MIN, 1.0))
+
+
+def row_width(a, y):
+    x = np.nonzero(a[int(np.clip(y, 0, a.shape[0] - 1))])[0]
+    return (x.max() - x.min() + 1) / UNIT_PX if x.size else 0.0
+
+
+def draw_in(ch, stops, axis):
+    """Narrows a piece row by row about a line: `stops` [(row, factor)], `axis` [(row, x)]. Returns the pieces and the same
+    map for a point of the sheet."""
+    from scipy import ndimage
+    h, w = ch["base"].shape[:2]
+    rows = np.arange(h)
+    f = ndimage.gaussian_filter1d(np.interp(rows, [s[0] for s in stops], [s[1] for s in stops]), 5 * UNIT_PX, mode="nearest")
+    ax = np.interp(rows, [s[0] for s in axis], [s[1] for s in axis])
+    for k in ch:
+        src = ch[k].copy()
+        src[..., :3] *= src[..., 3:4]
+        # a little blur along the row first, so squeezed hatching does not shimmer
+        src = ndimage.gaussian_filter1d(src, 0.35, axis=1)
+        out = np.zeros_like(src)
+        for y in range(h):
+            u = ax[y] + (np.arange(w) - ax[y]) / f[y]
+            i = np.floor(u).astype(int)
+            t = (u - i)[:, None]
+            ok = ((i >= 0) & (i < w - 1))[:, None]
+            i = np.clip(i, 0, w - 2)
+            out[y] = (src[y, i] * (1 - t) + src[y, i + 1] * t) * ok
+        out[..., :3] /= np.maximum(out[..., 3:4], 1e-4)
+        ch[k] = np.clip(out, 0.0, 1.0)
+
+    def at(pt):
+        y = int(np.clip(pt[1], 0, h - 1))
+        return [float(ax[y] + (pt[0] - ax[y]) * f[y]), float(pt[1])]
+    return ch, at
+
+
+def slim_body(ch, shoulder):
+    """The feminine torso and skirt: narrower at the chest, a waist, and hips; the collar keeps nearly its size (the neck
+    stands in it)."""
+    a = ch["base"][..., 3] > 0.5
+    u = UNIT_PX
+    neck, hip = shoulder[1] - NECK_ABOVE_SHOULDER * u, shoulder[1] + HIP_BELOW_SHOULDER * u
+    chest = float(np.mean([row_width(a, neck + k * u) for k in (34, 38, 42)]))
+    ws = [(row_width(a, neck + k * u), k) for k in range(48, 80, 2)]
+    waist, at_waist = min(ws)
+    fc, fw, fh = slim_factor("chest", chest), slim_factor("waist", waist), slim_factor("hip", row_width(a, neck + 104 * u))
+    mids = []
+    for y in (neck + 24 * u, neck + 40 * u, neck + at_waist * u, hip):
+        x = np.nonzero(a[int(np.clip(y, 0, a.shape[0] - 1))])[0]
+        mids.append((y, float(x.min() + 0.56 * (x.max() - x.min()))))   # a touch forward: the back comes in, the bust stays
+    stops = [(0, 1 - 0.35 * (1 - fc)), (neck + 8 * u, 1 - 0.35 * (1 - fc)), (neck + 26 * u, fc), (neck + 42 * u, fc),
+             (neck + at_waist * u, fw), (neck + 104 * u, fh), (a.shape[0], fh)]
+    return draw_in(ch, stops, mids)
+
+
+def slim_limb(ch, p, kind):
+    """A feminine arm or leg: narrower about its own bones."""
+    a = ch["base"][..., 3] > 0.5
+    k = [("shoulder", "elbow", "upper"), ("elbow", "wrist", "fore"), ("wrist", "fist", "fist")] if kind == "arm" else \
+        [("hip", "knee", "thigh"), ("knee", "ankle", "shin")]
+    stops = []
+    for p0, p1, key in k:
+        y0, y1 = p[p0][1], p[p1][1]
+        f = slim_factor(key, float(np.mean([row_width(a, y0 + (y1 - y0) * t) for t in (0.4, 0.55, 0.7)])))
+        stops += [(y0 + (y1 - y0) * 0.3, f), (y0 + (y1 - y0) * 0.75, f)]
+    if kind == "leg":
+        stops.append((p["ankle"][1] + 6 * UNIT_PX, 0.9))
+    names = ["shoulder", "elbow", "wrist", "fist"] if kind == "arm" else ["hip", "knee", "ankle"]
+    ch, at = draw_in(ch, stops, [(p[n][1], p[n][0]) for n in names])
+    return ch, {n: at(v) for n, v in p.items()}
+
+
+def tuck_seat(ch, p):
+    """0.72.6: the seat of a painted leg bulges behind the tunic when the leg is set back. The game never shows a leg's
+    top without a skirt over it, so there it is drawn in to a little less than the thigh's own width, about its front."""
+    a = ch["base"][..., 3] > 0.5
+    y0, y1 = p["hip"][1], p["knee"][1]
+    ys = [y0 + (y1 - y0) * t for t in (0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6)]
+    want = row_width(a, ys[-1]) * 0.9
+    stops = [(y, min(1.0, want / max(row_width(a, y), 1.0))) for y in ys[:5]] + [(ys[-1], 1.0), (a.shape[0], 1.0)]
+    axis = []
+    for y in ys:
+        x = np.nonzero(a[int(np.clip(y, 0, a.shape[0] - 1))])[0]
+        axis.append((y, float(x.min() + 0.75 * (x.max() - x.min())) if x.size else p["hip"][0]))
+    ch, at = draw_in(ch, stops, axis)
+    return ch, {n: at(v) for n, v in p.items()}
+
+
+def faces_left(set_name):
+    """True when a cut body's collar stands higher at its right end than at its left: a nape is higher than a throat, so
+    the figure was painted facing left. (Read from the finished picture; `--selftest` runs it over every set.)"""
+    a = np.asarray(Image.open(os.path.join(OUT, set_name, "body.png")).convert("RGBA"))[..., 3] > 127
+    mid = json.load(open(os.path.join(OUT, set_name + ".json")))["fit"]["neck_x"]
+    def top(x0, x1):
+        t = [np.nonzero(a[:, x])[0].min() for x in range(max(0, int(x0)), min(a.shape[1], int(x1))) if a[:, x].any()]
+        return float(np.median(t)) if t else 0.0
+    u = UNIT_PX
+    return top(mid - 7 * u, mid - 3 * u) > top(mid + 3 * u, mid + 7 * u) + u
+
+
+def drop_spikes(ch, neck_y):
+    """0.72.6: thin upright strokes left standing on a collar where the painted neck was taken out."""
+    from scipy import ndimage
+    n = int(max(neck_y, 0) + 6 * UNIT_PX)
+    a = ch["base"][:n, :, 3] > 0.3
+    gone = a & ~ndimage.binary_dilation(ndimage.binary_opening(a, np.ones((3, 14))), iterations=2)
+    for k in ch:
+        ch[k][:n][gone] = 0.0
+
+
+def seat_body(ch, p, cfg, scale, ppu, marks, origin, shoulder=None):
     """0.72.4: the body's bones from its painted shoulder instead of the top of the picture (which was a neck on one
     sheet and a collar on the next). Returns the set's "fit": the shoulder, and the collar's middle and top rows, all in
     layer pixels. A robe longer than the figure's legs is shortened below the hip."""
     a = ch["base"][..., 3] > 0.5
-    sx, sy = (cfg["socket"][0] - origin[0]) * scale, (cfg["socket"][1] - origin[1]) * scale
+    sx, sy = shoulder or ((cfg["socket"][0] - origin[0]) * scale, (cfg["socket"][1] - origin[1]) * scale)
     neck_y, hip_y = sy - NECK_ABOVE_SHOULDER * UNIT_PX, sy + HIP_BELOW_SHOULDER * UNIT_PX
     top = np.nonzero(a.any(axis=1))[0].min()
     rows = a[top:top + 10 * int(UNIT_PX)]
@@ -575,10 +706,23 @@ def cut_piece(rgb, alpha, cfg, kind, scale, marks, skin=None):
         al[(np.asarray(poly)[sl] > 0) & (sat < 30)] = 0.0
         col[(np.asarray(poly)[sl] > 0) & (sat < 30)] = 0.0
     mreg = region[sl]
-    if kind == "leg" and foot_points_left(mreg):
-        # 0.68: a foot painted pointing left (the homespun repaints) is mirrored, so the toe leads the way the hero faces
+    if cfg.get("foot_only"):
+        # 0.72.6: a leg facing right on a foot painted pointing left: only the boot is turned, about its own shaft
+        cut = int(cfg["foot_only"]) - y0
+        shaft = np.nonzero(mreg[cut])[0]
+        mid = int(shaft.min() + shaft.max())
+        pad = max(0, mid + 1 - mreg.shape[1], mreg.shape[1] - 1 - mid) + 4
+        col = np.pad(col, ((0, 0), (pad, pad), (0, 0)))
+        al, mreg = np.pad(al, ((0, 0), (pad, pad))), np.pad(mreg, ((0, 0), (pad, pad)))
+        src_x = np.clip(mid + 2 * pad - np.arange(mreg.shape[1]), 0, mreg.shape[1] - 1)
+        for arr in (col, al, mreg):
+            arr[cut:] = arr[cut:][:, src_x].copy()
+        print("  the foot points left: boot mirrored")
+    elif kind == "body" and cfg.get("mirror") or kind == "leg" and foot_points_left(mreg):
+        # 0.68: a leg painted facing left (the homespun repaints) is mirrored, so the toe leads the way the hero faces;
+        # 0.72.6: a body too ("mirror" on its profile entry; faces_left() tells which)
         col, al, mreg = col[:, ::-1].copy(), al[:, ::-1].copy(), mreg[:, ::-1].copy()
-        print("  the foot points left: leg mirrored")
+        print("  painted facing left: %s mirrored" % kind)
     if cfg.get("extend_to", 0) > col.shape[0]:
         col, al, mreg = extend_up(col, al, mreg, int(cfg["extend_to"]))
     masks = key_masks(col, "hand_homespun")   # main, accent and skin keys
@@ -808,6 +952,7 @@ def outfit_layers(rgb, alpha, cfg):
     ppu = float(cfg["px_per_unit"]) if "px_per_unit" in cfg else sheet_px_per_unit(alpha, pieces, marks["heights"])
     scale = UNIT_PX / ppu
     skin = fist_skin(rgb, alpha, pieces["arm"]) if "arm" in pieces else None
+    slim = cfg.get("build") == "f" and cfg.get("slim", True)
     out = {}
     fit = None
     if "body" in pieces:
@@ -834,17 +979,30 @@ def outfit_layers(rgb, alpha, cfg):
         ch, p = cut_piece(rgb, alpha, pieces["body"], "body", scale, body_marks, skin)
         if "socket" in cfg:
             cols = np.nonzero(region.any(axis=0))[0]
-            fit = seat_body(ch, p, cfg, scale, ppu, marks, (cols.min(), rows.min()))
+            sx, sy = (cfg["socket"][0] - cols.min()) * scale, (cfg["socket"][1] - rows.min()) * scale
+            if pieces["body"].get("mirror"):
+                sx = ch["base"].shape[1] - 1 - sx
+            drop_spikes(ch, sy - NECK_ABOVE_SHOULDER * UNIT_PX)
+            if slim:
+                ch, at = slim_body(ch, (sx, sy))
+                sx, sy = at((sx, sy))
+            fit = seat_body(ch, p, cfg, scale, ppu, marks, (cols.min(), rows.min()), (sx, sy))
         out["body"] = (ch, ["torso", "tabard"], {"torso": p["hip"] + p["neck"], "tabard": p["hip"] + p["hem"]},
                        {"tabard": [0.0, 1.0]})
     if "arm" in pieces:
         ch, p = cut_piece(rgb, alpha, pieces["arm"], "arm", scale, marks["arm"], skin)
+        if slim:
+            ch, p = slim_limb(ch, p, "arm")
         for side in ("back", "front"):
             out[side + "_arm"] = (ch, [side + "_upper", side + "_fore", side + "_hand"],
                                   {side + "_upper": p["shoulder"] + p["elbow"], side + "_fore": p["elbow"] + p["wrist"],
                                    side + "_hand": p["wrist"] + p["fist"]}, {side + "_hand": [0.0, 1.0]})
     if "leg" in pieces:
         ch, p = cut_piece(rgb, alpha, pieces["leg"], "leg", scale, marks["leg"], skin)
+        if slim:
+            ch, p = slim_limb(ch, p, "leg")
+        if "socket" in cfg and cfg.get("slim", True):
+            ch, p = tuck_seat(ch, p)
         for side in ("back", "front"):
             out[side + "_leg"] = (ch, [side + "_thigh", side + "_shin", side + "_boot"],
                                   {side + "_thigh": p["hip"] + p["knee"], side + "_shin": p["knee"] + p["ankle"],

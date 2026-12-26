@@ -1755,3 +1755,12 @@ A new look, starting with three screens: old German broadsheets and engraved sea
   lighthouse, the lamp goes dark, and the view travels inland to the mountain before the seal comes down on the title.
 - **Any key skips it.** Settings on the title screen plays it again.
 - **Fixed:** your name plate no longer jumps in a fight when you carry a lot of effects.
+
+## 0.72.6 — Facing the right way
+
+![Before and after](devnotes/726_figures.jpg)
+
+- **The homespun woman faces forward.** Her tunic had been painted facing the other way, so her back was where her
+  front should be. The homespun man's legs were back to front too.
+- **Women are slighter.** Narrower shoulders, a waist, and slimmer arms and legs in all 14 outfits.
+- **Fixed:** a hole in the collar of the ranger's oak-leaf leathers.
