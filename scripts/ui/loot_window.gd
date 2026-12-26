@@ -252,6 +252,7 @@ func take_all() -> void:
 ## The coins of a loot row.
 class CoinSwatch:
 	extends Control
+	var _coins := ItemIcon.texture_for("coins")
 
 	func _init() -> void:
 		custom_minimum_size = Vector2(44, 44)
@@ -261,6 +262,10 @@ class CoinSwatch:
 		var r := Rect2(Vector2.ZERO, size)
 		draw_rect(r, Color("#f6ebd1"))
 		draw_rect(r.grow(-1.0), Color(Brand.SOOT, 0.9), false, 2.0)
+		if _coins != null:
+			texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			draw_texture_rect(_coins, r.grow(-4.0), false)
+			return
 		for k in 3:
 			var p := r.get_center() + Vector2(-7 + k * 7, 6 - k * 5)
 			draw_circle(p, 9, Brand.SOOT, true, -1.0, true)

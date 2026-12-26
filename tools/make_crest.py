@@ -5,7 +5,7 @@
     python3 tools/make_crest.py --icons    # only the icons, from whatever crest.png is there (after a Gemini crest)
 
 Writes assets/art/ui/brand/crest.png (640), and assets/icon/: icon.png (512), icon.ico (Windows), icon.icns (Mac).
-At 48 pixels and below the icon is a simpler drawing, a white chess knight on red and blue: two helms and two swords
+At 64 pixels and below the icon is a simpler drawing, a white chess knight on red and blue: two helms and two swords
 would turn to mud there.
 """
 import io
@@ -126,6 +126,23 @@ def small():
     return b + '<circle cx="270" cy="206" r="15" fill="%s"/><path d="M362 160 C412 196 420 260 398 340" fill="none" stroke="%s" stroke-width="15" stroke-linecap="round"/></g>' % (SOOT, SOOT)
 
 
+def painted():
+    """The Gemini crest (cut by tools/cut_icons.py) with the silver chess knight, painted in the same hand for the
+    Springergabel, on the empty paper above the blades."""
+    img = Image.open(CREST).convert("RGBA")
+    k = Image.open(os.path.join(ROOT, "assets", "art", "items", "springergabel.png")).convert("RGBA")
+    a = np.asarray(k).copy()
+    a[150:, :63, 3] = 0                                              # without the ring it hangs from
+    a[150:, 141:, 3] = 0                                             # and without its shadow
+    k = Image.fromarray(a, "RGBA")
+    k = k.crop(k.getbbox())
+    h = 132
+    k = k.resize((round(k.width * h / k.height), h), Image.LANCZOS)
+    img.alpha_composite(k, (322 - k.width // 2, 72))
+    img.save(CREST, optimize=True)
+    print("crest: the painted one, with the chess knight")
+
+
 def tile(im, size):
     """Mac's icon grid: the art fills about 88% of the square."""
     out = Image.new("RGBA", (size, size))
@@ -141,11 +158,11 @@ def icons():
     sm = draw(small(), 1024)
 
     def at(s):
-        return (big1024 if s > 48 else sm).resize((s, s), Image.LANCZOS)
+        return (big1024 if s > 64 else sm).resize((s, s), Image.LANCZOS)
     at(512).save(os.path.join(ICON, "icon.png"), optimize=True)
     sizes = [16, 24, 32, 48, 64, 128, 256]
     at(256).save(os.path.join(ICON, "icon.ico"), sizes=[(s, s) for s in sizes], append_images=[at(s) for s in sizes[:-1]])
-    macs = {s: tile(big1024 if s > 48 else sm, s) for s in (16, 32, 64, 128, 256, 512, 1024)}
+    macs = {s: tile(big1024 if s > 64 else sm, s) for s in (16, 32, 64, 128, 256, 512, 1024)}
     macs[1024].save(os.path.join(ICON, "icon.icns"), append_images=[macs[s] for s in (16, 32, 64, 128, 256, 512)])
     print("icons", [f + " %d KB" % (os.path.getsize(os.path.join(ICON, f)) // 1024) for f in ("icon.png", "icon.ico", "icon.icns")])
 

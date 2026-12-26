@@ -2167,7 +2167,7 @@ func _set_field_offset(off: Vector2) -> void:
 
 ## A heartbeat of slow motion on big hits.
 func _hit_stop(seconds: float) -> void:
-	if _hit_stopping:
+	if _hit_stopping or not is_inside_tree():   # fled as the blow landed: no timer would end the slow motion
 		return
 	_hit_stopping = true
 	var before := Engine.time_scale

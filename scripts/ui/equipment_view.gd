@@ -298,7 +298,17 @@ func _build_bag_panel() -> Control:
 			return "%s %d/%d" % [e["name"], int(e["have"]), int(e["need"])]))
 		rl.tooltip_text = "\n".join(ring.map(func(e: Dictionary) -> String:
 			return "%s %d/%d  (%s)" % [e["name"], int(e["have"]), int(e["need"]), e["quest"]]))
-	col.add_child(rl)
+	var kr := UiKit.hbox(6)
+	var keys := TextureRect.new()
+	keys.texture = ItemIcon.texture_for("keyring")
+	keys.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	keys.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	keys.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	keys.custom_minimum_size = Vector2(24, 24)
+	keys.modulate.a = 0.5 if ring.is_empty() else 1.0
+	kr.add_child(keys)
+	kr.add_child(rl)
+	col.add_child(kr)
 	return frame
 
 

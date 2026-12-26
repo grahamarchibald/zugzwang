@@ -9,8 +9,8 @@ Reads art/gemini/icons/<sheet>.png (or .jpg; <sheet>.takeN.png with --take N) an
 item sits in which cell. Each object is keyed off the green, freed of green fringes, trimmed and centred on a
 192 px square: assets/art/items/<item>.png. An object may lean over its cell's edge: it goes to the cell that holds most of
 it. Prints what looks wrong (an empty cell, two objects grown together) and saves art/gemini/icons/cut.jpg to look over.
-art/gemini/brand/crest.png and atlas.png become assets/art/ui/brand/crest.png and atlas.jpg; run
-tools/make_crest.py --icons after a new crest. Afterwards: godot --headless --path . --import
+art/gemini/brand/crest.png and atlas.png become assets/art/ui/brand/crest.png and atlas.jpg (tools/letter_atlas.py), and
+the app icons are made again from the crest. Afterwards: godot --headless --path . --import
 """
 import argparse
 import os
@@ -21,6 +21,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import letter_atlas  # noqa: E402
 from gemini_paint import EXTS, ROOT, icon_sheets  # noqa: E402
 
 SRC = os.path.join(ROOT, "art", "gemini", "icons")
@@ -48,6 +49,78 @@ def key(img):
     return np.dstack([r, g2, b, alpha * 255])
 
 
+def grid_lines(a, n):
+    """[column mask, row mask] of the cell borders Gemini drew although told not to: near an inner cell edge, lines of
+    pixels that are no ground from end to end."""
+    solid = (a[..., 1].astype(float) - np.maximum(a[..., 0], a[..., 2])) < 140
+    out = []
+    for share in (solid.mean(0), solid.mean(1)):
+        m = np.zeros(len(share), bool)
+        for k in range(1, n):
+            c = len(share) * k // n
+            r = len(share) // 80
+            m[c - r:c + r] = share[c - r:c + r] > 0.68
+        out.append(ndimage.binary_dilation(m, iterations=2) if m.any() else m)
+    return out
+
+
+def close_cut(px, cols, rows):
+    """Where a border cut an object off (a coat's hem, a staff's foot), an ink edge closes it again."""
+    a = px[..., 3] > 110
+    ink = np.array([27, 24, 21, 255.0])
+    line = np.zeros(a.shape, bool)
+    for axis, m in ((1, cols), (0, rows)):
+        idx = np.nonzero(m)[0]
+        ends = [len(m)] if not len(idx) else [len(m)] + [int(i) for i in idx if not m[max(0, i - 1)]]
+        starts = [-1] + [int(i) for i in idx if i + 1 < len(m) and not m[i + 1]]
+        for e in ends:
+            for t in range(1, 4):
+                line[(slice(None), e - t) if axis else (e - t, slice(None))] = True
+        for b in starts:
+            for t in range(1, 4):
+                line[(slice(None), b + t) if axis else (b + t, slice(None))] = True
+    px[line & a] = ink
+    return px
+
+
+# Things without any green of their own that caught some from the ground: chains, a glow, a rim.
+NO_GREEN = {"ember_brazier", "sunna_censer", "linden_shield", "roadwarden_rod", "frayed_rope"}
+# Holes in these objects show the paper behind them (a sheet painted on paper, not on green).
+PAPER_HOLES = {"stub_of_candle", "keyring", "coins"}
+
+
+def paper_key(img, n, items):
+    """For a sheet painted on paper in spite of the prompt (its cell borders are green): in each cell the paper is what
+    can be reached from the edge without crossing an ink line."""
+    a = np.asarray(img.convert("RGB")).astype(float)
+    h, w = a.shape[:2]
+    alpha = np.zeros((h, w))
+    for i in range(min(n * n, len(items))):
+        y0, x0 = h * (i // n) // n + 8, w * (i % n) // n + 8
+        y1, x1 = h * (i // n + 1) // n - 8, w * (i % n + 1) // n - 8
+        c = a[y0:y1, x0:x1]
+        ground = np.median(np.concatenate([c[:, :10], c[:, -10:]], 1), axis=1)      # it darkens down the sheet
+        ground = ndimage.gaussian_filter1d(ground, 12, axis=0, mode="nearest")
+        d = np.abs(c - ground[:, None]).max(-1)
+        like = ndimage.gaussian_filter(d, 0.6) < 20
+        lab, count = ndimage.label(like)
+        rim = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
+        out = np.isin(lab, rim[rim > 0])
+        if items[i][0] in PAPER_HOLES:
+            for k in range(1, count + 1):
+                m = lab == k
+                if m.sum() > 60 and np.median(d[m]) < 7:
+                    out |= m
+        al = np.clip(ndimage.gaussian_filter((~out).astype(float), 0.7) * 1.6 - 0.6, 0, 1)
+        # the thin shadow strokes beside an object are ink on paper: only what is joined to the object stays
+        solid = ndimage.binary_opening(~out, iterations=3)
+        solid = ndimage.binary_dilation(solid, iterations=5)
+        lab2, _ = ndimage.label(solid)
+        keep = np.isin(lab2, [k for k in range(1, lab2.max() + 1) if (lab2 == k).sum() > 900])
+        alpha[y0:y1, x0:x1] = al * keep * 255
+    return np.dstack([a, alpha])
+
+
 def square(px, side=SIDE, pad=6):
     ys, xs = np.nonzero(px[..., 3] > 40)
     cut = Image.fromarray(px[ys.min():ys.max() + 1, xs.min():xs.max() + 1].clip(0, 255).astype(np.uint8), "RGBA")
@@ -67,7 +140,16 @@ def square(px, side=SIDE, pad=6):
 
 def cut_sheet(path, n, items):
     """{item id: 192 px icon}, [notes]."""
-    px = key(Image.open(path))
+    img = Image.open(path)
+    raw = np.asarray(img.convert("RGB")).astype(float)
+    if (raw[..., 1] - np.maximum(raw[..., 0], raw[..., 2]) > 140).mean() < 0.2:
+        px = paper_key(img, n, items)
+    else:
+        px = key(img)
+        cols, rows = grid_lines(raw, n)
+        px[:, cols, 3] = 0
+        px[rows, :, 3] = 0
+        px = close_cut(px, cols, rows)
     h, w = px.shape[:2]
     solid = px[..., 3] > 110
     near = ndimage.binary_dilation(solid, iterations=max(2, w // 200))   # loose bits (sparks, smoke) join their object
@@ -92,6 +174,8 @@ def cut_sheet(path, n, items):
         mine = ndimage.binary_dilation(np.isin(lab, owner[i]), iterations=2)
         p = px.copy()
         p[..., 3] *= mine
+        if iid in NO_GREEN:
+            p[..., 1] = np.minimum(p[..., 1], np.maximum(p[..., 0], p[..., 2]) * (0.86 if iid == "roadwarden_rod" else 0.97))
         out[iid] = square(p)
     return out, notes
 
@@ -101,16 +185,11 @@ def brand():
     p = find(BRAND_SRC, "crest")
     if p:
         square(key(Image.open(p)), 640, 4).save(os.path.join(BRAND_OUT, "crest.png"), optimize=True)
-        print("crest cut: now python3 tools/make_crest.py --icons")
-    p = find(BRAND_SRC, "atlas")
-    if p:
-        im = Image.open(p).convert("RGB")
-        w, h = im.size
-        want = round(w * 9 / 16)
-        if want < h:
-            im = im.crop((0, (h - want) // 2, w, (h - want) // 2 + want))
-        im.resize((2560, 1440), Image.LANCZOS).save(os.path.join(BRAND_OUT, "atlas.jpg"), quality=86)
-        print("atlas cut")
+        import make_crest
+        make_crest.painted()
+        make_crest.icons()
+    if find(BRAND_SRC, "atlas"):
+        letter_atlas.main()
 
 
 def main():

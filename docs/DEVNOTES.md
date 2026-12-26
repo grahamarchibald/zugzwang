@@ -1719,3 +1719,13 @@ A new look, starting with three screens: old German broadsheets and engraved sea
 - **A calmer title screen.** Only the map, the crest, the red seal that continues your last hero, and your other
   characters. *Die Chronik* now opens from its own button.
 - The Weltkarte and Rüstkammer buttons are gone: M and B open the map and the bag in the game.
+
+## 0.72.2 — Every item its own woodcut
+
+![Some of the new item pictures](devnotes/72_icons.jpg)
+
+- **Every item its own woodcut.** All 151 items have a hand-coloured picture of their own, wherever they are shown.
+  Coins and the key ring have one too.
+- **A painted map.** The title screen shows a proper engraved chart of the game's lands, with its towns named.
+- **The Locked Knights.** The crest is two knights with crossed swords under a silver chess knight, also on the app icon.
+- Fixed: fleeing at the very moment a heavy blow landed could leave the game in slow motion.

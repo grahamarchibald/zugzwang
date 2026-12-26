@@ -75,7 +75,10 @@ func test_item_icons_fall_back_in_order() -> void:
 		pictures += 1
 		var tex := ItemIcon.texture_for(id)
 		check(tex != null and tex.get_width() == tex.get_height(), "%s: a square picture" % id)
-	check(pictures >= 95, "most gear has a picture (%d)" % pictures)
+	# 0.72.2: the woodcuts are painted. A new item may wait with a draft (tools/bake_item_icons.gd) or an inked shape.
+	check(pictures >= 151, "the items have pictures (%d)" % pictures)
+	for id: String in ["ironbark_blade", "health_potion", "torn_pelt", "coins", "keyring"]:
+		check_eq(ItemIcon.source_of(id), "painted", "%s is painted" % id)
 	var worn := ItemIcon.new("ironbark_blade")
 	check_eq(worn.slot, "main_hand", "it knows its slot")
 	worn.free()
@@ -123,3 +126,12 @@ func test_the_title_screen_is_bare() -> void:
 	check(menu.contains("_chronik_panel.visible = false"), "the Chronik starts closed")
 	check(menu.contains('UiKit.button("Die Chronik", func(): _show_chronik(true)'), "and has a button")
 	check(menu.contains("KEY_ESCAPE and _chronik_panel.visible"), "Esc closes it")
+
+
+func test_a_hit_after_leaving_the_battle_keeps_the_games_speed() -> void:
+	# 0.72.2: fleeing as a heavy blow landed left the whole game in slow motion.
+	var b: Node = (load("res://scripts/ui/battle.gd") as GDScript).new()   # not in the tree, as after leaving
+	b.call("_hit_stop", 0.05)
+	check_eq(Engine.time_scale, 1.0, "no slow motion without a battle on screen")
+	Engine.time_scale = 1.0
+	b.free()

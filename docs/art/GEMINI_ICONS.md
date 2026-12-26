@@ -3,6 +3,8 @@
 One hand-coloured woodcut for every item, sixteen to a sheet, and two pictures for the title screen.
 `tools/gemini_paint.py` sends them; `tools/cut_icons.py` cuts them.
 
+**Status: all ten sheets, the crest and the atlas are painted and cut (0.72.2).** New items go on a new sheet at the end.
+
 ## Run it
 
 ```
