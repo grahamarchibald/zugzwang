@@ -1,22 +1,22 @@
 {
- "version": "0.73.3",
+ "version": "0.73.4",
  "title": "Zugzwang",
  "items": [
   [
-   "Updates and bugs,",
-   "a new part of Settings, on the title screen and in the Journal."
+   "Walking on the keyboard looks like walking.",
+   "With WASD or the arrow keys your hero now moves their legs and turns the right way."
   ],
   [
-   "Tips, if you want them.",
-   "Making a new hero now asks whether to show tips as you play."
+   "Names and signs stay put.",
+   "Place signs and people's name plates no longer shift when you come near."
   ],
   [
-   "A fairer fight.",
-   "Late in Chapter 2, a captain who comes with a guard no longer calls in a second one."
+   "One place for what an action does.",
+   "Hover an action and the strip above the bar tells you, and nothing pops up over the other buttons."
   ],
   [
-   "The end of Chapter 2.",
-   "The Aschenberg is open, for levels 13 to 15."
+   "No more jolt when someone is stunned.",
+   "A blow that stuns, freezes, staggers or interrupts doesn't shake the screen."
   ]
  ]
 }

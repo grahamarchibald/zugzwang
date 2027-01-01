@@ -41,6 +41,12 @@ var plate_shift := Vector2.ZERO:
 		if v.distance_to(plate_shift) > 0.05:
 			plate_shift = v
 			queue_redraw()
+## How strongly the name is drawn (the hero's fades while it would cover someone's plate).
+var name_alpha := 1.0:
+	set(v):
+		if not is_equal_approx(name_alpha, v):
+			name_alpha = v
+			queue_redraw()
 var figure: ArtFigure
 ## 1 = facing right, -1 = facing left.
 var facing := 1
@@ -148,6 +154,7 @@ func hit_rect() -> Rect2:
 
 func _process(delta: float) -> void:
 	_time += delta
+	var from := position
 	if goal != null:
 		var g: Vector2 = _route[0] if not _route.is_empty() else goal
 		var step := speed * delta
@@ -164,7 +171,8 @@ func _process(delta: float) -> void:
 				set_facing(1 if d.x > 0 else -1)
 		_apply_scale()
 	if figure != null:
-		figure.walking = goal != null
+		# the legs go with the feet: the keyboard sets a goal one step ahead, reached within the same frame (0.73.4)
+		figure.walking = goal != null or not position.is_equal_approx(from)
 	if kind == "foe" and wander > 0.0 and goal == null and chasing == 0.0:
 		_rest -= delta
 		if _rest <= 0.0:
@@ -205,14 +213,14 @@ func _draw() -> void:
 			draw_rect(plate, Color(UiKit.GOLD, 0.8), false, 1.5)
 	if quest_foe:
 		UiKit.draw_quest_foe_mark(self, Vector2(px - (w + qpad) / 2.0 + 7.0, y - 5.5), 8.5)
-	draw_string_outline(font, Vector2(text_x, y), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 5, Color(0.08, 0.05, 0.03, 0.9))
-	draw_string(font, Vector2(text_x, y), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, size,
-		name_color.lightened(0.2) if hovered else name_color)
+	var ink := name_color.lightened(0.2) if hovered else name_color
+	draw_string_outline(font, Vector2(text_x, y), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 5, Color(0.08, 0.05, 0.03, 0.9 * name_alpha))
+	draw_string(font, Vector2(text_x, y), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(ink, ink.a * name_alpha))
 	if sub_text != "":
 		var f2 := UiKit.font("body")
 		var w2 := f2.get_string_size(sub_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-		draw_string_outline(f2, Vector2(px - w2 / 2.0, y + 15), sub_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0.08, 0.05, 0.03, 0.9))
-		draw_string(f2, Vector2(px - w2 / 2.0, y + 15), sub_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#d8c8a8"))
+		draw_string_outline(f2, Vector2(px - w2 / 2.0, y + 15), sub_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0.08, 0.05, 0.03, 0.9 * name_alpha))
+		draw_string(f2, Vector2(px - w2 / 2.0, y + 15), sub_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(Color("#d8c8a8"), name_alpha))
 	if marker == "search":
 		_draw_marker(Vector2.ZERO)
 	elif marker != "":

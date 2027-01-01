@@ -20,7 +20,7 @@
   },
   "shot": {
     "name": "Shot",
-    "desc": "Your ranged weapon's attack: sling, bow, crossbow, thrown axes or wand. Scales with the weapon's stat. A few shots per fight; the first is an opening volley (+25%). Shots are never thrown back by thorns, and they hit flying foes in full.",
+    "desc": "Your ranged weapon's attack. Scales with the weapon's stat. A few shots per fight; the first deals +25%. Thorns never throw a shot back, and flying foes take it in full.",
     "target": "enemy",
     "tags": [
       "attack",
@@ -46,7 +46,7 @@
   },
   "defend": {
     "name": "Defend",
-    "desc": "Brace for the enemy's next attack. Take 50% less damage until your next turn, regain about a third of your resource, and Riposte: your next attack deals +40% damage and builds double Momentum. Uses your turn.",
+    "desc": "Take 50% less damage until your next turn, regain about a third of your resource, and Riposte: your next attack deals +40% damage and builds double Momentum. Uses your turn.",
     "target": "self",
     "tags": [],
     "cost": {},

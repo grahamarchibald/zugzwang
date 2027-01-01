@@ -48,6 +48,7 @@ var _panels: Dictionary = {}    # fighter id -> {root, name, hp, res, charges, m
 var _log: RichTextLabel
 var _actions: GridContainer
 var _info: RichTextLabel
+var _info_skill := ""   # the action the strip describes ("" = something else, or nothing)
 var _round_label: Label
 var _overlay: Control
 var _glint: Node2D
@@ -144,6 +145,8 @@ func _ready() -> void:
 
 ## Fighters are drawn about twice the dolls' native size, scaled to the room between the nameplates and the action bar.
 const SPRITE_SCALE_MIN := 1.5
+const INFO_IDLE := "[color=#a89a86]Hover an action for details. Number keys select actions; K opens your Spellbook, T your character.[/color]"
+const INFO_FONT := 15
 const INFO_H := 44.0   ## the hover description line under the battlefield: two lines, always
 const SPRITE_SCALE_MAX := 2.4
 ## Dark iron-and-gilt combat HUD.
@@ -165,6 +168,7 @@ const SLOT_GAP := 6
 
 var _scenery: Scenery
 var _shake_tween: Tween
+var _steady := false   # this exchange stuns or skips someone: nothing shakes (see loses_turn)
 const SHAKE_GAIN := 0.6     # screen shake: pixels per unit of strength,
 const SHAKE_MAX := 7.0      # never more than this (the backdrop bleeds this far past the screen edge),
 const SHAKE_TIME := 0.26    # over this many real seconds
@@ -243,6 +247,7 @@ func _build_ui() -> void:
 	top.add_child(mid_top)
 	var mid_v := UiKit.vbox(6)
 	mid_v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mid_v.custom_minimum_size.x = 360   # as wide as its widest line, so a longer one never nudges the round sign
 	mid_top.add_child(mid_v)
 	var banner := PanelContainer.new()
 	banner.add_theme_stylebox_override("panel", _iron_box(6))
@@ -279,10 +284,9 @@ func _build_ui() -> void:
 	# Lost-turn banner: held on screen while a Stunned or Frozen fighter loses their turn.
 	_skip_banner = PanelContainer.new()
 	_skip_banner.add_theme_stylebox_override("panel", UiKit._box(Color("#2e200b", 0.94), Color("#ffd85a"), 4, 10, 2))
-	_skip_banner.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_skip_banner.custom_minimum_size.x = 340
 	_skip_banner.visible = false
-	mid_v.add_child(_skip_banner)
+	_skip_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_skip_banner_label = UiKit.label("", 17, Color("#ffd85a"))
 	_skip_banner_label.add_theme_font_override("font", UiKit.font("title"))
 	_skip_banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -304,6 +308,14 @@ func _build_ui() -> void:
 	_warning_label.add_theme_font_size_override("bold_font_size", 17)
 	_warning_label.add_theme_color_override("default_color", Color("#f6e2c8"))
 	_warning.add_child(_warning_label)
+	# 0.73.4: the lost-turn banner hangs from an empty holder under these lines instead of taking a row among them,
+	# so showing it never makes the top of the screen taller.
+	var hang := Control.new()
+	hang.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mid_v.add_child(hang)
+	hang.add_child(_skip_banner)
+	_skip_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_skip_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	var right := UiKit.vbox(4)
 	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	right.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -331,8 +343,8 @@ func _build_ui() -> void:
 	_info.scroll_active = false
 	_info.custom_minimum_size.y = INFO_H
 	_info.add_theme_color_override("default_color", LIGHT)
-	_info.add_theme_font_size_override("normal_font_size", 15)
-	_info.add_theme_font_size_override("bold_font_size", 15)
+	_info.add_theme_font_size_override("normal_font_size", INFO_FONT)
+	_info.add_theme_font_size_override("bold_font_size", INFO_FONT)
 	info_panel.add_child(_info)
 	var bar := PanelContainer.new()
 	bar.add_theme_stylebox_override("panel", _iron_box(8, 0.94))
@@ -569,8 +581,8 @@ func _make_panel(f: Fighter, compact: bool = false) -> Control:
 		quest_mark = QuestFoeMark.new()
 		quest_mark.visible = false
 		quest_mark.mouse_entered.connect(func() -> void:
-			if quest_mark.tooltip_text != "":
-				_info.text = "[color=#f2c96a][b]Quest target:[/b][/color]  " + quest_mark.tooltip_text.replace("\n", " · "))
+			if quest_mark.goals != "":
+				_set_info("[color=#f2c96a][b]Quest target:[/b][/color]  " + quest_mark.goals))
 		quest_mark.gui_input.connect(func(e: InputEvent) -> void:
 			var mb := e as InputEventMouseButton
 			if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
@@ -635,7 +647,7 @@ func _make_panel(f: Fighter, compact: bool = false) -> Control:
 	if not f.is_player:
 		p.mouse_entered.connect(func() -> void:
 			if engine != null:
-				_info.text = _inspect_text(f))
+				_set_info(_inspect_text(f)))
 	_panels[f.id] = {"root": p, "hp": hp, "res": res, "charges": charges, "momentum": momentum, "status": status,
 		"intent_icon": intent_icon, "intent_text": intent_text, "tag": tag_l, "base_tag": tag,
 		"skip_badge": skip_badge, "skip_label": skip_label, "quest_mark": quest_mark, "compact": compact}
@@ -698,6 +710,7 @@ func _build_action_buttons() -> void:
 	for b in _buttons:
 		b.queue_free()
 	_buttons.clear()
+	_info_skill = ""
 	for ch in _actions.get_children() + _hero_slot.get_children():
 		ch.queue_free()
 	var order: Array = []
@@ -763,6 +776,7 @@ func _make_action_button(sid: String, i: int, big: bool, slot_px: int = SLOT, ga
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	b.pressed.connect(_on_action_pressed.bind(sid))
 	b.mouse_entered.connect(_show_skill_info.bind(sid))
+	b.mouse_exited.connect(_leave_skill_info.bind(sid))
 	var icon_px := roundi(slot_px * 1.2) if big else roundi(slot_px * 0.475)
 	var icon := SkillIcon.new(sid, icon_px)
 	icon.position = Vector2((side - icon_px) / 2.0, roundf(side * (0.132 if big else 0.19)))
@@ -859,7 +873,7 @@ func _set_hover(f: Fighter) -> void:
 	if f != null:
 		var sp: Node2D = _sprites[f.id]
 		sp.modulate = Color(1.3, 1.22, 1.0, sp.modulate.a)
-		_info.text = _inspect_text(f)
+		_set_info(_inspect_text(f))
 	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if f != null else Input.CURSOR_ARROW)
 
 
@@ -1007,14 +1021,14 @@ func _update_panel(f: Fighter) -> void:
 				box.shadow_color = Color(UiKit.GOLD, 0.35)
 				box.shadow_size = 10
 			root.add_theme_stylebox_override("panel", box)
-		var qmark: Control = p["quest_mark"]
+		var qmark: QuestFoeMark = p["quest_mark"]
 		if qmark != null:
 			var qgoals: Array[String] = []
 			if f.is_alive() and Game.character != null and Game.duel.is_empty() and not Game.arena:
 				var fmap := Game.character.map_id if Game.character.map_id != "" else Game.current_scene
 				qgoals = Game.character.quest_foe_goals(f.enemy_id, fmap)
 			qmark.visible = not qgoals.is_empty()
-			qmark.tooltip_text = "\n".join(qgoals)
+			qmark.goals = " · ".join(qgoals)
 	var parts: Array = []
 	var db := GameDB.get_db()
 	for s in f.statuses:
@@ -1270,25 +1284,8 @@ func _update_buttons() -> void:
 				sub = "Free"
 		var usable: bool = _waiting_input and check["ok"]
 		b.disabled = not usable
-		var hit_pct := engine.hit_chance(player, _skill_aim_target(skill), skill)
-		var tip := String(skill.get("desc", ""))
-		if hit_pct < 95.0:
-			tip += "\nHit chance: %d%%" % roundi(hit_pct)
-		if not check["ok"]:
-			tip += "\n(%s)" % check["reason"]
 		var heard := _heard_by(sid)   # 0.68: a listening boss is ready for this move
-		if heard != "" and enemy.cornered:
-			tip += "\n%s is waiting for it, whatever it is." % heard
-		if sid == "defend" and player.mod("riposte_bonus") > 0.0:
-			tip += "\nDer stille Zug: your Riposte is +%d%% instead." % roundi((float(db.get_status("riposte").get("pct", 0.4)) + player.mod("riposte_bonus")) * 100.0)
-		if heard != "" and enemy.cornered:
-			(b.get_meta("sub_label") as Label).add_theme_color_override("font_color", Color("#ff7a5a"))
-		elif heard != "":
-			tip += "\n%s heard this one: aimed at him, it is turned back on you." % heard
-			(b.get_meta("sub_label") as Label).add_theme_color_override("font_color", Color("#ff7a5a"))
-		else:
-			(b.get_meta("sub_label") as Label).remove_theme_color_override("font_color")
-		b.tooltip_text = tip
+		(b.get_meta("sub_label") as Label).add_theme_color_override("font_color", Color("#ff7a5a") if heard != "" else UiKit.GOLD)
 		var icon: SkillIcon = b.get_meta("icon")
 		if icon.skill_id != sid:
 			icon.skill_id = sid
@@ -1309,6 +1306,8 @@ func _update_buttons() -> void:
 			glow.mode = "interrupt"
 		else:
 			glow.mode = ""
+	if _info_skill != "":
+		_show_skill_info(_info_skill)   # the numbers follow the fight while the mouse rests on a button
 
 
 ## The name of a living foe that is listening for `sid` ("" if none), see BattleEngine._listen.
@@ -1321,27 +1320,86 @@ func _heard_by(sid: String) -> String:
 	return ""
 
 
+## The one place that says what a hovered thing is (0.73.4): the strip above the action bar. It never covers a button
+## and always sits in the same spot, so the actions carry no tooltips of their own. Text too long for its two lines is
+## set a little smaller.
+func _set_info(bb: String, skill_id: String = "") -> void:
+	_info_skill = skill_id
+	if _info.text == bb:
+		return
+	_info.text = bb
+	for px in range(INFO_FONT, 10, -1):
+		_info.add_theme_font_size_override("normal_font_size", px)
+		_info.add_theme_font_size_override("bold_font_size", px)
+		if _info.get_content_height() <= INFO_H:
+			break
+
+
+## Line one: what it is and what it will do now (name, cost, cooldown, damage or healing, hit chance, why it can't be
+## used). Line two: how it works, and anything that changes it this turn.
 func _show_skill_info(base_id: String) -> void:
 	var sid := player.resolve_skill(base_id)
 	var skill := GameDB.get_db().get_skill(sid)
 	var check := engine.can_use(player, sid)
-	var shown := _de(skill.get("name", sid))
-	var title := "[b]%s[/b]" % shown if shown == skill.get("name", sid) else "[b]%s[/b] [color=#a89a86](%s)[/color]" % [shown, skill.get("name", sid)]
-	var txt := "%s  [color=#a89a86]%s[/color]   %s" % [title,
-		UiKit.skill_cost_text(skill, player.resource_name, player.charges_name), skill.get("desc", "")]
+	var english := String(skill.get("name", sid))
+	var shown := _de(english)
+	var bits: Array[String] = []
+	bits.append("[b]%s[/b]" % shown if shown == english else "[b]%s[/b] [color=#a89a86](%s)[/color]" % [shown, english])
+	var priced := skill.duplicate(true)
+	if (priced.get("cost", {}) as Dictionary).has("resource"):
+		priced["cost"]["resource"] = engine.resource_cost(player, skill)
+	priced["cooldown"] = 0   # said in words below
+	bits.append("[color=#e7c56f]%s[/color]" % UiKit.skill_cost_text(priced, player.resource_name, player.charges_name))
+	if int(skill.get("cooldown", 0)) > 0:
+		bits.append("[color=#a89a86]%d-turn cooldown[/color]" % int(skill["cooldown"]))
 	var aim := _skill_aim_target(skill)
-	var hit_pct := engine.hit_chance(player, aim, skill)
-	if _living_foes() > 1 and aim != null and String(skill.get("target", "enemy")) == "enemy":
-		var est := roundi(engine.estimate_damage(player, aim, sid))
-		txt += "  [color=#f2c96a]vs %s%s · Hit %d%%[/color]" % [_de(aim.display_name), (": ~%d dmg" % est) if est > 0 else "", roundi(hit_pct)]
-	elif hit_pct < 95.0:
-		txt += "  [color=#f0b468]Hit: %d%%[/color]" % roundi(hit_pct)
+	if String(skill.get("target", "enemy")) == "enemy" and aim != null:
+		var est := roundi(engine.estimate_damage(player, aim, sid) * (2.0 if skill.get("wind_up", false) else 1.0))
+		var foe := " to %s" % _de(aim.display_name) if _living_foes() > 1 else ""
+		if est > 0:
+			bits.append("[color=#ffb08a]about %d damage%s[/color]" % [est, foe])
+		var hit_pct := engine.hit_chance(player, aim, skill)
+		bits.append("[color=%s]%d%% to hit[/color]" % ["#a89a86" if hit_pct >= 95.0 else "#f0b468", roundi(hit_pct)])
+	var heals: bool = skill.get("effects", []).any(func(e: Dictionary) -> bool: return e.get("type", "") == "heal")
+	if heals:
+		bits.append("[color=#9be08a]heals %d[/color]" % engine.estimate_heal(player, sid))
+	if not check["ok"]:
+		bits.append("[color=#ff7a66][b]%s[/b][/color]" % check["reason"])
+	var notes: Array[String] = []
+	var heard := _heard_by(sid)
+	if heard != "" and enemy.cornered:
+		notes.append("[color=#ff7a5a]%s is waiting for it, whatever it is.[/color]" % heard)
+	elif heard != "":
+		notes.append("[color=#ff7a5a]%s heard this one: aimed at him, it is turned back on you.[/color]" % heard)
 	var proc := engine.proc_for(player, sid)
 	if not proc.is_empty():
-		txt += "  [color=#f2c96a][b]%s:[/b] %s[/color]" % [proc.get("name", ""), proc.get("desc", "")]
-	if not check["ok"]:
-		txt += "  [color=#ef6a55](%s)[/color]" % check["reason"]
-	_info.text = txt
+		notes.append("[color=#f2c96a][b]%s:[/b] %s[/color]" % [proc.get("name", ""), proc.get("desc", "")])
+	notes.append(battle_desc(String(skill.get("desc", ""))))
+	if sid == "defend" and player.mod("riposte_bonus") > 0.0:
+		notes.append("[color=#f2c96a]Der stille Zug: your Riposte is +%d%% instead.[/color]" % roundi(
+			(float(GameDB.get_db().get_status("riposte").get("pct", 0.4)) + player.mod("riposte_bonus")) * 100.0))
+	_set_info("  [color=#6e5a42]·[/color]  ".join(bits) + "\n" + "  ".join(notes), base_id)
+
+
+## A skill's description as the battle strip says it: without the stat it scales with, since the strip already shows
+## the damage itself (the Spellbook keeps that sentence).
+static func battle_desc(desc: String) -> String:
+	var kept: Array[String] = []
+	for part: String in desc.split(". ", false):
+		if not part.begins_with("Scales with"):
+			kept.append(part.trim_suffix("."))
+	return ". ".join(kept) + ("." if not kept.is_empty() else "")
+
+
+## Back to the hint line once the mouse has left the actions; passing from one button to the next never flashes it.
+func _leave_skill_info(base_id: String) -> void:
+	if _info_skill != base_id:
+		return
+	_info_skill = ""
+	var left := _info.text
+	await get_tree().create_timer(0.4, true, false, true).timeout
+	if is_inside_tree() and _info_skill == "" and _info.text == left:
+		_set_info(INFO_IDLE)
 
 
 ## German words already counted this fight (each counts once per battle towards "learning" and "known").
@@ -1508,7 +1566,7 @@ func _tip_moments() -> void:
 
 func _run_battle() -> void:
 	_place_sprites()
-	_info.text = "[color=#a89a86]Hover an action for details. Number keys select actions; K opens your Spellbook, T your character.[/color]"
+	_set_info(INFO_IDLE)
 	if not Game.duel.is_empty():
 		_duel_intro()
 	_add_tips()
@@ -1620,7 +1678,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var under := _foe_at(_arena.get_local_mouse_position()) if not engine.over else null
 		_set_hover(under if _living_foes() > 1 else null)
 		if under != null and _living_foes() <= 1 and under != _inspected:
-			_info.text = _inspect_text(under)   # one foe: no highlight or hand, but hovering still inspects it
+			_set_info(_inspect_text(under))   # one foe: no highlight or hand, but hovering still inspects it
 		_inspected = under
 		return
 	var mb := event as InputEventMouseButton
@@ -1695,6 +1753,15 @@ func _wait(seconds: float) -> void:
 		await get_tree().process_frame
 
 
+## True when these events stun, freeze, stagger or interrupt someone, or skip a turn (0.73.4): the whole exchange is
+## then played without screen shake or slow motion. The burst, the shout and the pose carry it.
+static func loses_turn(events: Array) -> bool:
+	return events.any(func(ev: Dictionary) -> bool:
+		if ev.get("type", "") == "status_applied":
+			return GameDB.get_db().get_status(String(ev.get("status", ""))).get("kind", "") == "skip"
+		return ev.get("type", "") in ["skip", "stagger", "interrupted"])
+
+
 func _play(events: Array) -> void:
 	if _auto:
 		_play_instant(events)
@@ -1705,10 +1772,12 @@ func _play(events: Array) -> void:
 				"id": String(ev_item.get("status", "stun")),
 				"turns": 1,
 			}
+	_steady = loses_turn(events)
 	for i in events.size():
 		_tally(events[i])
 		await _play_event(events[i], events, i)
 	_pending_skip.clear()
+	_steady = false
 	_skip_banner.visible = false
 	_update_all()
 
@@ -1865,7 +1934,6 @@ func _play_event(ev: Dictionary, events: Array = [], idx: int = 0) -> void:
 			if isp != null:
 				BattleFx.impact(_fx, _fx.to_local(isp.head_point()), "stun", {}, absf(isp.scale.y), speed)
 			Sfx.play("interrupt")
-			_shake(6.0)
 		"dodge":
 			_log_line(ev["text"], LOG_COLORS["gold"])
 			Sfx.play("block", -6.0)
@@ -1943,7 +2011,6 @@ func _play_event(ev: Dictionary, events: Array = [], idx: int = 0) -> void:
 			_log_line(ev["text"], LOG_COLORS["gold"], true)
 			_screen_flash(Color(1.0, 0.85, 0.4, 0.3))
 			Sfx.play("crit")
-			_shake(14.0)
 		"momentum_full":
 			_log_line(ev["text"], LOG_COLORS["gold"], true)
 			if ev["target"] == player.id:
@@ -2189,7 +2256,7 @@ func _play_skip_sound(is_frozen: bool, landed: bool) -> void:
 ## 0.56: one shake at a time (a new one replaces the old), a smooth fading wobble, and on real time, so a hit-stop's
 ## slow motion can't freeze the field part-way out of place.
 func _shake(strength: float) -> void:
-	if not VisualSettings.shake_on() or _scenery == null:
+	if not VisualSettings.shake_on() or _scenery == null or _still():
 		return
 	if _shake_tween != null and _shake_tween.is_valid():
 		_shake_tween.kill()
@@ -2202,6 +2269,12 @@ func _shake(strength: float) -> void:
 	_shake_tween.tween_callback(_set_field_offset.bind(Vector2.ZERO))
 
 
+## No knocks while anyone is being stunned, or stands stunned or frozen.
+func _still() -> bool:
+	return _steady or not _pending_skip.is_empty() or _all().any(func(f: Fighter) -> bool:
+		return f != null and f.is_alive() and not _active_skip(f).is_empty())
+
+
 func _set_field_offset(off: Vector2) -> void:
 	if is_instance_valid(_scenery):
 		_scenery.position = off
@@ -2211,7 +2284,7 @@ func _set_field_offset(off: Vector2) -> void:
 
 ## A heartbeat of slow motion on big hits.
 func _hit_stop(seconds: float) -> void:
-	if _hit_stopping or not is_inside_tree():   # fled as the blow landed: no timer would end the slow motion
+	if _hit_stopping or _still() or not is_inside_tree():   # fled as the blow landed: no timer would end the slow motion
 		return
 	_hit_stopping = true
 	var before := Engine.time_scale
@@ -2667,6 +2740,7 @@ class Glint:
 ## Small gilt-and-iron quest target crest beside a foe's battle nameplate; shows goal progress on hover.
 class QuestFoeMark:
 	extends Control
+	var goals := ""   ## what the text strip says while it is hovered
 
 	func _init() -> void:
 		custom_minimum_size = Vector2(22, 22)

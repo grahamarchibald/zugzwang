@@ -354,6 +354,16 @@ func estimate_damage(actor: Fighter, target: Fighter, skill_id: String) -> float
 	return total
 
 
+## Expected healing of a skill on its user, for display: the part that will really land, never past full health.
+func estimate_heal(actor: Fighter, skill_id: String) -> int:
+	var skill := db.get_skill(actor.resolve_skill(skill_id))
+	var total := 0.0
+	for eff: Dictionary in skill.get("effects", []):
+		if eff.get("type", "") == "heal":
+			total += _raw_heal(actor, actor, eff, skill, {"charges_spent": maxi(actor.charges, 1)})
+	return mini(roundi(total * (1.0 + actor.mod("heal_taken_pct"))), actor.max_hp - actor.hp)
+
+
 # --------------------------------------------------------------------------- turn flow
 
 func _new_round() -> void:
@@ -1087,7 +1097,8 @@ func _cornered_turn(f: Fighter) -> void:
 	_emit({"type": "waits", "actor": f.id, "hint": hint, "text": hint if hint != "" else "%s doesn't move. He is waiting for yours." % f.display_name})
 
 
-func _effect_heal(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictionary, ctx: Dictionary) -> void:
+## What a heal effect is worth before its random spread and crit (also the number the battle's text strip shows).
+func _raw_heal(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictionary, ctx: Dictionary) -> float:
 	var amount := float(eff.get("base", 0)) + tgt.max_hp * float(eff.get("pct_max_hp", 0))
 	# Wergeld: a share of the damage taken over your last two turns comes back.
 	amount += tgt.recent_taken() * float(eff.get("recent_taken_pct", 0))
@@ -1100,7 +1111,11 @@ func _effect_heal(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictionary
 		mult += src.mod("potion_pct")
 	else:
 		mult += src.mod("heal_done_pct")
-	amount *= maxf(mult, 0.0)
+	return amount * maxf(mult, 0.0)
+
+
+func _effect_heal(src: Fighter, tgt: Fighter, eff: Dictionary, skill: Dictionary, ctx: Dictionary) -> void:
+	var amount := _raw_heal(src, tgt, eff, skill, ctx)
 	var info := {"source_name": skill.get("name", "")}
 	if not skill.has("consumable"):
 		var crit_chance := clampf(5.0 + src.get_stat("flame") / 4.0 + src.get_stat("crit") + src.mod("crit")

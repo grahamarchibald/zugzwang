@@ -41,7 +41,7 @@ static func battle_speed() -> float:
 ## What each box does, in full (the boxes keep short names so Settings fits a 720-high screen).
 const TIPS := {
 	"fullscreen": "Fill the whole screen. F11 switches it any time.",
-	"shake": "The battlefield gives a short knock on critical hits, staggers and a boss's new phase.",
+	"shake": "The battlefield gives a short knock on critical hits and a boss's new phase, never when someone is stunned.",
 	"fast_foes": "Foes' moves play four times faster, so their turns don't hold you up.",
 	"fast_self": "Your own moves play three times faster.",
 	"rig_bodies": "Painted bodies bend at the elbows and knees without gaps. Off: the older cut-out pieces.",

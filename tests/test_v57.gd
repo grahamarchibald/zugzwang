@@ -44,7 +44,7 @@ func test_a_screen_actor_draws_its_plate_where_it_was_moved() -> void:
 	var src := FileAccess.get_file_as_string("res://scripts/world/screen_actor.gd")
 	check(src.contains("var y := 22.0 + plate_shift.y"), "the plate is drawn lower by the shift")
 	check(src.contains("var text_x := px - w / 2.0"), "and across by it")
-	check(FileAccess.get_file_as_string(WORLD).contains("_spread_plates()"), "the world spreads the plates on its tick")
+	check(FileAccess.get_file_as_string(WORLD).contains("_spread_plates()"), "the world lays the plates out")
 	a.free()
 
 

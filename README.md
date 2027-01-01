@@ -84,7 +84,7 @@ Works on Apple Silicon and Intel Macs. It uses the GL Compatibility renderer, th
   story battle. Roaming foes (red names) wander about; beaten ones come back after a minute and a half.
 - **In dialogue:** `Space` / `Enter` / `E` continues.
 - **In battle:** mouse, or keys `1`–`0`, `-`, `=` for the actions: the big button is your basic attack, the two rows
-  hold the rest. Hover an action for details. `K` opens the Spellbook (abilities, procs, live cooldowns), `T` your
+  hold the rest. Hover an action and the strip above the bar says what it will do. `K` opens the Spellbook (abilities, procs, live cooldowns), `T` your
   character and talents (view only). The Momentum bar runs along the bottom. Speed plays animations at 1x, 2x or 4x.
 - **Reading a fight:** under the enemy's name is its next move ("Next: Pick Slam ~42 dmg", **HEAVY** for big hits).
   When it **winds up** a big move, a red banner appears and your interrupt (Pummel / Rebuke / Counterspell) glows red:

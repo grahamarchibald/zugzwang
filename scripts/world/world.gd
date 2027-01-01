@@ -134,6 +134,7 @@ func _layout() -> void:
 	stage.position = Vector2(_view_x(), vs.y - CANVAS.y * k)
 	_backdrop.side_room = maxf(0.0, (vs.x - CANVAS.x * k) * 0.5 / k)
 	_backdrop.queue_redraw()
+	_place_tags()
 
 
 ## The canvas scale for a window of size vs: cover it, but never cut more than MAX_TOP_CROP off the top.
@@ -409,27 +410,17 @@ func _build_exit_tags() -> void:
 		tag.home = tag.position
 		tag.side = String(e["side"])
 		_tags_node.add_child(tag)
+	_place_tags()
 
 
-## A sign the hero stands under rises above the hero's head; two raised signs that would touch stack one above the other.
 const PLATE_NUDGES := [0.0, -24.0, 24.0, -48.0, 48.0, -72.0, 72.0, -100.0, 100.0]
 
 
-func _lift_tags() -> void:
-	var head := player.position.y - player.figure_height() - 38.0
-	var placed: Array[Rect2] = []
+## 0.73.4: signs hang where they hang, whoever stands under them. Only a window narrower than the painting slides the
+## side exits' signs, with the view (see tag_x).
+func _place_tags() -> void:
 	for tag: ExitTag in _tags_node.get_children():
-		var y := tag.home.y
-		if absf(tag.home.x - player.position.x) < tag.half_width() + 40.0 and head < tag.home.y:
-			y = head
-			var r := Rect2(tag.home.x - tag.half_width(), y - 16.0, tag.half_width() * 2.0, 32.0)
-			for other: Rect2 in placed:
-				if other.intersects(r):
-					y = other.position.y - 20.0
-					r.position.y = y - 16.0
-			placed.append(r)
-		tag.position.y = lerpf(tag.position.y, y, 0.5)
-		tag.position.x = _tag_x(tag)
+		tag.position = Vector2(_tag_x(tag), tag.home.y)
 
 
 ## 0.57: in a window narrower than the painting (4:3, a tall window) the side exits are off screen; their signs
@@ -454,21 +445,28 @@ static func tag_x(home_x: float, side: String, half_w: float, lo: float, hi: flo
 ## Name plates of figures standing close would print over each other. The nearest figure (lowest on screen) keeps
 ## its plate under its feet; each further plate takes the spot that overlaps the plates already placed least: as it
 ## is, nudged sideways a little, or one row lower (or higher, over the feet). Never more than that, so a plate stays
-## by its own figure.
+## by its own figure. 0.73.4: worked out from where everyone stands by default, never from where the hero is or where
+## a foe has strolled, so no plate moves about; the hero's own name fades out instead while it would cover another.
 func _spread_plates() -> void:
 	var who: Array = []
-	for a: Variant in _actors + _foes.values() + [player]:
+	for a: Variant in _actors + _foes.values():
 		if is_instance_valid(a) and (a as ScreenActor).visible and (a as ScreenActor).display_name != "":
 			who.append(a)
-	who.sort_custom(func(p: ScreenActor, q: ScreenActor) -> bool: return p.position.y > q.position.y)
+	who.sort_custom(func(p: ScreenActor, q: ScreenActor) -> bool: return p.home.y > q.home.y)
 	var rects: Array[Rect2] = []
 	for a: ScreenActor in who:
 		var r := a.plate_rect()
-		r.position += a.position
+		r.position += a.home
 		rects.append(r)
 	var shifts := spread_plates(rects)
+	var mine := player.plate_rect()
+	mine.position += player.position
+	var covered := false
 	for i in who.size():
-		(who[i] as ScreenActor).plate_shift = shifts[i]
+		var a: ScreenActor = who[i]
+		a.plate_shift = shifts[i]
+		covered = covered or Rect2(rects[i].position + shifts[i] + a.position - a.home, rects[i].size).intersects(mine)
+	player.name_alpha = move_toward(player.name_alpha, 0.0 if covered else 1.0, 0.34)
 
 
 ## The shift for each plate (nearest figure first), so that none sits on another: as it is, nudged sideways, one row
@@ -523,10 +521,10 @@ func _process(delta: float) -> void:
 		_tick = 0.0
 		hud.refresh_vitals()
 		_sync_foes()
-		_lift_tags()
 		_spread_plates()
 	if stage.position.x != _view_x():
 		stage.position.x = lerpf(stage.position.x, _view_x(), minf(1.0, delta * 8.0))
+		_place_tags()
 	_update_aggro(delta)
 	if _busy:
 		return
@@ -543,6 +541,7 @@ func _process(delta: float) -> void:
 		_pending = {}
 		var to := ground.slide(player.position, player.position + key.normalized() * KEY_SPEED * delta * Vector2(1.0, 0.6))
 		player.goal = to
+		player.set_facing(int(signf(key.x)))
 		# at the edge, or held up by a prop near it (a rock at the cave's mouth), you leave by that side
 		var stuck := absf(to.x - player.position.x) < 0.01
 		if key.x < 0 and (player.position.x <= floor_rect.position.x + 1 or stuck and player.position.x <= floor_rect.position.x + EDGE_ZONE * 2.0):
@@ -1427,7 +1426,7 @@ class ExitTag:
 	var text := ""
 	var locked := false
 	var side := ""             ## "left", "right", or a door's side
-	var home := Vector2.ZERO   ## where the sign hangs when the hero isn't under it
+	var home := Vector2.ZERO   ## where the sign hangs
 
 	func half_width() -> float:
 		return UiKit.font("title").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x / 2.0 + 18.0

@@ -1803,3 +1803,16 @@ A new look, starting with three screens: old German broadsheets and engraved sea
   hero. For a hero you already have, the switch is in the Journal, under Settings.
 - **A fairer fight.** Late in Chapter 2, a captain who comes with a guard no longer calls in a second one. Three against
   one was much harder than anything around it.
+
+## 0.73.4 — Steady hands, walking feet
+
+- **Walking on the keyboard looks like walking.** With WASD or the arrow keys your hero now moves their legs and turns
+  the right way. Before, only clicking did that.
+- **Names and signs stay put.** Place signs and people's name plates no longer shift when you come near. If your own
+  name would cover someone else's, yours fades out until you step away.
+- **One place for what an action does.** Hover an action and the strip above the bar tells you, and nothing pops up over
+  the other buttons. The first line says what it will do now: cost, cooldown, expected damage or healing, chance to hit,
+  and why you can't use it if you can't. The second line says how it works.
+- **No more jolt when someone is stunned.** A blow that stuns, freezes, staggers or interrupts doesn't shake the screen,
+  and the "loses the turn" banner no longer pushes the top of the screen down.
+- **Fixed:** the costs on the action buttons were dark on dark. They're gold again.
