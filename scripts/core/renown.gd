@@ -6,14 +6,14 @@ extends RefCounted
 const RANKS := [
 	{"name": "Wandersmann", "en": "Wayfarer", "reward": "The title Wandersmann."},
 	{"name": "Grenzgänger", "en": "Borderwalker", "reward": "+4 bag slots."},
-	{"name": "Wegwart", "en": "Waywarden", "reward": "Your hearth stone cools in half the time (2½ minutes)."},
+	{"name": "Wegwart", "en": "Waywarden", "reward": "Your hearth stone cools in 2½ minutes, not 5."},
 	{"name": "Markhüter", "en": "Keeper of the Marches", "reward": "+10% coins from fights, bounties and delves."},
 	{"name": "Bannerträger", "en": "Bannerbearer", "reward": "The bounty board posts a fourth contract."},
 	{"name": "Schildgeselle", "en": "Shield-companion", "reward": "+4 bag slots."},
 	{"name": "Recke", "en": "Champion", "reward": "Bounties pay 25% more Marken."},
 	{"name": "Held der Marken", "en": "Hero of the Marches", "reward": "10% off at the Duel Hall quartermaster."},
-	{"name": "Sagenheld", "en": "Hero of Legend", "reward": "Delves: you catch more breath between rooms (45% instead of 30%)."},
-	{"name": "Meister", "en": "Master", "reward": "Your name shines gold in battle, and the title Meister."},
+	{"name": "Sagenheld", "en": "Hero of Legend", "reward": "Delves: 45% breather between rooms, not 30%."},
+	{"name": "Meister", "en": "Master", "reward": "A golden name in battle; the title Meister."},
 ]
 
 

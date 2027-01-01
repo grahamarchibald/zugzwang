@@ -1635,7 +1635,7 @@ func _toggle_spellbook() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_spellbook.add_child(center)
 	var p := UiKit.framed_panel(16)
-	p.custom_minimum_size = Vector2(1080, 620)
+	p.custom_minimum_size = Vector2(1240, 696)   # 0.73.5: the whole page shows, no scrolling
 	center.add_child(p)
 	var v := UiKit.vbox(8)
 	p.add_child(v)
@@ -2383,6 +2383,13 @@ func _show_results(won: bool) -> void:
 		Game.arena_report = _report(won, false)
 	if _spellbook != null:
 		_toggle_spellbook()
+	if won and int(result.get("levels_gained", 0)) > 0 and is_inside_tree():   # 0.73.5: the moment first, then the spoils
+		var me: ArtFigure = _sprites[player.id]
+		var moment := LevelUp.play(me, me.height() * absf(me.scale.y), Game.character, int(result["new_level"]) - int(result["levels_gained"]))
+		moment.skippable = true
+		await moment.done
+		if not is_inside_tree():
+			return
 	_overlay = ColorRect.new()
 	(_overlay as ColorRect).color = Color(0.1, 0.07, 0.04, 0.55)
 	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -2417,14 +2424,13 @@ func _show_results(won: bool) -> void:
 		var at_cap := Game.character.level >= CharacterData.MAX_LEVEL and int(result["levels_gained"]) == 0
 		v.add_child(UiKit.label(("+%d renown" if at_cap else "+%d XP") % int(result["xp"]), 18))
 		if int(result.get("renown_ranks", 0)) > 0:
-			Sfx.play("level_up")
+			Sfx.play("rank_up")
 			var rk := Renown.rank_of(Game.character)
 			v.add_child(UiKit.label("RENOWN RANK %d: %s" % [rk, Renown.RANKS[rk - 1]["name"]], 20, UiKit.GOOD))
 			v.add_child(UiKit.wrap_label(String(Renown.RANKS[rk - 1]["reward"]), 14, UiKit.TEXT))
 		if result.has("habits"):   # 0.69 earned intent
 			v.add_child(UiKit.wrap_label("◆ You've learned the %s's habits: from now on its next move shows in a fight." % String(result["habits"]), 15, UiKit.GOOD))
 		if int(result["levels_gained"]) > 0:
-			Sfx.play("level_up")
 			v.add_child(UiKit.label("LEVEL UP! You are now level %d." % int(result["new_level"]), 20, UiKit.GOOD))
 			v.add_child(UiKit.wrap_label("A new talent point and attribute points: press T on the map to choose your next ability.", 14, UiKit.TEXT))
 		if not Game.character.unclaimed.is_empty():
@@ -2495,7 +2501,7 @@ func _duel_intro() -> void:
 
 ## Duel Hall: the result of a bout, Marken, a promotion, and back to the hall.
 func _show_duel_result(v: VBoxContainer, won: bool, result: Dictionary) -> void:
-	Sfx.play("level_up" if result.get("promoted", false) else ("victory" if won else "defeat"))
+	Sfx.play("rank_up" if result.get("promoted", false) else ("victory" if won else "defeat"))
 	var title := UiKit.label(Deutsch.ui(Game.character, "Victory" if won else "Defeat"), 44, UiKit.GOOD if won else UiKit.BAD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)

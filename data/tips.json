@@ -2,7 +2,7 @@
  "_readme": "0.65 first-time tips (scripts/core/tips.gd). Each shows once per hero, the first time its trigger fires. scene: where it may show (world, battle, choice). anchor: what its arrow points at (world: bag, hero, journal, map, rast, tracker; battle: abilities, foe, turn, loot; empty: no arrow). de/g/en: the German word on the card (g: m, f, n or pl, for its colour). Wording can change here freely; ids are saved, so keep them.",
  "tips": [
   {"id": "walk", "scene": "world", "anchor": "", "title": "Walking about",
-   "text": "Click the ground to walk there; WASD and the arrow keys work too. Click someone (or press E beside them) to talk.",
+   "text": "Click the ground to walk there; WASD and the arrow keys work too. Click someone to talk, or a sign to go there. E does both when you stand close.",
    "de": "der Weg", "g": "m", "en": "the way"},
   {"id": "quest_npc", "scene": "world", "anchor": "", "title": "A ! means a quest",
    "text": "Someone with a gold ! over their head has work for you. Talk to them to hear it and accept it; a ? means it's ready to hand in.",

@@ -47,11 +47,11 @@ func _ready() -> void:
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 16)
+		margin.add_theme_constant_override("margin_" + side, 10)
 	add_child(margin)
 	var book := Brand.panel("panel")
 	margin.add_child(book)
-	var root := UiKit.vbox(10)
+	var root := UiKit.vbox(5)
 	book.add_child(root)
 	_header = UiKit.hbox(10)
 	root.add_child(_header)
@@ -577,26 +577,27 @@ func _build_character() -> Control:
 	var cd := c.class_def()
 	if _stat_focus == "":
 		_stat_focus = String((cd.get("stat_priority", ["iron"]) as Array)[0])
-	var page := UiKit.vbox(12)
+	var page := UiKit.vbox(5)   # 0.73.5: everything on one screen, 720 high and up: no scrolling
 	var cols := UiKit.hbox(14)
 	page.add_child(cols)
 
 	var old := _tabs.get_node("Character").find_child("StatRose", true, false) as StatRose if _tabs != null else null
 	if old != null:
 		_rose_state = old.state()
-	var rose := StatRose.create(now, s, pending_stats, left_pts, _stat_focus, String(cd["name"]).left(1), not view_only, _rose_state, _new_seals)
+	var rose := StatRose.create(now, s, pending_stats, left_pts, _stat_focus, String(cd["name"]).left(1), not view_only, _rose_state, _new_seals,
+		get_viewport_rect().size.y if is_inside_tree() else 720.0)
 	_new_seals = []
 	rose.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	rose.add.connect(_on_allocate)
 	rose.remove.connect(_on_unallocate)
 	cols.add_child(rose)
 
-	var right := UiKit.vbox(9)
+	var right := UiKit.vbox(6)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cols.add_child(right)
 	right.add_child(_combat_grid(now, s, cd))
 	var card := Brand.panel("card")
-	card.custom_minimum_size.y = 214
+	card.custom_minimum_size.y = 190
 	right.add_child(card)
 	_fill_stat_card(card, _stat_focus, now, s)
 	rose.focused.connect(func(st: String) -> void:
@@ -626,7 +627,6 @@ func _build_character() -> Control:
 		hint = "Green numbers show your plan. Press the seal to make it real." if plan > 0 else "All points placed. You get 3 more at each level."
 	right.add_child(UiKit.label(hint, 14, UiKit.GOOD if left_pts > 0 or plan > 0 else UiKit.MUTED))
 
-	page.add_child(Brand.Rule.new())
 	page.add_child(_about_row(cd))
 	return page
 
@@ -660,9 +660,9 @@ func _combat_grid(now: Dictionary, s: Dictionary, cd: Dictionary) -> Control:
 	for cell: Array in cells:
 		var p := Brand.panel("card")
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		p.custom_minimum_size = Vector2(96, 78)
+		p.custom_minimum_size = Vector2(96, 68)
 		p.tooltip_text = String(cell[4])
-		var v := UiKit.vbox(-3)
+		var v := UiKit.vbox(-5)
 		v.alignment = BoxContainer.ALIGNMENT_CENTER
 		p.add_child(v)
 		var k := UiKit.label(String(cell[0]), 13, UiKit.MUTED)
@@ -685,7 +685,7 @@ func _fill_stat_card(card: PanelContainer, stat: String, now: Dictionary, s: Dic
 	for ch in card.get_children():
 		card.remove_child(ch)
 		ch.queue_free()
-	var v := UiKit.vbox(5)
+	var v := UiKit.vbox(3)
 	card.add_child(v)
 	var head := UiKit.hbox(8)
 	v.add_child(head)
@@ -698,7 +698,7 @@ func _fill_stat_card(card: PanelContainer, stat: String, now: Dictionary, s: Dic
 	head.add_child(names)
 	var info := UiKit.wrap_label(String(UiKit.STAT_INFO[stat]), 14, UiKit.TEXT)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.custom_minimum_size.y = 58   # three lines: the card is as tall for every stat
+	info.custom_minimum_size.y = 52   # three lines: the card is as tall for every stat
 	info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	head.add_child(info)
 	for t: Dictionary in StatThresholds.TABLE[stat]:
@@ -706,7 +706,7 @@ func _fill_stat_card(card: PanelContainer, stat: String, now: Dictionary, s: Dic
 		var have := float(now[stat]) >= at
 		var soon := not have and float(s[stat]) >= at
 		var row := UiKit.hbox(10)
-		row.custom_minimum_size.y = 42
+		row.custom_minimum_size.y = 36
 		row.add_child(SealMark.new(stat, have, soon))
 		var tx := UiKit.vbox(-2)
 		tx.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -736,7 +736,7 @@ class SealMark:
 		stat = p_stat
 		have = p_have
 		soon = p_soon
-		custom_minimum_size = Vector2(40, 40)
+		custom_minimum_size = Vector2(40, 36)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
@@ -745,54 +745,73 @@ class SealMark:
 			Brand.draw_seal(self, size * 0.5, 16.0, stat, true, 0.5)
 
 
-## Below the fold: the class, the renown ranks and the record.
+## Under the compass: the class and the record, and the renown ranks. In short lines, so the page needs no scrolling.
 func _about_row(cd: Dictionary) -> Control:
-	var row := UiKit.hbox(24)
-	var left := UiKit.vbox(6)
+	var row := UiKit.hbox(20)
+	var left := UiKit.vbox(0)
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.size_flags_stretch_ratio = 1.0
 	row.add_child(left)
-	left.add_child(UiKit.label(String(cd["name"]), 22, UiKit.ink_tone(Color(cd["color"]))))
-	left.add_child(UiKit.wrap_label(cd["description"], 15, UiKit.TEXT))
 	var wins := 0
 	for k in c.victories.keys():
 		wins += int(c.victories[k])
-	left.add_child(UiKit.label("Victories: %d" % wins, 15))
-	left.add_child(UiKit.label("Played: %s  ·  this level so far: %s" % [CharacterData.fmt_time(c.play_seconds),
-		CharacterData.fmt_time(float(c.level_seconds.get(str(c.level), 0.0)))], 14, UiKit.MUTED))
+	var head := UiKit.hbox(12)
+	head.add_child(UiKit.label(String(cd["name"]), 20, UiKit.ink_tone(Color(cd["color"]))))
+	var rec := UiKit.label("%d victories  ·  played %s, %s of it at this level" % [wins, CharacterData.fmt_time(c.play_seconds),
+		CharacterData.fmt_time(float(c.level_seconds.get(str(c.level), 0.0)))], 13, UiKit.MUTED)
+	rec.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(rec)
+	left.add_child(head)
+	left.add_child(UiKit.tight_label(cd["description"], 13, UiKit.TEXT))
 	var per: Array = []
 	for lv in range(1, c.level):
 		if c.level_seconds.has(str(lv)):
 			per.append("L%d %s" % [lv, CharacterData.fmt_time(float(c.level_seconds[str(lv)]))])
 	if not per.is_empty():
-		var pl := UiKit.wrap_label("Time per level: " + "  ·  ".join(per), 13, UiKit.MUTED)
+		var pl := UiKit.tight_label("Time per level: " + "  ·  ".join(per), 12, UiKit.MUTED)
 		pl.tooltip_text = "Counted while you play on the map or in battle; idle time (2 minutes without input) and menus don't count."
 		left.add_child(pl)
 	var right := _renown_box()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.size_flags_stretch_ratio = 1.5
 	row.add_child(right)
 	return row
 
 
-## Renown (0.49): the ten ranks and their rewards; the ones you hold in green, the next in gold.
+## Renown (0.49): the ten ranks and their rewards in two columns; the ones you hold in green, the next in gold.
 func _renown_box() -> Control:
-	var box := UiKit.vbox(2)
+	var box := UiKit.vbox(0)
 	var pr := Renown.progress(c.renown_xp)
 	var rk := int(pr["rank"])
-	box.add_child(UiKit.label("Renown", 22, UiKit.ACCENT))
-	if c.level < CharacterData.MAX_LEVEL:
-		box.add_child(UiKit.wrap_label("At level %d your XP starts to count as renown: ten ranks, each with a reward." % CharacterData.MAX_LEVEL, 13, UiKit.MUTED))
-		if c.renown_xp <= 0:
-			return box
-		# 0.67: a hero who reached the old cap of 10 keeps the ranks earned there
-		box.add_child(UiKit.wrap_label("You keep the ranks you earned at level 10. Renown grows again at level %d." % CharacterData.MAX_LEVEL, 13, UiKit.MUTED))
-	box.add_child(UiKit.label(("Rank %d of %d" % [rk, Renown.max_rank()]) + (("  ·  %d / %d to the next" % [int(pr["into"]), int(pr["need"])]) if rk < Renown.max_rank() else ""), 14, UiKit.TEXT))
-	for i in Renown.max_rank():
-		var r: Dictionary = Renown.RANKS[i]
-		var col := UiKit.GOOD if i < rk else (UiKit.WARN if i == rk else UiKit.MUTED)
-		var l := UiKit.wrap_label("%d %s: %s" % [i + 1, r["name"], r["reward"]], 12, col)
-		l.tooltip_text = String(r["en"])
-		box.add_child(l)
+	var head := UiKit.hbox(12)
+	head.add_child(UiKit.label("Renown", 20, UiKit.ACCENT))
+	box.add_child(head)
+	if c.level < CharacterData.MAX_LEVEL and c.renown_xp <= 0:
+		box.add_child(UiKit.tight_label("At level %d your XP starts to count as renown: ten ranks, each with a reward." % CharacterData.MAX_LEVEL, 13, UiKit.MUTED))
+		return box
+	var line := "Rank %d of %d" % [rk, Renown.max_rank()]
+	if c.level < CharacterData.MAX_LEVEL:   # 0.67: a hero who reached the old cap of 10 keeps the ranks earned there
+		line += "  ·  kept from level 10; it grows again at level %d" % CharacterData.MAX_LEVEL
+	elif rk < Renown.max_rank():
+		line += "  ·  %d / %d to the next" % [int(pr["into"]), int(pr["need"])]
+	var hl := UiKit.label(line, 13, UiKit.TEXT)
+	hl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(hl)
+	var grid := UiKit.hbox(14)
+	box.add_child(grid)
+	var half := ceili(Renown.max_rank() / 2.0)
+	for col_i in 2:
+		var col := UiKit.vbox(-3)
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(col)
+		for i in range(col_i * half, mini((col_i + 1) * half, Renown.max_rank())):
+			var r: Dictionary = Renown.RANKS[i]
+			var l := UiKit.label("%d %s: %s" % [i + 1, r["name"], r["reward"]], 12,
+				UiKit.GOOD if i < rk else (UiKit.WARN if i == rk else UiKit.MUTED))
+			l.clip_text = true
+			l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			l.mouse_filter = Control.MOUSE_FILTER_PASS
+			l.tooltip_text = "%s (%s): %s" % [r["name"], r["en"], r["reward"]]
+			col.add_child(l)
 	return box
 
 

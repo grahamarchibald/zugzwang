@@ -6,7 +6,7 @@ and need no third-party assets. Deterministic: the same script always writes the
 
     python3 tools/make_sounds.py
 
-Mono, 16-bit, 22050 Hz. Re-run after editing; Godot re-imports the files on next launch.
+Mono, 16-bit, 22050 Hz (the level-up is stereo, 44.1 kHz, and needs numpy). Re-run after editing; Godot re-imports the files on next launch.
 """
 import math
 import os
@@ -267,7 +267,7 @@ def s_click():
     return gain(apply(highpass(noise(0.03), 1500), env(int(0.03 * RATE), 0.001, 0.006)), 0.35)
 
 
-def s_level_up():
+def s_rank_up():
     notes = [note(hz(n), 0.3, "tri", 0.005, 0.12) for n in ["C5", "E5", "G5", "C6", "E6"]]
     sparkle = gain(bell(0.6, hz("G6"), decay=0.2), 0.2)
     return gain(echo(mix(*notes, sparkle, at=[0, 0.07, 0.14, 0.21, 0.28, 0.35]), 0.1, 0.3, 3), 0.3)
@@ -307,7 +307,7 @@ SOUNDS = {
     "swing": s_swing, "hit": s_hit, "crit": s_crit, "block": s_block, "spell_hit": s_spell_hit,
     "fire": s_fire, "frost": s_frost, "holy": s_holy, "heal": s_heal, "buff": s_buff, "debuff": s_debuff,
     "proc": s_proc, "cast": s_cast, "interrupt": s_interrupt, "shield": s_shield, "potion": s_potion,
-    "victory": s_victory, "defeat": s_defeat, "click": s_click, "level_up": s_level_up, "dot": s_dot,
+    "victory": s_victory, "defeat": s_defeat, "click": s_click, "rank_up": s_rank_up, "dot": s_dot,
     "phase": s_phase, "coin": s_coin, "bell": s_bell, "stamp": s_stamp,
 }
 
@@ -327,8 +327,81 @@ def write(name, samples):
     return path
 
 
+def level_up():
+    """The level-up moment (0.73.5), 44.1 kHz stereo, timed to scripts/ui/level_up.gd: air drawn in, then at 0.38 s a
+    deep bloom, horns climbing into an open D major chord with a wordless choir over it, and bells ringing out above."""
+    import numpy as np
+    sr, length, burst = 44100, 4.2, 0.38
+    n = int(sr * length)
+    t = np.arange(n) / sr
+    g = np.random.default_rng(735)
+
+    def swell(start, attack, hold, decay):
+        x = t - start
+        up = np.clip(x / attack, 0, 1) ** 1.5
+        return np.where(x < 0, 0, up * np.where(x < attack + hold, 1, np.exp(-(x - attack - hold) / decay)))
+
+    def band(sig, lo, hi):   # a gentle band-pass over the whole signal
+        f = np.fft.rfftfreq(len(sig), 1 / sr)
+        h = 1 / (1 + (f / hi) ** 4) * (1 - 1 / (1 + (f / max(lo, 1e-3)) ** 4))
+        return np.fft.irfft(np.fft.rfft(sig) * h, len(sig))
+
+    def tone(freq, bright, drift=0.0, rate=5.2, phase=0.0):   # partials that fall off: soft brass or a voice
+        ph = 2 * np.pi * freq * t + drift * np.sin(2 * np.pi * rate * t + phase) * freq / rate
+        return sum(np.sin(k * ph + phase * k) * np.exp(-(k - 1) / bright) / k ** 0.6 for k in range(1, 13) if k * freq < 15000)
+
+    left, right = np.zeros(n), np.zeros(n)
+
+    def put(sig, pan=0.0, vol=1.0):
+        left[:] += sig * vol * np.sqrt((1 - pan) / 2)
+        right[:] += sig * vol * np.sqrt((1 + pan) / 2)
+
+    # air drawn in, brighter and brighter, then let go
+    for i, (lo, hi) in enumerate([(300, 900), (900, 2600), (2600, 7000)]):
+        rise = np.clip((t - i * 0.08) / (burst - i * 0.08), 0, 1) ** 2.2 * np.where(t < burst, 1, np.exp(-(t - burst) / (0.34 - i * 0.07)))
+        put(band(g.standard_normal(n), lo, hi) * rise, (-0.4, 0.4, 0.0)[i], (1.1, 0.9, 0.5)[i])
+    # the bloom: a soft deep drum under it all
+    x = np.clip(t - burst, 0, None)
+    put(np.sin(2 * np.pi * (46 * x + 34 * 0.09 * (1 - np.exp(-x / 0.09)))) * swell(burst, 0.006, 0.03, 0.42), 0, 1.5)
+    # horns: D, A, D, F sharp, A climb quickly and stay
+    for i, name in enumerate(["D3", "A3", "D4", "F#4", "A4"]):
+        at = burst + 0.055 * i
+        for d in (-0.0016, 0.0017):
+            put(tone(hz(name) * (1 + d), 2.6, 0.0025, 5.0, i + d * 900) * swell(at, 0.05, 0.55, 0.62), (i - 2) * 0.16 + d * 120, 0.30)
+    # the choir: open vowels an octave up, slow to come and slow to go
+    for i, name in enumerate(["D4", "A4", "D5", "F#5", "A5"]):
+        v = sum(tone(hz(name) * (1 + d), 3.2, 0.006, 4.6 + 0.3 * j, j * 1.7 + i) for j, d in enumerate((-0.004, 0.0, 0.0045)))
+        vowel = band(v, 500, 1150) + 0.35 * band(v, 2300, 3100)
+        put(vowel * swell(burst + 0.05, 0.38, 0.75, 0.75), (-0.6, 0.5, -0.2, 0.3, 0.0)[i], 0.26)
+    # bells above, running up and ringing out
+    for i, name in enumerate(["D6", "F#6", "A6", "D7", "F#6", "A6", "D7", "F#7"]):
+        at = burst + 0.10 + 0.085 * i + (0.22 if i > 3 else 0)
+        f = hz(name)
+        b = sum(a * np.sin(2 * np.pi * f * r * np.clip(t - at, 0, None)) * np.exp(-np.clip(t - at, 0, None) * (1.9 + 1.5 * r))
+                for r, a in ((1, 1.0), (2.01, 0.35), (2.76, 0.3), (5.4, 0.12)))
+        put(np.where(t < at, 0, b), -0.7 + 0.2 * i, 0.32 if i < 4 else 0.24)
+    # a stone hall round it
+    out = []
+    for dry in (left, right):
+        ir = g.standard_normal(int(sr * 1.9)) * np.exp(-np.arange(int(sr * 1.9)) / sr / 0.42)
+        ir = band(ir, 180, 5200)
+        size = 1 << int(np.ceil(np.log2(n + len(ir))))
+        wet = np.fft.irfft(np.fft.rfft(dry, size) * np.fft.rfft(ir, size), size)[:n]
+        out.append(dry + wet * 0.30 * np.sqrt(np.mean(dry ** 2) / np.mean(wet ** 2)))
+    both = np.stack(out, 1)
+    both = np.tanh(both / np.abs(both).max() * 1.5)
+    both *= np.clip((length - t) / 0.7, 0, 1)[:, None] ** 1.5 * 0.8 / np.abs(both).max()
+    path = os.path.join(OUT, "level_up.wav")
+    with wave.open(path, "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes((both * 32767).astype("<i2").tobytes())
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    level_up()
     total = 0
     for name, fn in SOUNDS.items():
         rng.seed(sum(map(ord, name)))

@@ -235,6 +235,13 @@ static func wrap_label(text: String, size: int = 14, color: Color = MUTED) -> La
 	return l
 
 
+## Small wrapped text with its lines close together, for the pages that must fit one screen.
+static func tight_label(text: String, size: int = 12, color: Color = MUTED) -> Label:
+	var l := wrap_label(text, size, color)
+	l.add_theme_constant_override("line_spacing", -3)
+	return l
+
+
 static func button(text: String, on_press: Callable, min_width: int = 0) -> Button:
 	var b := Button.new()
 	b.text = text

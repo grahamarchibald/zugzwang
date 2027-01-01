@@ -360,7 +360,7 @@ func _show_spec_option(r: Dictionary, o: Dictionary) -> void:
 
 func _pick_spec(row_level: int, option_id: String) -> void:
 	if editable and c.pick_spec_option(row_level, option_id):
-		Sfx.play("level_up", -8.0)
+		Sfx.play("rank_up", -8.0)
 		_changed()
 
 
@@ -370,7 +370,7 @@ func _show_talent(node_id: String) -> void:
 
 func _learn(node_id: String) -> void:
 	if editable and c.learn_talent(node_id):
-		Sfx.play("level_up", -8.0)
+		Sfx.play("rank_up", -8.0)
 		_changed()
 
 

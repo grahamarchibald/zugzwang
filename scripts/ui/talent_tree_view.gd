@@ -6,6 +6,7 @@ extends Control
 ## (when editable) `learned`.
 
 signal hovered(node_id: String)
+signal left   ## the mouse is off the talent it was on
 signal learned(node_id: String)
 ## In select mode (the hero screen, 0.55.3) a click picks a talent for the detail panel beside the tree instead of
 ## learning it; the panel's button learns.
@@ -64,6 +65,7 @@ func _build() -> void:
 		b.focus_mode = Control.FOCUS_NONE
 		b.set_meta("node_id", node["id"])
 		b.mouse_entered.connect(func(): hovered.emit(node["id"]))
+		b.mouse_exited.connect(func(): left.emit())
 		b.pressed.connect(func() -> void:
 			if select_mode:
 				picked = String(node["id"])
@@ -73,8 +75,6 @@ func _build() -> void:
 				selected.emit(node["id"])
 			elif editable:
 				learned.emit(node["id"]))
-		if select_mode:
-			b.tooltip_text = "%s  (%d/%d)" % [node.get("name", ""), c.talent_rank(node["id"]), int(node.get("max_rank", 1))]
 		var rank := c.talent_rank(node["id"])
 		var max_rank := int(node.get("max_rank", 1))
 		var open: bool = c.talent_open(node["id"])
@@ -190,15 +190,18 @@ func _draw_columns(themes: Array, col_w: float, row_h: float) -> void:
 		sb.shadow_color = Color(0, 0, 0, 0.35)
 		sb.shadow_size = 4
 		draw_style_box(sb, r)
-		var head := Rect2(r.position + Vector2(2, 2), Vector2(r.size.x - 4, top - 14.0))
+		var head := Rect2(r.position + Vector2(2, 2), Vector2(r.size.x - 4, top - 12.0))
 		draw_rect(head, Color("#3a2c20"))
 		var tname := String(themes[ti]["name"]).to_upper()
-		var w := f.get_string_size(tname, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
-		draw_string(f, Vector2(r.position.x + (r.size.x - w) / 2.0, 24), tname, HORIZONTAL_ALIGNMENT_LEFT, -1, 19,
+		var px := 19
+		while px > 12 and f.get_string_size(tname, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > r.size.x - 16.0:
+			px -= 1
+		var w := f.get_string_size(tname, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		draw_string(f, Vector2(r.position.x + (r.size.x - w) / 2.0, 21), tname, HORIZONTAL_ALIGNMENT_LEFT, -1, px,
 			Color("#f0cf72") if n > 0 else Color("#c8b48a"))
 		var sub := "%s  ·  %d point%s" % [themes[ti].get("de", ""), n, "" if n == 1 else "s"]
 		var sw := body.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-		draw_string(body, Vector2(r.position.x + (r.size.x - sw) / 2.0, 44), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#a8977c"))
+		draw_string(body, Vector2(r.position.x + (r.size.x - sw) / 2.0, 36), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#a8977c"))
 		for t in _tier_count():
 			var y := top + row_h * t - 8.0
 			var tid := String(themes[ti]["id"])

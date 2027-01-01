@@ -1816,3 +1816,15 @@ A new look, starting with three screens: old German broadsheets and engraved sea
 - **No more jolt when someone is stunned.** A blow that stuns, freezes, staggers or interrupts doesn't shake the screen,
   and the "loses the turn" banner no longer pushes the top of the screen down.
 - **Fixed:** the costs on the action buttons were dark on dark. They're gold again.
+
+## 0.73.5 — A level worth gaining
+
+- **Gaining a level is a moment now.** Light gathers at your hero's feet, a compass rose opens on the ground, and a shaft
+  of gold goes up with sparks winding round it, under a new sound of horns, choir and bells. The new level stands over
+  it, with what it brought. After a fight, a click or a key moves on to the spoils.
+- **No more scrolling on the hero's pages.** Character, Talents and Abilities each show everything on one screen. On
+  Talents, one card explains whatever you point at, and your specialisation and saved builds sit beside and below the
+  tree. The Spellbook in battle shows the same pages.
+- **Signs are buttons.** Click anywhere on a place's sign to go there. Before, only the door under it counted, or a thin
+  strip at the screen's edge. The sign and the door light up under the mouse, and signs hang in front of people.
+- **E goes through doors,** as the list of keys always said. A door's sign gets a gold edge when you stand close enough.

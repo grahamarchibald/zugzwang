@@ -384,7 +384,9 @@ func test_quest_foe_function_kill_collect_map_rare_finished_and_inactive() -> vo
 func _all_talent_cards(c: CharacterData) -> Control:
 	var box := VBoxContainer.new()
 	for node: Dictionary in c.talent_tree().get("nodes", []):
-		box.add_child(CharacterViews._talent_card(c, node, func(_id: String) -> void: pass))
+		var card := CharacterViews.DetailCard.new()
+		box.add_child(card)
+		card.show_talent(c, node, func(_id: String) -> void: pass)
 	return box
 
 

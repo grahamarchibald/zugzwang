@@ -12,11 +12,14 @@ signal focused(stat: String)
 const DIRS := {"iron": Vector2(0, -1), "salt": Vector2(1, 0), "flame": Vector2(0, 1), "tide": Vector2(-1, 0)}
 ## Radii of the milestone rings as fractions of the dial, as tools/make_brand.py draws them.
 const RINGS := [0.30, 0.55, 0.80]
-const DIAL := 344.0
+const DIAL_SMALL := 284.0   ## on a 720-high screen, where the whole Character page must show at once (0.73.5)
+const DIAL_BIG := 344.0
 ## Half the width of a compass point where it leaves the hub, as a fraction of the dial.
 const ARM := 0.078
-const LABEL := Vector2(126, 66)
+const LABEL := Vector2(126, 60)
 
+## How wide the dial is, from the height of the screen it opens on.
+var dial := DIAL_BIG
 var now: Dictionary = {}
 var after: Dictionary = {}
 var pending: Dictionary = {}
@@ -45,8 +48,9 @@ static func radius_of(v: float) -> float:
 
 
 static func create(p_now: Dictionary, p_after: Dictionary, p_pending: Dictionary, p_left: int, p_focus: String,
-		p_initial: String, p_editable: bool = true, from: Dictionary = {}, stamps: Array = []) -> StatRose:
+		p_initial: String, p_editable: bool = true, from: Dictionary = {}, stamps: Array = [], screen_h: float = 900.0) -> StatRose:
 	var r := StatRose.new()
+	r.dial = clampf(DIAL_SMALL + screen_h - 720.0, DIAL_SMALL, DIAL_BIG)
 	r.now = p_now
 	r.after = p_after
 	r.pending = p_pending
@@ -73,7 +77,7 @@ func state() -> Dictionary:
 
 func _build() -> void:
 	name = "StatRose"
-	custom_minimum_size = Vector2(DIAL + LABEL.x * 2.0 + 16.0, DIAL + LABEL.y * 2.0 + 4.0)
+	custom_minimum_size = Vector2(dial + LABEL.x * 2.0 + 16.0, dial + LABEL.y * 2.0 + 4.0)
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	for st: String in DIRS:
 		add_child(_label_for(st))
@@ -90,7 +94,7 @@ func _place() -> void:
 	for st: String in DIRS:
 		var l: Control = get_node(st)
 		var d: Vector2 = DIRS[st]
-		var off := Vector2(d.x * (DIAL * 0.5 + LABEL.x * 0.5 + 6.0), d.y * (DIAL * 0.5 + LABEL.y * 0.5 + 1.0))
+		var off := Vector2(d.x * (dial * 0.5 + LABEL.x * 0.5 + 6.0), d.y * (dial * 0.5 + LABEL.y * 0.5 + 1.0))
 		l.position = c + off - LABEL * 0.5
 		l.size = LABEL
 	queue_redraw()
@@ -161,7 +165,7 @@ func _focus_on(st: String) -> void:
 ## The stat whose quarter of the dial holds this point ("" outside the dial or at its hub).
 func stat_at(p: Vector2) -> String:
 	var d := p - _centre()
-	if d.length() > DIAL * 0.5 or d.length() < DIAL * 0.06:
+	if d.length() > dial * 0.5 or d.length() < dial * 0.06:
 		return ""
 	if absf(d.x) > absf(d.y):
 		return "salt" if d.x > 0.0 else "tide"
@@ -212,7 +216,7 @@ func _process(delta: float) -> void:
 ## One compass point: a long kite, its left half inked and its right half light, as on an old rose.
 func _point(c: Vector2, dir: Vector2, length: float, dark: Color, lite: Color, line: Color, width: float) -> void:
 	var side := Vector2(-dir.y, dir.x)
-	var w := DIAL * ARM
+	var w := dial * ARM
 	var tip := c + dir * length
 	var l := c + dir * w - side * w
 	var r := c + dir * w + side * w
@@ -225,9 +229,9 @@ func _point(c: Vector2, dir: Vector2, length: float, dark: Color, lite: Color, l
 
 func _draw() -> void:
 	var c := _centre()
-	var half := DIAL * 0.5
+	var half := dial * 0.5
 	draw_circle(c + Vector2(3, 4), half * 0.985, Color(0, 0, 0, 0.16), true, -1.0, true)
-	draw_texture_rect(Brand.texture("rose_card"), Rect2(c - Vector2(half, half), Vector2(DIAL, DIAL)), false)
+	draw_texture_rect(Brand.texture("rose_card"), Rect2(c - Vector2(half, half), Vector2(dial, dial)), false)
 	# the quarter you are pointing at, washed in its colour
 	var fd: Vector2 = DIRS[focus_stat]
 	var wedge := PackedVector2Array([c])
@@ -261,7 +265,7 @@ func _draw() -> void:
 				Brand.draw_seal(self, pos, rad, st, true, 0.5)
 				draw_arc(pos, rad + 3.0, 0, TAU, 32, Brand.VERMILION, 1.8, true)
 	# the hub: points left to place, or the class initial
-	var hub := DIAL * 0.066
+	var hub := dial * 0.066
 	draw_circle(c, hub + 2.0, Brand.SOOT, true, -1.0, true)
 	draw_circle(c, hub, Brand.VERMILION if points_left > 0 else Brand.BRASS, true, -1.0, true)
 	draw_arc(c, hub * 0.82, 0, TAU, 40, Color(Brand.RAG, 0.8), 1.2, true)

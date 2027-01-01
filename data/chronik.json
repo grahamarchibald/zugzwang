@@ -1,22 +1,22 @@
 {
- "version": "0.73.4",
+ "version": "0.73.5",
  "title": "Zugzwang",
  "items": [
   [
-   "Walking on the keyboard looks like walking.",
-   "With WASD or the arrow keys your hero now moves their legs and turns the right way."
+   "Gaining a level is a moment now.",
+   "Light gathers at your hero's feet, a compass rose opens on the ground."
   ],
   [
-   "Names and signs stay put.",
-   "Place signs and people's name plates no longer shift when you come near."
+   "No more scrolling on the hero's pages.",
+   "Character, Talents and Abilities each show everything on one screen."
   ],
   [
-   "One place for what an action does.",
-   "Hover an action and the strip above the bar tells you, and nothing pops up over the other buttons."
+   "Signs are buttons.",
+   "Click anywhere on a place's sign to go there."
   ],
   [
-   "No more jolt when someone is stunned.",
-   "A blow that stuns, freezes, staggers or interrupts doesn't shake the screen."
+   "E goes through doors,",
+   "as the list of keys always said."
   ]
  ]
 }

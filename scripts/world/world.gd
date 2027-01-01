@@ -36,6 +36,8 @@ var _busy := false
 ## What to do on arriving at the walk goal: {"kind": "actor"|"door"|"edge", ...} or {}.
 var _pending: Dictionary = {}
 var _hover: ScreenActor = null
+var _seen_level := 0   ## the level shown so far: a higher one gets its moment (0.73.5)
+const DOOR_REACH := 80.0
 var _journal: Control = null
 var _sheet: Control = null
 var _rast: Uebung = null
@@ -58,6 +60,7 @@ func _ready() -> void:
 		c.map_pos = Vector2(float(at[0]), float(at[1]))
 	map_id = c.map_id
 	map = db.get_map(map_id)
+	_seen_level = c.level
 	c.visit(map_id)
 	Music.for_map(map_id)
 	var fl: Array = map.get("floor", [40, 640, 1240, 790])
@@ -73,6 +76,7 @@ func _ready() -> void:
 	_backdrop.scene_id = c.scene_of(map_id)
 	stage.add_child(_backdrop)
 	_tags_node = Node2D.new()
+	_tags_node.z_index = 20   # signs hang in front of the crowd, so you can read and click all of each (0.73.5)
 	stage.add_child(_tags_node)
 	_actors_node = Node2D.new()
 	_actors_node.y_sort_enabled = true
@@ -374,13 +378,32 @@ func _exit_on_side(side: String) -> Dictionary:
 	return {}
 
 
-func _door_at(p: Vector2) -> Dictionary:
+## The exit a click at canvas point p means, {} for none (0.73.5). What you see is what you click: the whole sign of any
+## exit, a door's opening, or the strip of ground (never the sky above it) at the screen's edge.
+func _exit_at(p: Vector2) -> Dictionary:
+	var sign_ := _sign_at(p)
+	if sign_ != null:
+		return sign_.exit
 	for e: Dictionary in map.get("exits", []):
-		if e["side"] == "door":
-			var r: Array = e["rect"]
-			if Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3])).grow(10).has_point(p):
-				return e
+		if String(e["side"]) == "door" and _door_rect(e).grow(10).has_point(p):
+			return e
+	if p.y >= floor_rect.position.y - 40.0:
+		for side: String in ["left", "right"]:
+			if p.x <= floor_rect.position.x + EDGE_ZONE if side == "left" else p.x >= floor_rect.end.x - EDGE_ZONE:
+				return _exit_on_side(side)
 	return {}
+
+
+func _sign_at(p: Vector2) -> ExitTag:
+	for tag: ExitTag in _tags_node.get_children():
+		if not tag.is_queued_for_deletion() and tag.hit_rect().has_point(p):
+			return tag
+	return null
+
+
+static func _door_rect(e: Dictionary) -> Rect2:
+	var r: Array = e["rect"]
+	return Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3]))
 
 
 func _door_foot(e: Dictionary) -> Vector2:
@@ -395,6 +418,7 @@ func _build_exit_tags() -> void:
 		ch.queue_free()
 	for e: Dictionary in map.get("exits", []):
 		var tag := ExitTag.new()
+		tag.exit = e
 		tag.locked = not _exit_open(e)
 		match String(e["side"]):
 			"left":
@@ -407,6 +431,8 @@ func _build_exit_tags() -> void:
 				var r: Array = e["rect"]
 				tag.text = Deutsch.weave(c, String(e.get("label", "")), false)
 				tag.position = Vector2(float(r[0]) + float(r[2]) / 2.0, float(r[1]) - 18.0)
+		var half := tag.half_width() + 10.0
+		tag.position.x = clampf(tag.position.x, half, CANVAS.x - half)   # all of the sign on the painting
 		tag.home = tag.position
 		tag.side = String(e["side"])
 		_tags_node.add_child(tag)
@@ -522,6 +548,11 @@ func _process(delta: float) -> void:
 		hud.refresh_vitals()
 		_sync_foes()
 		_spread_plates()
+		var here := _door_here()
+		for tag: ExitTag in _tags_node.get_children():
+			tag.set_near(not here.is_empty() and tag.exit == here)
+	if c.level > _seen_level and _journal == null and _sheet == null and _menu == null and _mapview == null:
+		_level_up()
 	if stage.position.x != _view_x():
 		stage.position.x = lerpf(stage.position.x, _view_x(), minf(1.0, delta * 8.0))
 		_place_tags()
@@ -551,6 +582,12 @@ func _process(delta: float) -> void:
 	elif player.goal == null and not _pending.is_empty():
 		_arrive()
 	c.map_pos = player.position
+
+
+## A level gained out here (a quest's reward, a bounty): the moment plays on the hero, whatever gave it.
+func _level_up() -> void:
+	LevelUp.play(player, player.figure_height(), c, _seen_level)
+	_seen_level = c.level
 
 
 func _try_edge(side: String) -> void:
@@ -687,18 +724,26 @@ func _unhandled_input(event: InputEvent) -> void:
 					if t != null:
 						_interact(t)
 						get_viewport().set_input_as_handled()
+					elif not _door_here().is_empty():   # 0.73.5: E goes through a door too
+						_take_exit(_door_here(), player.position)
+						get_viewport().set_input_as_handled()
 				return
 	var mm := event as InputEventMouseMotion
 	if mm != null and not _busy:
-		_set_hover(_target_at(stage.get_local_mouse_position()))
+		var at: Vector2 = (stage.make_input_local(mm) as InputEventMouse).position
+		var who := _target_at(at) if _sign_at(at) == null else null
+		_set_hover(who, _exit_at(at) if who == null else {})
 		return
 	var mb := event as InputEventMouseButton
 	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and not _busy:
-		click_at(stage.get_local_mouse_position())
+		click_at((stage.make_input_local(mb) as InputEventMouse).position)
 		get_viewport().set_input_as_handled()
 
 
-func _set_hover(a: ScreenActor) -> void:
+func _set_hover(a: ScreenActor, way: Dictionary = {}) -> void:
+	for tag: ExitTag in _tags_node.get_children():
+		tag.set_hovered(not way.is_empty() and tag.exit == way)
+	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if a != null or not way.is_empty() else Input.CURSOR_ARROW)
 	if _hover == a:
 		return
 	if _hover != null and is_instance_valid(_hover):
@@ -706,7 +751,6 @@ func _set_hover(a: ScreenActor) -> void:
 	_hover = a
 	if a != null:
 		a.hovered = true
-	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if a != null else Input.CURSOR_ARROW)
 
 
 func _target_at(p: Vector2) -> ScreenActor:
@@ -728,33 +772,40 @@ func _nearest_target(reach: float) -> ScreenActor:
 	return best
 
 
-## A click on the screen at canvas point p: someone, a door, an edge, or just somewhere to walk.
+## A click on the screen at canvas point p: a sign, someone, a door or the screen's edge, or just somewhere to walk.
 func click_at(p: Vector2) -> void:
-	var a := _target_at(p)
+	var a := _target_at(p) if _sign_at(p) == null else null
 	if a != null:
 		walk_to_actor(a)
 		return
-	var door := _door_at(p)
-	if not door.is_empty():
-		if not _exit_open(door):
-			hud.toast(String(door.get("locked", "The way is closed for now.")))
-			return
-		_walk(_door_foot(door), {"kind": "door", "exit": door})
+	var way := _exit_at(p)
+	if way.is_empty():
+		_walk(_clamp_floor(p), {})
+	else:
+		_take_exit(way, p)
+
+
+## Walks to an exit and through it. p: where the click was, so you leave by a side at the height you clicked.
+func _take_exit(e: Dictionary, p: Vector2) -> void:
+	if not _exit_open(e):
+		hud.toast(String(e.get("locked", "The way is closed for now.")))
+		return
+	if String(e["side"]) == "door":
+		_walk(_door_foot(e), {"kind": "door", "exit": e})
 		return
 	var goal := _clamp_floor(p)
-	for side: String in ["left", "right"]:
-		var e := _exit_on_side(side)
-		if e.is_empty():
-			continue
-		var near := p.x <= floor_rect.position.x + EDGE_ZONE if side == "left" else p.x >= floor_rect.end.x - EDGE_ZONE
-		if near:
-			if not _exit_open(e):
-				hud.toast(String(e.get("locked", "The way is closed for now.")))
-				return
-			goal.x = floor_rect.position.x if side == "left" else floor_rect.end.x
-			_walk(goal, {"kind": "edge", "exit": e})
-			return
-	_walk(goal, {})
+	if p.y < floor_rect.position.y:   # the sign, or the ground's far edge: go straight across
+		goal.y = player.position.y
+	goal.x = floor_rect.position.x if e["side"] == "left" else floor_rect.end.x
+	_walk(goal, {"kind": "edge", "exit": e})
+
+
+## The door the hero stands at (for E, and its sign lights up), {} for none.
+func _door_here() -> Dictionary:
+	for e: Dictionary in map.get("exits", []):
+		if String(e["side"]) == "door" and player.position.distance_to(_door_foot(e)) < DOOR_REACH:
+			return e
+	return {}
 
 
 func walk_to_actor(a: ScreenActor) -> void:
@@ -1347,6 +1398,7 @@ func _tool_level(d: int) -> void:
 	if lvl == c.level:
 		return
 	c.level = lvl
+	_seen_level = mini(_seen_level, lvl)
 	c.xp = 0
 	c.reset_stats()
 	c.auto_allocate()
@@ -1427,6 +1479,30 @@ class ExitTag:
 	var locked := false
 	var side := ""             ## "left", "right", or a door's side
 	var home := Vector2.ZERO   ## where the sign hangs
+	var exit: Dictionary = {}
+	var hovered := false       ## the mouse is on this exit: the sign lights up and the door's opening glows
+	var near := false          ## the hero stands at this door
+	const CLICK_PAD := 10.0
+
+	func set_hovered(on: bool) -> void:
+		if hovered != on:
+			hovered = on
+			queue_redraw()
+
+	func set_near(on: bool) -> void:
+		if near != on:
+			near = on
+			queue_redraw()
+
+	## The board itself, about its own middle.
+	func board() -> Rect2:
+		var s := UiKit.font("title").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16) + Vector2(20.0 + (16.0 if locked else 0.0), 10.0)
+		return Rect2(-s / 2.0, s)
+
+	func hit_rect() -> Rect2:
+		var r := board().grow(CLICK_PAD)
+		r.position += position
+		return r
 
 	func half_width() -> float:
 		return UiKit.font("title").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x / 2.0 + 18.0
@@ -1435,10 +1511,17 @@ class ExitTag:
 		var f := UiKit.font("title")
 		var s := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16)
 		var pad := Vector2(10, 5)
-		var lock_w := 16.0 if locked else 0.0
-		var r := Rect2(Vector2(-s.x / 2.0 - pad.x - lock_w / 2.0, -s.y / 2.0 - pad.y), s + pad * 2 + Vector2(lock_w, 0))
+		var r := board()
+		if hovered and side == "door":
+			var d: Array = exit["rect"]
+			var way := Rect2(Vector2(float(d[0]), float(d[1])) - position, Vector2(float(d[2]), float(d[3])))
+			for i in 6:
+				draw_rect(way.grow(-i * 4.0), Color(1.0, 0.86, 0.5, 0.05))
+			draw_rect(way, Color(1.0, 0.86, 0.5, 0.75), false, 2.0)
 		draw_rect(Rect2(r.position + Vector2(2, 3), r.size), Color(0, 0, 0, 0.22))
-		draw_rect(r, Color("#efe2c2", 0.92))
+		draw_rect(r, Color("#fff6dc") if hovered else Color("#efe2c2"))
+		if hovered or near:
+			draw_rect(r.grow(2.0), Color("#c8922e"), false, 4.0)
 		draw_rect(r, Color("#5a4530"), false, 1.5)
 		var col := Color("#6e5a42") if locked else Color("#9c3f1c")
 		draw_string(f, Vector2(r.position.x + pad.x, r.position.y + pad.y + s.y * 0.78), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, col)

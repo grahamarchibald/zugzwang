@@ -484,6 +484,11 @@ func _drive_battle(battle: Node) -> void:
 	await _frames(30)
 	if not battle.engine.over:
 		_errors.append("battle vs %s did not finish" % battle.enemy_id)
+	for moment: Node in battle.find_children("*", "", true, false):
+		if _has_script(moment, "ui/level_up.gd") and not moment.is_queued_for_deletion():
+			moment.finish()   # 0.73.5: a level gained plays first; a click ends it
+			await _frames(3)
+			break
 	if battle._overlay == null:
 		_errors.append("results overlay missing vs %s" % battle.enemy_id)
 	var lost: bool = battle.engine.winner_team != 0
